@@ -1,0 +1,1 @@
+import{h as s,e as c}from"./blockedHold-D4SxqksP.js";import{ak as t}from"./index-CBrABtNi.js";const a="tesana:prompt-blocked:";function l(o,e,n){const r=c(e,n);r&&t.setItem(a+o,r)}function f(o,e){return e.trim()?s(t.getItem(a+o),e):null}export{f as b,l as r};

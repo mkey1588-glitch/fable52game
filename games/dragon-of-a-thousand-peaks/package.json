@@ -1,0 +1,19 @@
+{
+  "name": "thousand-peaks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dragon of a Thousand Peaks: a 90-second film rendered entirely in code, packed into one HTML file.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "still": "node tools/shot.mjs --t 25 --size 1920x1080",
+    "score": "node tools/audio_probe.mjs --wav dist/score.wav",
+    "record": "node tools/record.mjs",
+    "vendor": "esbuild node_modules/three/build/three.module.js --bundle --format=iife --global-name=THREE --minify --outfile=vendor/three.iife.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.17.0",
+    "three": "^0.180.0"
+  }
+}

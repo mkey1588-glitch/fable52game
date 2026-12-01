@@ -1,0 +1,1 @@
+import{r as t}from"./vendor-react-GL73W6L2.js";function i(e){return typeof document>"u"?()=>{}:(document.addEventListener("visibilitychange",e),()=>document.removeEventListener("visibilitychange",e))}function n(){return typeof document>"u"||document.visibilityState!=="hidden"}function u(){return t.useSyncExternalStore(i,n,()=>!0)}export{u};

@@ -1,0 +1,1 @@
+import{aN as u}from"./index-CBrABtNi.js";function t(n){return!!n.download_url}function a(n,r,o){return!n||!t(n)?null:!!r&&n.user===r?u(n)?"owner":null:o&&!n.organization?"staff":null}export{t as h,a as m};

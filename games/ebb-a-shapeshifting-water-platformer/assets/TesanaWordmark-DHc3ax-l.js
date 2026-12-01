@@ -1,0 +1,1 @@
+import{j as t}from"./vendor-react-GL73W6L2.js";import{c as n}from"./index-CBrABtNi.js";function o({className:e}){return t.jsx("span",{"aria-hidden":"true",className:n("block select-none whitespace-nowrap font-expanded text-[18px] font-[650] leading-18 text-fg md:text-[24px] md:leading-6",e),children:"TESANA"})}export{o as T};

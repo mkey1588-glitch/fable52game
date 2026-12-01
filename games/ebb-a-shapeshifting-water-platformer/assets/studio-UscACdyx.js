@@ -1,0 +1,1 @@
+import{aS as e}from"./index-CBrABtNi.js";async function n(t){try{await e.post(`/games/${t}/milestones/share/`,void 0,{validateStatus:a=>a<500})}catch{}}async function i(t){try{const a=await e.get(`/me/games/${t}/overview/`,{validateStatus:r=>r<500});return a.status!==200?null:a.data?.game??null}catch{return null}}export{i as f,n as r};

@@ -1,0 +1,1 @@
+import{j as s}from"./vendor-react-GL73W6L2.js";import{F as m}from"./vendor-fa-CY8c60-5.js";import{c as n}from"./index-CBrABtNi.js";function c({icon:r,className:i,label:o}){return s.jsx(m,{icon:r,className:n("shrink-0",i),"aria-hidden":o?void 0:!0,"aria-label":o,role:o?"img":void 0})}export{c as I};

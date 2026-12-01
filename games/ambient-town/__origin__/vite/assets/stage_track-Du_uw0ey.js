@@ -1,0 +1,2 @@
+import{m as e,p as t}from"./experiments-i-_rYQJV.js";import{t as n}from"./inertia-BP10Wbrc.js";var r=n();function i({stage:n}){let i=e[n];return(0,r.jsxs)(`span`,{className:`flex flex-col gap-[5px] text-caption text-fg-soft`,children:[(0,r.jsx)(`span`,{"aria-hidden":`true`,className:`flex items-center gap-1`,children:[1,2,3].map(e=>(0,r.jsx)(`i`,{className:`h-1 w-[18px] ${n===`shelved`?`border border-line-quiet`:i>=e?`bg-fg`:`bg-line-strong`}`},e))}),t[n]]})}export{i as t};
+//# sourceMappingURL=stage_track-Du_uw0ey.js.map

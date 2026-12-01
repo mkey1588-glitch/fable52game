@@ -1,0 +1,1 @@
+import{r as e,j as t}from"./vendor-react-GL73W6L2.js";import{u as o}from"./index-CBrABtNi.js";import{S as n}from"./StatTile-BiH2JfOb.js";const p=e.memo(function({value:s,...r}){const{t:a}=o("kit");return t.jsx(n,{...r,value:s??t.jsx("span",{className:"text-fg-secondary",children:a("number.none")})})});export{p as S};

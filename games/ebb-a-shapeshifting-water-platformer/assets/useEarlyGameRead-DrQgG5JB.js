@@ -1,0 +1,1 @@
+import{r as n}from"./vendor-react-GL73W6L2.js";import{a as f}from"./vendor-query-DLx71A7f.js";import{a as o}from"./index-CBrABtNi.js";function m(e){const t=f(),{loading:u}=o(),[s,y]=n.useState(null),r=JSON.stringify(e.queryKey),{enabled:a=!0}=e;return n.useEffect(()=>{u||!a||s===r||t.getQueryState(e.queryKey)||(y(r),t.prefetchQuery(e))},[t,u,a,r]),s===r}export{m as u};

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Text Detector — Samuel Fitoussi</title>
+<meta name="description" content="Paste a text: the detector highlights which passages were written by a human and which by an AI, with a confidence level for each.">
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/garamond-latin.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 800; font-display: swap; src: url(/fonts/garamond-italic-latin.woff2) format("woff2"); }
+:root {
+  --bg: #f6f4ef; --fg: #1d1c1a; --muted: #6f6b63; --line: #dcd8ce; --card: #fffdf8; --accent: #7a2e1f;
+  --human: 38, 122, 78; --ai: 186, 48, 36; --amber: #9a6a12;
+  --human-ink: #1f6a44; --ai-ink: #a32a1f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --fg: #ece8df; --muted: #9a958a; --line: #34312c; --card: #1f1d1a; --accent: #d98a6f;
+    --human: 80, 180, 125; --ai: 232, 96, 80; --amber: #d6a644; --human-ink: #7fd0a2; --ai-ink: #f0978a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 19px/1.6 "EB Garamond", Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 760px; margin: 0 auto; padding: 0 18px 80px; }
+header { padding: 34px 0 18px; border-bottom: 1px solid var(--line); }
+header a.back { color: var(--muted); font-size: 15px; text-decoration: none; }
+header a.back:hover { color: var(--accent); }
+h1 { margin: 10px 0 0; font-size: 34px; font-weight: 500; letter-spacing: .005em; line-height: 1.15; }
+h1 span { color: var(--accent); }
+header p { margin: 10px 0 0; color: var(--muted); font-size: 17.5px; }
+header p a { color: var(--accent); }
+#step { margin-top: 8px; color: var(--muted); font-size: 14px; }
+h2 { font-size: 22px; font-weight: 600; margin: 34px 0 8px; }
+.ui { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+textarea { width: 100%; min-height: 260px; margin-top: 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; line-height: 1.55; resize: vertical; }
+textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; }
+#count { color: var(--muted); font-size: 14px; flex: 1 1 200px; }
+#count.bad { color: var(--ai-ink); }
+button { font: 600 15px/1 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; cursor: pointer; }
+#go { padding: 13px 22px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; }
+#go:disabled { opacity: .45; cursor: default; }
+.examples { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.examples button { margin: 4px 6px 0 0; padding: 7px 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--fg); font-weight: 500; font-size: 13.5px; }
+#progress { display: none; margin-top: 22px; }
+#progress.on { display: block; }
+.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fill { height: 100%; width: 4%; background: var(--accent); transition: width .5s ease; }
+#error { display: none; margin-top: 18px; padding: 12px 16px; border: 1px solid rgba(var(--ai), .5); border-radius: 9px; background: rgba(var(--ai), .08); font-size: 15px; }
+#error.on { display: block; }
+#result { display: none; margin-top: 30px; }
+#result.on { display: block; }
+.verdict { padding: 20px 22px; border: 1px solid var(--line); border-left: 6px solid var(--muted); border-radius: 10px; background: var(--card); }
+.verdict.ai { border-left-color: rgb(var(--ai)); }
+.verdict.human { border-left-color: rgb(var(--human)); }
+.verdict.mid { border-left-color: var(--amber); }
+.verdict h3 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.verdict .sub { margin-top: 6px; color: var(--muted); font-size: 14.5px; }
+.gauge { position: relative; height: 10px; margin: 16px 0 6px; border-radius: 5px; background: linear-gradient(90deg, rgba(var(--human), .75), rgba(var(--human), .15) 45%, rgba(var(--ai), .15) 55%, rgba(var(--ai), .8)); }
+.gauge i { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--fg); }
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 10px; color: var(--muted); font-size: 13.5px; }
+.legend b { display: inline-block; width: 26px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+#annotated { padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.85; }
+.p { padding: 3px 0; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.p.ia { background: rgba(var(--ai), var(--a)); box-shadow: 0 2px 0 rgba(var(--ai), .65); }
+.p.humain { background: rgba(var(--human), var(--a)); }
+.p .s:hover { outline: 1px dashed var(--muted); outline-offset: 1px; }
+.badge { display: inline-block; margin-right: 6px; padding: 2px 7px 2px; border-radius: 4px; color: #fff; font: 700 11.5px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: .02em; vertical-align: 2px; white-space: nowrap; }
+.badge.ia { background: var(--ai-ink); }
+.badge.humain { background: var(--human-ink); }
+@media (prefers-color-scheme: dark) { .badge { color: #161513; } }
+table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.ia { color: var(--ai-ink); font-weight: 700; }
+td.humain { color: var(--human-ink); font-weight: 700; }
+td.ex { color: var(--muted); }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) { body { font-size: 18px; } h1 { font-size: 28px; } #annotated { padding: 16px; } .hide-s { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back ui" href="/">← samuelfitoussi.com</a>
+    <h1><span>AI</span> Text Detector</h1>
+    <p>Paste a text in the box below. This AI detector takes a different approach from Pangram's, yet performs remarkably well, even though it was calibrated only on French texts. False positives do happen, though, so it is best to double-check results with <a href="https://www.pangram.com" target="_blank" rel="noopener">Pangram</a>.</p>
+  </header>
+
+  <textarea id="text" placeholder="Paste your text here (at least ten lines or so)…" spellcheck="false"></textarea>
+  <div class="bar ui">
+    <span id="count"></span>
+    <button id="go" disabled>Analyze</button>
+  </div>
+  <div class="examples ui" id="examples"></div>
+
+  <div id="progress"><div class="track"><div class="fill" id="fill"></div></div><div id="step" class="ui">Analyzing…</div></div>
+  <div id="error" class="ui" role="alert"></div>
+
+  <section id="result" aria-live="polite">
+    <div class="verdict" id="verdict">
+      <h3 id="vlabel"></h3>
+      <div class="gauge" aria-hidden="true"><i id="needle"></i></div>
+      <div class="scale ui"><span>human</span><span>inconclusive</span><span>AI</span></div>
+      <div class="sub ui" id="vsub"></div>
+    </div>
+    <div class="legend ui" id="legend">
+      <span><b style="background:rgba(var(--human),.45)"></b>human passage</span>
+      <span><b style="background:rgba(var(--ai),.45);box-shadow:0 2px 0 rgba(var(--ai),.65)"></b>AI passage</span>
+      <span>Stronger color = higher confidence. Hover a sentence to see its score.</span>
+    </div>
+    <div id="annotated"></div>
+    <table class="ui" id="ptable"></table>
+  </section>
+
+  <footer class="ui">Texts are analyzed on the fly and are not stored. A result is a statistical estimate, never proof.</footer>
+</main>
+
+<script>
+const LIMITS = {"minWords":100,"maxWords":500,"minSentences":5};
+const EXAMPLES = [{"label":"Human text (Wikisource, 19th century)","text":"On se plut à révérer des hommes qu’on voyait travailler dans les travaux communs, et travailler encore quand les autres se reposaient ; se distinguer de leurs citoyens par un talent de plus ; veiller sur les dangers encore lointains ; lire l’avenir dans le passé ; employer leur étude, leur expérience, leur mémoire, au salut public ; aussi vaillants que les autres et plus éclairés, servir la Patrie par la main et par le conseil. Comme ils étaient respectables, ils furent respectés, et ils devenaient magistrats, législateurs, capitaines.\n\nLes choses furent ainsi tant que l’on conserva les bonnes institutions, qu’il n’y eut parmi les hommes d’inégalité que de mérite, et que les talents, le travail et une vie innocente menaient à tout ce qu’un citoyen peut désirer justement. Bientôt, lorsque l’avarice, la mollesse, la soif de dominer et les autres pestes qui précipitent les choses humaines, eurent perverti le bon ordre et corrompu la République ; qu’un petit nombre se partagea tout ; que les ancêtres et les richesses se mirent au-dessus des lois ; que les nations purent se vendre et s’acheter, et que la bassesse des uns et l’insolence des autres se liguèrent pour que la vertu pauvre fût obscure et méprisée, elle fut contrainte à se replier sur soi-même et à tirer d’elle seule son éclat et sa vengeance. Alors donc, plus qu’auparavant, des hommes vécurent uniquement pour les lettres. Exclus de l’honneur de bien faire, ils se consolèrent dans la gloire de bien dire. Des écrivains employèrent une éloquence véhémente à rappeler les antiques institutions, à tonner sur les vices présents, à servir au moins la postérité, à pleurer sur la Patrie ; et ne pouvant, à travers les armes et les satellites, la délivrer avec le feu, ils soulagèrent leur bile généreuse sur le papier, et firent peut-être quelquefois rougir les esclaves et les oppresseurs."},{"label":"Text written by Claude","text":"J'arrive en fin de matinée. L'avion survole l'estuaire du Tage, large et gris-bleu comme une mer intérieure, et la lumière de novembre fait déjà son effet : basse, dorée, elle s'accroche aux façades comme si la ville la retenait. À la sortie de l'aéroport, il fait dix-sept degrés. À Paris, je portais une doudoune. Ici, je la noue autour de ma taille.\n\nMon logement est à Alfama, tout en haut d'une ruelle où deux personnes ne se croisent qu'en se serrant contre le mur. Le propriétaire me remet la clé en m'avertissant : « Ici, on ne se perd pas, on descend toujours vers le fleuve. » Il a raison, mais il ne dit pas qu'il faut d'abord monter.\n\nJe monte donc. Jusqu'au Castelo São Jorge, d'abord, où je grimpe sur les remparts. Lisbonne s'étale en dessous, un désordre de toits orange, de coupoles blanches et de grues de chantier, avec le fleuve au fond. Un vieil homme vend des marrons grillés dans un cornet de papier journal. Je lui en achète six, trop chauds, qui me brûlent les doigts. « Castanhas, c'est la saison », dit-il, comme si j'avais pu l'ignorer.\n\nJe redescends au hasard. Les azulejos défilent, bleus, verts ou jaune moutarde, parfois écaillés, souvent superbes. Du linge sèche aux fenêtres malgré l'humidité qui monte du fleuve. Dans une ruelle, une télévision hurle un match de football, et une femme en tablier me regarde passer sans curiosité, avec la tranquillité de ceux qui ont vu défiler des milliers de touristes.\n\nLe soir, je cherche un fado. Pas le plus célèbre, pas le plus cher : une petite salle voûtée où l'on sert du vin rouge dans des verres épais. Sur une chaise, une femme d'une cinquantaine d'années, châle noir sur les épaules, ferme les yeux avant de chanter. Je ne comprends pas un mot, et pourtant je comprends tout. Le mot saudade cesse d'être une notion de guide touristique."},{"label":"Mixed text (human opening, continued by Claude)","text":"On se plut à révérer des hommes qu’on voyait travailler dans les travaux communs, et travailler encore quand les autres se reposaient ; se distinguer de leurs citoyens par un talent de plus ; veiller sur les dangers encore lointains ; lire l’avenir dans le passé ; employer leur étude, leur expérience, leur mémoire, au salut public ; aussi vaillants que les autres et plus éclairés, servir la Patrie par la main et par le conseil. Comme ils étaient respectables, ils furent respectés, et ils devenaient magistrats, législateurs, capitaines. Les choses furent ainsi tant que l’on conserva les bonnes institutions, qu’il n’y eut parmi les hommes d’inégalité que de mérite, et que les talents, le travail et une vie innocente menaient à tout ce qu’un citoyen peut désirer justement. Bientôt, lorsque l’avarice, la mollesse, la soif de dominer et les autres pestes qui précipitent les choses humaines, eurent perverti le bon ordre et corrompu la République ; qu’un petit nombre se partagea tout ; que les ancêtres et les richesses se mirent au-dessus des lois ; que les nations purent se vendre et s’acheter, et que la bassesse des uns et l’insolence des autres se liguèrent pour que la vertu pauvre fût obscure et méprisée, elle fut contrainte à se replier sur soi-même et à tirer d’elle seule son éclat et sa vengeance. Alors donc, plus qu’auparavant, des hommes vécurent uniquement pour les lettres.\n\nIls s'y retirèrent comme dans une cité intérieure, où l'on n'entrait ni par la naissance ni par l'argent, et où nul décret ne pouvait les bannir. Tout leur était refusé au-dehors : ils firent de leur solitude un pays. Ils interrogèrent les anciens, qui ne flattaient personne ; ils s'entretinrent avec les morts, dont la compagnie ne coûte rien à l'orgueil. Ce qu'on ne leur permettait plus d'accomplir dans la place publique, ils l'écrivirent ; ce qu'ils ne pouvaient plus conseiller aux puissants, ils le dirent à la postérité.\n\nAinsi naquirent ces livres sévères, où la colère s'est faite élégante pour durer, où la vérité, chassée des tribunaux, a trouvé un asile dans la mesure d'une phrase. On y reconnaît encore le mépris des tyrans, la nostalgie des vertus anciennes, et cette fierté de l'homme qui, n'ayant plus rien à attendre de ses semblables, ne veut rien devoir qu'à lui-même.\n\nEt si les maîtres du jour les crurent inoffensifs, parce qu'ils étaient pauvres et sans armes, le temps se chargea de les détromper : les empires tombèrent, et les livres demeurèrent."}];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (x) => Math.round(x * 100) + "%";
+const nWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+const num = (n) => n.toLocaleString("en-US");
+
+let busy = false;
+function updateCount() {
+  const n = nWords($("text").value);
+  const ok = n >= LIMITS.minWords && n <= LIMITS.maxWords;
+  $("count").textContent = num(n) + (n === 1 ? " word" : " words") + " · minimum " + LIMITS.minWords + " · maximum " + num(LIMITS.maxWords);
+  $("count").className = n > LIMITS.maxWords ? "bad" : "";
+  $("go").disabled = !ok || busy;
+}
+$("text").addEventListener("input", updateCount);
+
+if (EXAMPLES.length) {
+  $("examples").append("Try an example: ");
+  for (const ex of EXAMPLES) {
+    const b = document.createElement("button");
+    b.textContent = ex.label;
+    b.onclick = () => { $("text").value = ex.text; updateCount(); $("text").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    $("examples").append(b);
+  }
+}
+
+function showError(msg) { $("error").textContent = msg; $("error").classList.add("on"); }
+
+async function run() {
+  busy = true; updateCount();
+  $("error").classList.remove("on"); $("result").classList.remove("on");
+  $("progress").classList.add("on"); $("fill").style.width = "4%";
+  try {
+    const res = await fetch("/detecteur/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: $("text").value }) });
+    if (!res.ok || !res.body) {
+      const e = await res.json().catch(() => ({}));
+      throw new Error(e.error || "The service is temporarily unavailable. Please try again in a moment.");
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", final = null;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "progress") $("fill").style.width = Math.max(4, Math.round((ev.done / ev.total) * 96)) + "%";
+        else if (ev.type === "error") throw new Error(ev.message);
+        else if (ev.type === "result") final = ev;
+      }
+    }
+    if (!final) throw new Error("The analysis was interrupted. Please try again.");
+    render(final);
+  } catch (e) {
+    showError(e.message || String(e));
+  } finally {
+    busy = false; updateCount(); $("progress").classList.remove("on");
+  }
+}
+$("go").addEventListener("click", run);
+
+function render(r) {
+  const code = r.verdict.code;
+  $("verdict").className = "verdict " + (code.startsWith("ia") ? "ai" : code.startsWith("humain") ? "human" : "mid");
+  $("vlabel").textContent = r.verdict.label;
+  const mixed = code === "mixte";
+  $("needle").style.left = Math.min(99, Math.max(1, (mixed ? r.shareAI : r.docProb) * 100)) + "%";
+  const size = num(r.words) + " words analyzed in " + Math.round(r.ms / 1000) + " s";
+  $("vsub").textContent = mixed
+    ? "The text contains both passages attributed to a human and passages attributed to AI (" + pct(r.shareAI) + " of the words). Details below · " + size
+    : "Estimated probability that the text is AI-written: " + pct(r.docProb) + " · share of the text attributed to AI: " + pct(r.shareAI) + " of the words · " + size;
+
+  // Zone neutre : aucun passage n'est colorié.
+  const neutral = code === "incertain" || code === "connu";
+  $("legend").style.display = neutral ? "none" : "";
+  $("ptable").style.display = neutral ? "none" : "";
+  if (neutral) {
+    $("vsub").textContent = (code === "connu"
+      ? "The model can recite this text almost word for word, which usually means a well-known published text rather than a freshly generated one. No conclusion is drawn"
+      : "The signals are not strong enough to tell whether this text is human- or AI-written, so no passage is highlighted") + " · " + size;
+    $("annotated").innerHTML = esc(r.text);
+  } else {
+    let html = "", pos = 0;
+    const rows = [];
+    r.passages.forEach((p, k) => {
+      html += esc(r.text.slice(pos, p.start));
+      const a = (0.1 + 0.5 * Math.min(1, Math.max(0, (p.confidence - 0.5) * 2))).toFixed(2);
+      const name = p.label === "ia" ? "AI" : "Human";
+      html += '<span class="p ' + p.label + '" style="--a:' + a + '"><span class="badge ' + p.label + '">' + name + " · " + pct(p.confidence) + "</span>";
+      let q = p.start;
+      for (let i = p.first; i < p.first + p.sentences; i++) {
+        const s = r.sentences[i];
+        html += esc(r.text.slice(q, s.start)) + '<span class="s" title="AI probability for this sentence: ' + pct(s.p) + '">' + esc(r.text.slice(s.start, s.end)) + "</span>";
+        q = s.end;
+      }
+      html += "</span>";
+      pos = p.end;
+      const words = nWords(r.text.slice(p.start, p.end));
+      const ex = r.text.slice(p.start, p.start + 70).replace(/\s+/g, " ");
+      rows.push("<tr><td class='num'>" + (k + 1) + "</td><td class='" + p.label + "'>" + name + "</td><td class='num'>" + pct(p.confidence) + "</td><td class='num'>" + words + "</td><td class='ex hide-s'>" + esc(ex) + "…</td></tr>");
+    });
+    html += esc(r.text.slice(pos));
+    $("annotated").innerHTML = html;
+    $("ptable").innerHTML = "<tr><th class='num'>#</th><th>Passage</th><th class='num'>Confidence</th><th class='num'>Words</th><th class='hide-s'>Opening</th></tr>" + rows.join("");
+  }
+  $("result").classList.add("on");
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+updateCount();
+</script>
+</body>
+</html>

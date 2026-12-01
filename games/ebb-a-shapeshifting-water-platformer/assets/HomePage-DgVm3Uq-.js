@@ -1,0 +1,1 @@
+import{u as a,j as r,N as e}from"./vendor-react-GL73W6L2.js";import{p as o}from"./index-CBrABtNi.js";import"./vendor-fa-CY8c60-5.js";import"./vendor-query-DLx71A7f.js";function u(){const{lang:t}=a();return r.jsx(e,{to:o("/",t),replace:!0})}export{u as default};

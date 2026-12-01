@@ -1,0 +1,1 @@
+import{j as r}from"./main-BRCGjUaX.js";import{R as s}from"./ResetPasswordForm-D9SaVFkk.js";import"./modulepreload-polyfill-B5Qt9EMX.js";import"./form-BUUAHHqD.js";const a=()=>r.jsx(s,{});export{a as default};

@@ -1,0 +1,1 @@
+function i(c,e=32){const n=c.trim(),o=n.split(/[:.\n]/)[0]?.trim()??"";if(o&&o.length<=e)return o;const l=n.split(/\s+/);let t="";for(const r of l){const s=t?`${t} ${r}`:r;if(s.length>e)break;t=s}return t||n.slice(0,e)}export{i as c};

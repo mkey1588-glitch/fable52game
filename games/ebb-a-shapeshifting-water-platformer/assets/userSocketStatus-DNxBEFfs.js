@@ -1,0 +1,1 @@
+import{J as n}from"./index-CBrABtNi.js";const s=n(e=>({status:"idle",setStatus:t=>e({status:t})}));function r(e){return e!=="idle"&&e!=="unavailable"}function a(){return s(e=>r(e.status))}export{s as a,a as u};

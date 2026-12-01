@@ -1,0 +1,1 @@
+import{j as r}from"./vendor-react-GL73W6L2.js";import{c as n}from"./index-CBrABtNi.js";import{I as a}from"./content-CgFV_6dn.js";function p({icon:s,to:o,className:t}){return r.jsxs("span",{"aria-hidden":!0,"data-to":o,className:n("hn-fly-arrow",t),children:[r.jsx(a,{icon:s}),r.jsx(a,{icon:s})]})}export{p as F};

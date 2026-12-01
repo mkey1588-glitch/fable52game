@@ -1,0 +1,1 @@
+import{ak as t,V as o,F as a}from"./index-CBrABtNi.js";const n="onetap_language_picked";function g(e){t.setItem(n,e)}function u(e,r){return o(e).lang!==a?!0:r===a&&t.getItem(n)===a}export{g as r,u as s};

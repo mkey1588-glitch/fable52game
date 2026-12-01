@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aussie Outback 4x4</title>
+<meta name="description" content="A free, open-source four-wheel-drive game in the Australian bush: low range, diff locks, mud that ruts, trucks that bend, and gold to dig. Play it in your browser or download it for Windows.">
+<meta property="og:title" content="Aussie Outback 4x4">
+<meta property="og:description" content="Low range, diff locks, mud that ruts and trucks that bend in the Victorian high country. Free and open source. Play in your browser or download for Windows.">
+<meta property="og:image" content="https://rust4x4.com/art/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0c0a">
+<style>
+  /* The game's own colours and lettering (ui/ui.css): red earth, ochre and bone on warm black. */
+  :root {
+    --ink: #0f0c0a; --soil: #17120e; --bone: #f2eadb; --dust: #b5a892; --ochre: #e58a2e; --clay: #c2461f;
+    --gum: #a9bda4; --line: rgba(242, 234, 219, 0.16);
+    --sign: "Bahnschrift", "DIN Alternate", "Oswald", "Arial Narrow", "Segoe UI", sans-serif;
+    --text: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 400 17px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, dl, dd, ul, figure { margin: 0; }
+  a { color: inherit; }
+  .wrap { width: min(1180px, 100% - 48px); margin: 0 auto; }
+  .kicker { font: 600 14px/1 var(--sign); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ochre); }
+  h2 { font: 700 clamp(34px, 4.4vw, 54px)/1 var(--sign); font-stretch: 75%; text-transform: uppercase; margin-top: 12px; }
+
+  /* ---- The top: the truck in the bush, the name, and the two ways in. */
+  header { position: relative; min-height: min(92vh, 860px); display: grid; align-items: center; overflow: hidden; }
+  header img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: drift 30s ease-out both; }
+  @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-1%, -1%); } }
+  @media (prefers-reduced-motion: reduce) { header img { animation: none; } }
+  header::after { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgba(10, 7, 5, 0.94) 0%, rgba(10, 7, 5, 0.74) 34%, rgba(10, 7, 5, 0.08) 72%),
+    linear-gradient(0deg, var(--ink) 0%, rgba(10, 7, 5, 0) 26%); }
+  header .wrap { position: relative; z-index: 1; padding: 72px 0; }
+  .mark { width: 26px; height: 26px; fill: var(--ochre); vertical-align: -6px; margin-right: 10px; }
+  .wordmark { font: 700 clamp(64px, 10.5vw, 132px)/0.86 var(--sign); font-stretch: 75%; text-transform: uppercase;
+    margin: 20px 0 26px; display: grid; justify-items: start; }
+  .wordmark span:first-child { font-size: 0.5em; letter-spacing: 0.16em; color: var(--dust); margin-bottom: 0.25em; }
+  .wordmark b { margin-top: 0.14em; padding: 0.06em 0.26em 0.02em 0.5em; font-size: 0.74em; color: var(--ink);
+    background: repeating-linear-gradient(-58deg, var(--ink) 0 0.09em, transparent 0.09em 0.2em) left / 0.3em 100% no-repeat, var(--ochre); }
+  .lede { max-width: 34em; font-size: 20px; color: var(--bone); }
+  .ways { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 36px; }
+  .way { display: block; min-width: 290px; padding: 18px 26px 18px 22px; text-decoration: none; border-left: 5px solid var(--ochre);
+    background: rgba(17, 13, 10, 0.82); transition: transform 0.12s ease-out, background 0.12s; }
+  .way b { display: block; font: 700 30px/1.1 var(--sign); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em; }
+  .way small { display: block; margin-top: 6px; font-size: 14px; color: var(--dust); }
+  .way.first { background: var(--ochre); color: var(--ink); border-left-color: var(--ink); }
+  .way.first small { color: rgba(15, 12, 10, 0.78); }
+  .way:hover, .way:focus-visible { transform: translateY(-2px); outline: none; }
+  .way:not(.first):hover, .way:not(.first):focus-visible { background: rgba(60, 36, 16, 0.92); }
+  .build { margin-top: 26px; font: 600 13px/1 var(--sign); letter-spacing: 0.18em; text-transform: uppercase; color: var(--dust); }
+
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  section > .wrap > p.intro { max-width: 46em; margin-top: 16px; color: var(--dust); font-size: 18px; }
+
+  /* ---- The tracks. */
+  .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 40px; }
+  .track { background: var(--soil); border-top: 4px solid var(--ochre); }
+  .track img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+  .track div { padding: 20px 22px 24px; }
+  .track h3 { font: 700 30px/1.05 var(--sign); font-stretch: 75%; text-transform: uppercase; }
+  .track p { margin-top: 10px; color: var(--dust); font-size: 16px; }
+  .track dl { display: flex; gap: 28px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .track dt { font: 600 12px/1 var(--sign); letter-spacing: 0.18em; text-transform: uppercase; color: var(--dust); }
+  .track dd { font: 700 20px/1.2 var(--sign); font-stretch: 75%; margin-top: 6px; }
+
+  /* ---- What is in it. */
+  .bits { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px 44px; margin-top: 40px; }
+  .bits h3 { font: 700 21px/1.15 var(--sign); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.03em; padding-left: 14px;
+    border-left: 3px solid var(--ochre); }
+  .bits p { margin-top: 10px; color: var(--dust); font-size: 16px; }
+
+  /* ---- Pictures of what is new. */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 40px; }
+  .shots figure { background: var(--soil); border-top: 4px solid var(--ochre); }
+  .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shots figcaption { padding: 12px 16px 14px; color: var(--dust); font-size: 15px; }
+
+  /* ---- The two versions, side by side. */
+  table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 16px; }
+  th { text-align: left; padding: 0 16px 12px 0; font: 600 13px/1 var(--sign); letter-spacing: 0.18em; text-transform: uppercase; color: var(--dust); }
+  td { padding: 12px 16px 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { color: var(--dust); width: 26%; }
+  .get { display: inline-block; margin-top: 30px; margin-right: 14px; padding: 12px 22px; text-decoration: none;
+    font: 700 20px/1 var(--sign); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); background: var(--ochre); }
+  .get.second { color: var(--bone); background: none; border: 1px solid var(--dust); }
+  .get:hover, .get:focus-visible { filter: brightness(1.12); outline: none; }
+  kbd { display: inline-block; min-width: 1.9em; padding: 1px 7px; margin-right: 3px; text-align: center; font: 600 14px/1.5 var(--text);
+    border: 1px solid var(--dust); border-radius: 4px; }
+
+  footer { padding: 54px 0 70px; border-top: 1px solid var(--line); color: var(--dust); font-size: 15px; }
+  footer p { max-width: 62em; margin-top: 12px; }
+  footer a { color: var(--bone); }
+</style>
+
+<header>
+  <img src="art/hero.jpg" alt="A red ute driving into a creek ford among gum trees, leaving ruts in the clay behind it.">
+  <div class="wrap">
+    <p class="kicker"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 L11 10 L16 18 L20 12 L30 26 Z"/><circle cx="24" cy="7" r="3"/></svg>Victorian High Country</p>
+    <h1 class="wordmark"><span>Aussie</span><span>Outback</span><b>4x4</b></h1>
+    <p class="lede">A four-wheel-drive game in the Australian bush. Low range, diff locks and aired-down tyres;
+      red clay, bog holes, rock steps and creek crossings; and nobody else out here.</p>
+    <div class="ways">
+      <a class="way first" href="play/">
+        <b>Play in your browser</b>
+        <small>The whole game, in Edge or Chrome on a desktop PC. Streams as you drive, and keeps what it has downloaded.</small>
+      </a>
+      <a class="way" href="download/AussieOutback4x4-windows.zip?v=533366942d" download>
+        <b>Download for Windows</b>
+        <small>The whole game. Windows 10 or 11, 64-bit. <span data-size>207 MB</span>, then 1.3 GB of maps the first time you play.</small>
+      </a>
+      <a class="way" href="download/AussieOutback4x4.apk?v=bfcc935ba9" download>
+        <b>Download for Android</b>
+        <small>An early test build, for a recent phone. <span data-apk-size>209 MB</span>, then 1.3 GB of maps the first time you play.</small>
+      </a>
+    </div>
+    <p class="build">Alpha <span data-version>0.2</span> &nbsp;·&nbsp; free &nbsp;·&nbsp; <a href="https://github.com/SamG-Coder/aussie-outback-4x4">open source</a> &nbsp;·&nbsp; no account, no ads</p>
+  </div>
+</header>
+
+<section id="new">
+  <div class="wrap">
+    <p class="kicker">Alpha 0.2</p>
+    <h2>What is new</h2>
+    <p class="intro">The first alpha, and the first with its source open: the game and its engine are on
+      <a href="https://github.com/SamG-Coder/aussie-outback-4x4">GitHub</a> under the MIT licence.
+      The browser version, the Windows download and the Android app all have it. The Android app is an early test build
+      that has not yet been run on a real phone.</p>
+    <div class="shots">
+      <figure><img src="art/yard.jpg" alt="Used trucks parked in a row in a dirt yard, each with a price board in front of it." loading="lazy">
+        <figcaption>Ironbark Motors: today's used trucks, each with its price out the front.</figcaption></figure>
+      <figure><img src="art/damage.jpg" alt="A white wagon against a striped barrier, its bull bar and front bumper lying on the ground." loading="lazy">
+        <figcaption>The crash-test pad: the bull bar and bumper have come off.</figcaption></figure>
+      <figure><img src="art/mud.jpg" alt="A white wagon spattered with mud, sunk in red ruts in the rain." loading="lazy">
+        <figcaption>Bogged in Blackwood Gully, in ruts it dug itself.</figcaption></figure>
+      <figure><img src="art/night.jpg" alt="Headlights lighting a dirt track through forest at night." loading="lazy">
+        <figcaption>After dark, on the head lamps.</figcaption></figure>
+    </div>
+    <div class="bits">
+      <div><h3>Monster trucks</h3><p>New since the alpha. In a free drive, stand any of the fifty trucks on a tube frame, planetary axles
+        and tyres 1.68 m high. It keeps its own body and whatever you bolt to it, and the axles and shocks move with the wheels.</p></div>
+      <div><h3>Bulldust Bowl</h3><p>New since the alpha. A showground in red outback country: two mud pits, five jumps from a hop to a
+        big-air ramp over a row of wrecks, and a steel loop.</p></div>
+      <div><h3>A free drive you set up</h3><p>New since the alpha. Choose a truck, build it from its own kit and paint it, then choose
+        the map, the time of day and the weather. Damage can be switched off, and the map started again from the pause menu.</p></div>
+      <div><h3>A living to make</h3><p>A story with three kept games. An old truck, a block of land you owe for, and a metal detector:
+        dig gold beside the tracks, carry it home in the tray, and sell it by weight in Ironbark Flat.</p></div>
+      <div><h3>Fifty trucks</h3><p>Each built of its own pieces, with bull bars, lifts, tyres, trays and snorkels that change how it drives.</p></div>
+      <div><h3>A used-truck yard</h3><p>Ironbark Motors, across the road from the town. Six trucks a day, each with its price on a board in front,
+        and a different six tomorrow. Walk up and look one over.</p></div>
+      <div><h3>Buying on a bill</h3><p>Parts, paint and repairs go in a cart. The bill shows what it does to your debt, your Friday repayment
+        and your interest before you say yes.</p></div>
+      <div><h3>Damage by force</h3><p>Every blow is measured in kilonewtons and each piece has its own strength. Pieces scuff, dent,
+        hang loose and come off, and a bull bar takes the hit for the lamps behind it.</p></div>
+      <div><h3>Damage that matters</h3><p>Broken lamps go out, bent running gear pulls the steering, and a stove-in grille costs you power.
+        It stays on the truck until Motor Spares mends it.</p></div>
+      <div><h3>Mud that ruts</h3><p>Tyres press ruts that stay, and the wheels behind ride in them. A spinning wheel digs itself down.
+        Mud shines wet, cracks dry at its edges, and pools brown water.</p></div>
+      <div><h3>Mud that flies</h3><p>Clods and spatter leave the tyre the way the tread is going, and mark the ground where they land.</p></div>
+      <div><h3>Your buttons on the screen</h3><p>Hints follow what is in your hands: keys and mouse, Xbox or PlayStation, swapped the moment you change.</p></div>
+    </div>
+    <p class="intro"><a href="https://github.com/SamG-Coder/aussie-outback-4x4/blob/main/CHANGELOG.md">The full notes</a>, with what is still rough.</p>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <p class="kicker">Where you drive</p>
+    <h2>Three tracks and the road between</h2>
+    <p class="intro">You start at The Crossroads, a dirt main road through the high country. Each track has a trailhead on it:
+      drive into the ring, choose the time of day and the weather, and take it as free roam or timed laps.</p>
+    <div class="tracks">
+      <article class="track">
+        <img src="art/wombat.jpg" alt="A red ute wading a creek crossing in open forest." loading="lazy">
+        <div>
+          <h3>Wombat Creek Track</h3>
+          <p>A washed-out fire trail through stringybark and manna gum: two creek fords, bog holes, rock steps and ruts cut by a wet winter.</p>
+          <dl><div><dt>Track</dt><dd>Fire trail</dd></div><div><dt>Length</dt><dd>3.5 km</dd></div></dl>
+        </div>
+      </article>
+      <article class="track">
+        <img src="art/granite.jpg" alt="A tray-back four-wheel drive on a pale, stony track through snow gums." loading="lazy">
+        <div>
+          <h3>Granite Ridge</h3>
+          <p>High, steep, stony country. Slabs and ledges up and over the ridge, dry underfoot: low range, lockers in, and pick your line.</p>
+          <dl><div><dt>Track</dt><dd>Rock crawl</dd></div><div><dt>Length</dt><dd>5.0 km</dd></div></dl>
+        </div>
+      </article>
+      <article class="track">
+        <img src="art/blackwood.jpg" alt="A white wagon in red mud on a wet forest track, in rain." loading="lazy">
+        <div>
+          <h3>Blackwood Gully</h3>
+          <p>Low, wet forest along a creek. Sixteen bog holes with deep ruts and washouts between them: keep your momentum and air the tyres down.</p>
+          <dl><div><dt>Track</dt><dd>Mud run</dd></div><div><dt>Length</dt><dd>4.5 km</dd></div></dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="truck">
+  <div class="wrap">
+    <p class="kicker">What you drive with</p>
+    <h2>A truck that works like one</h2>
+    <div class="bits">
+      <div><h3>Transfer case</h3><p>2H, 4H and 4L. Low range multiplies the engine's pull for climbs, bog holes and rock steps.</p></div>
+      <div><h3>Diff locks</h3><p>Rear, then front and rear. With open diffs a lifted wheel spins away your drive; locked, the others keep pulling.</p></div>
+      <div><h3>Tyre pressure</h3><p>Air down to float over mud and sand, and back up for the hard stuff.</p></div>
+      <div><h3>Hill descent</h3><p>Holds the truck back on steep drops, a wheel at a time, so you can stay off the brake.</p></div>
+      <div><h3>Ground that gives</h3><p>Clay, mud, bog, leaf litter, gravel, rock and water each grip, sink and spray differently, and rain changes all of them.</p></div>
+      <div><h3>Day, dusk and night</h3><p>Pick the hour and the weather for each track. After dark the high beams come on, and the tail lamps light under braking.</p></div>
+      <div><h3>The bush</h3><p>Manna gum, stringybark, ironbark, wattle, tree ferns, grass trees and bracken, each planted where it would grow.</p></div>
+      <div><h3>Keyboard or controller</h3><p>Keyboard and mouse, Xbox-style pads, and PlayStation controllers by USB or Bluetooth.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="versions">
+  <div class="wrap">
+    <p class="kicker">Three ways to play</p>
+    <h2>Browser, Windows or Android</h2>
+    <table>
+      <thead><tr><th></th><th>In your browser</th><th>Windows download</th><th>Android app</th></tr></thead>
+      <tbody>
+        <tr><td>What is in it</td><td>The whole game: the story, the town, fifty trucks, damage and repairs</td><td>The whole game</td><td>The whole game, untested on a real phone</td></tr>
+        <tr><td>Needs</td><td>Edge or Chrome on a desktop or laptop with a dedicated graphics card (it uses WebGPU)</td><td>Windows 10 or 11, 64-bit, a graphics card with 6 GB or more</td><td>Android 9 or later on a recent, fast phone. An early test build: it has been run on an emulated phone and not yet on a real one, and may be slow</td></tr>
+        <tr><td>Size</td><td>About 50 MB to start, and some 300 MB in the first minute of a new map as the bush around you comes in</td><td><span data-size>207 MB</span> to download, then 1.2 GB of maps the first time you play. An update is the small download again, and of a map only what has changed</td><td><span data-apk-size>209 MB</span> to download, then 1.2 GB of maps the first time you play, kept on the phone</td></tr>
+        <tr><td>Sound</td><td>The same sounds, once you have pressed a key or clicked</td><td>Engine, tyres on every surface, water, brush, and the bush itself</td><td>The same</td></tr>
+        <tr><td>Changing maps</td><td>The page loads again for each map</td><td>A few seconds behind a loading screen</td><td>A few seconds behind a loading screen</td></tr>
+        <tr><td>Played again</td><td>What you have already downloaded is kept by your browser, and not fetched twice</td><td>Nothing to download unless a map has changed</td><td>Nothing to download unless a map has changed</td></tr>
+        <tr><td>Kept games</td><td>Three, kept by your browser on this computer</td><td>Three, kept in the game's folder</td><td>Best laps, kept in the app's folder</td></tr>
+      </tbody>
+    </table>
+    <a class="get" href="play/">Play in your browser</a>
+    <a class="get second" href="download/AussieOutback4x4-windows.zip?v=533366942d" download>Download for Windows</a>
+    <a class="get second" href="download/AussieOutback4x4.apk?v=bfcc935ba9" download>Download for Android</a>
+    <p class="intro" style="margin-top: 26px">To run the download: unzip it anywhere and open <b>AussieOutback4x4.exe</b>. The first time, it fetches its maps
+      before it starts, and its loading screen says how far along that is. Windows may ask before running a program it has not seen before; choose <b>More info</b>, then <b>Run anyway</b>.</p>
+    <p class="intro">On Android: open the file once it has downloaded. The phone asks whether the browser or the files app may install apps; allow it,
+      and install. It is not in a shop, so the phone may warn about it first. The game is driven with the controls on the screen, held on its side,
+      or with a controller, which hides them.</p>
+  </div>
+</section>
+
+<section id="controls">
+  <div class="wrap">
+    <p class="kicker">How to drive it</p>
+    <h2>Controls</h2>
+    <table>
+      <thead><tr><th></th><th>Keyboard and mouse</th><th>Controller</th></tr></thead>
+      <tbody>
+        <tr><td>Throttle, brake</td><td><kbd>W</kbd> <kbd>S</kbd></td><td><kbd>R2</kbd> <kbd>L2</kbd></td></tr>
+        <tr><td>Steer</td><td><kbd>A</kbd> <kbd>D</kbd></td><td>Left stick</td></tr>
+        <tr><td>2H, 4H, 4L</td><td><kbd>T</kbd></td><td><kbd>□</kbd></td></tr>
+        <tr><td>Diff locks</td><td><kbd>G</kbd></td><td><kbd>✕</kbd></td></tr>
+        <tr><td>Air the tyres down, up</td><td><kbd>Y</kbd></td><td>D-pad up</td></tr>
+        <tr><td>Handbrake</td><td><kbd>Space</kbd></td><td><kbd>○</kbd></td></tr>
+        <tr><td>Look round</td><td>Click, then the mouse</td><td>Right stick</td></tr>
+        <tr><td>Enter a trailhead, in its ring</td><td>Hold <kbd>Enter</kbd>, or click the banner</td><td>Hold <kbd>✕</kbd></td></tr>
+        <tr><td>Back on the track</td><td><kbd>R</kbd></td><td><kbd>△</kbd></td></tr>
+        <tr><td>Pause</td><td><kbd>Esc</kbd></td><td><kbd>Options</kbd></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="kicker">Credits</p>
+    <p>The truck is the <a href="https://sketchfab.com/3d-models/2024-ford-f-150-raptor-r-91aedf1119724f3396dcfe87686545c1">2024 Ford F-150 Raptor R</a>
+      by Ddiaz Design, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. It has been adapted for the game
+      (scaled, its parts joined, its rear lamps given a material of their own), and the adapted model is shared under the same licence.
+      Ford, F-150 and Raptor are trademarks of Ford Motor Company, which has no part in this game.</p>
+    <p>Because of that licence the game is free and non-commercial: nothing is sold here and there are no ads.</p>
+    <p>The fifty trucks of the story are the game's own, made by its tools. The game's code is open source under the MIT licence:
+      <a href="https://github.com/SamG-Coder/aussie-outback-4x4">github.com/SamG-Coder/aussie-outback-4x4</a>.</p>
+    <p>Built on the <a href="https://github.com/SamG-Coder/solstice">Solstice</a> engine. The land, the tracks and everything that grows are generated;
+      the sounds were made with the MOSS-SoundEffect model. This is an alpha: expect rough edges.</p>
+    <p>&copy; 2026 Aussie Outback 4x4.</p>
+  </div>
+</footer>
+</html>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62b8e2229529d95',t:'MTc5NjA1OTU2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b8e2229529d95',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

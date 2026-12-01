@@ -1,0 +1,1 @@
+import{j as r}from"./vendor-react-GL73W6L2.js";import{c as t}from"./index-CBrABtNi.js";function i({className:e,style:o}){return r.jsx("div",{"aria-hidden":"true",className:t("skeleton-sweep relative overflow-hidden rounded-md bg-fg/8",e),style:o})}export{i as S};

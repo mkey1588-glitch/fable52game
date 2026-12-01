@@ -1,0 +1,1 @@
+import{j as r}from"./vendor-react-GL73W6L2.js";import{u as s,S as i}from"./index-CBrABtNi.js";import{L as e}from"./Link-CD9UI9WL.js";function c(n,a){const{i18n:o}=s();return i(n,o.language,a)}function l({to:n,children:a}){return r.jsx(e,{to:n,underline:"always",children:a})}function m(n){return n.replace(/<\/?[a-z][\w-]*>/gi,"")}export{l as C,m as p,c as u};

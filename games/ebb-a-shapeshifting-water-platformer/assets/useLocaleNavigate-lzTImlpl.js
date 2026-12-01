@@ -1,0 +1,1 @@
+import{c as i,u,r as f}from"./vendor-react-GL73W6L2.js";import{p as t}from"./index-CBrABtNi.js";function m(){const e=i(),{lang:s}=u();return f.useCallback((a,r)=>{if(typeof a=="number"){e(a);return}if(typeof a=="string"){a.startsWith("/")?e(t(a,s),r):e(a,r);return}a.pathname?.startsWith("/")?e(t(a,s),r):e(a,r)},[e,s])}export{m as u};

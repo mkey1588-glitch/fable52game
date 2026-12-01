@@ -1,0 +1,1 @@
+import{j as a}from"./vendor-react-GL73W6L2.js";import{A as m}from"./Avatar-BEqhG7xt.js";function u({user:r,size:e="sm",className:t}){return a.jsx(m,{user:{username:r.username,profile_picture:r.profile_picture_url??null},size:e,className:t})}export{u as M};

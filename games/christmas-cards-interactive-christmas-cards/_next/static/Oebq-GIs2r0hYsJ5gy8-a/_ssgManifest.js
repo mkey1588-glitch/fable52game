@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fbook-gift\u002F[id]","\u002Ffoil-studio\u002F[id]","\u002Fpeel-off-card\u002F[id]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

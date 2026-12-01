@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>重庆（试玩版）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="浏览器里的重庆观光：李子坝轻轨穿楼、洪崖洞夜景。飞着看、坐轻轨看、开车看。A sightseeing trip through Chongqing in your browser: the monorail through the building at Liziba, and Hongyadong by night.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="重庆（试玩版）· Chongqing in your browser">
+<meta property="og:description" content="浏览器里的重庆观光：李子坝轻轨穿楼、洪崖洞夜景。A sightseeing trip through Chongqing: the train through the building, and Hongyadong by night.">
+<meta property="og:image" content="https://lab.ytdeepsea.com/games/chongqing/preview.jpg">
+<meta property="og:url" content="https://lab.ytdeepsea.com/games/chongqing/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="./cover-1.webp">
+<link rel="preload" as="font" type="font/woff2" href="./font/serif-sub.woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?v=5b247503af">
+<link rel="canonical" href="https://lab.ytdeepsea.com/games/chongqing/">
+<meta property="og:site_name" content="Gary 的深海 AI 视频实验室">
+</head>
+<body>
+<div id="load">
+  <div id="cover"><img id="cover-1" src="./cover-1.webp" alt="" width="1600" height="900"><img id="cover-2" src="./cover-2.webp" alt="" width="1600" height="900" fetchpriority="low"></div>
+  <div id="load-shade"></div>
+  <div id="load-main">
+    <div id="load-en">CHONGQING</div>
+    <div id="load-title">重庆</div>
+    <div id="load-sub"><span class="zh">李子坝轻轨穿楼 · 洪崖洞夜景</span><span class="en">The train through the building · Hongyadong by night</span></div>
+    <div id="load-prog"><div id="load-bar"><div id="load-fill"></div></div><div id="load-text"></div></div>
+    <button id="start" type="button"><span class="zh">开始游览</span><span class="en">Begin</span></button>
+  </div>
+  <div id="load-note"><span class="desk"><span class="zh">电脑上用 Chrome 最好 · 先下约 17 MB 就能进，高清画面进去以后接着下</span><span class="en">Best in desktop Chrome · about 17 MB to get in, the sharp textures follow</span></span><span class="mob"><span class="zh">手机先下约 15 MB 就能进 · 能自动游览、开车、跑计时赛</span><span class="en">About 15 MB to get in on phones · tour, drive and race</span></span><a href="./credits.html"><span class="zh">素材来源</span><span class="en">Credits</span></a><a id="lab-link" href="https://lab.ytdeepsea.com/radar/?utm_source=chongqing-game&amp;utm_medium=start" target="_blank" rel="noopener"><span class="zh">深海 AI 情报站 · 这个游戏怎么做的</span><span class="en">DeepSea AI Lab · how this was made</span></a></div>
+</div>
+<div id="gate" class="off">
+  <div id="gate-title"></div>
+  <div id="gate-text"></div>
+  <img id="gate-img" src="./preview.jpg" alt="" width="960" height="540" loading="lazy">
+  <div id="gate-btns"><button id="gate-copy" type="button"></button><button id="gate-go" type="button"></button></div>
+</div>
+<div id="hud"><div id="mode-name"></div><div id="spd"><span id="spd-n">0</span><small>km/h</small></div></div>
+<div id="tip"></div>
+<div id="bar"></div>
+<div id="card"><div id="card-title"></div><div id="card-en"></div><div id="card-text"></div></div>
+<canvas id="map" width="300" height="166"></canvas>
+<canvas id="xf" width="2" height="2"></canvas>
+<div id="photo"><div id="photo-tip"></div><button id="shutter" type="button" aria-label="拍照 Take photo"></button><button id="photo-x" type="button" aria-label="退出拍照 Exit photo mode">×</button></div>
+<div id="pad"><div id="pad-steer"><i class="l"></i><i class="r"></i><div id="pad-knob"></div></div><button id="pad-r" type="button"><span class="zh">回到路上</span><span class="en">Reset</span></button><button id="pad-hb" type="button"><span class="zh">手刹</span><span class="en">Drift</span></button><button id="pad-brk" type="button"><span class="zh">刹车</span><span class="en">Brake</span></button><button id="pad-gas" type="button"><span class="zh">油门</span><span class="en">Gas</span></button></div>
+<div id="rotate"><div id="rotate-ico"></div><div><span class="zh">横过来开，看得更宽</span><span class="en">Turn sideways for a wider view</span></div></div>
+<div id="race-hud"><div id="race-time">0.00</div><div id="race-sub"><span id="race-cp"></span><span id="race-split"></span></div><div id="race-dist"></div></div>
+<div id="race-big"></div>
+<div id="race-panel"></div>
+<div id="flash"></div>
+<div id="toast"></div>
+<script type="module" src="./js/boot.js?v=5b247503af"></script>
+</body>
+</html>

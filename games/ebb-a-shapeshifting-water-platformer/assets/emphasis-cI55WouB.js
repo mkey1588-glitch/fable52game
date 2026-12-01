@@ -1,0 +1,1 @@
+import{j as e,r as a}from"./vendor-react-GL73W6L2.js";function m(s,o="font-semibold text-fg"){const t=s.split("**");return t.length<3?s:t.map((n,r)=>r%2===1?e.jsx("strong",{className:o,children:n},r):e.jsx(a.Fragment,{children:n},r))}export{m as r};

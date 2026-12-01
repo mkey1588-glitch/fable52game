@@ -1,0 +1,1 @@
+import{q as r}from"./vendor-query-DLx71A7f.js";import{k as s}from"./index-CBrABtNi.js";const m=()=>r({queryKey:["games"],queryFn:s.list}),y=e=>r({queryKey:["game",e],queryFn:()=>s.get(Number(e))});export{m as a,y as g};

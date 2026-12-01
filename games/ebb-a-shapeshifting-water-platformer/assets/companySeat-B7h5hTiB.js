@@ -1,0 +1,1 @@
+const s=new Set(["active","comped"]);function t(n){const e=n?.organization;return!e||e.uses_seat!==!1||!s.has(e.billing_status??"")?null:e.role==="owner"||e.role==="admin"?"self":"ask"}const a="/settings/company";export{a as C,t as c};

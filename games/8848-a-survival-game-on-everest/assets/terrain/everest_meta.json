@@ -1,0 +1,481 @@
+{
+  "minElev": 2000.0,
+  "maxElev": 9000.0,
+  "sunAzimuthDeg": 262.0,
+  "sunElevationDeg": 26.0,
+  "summitLat": 27.989048,
+  "summitLon": 86.925559,
+  "summitUTM": [
+    492680.0,
+    3095991.41
+  ],
+  "crs": "EPSG:32645",
+  "pixelConvention": {
+    "row0": "minZ (North)",
+    "col0": "minX (West)",
+    "u": "(x - minX) / (maxX - minX)",
+    "v": "(z - minZ) / (maxZ - minZ)",
+    "coordSystem": "+X East, +Y Up (meters ASL), +Z South (right-handed Y-up)",
+    "compassBearing": "0=North (-Z), 90=East (+X), 180=South (+Z), 270=West (-X); forward=(sin(rad), 0, -cos(rad))",
+    "demDecode": "h = minElev + (((R << 8) | G) / 65535) * (maxElev - minElev); decode 4 texels BEFORE bilinear lerp"
+  },
+  "levels": {
+    "corridor": {
+      "minX": -11500.0,
+      "maxX": 1500.0,
+      "minZ": -3500.0,
+      "maxZ": 7500.0,
+      "size": 2048,
+      "dem": "/assets/terrain/corridor_dem.webp",
+      "aux1": "/assets/terrain/corridor_aux1.webp",
+      "aux2": "/assets/terrain/corridor_aux2.webp",
+      "normal": "/assets/terrain/corridor_normal.webp"
+    },
+    "region": {
+      "minX": -16000.0,
+      "maxX": 10000.0,
+      "minZ": -11000.0,
+      "maxZ": 13000.0,
+      "size": 2048,
+      "dem": "/assets/terrain/region_dem.webp",
+      "aux1": "/assets/terrain/region_aux1.webp",
+      "aux2": "/assets/terrain/region_aux2.webp",
+      "normal": "/assets/terrain/region_normal.webp"
+    },
+    "far": {
+      "minX": -100000.0,
+      "maxX": 100000.0,
+      "minZ": -100000.0,
+      "maxZ": 100000.0,
+      "size": 512,
+      "dem": "/assets/terrain/far_dem.webp",
+      "aux1": "/assets/terrain/far_aux1.webp",
+      "aux2": "/assets/terrain/far_aux2.webp",
+      "normal": "/assets/terrain/far_normal.webp"
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "summit",
+      "name": "Everest Summit",
+      "nativeName": "Sagarmatha / Chomolungma",
+      "subtitle": "Roof of the World \u00b7 SW Face Exit",
+      "x": 0.0,
+      "z": 0.0,
+      "elev": 8849.0,
+      "landRadius": 35.0,
+      "launchPos": [
+        -10.4,
+        8844.9,
+        6.0
+      ],
+      "launchYawDeg": 240.0,
+      "slopeDeg": 15.11,
+      "launchSlopeDeg": 17.2,
+      "distFromSummitKm": 0.0,
+      "dropFromSummitM": 0.0,
+      "glideNeeded": 0.0,
+      "type": "summit"
+    },
+    {
+      "id": "camp2",
+      "name": "Camp II \u00b7 Western Cwm",
+      "nativeName": "Advanced Base Camp",
+      "subtitle": "Upper Glacial Valley \u00b7 Western Cwm",
+      "x": -2600.0,
+      "z": 850.0,
+      "elev": 6391.8,
+      "landRadius": 75.0,
+      "launchPos": [
+        -3200.0,
+        6816.1,
+        1550.0
+      ],
+      "launchYawDeg": 328.0,
+      "slopeDeg": 0.0,
+      "launchSlopeDeg": 31.9,
+      "distFromSummitKm": 2.74,
+      "dropFromSummitM": 2457.2,
+      "glideNeeded": 1.11,
+      "type": "high_camp"
+    },
+    {
+      "id": "camp1",
+      "name": "Camp I \u00b7 Icefall Rim",
+      "nativeName": "Western Cwm Portal",
+      "subtitle": "Brink of the Khumbu Icefall",
+      "x": -4940.0,
+      "z": 420.0,
+      "elev": 6040.8,
+      "landRadius": 65.0,
+      "launchPos": [
+        -4400.0,
+        6315.3,
+        -400.0
+      ],
+      "launchYawDeg": 302.1,
+      "slopeDeg": 0.0,
+      "launchSlopeDeg": 39.0,
+      "distFromSummitKm": 4.96,
+      "dropFromSummitM": 2808.2,
+      "glideNeeded": 1.77,
+      "type": "icefall_gate"
+    },
+    {
+      "id": "base_camp",
+      "name": "Everest Base Camp",
+      "nativeName": "Khumbu Glacier \u00b7 EBC",
+      "subtitle": "South Base Camp \u00b7 Foot of the Icefall",
+      "x": -6450.0,
+      "z": -1700.0,
+      "elev": 5324.5,
+      "landRadius": 110.0,
+      "launchPos": [
+        -6200.0,
+        5619.1,
+        -2550.0
+      ],
+      "launchYawDeg": 224.6,
+      "slopeDeg": 0.0,
+      "launchSlopeDeg": 35.0,
+      "distFromSummitKm": 6.67,
+      "dropFromSummitM": 3524.5,
+      "glideNeeded": 1.89,
+      "type": "base_camp"
+    },
+    {
+      "id": "gorak_shep",
+      "name": "Gorak Shep",
+      "nativeName": "Kala Patthar Basin",
+      "subtitle": "Sandy Glacial Lakebed \u00b7 Sherpa Lodges",
+      "x": -9500.0,
+      "z": 800.0,
+      "elev": 5149.1,
+      "landRadius": 120.0,
+      "launchPos": [
+        -9600.0,
+        5507.3,
+        -150.0
+      ],
+      "launchYawDeg": 180.0,
+      "slopeDeg": 0.0,
+      "launchSlopeDeg": 31.3,
+      "distFromSummitKm": 9.53,
+      "dropFromSummitM": 3699.9,
+      "glideNeeded": 2.58,
+      "type": "settlement"
+    }
+  ],
+  "peaks": [
+    {
+      "id": "everest",
+      "name": "Mount Everest",
+      "nativeName": "Sagarmatha / Chomolungma",
+      "x": 0.0,
+      "z": 0.0,
+      "elev": 8849.0,
+      "terrainElev": 8849.0
+    },
+    {
+      "id": "lhotse",
+      "name": "Lhotse",
+      "nativeName": "Lhotse",
+      "x": 675.0,
+      "z": 3025.0,
+      "elev": 8516.0,
+      "terrainElev": 8514.5
+    },
+    {
+      "id": "nuptse",
+      "name": "Nuptse",
+      "nativeName": "Nuptse",
+      "x": -3800.0,
+      "z": 2375.0,
+      "elev": 7861.0,
+      "terrainElev": 7859.6
+    },
+    {
+      "id": "makalu",
+      "name": "Makalu",
+      "nativeName": "Makalu",
+      "x": 16010.6,
+      "z": 10793.8,
+      "elev": 8485.0,
+      "terrainElev": 8052.6
+    },
+    {
+      "id": "cho_oyu",
+      "name": "Cho Oyu",
+      "nativeName": "Cho Oyu",
+      "x": -26040.6,
+      "z": -11980.6,
+      "elev": 8188.0,
+      "terrainElev": 7999.1
+    },
+    {
+      "id": "pumori",
+      "name": "Pumori",
+      "nativeName": "Pumo Ri",
+      "x": -9625.0,
+      "z": -2975.0,
+      "elev": 7161.0,
+      "terrainElev": 7106.3
+    },
+    {
+      "id": "changtse",
+      "name": "Changtse",
+      "nativeName": "Changtse",
+      "x": -1025.0,
+      "z": -3900.0,
+      "elev": 7543.0,
+      "terrainElev": 7483.0
+    },
+    {
+      "id": "ama_dablam",
+      "name": "Ama Dablam",
+      "nativeName": "Ama Dablam",
+      "x": -6364.2,
+      "z": 14090.3,
+      "elev": 6812.0,
+      "terrainElev": 6356.6
+    },
+    {
+      "id": "kala_patthar",
+      "name": "Kala Patthar",
+      "nativeName": "Kala Patthar",
+      "x": -9550.0,
+      "z": -735.0,
+      "elev": 5644.0,
+      "terrainElev": 5598.6
+    },
+    {
+      "id": "lingtren",
+      "name": "Lingtren",
+      "nativeName": "Lingtren",
+      "x": -8700.0,
+      "z": -2925.0,
+      "elev": 6749.0,
+      "terrainElev": 6513.3
+    },
+    {
+      "id": "khumbutse",
+      "name": "Khumbutse",
+      "nativeName": "Khumbutse",
+      "x": -5225.0,
+      "z": -3550.0,
+      "elev": 6665.0,
+      "terrainElev": 6487.5
+    }
+  ],
+  "icefallZone": {
+    "minElev": 5370.0,
+    "maxElev": 6030.0,
+    "centerline": [
+      [
+        -4880.0,
+        -150.0,
+        6003.1
+      ],
+      [
+        -4980.0,
+        -380.0,
+        5956.2
+      ],
+      [
+        -5120.0,
+        -620.0,
+        5850.9
+      ],
+      [
+        -5300.0,
+        -840.0,
+        5725.4
+      ],
+      [
+        -5520.0,
+        -1040.0,
+        5626.8
+      ],
+      [
+        -5760.0,
+        -1210.0,
+        5487.9
+      ],
+      [
+        -5980.0,
+        -1370.0,
+        5365.5
+      ],
+      [
+        -6160.0,
+        -1500.0,
+        5339.0
+      ]
+    ],
+    "polygon": [
+      [
+        -4650.7,
+        -249.7
+      ],
+      [
+        -4721.7,
+        -511.9
+      ],
+      [
+        -4857.3,
+        -802.7
+      ],
+      [
+        -5053.8,
+        -1074.5
+      ],
+      [
+        -5313.2,
+        -1297.1
+      ],
+      [
+        -5579.3,
+        -1461.9
+      ],
+      [
+        -5815.6,
+        -1596.7
+      ],
+      [
+        -6019.5,
+        -1694.6
+      ],
+      [
+        -6300.5,
+        -1305.4
+      ],
+      [
+        -6144.4,
+        -1143.3
+      ],
+      [
+        -5940.7,
+        -958.1
+      ],
+      [
+        -5726.8,
+        -782.9
+      ],
+      [
+        -5546.2,
+        -605.5
+      ],
+      [
+        -5382.7,
+        -437.3
+      ],
+      [
+        -5238.3,
+        -248.1
+      ],
+      [
+        -5109.3,
+        -50.3
+      ]
+    ],
+    "bounds": {
+      "minX": -6300.5,
+      "maxX": -4650.7,
+      "minZ": -1694.6,
+      "maxZ": -50.3
+    }
+  },
+  "validators": {
+    "allPassed": true,
+    "validator1_launchAndGlide": {
+      "pass": true,
+      "allLaunchesClearAt2_5": true,
+      "allPadsFlatUnder3_5Deg": true,
+      "allCheckpointsReachableFromSummit": true,
+      "perCheckpoint": {
+        "summit": {
+          "minClearanceM": 16.8,
+          "minClearanceAtM": 30,
+          "padSlopeDeg": 15.11,
+          "glideFromSummit": 0.0,
+          "clearances": {
+            "d60m": 25.0,
+            "d150m": 78.2,
+            "d300m": 215.2,
+            "d600m": 615.6,
+            "d1200m": 968.5
+          },
+          "pass": true
+        },
+        "camp2": {
+          "minClearanceM": 3.4,
+          "minClearanceAtM": 25,
+          "padSlopeDeg": 0.0,
+          "glideFromSummit": 1.11,
+          "clearances": {},
+          "pass": true
+        },
+        "camp1": {
+          "minClearanceM": 15.6,
+          "minClearanceAtM": 25,
+          "padSlopeDeg": 0.0,
+          "glideFromSummit": 1.77,
+          "clearances": {},
+          "pass": true
+        },
+        "base_camp": {
+          "minClearanceM": 8.5,
+          "minClearanceAtM": 25,
+          "padSlopeDeg": 0.0,
+          "glideFromSummit": 1.89,
+          "clearances": {},
+          "pass": true
+        },
+        "gorak_shep": {
+          "minClearanceM": 4.3,
+          "minClearanceAtM": 25,
+          "padSlopeDeg": 0.0,
+          "glideFromSummit": 2.58,
+          "clearances": {},
+          "pass": true
+        }
+      }
+    },
+    "validator2_realDemFidelity": {
+      "pass": true,
+      "maxBox30mDriftM": 1.272,
+      "p99Box30mDriftM": 0.298,
+      "rmseBox30mDriftM": 0.088,
+      "pctUnmodifiedWithin5m": 100.0,
+      "documentedEditCoveragePct": 2.71
+    },
+    "validator3_seamAndEncoding": {
+      "pass": true,
+      "noNaNOrInf": true,
+      "heightsInRange": true,
+      "all12WebpBitExact": true,
+      "normalsValid": true,
+      "corridorRegionPerimMedianDiffM": 0.362,
+      "corridorRegionPerimP95DiffM": 1.73,
+      "demSpikesFixed": 0,
+      "tileSeamPixelsSmoothed": 2712
+    },
+    "validator4_surfaceAndIllumination": {
+      "pass": true,
+      "snowPct": 49.7,
+      "icePct": 8.76,
+      "debrisGlacierPct": 25.48,
+      "exposedRockPct": 22.72,
+      "icefallSeracReliefM": 23.19,
+      "icefallTowerP98M": 17.02,
+      "icefallCrackP02M": -6.17,
+      "fixedSunShadowPct": 23.09,
+      "skyViewFactorAO": {
+        "min": 0.293,
+        "p10": 0.703,
+        "median": 0.824,
+        "max": 1.0
+      }
+    }
+  }
+}

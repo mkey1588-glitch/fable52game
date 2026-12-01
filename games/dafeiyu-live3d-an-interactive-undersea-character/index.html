@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>大肥鱼 Live3D · 海底互动乐园</title>
+<meta name="description" content="用 Tripo 3D 做的大肥鱼互动乐园：眼睛跟着鼠标转，头发尾巴会飘，可以摸头、拽尾巴、拔呆毛、拖着饭团喂她、换装、跳舞。">
+<meta property="og:title" content="大肥鱼 Live3D · 海底互动乐园">
+<meta property="og:description" content="摸摸头、拽拽尾巴、拖一个饭团喂她，和大肥鱼一起玩吧！">
+<meta property="og:image" content="assets/cover.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="sea"><div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div></div>
+<canvas id="c"></canvas>
+
+<div id="bubble" class="hide"><span id="bubbleText"></span></div>
+
+<header id="title">
+  <div class="logo">大肥鱼<b>Live3D</b>乐园</div>
+  <div class="sub">Made with Tripo 3D · 眼睛会跟着你转哦</div>
+  <div id="love" title="好感度"><span class="hearts"><i></i></span><em id="loveLv">初次见面</em></div>
+</header>
+
+<div id="toolbar">
+  <button id="btnMusic" class="round" title="背景音乐">音乐</button>
+  <button id="btnAuto" class="round" title="自动表演">表演</button>
+  <button id="btnPhoto" class="round" title="拍照">拍照</button>
+  <button id="btnChar" class="round on" title="切换成年版 / Q版" style="display:none">Q版</button>
+  <button id="btnReset" class="round" title="回到正面">正面</button>
+</div>
+
+<aside id="panel">
+  <nav id="tabs">
+    <button data-tab="act" class="on">动作</button>
+    <button data-tab="exp">表情</button>
+    <button data-tab="outfit">换装</button>
+    <button data-tab="prop">玩耍</button>
+  </nav>
+  <div class="page on" id="tab-act"></div>
+  <div class="page" id="tab-exp"></div>
+  <div class="page" id="tab-outfit"></div>
+  <div class="page" id="tab-prop"></div>
+</aside>
+
+<div id="hint">拖空白处旋转 · 滚轮 / 双指缩放 · 摸头、戳脸、拽尾巴、拔呆毛、拉头发、挠肚子、击掌都可以试试</div>
+<div id="toast" class="hide"></div>
+
+<div id="loader">
+  <div class="card">
+    <img src="assets/icon.png" alt="" class="avatar">
+    <h1>大肥鱼 Live3D 乐园</h1>
+    <p class="tip">模型、骨骼、部件分割、舞蹈动作、换装和道具都由 Tripo 3D 生成</p>
+    <div class="bar"><i id="barFill"></i></div>
+    <p id="loadText">正在游进来…</p>
+    <button id="btnStart" class="hide">点我进入（会有声音）</button>
+  </div>
+</div>
+
+<script type="module" src="app.js?v=11281006"></script>
+</body>
+</html>

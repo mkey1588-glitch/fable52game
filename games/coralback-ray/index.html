@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coralback Ray, hero and seabed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-qlDVINGG.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CUDraA6v.css">
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="cur" aria-hidden="true"><i></i><b id="cur-t"></b></div>
+
+<div id="veil" role="status"><div class="v-top"><strong>Coralback</strong><span class="mono" id="veil-text">Descending</span></div><div class="v-count" id="veil-count">000</div><div class="bar"><i id="veil-bar"></i></div></div>
+
+<div class="stripe" id="stripe" role="region" aria-label="Model credit">
+  <p class="stripe-t">The Coralback 3D model was created with <a href="http://developers.tripo3d.ai/?invite=RXAE3VEETG" target="_blank" rel="noopener">Tripo AI</a><span class="stripe-arrow" aria-hidden="true">&#8599;</span></p>
+  <button class="stripe-x" id="stripe-x" type="button" aria-label="Close banner">&times;</button>
+</div>
+
+<header class="nav sky" id="nav">
+  <div class="nav-l"><a class="mark" href="#top" data-go="top">Coralback</a><div class="chip mono" aria-hidden="true" style="display:none"><i></i><span id="chip-t">Cruising</span></div></div>
+  <div class="nav-r">
+    <button class="snd mono" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="snd-t">Sound off</span></button>
+  </div>
+</header>
+
+<aside class="gauge mono" aria-hidden="true">
+  <span>Depth <b id="g-depth">004 m</b></span>
+  <div class="rail"><i id="g-dot"></i></div>
+  <span class="lite">Light <b id="g-light">100%</b></span>
+</aside>
+
+<main>
+  <section class="hero" id="top" data-scene>
+    <p class="hero-meta mono"><span>An imagined species</span><span>No. 01</span></p>
+    <p class="sky-hint mono"><span id="hint">Move your cursor into the sky. It leaps after it.</span><i></i></p>
+    <div class="sealevel mono" aria-hidden="true">Sea level, 0 m</div>
+    <div class="fathoms" aria-hidden="true"></div>
+    <h1 class="title" id="title" aria-label="Coralback Ray"><span class="t-top">Coralback</span></h1>
+    <p class="ray-word" aria-hidden="true">Ray</p>
+    <div class="hero-foot">
+      <p>A reef that learned to swim. Scroll to follow it down.</p>
+      <span class="mono">Below the surface: click the water and it circles the spot. Hold and drag to lead it.</span>
+      <div class="badge" aria-hidden="true"><svg id="badge" viewBox="0 0 104 104"><defs><path id="bp" d="M52 52m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs><text><textPath href="#bp">Scroll to dive · Scroll to dive · </textPath></text></svg><i></i></div>
+    </div>
+  </section>
+
+  <section class="say" id="intro" hidden>
+    <p class="label mono" data-n="01">Field note</p>
+    <p class="statement" id="statement">Part ray, part reef. It wears two coral antlers and a cluster of shells, flies on wings wider than a diver is tall, and watches everything that comes near. <em>Including you.</em></p>
+  </section>
+
+  <section class="pin" id="body" hidden style="--h:440vh">
+    <div class="pin-in">
+      <div class="anat-copy">
+        <p class="label mono" data-n="02">Anatomy</p>
+        <h2 class="rv">It carries the reef <em>on its back.</em></h2>
+        <ol class="parts" id="parts">
+          <li class="on"><span class="mono">01</span><div><h3>Eyes</h3><p>Gold, forward-set, and always on something. They follow the cursor, glance around when it is idle, and widen in the dark.</p></div></li>
+          <li><span class="mono">02</span><div><h3>Antlers</h3><p>Two, branching like staghorn coral. They are rigid, so they show every roll and turn of the head.</p></div></li>
+          <li><span class="mono">03</span><div><h3>Shells</h3><p>A cluster rides along the spine, the part of the body that flexes least.</p></div></li>
+          <li><span class="mono">04</span><div><h3>Wings</h3><p>Each beat starts at the shoulder and reaches the tip late. The outer half of the wing does most of the pushing.</p></div></li>
+          <li><span class="mono">05</span><div><h3>Tail fan</h3><p>One scalloped fan on a long stalk. It trails behind every turn, overshoots, and settles.</p></div></li>
+        </ol>
+        <p class="count mono"><b id="part-n">01</b>/ 05 Keep scrolling to move the focus</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pin" id="motion" hidden style="--h:440vh">
+    <div class="pin-in fsw">
+      <p class="label mono fs-head" data-n="03">Motion</p>
+      <p class="mo-line mono" aria-hidden="true"><span>Mood<b id="t-mood">Cruising</b></span><span>Speed<b id="t-speed">1.2 m/s</b></span><span>Wing beat<b id="t-beat">2.4 s</b></span><span>Bank<b id="t-bank">0°</b></span><span>Turn rate<b id="t-turn">0°/s</b></span><span>Strouhal no.<b id="t-st">0.30</b></span></p>
+      <div class="fs" id="fs">
+        <article class="fp intro">
+          <h2>It flies more than <em>it swims.</em></h2>
+          <p class="go mono"><span>Keep scrolling, this part runs sideways</span><i></i></p>
+        </article>
+        <article class="fp">
+          <div class="fp-n" aria-hidden="true">01<small>of 03</small></div>
+          <h3 class="fp-word">Stroke</h3>
+          <div class="fp-row"><p>Each beat starts at the shoulder and reaches the wingtip late. The downstroke is the quick one. Watch it work.</p><span></span><div class="fp-stat"><span class="mono">Wing beat, live</span><b id="mo-v0">2.4 s</b></div></div>
+        </article>
+        <article class="fp">
+          <div class="fp-n" aria-hidden="true">02<small>of 03</small></div>
+          <h3 class="fp-word it">Glide</h3>
+          <div class="fp-row"><p>Between bursts it holds its wings in a shallow V and coasts. Drag takes the speed off slowly.</p><span></span><div class="fp-stat"><span class="mono">Speed, live</span><b id="mo-v1">0.9 m/s</b></div></div>
+        </article>
+        <article class="fp">
+          <div class="fp-n" aria-hidden="true">03<small>of 03</small></div>
+          <h3 class="fp-word">Bank</h3>
+          <div class="fp-row"><p>To turn it rolls like an aircraft and lets the outer wing out-beat the inner one.</p><span></span><div class="fp-stat"><span class="mono">Bank, live</span><b id="mo-v2">15°</b></div></div>
+        </article>
+      </div>
+      <div class="fs-bar mono" id="fs-bar" aria-hidden="true"><span>01 Stroke</span><span>02 Glide</span><span>03 Bank</span><i id="fs-fill"></i></div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true" hidden><div id="band">glide<i></i>bank<i></i>drift<i></i>glide<i></i>bank<i></i>drift<i></i>glide<i></i>bank<i></i>drift<i></i></div></div>
+
+  <section class="pin" id="play" hidden style="--h:460vh">
+    <div class="pin-in bho">
+      <div class="bh-head">
+        <p class="label mono" data-n="04">Behaviour</p>
+        <h2 class="rv">It notices <em>you.</em></h2>
+      </div>
+      <div class="orbit" id="orbit">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="o-line" cx="100" cy="100" r="96"/><g id="o-ticks"><circle class="o-ticks" cx="100" cy="100" r="96"/></g><circle class="o-done" id="o-done" cx="100" cy="100" r="96"/></svg>
+        <i class="o-mark" aria-hidden="true"></i>
+        <ol id="tags">
+          <li class="on" data-k="curious" data-h="It swims over and touches things with its nose. Move the cursor near it and hold still.">Curious</li>
+          <li data-k="content" data-h="It stops, turns to face you, and squints. Hover over it and keep still.">Content</li>
+          <li data-k="showing" data-h="It rolls for you. Keep hovering for two seconds, or click it.">Showing off</li>
+          <li data-k="following" data-h="It keeps to whatever leads it. Press on the water and drag.">Following</li>
+          <li data-k="feeding" data-h="It goes after anything that glows. Click the open water to drop food.">Feeding</li>
+          <li data-k="startled" data-h="It bolts and stays wary for a moment. Sweep the cursor fast across it.">Startled</li>
+        </ol>
+      </div>
+      <div class="o-foot">
+        <p class="count mono"><b id="beh-n">01</b>/ 06 It shows you, then you try</p>
+        <p id="how-p">It swims over and touches things with its nose. Move the cursor near it and hold still.</p>
+        <p class="found mono" id="found"><b id="found-n">0</b>done by you</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pin" id="range" hidden style="--h:360vh">
+    <div class="pin-in dp">
+      <p class="label mono dz-label" data-n="05">Depth</p>
+      <p class="dp-read" aria-hidden="true"><span id="dz-n">040</span><small>m</small></p>
+      <p class="dp-sub mono">Sunlight<b id="lpct">37%</b></p>
+      <i class="dp-line" aria-hidden="true"></i>
+      <div class="dp-win">
+        <div class="dp-tape" id="dp-tape">
+          <i class="dp-ticks" aria-hidden="true"></i>
+          <ol class="dp-nums" id="dp-nums" aria-hidden="true"></ol>
+          <article class="dp-z on" style="--d:40"><span class="mono">40 m</span><h3>Sunlight <em>thins</em></h3><p>The dappled light fades from its back and the water turns from teal to blue.</p></article>
+          <article class="dp-z" style="--d:65"><span class="mono">65 m</span><h3><em>Twilight</em></h3><p>The coral markings along its wings start to glow on their own.</p></article>
+          <article class="dp-z" style="--d:95"><span class="mono">95 m</span><h3>The <em>dark</em></h3><p>Your cursor carries the only light, and it keeps close to it.</p></article>
+        </div>
+      </div>
+      <div class="dz-foot mono">
+        <span>Wingspan<b>3.2 m</b></span><span>Wing beat<b>2.4 s</b></span><span>Cruising<b>9 km/h</b></span><span>Range<b>4 to 120 m</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" id="deep" data-scene>
+    <p class="label mono rv" data-n="02">The seabed, 120 m</p>
+    <h2 class="rv" style="--i:1">Stay <em>a while.</em></h2>
+    <p class="rv" style="--i:2">This is as deep as it goes. Sweep your light across the sand, and it will follow.</p>
+    <div class="actions rv" style="--i:3">
+      <button class="btn fill mono" id="call" type="button"><span>Call it over</span></button>
+      <button class="btn mono" id="rise" type="button"><span>Back to the surface</span></button>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot-row mono">
+    <div>Species<span>Coralback ray, imagined</span></div>
+    <div>Model<span>Generated with Tripo</span></div>
+    <div>Motion<span>Rigged and animated in Three.js</span></div>
+  </div>
+  <div class="foot-word" aria-hidden="true">Coralback</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arcfall Artillery</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2145">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arcfall">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238fdcff'/%3E%3Cpath d='M8 50 Q32 2 56 38' fill='none' stroke='%231d2145' stroke-width='9' stroke-linecap='round' stroke-dasharray='1 11'/%3E%3Ccircle cx='50' cy='40' r='10' fill='%23ff8a3d' stroke='%231d2145' stroke-width='4'/%3E%3Cpath d='M0 56 Q32 48 64 56 V64 H0Z' fill='%235fe0a0' stroke='%231d2145' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=aec99d6051">
+</head>
+<body>
+<canvas id="amb" width="48" height="24" aria-hidden="true"></canvas>
+<div id="app">
+  <header>
+    <h1>ARC<span>FALL</span></h1>
+    <button class="ghost" id="btnMenu" type="button">Home</button>
+    <button class="ghost" id="btnHelp" type="button">How to play</button>
+    <span class="pill coin"><b id="coinN">0</b> coins</span>
+    <button class="ghost" id="btnSound" type="button">Sound on</button>
+    <button class="ghost" id="btnMusic" type="button">Music on</button>
+    <button class="ghost" id="btnGfx" type="button">Effects auto</button>
+    <button class="ghost" id="btnLang" type="button" title="中文 / English">中文</button>
+    <div id="who"></div>
+  </header>
+  <p id="rotHint" class="rothint">Turn your phone sideways for a bigger battlefield.</p>
+  <div id="stage"><canvas id="c" width="1280" height="640"></canvas><div id="chatFeed" class="chatfeed" data-notr="1"></div><div id="chatBar" class="chatbar hidden"><input id="chatIn" maxlength="100" placeholder="Say something… (Enter to send)" autocomplete="off" aria-label="Chat message"><button class="btn" id="chatSendB" type="button">Send</button></div>
+    <div id="coach" class="coach hidden" aria-live="polite">
+      <div class="cdots" id="coachDots"></div>
+      <b id="coachT"></b><p id="coachP"></p>
+      <div class="crow"><button class="btn" id="coachNext" type="button">Next</button><button class="ghost" id="coachSkip" type="button">Skip tutorial</button></div>
+    </div>
+  </div>
+  <!-- touch controls for phones on their side (shown by style.css when body.touch and landscape) -->
+  <div id="tui" class="tui" aria-label="Touch controls">
+    <div class="tstick" id="tStick"><span class="thint">walk · angle</span><div class="tknob" id="tKnob"></div></div>
+    <div class="taim" id="tAim" aria-label="Slide to fine-tune the angle"><b>▲</b><span>ANGLE</span><b>▼</b></div>
+    <button class="tshot" id="tS0" type="button"></button>
+    <button class="tshot" id="tS1" type="button"></button>
+    <button class="tshot" id="tS2" type="button"></button>
+    <button class="tfire" id="tFire" type="button"><span id="tFireT">FIRE</span></button>
+    <div class="titems" id="tItemsBar" aria-label="Items"></div>
+    <div class="tread"><b id="tAng">45°</b><i class="tbar"><i id="tPowF"></i><i id="tPowL"></i></i><b id="tPow">0</b></div>
+    <button class="tmenu" id="tMenuB" type="button" aria-label="Menu">☰</button>
+    <div class="tpanel hidden" id="tMenu">
+      <div class="tsec" id="tChat"><button class="btn" type="button" id="tChatB">Type a message</button></div>
+      <div class="tsec trow"><button class="btn" type="button" id="tSoundB">Sound</button><button class="btn" type="button" id="tGfxB">Effects auto</button><button class="btn" type="button" id="tLangB">中文</button><button class="btn" type="button" id="tFullB">Full screen</button><button class="btn" type="button" id="tHomeB">Home</button></div>
+    </div>
+    <div class="ttip hidden" id="tTip"><b>Full screen on iPhone</b><p>Safari can't hide its own bars for a web page. For true full screen, tap <b>Share</b>, then <b>Add to Home Screen</b>, and play from the Arcfall icon.</p><button class="btn" type="button" id="tTipOk">Got it</button></div>
+  </div>
+  <div id="hud" class="locked">
+    <div class="grp">
+      <div class="lbl">Shot</div>
+      <div class="btns">
+        <button class="btn shot" id="s0" type="button"><kbd>1</kbd><span class="ico" id="s0i"></span><span class="st"><span id="s0t">Shot 1</span><span class="sd" id="s0d"></span></span></button>
+        <button class="btn shot" id="s1" type="button"><kbd>2</kbd><span class="ico" id="s1i"></span><span class="st"><span id="s1t">Shot 2</span><span class="sd" id="s1d"></span></span></button>
+        <button class="btn shot sup" id="s2" type="button"><kbd>3</kbd><span class="ico" id="s2i"></span><span class="st"><span><span id="s2t">Super</span><small id="s2p"></small></span><span class="sd" id="s2d"></span></span></button>
+      </div>
+    </div>
+    <div id="sdesc"></div>
+    <div class="grp items">
+      <div class="lbl">Items</div>
+      <div class="btns">
+        <button class="btn" id="iDual" type="button" title="Fire the selected shot twice. Adds delay."><kbd>Q</kbd>Dual<small id="iDualN"></small></button>
+        <button class="btn" id="iTele" type="button" title="Your next shot moves you to where it lands."><kbd>E</kbd>Teleport<small id="iTeleN"></small></button>
+        <button class="btn" id="iRep" type="button" title="Restore 260 health. Uses your turn."><kbd>R</kbd>Repair<small id="iRepN"></small></button>
+        <button class="btn" id="iShield" type="button" title="Absorbs 70% of incoming damage until it has soaked 300. Uses your turn."><kbd>T</kbd>Shield<small id="iShieldN"></small></button>
+        <button class="btn" id="iBridge" type="button" title="Your next shot builds a plank bridge where it lands."><kbd>G</kbd>Bridge<small id="iBridgeN"></small></button>
+        <button class="btn" id="iDecoy" type="button" title="Drops a fake copy of your fighter in front of you. Does not use your turn."><kbd>V</kbd>Decoy<small id="iDecoyN"></small></button>
+        <button class="btn" id="iWind" type="button" title="Re-rolls the wind. Does not use your turn."><kbd>F</kbd>Wind vane<small id="iWindN"></small></button>
+        <button class="btn" id="iOd" type="button" title="Your next shot deals 25% more damage."><kbd>O</kbd>Overdrive<small id="iOdN"></small></button>
+        <button class="btn" id="iBeacon" type="button" title="Your next shot plants a beacon; you warp to it when your next turn starts."><kbd>B</kbd>Beacon<small id="iBeaconN"></small></button>
+        <button class="btn" id="iLock" type="button" title="Keeps the wind as it is for the next three turns. Does not use your turn."><kbd>L</kbd>Wind lock<small id="iLockN"></small></button>
+      </div>
+    </div>
+    <div class="grp emo hidden" id="emoBar"><div class="btns" id="emoBtns"></div></div>
+    <div class="grp grow">
+      <div class="read"><span class="lbl">Angle <b id="angv">45°</b></span><span class="lbl">Power <b id="pwv">0</b></span><span class="lbl">Fuel</span></div>
+      <div class="bar" id="pbar"><div id="pfill"></div><div id="plast"></div></div>
+      <div class="bar" id="mbar"><div id="mfill"></div></div>
+    </div>
+    <div class="grp pad">
+      <button class="btn" id="bL" type="button" aria-label="Move left">◀</button>
+      <button class="btn" id="bD" type="button" aria-label="Lower angle">▼</button>
+      <button class="btn" id="bU" type="button" aria-label="Raise angle">▲</button>
+      <button class="btn" id="bR" type="button" aria-label="Move right">▶</button>
+      <button class="btn" id="bF" type="button">HOLD TO FIRE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<div id="home" class="overlay">
+  <div class="panel home">
+    <div class="hhead"><h2>ARC<span>FALL</span></h2><p class="htag">Turn-based artillery on a crumbling sky island.</p></div>
+    <div class="hbar"><span class="pill coin"><b id="hCoins">0</b> coins</span><span class="pill" id="hRec">0 wins · 0 losses</span><span class="pill" id="hProg">Campaign 0/8 · Challenges 0/5</span><span class="hacct" id="hAcct"><span id="hAcctT">Not signed in</span><button class="primary" id="hAcctB" type="button">SIGN IN</button></span></div>
+    <div class="homemain">
+      <button class="big" id="goOnline" type="button" title="Quick join a public room, or play friends with a room code or link. Up to three a side, with computer players to fill seats."><b>Online</b><span>Quick join, or play friends by code. Up to 3 v 3.</span></button>
+      <button class="big" id="goQuick" type="button" title="Pick fighters, map and rules. Play the computer or a friend on this screen."><b>Quick match</b><span>The computer or a friend on this screen.</span></button>
+      <button class="big" id="goCamp" type="button" title="Two chapters of tougher opponents, each ending in a boss fight."><b>Campaign</b><span>Two chapters, each ending in a boss.</span></button>
+    </div>
+    <div class="homesmall">
+      <button class="tile" id="goTut" type="button" title="A guided first match: aim, power, wind, moving and supers in about two minutes."><i>🎓</i><b>Tutorial</b></button>
+      <button class="tile" id="goChal" type="button" title="Short puzzles with a turn limit and one way to win."><i>🧩</i><b>Challenges</b></button>
+      <button class="tile" id="goProf" type="button" title="Daily bonus and missions, your stats, and achievements that pay coins."><i>📅</i><b>Daily &amp; profile</b></button>
+      <button class="tile" id="goRank" type="button" title="Ratings from ranked online matches between signed-in players."><i>🏆</i><b>Ranking</b></button>
+      <button class="tile" id="goWard" type="button" title="Spend coins on colours and hats for your fighters."><i>🎩</i><b>Wardrobe</b></button>
+      <button class="tile" id="goHelp" type="button" title="Controls, turn order, items and weather in two minutes."><i>❓</i><b>How to play</b></button>
+    </div>
+    <p class="keys hnote" id="hNote">Progress is saved in this browser only, so it can reset if you clear site data or switch device.</p>
+  </div>
+</div>
+  </div>
+</div>
+
+<div id="online" class="overlay hidden">
+  <div class="panel online">
+    <div class="ptop"><button class="ghost" id="onBack" type="button">← Home</button><h2>ONLINE</h2></div>
+    <p id="onStatus" class="onstatus">Quick join puts you in a public room with whoever else is looking. To play friends, create a room and share the code or invite link.</p>
+    <div class="onstart" id="onStartRow">
+      <button class="primary onquick" id="onQuick" type="button">QUICK JOIN</button>
+      <button class="primary" id="onCreate" type="button">CREATE ROOM</button>
+      <span class="oncodebox"><input id="onCode" class="oncode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="primary" id="onJoin" type="button">JOIN</button><button class="ghost" id="onWatch" type="button">Watch</button></span>
+      <button class="ghost" id="onWatchLive" type="button">Watch a live match</button>
+    </div>
+    <div id="onRoom" class="hidden">
+      <div class="onmain">
+      <div class="onroom"><span class="lbl">Room code</span><b id="onCodeShow"></b><button class="ghost" id="onCopy" type="button">Copy code</button><button class="ghost" id="onInvite" type="button">Copy invite link</button></div>
+      <div class="onteams"><div class="onteam t0" id="onTeam0"></div><div class="onteam t1" id="onTeam1"></div></div>
+      <p class="onwatchers" id="onWatchers"></p>
+      <div class="row onme"><span class="lbl">Your name</span><input id="onName" class="onname" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="ghost" id="onSwitch" type="button">Switch team</button></div>
+      <details class="fold" id="onPickFold"><summary><b>Your fighter</b><span id="onPickName" data-notr="1"></span></summary><div class="cards c8" id="onPick"></div></details>
+      <details class="fold" id="onRules"><summary><b>Rules</b><span id="onRulesSum"></span></summary>
+        <div class="row"><span class="lbl">Match</span><div class="seg" id="onBest"><button type="button" data-v="1">Single round</button><button type="button" data-v="3">Best of 3</button><button type="button" data-v="5">Best of 5</button></div></div>
+        <div class="row"><span class="lbl">Rules</span><div class="seg" id="onRule"><button type="button" data-v="classic">Classic</button><button type="button" data-v="koth">King of the Hill</button><button type="button" data-v="raid">Boss Raid</button><button type="button" data-v="brawl">Brawl</button></div></div>
+        <div class="row"><span class="lbl">Map</span><div class="seg" id="onMap"><button type="button" data-v="random">Random</button><button type="button" data-v="rolling">Rolling Hills</button><button type="button" data-v="twin">Twin Isles</button><button type="button" data-v="peak">High Peak</button><button type="button" data-v="shattered">Shattered</button><button type="button" data-v="bridge">The Bridge</button><button type="button" data-v="canyon">The Canyon</button><button type="button" data-v="isles">Floating Isles</button><button type="button" data-v="tiers">Two Tiers</button><button type="button" data-v="tower">The Tower</button></div></div>
+      </details>
+      <p id="onGuestRules" class="hidden"></p>
+      <p id="onWait" class="onwait"></p>
+      <p id="onRanked" class="onranked"></p>
+      <div class="row"><button class="primary onready" id="onReady" type="button">READY</button><button class="primary" id="onGo" type="button">START MATCH</button><button class="primary hidden" id="onPlay" type="button">PLAY INSTEAD</button></div>
+      </div>
+      <div class="onchat"><div class="lbl">Chat</div><div class="chatlog" id="onChatLog" data-notr="1"></div><div class="row chatrow"><input id="onChatIn" maxlength="100" placeholder="Say something…" autocomplete="off" aria-label="Chat message"><button class="ghost" id="onChatSend" type="button">Send</button></div></div>
+    </div>
+    <p class="keys onkeys">Up to six players, three a side; everyone presses Ready, then the host starts. Everyone needs an internet connection, and some office or school networks block browser-to-browser connections.</p>
+  </div>
+</div>
+
+<div id="camp" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button></div>
+    <h2>CAMPAIGN</h2>
+    <p>Pick your fighter, then take the stages in order. Each first clear pays coins.</p>
+    <div class="lbl">Your fighter</div><div class="cards c8" id="campPick"></div>
+    <div class="shoplist" id="campList"></div>
+  </div>
+</div>
+
+<div id="chal" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button></div>
+    <h2>CHALLENGES</h2>
+    <p>The target never shoots back. You have a fixed fighter and a turn limit.</p>
+    <div class="shoplist" id="chalList"></div>
+  </div>
+</div>
+
+<div id="ward" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button><span class="pill coin"><b id="wCoins">0</b> coins</span></div>
+    <h2>WARDROBE</h2>
+    <p>Colours belong to one fighter. Hats can be worn by any of them. They show on fighters you control.</p>
+    <div class="cards c8" id="wardPick"></div>
+    <div class="picks">
+      <div class="wprev"><canvas id="wardCv" width="420" height="340"></canvas></div>
+      <div class="shopcol"><div class="lbl">Colour</div><div class="shoplist" id="wardHue"></div><div class="lbl">Hat</div><div class="shoplist two" id="wardHat"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="prof" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button><span class="pill coin"><b id="pCoins">0</b> coins</span></div>
+    <h2>DAILY &amp; PROFILE</h2>
+    <div class="acct">
+      <div id="acOut">
+        <div class="acline"><b>Account</b><span class="acsub">Sign in to keep your progress on any device and get a ranking.</span></div>
+        <div class="acrow"><input id="acName" maxlength="12" placeholder="Name" autocomplete="username" spellcheck="false" aria-label="Account name"><input id="acPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4-8 digits)" autocomplete="current-password" aria-label="PIN"><button class="primary" id="acLogin" type="button">SIGN IN</button><button class="ghost" id="acCreate" type="button">Create account</button></div>
+      </div>
+      <div id="acIn" class="hidden">
+        <div class="acline"><b id="acWho" data-notr="1"></b><span class="acsub" id="acRating"></span><span class="acbtns"><button class="ghost" id="acPinT" type="button">Change PIN</button><button class="ghost" id="acLogout" type="button">Sign out</button></span></div>
+        <div class="acrow hidden" id="acPinRow"><input id="acOld" type="password" inputmode="numeric" maxlength="8" placeholder="Current PIN" aria-label="Current PIN"><input id="acNew" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" aria-label="New PIN"><button class="primary" id="acPinB" type="button">SAVE PIN</button></div>
+      </div>
+      <p id="acMsg" class="acmsg"></p>
+    </div>
+    <div class="lbl">Today</div>
+    <div class="shoplist" id="profDaily"></div>
+    <p class="keys">Missions change at midnight. Every finished match counts: quick match, campaign, challenges and online.</p>
+    <div class="lbl">Your stats</div>
+    <div class="pstats" id="profStats"></div>
+    <details class="fold" id="foldF"><summary><b>Fighter records</b><span id="profFN"></span></summary><div class="pfighters" id="profFighters"></div></details>
+    <details class="fold" id="foldA"><summary><b>Achievements</b><span id="profAchN"></span></summary><div class="pachs" id="profAch"></div></details>
+    <p class="note"><button class="ghost" id="profTel" type="button">Anonymous stats: on</button> Each finished round sends its fighters, map, rules and winner (no names, no IP address) to help balance the fighters.</p>
+  </div>
+</div>
+
+<div id="rank" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button></div>
+    <h2>RANKING</h2>
+    <p class="rkintro">Ranked matches are online classic matches where every player is signed in, sides are even and there are no computer players. Ratings start at 1000; every list counts ranked matches only.</p>
+    <p id="rankMe"></p>
+    <div class="pstats" id="rankCard"></div>
+    <div class="seg rankby" id="rankBy"></div>
+    <div class="rklist" id="rankList"></div>
+  </div>
+</div>
+
+<div id="welcome" class="overlay hidden">
+  <div class="panel small">
+    <h2>SAVE YOUR PROGRESS?</h2>
+    <p>Create an account with a name and a PIN to keep your coins, wardrobe and campaign on any device, and to appear in the ranking. You can also play without one and sign in later from Daily &amp; profile.</p>
+    <div class="row"><button class="primary" id="wcAcct" type="button">CREATE ACCOUNT / SIGN IN</button><button class="ghost" id="wcGuest" type="button">Play as guest</button></div>
+  </div>
+</div>
+
+<div id="help" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button></div>
+    <h2>HOW TO PLAY</h2>
+    <div class="helpgrid">
+      <div><b>Aim and fire</b><p><kbd>←</kbd> <kbd>→</kbd> walk (uses fuel). <kbd>↑</kbd> <kbd>↓</kbd> change the angle. Hold <kbd>Space</kbd> to charge power and release to fire. The dashed line on the battlefield and the dark marker on the power bar show your last shot. On a touch screen, drag from your fighter towards the target and let go.</p></div>
+      <div><b>Wind</b><p>The badge at the top shows direction and strength. It changes every turn and bends every shot. White streaks blow the same way.</p></div>
+      <div><b>Turn order</b><p>Every action adds delay, and whoever has the least delay goes next. Light shots can earn you two turns in a row. Supers and Dual cost the most.</p></div>
+      <div><b>Shots</b><p><kbd>1</kbd> <kbd>2</kbd> are your regular shots. <kbd>3</kbd> is the super, ready after three of your turns. Each fighter's shots behave differently, so read the line under the buttons.</p></div>
+      <div><b>Items</b><p><kbd>Q</kbd> Dual fires twice. <kbd>E</kbd> Teleport moves you to where the shot lands. <kbd>R</kbd> Repair heals 260. <kbd>T</kbd> Shield soaks 70% of damage until it has absorbed 300. Bridge, Decoy and Wind vane come from crates and the shop.</p></div>
+      <div><b>Crates and props</b><p>Walk into a parachute crate to take what is inside. Red barrels explode, mushrooms bounce shots, and ice pillars block one hit.</p></div>
+      <div><b>Weather</b><p>A tornado spins shots up and adds 20% damage (40% if it is on fire). Rain makes ground slippery, storms and meteors strike marked spots, and fog hides the middle.</p></div>
+      <div><b>Winning</b><p>Knock out every enemy fighter, or dig the ground out from under them so they fall. In a best-of match you spend gold between rounds.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="menu" class="overlay hidden">
+  <div class="panel">
+    <div class="row"><button class="ghost back" type="button">← Home</button></div>
+    <h2>QUICK MATCH</h2>
+    <div class="row"><span class="lbl">Mode</span><div class="seg" id="segMode"><button type="button" data-v="ai" class="on">vs Computer</button><button type="button" data-v="pvp">2 Players</button></div></div>
+    <div class="row"><span class="lbl">Rules</span><div class="seg" id="segRule"><button type="button" data-v="classic" class="on">Classic</button><button type="button" data-v="koth">King of the Hill</button><button type="button" data-v="raid">Boss Raid</button><button type="button" data-v="brawl">Brawl</button></div></div>
+    <div class="row"><span class="lbl"></span><p id="ruleDesc" class="note"></p></div>
+    <div class="row"><span class="lbl">Teams</span><div class="seg" id="segSize"><button type="button" data-v="1" class="on">1 v 1</button><button type="button" data-v="2">2 v 2</button></div></div>
+    <div class="row"><span class="lbl">Match</span><div class="seg" id="segBest"><button type="button" data-v="1">Single round</button><button type="button" data-v="3" class="on">Best of 3</button><button type="button" data-v="5">Best of 5</button></div></div>
+    <div class="row" id="rowDiff"><span class="lbl">Difficulty</span><div class="seg" id="segDiff"><button type="button" data-v="0">Easy</button><button type="button" data-v="1" class="on">Normal</button><button type="button" data-v="2">Hard</button></div></div>
+    <div class="row"><span class="lbl">Map</span><div class="seg" id="segMap"><button type="button" data-v="random" class="on">Random</button><button type="button" data-v="rolling">Rolling Hills</button><button type="button" data-v="twin">Twin Isles</button><button type="button" data-v="peak">High Peak</button><button type="button" data-v="shattered">Shattered</button><button type="button" data-v="bridge">The Bridge</button><button type="button" data-v="canyon">The Canyon</button><button type="button" data-v="isles">Floating Isles</button><button type="button" data-v="tiers">Two Tiers</button><button type="button" data-v="tower">The Tower</button></div></div>
+    <div class="row"><span class="lbl">Setting</span><div class="seg" id="segTheme"><button type="button" data-v="random" class="on">Random</button><button type="button" data-v="meadow">Sunny Meadow</button><button type="button" data-v="frost">Frostfall</button><button type="button" data-v="dunes">Sunscorch Dunes</button><button type="button" data-v="ember">Cinder Reach</button><button type="button" data-v="neon">Neon City</button><button type="button" data-v="deep">Coral Deep</button><button type="button" data-v="candy">Candy Hills</button><button type="button" data-v="moon">Lunar Base</button></div></div>
+    <div class="row"><span class="lbl"></span><p id="setDesc" class="note"></p></div>
+    <div class="row"><span class="lbl">Weather</span><div class="seg" id="segWx"><button type="button" data-v="on" class="on">Weather on</button><button type="button" data-v="off">Calm</button></div></div>
+    <div class="picks">
+      <div><div class="lbl" id="p1lbl">You</div><div class="cards" id="pick0"></div><div class="pdesc" id="pdesc0"></div></div>
+      <div><div class="lbl" id="p2lbl">Computer</div><div class="cards" id="pick1"></div><div class="pdesc" id="pdesc1"></div></div>
+    </div>
+    <button class="primary" id="start" type="button">START MATCH</button>
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> <kbd>↓</kbd> angle · hold <kbd>Space</kbd> to charge, release to fire · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> shots · <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> items. Heavier shots add more delay, and the fighter with the least delay moves next. In 2 v 2 you command both of your fighters, and your own shots can hurt your teammate.</p>
+  </div>
+</div>
+
+<div id="shop" class="overlay hidden">
+  <div class="panel">
+    <h2 id="shopT">Round over</h2>
+    <p id="shopP"></p>
+    <div class="picks" id="shopCols"></div>
+    <button class="primary" id="nextRound" type="button">NEXT ROUND</button>
+  </div>
+</div>
+
+<div id="over" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="panel">
+    <h2 id="overT">Match over</h2>
+    <div class="result" id="overRes"><canvas id="overCv" width="400" height="260"></canvas><div class="rstats" id="overStats"></div></div>
+    <p id="overP"></p>
+    <div class="row"><button class="primary" id="overNext" type="button">NEXT STAGE</button><button class="primary" id="again" type="button">PLAY AGAIN</button><button class="ghost" id="toMenu" type="button">Home</button></div>
+  </div>
+</div>
+
+<script src="js/01-core.js?v=aec99d6051"></script>
+<script src="js/02-world.js?v=aec99d6051"></script>
+<script src="js/03-play.js?v=aec99d6051"></script>
+<script src="js/04-meta.js?v=aec99d6051"></script>
+<script src="js/05-online.js?v=aec99d6051"></script>
+<script src="js/06-sim.js?v=aec99d6051"></script>
+<script src="js/07-draw.js?v=aec99d6051"></script>
+<script src="js/08-content.js?v=aec99d6051"></script>
+<script src="js/09-zh.js?v=aec99d6051"></script>
+<script src="js/10-ui.js?v=aec99d6051"></script>
+<script src="js/11-social.js?v=aec99d6051"></script>
+</body>
+</html>
