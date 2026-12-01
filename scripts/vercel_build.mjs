@@ -146,7 +146,8 @@ async function main() {
     }
   }
 
-  // 4. Copy >3.5MB game files directly to static CDN (unless slim mode)
+  // 4. Copy >3.5MB MIME/nosniff-sensitive game files directly to static CDN (unless slim mode)
+  const MIME_SENSITIVE_EXTS = new Set([".html", ".htm", ".js", ".mjs", ".cjs", ".css", ".wasm", ".svg", ""]);
   let largeAssetsCopied = 0;
   if (!SLIM_STATIC && fs.existsSync(path.join(ROOT, "games"))) {
     for (const [slug, fileMap] of Object.entries(repoIndex.games)) {
@@ -154,6 +155,8 @@ async function main() {
       const srcGameDir = path.join(ROOT, "games", slug);
       for (const [relPosix, size] of Object.entries(fileMap)) {
         if (size <= LARGE_GAME_ASSET_BYTES) continue;
+        const ext = path.posix.extname(relPosix).toLowerCase();
+        if (!MIME_SENSITIVE_EXTS.has(ext)) continue;
         const srcAbs = path.join(srcGameDir, ...relPosix.split("/"));
         const dstAbs = path.join(STATIC_DIR, "games", slug, ...relPosix.split("/"));
         if (relPosix === "index.html") {
