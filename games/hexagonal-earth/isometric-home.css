@@ -1,0 +1,93 @@
+/* The home page while it shows the isometric map: the classic map, its tools and its settings step aside. */
+body.isometric #map,body.isometric #overlay,body.isometric #show-history,body.isometric .history-tools,body.isometric #reposition-done,body.isometric #legend-toggle,body.isometric #floating-legend{display:none!important}
+body.isometric #iso-c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:grab;touch-action:none;background:#06064a}
+body.isometric #iso-c:active{cursor:grabbing}
+/* Open panel: only the introduction, the cards and the isometric settings. */
+body.isometric.customizing aside>:not(.iso):not(.welcome-copy):not(#collapse-customize):not(.sidebar-title):not(#customize){display:none}
+body.isometric:not(.customizing) aside .iso-settings,body.isometric:not(.customizing) aside .preset-heading.iso{display:none}
+body.isometric a.style-preset-card{text-decoration:none;color:inherit;display:block;box-sizing:border-box}
+body.isometric .layout-preset-card:disabled{opacity:.34;cursor:not-allowed;filter:grayscale(1)}
+body.isometric .iso-settings{margin-top:18px}
+body.isometric .iso-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 34px;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:#42606a}
+body.isometric .iso-row select{grid-column:2 / 4;width:100%;min-width:0;max-width:none;box-sizing:border-box;margin:0}
+body.isometric .iso-row input[type=range]{width:100%;min-width:0;margin:0}
+body.isometric .iso-row input[type=range]:last-child{grid-column:2 / 4}
+body.isometric .iso-row output{font-size:12px;min-width:30px;text-align:right;color:#6e858d}
+body.isometric .iso-note{font-size:11px;color:#6e858d;margin-top:14px}
+/* The site's heading lies over the picture here, not over a pale page. */
+body.isometric .map-heading h1,body.isometric .map-heading p{color:#fff;text-shadow:0 1px 10px rgba(6,6,74,.75),0 0 2px rgba(6,6,74,.6)}
+/* The hexagon in the corner that tells the area of one hexagon at the level shown. */
+body.isometric #iso-hex{position:fixed;z-index:3;left:auto;right:22px;top:22px;width:90px;height:46px;image-rendering:pixelated;pointer-events:auto;cursor:pointer}
+@media (max-width:700px){body.isometric #iso-hex{right:12px;top:auto;bottom:86px}}
+/* The heading in pixel letters: the real heading stays for readers and search, out of sight. */
+body.isometric .iso-pixel-heading h1,body.isometric .iso-pixel-heading p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.isometric .iso-pixel-line{position:static;inset:auto;display:block;flex:none;image-rendering:pixelated;max-width:calc(100vw - 48px)}
+body.isometric .iso-pixel-box{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+@media (max-width:700px){body.isometric .iso-pixel-line{height:auto!important}}
+/* Download sits at the foot of the open panel, as on the classic pages. */
+body.isometric:not(.customizing) aside .aside-export.iso{display:none}
+body.isometric .aside-export.iso{margin-top:18px}
+/* (21 Nov 2026) Download options: the button opens a small menu under it (PNG, GIF, embed; pixel size), and the pictures' licence sits below. */
+body.isometric #iso-download{width:100%;min-height:44px;margin:0;border-radius:6px;font-size:14px}
+body.isometric #iso-download[aria-expanded=true]{border-bottom-left-radius:0;border-bottom-right-radius:0}
+body.isometric .iso-dl-menu{display:flex;flex-direction:column;gap:4px;padding:6px;margin:0;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+body.isometric .iso-dl-menu[hidden]{display:none}
+body.isometric .iso-dl-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:9px 11px;margin:0;text-align:left;background:var(--control-bg,#f1f5f4);border:0;border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
+body.isometric .iso-dl-item:hover,body.isometric .iso-dl-item:focus-visible{background:var(--control-hover,#dfeaed)}
+body.isometric .iso-dl-item b{font-size:14px;font-weight:600}
+body.isometric .iso-dl-item small{font-size:11.5px;color:#647c83}
+body.isometric .iso-dl-sizes{display:flex;align-items:center;gap:6px;padding:6px 4px 2px;font-size:12px;color:#647c83}
+body.isometric .iso-dl-sizes span{margin-right:auto}
+body.isometric .iso-dl-size{min-width:40px;padding:4px 8px;margin:0;font:inherit;font-size:12px;color:var(--ink);background:#f8fafb;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+body.isometric .iso-dl-size[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+body.isometric .iso-licence{margin:10px 0 0;font-size:11px;line-height:1.45;color:#647c83}
+body.isometric .iso-licence a{color:inherit;text-decoration:underline}
+body.isometric .iso-licence .iso-credits{display:block;margin-top:3px;opacity:.85}
+body.isometric .iso-reset{display:block;width:100%;margin:10px 0 4px;padding:7px 10px;font:inherit;font-size:13px;color:#42606a;background:#eef4f3;border:1px solid #c9d9d8;border-radius:8px;cursor:pointer}
+body.isometric .iso-reset:hover{background:#e2eeec}
+
+/* The splat world's small panel: three options; the style and format cards wait behind "More options". */
+body.isometric.iso-quick-on:not(.customizing) aside .style-presets.iso,body.isometric.iso-quick-on:not(.customizing) aside .layout-presets.iso{display:none}
+body.isometric .iso-quick{margin:4px 0 10px}
+body.isometric.iso-quick-on:not(.customizing) aside>.iso-quick{display:block!important}
+body.isometric .iso-quick .iso-row{grid-template-columns:minmax(0,1fr) 120px 52px}
+body.isometric .iso-quick .iso-row select{grid-column:2 / 4}
+body.isometric .iso-quick .check{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:13px;color:#42606a}
+/* The tilt-shift's blurred bands let go while the map is being moved (on a phone they were drawn late and stayed behind), and come back when it rests. */
+.tilt-band{transition:opacity .22s}
+body.map-moving .tilt-band{opacity:0;transition:opacity .08s}
+body.isometric .iso-light{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+body.isometric .iso-light button{appearance:none;display:block;padding:0;margin:0;border:2px solid transparent;border-radius:9px;background:#dfe7ea;overflow:hidden;cursor:pointer;font:inherit;color:#42606a;text-align:center;min-width:0}
+body.isometric .iso-light button img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#9fc3cf}
+body.isometric .iso-light button span{display:block;font-size:12px;line-height:1;padding:5px 0 6px}
+body.isometric .iso-light button[aria-pressed=true]{border-color:#2f7f8f;color:#1d4a55;background:#eef5f6}
+body.isometric .iso-light button:focus-visible{outline:2px solid #2f7f8f;outline-offset:1px}
+/* What the small panel no longer shows: at the top of "More options". */
+body.isometric .iso-more{display:none;margin:4px 0 14px}
+body.isometric.iso-quick-on.customizing aside>.iso-more{display:block!important}
+body.isometric .iso-more .iso-row{grid-template-columns:minmax(0,1fr) 120px 52px}
+body.isometric .iso-more .iso-row select{grid-column:2 / 4}
+body.isometric .iso-more .check{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:13px;color:#42606a}
+body.isometric .iso-hint{margin:2px 0 6px;font-size:12px;color:#6e858d}
+/* A finger held on the map selected text on an iPhone (the author, 18 Nov 2026): nothing on this page is for selecting but what is typed into a field. */
+body.isometric{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.isometric input,body.isometric textarea,body.isometric select{-webkit-user-select:auto;user-select:auto}
+/* The open panel's three groups fold as the classic pages' do (the same details and summary, so the site's own rules style them); within the Animation group the amount and strength sliders sit under their ticks. */
+body.isometric details.iso-more{margin:22px 0 0}
+body.isometric details.iso-more>summary{margin-bottom:10px}
+body.isometric .iso-more .iso-an .iso-row{margin:2px 0 6px 26px}
+/* The Animation group's heading is the master tick: no triangle; and the small panel's own Animation row is not shown while the panel is open. */
+body.isometric details.iso-anim>summary{list-style:none;display:flex;align-items:center;gap:8px}
+body.isometric details.iso-anim>summary::-webkit-details-marker{display:none}
+body.isometric.customizing aside .iso-quick .iso-master{display:none}
+/* The search box (22 Nov 2026): above the light, and the one thing left in sight when the panel is put away (panel-sheet.mjs keeps a .panel-search above the fold). */
+body.isometric .iso-search{margin:2px 0 10px}
+body.isometric.iso-quick-on:not(.customizing) aside>.iso-search{display:block!important}
+body.isometric .iso-search input{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border:1px solid #cfdadd;border-radius:10px;background:#f4f7f6;color:#1f3a44;font:inherit;font-size:16px;outline:0;-webkit-appearance:none;appearance:none}
+body.isometric .iso-search input:focus{border-color:#2b6f7f;background:#fff;box-shadow:0 0 0 3px rgba(43,111,127,.16)}
+body.isometric .iso-search{position:relative}
+.iso-search-list{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 6px);overflow:auto;background:#f4f8f9;border-radius:0;padding:0;box-sizing:border-box}
+.iso-search-list button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;color:#1f3a44;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.iso-search-list button small{color:#7a8f96;font-size:12px;white-space:nowrap}
+.iso-search-list button[aria-selected="true"],.iso-search-list button:hover{background:#e6f0f1}
+.iso-search-none{padding:10px 12px;color:#7a8f96;font-size:14px}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A spiral galaxy of 650,000 stars. Fly around it, zoom in, dive into the core.">
+<meta property="og:title" content="Galaxy Dive">
+<meta property="og:description" content="A spiral galaxy of 650,000 stars. Fly around it, zoom in, dive into the core.">
+<meta property="og:image" content="https://galaxy-dive.vercel.app/og.jpg">
+<meta property="og:url" content="https://galaxy-dive.vercel.app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://galaxy-dive.vercel.app/og.jpg">
+<style>body { margin: 0; }</style>
+<title>Galaxy Dive</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* layout: the galaxy is the whole screen; one instrument readout bottom-left, two controls bottom-right */
+  :root { --void: #000; --ink: #f2ede4; --dim: rgba(242, 237, 228, 0.6); --line: rgba(242, 237, 228, 0.26); --glass: rgba(12, 11, 16, 0.5); --core: #ffd9a0;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; color-scheme: dark; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { background: var(--void); color: var(--ink); font-family: var(--mono); overflow: hidden; overscroll-behavior: none; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+  #gl:active { cursor: grabbing; }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: center;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; pointer-events: none;
+    padding-block: 16px calc(18px + env(safe-area-inset-bottom, 0px)); padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+  #read { display: grid; gap: 4px; min-width: 0; text-shadow: 0 1px 10px var(--void); }
+  #read .k { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  #ly { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--core); }
+  #hint { font-size: 12px; color: var(--dim); margin-top: 6px; transition: opacity 1.2s; }
+  #hint.off { opacity: 0; }
+  #btns { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+  button { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px;
+    cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  button:hover { border-color: var(--ink); }
+  button:focus-visible, #gl:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+  #dive { border-color: var(--core); color: var(--core); }
+  #more { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px 9px 12px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  #more svg { width: 15px; height: 14px; fill: currentColor; flex: none; }
+  #more:hover { border-color: var(--ink); }
+  #more:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="A spiral galaxy you can fly around"></canvas>
+<a id="more" href="https://www.inspora.design" target="_blank" rel="noopener"><svg viewBox="8 10 48 44" aria-hidden="true"><path d="M8 54V10h27.5C46.82 10 56 19.18 56 30.5V54H41.5V32c0-4.14-3.36-7.5-7.5-7.5H22.5V54H8Z"/></svg>More designs on Inspora &#8599;</a>
+<div id="load">Lighting 650,000 stars&hellip;</div>
+<div id="hud" hidden>
+  <div id="read"><span class="k">Distance from the core</span><span id="ly">130,000 light-years</span><span id="hint"></span></div>
+  <div id="btns"><button id="dive" type="button">Dive into the core</button><button id="home" type="button">Back to deep space</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  function main() {
+    // internal render size: the window in device pixels (≤ 1920 on the long side), times an adaptive quality factor
+    let W, H, quality = 1;
+    const DPR = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2, LOOK = { exposure: 1.0, bloom: 0.085, glow: 1.0, dust: 1.0, hii: 1.0, psf: 0.85 };
+    const size = () => { const w = innerWidth * DPR, h = innerHeight * DPR, m = Math.min(1, 1920 / Math.max(w, h)) * quality; W = Math.max(320, Math.round(w * m)); H = Math.max(240, Math.round(h * m)); };
+    size();
+
+      // ---------- deterministic randomness + noise ----------
+      let seed = 20261109;
+      const R = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const G = () => { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); };
+      const h2 = (x, y) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+      const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+      const fbm = (x, y) => (0.5 * vn(x, y) + 0.25 * vn(x * 2.03 + 11.3, y * 2.03 + 4.1) + 0.125 * vn(x * 4.1 + 2.7, y * 4.1 + 9.9) + 0.0625 * vn(x * 8.3 + 5.5, y * 8.3 + 1.2)) / 0.9375;
+      const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+      // ---------- the galaxy model (disk in the XZ plane, visible radius ≈ 1) ----------
+      const WIND = 3.27, R0 = 0.05, ARM0 = [0, Math.PI, Math.PI * 0.5, Math.PI * 1.5];           // 17° pitch; two grand arms + two weak ones
+      const armA = (r, a) => ARM0[a] + WIND * Math.log(r / R0) + 0.5 * (fbm(Math.log(r) * 1.7 + a * 17.3, a * 3.1) - 0.5);
+      const armSig = (r) => 0.028 + 0.045 * r;
+      const gammaR = (h) => -h * Math.log(Math.max(1e-9, R() * R()));
+      const lum = (alpha, lmin, cap) => Math.min(cap, lmin * Math.pow(Math.max(1e-9, R()), -1 / alpha));
+      const TEMP = [[0, 1.0, 0.5, 0.28], [0.25, 1.0, 0.71, 0.46], [0.45, 1.0, 0.89, 0.72], [0.6, 1.0, 0.97, 0.93], [0.8, 0.76, 0.85, 1.0], [1, 0.56, 0.69, 1.0]];
+      const temp = (t) => { let i = 0; while (i < TEMP.length - 2 && t > TEMP[i + 1][0]) i++; const a = TEMP[i], b = TEMP[i + 1], k = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k]; };
+      class Buf { constructor(n, s) { this.a = new Float32Array(n * s); this.n = 0; this.s = s; }
+        push(v) { if ((this.n + 1) * this.s > this.a.length) return; this.a.set(v, this.n * this.s); this.n++; } }
+      const star = (buf, x, y, z, t, L) => { const c = temp(t); buf.push([x, y, z, c[0], c[1], c[2], L]); };
+      const sprite = (buf, x, y, z, r, g, b, e, size, aspect = 1) => buf.push([x, y, z, r, g, b, e, size, R() * TAU, aspect, R()]);
+
+      const oldS = new Buf(380000, 7), youngS = new Buf(330000, 7), fieldS = new Buf(16000, 7), skyS = new Buf(16000, 7), heroS = new Buf(30000, 7);
+      const glowB = new Buf(90000, 11), dustB = new Buf(100000, 11), hiiB = new Buf(4000, 11), bgB = new Buf(400, 11);
+      const hero = (x, y, z, t, L) => star(heroS, x, y, z, t, L);
+
+      // old disk: warm, smooth, only weakly following the arms
+      for (let i = 0; i < 230000; i++) {
+        let r; do { r = gammaR(0.21); } while (r > 1.3 || r < 0.015);
+        const th = R() * TAU; let w = 0;
+        for (let a = 0; a < 2; a++) { let d = (th - armA(r, a)) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; w = Math.max(w, Math.exp(-Math.pow((d * r) / (armSig(r) * 1.8), 2))); }
+        if (R() > 0.72 + 0.28 * w) { i--; continue; }
+        const L = lum(1.15, 0.045, 60), t = L > 18 ? 0.04 + 0.2 * R() : 0.14 + 0.42 * R();
+        star(oldS, r * Math.cos(th), G() * 0.014 * (1 + 0.6 * r), r * Math.sin(th), t, L);
+      }
+      // bulge + short bar: old yellow stars, extremely dense toward the centre
+      const BAR = armA(0.11, 0);
+      for (let i = 0; i < 110000; i++) {
+        const sg = R() < 0.35 ? 0.014 : 0.05; let x = G() * sg, y = G() * sg * 0.55, z = G() * sg; const r = Math.hypot(x, y / 0.55, z);   // a dense nucleus inside a soft spheroid, no hard edge
+        const st = 1 + 0.9 * Math.exp(-r / 0.09), xb = (x * Math.cos(BAR) + z * Math.sin(BAR)) * st, zb = -x * Math.sin(BAR) + z * Math.cos(BAR);
+        x = xb * Math.cos(BAR) - zb * Math.sin(BAR); z = xb * Math.sin(BAR) + zb * Math.cos(BAR);
+        const L = lum(1.2, 0.04, 40); star(oldS, x, y, z, L > 14 ? 0.05 + 0.15 * R() : 0.12 + 0.34 * R(), L);
+        if (i % 20 === 0) sprite(glowB, x, y, z, 1.0, 0.8, 0.56, 1.6, 0.02 + 0.5 * r);
+      }
+      // young arm population: blue-white, clumpy; a sharp ridge inside a broader, feathered arm
+      const young = (x, z, sy) => { const L = lum(1.2, 0.04, 90), t = L > 35 ? (R() < 0.12 ? 0.04 : 0.86 + 0.14 * R()) : 0.56 + 0.44 * R(), y = G() * sy; star(youngS, x, y, z, t, L); if (L > 60) hero(x, y, z, t, L); };
+      for (let i = 0; i < 215000; i++) {
+        let r; do { r = gammaR(0.3); } while (r > 1.25 || r < 0.1);
+        const a = R() < 0.76 ? (R() < 0.5 ? 0 : 1) : R() < 0.5 ? 2 : 3; if (a > 1 && r < 0.32) { i--; continue; }
+        const th = armA(r, a) + (G() * armSig(r) * (R() < 0.62 ? 1 : 2.7) * (a > 1 ? 0.8 : 1)) / r, x = r * Math.cos(th), z = r * Math.sin(th);
+        if (R() > 0.1 + 0.9 * sstep(0.36, 0.64, fbm(x * 7 + 3.1, z * 7 - 1.7)) * (0.55 + 0.45 * sstep(0.3, 0.7, fbm(x * 21 - 8.8, z * 21 + 2.2)))) { i--; continue; }
+        young(x, z, 0.009);
+        if (i % 8 === 0) sprite(glowB, x, G() * 0.008, z, 0.4, 0.6, 1.0, 1.7, 0.025 + 0.055 * R());
+      }
+      // flocculent fragments: short arm segments, spurs and bridges that break the perfect spiral
+      for (let k = 0; k < 150; k++) {
+        const r0 = 0.22 + 0.95 * Math.pow(R(), 0.8), th0 = R() * TAU, len = 0.07 + 0.2 * R(), pitch = WIND * (0.55 + 0.9 * R()), n = 200 + Math.floor(R() * 420), wd = 0.008 + 0.02 * R();
+        for (let j = 0; j < n; j++) { const r = r0 * (1 + (R() * 2 - 1) * len); if (r > 1.3) continue; const th = th0 + pitch * Math.log(r / r0) + (G() * wd * (0.6 + r)) / r, x = r * Math.cos(th), z = r * Math.sin(th);
+          young(x, z, 0.008);
+          if (j % 9 === 0) sprite(glowB, x, G() * 0.008, z, 0.4, 0.6, 1.0, 1.4, 0.02 + 0.045 * R());
+          if (j % 5 === 0) { const rd = r * (1 - 0.035 - 0.02 * R()); sprite(dustB, rd * Math.cos(th) + G() * 0.004, G() * 0.004, rd * Math.sin(th) + G() * 0.004, 0, 0, 0, 0.5 + 0.6 * R(), (0.007 + 0.014 * R()) * (0.55 + 0.6 * r), 0.6 + 0.8 * R()); } }
+      }
+      // unresolved starlight: the warm old disk and a faint blue outer disk
+      for (let i = 0; i < 34000; i++) { let r; do { r = gammaR(0.23); } while (r > 1.35); const th = R() * TAU; sprite(glowB, r * Math.cos(th), G() * 0.012, r * Math.sin(th), 1.0, 0.8, 0.58, 0.75, 0.05 + 0.08 * R()); }
+      for (let i = 0; i < 5000; i++) { const r = 0.65 + 0.75 * R(), th = R() * TAU, x = r * Math.cos(th), z = r * Math.sin(th); if (R() > fbm(x * 3 + 9, z * 3 - 2) * 1.3) { i--; continue; } sprite(glowB, x, G() * 0.012, z, 0.55, 0.7, 1.0, 0.3, 0.06 + 0.08 * R()); }
+      // dust lanes on the inner edge of the arms (multiplicative, reddening): thin filaments plus spurs
+      for (let i = 0; i < 68000; i++) {
+        const r = 0.05 + 1.05 * Math.pow(R(), 1.3), a = R() < 0.8 ? (R() < 0.5 ? 0 : 1) : R() < 0.5 ? 2 : 3; if (a > 1 && r < 0.3) { i--; continue; }
+        const spur = R() < 0.28, th = armA(r, a) + WIND * (spur ? 0.07 + 0.22 * R() : 0.075) + (G() * (spur ? 0.014 : 0.006 + 0.008 * r)) / r, x = r * Math.cos(th), z = r * Math.sin(th);
+        const n = fbm(x * 11 - 4.2, z * 11 + 7.7); if (R() > sstep(spur ? 0.5 : 0.2, 0.6, n)) { i--; continue; }
+        sprite(dustB, x, G() * 0.004, z, 0, 0, 0, (spur ? 0.5 : 0.75) * (0.5 + R()) * sstep(0.14, 0.4, r), (0.006 + 0.014 * R()) * (0.55 + 0.6 * r), 0.6 + 0.8 * R());
+      }
+      // H-II regions: pink hydrogen glow with a knot of hot young stars; clustered in complexes along the arms
+      for (let k = 0; k < 400; k++) {
+        const r = 0.13 + 0.95 * Math.pow(R(), 1.2), a = R() < 0.8 ? (R() < 0.5 ? 0 : 1) : R() < 0.5 ? 2 : 3; if (a > 1 && r < 0.32) { k--; continue; }
+        const th = armA(r, a) + (G() * 0.026) / r + WIND * 0.02, cx = r * Math.cos(th), cz = r * Math.sin(th); if (fbm(cx * 6 + 40, cz * 6 - 13) < 0.47) { k--; continue; }
+        const big = R(), s0 = 0.003 + 0.008 * big * big, e0 = 0.1 + 0.4 * big * big;
+        for (let j = 0, m = 2 + Math.floor(R() * 3); j < m; j++) sprite(hiiB, cx + G() * s0 * 0.5, G() * 0.003, cz + G() * s0 * 0.5, 1.0, 0.28, 0.42, e0 * (0.6 + 0.8 * R()), s0 * (1 + 0.9 * R()));
+        sprite(hiiB, cx, 0, cz, 0.5, 0.8, 1.0, e0 * 0.35, s0 * 0.55);
+        for (let j = 0, m = 10 + Math.floor(big * 60); j < m; j++) { const L = lum(1.25, 0.8, 120), x = cx + G() * s0 * 0.45, y = G() * s0 * 0.3, z = cz + G() * s0 * 0.45, t = 0.86 + 0.14 * R(); star(youngS, x, y, z, t, L); if (L > 70) hero(x, y, z, t, L); }
+      }
+
+      // ---------- camera: one fall from 3.2 radii out, down onto the disk and into the core ----------
+      function spline(keys) {
+        const n = keys.length, d = [], m = [];
+        for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][1] - keys[i][1]) / (keys[i + 1][0] - keys[i][0]));
+        m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+        return (t) => { t = Math.min(keys[n - 1][0], Math.max(keys[0][0], t)); let i = 0; while (i < n - 2 && t > keys[i + 1][0]) i++;
+          const h = keys[i + 1][0] - keys[i][0], u = (t - keys[i][0]) / h, a = keys[i][1], b = keys[i + 1][1];
+          return (2 * u ** 3 - 3 * u ** 2 + 1) * a + (u ** 3 - 2 * u ** 2 + u) * h * m[i] + (-2 * u ** 3 + 3 * u ** 2) * b + (u ** 3 - u ** 2) * h * m[i + 1]; };
+      }
+      const KT = [-3, 0, 2.6, 5, 7.5, 10, 12.4, 13.7];
+      const key = (vals, f = (v) => v) => spline(KT.map((t, i) => [t, f(vals[i])]));
+      const kRho = key([3.0, 2.25, 1.45, 1.0, 0.66, 0.36, 0.1, 0.02], Math.log), kY = key([1.73, 1.3, 0.62, 0.24, 0.12, 0.075, 0.03, 0.008], Math.log);
+      const kPhi = key([-0.64, -0.4, 0.0, 0.5, 1.2, 1.9, 2.4, 2.6]), kRoll = key([0.16, 0.12, 0.02, -0.12, -0.2, -0.1, 0, 0]);
+      const kExp = key([1.0, 1.0, 0.85, 0.62, 0.48, 0.42, 0.45, 0.55]);          // the eye adapts as the disk fills the view
+      const kFov = key([42, 42, 46, 54, 60, 64, 68, 70]), kYaw = key([-0.15, -0.11, -0.03, 0, 0, 0, 0, 0]), kPitch = key([0.03, 0.03, 0, 0.02, 0.05, 0.05, 0.02, 0]);
+      const camPos = (t) => { const rho = Math.exp(kRho(t)), ph = kPhi(t); return [rho * Math.cos(ph), Math.exp(kY(t)), rho * Math.sin(ph)]; };
+
+      // field stars: a sparse halo around the galaxy, denser along the flight path (they give the parallax)
+      for (let i = 0; i < 7000; i++) { const r = 4.6 * Math.cbrt(R()), cz = 2 * R() - 1, sz = Math.sqrt(1 - cz * cz), ph = R() * TAU, L = lum(1.6, 0.25, 300), t = Math.pow(R(), 0.8), p = [r * sz * Math.cos(ph), r * cz, r * sz * Math.sin(ph)];
+        star(fieldS, p[0], p[1], p[2], t, L); hero(p[0], p[1], p[2], t, L); }
+      // (never closer than 0.16 to the path, so nothing streaks across the lens)
+      for (let i = 0; i < 4200; i++) { const p = camPos(-3 + 12 * R()), L = lum(1.6, 0.2, 200), t = Math.pow(R(), 0.8), s = 0.3 + 0.45 * R(), o = [G(), G(), G()], ol = Math.hypot(o[0], o[1], o[2]) || 1;
+        const q = [p[0] + (o[0] / ol) * s, p[1] + (o[1] / ol) * s, p[2] + (o[2] / ol) * s]; star(fieldS, q[0], q[1], q[2], t, L); hero(q[0], q[1], q[2], t, L); }
+      // the sky at infinity: faint stars and remote galaxies
+      for (let i = 0; i < 15000; i++) { const cz = 2 * R() - 1, sz = Math.sqrt(1 - cz * cz), ph = R() * TAU; star(skyS, 600 * sz * Math.cos(ph), 600 * cz, 600 * sz * Math.sin(ph), Math.pow(R(), 0.7), lum(1.5, 0.012, 2.5)); }
+      for (let i = 0; i < 170; i++) { const cz = 2 * R() - 1, sz = Math.sqrt(1 - cz * cz), ph = R() * TAU, warm = R() < 0.6, e = 0.04 + 0.3 * R() * R();
+        sprite(bgB, 600 * sz * Math.cos(ph), 600 * cz, 600 * sz * Math.sin(ph), warm ? 1.0 : 0.6, warm ? 0.78 : 0.75, warm ? 0.55 : 1.0, e, 600 * (0.002 + 0.006 * R() * R()), 0.45 + 0.55 * R()); }
+
+      // ---------- WebGL ----------
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "high-performance" });
+      renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+      const glc = renderer.getContext(), PMAX = Math.min(64, glc.getParameter(glc.ALIASED_POINT_SIZE_RANGE)[1]);
+      const scene = new THREE.Scene(), sky = new THREE.Group(), camera = new THREE.PerspectiveCamera(45, W / H, 0.0004, 3000); scene.add(sky);
+      const ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false, transparent: true };
+      const MUL = { ...ADD, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor };
+
+      // tileable cloud noise for wispy gas and dust
+      const NT = 256, nd = new Uint8Array(NT * NT);
+      { const hp = (x, y, p, s) => h2(((x % p) + p) % p + s * 131, ((y % p) + p) % p + s * 197);
+        const vp = (x, y, p, s) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = hp(xi, yi, p, s), b = hp(xi + 1, yi, p, s), c = hp(xi, yi + 1, p, s), d = hp(xi + 1, yi + 1, p, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+        for (let y = 0; y < NT; y++) for (let x = 0; x < NT; x++) { let s = 0, am = 0.5; for (let o = 0, p = 4; o < 5; o++, p *= 2, am *= 0.55) s += am * vp((x / NT) * p, (y / NT) * p, p, o); nd[y * NT + x] = Math.max(0, Math.min(255, s * 255 / 1.02)); } }
+      const noiseTex = new THREE.DataTexture(nd, NT, NT, THREE.RedFormat, THREE.UnsignedByteType); noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping; noiseTex.magFilter = noiseTex.minFilter = THREE.LinearFilter; noiseTex.needsUpdate = true;
+
+      // stars: a fixed camera PSF (gaussian core + power-law wings); brightness follows the inverse-square law
+      const starVS = `attribute vec4 aCol; uniform float uPsf, uExp, uInf, uPmax; varying vec3 vCol; varying float vFlux, vD;
+        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float d = length(mv.xyz);
+          float flux = uInf > 0.5 ? aCol.a * uExp : aCol.a * uExp / (d * d + 0.06) * smoothstep(0.006, 0.05, d);   // softened: our stars are far denser than real ones
+          flux = min(flux, 600.0);
+          float rw = 2.2 * uPsf * pow(max(flux, 1e-4) * 6.0, 0.357);
+          vD = clamp(2.0 * max(3.2 * uPsf, rw), 2.0, uPmax); vFlux = flux; vCol = aCol.rgb; gl_PointSize = vD; gl_Position = projectionMatrix * mv; }`;
+      const starFS = `uniform float uPsf; varying vec3 vCol; varying float vFlux, vD;
+        void main(){ float r = length(gl_PointCoord - 0.5) * vD, q = r / (2.2 * uPsf);
+          float psf = exp(-r * r / (2.0 * uPsf * uPsf)) * 0.22 + 0.018 / pow(1.0 + q * q, 1.4);
+          gl_FragColor = vec4(vCol * vFlux * psf * smoothstep(0.5 * vD, 0.4 * vD, r), 1.0); }`;
+      function points(buf, order, inf, parent = scene) {
+        const ib = new THREE.InterleavedBuffer(buf.a.subarray(0, buf.n * 7), 7), g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute("aCol", new THREE.InterleavedBufferAttribute(ib, 4, 3));
+        const m = new THREE.ShaderMaterial({ vertexShader: starVS, fragmentShader: starFS, uniforms: { uPsf: { value: LOOK.psf }, uExp: { value: 1 }, uInf: { value: inf }, uPmax: { value: PMAX } }, ...ADD });
+        const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = order; parent.add(p); return p;
+      }
+      // soft billboards: glows (additive) and dust (multiplicative, bluer light is absorbed more → brown lanes)
+      const spVS = `attribute vec3 iPos; attribute vec4 iCol, iPar; uniform vec2 uNear; varying vec2 vUv; varying vec4 vCol; varying float vFade, vSeed;
+        void main(){ vec4 mv = modelViewMatrix * vec4(iPos, 1.0); float d = length(mv.xyz), s = iPar.x; vec2 c = position.xy; c.x *= iPar.z;
+          float cr = cos(iPar.y), sr = sin(iPar.y); mv.xy += vec2(c.x * cr - c.y * sr, c.x * sr + c.y * cr) * s;
+          vFade = smoothstep(uNear.x * s, uNear.y * s, d); vUv = position.xy; vCol = iCol; vSeed = iPar.w; gl_Position = projectionMatrix * mv; if (vFade <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`;
+      const spFS = (body) => `uniform sampler2D uNoise; uniform float uGain, uWisp; varying vec2 vUv; varying vec4 vCol; varying float vFade, vSeed;
+        void main(){ float r = length(vUv), g = max(0.0, (exp(-3.5 * r * r) - 0.0302) / 0.9698);
+          float n = texture2D(uNoise, vUv * 0.33 + vec2(vSeed * 7.31, vSeed * 3.17)).r; g *= mix(1.0, smoothstep(0.3, 0.72, n) * 1.9, uWisp); ${body} }`;
+      function sprites(buf, order, fs, gain, wisp, blend, near, parent = scene) {
+        const ib = new THREE.InstancedInterleavedBuffer(buf.a.subarray(0, buf.n * 11), 11, 1), g = new THREE.InstancedBufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+        g.setAttribute("iPos", new THREE.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute("iCol", new THREE.InterleavedBufferAttribute(ib, 4, 3)); g.setAttribute("iPar", new THREE.InterleavedBufferAttribute(ib, 4, 7)); g.instanceCount = buf.n;
+        const m = new THREE.ShaderMaterial({ vertexShader: spVS, fragmentShader: spFS(fs), uniforms: { uNoise: { value: noiseTex }, uGain: { value: gain }, uWisp: { value: wisp }, uNear: { value: new THREE.Vector2(near[0], near[1]) } }, ...blend });
+        const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; parent.add(o); return o;
+      }
+      const GLOW = "gl_FragColor = vec4(vCol.rgb * vCol.a * g * vFade * uGain, 1.0);", DUST = "gl_FragColor = vec4(exp(-vCol.a * g * vFade * uGain * vec3(0.52, 0.8, 1.0)), 1.0);";
+      const skyPts = points(skyS, 0, 1, sky); skyPts.material.uniforms.uExp.value = 1.0;
+      sprites(bgB, 1, GLOW, 1.0, 0, ADD, [0, 0.001], sky);
+      const glowM = sprites(glowB, 2, GLOW, 0.0011 * LOOK.glow, 0.55, ADD, [0.7, 3.0]);
+      points(oldS, 3, 0);
+      const dustM = sprites(dustB, 4, DUST, 0.115 * LOOK.dust, 1.0, MUL, [3.0, 10.0]);
+      const hiiM = sprites(hiiB, 5, GLOW, 0.7 * LOOK.hii, 1.0, ADD, [2.0, 7.0]);
+      points(youngS, 6, 0); points(fieldS, 7, 0);
+      // bright stars also get the telescope's diffraction spikes and an extended halo
+      { const ib = new THREE.InstancedInterleavedBuffer(heroS.a.subarray(0, heroS.n * 7), 7, 1), g = new THREE.InstancedBufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+        g.setAttribute("iPos", new THREE.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute("iCol", new THREE.InterleavedBufferAttribute(ib, 4, 3)); g.instanceCount = heroS.n;
+        const m = new THREE.ShaderMaterial({ uniforms: { uRes: { value: new THREE.Vector2(W, H) } }, ...ADD,
+          vertexShader: `attribute vec3 iPos; attribute vec4 iCol; uniform vec2 uRes; varying vec2 vP; varying vec3 vCol; varying float vFlux, vS;
+            void main(){ vec4 mv = modelViewMatrix * vec4(iPos, 1.0); float d = length(mv.xyz); float flux = min(iCol.a / (d * d + 0.06) * smoothstep(0.006, 0.05, d), 600.0);
+              float S = clamp(22.0 * pow(flux, 0.37), 0.0, 460.0); vec4 clip = projectionMatrix * mv;
+              if (flux < 5.0 || mv.z > -0.001) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+              clip.xy += position.xy * S * 2.0 / uRes * clip.w; vP = position.xy * S; vS = S; vFlux = flux; vCol = iCol.rgb; gl_Position = clip; }`,
+          fragmentShader: `varying vec2 vP; varying vec3 vCol; varying float vFlux, vS;
+            void main(){ float c = cos(0.44), s = sin(0.44); vec2 q = vec2(vP.x * c - vP.y * s, vP.x * s + vP.y * c); float r = length(vP), len = vS * 0.085;
+              float sp = exp(-abs(q.y) / 0.7) / (1.0 + pow(abs(q.x) / len, 1.7)) + exp(-abs(q.x) / 0.7) / (1.0 + pow(abs(q.y) / len, 1.7));
+              float halo = 1.0 / pow(1.0 + (r / 4.0) * (r / 4.0), 1.3);
+              float edge = smoothstep(vS, vS * 0.55, max(abs(q.x), abs(q.y)));
+              gl_FragColor = vec4(vCol * vFlux * (sp * 0.011 + halo * 0.0035) * edge, 1.0); }` });
+        const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 8; scene.add(o); scene.userData.hero = m; }
+
+      // ---------- HDR pipeline: accumulate sub-frames → bloom → tone-map ----------
+      const RT = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+      const rtScene = RT(W, H), rtAcc = RT(W, H), LEV = 7, down = [], up = [];
+      for (let i = 0, w = W, h = H; i < LEV; i++) { w = Math.max(2, w >> 1); h = Math.max(2, h >> 1); down.push(RT(w, h)); up.push(RT(w, h)); }
+      const qscene = new THREE.Scene(), qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qscene.add(quad);
+      const QVS = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+      const pass = (fs, uniforms, extra = {}) => new THREE.ShaderMaterial({ vertexShader: QVS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false, ...extra });
+      const addM = pass("uniform sampler2D t; uniform float w; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb * w, 1.0); }", { t: { value: null }, w: { value: 1 } }, ADD);
+      const downM = pass(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv; vec3 S(float x, float y){ return texture2D(t, vUv + vec2(x, y) * px).rgb; }
+        void main(){ vec3 o = S(0.,0.) * 0.125 + (S(-2.,2.) + S(2.,2.) + S(-2.,-2.) + S(2.,-2.)) * 0.03125 + (S(0.,2.) + S(-2.,0.) + S(2.,0.) + S(0.,-2.)) * 0.0625 + (S(-1.,1.) + S(1.,1.) + S(-1.,-1.) + S(1.,-1.)) * 0.125; gl_FragColor = vec4(o, 1.0); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
+      const upM = pass(`uniform sampler2D t, b; uniform vec2 px; uniform float k; varying vec2 vUv; vec3 S(float x, float y){ return texture2D(t, vUv + vec2(x, y) * px).rgb; }
+        void main(){ vec3 o = S(0.,0.) * 4.0 + (S(-1.,0.) + S(1.,0.) + S(0.,-1.) + S(0.,1.)) * 2.0 + S(-1.,-1.) + S(1.,-1.) + S(-1.,1.) + S(1.,1.); gl_FragColor = vec4(texture2D(b, vUv).rgb + o / 16.0 * k, 1.0); }`, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 0.9 } });
+      const outM = pass(`uniform sampler2D tH, tB; uniform float uBloom, uExposure, uFlash, uSeed; varying vec2 vUv;
+        float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+        void main(){ vec3 c = texture2D(tH, vUv).rgb + texture2D(tB, vUv).rgb * uBloom;
+          c += uFlash * vec3(1.0, 0.9, 0.72); c *= uExposure;
+          vec2 q = vUv - 0.5; c *= 1.0 - 0.55 * dot(q, q);
+          c = aces(c); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.1);
+          c = pow(c, vec3(1.0 / 2.2)); c += (hash(gl_FragCoord.xy + uSeed) - 0.5) * 0.02; gl_FragColor = vec4(c, 1.0); }`,
+        { tH: { value: null }, tB: { value: null }, uBloom: { value: LOOK.bloom }, uExposure: { value: LOOK.exposure }, uFlash: { value: 0 }, uSeed: { value: 0 } });
+      const blit = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qscene, qcam); };
+
+
+    rtAcc.dispose();                                   // the film's motion-blur accumulator is not needed live
+    // the unresolved-starlight glow is ~90k big soft billboards (≈1 G fragments at full size): draw it at quarter resolution
+    // and add it back before the dust is multiplied in. Layers: 1 = glow, 2 = sky + old stars, 3 = dust, nebulae, young stars
+    const rtGlow = RT(2, 2);
+    scene.traverse((o) => { if (o.isMesh || o.isPoints) o.layers.set(o.renderOrder === 2 ? 1 : o.renderOrder <= 3 ? 2 : 3); });
+    function resize() {
+      size(); renderer.setSize(W, H, false); rtScene.setSize(W, H); rtGlow.setSize(Math.max(2, W >> 2), Math.max(2, H >> 2));
+      for (let i = 0, w = W, h = H; i < LEV; i++) { w = Math.max(2, w >> 1); h = Math.max(2, h >> 1); down[i].setSize(w, h); up[i].setSize(w, h); }
+      scene.userData.hero.uniforms.uRes.value.set(W, H); camera.aspect = W / H;
+      const k = (H / 1080) * (H / 1080); scene.traverse((o) => { if (o.isPoints) o.material.uniforms.uExp.value = k; });   // stars are sized in pixels: keep their light constant on screen
+    }
+    resize();
+
+    // ---------- the pilot: orbit a point on the disk; everything eases toward a goal ----------
+    const LY = 50000, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ldClamp = (v) => clamp(v, Math.log(0.018), Math.log(9));
+    const HOME = () => ({ az: -0.5, el: 0.55, ld: Math.log(2.6 * Math.max(1, 0.95 / (innerWidth / innerHeight))), tx: 0, tz: 0 });
+    let cur = HOME(), goal = HOME(), diving = false, flashT = 0, lastInput = -1e9, frames = 0;
+    cur.ld += 0.4; cur.az -= 0.35;                     // arrive with a slow drift in
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, hint = $("hint"), ly = $("ly");
+    hint.textContent = matchMedia("(pointer: coarse)").matches ? "Drag to look around. Pinch to zoom. Double-tap a spot to fly there." : "Drag to look around. Scroll to zoom. Double-click a spot to fly there.";
+    const touched = () => { lastInput = performance.now(); hint.classList.add("off"); };
+    const goHome = () => { goal = HOME(); diving = false; };
+
+    const cv = renderer.domElement, ptr = new Map(), ray = new THREE.Raycaster(); let moved = 0, lastTap = 0, pinch = 0;
+    function flyTo(x, y) {                             // where the pointer's ray meets the plane of the disk
+      ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
+      const o = ray.ray.origin, dr = ray.ray.direction; if (dr.y > -1e-4) return;
+      const t = -o.y / dr.y, hx = o.x + dr.x * t, hz = o.z + dr.z * t; if (Math.hypot(hx, hz) > 1.5) return;
+      goal.tx = hx; goal.tz = hz; goal.ld = ldClamp(Math.max(Math.log(0.05), Math.min(goal.ld - 1, Math.log(0.5)))); diving = false; touched();
+    }
+    cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; });
+    cv.addEventListener("pointermove", (e) => {
+      const p = ptr.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+      if (ptr.size === 1) { goal.az += dx * 0.005; goal.el = clamp(goal.el + dy * 0.005, 0.03, 1.5); }
+      else { const [p1, p2] = [...ptr.values()], dd = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); if (pinch) { goal.ld = ldClamp(goal.ld - Math.log(dd / pinch)); diving = false; } pinch = dd; }
+      if (moved > 6) touched();
+    });
+    const release = (e) => {
+      ptr.delete(e.pointerId); pinch = 0;
+      if (e.type === "pointerup" && moved <= 6) { const now = performance.now(); if (now - lastTap < 350) { flyTo(e.clientX, e.clientY); lastTap = 0; } else lastTap = now; }
+    };
+    cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); goal.ld = ldClamp(goal.ld + e.deltaY * (e.deltaMode ? 0.05 : 0.0016)); diving = false; touched(); }, { passive: false });
+    addEventListener("keydown", (e) => { if (e.target.tagName === "BUTTON") return; if (e.code === "Space") { e.preventDefault(); diving = true; touched(); } if (e.code === "Escape" || e.code === "KeyR") goHome(); });
+    $("dive").addEventListener("click", () => { diving = true; touched(); });
+    $("home").addEventListener("click", () => { goHome(); touched(); });
+    addEventListener("resize", resize);
+
+    let last = performance.now(), slow = 0, slowN = 0, shown = "";
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000), ease = 1 - Math.exp(-dt * 4.5); last = now; frames++;
+      // ponytail: quality only ever steps down (no oscillation); a reload restores full resolution
+      if (frames > 120) { slow += dt; if (++slowN === 45) { if (slow / 45 > 0.021 && quality > 0.5) { quality *= 0.82; resize(); } slow = 0; slowN = 0; } }
+
+      if (diving) { goal.tx = goal.tz = 0; goal.el += (0.1 - goal.el) * (1 - Math.exp(-dt * 0.8)); goal.ld = ldClamp(goal.ld - dt * 0.5); }
+      else if (!calm && now - lastInput > 5000) goal.az += dt * 0.025;
+      for (const k in cur) cur[k] += (goal[k] - cur[k]) * ease;
+      const d = Math.exp(cur.ld), ce = Math.cos(cur.el);
+      camera.position.set(cur.tx + d * ce * Math.cos(cur.az), d * Math.sin(cur.el), cur.tz + d * ce * Math.sin(cur.az));
+      camera.up.set(0, 1, 0); camera.lookAt(cur.tx, 0, cur.tz);
+      const rc = camera.position.length();
+      camera.fov = 48 + 18 * sstep(1.4, 0.08, rc); camera.updateProjectionMatrix(); sky.position.copy(camera.position);
+      // fall all the way into the core and its light carries you back out to deep space
+      if (rc < 0.03) { cur = HOME(); goal = HOME(); cur.ld += 0.3; cur.az -= 0.4; flashT = 1; diving = false; }
+      flashT = Math.max(0, flashT - dt / 1.8);
+      const near = sstep(0.1, 0.03, rc);
+      outM.uniforms.uFlash.value = Math.max(14 * near * near * near, 14 * flashT * flashT * flashT * flashT);
+      outM.uniforms.uExposure.value = LOOK.exposure * (0.42 + 0.58 * sstep(0.4, 2.4, rc));
+
+      renderer.setClearColor(0x000000, 1);
+      camera.layers.set(1); renderer.setRenderTarget(rtGlow); renderer.clear(); renderer.render(scene, camera);
+      camera.layers.set(2); renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
+      addM.uniforms.t.value = rtGlow.texture; addM.uniforms.w.value = 1; blit(addM, rtScene);
+      camera.layers.set(3); renderer.setRenderTarget(rtScene); renderer.render(scene, camera);
+      let srcT = rtScene;
+      for (let i = 0; i < LEV; i++) { downM.uniforms.t.value = srcT.texture; downM.uniforms.px.value.set(1 / srcT.width, 1 / srcT.height); blit(downM, down[i]); srcT = down[i]; }
+      let prev = down[LEV - 1];
+      for (let i = LEV - 2; i >= 0; i--) { upM.uniforms.t.value = prev.texture; upM.uniforms.b.value = down[i].texture; upM.uniforms.px.value.set(1 / prev.width, 1 / prev.height); blit(upM, up[i]); prev = up[i]; }
+      outM.uniforms.tH.value = rtScene.texture; outM.uniforms.tB.value = prev.texture; outM.uniforms.uSeed.value = (frames % 600) * 0.618; blit(outM, null);
+
+      const lyN = rc * LY, txt = (lyN >= 10000 ? Math.round(lyN / 1000) * 1000 : Math.round(lyN / 100) * 100).toLocaleString("en-US") + " light-years";
+      if (txt !== shown) ly.textContent = shown = txt;
+    }
+    if (location.hash === "#dive") diving = true;       // a link can open straight into the fall
+    $("load").hidden = true; $("hud").hidden = false;
+    requestAnimationFrame(frame);
+  }
+  // let the loading line paint first: building the galaxy takes a couple of seconds
+  setTimeout(() => { try { main(); } catch (err) { $("load").textContent = "This world needs WebGL 2. Try a current desktop or phone browser."; console.error(err); } }, 80);
+</script>
+</body>
+</html>

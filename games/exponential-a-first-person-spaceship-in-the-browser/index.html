@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exponential</title>
+    <meta name="description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050302" />
+    <link rel="canonical" href="https://exponential.scottsun.io" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exponential" />
+    <meta property="og:url" content="https://exponential.scottsun.io" />
+    <meta property="og:title" content="Exponential — First-Person WebGPU Spaceship" />
+    <meta property="og:description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+    <meta property="og:image" content="https://exponential.scottsun.io/og_image.jpeg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Inside the warm amber-lit cabin of the Exponential spaceship looking out toward a planet and starry sky" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Exponential — First-Person WebGPU Spaceship" />
+    <meta name="twitter:description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+    <meta name="twitter:image" content="https://exponential.scottsun.io/og_image.jpeg" />
+    <meta name="twitter:image:alt" content="Inside the warm amber-lit cabin of the Exponential spaceship looking out toward a planet and starry sky" />
+    <!-- the page's ground before anything else paints; the stylesheet is linked here, not imported from the code,
+         so the first paint is already styled rather than waiting for the whole module graph to download -->
+    <style>html,body{background:#050302;margin:0}</style>
+    <script type="module" crossorigin src="/assets/index-4nQPJORZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CKp4prew.css">
+  </head>
+  <body>
+    <canvas id="view" tabindex="0"></canvas>
+    <div id="brand" class="wordmark"><img src="/logo.png" alt="" width="30" height="30" /><span>XPONENTIAL</span></div>
+    <div id="fps">-- FPS</div>
+    <div id="interact" hidden aria-live="polite">
+      <div class="keys-row"><kbd data-key="primary">E</kbd><span id="interact-action"></span></div>
+      <div class="keys-row choice" id="interact-choice-row"><kbd data-key="prev">←</kbd><span id="interact-choice"></span><kbd data-key="next">→</kbd></div>
+    </div>
+    <div id="veil">
+      <div class="veil-ui">
+        <h1 class="wordmark" aria-label="Exponential"><img src="/logo.png" alt="" width="64" height="64" /><span aria-hidden="true">XPONENTIAL</span></h1>
+        <div class="meter">
+          <div class="track"><s id="bar"></s></div>
+          <div class="readout"><p id="hint">STARTING</p><span id="pct">0%</span></div>
+        </div>
+        <p id="desktop-only" hidden>Teleportation failed. Visit the experience from desktop, Chromium browsers recommended.</p>
+      </div>
+    </div>
+    <div id="pause" hidden>
+      <div class="pause-ui">
+        <p class="wordmark" aria-label="Exponential"><img src="/logo.png" alt="" width="40" height="40" /><span aria-hidden="true">XPONENTIAL</span></p>
+        <p class="label">Paused</p>
+        <button id="resume" type="button">Resume</button>
+        <p id="pause-hint" aria-live="polite"></p>
+        <ul class="keys">
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
+          <li><kbd>Shift</kbd> Run</li>
+          <li><kbd>Space</kbd> Jump</li>
+          <li><kbd>R</kbd> Outside view</li>
+          <li><kbd>E</kbd> Use</li>
+        </ul>
+      </div>
+    </div>
+    <div id="fault" hidden>
+      <h2>The ship could not start</h2>
+      <p id="fault-what"></p>
+      <pre id="fault-detail"></pre>
+    </div>
+  </body>
+</html>

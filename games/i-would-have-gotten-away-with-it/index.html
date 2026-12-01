@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>I Would Have Gotten Away With It</title>
+  <meta name="description" content="Be the villain of a Saturday-morning mystery cartoon. Scare everyone out of Grimsby Manor before those meddling kids unmask you." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>" />
+  <!-- "Add to Home Screen" on an iPhone or iPad: a full-screen app with the ghost for its icon. A desktop browser does nothing with these four. -->
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Grimsby" />
+  <style>html,body{color:#f3ead2;background:#0d0822;height:100%;margin:0;font-family:system-ui,sans-serif;overflow:hidden}#game{outline:none;width:100%;height:100%;display:block;position:fixed;inset:0}#ui{pointer-events:none;-webkit-user-select:none;user-select:none;position:fixed;inset:0;overflow:hidden}#boot{z-index:1000;text-align:center;background:#0d0822;place-items:center;transition:opacity .5s;display:grid;position:fixed;inset:0}#boot.hide{opacity:0;pointer-events:none}#boot svg{width:min(15vh,26vw);margin:0 auto 3vh;animation:.5s steps(2,end) infinite boot-bob;display:block;overflow:visible}#boot .lid{animation:3s step-end infinite boot-blink}#boot p{letter-spacing:.1em;text-transform:uppercase;color:#ffd24a;text-shadow:.08em .1em #000;margin:0;font:900 min(4.2vh,5.6vw)/1 Arial Black,Impact,system-ui,sans-serif}#boot p i{font-style:normal;animation:1s step-end infinite boot-dot}#boot p i:nth-child(2){animation-delay:.25s}#boot p i:nth-child(3){animation-delay:.5s}#boot small{letter-spacing:.04em;color:#b9a8e6;margin-top:1.6vh;font:600 min(2.2vh,3.4vw)/1.2 system-ui,sans-serif;display:block}#boot .bar{background:#241548;border:3px solid #000;border-radius:99px;width:min(46vh,62vw);height:min(2.2vh,14px);margin:2.6vh auto 0;overflow:hidden;box-shadow:.25vh .35vh #000}#boot .bar i{background:#ffd24a;border-right:3px solid #000;width:2%;height:100%;transition:width .25s steps(4,end);display:block}#boot.fail svg,#boot.fail .bar,#boot.fail p i{display:none}#boot.fail small{max-width:34em;margin:2vh auto 0;padding:0 5vw}#notice{z-index:2000;text-align:center;background:#0d0822db;place-items:center;display:grid;position:fixed;inset:0}#notice>div{color:#1a1030;background:#f3ead2;border:5px solid #000;border-radius:14px;max-width:min(34em,86vw);padding:3vh 4vw;transform:rotate(-1.2deg);box-shadow:.6vh .8vh #000}#notice b{letter-spacing:.04em;color:#d8362b;font:900 min(4.4vh,6vw)/1.05 Arial Black,Impact,system-ui,sans-serif;display:block}#notice p{margin:1.6vh 0 0;font:600 min(2.4vh,3.6vw)/1.35 system-ui,sans-serif}html.touch #boot small{font-size:max(12px,min(2.2vh,3.4vw))}html.touch #notice p{font-size:max(13px,min(2.4vh,3.6vw))}@keyframes boot-bob{50%{transform:translateY(-3%)rotate(-2deg)}}@keyframes boot-blink{0%,to{opacity:0}46%,50%{opacity:1}51%{opacity:0}}@keyframes boot-dot{0%{opacity:.15}50%{opacity:1}}@media (prefers-reduced-motion:reduce){#boot svg,#boot .lid,#boot p i{animation:none}#boot .bar i{transition:none}}</style>
+  <script>window.__GAME_PAGE__ = true;</script>
+  <script type="module" crossorigin src="./assets/index-C_8V-4tu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CunomVLk.css">
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+  <div id="ui"></div>
+  <div id="boot" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div>
+    <svg viewBox="0 0 120 150" aria-hidden="true">
+      <path d="M60 8a40 40 0 0 1 24 72l14 62H22l14-62A40 40 0 0 1 60 8Z" fill="#ffd24a" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
+      <ellipse cx="45" cy="50" rx="10" ry="13" fill="#fff8ea" stroke="#0d0822" stroke-width="4"/><ellipse cx="75" cy="50" rx="10" ry="13" fill="#fff8ea" stroke="#0d0822" stroke-width="4"/>
+      <circle cx="48" cy="53" r="5" fill="#0d0822"/><circle cx="78" cy="53" r="5" fill="#0d0822"/>
+      <g class="lid" fill="#ffd24a"><ellipse cx="45" cy="50" rx="13" ry="16"/><ellipse cx="75" cy="50" rx="13" ry="16"/><path d="M34 52h22M64 52h22" stroke="#0d0822" stroke-width="4" stroke-linecap="round"/></g>
+    </svg>
+    <p>Unlocking the manor<i>.</i><i>.</i><i>.</i></p><div class="bar"><i></i></div><small>Oiling the secret doors. Ironing the bedsheet.</small>
+  </div></div>
+  <!-- The game's code needs class static blocks (three.js): Safari before iOS 16.4 cannot even read it, and this card
+       would load for ever. Ask the browser; one that can read it does nothing here, and only a phone or a tablet (a
+       finger for a pointer) is told: on a desktop the page stays exactly as it was. -->
+  <script>
+    try { new Function('class A { static { } }'); } catch (e) {
+      if (e instanceof SyntaxError && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+        var card = document.getElementById('boot'), line = card.querySelector('small');
+        card.className = 'fail';
+        card.querySelector('p').textContent = 'The manor is locked';
+        line.textContent = 'This game needs iOS 16.4 or newer (or an up-to-date browser). Update your phone or tablet in Settings, then come back.';
+        line.style.fontSize = 'max(15px, min(2.2vh, 3.4vw))';
+      }
+    }
+  </script>
+</body>
+</html>

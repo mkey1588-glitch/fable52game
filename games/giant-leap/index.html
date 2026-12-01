@@ -1,0 +1,2151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Giant Leap: jump from the Moon to the Earth</title>
+<meta name="description" content="A small browser game about one big jump. Walk around the Moon, charge the leap drive, jump off and land on the Earth.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Giant Leap: jump from the Moon to the Earth">
+<meta property="og:description" content="Walk around the Moon, charge the leap drive, jump off and land on the Earth. Plays in the browser, on a phone too.">
+<meta property="og:image" content="https://giant-leap.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://giant-leap.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Giant Leap: jump from the Moon to the Earth">
+<meta name="twitter:description" content="Walk around the Moon, charge the leap drive, jump off and land on the Earth.">
+<meta name="twitter:image" content="https://giant-leap.vercel.app/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='21' cy='11' r='7' fill='%232f6fd6'/%3E%3Ccircle cx='9' cy='24' r='10' fill='%23b9b6b0'/%3E%3C/svg%3E">
+<style>
+:root { --w: rgba(255,255,255,.92); --d: rgba(255,255,255,.52); --gold: #ffc04a; --line: rgba(255,255,255,.22);
+  --sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+body { color: var(--w); font: 12px/1.4 var(--sans); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+#ui.off { display: none; }
+.cap { font: 600 10px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; }
+.fade { opacity: 0; transition: opacity .6s ease; }
+.fade.on { opacity: 1; }
+#hud.on, #tr.on { transition-delay: .4s; }      /* let the title clear first */
+
+/* top left: where you are and what the suit can do */
+#hud { position: absolute; left: max(20px, env(safe-area-inset-left)); top: max(18px, env(safe-area-inset-top)); }
+#where { display: flex; align-items: baseline; gap: 10px; }
+#where b { font: 300 22px/1 var(--sans); letter-spacing: .26em; }
+#where span { font: 11px/1 var(--mono); color: var(--d); }
+#drive { margin-top: 12px; display: flex; align-items: center; gap: 5px; }
+#drive i { width: 26px; height: 5px; border: 1px solid var(--line); border-radius: 1px; transition: background .4s, border-color .4s, box-shadow .4s; }
+#drive i.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(255,192,74,.55); }
+#drive span { margin-left: 7px; color: var(--d); }
+#fuel { margin-top: 6px; width: 88px; height: 2px; background: var(--line); opacity: 0; transition: opacity .4s; }
+#fuel.on { opacity: 1; }
+#fuel i { display: block; height: 100%; width: 100%; background: var(--w); transform-origin: 0 50%; }
+#tele { margin-top: 10px; font: 10.5px/1.5 var(--mono); color: var(--d); white-space: pre; }
+
+/* top right */
+#tr { position: absolute; right: max(20px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+#clock { font: 12px/1 var(--mono); color: var(--d); margin-right: 8px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; pointer-events: auto; }
+#tr button { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; color: var(--d); }
+#tr button:hover { color: var(--w); border-color: var(--d); }
+#tr svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#mute.off .wave { display: none; }
+#mute:not(.off) .x { display: none; }
+
+/* a marker pinned to the next goal */
+#mark { position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 8px; will-change: transform; }
+#mark i { width: 13px; height: 13px; border: 1.5px solid var(--gold); transform: rotate(45deg); box-shadow: 0 0 10px rgba(255,192,74,.6); }
+#mark.edge i { border-radius: 50%; background: var(--gold); width: 8px; height: 8px; }
+#mark span { font: 10.5px/1 var(--mono); color: var(--gold); letter-spacing: .08em; white-space: nowrap; text-shadow: 0 0 8px #000; }
+
+/* bottom: radio and hints */
+#low { position: absolute; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 20px; text-align: center; }
+#lock { color: var(--gold); border: 1px solid var(--gold); padding: 7px 12px 6px; border-radius: 2px; background: rgba(0,0,0,.45); }
+#lock.hot { color: #000; background: var(--gold); animation: pulse .5s ease-in-out infinite; }
+#say { max-width: 560px; font: 15px/1.35 var(--sans); text-shadow: 0 1px 12px #000, 0 0 2px #000; }
+#say b { font: 600 10px/1 var(--sans); letter-spacing: .22em; color: var(--gold); margin-right: 10px; vertical-align: 1.5px; }
+#hint { font: 11.5px/1.4 var(--mono); color: var(--d); text-shadow: 0 1px 10px #000; }
+#hint kbd { font: inherit; color: var(--w); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; margin: 0 1px; }
+
+/* title: on top of the live game, gone at the first input */
+#title { position: absolute; left: clamp(22px, 7vw, 110px); top: 50%; transform: translateY(-54%); max-width: 520px; text-shadow: 0 2px 30px rgba(0,0,0,.8); }
+#title .cap { color: var(--gold); }
+#title h1 { margin: 16px 0 0 -3px; font: 200 clamp(44px, 9.2vw, 108px)/.92 var(--sans); letter-spacing: .16em; }
+#title p { margin: 22px 0 0; font: 300 clamp(15px, 2.1vw, 21px)/1.35 var(--sans); color: var(--w); }
+#title ul { list-style: none; margin: 30px 0 0; padding: 0; font: 11.5px/2.1 var(--mono); color: var(--d); }
+#title kbd { font: inherit; color: var(--w); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; margin-right: 3px; }
+#title .go { margin-top: 28px; color: var(--w); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.touch .key, body:not(.touch) .tap { display: none; }
+.og #title ul, .og #title .go { display: none; }   /* ?og: the link-card picture */
+
+/* the end card */
+#end { position: absolute; inset: 0; text-align: center; background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.2) 38%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 68%, rgba(0,0,0,.5)); }
+#end > div { position: absolute; left: 0; right: 0; }
+#end .top { top: 8%; }
+#end .bot { top: 73%; }
+#end.fade { pointer-events: none; }
+#end.on { pointer-events: auto; }
+#end h2 { margin: 14px 0 0; font: 200 clamp(40px, min(11vw, 17vh), 120px)/1 var(--sans); letter-spacing: .3em; margin-right: -.3em; }
+#endTop { color: var(--gold); }
+#stats { margin: 26px auto 0; display: flex; justify-content: center; gap: clamp(18px, 5vw, 46px); }
+#stats div { font: 300 24px/1 var(--mono); }
+#stats small { display: block; margin-top: 9px; font: 600 9.5px/1 var(--sans); letter-spacing: .2em; color: var(--d); text-transform: uppercase; }
+#end nav { display: flex; gap: 10px; justify-content: center; }
+#end button { padding: 12px 20px 11px; }
+#end button:first-child { background: var(--w); color: #000; border-color: var(--w); }
+#end p { margin: 14px 0 0; font: 11px/1.5 var(--mono); color: var(--d); text-shadow: 0 1px 10px #000; }
+
+/* touch controls */
+#stick, #jump { display: none; }
+.touch #stick { display: block; position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border: 1px solid var(--line); border-radius: 50%; opacity: 0; transition: opacity .2s; }
+.touch #stick.on { opacity: 1; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255,255,255,.2); border: 1px solid var(--d); }
+.touch #jump { display: grid; place-items: center; position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); width: 92px; height: 92px; border: 1px solid var(--d); background: rgba(255,255,255,.07); }
+.touch #jump.on { background: rgba(255,192,74,.28); border-color: var(--gold); }
+.touch #low { bottom: max(150px, env(safe-area-inset-bottom)); }
+.touch #tele { display: none; }
+@media (max-width: 640px) { #say { font-size: 13.5px; } #where b { font-size: 18px; } #title { top: 40%; } #title ul { margin-top: 20px; } }
+@media (max-height: 460px) { #title { top: 50%; } #title ul { display: none; } .touch #low { bottom: 20px; padding: 0 140px; } }
+#fail { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; font: 14px/1.6 var(--sans); color: var(--d); }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Giant Leap, a game. Arrow keys or W A S D to walk, Space to jump."></canvas>
+<div id="ui">
+  <div id="hud" class="fade">
+    <div id="where"><b id="body">MOON</b><span id="grav">0.25 g</span></div>
+    <div id="drive"><i></i><i></i><i></i><span class="cap" id="driveText">Leap drive</span></div>
+    <div id="fuel"><i></i></div>
+    <div id="tele"></div>
+  </div>
+  <div id="tr" class="fade">
+    <span id="clock">0:00</span>
+    <button id="mute" title="Sound (M)" aria-label="Sound on or off"><svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="wave" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/><path class="x" d="M11 6l3.5 4M14.5 6L11 10"/></svg></button>
+    <button id="again" title="Start again (R)" aria-label="Start again"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5V5h-2.5"/></svg></button>
+  </div>
+  <div id="mark"><i></i><span></span></div>
+  <div id="low">
+    <div id="lock" class="cap fade">Trajectory locked · Earth</div>
+    <div id="say" class="fade"><b>CAPCOM</b><span></span></div>
+    <div id="hint" class="fade"></div>
+  </div>
+  <div id="title" class="fade on">
+    <div class="cap">A small game about one big jump</div>
+    <h1>GIANT<br>LEAP</h1>
+    <p>Walk the Moon. Jump to the Earth.</p>
+    <ul>
+      <li class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk and turn</li>
+      <li class="key"><kbd>SPACE</kbd> jump, keep holding to burn the leap drive</li>
+      <li class="tap">Left thumb: walk and turn</li>
+      <li class="tap">Right thumb: jump, keep holding to burn the leap drive</li>
+    </ul>
+    <div class="cap go"><span class="key">Press any key</span><span class="tap">Touch to start</span></div>
+  </div>
+  <div id="end" class="fade">
+    <div class="top">
+      <div class="cap" id="endTop">Touchdown</div>
+      <h2>HOME</h2>
+      <div id="stats"><div><span id="stTime">0:00</span><small>Moon to Earth</small></div><div><span id="stSpeed">0.0</span><small>Touchdown, m/s</small></div><div><span id="stGrade">SOFT</span><small>Landing</small></div></div>
+    </div>
+    <div class="bot">
+      <nav><button id="endAgain" class="cap">Leap again</button><button id="endStay" class="cap">Keep exploring</button></nav>
+      <p id="endBest"></p>
+    </div>
+  </div>
+  <div id="stick"><i></i></div>
+  <button id="jump" class="cap" aria-label="Jump">Jump</button>
+</div>
+<div id="fail">This game needs WebGL 2, and this browser did not give it one.<br>Try a current Chrome, Safari, Firefox or Edge.</div>
+<script src="three.min.js"></script>
+<script>
+// Giant Leap: physics core. Pure JS, no three.js, so the same file runs in the browser and in the Node test.
+// World: static round bodies, each pulling towards its own centre (inverse square). The astronaut walks on a
+// sphere ("down" is the centre), hops with the same legs everywhere (so height depends on the body), and has a
+// leap drive that burns along the body's up axis. Vectors are plain [x, y, z] arrays.
+(function (root) {
+  'use strict';
+
+  const T = {
+    D: 240,                       // Moon to Earth, centre to centre
+    hop: 6.0,                     // jump impulse, u/s
+    boost: 1.8,                   // leap-drive thrust as a multiple of the local pull of the body you are near:
+                                  // it pushes against the field, so it is strong at the ground (11 u/s^2 on the
+                                  // Moon, 43 above the Earth) and fades to almost nothing in open space
+    // Seconds of thrust by number of cells in the drive. Tuned with test/physics.test.js: 0.5 s still falls
+    // back to the Moon, anything from 1.2 s up reaches the Earth from the whole near side, and because the
+    // thrust fades with height, holding too long cannot throw you out of the system.
+    burn: [0, 0.25, 0.5, 2.0],
+    rcs: 2.0,                     // free steering thrust while airborne, u/s^2
+    walk: 4.6, back: 0.6, turn: 2.5,
+    refillGround: 1 / 0.7, refillSpace: 1 / 4,    // fraction of the tank per second
+    lostDist: 600, lostTime: 80,
+    dt: 1 / 120,
+  };
+
+  // zone: inside zone[0] of a body only that body pulls; other bodies fade in by zone[1].
+  // ponytail: this mask replaces true n-body tides so hops on the Moon stay clean; drop it if tides are wanted.
+  const BODIES = [
+    { id: 'moon', name: 'Moon', pos: [0, 0, 0], R: 20, g: 6.0, zone: [31, 51], atmo: null, stride: 1.55 },
+    { id: 'earth', name: 'Earth', pos: [T.D, 0, 0], R: 50, g: 24.0, zone: [75, 112], atmo: { top: 20, H: 6, k: 24 / 144 }, stride: 1.15 },   // k: terminal speed 12 u/s at the ground
+  ];
+  for (const b of BODIES) b.GM = b.g * b.R * b.R;
+
+  const V = {
+    add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+    mad: (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+    // remove the component along unit n and renormalise (tangent-plane projection)
+    tan: (a, n) => V.norm(V.mad(a, n, -V.dot(a, n))),
+    rot: (v, k, ang) => {         // Rodrigues: rotate v about unit axis k
+      const c = Math.cos(ang), s = Math.sin(ang), d = V.dot(k, v) * (1 - c), x = V.cross(k, v);
+      return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d];
+    },
+    perp: (a) => V.norm(V.cross(a, Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+  };
+
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  // Gravity at a point. Allocation-free: results land in gOut (ax, ay, az, per-body pull and distance, dominant body).
+  const N = BODIES.length;
+  const gOut = { ax: 0, ay: 0, az: 0, dom: 0, pull: new Float64Array(N), r: new Float64Array(N) };
+  function gravity(px, py, pz) {
+    let ax = 0, ay = 0, az = 0, best = -1, bi = 0;
+    for (let i = 0; i < N; i++) {
+      const c = BODIES[i].pos;
+      gOut.r[i] = Math.hypot(c[0] - px, c[1] - py, c[2] - pz);
+    }
+    for (let i = 0; i < N; i++) {
+      const b = BODIES[i], r = gOut.r[i];
+      let m = 1;
+      for (let j = 0; j < N; j++) if (j !== i) m *= smooth(BODIES[j].zone[0], BODIES[j].zone[1], gOut.r[j]);
+      const rr = Math.max(r, b.R), pull = m * b.GM / (rr * rr), k = pull / (r || 1);
+      gOut.pull[i] = pull;
+      ax += (b.pos[0] - px) * k; ay += (b.pos[1] - py) * k; az += (b.pos[2] - pz) * k;
+      if (pull > best) { best = pull; bi = i; }
+    }
+    gOut.ax = ax; gOut.ay = ay; gOut.az = az; gOut.dom = bi;
+    return gOut;
+  }
+
+  function density(b, alt) {
+    const a = b.atmo;
+    if (!a || alt >= a.top) return 0;
+    return Math.exp(-Math.max(alt, 0) / a.H) * (1 - smooth(a.top * 0.7, a.top, alt));
+  }
+
+  const tank = (s) => T.burn[Math.min(s.cells, T.burn.length - 1)];
+
+  // The astronaut standing on body `bi` at direction `up` from its centre, facing roughly `hint`.
+  function spawn(bi, up, hint) {
+    const b = BODIES[bi]; up = V.norm(up);
+    const hd = hint && V.len(V.cross(hint, up)) > 1e-3 ? V.tan(hint, up) : V.perp(up);
+    return {
+      p: V.mad(b.pos, up, b.R), v: [0, 0, 0], up, hd,
+      grounded: true, body: bi, dom: bi, last: bi,
+      cells: 0, fuel: 0, thrust: false,
+      airT: 0, stride: 0, jumpBuf: 0, t: 0, safe: null,
+    };
+  }
+
+  // Rotate the body frame (up + heading) so `up` moves towards `target` by at most maxAng.
+  function turnFrame(s, target, maxAng) {
+    const c = Math.min(1, Math.max(-1, V.dot(s.up, target)));
+    const ang = Math.acos(c);
+    if (ang < 1e-5) return;
+    let axis = V.cross(s.up, target);
+    const al = V.len(axis);
+    axis = al > 1e-4 ? V.mul(axis, 1 / al) : V.norm(V.cross(s.hd, s.up));   // opposite: somersault about the right axis
+    if (V.len(axis) < 0.5) axis = V.perp(s.up);
+    const a = Math.min(ang, maxAng);
+    s.up = V.norm(V.rot(s.up, axis, a));
+    s.hd = V.tan(V.rot(s.hd, axis, a), s.up);
+  }
+
+  // One fixed step. inp: { turn: -1..1 (right positive), move: -1..1, jump: held, jumpPressed: edge }.
+  // Events are pushed to ev: jump, land, step, dom (dominant body changed), lost.
+  function step(s, inp, dt, ev) {
+    s.t += dt;
+    s.jumpBuf = inp.jumpPressed ? 0.14 : Math.max(0, s.jumpBuf - dt);
+    const cap = tank(s);
+
+    if (inp.turn) {
+      const right = V.cross(s.hd, s.up), a = inp.turn * T.turn * dt;
+      s.hd = V.tan(V.mad(V.mul(s.hd, Math.cos(a)), right, Math.sin(a)), s.up);
+    }
+
+    if (s.grounded) {
+      const b = BODIES[s.body];
+      s.thrust = false;
+      s.fuel = Math.min(cap, s.fuel + cap * T.refillGround * dt);
+      // walk: tangential velocity chases the input
+      const want = V.mul(s.hd, inp.move * T.walk * (inp.move < 0 ? T.back : 1));
+      const dv = V.sub(want, s.v), dl = V.len(dv), acc = (6 + 1.5 * b.g) * dt;
+      s.v = dl <= acc ? want : V.mad(s.v, dv, acc / dl);
+      const sp = V.len(s.v);
+      if (sp > 1e-4) {
+        const np = V.mad(s.p, s.v, dt), n = V.norm(V.sub(np, b.pos));
+        s.p = V.mad(b.pos, n, b.R); s.up = n;
+        s.hd = V.tan(s.hd, n);
+        s.v = V.mul(V.tan(s.v, n), sp);            // parallel transport keeps the speed
+        const before = Math.floor(s.stride);
+        s.stride += sp * dt / b.stride;
+        if (Math.floor(s.stride) !== before) ev.push({ type: 'step', foot: Math.floor(s.stride) & 1, body: s.body });
+      }
+      s.safe = { body: s.body, up: s.up.slice(), hd: s.hd.slice() };
+      if (s.jumpBuf > 0) {
+        s.jumpBuf = 0; s.grounded = false; s.airT = 0;
+        s.v = V.mad(s.v, s.up, T.hop);
+        ev.push({ type: 'jump', body: s.body });
+      }
+      return;
+    }
+
+    // airborne
+    s.airT += dt;
+    const g = gravity(s.p[0], s.p[1], s.p[2]);
+    let ax = g.ax, ay = g.ay, az = g.az;
+    if (g.dom !== s.dom && g.pull[g.dom] > 1.25 * g.pull[s.dom]) { ev.push({ type: 'dom', from: s.dom, to: g.dom }); s.dom = g.dom; }
+    const db = BODIES[s.dom], alt = g.r[s.dom] - db.R;
+
+    s.thrust = !!inp.jump && s.fuel > 0 && s.airT > 0.1;
+    if (s.thrust) {
+      const rr = Math.max(g.r[s.dom], db.R), k = T.boost * db.GM / (rr * rr);
+      ax += s.up[0] * k; ay += s.up[1] * k; az += s.up[2] * k;
+      s.fuel = Math.max(0, s.fuel - dt);
+    } else if (!inp.jump && s.dom !== s.last) s.fuel = Math.min(cap, s.fuel + cap * T.refillSpace * dt);   // recharges only once another body has caught you
+    if (inp.move) { const k = inp.move * T.rcs; ax += s.hd[0] * k; ay += s.hd[1] * k; az += s.hd[2] * k; }
+    for (let i = 0; i < N; i++) {
+      const rho = density(BODIES[i], g.r[i] - BODIES[i].R);
+      if (rho > 0) { const k = BODIES[i].atmo.k * rho * V.len(s.v); ax -= s.v[0] * k; ay -= s.v[1] * k; az -= s.v[2] * k; }
+    }
+    s.v = [s.v[0] + ax * dt, s.v[1] + ay * dt, s.v[2] + az * dt];
+    s.p = V.mad(s.p, s.v, dt);
+
+    // feet towards the dominant body: quickly near the ground, lazily in open space
+    const rate = 3.2 - 2.3 * smooth(3, 22, alt);
+    turnFrame(s, V.norm(V.sub(s.p, db.pos)), rate * dt);
+
+    for (let i = 0; i < N; i++) {
+      const b = BODIES[i], d = V.sub(s.p, b.pos), r = V.len(d);
+      if (r > b.R) continue;
+      const n = V.mul(d, 1 / (r || 1)), vn = V.dot(s.v, n);
+      if (vn > 0 && s.airT < 0.2) continue;       // just took off
+      const impact = Math.max(0, -vn);
+      s.p = V.mad(b.pos, n, b.R);
+      let vt = V.mad(s.v, n, -vn);
+      const vl = V.len(vt), keep = Math.min(1, (T.walk * 1.6) / (vl || 1)) * (impact > 6 ? 0.45 : 0.8);
+      vt = V.mul(vt, keep);
+      const arrived = i !== s.last;
+      s.v = vt; s.up = n; s.hd = V.tan(s.hd, n);
+      s.grounded = true; s.body = i; s.dom = i; s.last = i; s.thrust = false;
+      ev.push({ type: 'land', body: i, impact, arrived, air: s.airT });
+      return;
+    }
+
+    let far = true;
+    for (let i = 0; i < N; i++) if (g.r[i] < T.lostDist) far = false;
+    if (far || s.airT > T.lostTime) ev.push({ type: 'lost' });
+  }
+
+  // Put the astronaut back on the last ground they stood on.
+  function recall(s) {
+    const k = s.safe || { body: 0, up: [0, 0, 1], hd: [1, 0, 0] };
+    const n = spawn(k.body, k.up, k.hd);
+    n.cells = s.cells; n.fuel = tank(s); n.t = s.t;
+    return n;
+  }
+
+  // Where does this go? mode 'coast': from the current state with no thrust. mode 'leap': hop now and burn the
+  // whole tank (or `burnFor` seconds). Fills out.pts (xyz every `every` seconds) and returns { n, hit, tHit, vHit, apo }.
+  const NP = 320;
+  function predict(s, mode, out, burnFor) {
+    out = out || { pts: new Float32Array(NP * 3) };
+    const dt = T.dt, every = 0.125, tMax = NP * every;
+    let px = s.p[0], py = s.p[1], pz = s.p[2], vx = s.v[0], vy = s.v[1], vz = s.v[2];
+    let burn = 0, dom = s.dom;
+    if (mode === 'leap') {
+      vx += s.up[0] * T.hop; vy += s.up[1] * T.hop; vz += s.up[2] * T.hop;
+      burn = burnFor === undefined ? tank(s) : burnFor;
+    }
+    const home = BODIES[s.last];
+    let n = 0, next = 0, hit = -1, tHit = 0, vHit = 0, apo = 0, t = 0;
+    for (; t < tMax; t += dt) {
+      if (t >= next && n < NP) { out.pts[n * 3] = px; out.pts[n * 3 + 1] = py; out.pts[n * 3 + 2] = pz; n++; next += every; }
+      const g = gravity(px, py, pz);
+      let ax = g.ax, ay = g.ay, az = g.az;
+      if (g.pull[g.dom] > 1.25 * g.pull[dom]) dom = g.dom;
+      if (burn > 0 && t > 0.1) {
+        const bd = BODIES[dom], c = bd.pos, r = g.r[dom] || 1, rr = Math.max(r, bd.R), k = T.boost * bd.GM / (rr * rr) / r;
+        ax += (px - c[0]) * k; ay += (py - c[1]) * k; az += (pz - c[2]) * k;
+        burn -= dt;
+      }
+      const sp = Math.hypot(vx, vy, vz);
+      for (let i = 0; i < N; i++) {
+        const rho = density(BODIES[i], g.r[i] - BODIES[i].R);
+        if (rho > 0) { const k = BODIES[i].atmo.k * rho * sp; ax -= vx * k; ay -= vy * k; az -= vz * k; }
+      }
+      vx += ax * dt; vy += ay * dt; vz += az * dt;
+      px += vx * dt; py += vy * dt; pz += vz * dt;
+      const ha = Math.hypot(px - home.pos[0], py - home.pos[1], pz - home.pos[2]) - home.R;
+      if (ha > apo) apo = ha;
+      for (let i = 0; i < N; i++) {
+        const c = BODIES[i].pos, r = Math.hypot(px - c[0], py - c[1], pz - c[2]);
+        if (r <= BODIES[i].R && t > 0.2) { hit = i; tHit = t; vHit = Math.hypot(vx, vy, vz); break; }
+      }
+      if (hit >= 0) break;
+    }
+    if (n < NP) { out.pts[n * 3] = px; out.pts[n * 3 + 1] = py; out.pts[n * 3 + 2] = pz; n++; }
+    out.n = n; out.hit = hit; out.tHit = tHit; out.vHit = vHit; out.apo = apo; out.end = [px, py, pz];
+    return out;
+  }
+
+  // Walk towards a world point along the surface: returns { turn, move, ang } for step().
+  function steer(s, target) {
+    const d = V.sub(target, s.p), t = V.mad(d, s.up, -V.dot(d, s.up));
+    if (V.len(t) < 1e-6) return { turn: 0, move: 0, ang: 0 };
+    const tn = V.norm(t), right = V.cross(s.hd, s.up);
+    const ang = Math.atan2(V.dot(tn, right), V.dot(tn, s.hd));
+    return { turn: Math.max(-1, Math.min(1, ang * 3)), move: Math.abs(ang) < 0.9 ? 1 : 0.15, ang };
+  }
+
+  const api = { T, BODIES, V, smooth, gravity, density, tank, spawn, step, recall, predict, steer, NP };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.PHYS = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// Giant Leap: GLSL. Everything is procedural: one 128^3 noise texture (value + analytic gradient) feeds every surface.
+const GLSL = {};
+
+GLSL.common = /* glsl */ `
+precision highp float;
+precision highp sampler3D;
+uniform sampler3D uNoise;
+uniform vec3 uSun;            // unit vector towards the Sun
+uniform vec4 uLamp;           // helmet lamp: xyz world position, w strength
+const float SUN = 3.0;        // sunlight strength before tone mapping
+const mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+
+// value noise (x) and its gradient (yzw); p in lattice cells, the texture repeats every 16 cells (8 texels each).
+// The lookup eases between texels instead of going straight, so a close-up shows soft shapes, not facets.
+vec4 nz(vec3 p) {
+  vec3 u = p * 8.0 - 0.5, i = floor(u), f = u - i;
+  f = f * f * (3.0 - 2.0 * f);
+  // 0.55: ground seen at a low angle would otherwise pick a mip level that is far too blurry
+  vec4 t = textureGrad(uNoise, (i + f + 0.5) * (1.0 / 128.0), dFdx(p) * (0.0625 * 0.55), dFdy(p) * (0.0625 * 0.55));
+  return vec4(t.r, (t.gba - 0.5) * 4.0);
+}
+
+// fractal noise in about [-1, 1] with its gradient; mip-mapping fades octaves that are too fine to see
+vec4 fbm(vec3 p, int oct) {
+  float a = 0.5, f = 1.0; vec4 s = vec4(0.0); mat3 m = mat3(1.0);
+  for (int i = 0; i < 9; i++) {
+    if (i >= oct) break;
+    vec4 n = nz(p);
+    s.x += a * (n.x * 2.0 - 1.0);
+    s.yzw += a * f * 2.0 * (n.yzw * m);
+    a *= 0.5; f *= 2.0; p = ROT * p * 2.0; m = ROT * m;
+  }
+  return s;
+}
+
+vec3 lampLight(vec3 world, vec3 n) {
+  vec3 L = uLamp.xyz - world; float d2 = dot(L, L);
+  return vec3(0.85, 0.93, 1.0) * uLamp.w * max(dot(n, L * inversesqrt(d2 + 1e-4)), 0.0) / (1.0 + 0.10 * d2);
+}
+`;
+
+GLSL.planetVert = /* glsl */ `
+varying vec3 vWorld;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+// ---------------------------------------------------------------- Moon
+GLSL.moonFrag = GLSL.common + /* glsl */ `
+uniform vec3 uCenter;
+uniform vec3 uShineDir;       // towards the Earth
+uniform vec3 uShine;          // earthshine colour and strength
+varying vec3 vWorld;
+
+uvec3 pcg3(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+
+// One size class of craters: every cell of a 3D grid may hold one. Adds slope, floor shade and rim brightness.
+void craters(vec3 q, uint seed, float w, inout vec3 slope, inout float cav, inout float rim) {
+  ivec3 base = ivec3(floor(q - 0.5));
+  for (int k = 0; k < 8; k++) {
+    ivec3 c = base + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+    uvec3 h = pcg3(uvec3(c) + seed);
+    vec3 r1 = vec3(h & 65535u) * (1.0 / 65535.0);
+    vec3 r2 = vec3(h >> 16u) * (1.0 / 65535.0);
+    if (r2.y > 0.74) continue;
+    vec3 dv = q - (vec3(c) + 0.5 + (r1 - 0.5) * 0.5);
+    float rad = 0.10 + 0.24 * r2.x * r2.x;
+    float dist = length(dv), x = dist / rad;
+    if (x > 2.3) continue;
+    float age = 0.3 + 0.7 * r2.z;               // old craters are worn down
+    float dh;                                   // d(height)/dx: bowl inside, sharp rim at x = 1, ejecta outside
+    if (x < 1.0) { float g = (1.0 - x) / 0.28; dh = 0.84 * x + 0.10 * exp(-g * g) * 2.0 * g / 0.28; }
+    else dh = -0.26 * exp(-(x - 1.0) / 0.38);
+    slope += w * age * dh * dv / max(dist, 1e-5);
+    cav += w * age * max(0.0, 1.0 - x * x);
+    rim += w * age * exp(-abs(x - 1.0) * 4.5) * step(0.72, r2.z);
+  }
+}
+
+void main() {
+  vec3 d = normalize(vWorld - uCenter);
+  vec3 v = normalize(cameraPosition - vWorld);
+  float px = length(fwidth(d)) + 1e-6;          // size of a pixel on the unit sphere
+
+  vec3 slope = vec3(0.0); float cav = 0.0, rim = 0.0, f = 2.6;
+  for (int i = 0; i < 5; i++) {
+    float w = clamp((1.0 / (f * px) - 2.5) * 0.25, 0.0, 1.0);   // skip size classes smaller than a few pixels
+    if (w > 0.0) craters(d * f + float(i) * 13.7, uint(i) * 7919u + 17u, w, slope, cav, rim);
+    f *= 2.33;
+  }
+  vec4 big = fbm(d * 2.1 + 5.0, 4);             // maria and rolling ground
+  vec4 mid = fbm(d * 26.0 + 9.0, 4);            // lumps
+  vec4 fine = fbm(d * 210.0, 5);                // regolith grain at your feet
+  slope += big.yzw * 0.07 + mid.yzw * 0.13 + fine.yzw * 0.12;
+  vec3 n = normalize(d - (slope - d * dot(slope, d)));
+
+  float mare = smoothstep(0.02, 0.26, big.x + 0.05 * mid.x);
+  vec3 alb = mix(vec3(0.235, 0.226, 0.212), vec3(0.108, 0.104, 0.102), mare);
+  alb *= 1.0 + 0.16 * mid.x + 0.10 * fine.x;
+  alb *= 1.0 - 0.30 * clamp(cav, 0.0, 1.0);
+  alb *= 1.0 + 0.34 * clamp(rim, 0.0, 1.0);
+
+  // regolith: half Lambert, half Lommel-Seeliger (no limb darkening), plus the glow around your own shadow
+  float lam = max(dot(n, uSun), 0.0), mu = max(dot(n, v), 0.0);
+  float diff = mix(lam, 2.0 * lam / (lam + mu + 0.05), 0.45) * smoothstep(-0.02, 0.07, dot(d, uSun));
+  float surge = 1.0 + 0.4 * pow(max(dot(v, uSun), 0.0), 30.0);
+  vec3 col = alb * SUN * vec3(1.0, 0.975, 0.94) * diff * surge;
+  col += alb * uShine * max(dot(n, uShineDir), 0.0);
+  col += alb * (lampLight(vWorld, n) + 0.004);
+
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// ---------------------------------------------------------------- Earth
+GLSL.earthCommon = GLSL.common + /* glsl */ `
+uniform vec3 uCenter;
+uniform float uRadius;
+uniform float uTop;           // radius where the air ends
+uniform float uAtmoH;         // scale height of the air
+uniform float uCloudT;        // cloud drift angle
+uniform vec3 uAxis;           // the Earth's north pole
+varying vec3 vWorld;
+
+vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
+
+// fine: 1 for the clouds you look at, 0 for shadow lookups, which do not need the cumulus detail
+float cloudField(vec3 d, float fine) {
+  vec3 p = rotY(d, uCloudT) * 2.6;
+  vec4 w = fbm(p * 0.9 + 7.3, 3);
+  vec3 q = p + cross(d, w.yzw) * 0.22;          // gradient turned sideways: a swirl with no sources or sinks
+  float n = fbm(q * 2.2 + 1.7, fine > 0.5 ? 5 : 4).x;
+  if (fine > 0.5) fine = fbm(q * 19.0 + 4.0, 4).x;        // cumulus fields: they only resolve when you are close
+  float lat = abs(dot(d, uAxis));
+  float cover = 0.10 * smoothstep(0.30, 0.62, lat) - 0.13 * smoothstep(0.10, 0.24, lat) * smoothstep(0.46, 0.30, lat)
+    + 0.08 * smoothstep(0.12, 0.0, lat);        // storm tracks, dry subtropics, a wet equator
+  return smoothstep(0.08, 0.28, n + cover + w.x * 0.22 + fine * 0.12);
+}
+
+// colour of sunlight after its trip through the air to a point with sun elevation sine mu0
+vec3 sunTint(float mu0) { return mix(vec3(1.0, 0.36, 0.10), vec3(1.0, 0.97, 0.93), smoothstep(-0.08, 0.32, mu0)); }
+
+// haze between the camera and a point near the ground: returns (in-scattered colour, how much of it)
+vec4 aerial(vec3 world) {
+  vec3 ro = cameraPosition - uCenter, P = world - uCenter;
+  vec3 rd = P - ro; float dist = length(rd); rd /= dist;
+  float b = dot(ro, rd), c = dot(ro, ro) - uTop * uTop, disc = b * b - c;
+  if (c > 0.0 && disc > 0.0) { float t = -b - sqrt(disc); if (t > 0.0) { ro += rd * t; dist -= t; } }   // enter the air first
+  float a0 = max(length(ro) - uRadius, 0.0) / uAtmoH, a1 = max(length(P) - uRadius, 0.0) / uAtmoH;
+  float mean = abs(a0 - a1) < 1e-3 ? exp(-a0) : (exp(-a1) - exp(-a0)) / (a0 - a1);
+  float amount = 1.0 - exp(-0.026 * max(dist, 0.0) * mean);
+  float mu0 = dot(normalize(P), uSun);
+  vec3 sky = vec3(0.22, 0.44, 1.0) * SUN * 0.36 * smoothstep(-0.20, 0.30, mu0) * mix(vec3(1.0, 0.55, 0.35), vec3(1.0), smoothstep(-0.1, 0.3, mu0));
+  return vec4(sky, amount);
+}
+`;
+
+GLSL.earthFrag = GLSL.earthCommon + /* glsl */ `
+uniform vec3 uShineDir;       // towards the Moon
+uniform vec3 uShine;
+uniform vec3 uHome;           // where a leap from the Moon usually lands
+
+void main() {
+  vec3 d = normalize(vWorld - uCenter);
+  vec3 v = normalize(cameraPosition - vWorld);
+  float mu0 = dot(d, uSun);
+  float lat = abs(dot(d, uAxis));
+
+  // continents: warped fractal elevation, sea level a bit above the middle so about a third is land
+  vec3 q = d * 1.15 + vec3(4.2, 1.7, 9.1);
+  vec4 wp = fbm(q * 1.6 + 2.0, 3);
+  vec4 ch = fbm(q + wp.yzw * 0.16 + wp.x * 0.3, 6);
+  vec4 det = fbm(q * 150.0, 4);
+  float home = smoothstep(0.52, 0.90, dot(d, uHome) + 0.10 * wp.x);       // a continent where leaps from the Moon land
+  float e0 = ch.x + 0.08 * wp.x - 0.085 + 0.006 * det.x, e = mix(e0, 0.05 + 0.30 * abs(e0), home);
+  float land = smoothstep(-0.003, 0.003, e);
+  float high = max(e0, 0.0) + 0.05 * home;       // height that drives climate: the home continent is lifted, not frozen
+
+  vec4 mo = fbm(q * 2.3 + 40.0, 3);             // moisture
+  vec4 pat = fbm(q * 21.0 + 3.0, 4);            // patchwork you see from a few hundred kilometres up
+  vec4 mt = fbm(q * 7.0 + 31.0, 5);             // mountain ridges
+  float ridge = max(1.0 - abs(mt.x) * 2.4, 0.0);
+  float belt = smoothstep(0.02, 0.20, high + 0.06 * land) * smoothstep(0.02, 0.26, wp.x + 0.35 * mo.x);   // ranges come in belts, not everywhere
+  float mount = ridge * ridge * belt;
+  float cold = lat + 0.06 * mo.x + 0.22 * mount + 0.4 * high;
+
+  // land colours as they look from orbit: dark olive forest, pale desert belts, grey-brown rock, ice
+  vec3 veg = mix(vec3(0.080, 0.088, 0.032), vec3(0.016, 0.046, 0.015), smoothstep(-0.25, 0.25, mo.x + 0.55 * pat.x));
+  veg = mix(veg, vec3(0.012, 0.044, 0.012), smoothstep(0.16, 0.02, lat) * smoothstep(-0.3, 0.1, mo.x));
+  float arid = smoothstep(0.50, 0.30, lat) * smoothstep(0.08, 0.20, lat) * smoothstep(0.12, -0.18, mo.x + 0.25 * pat.x);
+  vec3 ground = mix(veg, mix(vec3(0.235, 0.160, 0.085), vec3(0.170, 0.092, 0.048), smoothstep(-0.2, 0.3, pat.x + mo.x)), arid);
+  ground = mix(ground, vec3(0.105, 0.095, 0.068), smoothstep(0.74, 0.88, cold));         // tundra
+  ground = mix(ground, vec3(0.12, 0.10, 0.082), smoothstep(0.25, 0.7, mount));           // bare rock
+  ground *= 0.82 + 0.30 * pat.x + 0.20 * det.x + 0.25 * mt.x * belt;
+  float woods = smoothstep(0.0, 0.34, det.x + 0.6 * pat.x + 0.3 * mo.x) * (1.0 - arid);
+  ground = mix(ground, vec3(0.020, 0.052, 0.018) * (0.85 + 0.5 * pat.x), woods * 0.72);     // stands of forest, dark green from above
+  float ice = smoothstep(0.91, 0.95, cold + 0.02 * det.x);
+  ground = mix(ground, vec3(0.80, 0.84, 0.90), ice);
+
+  // sea: deep navy, paler shelves near the coast, pack ice near the poles
+  float depth = clamp(-e * 9.0, 0.0, 1.0);
+  vec3 sea = mix(vec3(0.014, 0.085, 0.125), vec3(0.004, 0.016, 0.058), smoothstep(0.0, 0.55, depth));
+  float pack = smoothstep(0.92, 0.96, lat + 0.06 * mo.y + 0.02 * det.x);
+  sea *= 1.0 + 0.35 * mo.x + 0.5 * mo.z * (1.0 - depth);     // plankton and silt: the sea is never one colour
+  sea = mix(sea, vec3(0.74, 0.80, 0.88), pack);
+
+  vec3 slope = (mt.yzw * (-sign(mt.x) * 4.8 * ridge * belt) * 0.055 + ch.yzw * 0.03 + pat.yzw * 0.07 + det.yzw * 0.06) * land * (1.0 - ice * 0.7);
+  vec4 wav = fbm(d * 520.0 + vec3(0.0, uCloudT * 40.0, 0.0), 2), swell = fbm(d * 70.0 + vec3(uCloudT * 6.0, 0.0, 0.0), 3);
+  vec3 wv = wav.yzw * 0.035 + swell.yzw * 0.022;
+  vec3 nSea = normalize(d - (wv - d * dot(wv, d)));
+  vec3 n = normalize(mix(nSea, d - (slope - d * dot(slope, d)), land));
+
+  // light: soft terminator, warm low sun, cloud shadows offset towards the Sun
+  vec3 sunDir = uSun, tint = sunTint(mu0);
+  float cs = cloudField(normalize(d + (uSun - d * mu0) * 0.014), 0.0);
+  float term = smoothstep(-0.10, 0.12, mu0);
+  float lit = max(dot(n, sunDir), 0.0) * term * (1.0 - 0.62 * cs);
+  vec3 alb = mix(sea, ground, land);
+  vec3 col = alb * tint * SUN * (lit + 0.10 * term);
+
+  // sun glint on water: a tight core inside a broad sheen
+  vec3 hv = normalize(sunDir + v);
+  float nh = max(dot(nSea, hv), 0.0), fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
+  float spec = (pow(nh, 320.0) * 26.0 + pow(nh, 36.0) * 1.1) * fres * 6.0;
+  // water mirrors the sky: dark looking down, bright towards the horizon
+  float graze = pow(1.0 - max(dot(nSea, v), 0.0), 5.0);
+  vec3 skyRef = mix(vec3(0.05, 0.11, 0.30), vec3(0.50, 0.66, 1.0), graze) * (0.04 + 0.96 * graze) * SUN * 0.26 * smoothstep(-0.1, 0.25, mu0);
+  col += (tint * SUN * spec * (1.0 - cs) * term + skyRef * (1.0 - 0.5 * cs)) * (1.0 - land) * (1.0 - pack);
+
+  // cities at night: clusters of warm points on habitable land
+  if (mu0 < 0.07) {           // only where it is dark: five lookups saved on the whole day side
+    float town = smoothstep(0.02, 0.30, fbm(q * 5.5 + 12.0, 3).x + 0.10 - arid * 0.35) * smoothstep(0.86, 0.70, cold);
+    float pts = smoothstep(0.60, 0.86, nz(q * 190.0).x) * (0.35 + 1.3 * nz(q * 61.0).x);
+    col += vec3(1.0, 0.60, 0.26) * 1.5 * town * pts * land * (1.0 - ice) * smoothstep(0.06, -0.14, mu0);
+  }
+
+  col += alb * uShine * max(dot(n, uShineDir), 0.0);       // moonlight
+  col += alb * (lampLight(vWorld, n) + 0.003);
+
+  vec4 air = aerial(vWorld);
+  col = mix(col, air.rgb, air.a);
+
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+GLSL.cloudFrag = GLSL.earthCommon + /* glsl */ `
+void main() {
+  vec3 d = normalize(vWorld - uCenter);
+  float mu0 = dot(d, uSun);
+  float dens = cloudField(d, 1.0);
+  if (dens < 0.004) discard;
+  vec3 toSun = normalize(uSun - d * mu0 + 1e-4);
+  float ahead = cloudField(normalize(d + toSun * 0.020), 0.0);   // thickness towards the Sun: shaded backs, bright fronts
+  float shade = clamp(1.0 - 0.75 * (ahead - dens * 0.55), 0.25, 1.0);
+  float term = smoothstep(-0.14, 0.14, mu0);
+  vec3 col = mix(vec3(0.42, 0.47, 0.58), vec3(0.98), shade) * sunTint(mu0 - 0.04) * SUN * 0.93 * term;
+  col += vec3(0.010, 0.012, 0.018) * dens;                 // night side: barely there, hides the city lights
+  vec4 air = aerial(vWorld);
+  col = mix(col, air.rgb, air.a * 0.7);
+  gl_FragColor = vec4(col, dens * 0.96);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// The air itself: a shell drawn from the inside, lit by single scattering along each view ray.
+GLSL.atmoFrag = GLSL.earthCommon + /* glsl */ `
+void main() {
+  vec3 ro = cameraPosition - uCenter, rd = normalize(vWorld - cameraPosition);
+  float b = dot(ro, rd), c = dot(ro, ro) - uTop * uTop, disc = b * b - c;
+  if (disc <= 0.0) discard;
+  float sq = sqrt(disc), t0 = max(-b - sq, 0.0), t1 = -b + sq;
+  float c2 = dot(ro, ro) - uRadius * uRadius, d2 = b * b - c2;
+  if (d2 > 0.0) { float tg = -b - sqrt(d2); if (tg > 0.0) t1 = min(t1, tg); }
+  if (t1 <= t0) discard;
+  const int K = 8;
+  float ds = (t1 - t0) / float(K), tau = 0.0; vec3 sc = vec3(0.0);
+  for (int i = 0; i < K; i++) {
+    vec3 P = ro + rd * (t0 + (float(i) + 0.5) * ds);
+    float r = length(P), h = r - uRadius, rho = exp(-max(h, 0.0) / uAtmoH);
+    float mus = dot(P, uSun) / r;
+    float graze = r * sqrt(max(1.0 - mus * mus, 0.0)) - uRadius;       // how far the sun ray clears the ground
+    float vis = mus > 0.0 ? 1.0 : smoothstep(-0.6, 1.4, graze / uAtmoH);
+    vec3 tint = mix(vec3(1.0, 0.30, 0.08), vec3(1.0), smoothstep(-0.30, 0.22, mus + 0.03 * h));
+    sc += rho * vis * tint * exp(-tau * 0.035) * ds;
+    tau += rho * ds;
+  }
+  float cosT = dot(rd, uSun);
+  float ray = 0.75 * (1.0 + cosT * cosT);
+  float g = 0.76, mie = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosT, 1.5) * 0.08;
+  vec3 col = (vec3(0.17, 0.40, 1.0) * ray * 0.021 + vec3(1.0, 0.86, 0.70) * mie * 0.010) * sc * SUN;
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// ---------------------------------------------------------------- sky
+GLSL.starVert = /* glsl */ `
+attribute vec3 aCol;
+attribute float aSize;
+uniform float uPx;
+varying vec3 vCol;
+void main() {
+  vCol = aCol;
+  gl_PointSize = aSize * uPx;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+GLSL.starFrag = /* glsl */ `
+varying vec3 vCol;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r2 = dot(p, p);
+  gl_FragColor = vec4(vCol * exp(-r2 * 4.5) * step(r2, 1.0), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// The Milky Way never changes, so it is painted once into a 2048x1024 map (uv to direction as on a three.js sphere)
+// and the sky just shows that map: ten noise lookups per sky pixel per frame become one texture read.
+GLSL.bakeVert = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+GLSL.milkyFrag = GLSL.common + /* glsl */ `
+uniform vec3 uPole;           // galactic pole
+varying vec2 vUv;
+void main() {
+  vec2 an = vec2(vUv.x * 6.2831853, (1.0 - vUv.y) * 3.14159265);
+  vec3 d = vec3(-cos(an.x) * sin(an.y), cos(an.y), sin(an.x) * sin(an.y));
+  float lat = dot(d, uPole);
+  vec4 a = fbm(d * 3.0 + 2.0, 5), dust = fbm(d * 7.0 + 11.0, 5);
+  float band = exp(-pow(lat / (0.20 + 0.07 * a.x), 2.0));
+  float lanes = smoothstep(-0.05, 0.35, dust.x + 0.35 * exp(-pow(lat / 0.06, 2.0)));
+  vec3 col = mix(vec3(0.60, 0.68, 1.0), vec3(1.0, 0.86, 0.68), smoothstep(-0.2, 0.3, a.x)) * band * (0.55 + 0.9 * max(a.x + 0.25, 0.0)) * (1.0 - 0.8 * lanes);
+  gl_FragColor = vec4(col * 0.040, 1.0);
+}`;
+
+GLSL.sunVert = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+GLSL.sunFrag = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  float r = length(vUv), a = atan(vUv.y, vUv.x);
+  float core = smoothstep(0.050, 0.040, r) * 30.0;
+  float glow = 1.3 * exp(-r * 11.0) + 0.05 / (0.012 + r * r * 9.0);
+  float spikes = pow(abs(cos(a * 3.0)), 60.0) * exp(-r * 6.0) * 0.5;
+  float fade = smoothstep(1.0, 0.55, r);
+  gl_FragColor = vec4(vec3(1.0, 0.95, 0.86) * (core + (glow + spikes) * fade), 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// ---------------------------------------------------------------- small things
+GLSL.dotVert = /* glsl */ `
+attribute float aK;           // 0 at the start of the path, 1 at the end
+uniform float uPx, uSize;
+varying float vK;
+void main() {
+  vK = aK;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = clamp(uSize * uPx * 60.0 / -mv.z, 3.0 * uPx, 9.0 * uPx);
+  gl_Position = projectionMatrix * mv;
+}`;
+GLSL.dotFrag = /* glsl */ `
+uniform vec3 uColor;
+uniform float uAlpha, uDash;
+varying float vK;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float a = smoothstep(1.0, 0.55, dot(p, p)) * uAlpha * (0.35 + 0.65 * smoothstep(0.0, 0.06, vK)) * (0.6 + 0.4 * sin(vK * 110.0 - uDash * 5.0));      // beads that run along the path, towards where it ends
+  gl_FragColor = vec4(uColor * a, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+GLSL.dustVert = /* glsl */ `
+attribute vec4 aData;         // x: size, y: alpha, z: warmth (0 dust, 1 spark)
+uniform float uPx;
+varying vec4 vData;
+void main() {
+  vData = aData;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = max(aData.x * uPx * 520.0 / -mv.z, 1.0);
+  gl_Position = projectionMatrix * mv;
+}`;
+GLSL.dustFrag = /* glsl */ `
+uniform vec3 uDust, uSpark;
+varying vec4 vData;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float a = smoothstep(1.0, 0.1, dot(p, p)) * vData.y;
+  vec3 col = mix(uDust, uSpark, vData.z);
+  gl_FragColor = vec4(col * a, a * (1.0 - vData.z));       // dust covers, sparks add
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+GLSL.beamVert = /* glsl */ `
+varying vec2 vUv; varying float vFace;
+void main() {
+  vUv = uv;
+  vec3 n = normalize(normalMatrix * normal);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vFace = abs(dot(n, normalize(-mv.xyz)));
+  gl_Position = projectionMatrix * mv;
+}`;
+GLSL.beamFrag = /* glsl */ `
+uniform vec3 uColor; uniform float uAlpha;
+varying vec2 vUv; varying float vFace;
+void main() {
+  float a = pow(1.0 - vUv.y, 1.6) * pow(vFace, 1.5) * uAlpha;
+  gl_FragColor = vec4(uColor * a, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// shadow decal: a silhouette rendered from the Sun, laid on the ground
+GLSL.shadowVert = /* glsl */ `
+attribute float aOn;
+varying vec2 vUv; varying float vOn;
+void main() { vUv = uv; vOn = aOn; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
+GLSL.shadowFrag = /* glsl */ `
+uniform sampler2D uMap; uniform float uAlpha;
+varying vec2 vUv; varying float vOn;
+void main() {
+  float a = texture2D(uMap, vUv).r * uAlpha * step(0.999, vOn);     // drop quads that hang off the edge of the world
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+}`;
+
+// re-entry glow and jet flame: soft additive cones
+GLSL.flameVert = /* glsl */ `
+varying vec2 vUv; varying float vFace;
+void main() {
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vFace = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz)));
+  gl_Position = projectionMatrix * mv;
+}`;
+GLSL.flameFrag = /* glsl */ `
+uniform vec3 uColor; uniform float uAlpha, uT;
+varying vec2 vUv; varying float vFace;
+void main() {
+  float flick = 0.8 + 0.2 * sin(uT * 61.0 + vUv.y * 23.0) * sin(uT * 37.0);
+  float a = pow(vUv.y, 1.4) * pow(vFace, 1.2) * uAlpha * flick;
+  gl_FragColor = vec4(mix(uColor, vec3(1.0), pow(vUv.y, 6.0)) * a, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// Giant Leap: the world. Sky, Sun, Moon, Earth, the lander, cells, dust, footprints, shadows, the flight path.
+const W = (function () {
+  'use strict';
+  const P = PHYS, V = P.V, B = P.BODIES, deg = Math.PI / 180;
+  const v3 = (a, o) => (o || new THREE.Vector3()).set(a[0], a[1], a[2]);
+  const arr = (v) => [v.x, v.y, v.z];
+  const SUN = V.norm([-0.22, 0.42, 0.88]);
+  const GOLD = [1.0, 0.70, 0.20];
+
+  function rng(seed) {
+    return function () {
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- level layout, built from two facts: where the Earth is and where the Sun is ----
+  const E = [1, 0, 0];                              // the spot on the Moon that faces the Earth
+  const tS = V.tan(SUN, E);                         // from there, the way towards the Sun
+  const moonAt = (ang, az) => V.norm(V.mad(V.mul(E, Math.cos(ang)), V.rot(tS, E, az), Math.sin(ang)));
+  const START = moonAt(103 * deg, 70 * deg);        // Earthrise: half of the Earth stands over the horizon here
+  const LAUNCH = moonAt(40 * deg, 8 * deg);         // sunlit, Earth high in the sky: a good place to leap
+  // You start with the Earth 30 degrees to the right of where you face. The route stays where the Sun is low
+  // enough to draw long shadows: a cell straight ahead, one back over your shoulder past the lander, one on
+  // the way to the launch point.
+  const level = { sun: SUN, start: START, launch: LAUNCH };
+  level.heading = V.rot(V.tan(E, START), START, 30 * deg);
+  {
+    const right = V.cross(level.heading, START);
+    const near = (fwd, side) => V.norm(V.add(V.mul(START, B[0].R), V.add(V.mul(level.heading, fwd), V.mul(right, side))));
+    level.lander = near(6.0, -14.0); level.flag = near(1.0, 5.5);
+    level.cells = [{ body: 0, dir: near(5.4, 0) }, { body: 0, dir: moonAt(118 * deg, 38 * deg) }, { body: 0, dir: moonAt(62 * deg, 46 * deg) }];
+  }
+  {   // where a leap from the launch point comes down, with and without braking: the Earth grows its home continent there
+    const s = P.spawn(0, LAUNCH, E), ev = []; s.cells = 3; s.fuel = P.tank(s);
+    const free = V.norm(V.sub(P.predict(s, 'leap').end, B[1].pos));
+    for (let i = 0, first = true; i < 6000 && !(s.grounded && s.body === 1); i++, first = false) {
+      const brake = s.dom === 1 && V.len(V.sub(s.p, B[1].pos)) - B[1].R < 0.45 * -V.dot(s.v, s.up);
+      P.step(s, { turn: 0, move: 0, jump: s.dom === 0 || brake, jumpPressed: first }, P.T.dt, ev);
+    }
+    const braked = V.norm(V.sub(s.p, B[1].pos));
+    level.home = V.norm(V.add(free, braked));
+    // the Earth's axis is set so that both landing points sit near 17 degrees of latitude: forests, deserts, warm seas
+    level.axis = V.norm(V.mad(V.mul(V.norm(V.cross(free, braked)), Math.cos(0.35)), level.home, Math.sin(0.35)));
+  }
+
+  const U = {                                       // uniforms shared by every material that wants them
+    uNoise: { value: null }, uSun: { value: v3(SUN) }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uPx: { value: 1 }, uCloudT: { value: 0 }, uT: { value: 0 },
+  };
+  const shared = () => ({ uNoise: U.uNoise, uSun: U.uSun, uLamp: U.uLamp });
+  const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+
+  let renderer, scene, camera, sky, sunLight, hemi, shine, envTex;
+  const out = { level, U, SUN, GOLD, v3, arr, rng };
+
+  // 128^3 tiling value noise with its analytic gradient (8 texels per lattice cell), one fetch per octave in the shaders
+  function noiseTexture() {
+    const L = 16, S = 8, N = L * S, r = rng(7), lat = new Float32Array(L * L * L);
+    for (let i = 0; i < lat.length; i++) lat[i] = r();
+    const at = (x, y, z) => lat[((z % L) * L + (y % L)) * L + (x % L)];
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10), dfade = (t) => 30 * t * t * (t * (t - 2) + 1);
+    const data = new Uint8Array(N * N * N * 4);
+    let o = 0;
+    for (let z = 0; z < N; z++) {
+      const iz = z >> 3, tz = (z & 7) / S, w = fade(tz), dw = dfade(tz);
+      for (let y = 0; y < N; y++) {
+        const iy = y >> 3, ty = (y & 7) / S, v = fade(ty), dv = dfade(ty);
+        for (let x = 0; x < N; x++) {
+          const ix = x >> 3, tx = (x & 7) / S, u = fade(tx), du = dfade(tx);
+          const a = at(ix, iy, iz), b = at(ix + 1, iy, iz), c = at(ix, iy + 1, iz), d = at(ix + 1, iy + 1, iz);
+          const e = at(ix, iy, iz + 1), f = at(ix + 1, iy, iz + 1), g = at(ix, iy + 1, iz + 1), h = at(ix + 1, iy + 1, iz + 1);
+          const x00 = a + (b - a) * u, x10 = c + (d - c) * u, x01 = e + (f - e) * u, x11 = g + (h - g) * u;
+          const y0 = x00 + (x10 - x00) * v, y1 = x01 + (x11 - x01) * v;
+          const dx = du * (((b - a) * (1 - v) + (d - c) * v) * (1 - w) + ((f - e) * (1 - v) + (h - g) * v) * w);
+          const dy = dv * ((x10 - x00) * (1 - w) + (x11 - x01) * w);
+          const dz = dw * (y1 - y0);
+          data[o++] = (y0 + (y1 - y0) * w) * 255 + 0.5;
+          data[o++] = (dx / 4 + 0.5) * 255 + 0.5; data[o++] = (dy / 4 + 0.5) * 255 + 0.5; data[o++] = (dz / 4 + 0.5) * 255 + 0.5;
+        }
+      }
+    }
+    const t = new THREE.Data3DTexture(data, N, N, N);
+    t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+    t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true;
+    return t;
+  }
+
+  function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  // local +Y = up, local -Z = forward
+  function basisQuat(up, fwd, q) {
+    const u = v3(up), f = v3(fwd), r = new THREE.Vector3().crossVectors(f, u).normalize();
+    return (q || new THREE.Quaternion()).setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.clone().negate()));
+  }
+  function place(obj, bi, dir, fwdHint, lift) {
+    const b = B[bi];
+    obj.position.copy(v3(V.mad(b.pos, dir, b.R + (lift || 0))));
+    basisQuat(dir, V.tan(fwdHint || V.perp(dir), dir), obj.quaternion);
+    return obj;
+  }
+
+  // ---------------------------------------------------------------- sky
+  function makeSky() {
+    const g = new THREE.Group();
+    // paint the Milky Way once, then show the painting
+    const rt = new THREE.WebGLRenderTarget(2048, 1024, { depthBuffer: false, colorSpace: THREE.SRGBColorSpace });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: { ...shared(), uPole: { value: new THREE.Vector3(0.52, 0.80, -0.30).normalize() } }, vertexShader: GLSL.bakeVert, fragmentShader: GLSL.milkyFrag }));
+    quad.frustumCulled = false;
+    const bake = new THREE.Scene(); bake.add(quad);
+    renderer.setRenderTarget(rt); renderer.render(bake, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(null);
+    quad.geometry.dispose(); quad.material.dispose();
+    const mw = new THREE.Mesh(new THREE.SphereGeometry(4500, 48, 24), new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
+    mw.renderOrder = 100; g.add(mw);          // last of the solid things, so planets hide it before it is shaded
+
+    const n = 7000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), r = rng(11);
+    const pole = v3([0.52, 0.80, -0.30]).normalize(), ax = new THREE.Vector3(1, 0, 0).cross(pole).normalize(), ay = pole.clone().cross(ax);
+    const tints = [[0.18, [0.68, 0.79, 1.0]], [0.56, [1, 1, 1]], [0.80, [1.0, 0.94, 0.80]], [0.93, [1.0, 0.82, 0.60]], [1.01, [1.0, 0.68, 0.52]]];
+    const d = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      if (i < n * 0.4) {                            // a denser river of faint stars along the galactic plane
+        const a = r() * Math.PI * 2, h = (r() + r() + r() - 1.5) * 0.22;
+        d.copy(ax).multiplyScalar(Math.cos(a)).addScaledVector(ay, Math.sin(a)).addScaledVector(pole, h).normalize();
+      } else {
+        const z = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - z * z);
+        d.set(s * Math.cos(a), z, s * Math.sin(a));
+      }
+      const b = Math.pow(r(), 6), k = (0.10 + 1.7 * b) * (i < n * 0.4 ? 0.7 : 1), t = r();
+      const c = tints.find((x) => t < x[0])[1];
+      pos.set([d.x * 4000, d.y * 4000, d.z * 4000], i * 3);
+      col.set([c[0] * k, c[1] * k, c[2] * k], i * 3);
+      size[i] = 1.6 + 3.2 * Math.pow(b, 0.5);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    sg.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+    sg.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: { uPx: U.uPx }, vertexShader: GLSL.starVert, fragmentShader: GLSL.starFrag, ...ADD }));
+    stars.renderOrder = -20; stars.frustumCulled = false; g.add(stars);
+
+    const sun = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: GLSL.sunVert, fragmentShader: GLSL.sunFrag, ...ADD }));
+    sun.position.copy(v3(SUN)).multiplyScalar(3800);
+    sun.scale.setScalar(2 * 3800 * Math.tan(20 * deg));
+    sun.lookAt(0, 0, 0); sun.renderOrder = -10; g.add(sun);
+    return g;
+  }
+
+  // ---------------------------------------------------------------- planets
+  function makeMoon() {
+    const b = B[0];
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.R, 160, 120), new THREE.ShaderMaterial({
+      uniforms: { ...shared(), uCenter: { value: v3(b.pos) }, uShineDir: { value: v3(V.norm(V.sub(B[1].pos, b.pos))) },
+        uShine: { value: new THREE.Vector3(0.34, 0.52, 0.95).multiplyScalar(0.16) } },
+      vertexShader: GLSL.planetVert, fragmentShader: GLSL.moonFrag }));
+    m.position.copy(v3(b.pos));
+    return m;
+  }
+  function makeEarth() {
+    const b = B[1], g = new THREE.Group();
+    const un = () => ({ ...shared(), uCenter: { value: v3(b.pos) }, uRadius: { value: b.R }, uTop: { value: b.R + 10 }, uAtmoH: { value: 2.4 }, uCloudT: U.uCloudT, uAxis: { value: v3(level.axis) } });
+    const land = new THREE.Mesh(new THREE.SphereGeometry(b.R, 192, 144), new THREE.ShaderMaterial({
+      uniforms: { ...un(), uShineDir: { value: v3(V.norm(V.sub(B[0].pos, b.pos))) }, uShine: { value: new THREE.Vector3(0.8, 0.86, 1.0).multiplyScalar(0.02) }, uHome: { value: v3(level.home) } },
+      vertexShader: GLSL.planetVert, fragmentShader: GLSL.earthFrag }));
+    const clouds = new THREE.Mesh(new THREE.SphereGeometry(b.R + 0.55, 128, 96), new THREE.ShaderMaterial({
+      uniforms: un(), vertexShader: GLSL.planetVert, fragmentShader: GLSL.cloudFrag, transparent: true, depthWrite: false }));
+    clouds.renderOrder = 2;
+    const air = new THREE.Mesh(new THREE.SphereGeometry(b.R + 10, 96, 64), new THREE.ShaderMaterial({
+      uniforms: un(), vertexShader: GLSL.planetVert, fragmentShader: GLSL.atmoFrag, side: THREE.BackSide, ...ADD }));
+    air.renderOrder = 5;
+    g.add(land, clouds, air); g.position.copy(v3(b.pos));
+    return g;
+  }
+
+  // ---------------------------------------------------------------- props
+  function strut(a, b, r, mat) {
+    const va = v3(a), vb = v3(b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 6), mat);
+    m.position.copy(va).add(vb).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
+    return m;
+  }
+  function makeLander() {
+    const g = new THREE.Group();
+    const foil = new THREE.MeshStandardMaterial({ color: 0xc8922a, metalness: 0.9, roughness: 0.36, flatShading: true, envMap: envTex, envMapIntensity: 1.1 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x232327, metalness: 0.6, roughness: 0.5, flatShading: true, envMap: envTex });
+    const grey = new THREE.MeshStandardMaterial({ color: 0x9da1a8, metalness: 0.55, roughness: 0.5, flatShading: true, envMap: envTex, envMapIntensity: 0.7 });
+    const white = new THREE.MeshStandardMaterial({ color: 0xd9d9d6, roughness: 0.8 });
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+    add(new THREE.CylinderGeometry(1.5, 1.5, 0.95, 8), foil, 0, 1.3, 0).rotation.y = Math.PI / 8;       // descent stage
+    add(new THREE.CylinderGeometry(1.52, 1.52, 0.12, 8), dark, 0, 1.8, 0).rotation.y = Math.PI / 8;
+    add(new THREE.CylinderGeometry(0.28, 0.62, 0.6, 12, 1, true), dark, 0, 0.62, 0);                    // engine bell
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      g.add(strut([c * 1.35, 1.7, s * 1.35], [c * 2.5, 0.12, s * 2.5], 0.055, foil));
+      g.add(strut([c * 1.3, 0.9, s * 1.3], [c * 2.15, 0.6, s * 2.15], 0.035, dark));
+      const t = [-s * 0.55, 0, c * 0.55];
+      g.add(strut([c * 1.3 + t[0], 0.95, s * 1.3 + t[2]], [c * 2.3, 0.4, s * 2.3], 0.03, dark));
+      g.add(strut([c * 1.3 - t[0], 0.95, s * 1.3 - t[2]], [c * 2.3, 0.4, s * 2.3], 0.03, dark));
+      add(new THREE.CylinderGeometry(0.34, 0.4, 0.09, 14), foil, c * 2.5, 0.05, s * 2.5);
+    }
+    for (let i = 0; i < 7; i++) add(new THREE.BoxGeometry(0.34, 0.03, 0.03), grey, 1.5 + i * 0.145, 1.62 - i * 0.2, 0).rotation.y = Math.PI / 2;   // ladder
+    const cabin = add(new THREE.CylinderGeometry(0.98, 0.98, 1.25, 10), grey, 0, 2.72, 0.05); cabin.rotation.x = Math.PI / 2;
+    add(new THREE.IcosahedronGeometry(0.7, 0), grey, -1.02, 2.5, -0.1);
+    add(new THREE.IcosahedronGeometry(0.7, 0), grey, 1.02, 2.5, -0.1).rotation.y = 1;
+    add(new THREE.BoxGeometry(0.9, 0.8, 0.5), dark, 0, 2.6, -0.85);
+    add(new THREE.CylinderGeometry(0.3, 0.34, 0.3, 12), grey, 0, 3.78, 0.05);                           // docking port
+    for (const sx of [-1, 1]) {                                                                         // windows
+      const wdw = add(new THREE.CircleGeometry(0.2, 3), new THREE.MeshStandardMaterial({ color: 0x0b0d12, metalness: 1, roughness: 0.1, envMap: envTex }), sx * 0.36, 2.98, 0.69);
+      wdw.rotation.z = sx * 0.5; wdw.rotation.x = -0.2;
+    }
+    for (const [x, z] of [[-1.25, 0.8], [1.25, 0.8], [-1.25, -0.9], [1.25, -0.9]]) add(new THREE.BoxGeometry(0.2, 0.2, 0.2), dark, x, 3.05, z);
+    g.add(strut([0.5, 3.6, -0.4], [0.9, 4.5, -0.6], 0.025, grey));
+    const dish = add(new THREE.SphereGeometry(0.5, 20, 8, 0, Math.PI * 2, 0, 0.85), new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: 0.6, side: THREE.DoubleSide }), 0.9, 4.5, -0.6);
+    dish.rotation.set(-2.3, 0, 0.5); dish.position.y += 0.42; dish.position.z -= 0.36;
+    g.add(strut([-0.6, 3.6, 0.2], [-0.6, 4.6, 0.2], 0.012, white));
+    return g;
+  }
+  function makeFlag() {
+    const g = new THREE.Group();
+    const metal = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, metalness: 0.8, roughness: 0.4 });
+    g.add(strut([0, 0, 0], [0, 2.5, 0], 0.022, metal), strut([0, 2.46, 0], [1.2, 2.46, 0], 0.014, metal));
+    const geo = new THREE.PlaneGeometry(1.16, 0.74, 16, 6), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, 0.035 * Math.sin(p.getX(i) * 12 + p.getY(i) * 3) * (0.4 + (0.37 - p.getY(i))));   // no wind here, just stiff creases
+    geo.computeVertexNormals();
+    const tex = canvasTex(64, 40, (c, w, h) => { c.fillStyle = '#0a58b8'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#f7d117'; c.fillRect(0, h / 2, w, h / 2); });
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide }));
+    cloth.position.set(0.6, 2.08, 0); g.add(cloth);
+    return g;
+  }
+  function makeRocks() {
+    const n = 520, r = rng(5), b = B[0];
+    const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const k = 0.78 + 0.44 * Math.abs(Math.sin(p.getX(i) * 12.9898 + p.getY(i) * 78.233 + p.getZ(i) * 37.719) * 43758.5453 % 1);
+      p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+    }
+    geo.computeVertexNormals();
+    const rocks = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), n);
+    const shTex = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, '#fff'); gr.addColorStop(0.6, '#bbb'); gr.addColorStop(1, '#000'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+    const shGeo = new THREE.PlaneGeometry(1, 1); shGeo.rotateX(-Math.PI / 2);
+    const shadows = new THREE.InstancedMesh(shGeo, new THREE.MeshBasicMaterial({ color: 0, alphaMap: shTex, transparent: true, opacity: 0.82, depthWrite: false }), n);
+    shadows.renderOrder = 1;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), e = new THREE.Euler();
+    for (let i = 0; i < n; i++) {
+      let dir;
+      do { const z = r() * 2 - 1, a = r() * 6.2832, s = Math.sqrt(1 - z * z); dir = [s * Math.cos(a), z, s * Math.sin(a)]; }
+      while (V.dot(dir, level.lander) > 0.985 || V.dot(dir, START) > 0.998);
+      const size = 0.04 + 0.26 * Math.pow(r(), 3.6), el = V.dot(dir, SUN);
+      q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6));
+      m.compose(v3(V.mad(b.pos, dir, b.R + size * 0.2)), q, new THREE.Vector3(size * (0.8 + r() * 0.5), size * (0.5 + r() * 0.4), size * (0.8 + r() * 0.5)));
+      rocks.setMatrixAt(i, m);
+      const k = (0.15 + r() * 0.10) * P.smooth(-0.04, 0.12, el);     // rocks on the night side are baked dark
+      rocks.setColorAt(i, c.setRGB(k, k * 0.97, k * 0.93));
+      if (el > 0.04) {
+        const away = V.mul(V.tan(SUN, dir), -1), len = Math.min(size * 0.7 / Math.tan(Math.asin(el)), size * 7) + size;
+        basisQuat(dir, away, q);
+        m.compose(v3(V.mad(V.mad(b.pos, dir, b.R + 0.012), away, len * 0.5 - size * 0.4)), q, new THREE.Vector3(size * 1.9, 1, len));
+      } else m.makeScale(0, 0, 0);
+      shadows.setMatrixAt(i, m);
+    }
+    rocks.instanceColor.needsUpdate = true;
+    const g = new THREE.Group(); g.add(rocks, shadows);
+    return g;
+  }
+
+  // ---------------------------------------------------------------- cells
+  const cells = [];
+  function makeCell(def, index) {
+    const g = new THREE.Group(), gold = new THREE.Color().setRGB(GOLD[0], GOLD[1], GOLD[2]);
+    place(g, def.body, def.dir);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.2, 2.0, 0.55), transparent: true }));
+    const cage = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.52)), new THREE.LineBasicMaterial({ color: new THREE.Color().setRGB(1.6, 1.1, 0.4), transparent: true, opacity: 0.9 }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: out.glowTex, color: gold, ...ADD, opacity: 0.85 }));
+    halo.scale.setScalar(3.4);
+    const beamU = { uColor: { value: gold }, uAlpha: { value: 0.5 } };
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 34, 12, 1, true), new THREE.ShaderMaterial({ uniforms: beamU, vertexShader: GLSL.beamVert, fragmentShader: GLSL.beamFrag, side: THREE.DoubleSide, ...ADD }));
+    beam.position.y = 17.4;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.74, 40), new THREE.MeshBasicMaterial({ color: gold, side: THREE.DoubleSide, ...ADD, opacity: 0.7 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+    const top = new THREE.Group(); top.add(core, cage, halo); top.position.y = 1.25;
+    g.add(top, beam, ring);
+    const cell = { def, index, g, top, core, cage, halo, beam, ring, beamU, taken: false, fade: 1, pos: V.mad(B[def.body].pos, def.dir, B[def.body].R + 1.25) };
+    cells.push(cell);
+    return g;
+  }
+
+  // ---------------------------------------------------------------- dust and sparks
+  const DN = 700, dust = { n: 0, pos: new Float32Array(DN * 3), vel: new Float32Array(DN * 3), data: new Float32Array(DN * 4), life: new Float32Array(DN), max: new Float32Array(DN), body: new Int8Array(DN) };
+  function makeDust() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(dust.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aData', new THREE.BufferAttribute(dust.data, 4).setUsage(THREE.DynamicDrawUsage));
+    dust.mat = new THREE.ShaderMaterial({
+      uniforms: { uPx: U.uPx, uDust: { value: new THREE.Vector3(0.62, 0.60, 0.56) }, uSpark: { value: new THREE.Vector3(3.0, 1.9, 0.6) } },
+      vertexShader: GLSL.dustVert, fragmentShader: GLSL.dustFrag, transparent: true, depthWrite: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+    dust.points = new THREE.Points(g, dust.mat); dust.points.frustumCulled = false; dust.points.renderOrder = 6;
+    return dust.points;
+  }
+  // kind 0: dust (falls back under the body's gravity), 1: spark (drifts and fades)
+  function puff(p, up, o) {
+    const r = Math.random, side = V.perp(up), side2 = V.cross(up, side);
+    for (let k = 0; k < o.n; k++) {
+      const i = dust.n++ % DN, a = r() * 6.2832, sp = o.speed * (0.35 + 0.65 * r()), el = o.up * (0.3 + 0.7 * r());
+      const dx = Math.cos(a), dz = Math.sin(a);
+      for (let c = 0; c < 3; c++) {
+        dust.pos[i * 3 + c] = p[c] + (side[c] * dx + side2[c] * dz) * (o.radius || 0.1) * r() + up[c] * 0.04;
+        dust.vel[i * 3 + c] = (side[c] * dx + side2[c] * dz) * sp + up[c] * el + (o.vel ? o.vel[c] : 0);
+      }
+      dust.life[i] = dust.max[i] = o.life * (0.5 + 0.5 * r());
+      dust.body[i] = o.kind ? -1 : o.body;
+      dust.data[i * 4] = o.size * (0.6 + 0.8 * r()); dust.data[i * 4 + 1] = 0; dust.data[i * 4 + 2] = o.kind || 0;
+    }
+  }
+  function stepDust(dt) {
+    const sunny = out.lit === undefined ? 1 : out.lit;
+    dust.mat.uniforms.uDust.value.set(0.62, 0.60, 0.56).multiplyScalar(0.25 + 1.6 * sunny);
+    for (let i = 0; i < DN; i++) {
+      if (dust.life[i] <= 0) { dust.data[i * 4 + 1] = 0; continue; }
+      dust.life[i] -= dt;
+      const j = i * 3, bi = dust.body[i];
+      if (bi >= 0) {
+        const b = B[bi], x = dust.pos[j] - b.pos[0], y = dust.pos[j + 1] - b.pos[1], z = dust.pos[j + 2] - b.pos[2], rr = Math.hypot(x, y, z), k = b.g / rr * dt;
+        dust.vel[j] -= x * k; dust.vel[j + 1] -= y * k; dust.vel[j + 2] -= z * k;
+        if (rr < b.R) dust.life[i] = 0;
+      } else { const k = 1 - 1.5 * dt; dust.vel[j] *= k; dust.vel[j + 1] *= k; dust.vel[j + 2] *= k; }
+      dust.pos[j] += dust.vel[j] * dt; dust.pos[j + 1] += dust.vel[j + 1] * dt; dust.pos[j + 2] += dust.vel[j + 2] * dt;
+      const t = Math.max(dust.life[i], 0) / dust.max[i];
+      dust.data[i * 4 + 1] = (bi >= 0 ? 0.5 : 1) * Math.min(1, t * 2.2) * Math.min(1, (1 - t) * 12);
+    }
+    dust.points.geometry.attributes.position.needsUpdate = true;
+    dust.points.geometry.attributes.aData.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- footprints
+  const FN = 320, prints = { n: 0 };
+  function makePrints() {
+    const tex = canvasTex(48, 72, (c, w, h) => {
+      c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(w / 2, h / 2, w * 0.36, h * 0.46, 0, 0, 7); c.fill();
+      c.fillStyle = '#9a9a9a'; for (let y = 9; y < h - 6; y += 6) c.fillRect(9, y, w - 18, 1.6);
+      c.filter = 'blur(1.2px)'; c.drawImage(c.canvas, 0, 0);
+    });
+    const geo = new THREE.PlaneGeometry(0.30, 0.47); geo.rotateX(-Math.PI / 2);
+    prints.mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0, alphaMap: tex, transparent: true, opacity: 0.42, depthWrite: false }), FN);
+    prints.mesh.count = 0; prints.mesh.renderOrder = 1; prints.mesh.frustumCulled = false;
+    return prints.mesh;
+  }
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _one = new THREE.Vector3(1, 1, 1);
+  function print(bi, pos, up, fwd, side) {
+    const right = V.cross(fwd, up), p = V.mad(V.mad(pos, right, side * 0.17), up, 0.014);
+    _m.compose(v3(p), basisQuat(up, V.rot(fwd, up, -side * 0.12), _q), _one);
+    prints.mesh.setMatrixAt(prints.n % FN, _m);
+    prints.n++; prints.mesh.count = Math.min(prints.n, FN);
+    prints.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- shadows: a silhouette seen from the Sun, laid on the ground
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  function makeShadow(size, res, layer, grid) {
+    const rt = new THREE.WebGLRenderTarget(res, res, { depthBuffer: true });
+    const cam = new THREE.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 1, 80);
+    cam.layers.set(layer);
+    const geo = new THREE.PlaneGeometry(1, 1, grid, grid), n = geo.attributes.position.count;
+    geo.setAttribute('aOn', new THREE.BufferAttribute(new Float32Array(n), 1));
+    const u = { uMap: { value: rt.texture }, uAlpha: { value: 0.85 } };
+    const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: GLSL.shadowVert, fragmentShader: GLSL.shadowFrag, transparent: true, depthWrite: false }));
+    mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.visible = false;
+    scene.add(mesh);
+    const sh = { rt, cam, mesh, u, size, grid };
+    // centre: world point the silhouette is framed on; bi: body that receives the shadow
+    sh.update = function (centre, bi, strength) {
+      const b = B[bi], s = SUN, up = V.norm(V.sub(centre, b.pos));
+      if (strength <= 0.01) { mesh.visible = false; return; }
+      const a = V.tan(Math.abs(V.dot(up, s)) > 0.98 ? V.perp(s) : up, s), bb = V.cross(s, a);     // a, bb, s: right-handed
+      cam.position.copy(v3(V.mad(centre, s, 40))); cam.up.copy(v3(bb)); cam.lookAt(v3(centre));
+      cam.updateMatrixWorld();
+      const old = renderer.getRenderTarget(), bg = scene.background;
+      scene.overrideMaterial = white; scene.background = null;
+      renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam);
+      renderer.setRenderTarget(old); scene.overrideMaterial = null; scene.background = bg;
+      const pos = geo.attributes.position, on = geo.attributes.aOn, R = b.R + 0.02, g1 = grid + 1;
+      let any = false;
+      for (let j = 0; j < g1; j++) for (let i = 0; i < g1; i++) {
+        const x = (i / grid - 0.5) * size, y = (j / grid - 0.5) * size, k = j * g1 + i;
+        // PlaneGeometry rows run top to bottom, so flip j to keep uv.y = y / size + 0.5
+        const o = V.mad(V.mad(V.mad(centre, a, x), bb, -y), s, 60), oc = V.sub(o, b.pos);
+        const bq = -V.dot(oc, s), disc = bq * bq - (V.dot(oc, oc) - R * R);
+        if (disc > 0) { const t = -bq - Math.sqrt(disc); const h = V.mad(o, s, -t); pos.setXYZ(k, h[0], h[1], h[2]); on.setX(k, 1); any = true; }
+        else { pos.setXYZ(k, o[0], o[1], o[2]); on.setX(k, 0); }
+      }
+      pos.needsUpdate = true; on.needsUpdate = true;
+      u.uAlpha.value = strength; mesh.visible = any;
+    };
+    return sh;
+  }
+
+  // ---------------------------------------------------------------- flight path and landing mark
+  const path = {};
+  function makePath() {
+    const g = new THREE.BufferGeometry(), k = new Float32Array(P.NP);
+    path.pos = new Float32Array(P.NP * 3);
+    for (let i = 0; i < P.NP; i++) k[i] = i / (P.NP - 1);
+    g.setAttribute('position', new THREE.BufferAttribute(path.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aK', new THREE.BufferAttribute(k, 1));
+    path.u = { uPx: U.uPx, uSize: { value: 1.0 }, uColor: { value: new THREE.Vector3(1, 1, 1) }, uAlpha: { value: 0 }, uDash: U.uT };
+    path.points = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: path.u, vertexShader: GLSL.dotVert, fragmentShader: GLSL.dotFrag, ...ADD }));
+    path.points.frustumCulled = false; path.points.renderOrder = 8;
+    const gold = new THREE.Color().setRGB(GOLD[0] * 1.6, GOLD[1] * 1.6, GOLD[2] * 1.6);
+    path.mark = new THREE.Group();
+    const r1 = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.6, 56), new THREE.MeshBasicMaterial({ color: gold, side: THREE.DoubleSide, ...ADD }));
+    const r2 = new THREE.Mesh(new THREE.RingGeometry(0.0, 0.3, 24), new THREE.MeshBasicMaterial({ color: gold, side: THREE.DoubleSide, ...ADD }));
+    r1.rotation.x = r2.rotation.x = -Math.PI / 2; path.mark.add(r1, r2); path.mark.visible = false; path.mark.renderOrder = 8;
+    scene.add(path.points, path.mark);
+  }
+  // show a prediction from PHYS.predict; alpha 0 hides it
+  function showPath(pr, alpha, locked) {
+    path.u.uAlpha.value = alpha;
+    path.points.visible = alpha > 0.01;
+    path.mark.visible = false;
+    if (!path.points.visible || !pr) return;
+    path.pos.set(pr.pts.subarray(0, pr.n * 3));
+    path.points.geometry.setDrawRange(0, pr.n);
+    path.points.geometry.attributes.position.needsUpdate = true;
+    path.u.uColor.value.set(...(locked ? [GOLD[0] * 1.5, GOLD[1] * 1.5, GOLD[2] * 1.5] : [0.85, 0.9, 1.0]));
+    if (pr.hit >= 0 && locked && pr.tHit > 1.2) {
+      const b = B[pr.hit], dir = V.norm(V.sub(pr.end, b.pos));
+      place(path.mark, pr.hit, dir, null, 0.7);
+      const s = 1 + 0.08 * Math.sin(U.uT.value * 5); path.mark.scale.set(s * 1.5, 1, s * 1.5);
+      path.mark.visible = true;
+    }
+  }
+
+  // ---------------------------------------------------------------- lights: how sunny is it at a point
+  function sunAt(p) {
+    let vis = 1;
+    for (const b of B) {
+      const oc = V.sub(p, b.pos), t = V.dot(oc, SUN);
+      if (t > 0) continue;                                         // the body is behind us as seen from the Sun
+      const miss = Math.sqrt(Math.max(V.dot(oc, oc) - t * t, 0)) - b.R;
+      vis = Math.min(vis, P.smooth(-0.6, 0.9, miss));
+    }
+    return vis;
+  }
+
+  function init(canvas) {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+    renderer.setClearColor(0x000000, 1);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(55, 1, 0.15, 12000);
+    U.uNoise.value = noiseTexture();
+    out.glowTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+    // what shiny things reflect: black sky, the Sun, a blue Earth, grey ground
+    envTex = canvasTex(256, 128, (c, w, h) => {
+      c.fillStyle = '#020204'; c.fillRect(0, 0, w, h);
+      let g = c.createLinearGradient(0, h * 0.5, 0, h); g.addColorStop(0, '#77736c'); g.addColorStop(1, '#2c2b29'); c.fillStyle = g; c.fillRect(0, h * 0.52, w, h);
+      g = c.createRadialGradient(70, 30, 0, 70, 30, 26); g.addColorStop(0, '#fff'); g.addColorStop(0.2, '#fff3d0'); g.addColorStop(1, 'rgba(255,220,160,0)'); c.fillStyle = g; c.fillRect(30, 0, 90, 70);
+      g = c.createRadialGradient(180, 40, 0, 180, 40, 22); g.addColorStop(0, '#9fc4ff'); g.addColorStop(0.7, '#2c62c8'); g.addColorStop(1, 'rgba(20,40,120,0)'); c.fillStyle = g; c.fillRect(150, 10, 70, 70);
+    });
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    out.envTex = envTex;
+
+    sky = makeSky(); scene.add(sky);
+    out.moon = makeMoon(); out.earth = makeEarth(); scene.add(out.moon, out.earth);
+
+    sunLight = new THREE.DirectionalLight(0xfff4e6, 3.0 * Math.PI);
+    scene.add(sunLight, sunLight.target);
+    hemi = new THREE.HemisphereLight(0x000000, 0xffffff, 1); scene.add(hemi);
+    shine = new THREE.DirectionalLight(0x7fa8ff, 0.5); scene.add(shine, shine.target);
+    scene.add(new THREE.AmbientLight(0x8090b0, 0.05));
+
+    const lander = place(makeLander(), 0, level.lander, level.heading); lander.rotateY(0.7);
+    lander.traverse((o) => o.layers.enable(2));
+    const flag = place(makeFlag(), 0, level.flag, level.heading); flag.rotateY(-0.5);
+    flag.traverse((o) => o.layers.enable(2));
+    scene.add(lander, flag, makeRocks());
+    for (let i = 0; i < level.cells.length; i++) scene.add(makeCell(level.cells[i], i));
+    scene.add(makeDust(), makePrints());
+    makePath();
+    out.shadow = makeShadow(5.4, 512, 1, 16);
+    out.shadow.mesh.renderOrder = 3;                               // after the clouds: the shadow shows on whatever is under you
+    const propShadow = makeShadow(11, 512, 2, 20);                 // lander and flag never move: bake once
+    const mid = V.mad(B[0].pos, V.norm(V.add(level.lander, V.mul(level.flag, 0.25))), B[0].R + 2.2);
+    propShadow.update(mid, 0, 0.88);
+
+    out.renderer = renderer; out.scene = scene; out.camera = camera; out.cells = cells; out.path = path; out.prints = prints;
+  }
+
+  // per-frame: p is the astronaut's position, up their up vector, bi the body that dominates
+  function update(dt, t, p, up, bi) {
+    U.uT.value = t; U.uCloudT.value = t * 0.006;
+    sky.position.copy(camera.position);
+    const lit = out.lit = sunAt(V.mad(p, up, 1.2)), b = B[bi], other = B[1 - bi];
+    const el = Math.max(V.dot(up, SUN), 0) * lit, alt = V.len(V.sub(p, b.pos)) - b.R, near = 1 / (1 + alt * 0.08);
+    sunLight.target.position.copy(v3(p)); sunLight.position.copy(v3(V.mad(p, SUN, 50))); sunLight.intensity = 3.0 * Math.PI * lit;
+    hemi.position.copy(v3(up));                                    // bounce from the ground under your feet
+    hemi.groundColor.setRGB(...(bi === 0 ? [0.92, 0.88, 0.82] : [0.62, 0.74, 0.95]));
+    hemi.intensity = Math.PI * 3.0 * (bi === 0 ? 0.2 : 0.3) * el * near + 0.06;
+    shine.target.position.copy(v3(p)); shine.position.copy(v3(V.mad(p, V.norm(V.sub(other.pos, p)), 50)));
+    shine.color.setRGB(...(bi === 0 ? [0.42, 0.60, 1.0] : [0.85, 0.9, 1.0])); shine.intensity = bi === 0 ? 0.9 : 0.15;
+    for (const c of cells) {
+      if (c.taken) { c.fade = Math.max(0, c.fade - dt * 3.5); c.g.visible = c.fade > 0; c.top.scale.setScalar(1 + (1 - c.fade) * 0.9); c.beamU.uAlpha.value = 0.5 * c.fade; c.ring.material.opacity = 0.7 * c.fade; c.core.material.opacity = c.fade * c.fade; c.cage.material.opacity = 0.9 * c.fade; c.halo.material.opacity = 0.85 * c.fade; continue; }
+      c.top.position.y = 1.25 + 0.12 * Math.sin(t * 1.7 + c.index * 2);
+      c.core.rotation.y = t * 1.3; c.core.rotation.x = t * 0.7; c.cage.rotation.y = -t * 0.6; c.cage.rotation.z = t * 0.35;
+      c.beamU.uAlpha.value = 0.42 + 0.1 * Math.sin(t * 3 + c.index);
+      c.ring.scale.setScalar(1 + 0.12 * Math.sin(t * 2.4 + c.index));
+    }
+    stepDust(dt);
+  }
+
+  function resize(w, h, pr) {
+    renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = w >= h ? 55 : 72; camera.updateProjectionMatrix();
+    U.uPx.value = pr;
+  }
+
+  return Object.assign(out, { init, update, resize, place, basisQuat, puff, print, showPath, sunAt, makeCell });
+})();
+
+// Giant Leap: the astronaut. Built from primitives, animated by a handful of joint angles.
+// Local frame: +Y up, -Z forward, origin at the soles.
+const ASTRO = (function () {
+  'use strict';
+  const J = {};                 // joints
+  const pose = {}, goal = {};   // smoothed and target joint values
+  const KEYS = ['y', 'lean', 'roll', 'twist', 'head', 'hipL', 'hipR', 'kneeL', 'kneeR', 'shLx', 'shRx', 'shLz', 'shRz', 'elL', 'elR'];
+  for (const k of KEYS) pose[k] = goal[k] = 0;
+  let root, rig, flames = [], heat, ant, antA = 0, antV = 0, landK = 0, t = 0;
+
+  function build(envTex) {
+    const M = (o) => new THREE.MeshStandardMaterial(o);
+    const suit = M({ color: 0xcfccc6, roughness: 0.84 }), grey = M({ color: 0x9fa4ab, roughness: 0.7 });
+    const red = M({ color: 0xb3261e, roughness: 0.7 }), dark = M({ color: 0x1d1e21, roughness: 0.9 });
+    const glove = M({ color: 0x7f8998, roughness: 0.75 }), metal = M({ color: 0xbfc2c7, metalness: 0.85, roughness: 0.32, envMap: envTex });
+    const visor = M({ color: 0xdfa93a, metalness: 1, roughness: 0.12, envMap: envTex, envMapIntensity: 1.7 });
+    const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(2.4, 2.4, 2.2) });
+    const mesh = (geo, mat, parent, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m; };
+    const grp = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x || 0, y || 0, z || 0); parent.add(g); return g; };
+    const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
+
+    root = new THREE.Group();
+    rig = grp(root);
+    const pelvis = grp(rig, 0, 0.975, 0);
+    mesh(cap(0.22, 0.06), suit, pelvis, 0, 0.02, 0).scale.set(1.05, 0.72, 0.78);
+
+    for (const s of [-1, 1]) {
+      const hip = grp(pelvis, s * 0.145, -0.02, 0);
+      mesh(cap(0.118, 0.24), suit, hip, 0, -0.21, 0);
+      mesh(new THREE.CylinderGeometry(0.124, 0.124, 0.05, 16), red, hip, 0, -0.2, 0);
+      const knee = grp(hip, 0, -0.42, 0);
+      mesh(new THREE.SphereGeometry(0.115, 14, 10), grey, knee);
+      mesh(cap(0.102, 0.2), suit, knee, 0, -0.2, 0);
+      const boot = mesh(cap(0.108, 0.13), grey, knee, 0, -0.42, -0.045); boot.rotation.x = Math.PI / 2; boot.scale.set(1, 1, 0.92);
+      mesh(new THREE.BoxGeometry(0.2, 0.045, 0.36), dark, knee, 0, -0.512, -0.045);
+      J[s < 0 ? 'hipL' : 'hipR'] = hip; J[s < 0 ? 'kneeL' : 'kneeR'] = knee;
+    }
+
+    const chest = grp(rig, 0, 0.975, 0); J.chest = chest;
+    mesh(cap(0.27, 0.2), suit, chest, 0, 0.3, 0).scale.set(1.06, 1, 0.74);
+    mesh(new THREE.BoxGeometry(0.31, 0.2, 0.1), grey, chest, 0, 0.3, -0.225);                     // chest controls
+    mesh(new THREE.BoxGeometry(0.05, 0.03, 0.02), M({ color: 0x2ecc71, emissive: 0x2ecc71, emissiveIntensity: 2 }), chest, -0.08, 0.34, -0.28);
+    mesh(new THREE.BoxGeometry(0.05, 0.03, 0.02), M({ color: 0xffb020, emissive: 0xffb020, emissiveIntensity: 2 }), chest, 0.0, 0.34, -0.28);
+    mesh(new THREE.BoxGeometry(0.09, 0.09, 0.02), dark, chest, 0.08, 0.28, -0.28);
+    const neck = mesh(new THREE.TorusGeometry(0.175, 0.034, 8, 24), metal, chest, 0, 0.555, 0); neck.rotation.x = Math.PI / 2;
+
+    const pack = grp(chest, 0, 0.29, 0.265);                                                       // life-support backpack
+    mesh(new THREE.BoxGeometry(0.52, 0.76, 0.25), suit, pack);
+    mesh(new THREE.BoxGeometry(0.44, 0.3, 0.02), grey, pack, 0, 0.14, 0.13);
+    mesh(new THREE.BoxGeometry(0.44, 0.06, 0.022), red, pack, 0, -0.1, 0.13);
+    mesh(new THREE.BoxGeometry(0.54, 0.08, 0.27), grey, pack, 0, 0.36, 0);
+    for (const s of [-1, 1]) {
+      mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.1, 10), dark, pack, s * 0.17, -0.42, 0.02);
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.0, 1.1, 12, 1, true), new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Vector3(0.55, 0.75, 1.6) }, uAlpha: { value: 0 }, uT: W.U.uT },
+        vertexShader: GLSL.flameVert, fragmentShader: GLSL.flameFrag, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      f.position.set(s * 0.17, -1.02, 0.02); f.visible = false; f.renderOrder = 7; pack.add(f); flames.push(f);
+    }
+    ant = grp(pack, 0.2, 0.38, 0);
+    mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5), metal, ant, 0, 0.25, 0);
+    mesh(new THREE.SphereGeometry(0.022, 8, 6), red, ant, 0, 0.5, 0);
+
+    const head = grp(chest, 0, 0.76, 0); J.head = head;
+    mesh(new THREE.SphereGeometry(0.27, 28, 20), suit, head);
+    mesh(new THREE.SphereGeometry(0.277, 28, 18, 208 * Math.PI / 180, 124 * Math.PI / 180, 48 * Math.PI / 180, 78 * Math.PI / 180), visor, head);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.05, 0.05, 0.07), glow, head, s * 0.255, 0.09, -0.07);
+
+    const flagTex = (function () { const c = document.createElement('canvas'); c.width = 16; c.height = 10; const x = c.getContext('2d'); x.fillStyle = '#0a58b8'; x.fillRect(0, 0, 16, 5); x.fillStyle = '#f7d117'; x.fillRect(0, 5, 16, 5); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+    for (const s of [-1, 1]) {
+      const sh = grp(chest, s * 0.375, 0.43, 0);
+      mesh(new THREE.SphereGeometry(0.135, 14, 10), suit, sh);
+      mesh(cap(0.096, 0.19), suit, sh, 0, -0.17, 0);
+      mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.045, 16), red, sh, 0, -0.2, 0);
+      const patch = mesh(new THREE.PlaneGeometry(0.11, 0.07), M({ map: flagTex, roughness: 0.9 }), sh, s * 0.1, -0.1, 0); patch.rotation.y = s * Math.PI / 2;
+      const el = grp(sh, 0, -0.33, 0);
+      mesh(new THREE.SphereGeometry(0.095, 12, 8), grey, el);
+      mesh(cap(0.086, 0.17), suit, el, 0, -0.14, 0);
+      mesh(new THREE.SphereGeometry(0.098, 12, 10), glove, el, 0, -0.31, 0).scale.set(1, 1.15, 0.85);
+      J[s < 0 ? 'shL' : 'shR'] = sh; J[s < 0 ? 'elL' : 'elR'] = el;
+    }
+    root.traverse((o) => { if (o.isMesh && !flames.includes(o)) o.layers.enable(1); });   // layer 1: what casts the shadow
+
+    // air glowing around a fast fall: wide at the back, tight and bright at the front
+    // Local +Y is the way he is falling: a glowing cushion of air ahead of him, a thin tapering tail behind.
+    heat = new THREE.Group();
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.95, 9, 24, 1, true), new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Vector3(1.9, 0.62, 0.2) }, uAlpha: { value: 0 }, uT: W.U.uT },
+      vertexShader: GLSL.flameVert, fragmentShader: GLSL.flameFrag, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    tail.position.y = -3.6;
+    const glowMat = (r, g, b) => new THREE.SpriteMaterial({ map: W.glowTex, color: new THREE.Color().setRGB(r, g, b), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+    const bow = new THREE.Sprite(glowMat(2.4, 1.1, 0.45)), core = new THREE.Sprite(glowMat(2.6, 2.2, 1.7));
+    bow.position.y = 0.95; core.position.y = 1.0;
+    heat.add(tail, bow, core); heat.traverse((o) => { o.renderOrder = 7; });
+    heat.visible = false;
+    heat.set = (k) => { tail.material.uniforms.uAlpha.value = 0.42 * k; bow.material.opacity = Math.min(1, 0.85 * k); core.material.opacity = Math.min(1, 0.7 * k * k); bow.scale.setScalar(2.0 + 1.6 * k); core.scale.setScalar(0.7 + 0.5 * k); };
+    return root;
+  }
+
+  // st: { m: 0..1 walking effort, back, phase, grounded, vUp, airT, thrust, lowG: 0 Earth..1 Moon, zeroG: 0..1, turn, idle }
+  function update(dt, st) {
+    t += dt;
+    const g = goal, m = st.m, ph = st.phase * Math.PI, sn = Math.sin(ph);
+    for (const k of KEYS) g[k] = 0;
+    g.shLz = -0.2; g.shRz = 0.2; g.elL = g.elR = 0.28;
+    if (st.grounded) {
+      const dir = st.back ? -0.6 : 1;
+      g.hipL = sn * 0.62 * m * dir; g.hipR = -sn * 0.62 * m * dir;
+      g.kneeL = (0.5 - 0.5 * Math.cos(ph - 0.7)) * 0.95 * m; g.kneeR = (0.5 + 0.5 * Math.cos(ph - 0.7)) * 0.95 * m;
+      g.shLx = -sn * 0.5 * m; g.shRx = sn * 0.5 * m;
+      g.elL = 0.28 + 0.35 * m; g.elR = 0.28 + 0.35 * m;
+      g.y = (0.035 + 0.30 * st.lowG) * Math.abs(sn) * m + 0.008 * Math.sin(t * 1.7);   // the lope: each step is a small flight
+      g.lean = -(0.09 + 0.15 * st.lowG) * m * dir;
+      g.roll = -st.turn * 0.10 * m; g.twist = sn * 0.12 * m;
+      g.shLx += 0.04 * Math.sin(t * 0.9) * (1 - m); g.shRx -= 0.04 * Math.sin(t * 0.9) * (1 - m);
+    } else if (st.thrust) {
+      g.hipL = g.hipR = -0.06; g.kneeL = g.kneeR = 0.1;
+      g.shLx = g.shRx = -0.32; g.shLz = -0.42; g.shRz = 0.42; g.elL = g.elR = 0.25; g.head = -0.2;
+    } else {
+      const z = st.zeroG, rise = Math.max(0, Math.min(1, st.vUp / 5)), fall = Math.max(0, Math.min(1, -st.vUp / 6));
+      // near the ground: reach up on the way up, tuck to land on the way down. Far out: the relaxed zero-g curl.
+      g.hipL = (0.1 * rise + 0.45 * fall) * (1 - z) + 0.5 * z + 0.08 * Math.sin(t * 0.8);
+      g.hipR = (-0.25 * rise + 0.3 * fall) * (1 - z) + 0.42 * z - 0.08 * Math.sin(t * 0.8);
+      g.kneeL = (0.45 * rise + 0.6 * fall) * (1 - z) + 0.8 * z; g.kneeR = (0.1 * rise + 0.5 * fall) * (1 - z) + 0.72 * z;
+      g.shLx = g.shRx = (-0.15 * rise + 0.35 * fall) * (1 - z) + 0.65 * z;
+      g.shLz = -(0.95 * rise + 0.7 * fall + 0.25) * (1 - z) - 0.4 * z; g.shRz = -g.shLz;
+      g.elL = g.elR = 0.3 * (1 - z) + 0.85 * z;
+      g.roll = 0.07 * Math.sin(t * 0.55) * z; g.lean = 0.06 * Math.sin(t * 0.43) * z - 0.08 * rise * (1 - z);
+    }
+    landK = Math.max(0, landK - dt * 2.6);                       // landing: knees take it
+    const k2 = landK * landK;
+    g.y -= 0.30 * k2; g.hipL += 0.75 * k2; g.hipR += 0.75 * k2; g.kneeL += 1.35 * k2; g.kneeR += 1.35 * k2; g.lean -= 0.22 * k2; g.shLx += 0.4 * k2; g.shRx += 0.4 * k2;
+
+    const a = 1 - Math.exp(-dt * (st.grounded ? 16 : 7));
+    for (const k of KEYS) pose[k] += (g[k] - pose[k]) * a;
+    rig.position.y = pose.y; rig.rotation.set(pose.lean, 0, pose.roll);
+    J.chest.rotation.y = pose.twist; J.head.rotation.x = pose.head;
+    J.hipL.rotation.x = pose.hipL; J.hipR.rotation.x = pose.hipR; J.kneeL.rotation.x = -pose.kneeL; J.kneeR.rotation.x = -pose.kneeR;
+    J.shL.rotation.set(pose.shLx, 0, pose.shLz); J.shR.rotation.set(pose.shRx, 0, pose.shRz);
+    J.elL.rotation.x = pose.elL; J.elR.rotation.x = pose.elR;
+
+    antV += (-antA * 90 - antV * 5) * dt; antA += antV * dt;      // whip antenna on a spring
+    ant.rotation.x = antA; ant.rotation.z = antA * 0.6;
+
+    for (const f of flames) {
+      const u = f.material.uniforms.uAlpha; u.value += ((st.thrust ? 1.5 : 0) - u.value) * (1 - Math.exp(-dt * 18));
+      f.visible = u.value > 0.02; f.scale.y = 0.75 + 0.5 * u.value + 0.12 * Math.sin(t * 53);
+    }
+  }
+  const land = (impact) => { landK = Math.min(1, 0.35 + impact / 12); antV += 4 + impact * 0.5; };
+  const kick = (v) => { antV += v; };
+
+  return { build, update, land, kick, get root() { return root; }, get heat() { return heat; }, J };
+})();
+
+// Giant Leap: sound. All synthesised (WebAudio), heard from inside the helmet: your breath, a low suit tone,
+// thumps that reach you through the boots, radio beeps. Deliberately quiet; test/audio measures the level.
+const SND = (function () {
+  'use strict';
+  const MASTER = 0.5;
+  let live = null, muted = false;
+
+  // Builds the whole instrument on any context (the real one, or an offline one for the loudness test).
+  function make(ctx) {
+    const out = ctx.createGain(); out.gain.value = MASTER;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+    out.connect(comp); comp.connect(ctx.destination);
+    // two faders, set from the numbers test/audio.test.js prints: the bed sits near -31 LUFS, busy play near -26
+    const amb = ctx.createGain(), fx = ctx.createGain(); amb.gain.value = 1.5; fx.gain.value = 2.3;
+    amb.connect(out); fx.connect(out);
+
+    const sr = ctx.sampleRate, noise = ctx.createBuffer(1, sr * 2, sr), nd = noise.getChannelData(0);
+    let seed = 1234567;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1; };
+    for (let i = 0; i < nd.length; i++) nd[i] = rnd();
+    const noiseSrc = () => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; return s; };
+    const filt = (type, f, q) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 0.7; return b; };
+    const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+
+    // one breath cycle, looped: in through a higher band, out through a lower one
+    function breathBuffer() {
+      const len = Math.floor(sr * 4.4), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+      let lp = 0, bp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const inh = t < 1.5 ? Math.sin(Math.PI * t / 1.5) : 0, exh = t > 1.9 && t < 3.9 ? Math.sin(Math.PI * (t - 1.9) / 2.0) : 0;
+        const f = (inh > 0 ? 1500 : 620) / sr * 6.283, x = rnd();
+        lp += f * bp; const hp = x - lp - 0.9 * bp; bp += f * hp;       // state-variable band-pass
+        d[i] = bp * (inh * inh * 0.8 + exh * exh);
+      }
+      return b;
+    }
+
+    const A = {
+      out,
+      ambience(t) {
+        for (const [f, g, type] of [[55, 0.05, 'sine'], [82.41, 0.032, 'sine'], [110, 0.012, 'triangle']]) {
+          const o = ctx.createOscillator(), v = gain(0), l = ctx.createOscillator(), lg = gain(g * 0.35);
+          o.type = type; o.frequency.value = f; l.frequency.value = 0.05 + f * 0.0007;
+          v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 3);
+          l.connect(lg); lg.connect(v.gain); o.connect(v); v.connect(amb); o.start(t); l.start(t);
+        }
+        const air = noiseSrc(), ag = gain(0.004); air.connect(filt('bandpass', 950, 0.5)).connect(ag); ag.connect(amb); air.start(t);
+        const br = ctx.createBufferSource(), bg = gain(0.05); br.buffer = breathBuffer(); br.loop = true; br.connect(bg); bg.connect(amb); br.start(t + 0.6);
+        // jets and re-entry: always running, gains opened by thrust() and heat()
+        const jn = noiseSrc(); A.jet = gain(0);
+        jn.connect(filt('lowpass', 420, 0.9)).connect(A.jet); const hi = gain(0.22); jn.connect(filt('bandpass', 2300, 0.8)).connect(hi); hi.connect(A.jet);
+        A.jet.connect(fx); jn.start(t);
+        const hn = noiseSrc(); A.burn = gain(0); hn.connect(filt('lowpass', 190, 0.6)).connect(A.burn); A.burn.connect(fx); hn.start(t);
+      },
+      tone(t, f0, f1, dur, g, type) {
+        const o = ctx.createOscillator(), v = gain(0); o.type = type || 'sine';
+        o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + Math.min(0.012, dur * 0.2)); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(v); v.connect(fx); o.start(t); o.stop(t + dur + 0.02);
+      },
+      hiss(t, f, q, dur, g, type) {
+        const s = noiseSrc(), v = gain(0);
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        s.connect(filt(type || 'bandpass', f, q)).connect(v); v.connect(fx); s.start(t, (t * 0.37) % 1.5); s.stop(t + dur + 0.02);
+      },
+      step(t, g) { const heavy = g > 12 ? 1.25 : 1; A.tone(t, 78 * heavy, 44, 0.08, 0.10 * heavy); A.hiss(t, 380, 0.8, 0.05, 0.02, 'lowpass'); },
+      jump(t) { A.hiss(t, 520, 1.2, 0.14, 0.06); A.tone(t, 150, 300, 0.1, 0.05); },
+      land(t, k) { A.tone(t, 72, 36, 0.24, 0.17 * Math.min(k, 1.3)); A.hiss(t, 300, 0.7, 0.16, 0.05 * k, 'lowpass'); },
+      cell(t, n) {
+        const notes = [[880, 1318.5], [1108.7, 1318.5, 1760], [880, 1108.7, 1318.5, 1760]][Math.min(n, 3) - 1] || [880];
+        notes.forEach((f, i) => { A.tone(t + i * 0.09, f, f, 0.7, 0.06, 'triangle'); A.tone(t + i * 0.09, f * 2, f * 2, 0.35, 0.015); });
+      },
+      lock(t) { A.tone(t, 1244, 1244, 0.07, 0.045); A.tone(t + 0.11, 1661, 1661, 0.11, 0.045); },
+      radio(t) { A.tone(t, 2525, 2525, 0.2, 0.014); A.hiss(t + 0.2, 1800, 2, 0.07, 0.012); },   // the Apollo "Quindar" beep
+      escape(t) { A.tone(t, 110, 165, 1.8, 0.07); A.tone(t + 0.05, 220, 330, 1.8, 0.03, 'triangle'); },
+      win(t) {
+        [220, 277.18, 329.63, 440, 659.25].forEach((f, i) => {
+          const o = ctx.createOscillator(), v = gain(0); o.frequency.value = f; o.type = i > 2 ? 'triangle' : 'sine';
+          v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(0.045 / (1 + i * 0.25), t + 0.9 + i * 0.12); v.gain.setTargetAtTime(0, t + 2.6, 1.3);
+          o.connect(v); v.connect(fx); o.start(t); o.stop(t + 9);
+        });
+      },
+      thrust(t, on) { if (A.jet) A.jet.gain.setTargetAtTime(on ? 0.085 : 0, t, on ? 0.03 : 0.09); },
+      heat(t, k) { if (A.burn) A.burn.gain.setTargetAtTime(0.16 * k, t, 0.08); },
+    };
+    return A;
+  }
+
+  function start() {
+    if (live) { if (live.ctx.state === 'suspended') live.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    live = make(ctx); live.ctx = ctx;
+    live.out.gain.value = muted ? 0 : MASTER;
+    live.ambience(ctx.currentTime + 0.05);
+    ctx.resume();
+  }
+  const now = () => live.ctx.currentTime + 0.005;
+  let calls = 0;                 // how many sounds the game has asked for: test/play.test.js checks it is not zero
+  // Only while the context is really running: a phone keeps it suspended until the first finger lifts, and
+  // sounds queued in the meantime would all go off at once.
+  const call = (name) => (a) => { calls++; if (live && !muted && live.ctx.state === 'running') live[name](now(), a); };
+  let thrustOn = -1, heatK = -1;
+  return {
+    make, start,
+    step: call('step'), jump: call('jump'), land: call('land'), cell: call('cell'), lock: call('lock'), radio: call('radio'), escape: call('escape'), win: call('win'),
+    thrust(on) { if (live && on !== thrustOn) { thrustOn = on; live.thrust(now(), on); } },
+    heat(k) { k = Math.round(k * 20) / 20; if (live && k !== heatK) { heatK = k; live.heat(now(), k); } },
+    mute(m) { muted = m; if (live) live.out.gain.setTargetAtTime(m ? 0 : MASTER, live.ctx.currentTime, 0.05); },
+    pause(hidden) { if (live) hidden ? live.ctx.suspend() : live.ctx.resume(); },      // a hidden tab should not keep breathing
+    get muted() { return muted; },
+    get calls() { return calls; },
+    get state() { return live ? live.ctx.state : 'none'; },
+  };
+})();
+
+// Giant Leap: the game itself. Input, rules, camera, HUD, and the bot that plays it for the tests.
+(function () {
+  'use strict';
+  const P = PHYS, V = P.V, B = P.BODIES, T = P.T, L = W.level, MOON = 0, EARTH = 1;
+  const $ = (id) => document.getElementById(id);
+  const Q = new URLSearchParams(location.search);
+  const BOT = Q.has('bot'), FF = parseFloat(Q.get('t') || '0'), canvas = $('c');
+  const DEMO = Q.has('demo'), HOLD = +Q.get('hold') || 0;      // for the recorded clip: the bot shows off, after a look at the title
+  const DRIVE = 0.22;                                           // seconds of drive in the demo's middle jump
+  const snd = (name, a, b) => SND[name](a, b);      // SND is a top-level const: it is not on window, so never test window.SND
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
+  const altOf = (bi) => V.len(V.sub(s.p, B[bi].pos)) - B[bi].R;
+
+  try { W.init(canvas); if (!W.renderer.capabilities.isWebGL2) throw new Error('no WebGL 2'); }
+  catch (e) { console.error(e); $('fail').style.display = 'grid'; $('ui').classList.add('off'); return; }
+  if (Q.get('ui') === '0') $('ui').classList.add('off');
+  if (Q.has('og')) document.body.classList.add('og');
+  W.scene.add(ASTRO.build(W.envTex), ASTRO.heat);
+  {   // Warm-up: draw everything once from far away, hidden things included. A shader or GPU pipeline built
+      // on first use would stall the first step, the first jump or the first footprint.
+    const hidden = []; W.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    const n = W.prints.mesh.count; W.prints.mesh.count = 1;
+    W.camera.position.set(T.D / 2, 420, 60); W.camera.lookAt(T.D / 2, 0, 0); W.camera.updateMatrixWorld();
+    W.renderer.setSize(64, 64, false); W.renderer.compile(W.scene, W.camera); W.renderer.render(W.scene, W.camera);
+    for (const o of hidden) o.visible = false; W.prints.mesh.count = n;
+  }
+
+  let s, acc = 0, time = 0, frame = 0, touch = false;
+  const ev = [], inp = { turn: 0, move: 0, jump: false, jumpPressed: false };
+  const G = { started: false };
+  const cam = { hd: [0, 0, 1], up: [0, 1, 0], yaw: 0, pitch: 0, dist: 6, elev: 0.3, side: 0, fov: 55, shake: 0, lookT: 0, tilt: 0, th: 0, body: -1 };
+  const prA = { pts: new Float32Array(P.NP * 3) }, prB = { pts: new Float32Array(P.NP * 3) };
+  const solid = [{ p: V.mad(B[MOON].pos, L.lander, B[MOON].R), r: 2.9 }, { p: V.mad(B[MOON].pos, L.flag, B[MOON].R), r: 0.3 }];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pr = null, sayT = 0, hintT = 0;
+
+  function reset() {
+    s = P.spawn(MOON, L.start, L.heading);
+    if (Q.get('at') === 'launch') s = P.spawn(MOON, L.launch, V.sub(B[EARTH].pos, B[MOON].pos));
+    if (Q.get('at') === 'earth') s = P.spawn(EARTH, L.home, W.SUN);
+    if (Q.get('at') === 'night') s = P.spawn(MOON, V.mul(W.SUN, -1), [1, 0, 0]);
+    s.cells = Q.has('cells') ? +Q.get('cells') : 0; s.fuel = P.tank(s);
+    Object.assign(G, { clock: 0, done: false, free: false, lock: false, said: {}, endT: 0, land: null, leapT: 0, bot: {} });
+    for (const c of W.cells) { c.taken = c.index < s.cells; c.fade = c.taken ? 0 : 1; c.g.visible = !c.taken; c.top.scale.setScalar(1); c.core.material.opacity = 1; c.cage.material.opacity = 0.9; c.halo.material.opacity = 0.85; }
+    W.prints.n = 0; W.prints.mesh.count = 0;
+    cam.hd = s.hd.slice(); cam.up = s.up.slice(); cam.yaw = +Q.get('yaw') || 0; cam.pitch = +Q.get('pitch') || 0; cam.lookT = cam.yaw ? 1e9 : 0; cam.tilt = cam.th = 0;
+    $('end').classList.remove('on'); $('lock').classList.remove('on');
+    acc = 0; pr = null;
+    if (G.started) say('From the top. Three cells, then the leap.', 4.5);
+  }
+
+  // ---------------------------------------------------------------- words on screen
+  const kb = (k) => '<kbd>' + k + '</kbd>';
+  function say(text, dur) { $('say').lastElementChild.textContent = text; $('say').classList.add('on'); sayT = dur || 5; snd('radio'); }
+  function hint(html, dur) { $('hint').innerHTML = html; $('hint').classList.add('on'); hintT = dur || 7; }
+  const once = (key, fn) => { if (!G.said[key]) { G.said[key] = 1; fn(); } };
+  const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+  function start() {
+    if (G.started) return;
+    G.started = true;
+    $('title').classList.remove('on'); $('hud').classList.add('on'); $('tr').classList.add('on');
+    if (!BOT) snd('start');           // the bot has no hands, so the browser would refuse the sound anyway
+    setTimeout(() => {
+      say('Leap drive is empty. Three power cells are close by. Follow the lights.', 6.5);
+      hint(touch ? 'Left thumb walks and turns · right thumb jumps' : kb('W') + kb('A') + kb('S') + kb('D') + ' walk and turn · ' + kb('SPACE') + ' jump', 9);
+    }, BOT ? 0 : 700);
+  }
+
+  // ---------------------------------------------------------------- input
+  const keys = {};
+  const ptr = { stick: null, look: null, jump: false, sx: 0, sy: 0 };
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === 'KeyM') return setMute(!muted);
+    if (e.code === 'KeyR') return reset();
+    if (e.code === 'Enter' && G.done) return reset();
+    start();
+    keys[e.code] = true;
+    if (e.code === 'Space') inp.jumpPressed = true;
+  });
+  addEventListener('keyup', (e) => { keys[e.code] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; ptr.jump = false; });
+  document.addEventListener('visibilitychange', () => snd('pause', document.hidden));
+  for (const t of ['pointerup', 'touchend', 'click', 'keyup']) addEventListener(t, () => { if (G.started && !BOT) snd('start'); }, true);   // iOS unlocks audio on release, not on press
+
+  function setTouch() { if (!touch) { touch = true; document.body.classList.add('touch'); } }
+  if (matchMedia('(pointer: coarse)').matches) setTouch();
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') setTouch();
+    start(); canvas.setPointerCapture(e.pointerId);
+    if (touch && e.clientX < innerWidth * 0.5 && !ptr.stick) {
+      ptr.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+      const st = $('stick'); st.style.left = e.clientX + 'px'; st.style.top = e.clientY + 'px'; st.classList.add('on');
+      st.firstElementChild.style.transform = '';
+    } else if (!ptr.look) ptr.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (ptr.stick && e.pointerId === ptr.stick.id) {
+      let dx = e.clientX - ptr.stick.x0, dy = e.clientY - ptr.stick.y0; const d = Math.hypot(dx, dy), m = 52;
+      if (d > m) { dx *= m / d; dy *= m / d; }
+      ptr.sx = dx / m; ptr.sy = dy / m;
+      $('stick').firstElementChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    } else if (ptr.look && e.pointerId === ptr.look.id) {
+      cam.yaw = clamp(cam.yaw + (e.clientX - ptr.look.x) * 0.006, -2.6, 2.6);
+      cam.pitch = clamp(cam.pitch + (e.clientY - ptr.look.y) * 0.004, -0.5, 0.9);
+      ptr.look.x = e.clientX; ptr.look.y = e.clientY; cam.lookT = 1.6;
+    }
+  });
+  const up = (e) => {
+    if (ptr.stick && e.pointerId === ptr.stick.id) { ptr.stick = null; ptr.sx = ptr.sy = 0; $('stick').classList.remove('on'); }
+    if (ptr.look && e.pointerId === ptr.look.id) ptr.look = null;
+  };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, up);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());       // a phone took the GPU away: start clean when it comes back
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  const jb = $('jump');
+  jb.addEventListener('pointerdown', (e) => { e.preventDefault(); setTouch(); start(); jb.setPointerCapture(e.pointerId); ptr.jump = true; inp.jumpPressed = true; jb.classList.add('on'); });
+  const jup = () => { ptr.jump = false; jb.classList.remove('on'); };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) jb.addEventListener(t, jup);
+
+  function readInput() {
+    const dead = (x) => Math.abs(x) < 0.16 ? 0 : (x - Math.sign(x) * 0.16) / 0.84;
+    inp.turn = clamp((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + dead(ptr.sx), -1, 1);
+    inp.move = clamp((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - dead(ptr.sy), -1, 1);
+    inp.jump = !!keys.Space || ptr.jump;
+  }
+
+  let muted = false;
+  try { muted = localStorage.getItem('gl-mute') === '1'; } catch (e) { /* private mode: sound simply starts on */ }
+  function setMute(m) { muted = m; $('mute').classList.toggle('off', m); snd('mute', m); try { localStorage.setItem('gl-mute', m ? '1' : '0'); } catch (e) { /* not saved */ } }
+  $('mute').classList.toggle('off', muted); snd('mute', muted);
+  $('mute').addEventListener('click', () => { setMute(!muted); canvas.focus(); });
+  $('again').addEventListener('click', () => { reset(); canvas.focus(); });
+  $('endAgain').addEventListener('click', () => { reset(); canvas.focus(); });
+  $('endStay').addEventListener('click', () => { $('end').classList.remove('on'); G.free = true; say('The Earth is yours. Walk it.', 5); canvas.focus(); });
+
+  // ---------------------------------------------------------------- the bot: plays the whole route (tests, screenshots)
+  // What a competent player would do right now: { turn, move, jump }. The built-in bot applies it directly;
+  // the tests in test/ read it and press real keys or drag a real (emulated) thumb instead.
+  // Height at which a retro-burn started now would have the sink rate down to 2.5 u/s (below zero: too late).
+  // ponytail: straight-down model, sideways speed ignored; good to a few tenths of a unit on these approaches
+  function burnEnd() {
+    const b = B[EARTH], dt = 1 / 120; let h = altOf(EARTH), v = -V.dot(s.v, s.up), f = s.fuel;
+    for (let i = 0; i < 360 && v > 2.5; i++) {
+      if (f <= 0) return 1e9;                // the tank would run dry first: too early, the drive bites harder lower down
+      const r = b.R + Math.max(h, 0), g = b.GM / (r * r);
+      v += (g - T.boost * g - b.atmo.k * P.density(b, h) * v * v) * dt; f -= dt; h -= v * dt;
+      if (h < 0) return h;
+    }
+    return v > 2.5 ? 1e9 : h;
+  }
+  function wish() {
+    const b = G.bot, w = { turn: 0, move: 0, jump: false };
+    const next = W.cells.find((c) => !c.taken && c.def.body === s.body);
+    if (s.grounded && s.body === MOON) {
+      b.aim = null;
+      const tgt = next ? next.pos : V.mad(B[MOON].pos, L.launch, B[MOON].R);
+      const far = V.len(V.sub(tgt, s.p)) > (next ? 0 : 1.5);
+      if (DEMO && !next && !far && !b.go) {                // the clip turns to face the Earth and takes a breath before the leap
+        const k = P.steer(s, V.mad(B[MOON].pos, V.norm(V.sub(B[EARTH].pos, B[MOON].pos)), B[MOON].R));
+        if (Math.abs(k.ang) > 0.04) { w.turn = k.turn; return w; }
+        b.t0 = b.t0 || time; if (time - b.t0 < 0.9) return w;
+      }
+      if (b.go || (!next && !far && G.lock)) { b.go = true; w.jump = true; }
+      else if (far) {
+        const k = P.steer(s, tgt); w.turn = k.turn; w.move = k.move;
+        if (DEMO && next && Math.abs(k.ang) < 0.05) {            // facing a cell: show what the legs and the drive can do
+          const d = V.len(V.sub(tgt, s.p)), ground = V.mad(tgt, s.up, -1.25);
+          if (s.cells === 1) {                                    // one plain hop that comes down on the cell
+            w.move = clamp((d - 0.3) / (2.45 * T.walk), 0.35, 1);
+            if (d > 4 && V.len(V.sub(P.predict(s, 'leap', prB, 0).end, ground)) < 0.9) w.jump = true;
+          } else if (s.cells === 2 && V.len(s.v) > 4.3 && V.len(V.sub(P.predict(s, 'leap', prB, DRIVE).end, ground)) < 0.9) { w.jump = true; b.aim = tgt; }      // a running jump with a short burn that comes down on the cell
+        }
+      } else if (!G.lock) w.move = 0.4;
+    } else if (!s.grounded) {
+      if (s.dom === MOON && b.aim && !b.go) w.jump = s.airT < 0.1 + DRIVE;      // the drive lights 0.1 s after the feet leave the ground
+      else if (s.dom === MOON) w.jump = !!b.go && s.fuel > 0;
+      else {                                                         // over the Earth: one retro-burn, as late as it can be
+        const down = -V.dot(s.v, s.up);
+        if (!b.brake && down > 6 && altOf(EARTH) > 0.6 && burnEnd() < 0.35) b.brake = true;
+        if (b.brake && down <= 2.5) b.brake = false;
+        w.jump = !!b.brake;
+      }
+    } else { b.go = false; w.move = G.endT < 1.2 ? 0.6 : 0; }
+    return w;
+  }
+  function botInput() {
+    if (time < HOLD) return;
+    start();
+    const w = wish(), b = G.bot;
+    inp.turn = w.turn; inp.move = w.move;
+    if (w.jump && !b.held) inp.jumpPressed = true;
+    b.held = inp.jump = w.jump;
+  }
+
+  // ---------------------------------------------------------------- what happened this step
+  function handle() {
+    for (const e of ev) {
+      const b = B[e.body] || B[s.dom];
+      if (e.type === 'step') {
+        if (e.body === MOON) { W.print(MOON, s.p, s.up, s.hd, e.foot ? 1 : -1); W.puff(s.p, s.up, { n: 5, speed: 0.9, up: 1.1, radius: 0.12, life: 1.0, size: 0.05, body: MOON, vel: V.mul(s.v, 0.35) }); }
+        ASTRO.kick(e.foot ? 1.2 : -1.2); snd('step', b.g);
+      } else if (e.type === 'jump') {
+        if (e.body === MOON) W.puff(s.p, s.up, { n: 16, speed: 1.6, up: 1.4, radius: 0.2, life: 1.6, size: 0.06, body: MOON });
+        ASTRO.kick(5); snd('jump'); G.leapT = time;
+      } else if (e.type === 'land') {
+        const k = clamp(e.impact / 12, 0.15, 1.6);
+        ASTRO.land(e.impact); cam.shake = Math.max(cam.shake, k * 0.5); snd('land', k);
+        if (e.body === MOON) { W.puff(s.p, s.up, { n: Math.round(14 + 40 * k), speed: 1.5 + 2.6 * k, up: 0.9 + 1.6 * k, radius: 0.25, life: 2.2, size: 0.07, body: MOON }); W.print(MOON, s.p, s.up, s.hd, 1); W.print(MOON, s.p, s.up, s.hd, -1); }
+        else W.puff(V.mad(s.p, s.up, 0.15), s.up, { n: Math.round(30 + 70 * k), speed: 2.5 + 4 * k, up: 0.9, radius: 0.3, life: 1.1, size: 0.07, kind: 0, body: EARTH });
+        if (e.arrived && e.body === EARTH && !G.done) finish(e);
+        else if (e.body === MOON && e.air > 5 && s.cells >= 3 && !G.done) say('Not this time. Leap from where the Earth stands high.', 5);
+      } else if (e.type === 'dom') {
+        if (e.to === EARTH && !G.done) { say('You are clear of the Moon. Earth has you now.', 5); snd('escape'); }
+      } else if (e.type === 'lost') {
+        s = P.recall(s); say('Too far out. Pulling you back.', 4);
+      }
+    }
+    ev.length = 0;
+  }
+
+  function finish(e) {
+    G.done = true; G.land = e; G.endT = 0; $('hint').classList.remove('on'); hintT = 0;
+    const grade = e.impact < 9 ? 'SOFT' : e.impact < 15 ? 'FIRM' : 'HARD';
+    say(grade === 'HARD' ? 'Touchdown. A hard one, but you are home.' : 'Touchdown. Welcome home.', 6); snd('win');
+    $('stTime').textContent = fmt(G.clock); $('stSpeed').textContent = e.impact.toFixed(1); $('stGrade').textContent = grade;
+    let best = 0; try { best = +localStorage.getItem('gl-best') || 0; if (!best || G.clock < best) localStorage.setItem('gl-best', G.clock.toFixed(2)); } catch (x) { /* no record kept */ }
+    if (DEMO) { $('endBest').textContent = 'giant-leap.vercel.app'; $('endBest').style.cssText = 'color:#fff;font-size:14px;letter-spacing:.08em;margin-top:22px'; }
+    else $('endBest').textContent = best ? (G.clock < best ? 'New best. Before: ' + fmt(best) : 'Your best: ' + fmt(best)) : grade === 'SOFT' ? 'A textbook landing.' : 'Start the burn a little above the ground for a softer landing.';
+  }
+
+  function takeCells() {
+    for (const c of W.cells) {
+      if (c.taken || V.len(V.sub(V.mad(s.p, s.up, 1.0), c.pos)) > 1.7) continue;
+      c.taken = true; s.cells++; s.fuel = P.tank(s);
+      W.puff(c.pos, s.up, { n: 46, speed: 3.2, up: 2.2, radius: 0.2, life: 1.3, size: 0.045, kind: 1 });
+      snd('cell', s.cells); cam.shake = Math.max(cam.shake, 0.12);
+      if (s.cells === 1) { say('One. Your jump has a kick now: keep holding after you leave the ground.', 6.5); hint((touch ? 'Hold JUMP' : 'Hold ' + kb('SPACE')) + ' in the air to burn the leap drive', 8); }
+      else if (s.cells === 2) say('Two. Higher every time. One more.', 4.5);
+      else if (s.cells === 3) say('Leap drive full. Walk towards the Earth until your path turns gold.', 7);
+    }
+  }
+
+  // ---------------------------------------------------------------- where will this jump go
+  function predictPath() {
+    if (s.grounded) {
+      if (P.tank(s) > 0 && (!pr || frame % 4 === 0)) pr = P.predict(s, 'leap', prA);
+      const lock = !!pr && P.tank(s) > 0 && pr.hit >= 0 && pr.hit !== s.body;
+      if (lock && !G.lock && !G.done) { snd('lock'); once('lock', () => { say('Trajectory locked. Jump and hold. Do not let go.', 6); hint(touch ? 'Hold JUMP' : 'Hold ' + kb('SPACE'), 6); }); }
+      G.lock = lock;
+      W.showPath(pr, lock ? 0.9 : 0, true);
+      if (lock) $('lock').textContent = 'Trajectory locked · ' + B[pr.hit].name + ' · ' + pr.tHit.toFixed(0) + ' s';      // kept while it fades out: an emptied chip shrinks to a stub
+    } else {
+      if (!pr || frame % 2 === 0) pr = P.predict(s, 'coast', prA);
+      const lock = pr.hit >= 0 && pr.hit !== s.last, show = s.airT > 0.25 && (pr.apo > 5 || s.dom !== s.last);
+      G.lock = lock;
+      W.showPath(pr, show ? 0.85 : 0, lock);
+      if (lock) $('lock').textContent = 'On course · ' + B[pr.hit].name + ' · ' + pr.tHit.toFixed(0) + ' s';
+    }
+    // falling fast towards the Earth: say when the retro-burn has to start (the same rule the bot flies by)
+    const down = -V.dot(s.v, s.up), brake = !s.grounded && s.dom === EARTH && !G.done && down > 7 && altOf(EARTH) < 0.5 * down + 1.5;
+    if (brake) $('lock').textContent = s.fuel > 0 ? (touch ? 'Brake now · hold JUMP' : 'Brake now · hold SPACE') : 'Drive empty · brace';
+    $('lock').classList.toggle('hot', brake);
+    $('lock').classList.toggle('on', (G.lock || brake) && !G.done);
+  }
+
+  // ---------------------------------------------------------------- camera: behind and above, higher the higher you fly
+  const cv = new THREE.Vector3(), ct = new THREE.Vector3();
+  function camUpdate(dt) {
+    const alt = altOf(s.dom), title = !G.started;
+    // heading and up follow the astronaut with a little lag
+    cam.up = V.norm(V.mad(cam.up, V.sub(s.up, cam.up), ease(dt, 9)));
+    cam.hd = V.tan(cam.hd, cam.up);
+    const want = V.tan(s.hd, cam.up), ang = Math.atan2(V.dot(V.cross(cam.hd, want), cam.up), V.dot(cam.hd, want));
+    cam.hd = V.tan(V.rot(cam.hd, cam.up, ang * ease(dt, title ? 60 : 4.5)), cam.up);
+    if (G.done && !G.free && !ptr.look) { cam.yaw = Math.min(2.5, cam.yaw + 0.12 * dt); cam.lookT = 0.5; }      // home: a slow walk around the hero
+    if (!ptr.look) { cam.lookT -= dt; if (cam.lookT < 0 && !title) { const k = ease(dt, 2.2); cam.yaw -= cam.yaw * k; cam.pitch -= cam.pitch * k; } }
+    // A locked path on the ground, and you face where it leads: the camera drops to head height, widens and
+    // looks up, so the astronaut, the path and the world he is about to jump to are in one picture.
+    // It steps to the side as well, so he stands in the left third with the bottom-centre text clear of him.
+    // The shot holds through the climb, for as long as the drive burns or the path still leads there.
+    let w = 0;
+    if (s.grounded) cam.body = G.lock && pr && pr.hit >= 0 ? pr.hit : -1;
+    else if (s.dom !== s.last || !(s.thrust || G.lock || (inp.jump && s.fuel > 0))) cam.body = -1;
+    if (!title && !G.done && cam.body >= 0) {
+      const to = V.norm(V.sub(B[cam.body].pos, s.p)), el = Math.asin(clamp(V.dot(to, s.up), -1, 1));
+      w = P.smooth(0.55, 0.92, V.dot(s.hd, V.tan(to, s.up))) * P.smooth(0.25, 0.45, el);
+      cam.th = clamp(el + 0.29 - 0.637, 0, 0.40);          // just enough to bring its far edge under the top of the frame
+    }
+    cam.tilt += (w - cam.tilt) * ease(dt, 1.6);
+    const air = s.grounded ? 0 : P.smooth(2, 45, alt);
+    const intro = title ? Math.pow(Math.max(0, 1 - time / 2.6), 3) : 0;      // the page opens close and low, and eases back
+    const dist = title ? 5.4 - 1.0 * intro : (s.body === EARTH && s.grounded ? 9.5 : 7.8) + Math.min(alt * 0.25, 5.5) * (s.grounded ? 0 : 1);
+    const elev = title ? 0.16 - 0.06 * intro : 0.33 + 0.80 * air, side = title ? -0.3 : 0;
+    const k = ease(dt, title ? 60 : 2.4);
+    cam.dist += (dist - cam.dist) * k; cam.elev += (elev - cam.elev) * k; cam.side += (side - cam.side) * ease(dt, title ? 60 : 1.6);
+    const yaw = cam.yaw + (title ? (innerWidth >= innerHeight ? 0.2 : 0.37) + 0.05 * Math.sin(time * 0.25) : 0);   // a tall screen turns further, to keep the Earth in the picture
+    const f = V.rot(cam.hd, cam.up, -yaw), right = V.cross(f, cam.up), e = clamp(cam.elev + cam.pitch, -0.2, 1.45) * (1 - cam.tilt) + 0.05 * cam.tilt;
+    const head = V.mad(s.p, s.up, 1.25);
+    const truck = 4.4 * cam.tilt;
+    let pos = V.mad(V.mad(V.mad(head, f, -Math.cos(e) * cam.dist), cam.up, Math.sin(e) * cam.dist), right, truck);
+    for (const b of B) {                                             // never under the ground
+      const d = V.sub(pos, b.pos), r = V.len(d), min = b.R + (b.atmo ? 1.4 : 0.7);
+      if (r < min) pos = V.mad(b.pos, d, min / r);
+    }
+    const ahead = s.grounded ? 2.4 : 2.4 * (1 - air);
+    const tgt = V.mad(V.mad(V.mad(head, f, ahead), cam.up, 0.45 * (1 - air) + Math.tan(cam.th * cam.tilt) * (Math.cos(e) * cam.dist + ahead)), right, cam.side + truck);
+    cam.shake = Math.max(0, cam.shake - dt * 1.8);
+    const sh = calm ? 0 : cam.shake * cam.shake * 0.5, c = W.camera;
+    c.position.set(pos[0] + (Math.random() - 0.5) * sh, pos[1] + (Math.random() - 0.5) * sh, pos[2] + (Math.random() - 0.5) * sh);
+    c.up.set(cam.up[0], cam.up[1], cam.up[2]);
+    c.lookAt(ct.set(tgt[0], tgt[1], tgt[2]));
+    const base = innerWidth >= innerHeight ? 55 : 72, fov = base + clamp(V.len(s.v) - 6, 0, 26) * 0.42 * (s.grounded ? 0 : 1) + 18 * cam.tilt;
+    cam.fov += (fov - cam.fov) * ease(dt, 3);
+    if (Math.abs(c.fov - cam.fov) > 0.02) { c.fov = cam.fov; c.updateProjectionMatrix(); }
+  }
+
+  // ---------------------------------------------------------------- HUD
+  const markEl = $('mark'), fuelEl = $('fuel'), driveEls = $('drive').querySelectorAll('i');
+  function hud(dt) {
+    if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on');
+    if (hintT > 0 && (hintT -= dt) <= 0) $('hint').classList.remove('on');
+    mark();                              // every frame: a marker that lags its target by two frames looks loose
+    if (frame % 3) return;
+    const b = B[s.dom], cap = P.tank(s);
+    $('body').textContent = s.grounded ? b.name.toUpperCase() : s.dom === s.last && altOf(s.dom) < 25 ? b.name.toUpperCase() : 'IN FLIGHT';
+    $('grav').textContent = s.grounded ? (b.g / 24).toFixed(2) + ' g' : 'free fall';
+    for (let i = 0; i < 3; i++) driveEls[i].classList.toggle('on', i < s.cells);
+    $('driveText').textContent = s.cells >= 3 ? 'Leap drive ready' : 'Leap drive ' + s.cells + '/3';
+    fuelEl.classList.toggle('on', cap > 0); fuelEl.firstElementChild.style.transform = 'scaleX(' + (cap ? s.fuel / cap : 0).toFixed(3) + ')';
+    $('clock').textContent = fmt(G.clock);
+    $('tele').textContent = 'ALT ' + Math.max(0, altOf(s.dom)).toFixed(1).padStart(6) + ' m\nVEL ' + V.len(s.v).toFixed(1).padStart(6) + ' m/s';
+  }
+
+  // marker: the next cell, or the Earth once the drive is full
+  let markText = '';
+  function mark() {
+    let tp = null, label = '';
+    const cell = W.cells.filter((c) => !c.taken && c.def.body === s.last).sort((a, c2) => V.len(V.sub(a.pos, s.p)) - V.len(V.sub(c2.pos, s.p)))[0];
+    if (G.started && !G.done && cell) { tp = cell.pos; label = 'CELL · ' + V.len(V.sub(cell.pos, s.p)).toFixed(0) + ' m'; }
+    else if (G.started && !G.done && s.cells >= 3 && s.last === MOON && s.dom === MOON) { tp = B[EARTH].pos; label = 'EARTH · ' + altOf(EARTH).toFixed(0) + ' m'; }
+    if (!tp) { markEl.style.display = 'none'; return; }
+    cv.set(tp[0], tp[1], tp[2]).project(W.camera);
+    const behind = cv.z > 1; let x = cv.x, y = cv.y;
+    if (behind) { x = -x; y = -y; }
+    const mx = 0.88, my = innerWidth >= innerHeight ? 0.62 : 0.66;      // keep clear of the HUD corners and the hint lines
+    const edge = behind || Math.abs(x) > mx || Math.abs(y) > my;
+    if (!cell && !behind && Math.abs(cv.x) < 1.3 && Math.abs(cv.y) < 1.3) { markEl.style.display = 'none'; return; }      // a planet in plain view needs no label
+    if (edge) { const m = Math.max(Math.abs(x) / mx, Math.abs(y) / my, 1e-3); x /= m; y /= m; if (behind && Math.abs(y) < my && Math.abs(x) < mx) y = -my; }
+    markEl.style.display = 'flex'; markEl.classList.toggle('edge', edge);
+    markEl.style.transform = 'translate(' + ((x * 0.5 + 0.5) * innerWidth - 6).toFixed(1) + 'px,' + ((-y * 0.5 + 0.5) * innerHeight - 6).toFixed(1) + 'px)';
+    if (label !== markText) markEl.lastElementChild.textContent = markText = label;
+  }
+
+  // ---------------------------------------------------------------- one frame of game time
+  const qY = new THREE.Vector3(0, 1, 0), vd = new THREE.Vector3();
+  function tick(dt) {
+    time += dt; frame++;
+    if (BOT) botInput(); else readInput();
+    if (!G.started) inp.turn = inp.move = 0, inp.jump = inp.jumpPressed = false;
+    if (G.started && !G.done) G.clock += dt;
+    if (G.done && !G.free && (G.endT += dt) > 2.0 && !$('end').classList.contains('on')) { $('end').classList.add('on'); $('say').classList.remove('on'); sayT = 0; }
+    acc += dt;
+    while (acc >= T.dt) { P.step(s, inp, T.dt, ev); inp.jumpPressed = false; acc -= T.dt; if (ev.length) handle(); }
+    if (s.grounded && s.body === MOON) for (const o of solid) {      // the lander and the flag pole are solid
+      const d = V.sub(s.p, o.p), flat = V.mad(d, s.up, -V.dot(d, s.up)), dist = V.len(flat);
+      if (dist >= o.r || dist < 1e-4) continue;
+      const n = V.mul(flat, 1 / dist), out = V.dot(s.v, n);
+      s.up = V.norm(V.sub(V.mad(o.p, n, o.r), B[MOON].pos)); s.p = V.mad(B[MOON].pos, s.up, B[MOON].R);
+      s.hd = V.tan(s.hd, s.up); if (out < 0) s.v = V.mad(s.v, n, -out);
+    }
+    takeCells(); predictPath();
+
+    const b = B[s.dom], alt = altOf(s.dom), sp = V.len(s.v), vUp = V.dot(s.v, s.up);
+    if (s.dom === EARTH && !s.grounded && !G.done && alt < 75 && vUp < -8) once('brake', () => hint((touch ? 'Hold JUMP' : 'Hold ' + kb('SPACE')) + ' just above the ground to brake', 7));
+
+    // suit, pose, lamp, glow
+    const root = ASTRO.root;
+    root.position.set(s.p[0], s.p[1], s.p[2]); W.basisQuat(s.up, s.hd, root.quaternion);
+    ASTRO.update(dt, { m: s.grounded ? clamp(sp / T.walk, 0, 1) : 0, back: inp.move < 0, phase: s.stride, grounded: s.grounded, vUp, airT: s.airT,
+      thrust: s.thrust, lowG: clamp((24 - b.g) / 18, 0, 1), zeroG: s.grounded ? 0 : P.smooth(6, 30, alt), turn: inp.turn });
+    if (s.thrust) { cam.shake = Math.max(cam.shake, 0.16); if (alt < 3 && s.dom === MOON && frame % 2 === 0) W.puff(V.mad(s.p, s.up, -alt), s.up, { n: 3, speed: 2.4, up: 0.7, radius: 0.3, life: 1.2, size: 0.06, body: MOON }); }
+    snd('thrust', s.thrust ? 1 : 0);
+    const rho = P.density(B[EARTH], altOf(EARTH)), heat = s.grounded ? 0 : clamp(rho * Math.pow(sp / 30, 3) * 6 - 0.15, 0, 1.3), hm = ASTRO.heat;
+    hm.visible = heat > 0.03;
+    if (hm.visible) {
+      const dir = V.mul(s.v, 1 / (sp || 1)), c = V.mad(s.p, s.up, 0.9);
+      hm.position.set(c[0], c[1], c[2]); hm.quaternion.setFromUnitVectors(qY, vd.set(dir[0], dir[1], dir[2]));
+      hm.set(heat * (0.9 + 0.1 * Math.sin(time * 47))); cam.shake = Math.max(cam.shake, heat * 0.4);
+      if (heat > 0.25) W.puff(V.mad(c, dir, 0.6), s.up, { n: 2, speed: 1.6, up: 0, radius: 0.3, life: 0.55, size: 0.045, kind: 1, vel: V.mul(s.v, 0.5) });   // embers left behind
+    }
+    snd('heat', heat);
+
+    camUpdate(dt);
+    W.update(dt, time, s.p, s.up, s.dom);
+    const head = V.mad(V.mad(s.p, s.up, 1.75), s.hd, 0.5);
+    W.U.uLamp.value.set(head[0], head[1], head[2], 1.5 * (1 - W.lit) * (alt < 12 ? 1 : 0));
+    hud(dt);
+  }
+
+  let first = true;
+  function render() {
+    if (first) { first = false; performance.mark('gl-frame'); }
+    const alt = altOf(s.dom), el = V.dot(V.norm(V.sub(s.p, B[s.dom].pos)), W.SUN);
+    const k = W.lit * P.smooth(0.0, 0.08, el) * (1 - (s.dom === MOON ? P.smooth(14, 30, alt) : P.smooth(2.5, 9, alt)));     // through air a shadow from high up is gone
+    W.shadow.update(V.mad(s.p, s.up, 0.95 + ASTRO.root.children[0].position.y), s.dom, k * (s.dom === MOON ? 0.9 : 0.5));
+    W.renderer.render(W.scene, W.camera);
+  }
+
+  // ---------------------------------------------------------------- loop, with resolution that follows the frame rate
+  // Resolution: start from a pixel budget (a Retina laptop asks for 6 million pixels of procedural planet per
+  // frame; 4.2 million looks the same and leaves headroom), then step down if frames still run late.
+  const BUDGET = 4.2e6, pr0 = Math.min(devicePixelRatio || 1, 2);
+  let last = 0, scale = 1, slow = 0, fps = 60;
+  const FIX = +Q.get('res') || 0;      // test only: a fixed pixel ratio
+  function fit() { W.resize(innerWidth, innerHeight, FIX || Math.max(0.5, pr0 * scale * Math.min(1, Math.sqrt(BUDGET / (innerWidth * innerHeight * pr0 * pr0))))); }
+  addEventListener('resize', fit); fit();
+  reset();
+  if (FF > 0) for (let i = 0, n = Math.round(FF * 60); i < n; i++) tick(1 / 60);
+
+  // test only: ?sheet=1,5,9 plays to each of those times and tiles the frames into one picture
+  const SHEET = Q.has('sheet');
+  if (SHEET) {
+    const times = Q.get('sheet').split(',').map(Number), cols = Math.ceil(Math.sqrt(times.length)), rows = Math.ceil(times.length / cols);
+    const cw = Math.floor(innerWidth / cols), ch = Math.floor(innerHeight / rows), sheet = document.createElement('canvas'), log = [];
+    sheet.width = innerWidth; sheet.height = innerHeight; sheet.style.cssText = 'position:fixed;inset:0;z-index:9;width:100%;height:100%;background:#000';
+    const cx = sheet.getContext('2d'); cx.font = '12px monospace'; cx.fillStyle = '#fff';
+    W.resize(cw, ch, 1);
+    times.forEach((tt, i) => {
+      while (time < tt) tick(1 / 60);
+      render();
+      const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
+      cx.drawImage(canvas, x, y, cw, ch);
+      const st = { t: +time.toFixed(1), body: s.body, gr: s.grounded, dom: s.dom, cells: s.cells, alt: +altOf(s.dom).toFixed(1), v: +V.len(s.v).toFixed(1), lock: G.lock, done: G.done, imp: G.land ? +G.land.impact.toFixed(1) : null, home: +V.dot(V.norm(V.sub(s.p, B[EARTH].pos)), L.home).toFixed(3) };
+      cx.fillText(JSON.stringify(st).replace(/"/g, ''), x + 6, y + 14); log.push(st);
+    });
+    document.body.appendChild(sheet); $('ui').classList.add('off');
+    console.log('SHEET ' + JSON.stringify(log));
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const raw = (now - last) / 1000; last = now;
+    if (raw <= 0 || raw > 0.5) return;                       // first frame, or the tab was away
+    if (!Q.has('freeze')) tick(Math.min(raw, 0.05));
+    render();
+    fps += (1 / raw - fps) * 0.05;
+    if (FF > 0 || FIX || (BOT && !Q.has('perf'))) return;
+    // ponytail: only ever steps down, so it cannot hunt; add a GPU timer query if stepping back up is wanted
+    slow = raw > 0.0215 ? slow + 1 : Math.max(0, slow - 0.12);     // about one late frame in nine is enough to act
+    if (slow > 12 && scale > 0.5) { scale *= 0.86; slow = 0; fit(); }
+  }
+  if (!SHEET) requestAnimationFrame((t0) => { last = t0; requestAnimationFrame(loop); });
+
+  window.__gl = { get s() { return s; }, get fps() { return fps; }, get scale() { return scale; }, G, cam, inp, tick, render, reset, wish };
+  if (FF > 0 || BOT) setTimeout(() => console.log('STATE ' + JSON.stringify({ t: +time.toFixed(2), body: s.body, grounded: s.grounded, dom: s.dom, cells: s.cells, done: G.done, clock: +G.clock.toFixed(2),
+    alt: +altOf(s.dom).toFixed(2), speed: +V.len(s.v).toFixed(2), impact: G.land ? +G.land.impact.toFixed(2) : null, lock: G.lock, lit: +(W.lit || 0).toFixed(2), dir: V.norm(V.sub(s.p, B[s.dom].pos)).map((x) => +x.toFixed(3)) })), 50);
+})();
+
+</script>
+</body>
+</html>

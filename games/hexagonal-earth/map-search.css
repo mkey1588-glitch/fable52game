@@ -1,0 +1,12 @@
+/* The search box of the map pages (map-search.mjs, 23 Nov 2026): the isometric page's looks (isometric-home.css, 22 Nov 2026),
+   for any page that shows the box. Above the page's options, and the one thing left in sight when the panel is put away
+   (panel-sheet.mjs keeps a .panel-search above the fold). */
+.map-search{position:relative;margin:2px 0 10px}
+body:not(.customizing) aside>.map-search{display:block!important}
+.map-search input{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border:1px solid #cfdadd;border-radius:10px;background:#f4f7f6;color:#1f3a44;font:inherit;font-size:16px;outline:0;-webkit-appearance:none;appearance:none}
+.map-search input:focus{border-color:#2b6f7f;background:#fff;box-shadow:0 0 0 3px rgba(43,111,127,.16)}
+.map-search-list{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 6px);overflow:auto;background:#f4f8f9;border-radius:0;padding:0;box-sizing:border-box}
+.map-search-list button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;color:#1f3a44;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.map-search-list button small{color:#7a8f96;font-size:12px;white-space:nowrap}
+.map-search-list button[aria-selected="true"],.map-search-list button:hover{background:#e6f0f1}
+.map-search-none{padding:10px 12px;color:#7a8f96;font-size:14px}

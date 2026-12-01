@@ -1,0 +1,1 @@
+import{Bu as e,Kl as t,Wl as o,tu as s}from"./assets-DkXGm9aX.js";async function r(r,a){const n=await o(r,a);if(!n)return null;const c=e.getState();c.commitGameCode(n.code);const d=c.bumpSpecVersion();return t(r,d,{code:n.code,restoredFrom:a}),s.getState().setPlayingCode(n.code),c.setRestoredFromVer(a),c.setUserPinnedCode(!0),d}export{r as t};

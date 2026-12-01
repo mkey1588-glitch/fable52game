@@ -1,0 +1,2 @@
+import{t as e}from"./inertia-BP10Wbrc.js";var t=e(),n=`ml-2 inline-block px-1.5 py-0.5 align-middle font-mono text-xs uppercase leading-none tracking-[0.06em] text-ink`;function r(){return(0,t.jsx)(`span`,{className:`${n} bg-yellow`,children:`Draft`})}function i(){return(0,t.jsx)(`span`,{className:`${n} bg-sky`,children:`Team`})}export{i as n,n as r,r as t};
+//# sourceMappingURL=draft_mark-Dtcnfibd.js.map

@@ -1,0 +1,1 @@
+onmessage = function () { var gpu = self.navigator && self.navigator.gpu; if (!gpu) { postMessage('none'); return; } gpu.requestAdapter({'powerPreference':'high-performance','featureLevel':'compatibility'}).then(function (adapter) { postMessage(adapter ? 'adapter' : 'null'); }, function () { postMessage('null'); }); };

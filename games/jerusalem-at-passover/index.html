@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerusalem at Passover | Fable 5.2</title>
+<meta name="description" content="A historically careful 3D reconstruction of Jerusalem in the Passover week of Jesus's final visit, trial and execution. Fly over the city, walk its streets, and follow the events of the week.">
+<meta name="theme-color" content="#14110e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110e'/%3E%3Cpath d='M6 24h20M9 24V14h14v10M12 14V9h8v5' fill='none' stroke='%23d2a85a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+  }
+}
+</script>
+</head>
+<body class="is-loading">
+
+<canvas id="view" tabindex="0" inert aria-label="Three-dimensional view of Jerusalem. Use the mode buttons to fly over the city or walk its streets."></canvas>
+<div id="fade" aria-hidden="true"></div>
+<div id="reticle" aria-hidden="true"></div>
+
+<div id="ui" inert>
+  <header id="topbar">
+    <button type="button" class="brand" id="brand-home" title="Back to the view of the whole city (Home)">
+      <span class="brand-title">Jerusalem at Passover</span>
+      <span class="brand-sub">c. 30–33 CE · Fable 5.2</span>
+    </button>
+
+    <div class="modes" role="group" aria-label="Navigation mode">
+      <button type="button" data-mode="orbit" aria-pressed="true" title="Overview (1). Press again for the whole city">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c2.4 2 2.4 11 0 13M10 3.5c-2.4 2-2.4 11 0 13"/></svg><span>Overview</span>
+      </button>
+      <button type="button" data-mode="walk" aria-pressed="false" title="Walk at street level (2)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10.5" cy="4" r="1.6"/><path d="M10.5 6.5l-1 5 2.5 2.5v3.5M9.5 11.5L7 17.5M7.5 8.5l3-2 2 2.5 2 .8"/></svg><span>Walk</span>
+      </button>
+      <button type="button" data-mode="fly" aria-pressed="false" title="Free flight (3)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 11l15-6.5-5 12-2.6-4.4z"/><path d="M9.9 12.1l7.6-7.6"/></svg><span>Fly</span>
+      </button>
+    </div>
+
+    <nav class="tools" aria-label="Panels">
+      <button type="button" data-panel="tour" aria-expanded="false" aria-controls="drawer" title="The Final Week (T)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16c2-6 3-9 6-9s2 4 6-3"/><circle cx="4" cy="16" r="1.4"/><circle cx="16" cy="4" r="1.4"/></svg><span>Final Week</span>
+      </button>
+      <button type="button" data-panel="places" aria-expanded="false" aria-controls="drawer" title="Places (P)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5s5-5.2 5-9.2a5 5 0 10-10 0c0 4 5 9.2 5 9.2z"/><circle cx="10" cy="8.2" r="1.8"/></svg><span>Places</span>
+      </button>
+      <button type="button" data-panel="layers" aria-expanded="false" aria-controls="drawer" title="Layers (L)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 4L10 11 2.5 7z"/><path d="M2.5 10.5L10 14.5l7.5-4M2.5 13.5L10 17.5l7.5-4"/></svg><span>Layers</span>
+      </button>
+      <span class="tools-sep" aria-hidden="true"></span>
+      <button type="button" id="btn-settings" title="Settings">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg><span class="sr">Settings</span>
+      </button>
+      <button type="button" id="btn-help" title="Keyboard and controls (H)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7.8 8a2.3 2.3 0 114 1.6c-.9.8-1.7 1.2-1.7 2.4"/><circle cx="10.1" cy="14.3" r=".6"/></svg><span class="sr">Help</span>
+      </button>
+      <button type="button" id="btn-about" title="About the reconstruction">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h9l3 3v10H4z"/><path d="M7 8h6M7 11h6M7 14h4"/></svg><span>About</span>
+      </button>
+    </nav>
+  </header>
+
+  <aside id="drawer" hidden aria-label="Panel">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Places</h2>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Close panel">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+
+    <section class="panel" data-panel="tour" hidden>
+      <p class="panel-intro">The events of the week in order. Each stop flies to the place and traces the route taken. Times of day are estimates: the Gospels name only a few hours.</p>
+      <div class="panel-actions">
+        <button type="button" class="btn primary" id="tour-begin">Begin the tour</button>
+        <label class="check"><input type="checkbox" id="tour-match-time" checked><span>Set the time of day to each event</span></label>
+        <label class="check" id="tour-synoptic-row" hidden><input type="checkbox" id="tour-synoptic"><span>Add the stop that exists only on the Synoptic dating of the Passover (the lambs killed on Thursday)</span></label>
+      </div>
+      <ol id="tour-list" class="tour-list"></ol>
+    </section>
+
+    <section class="panel" data-panel="places" hidden>
+      <div class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <input type="search" id="place-search" placeholder="Search places" aria-label="Search places" autocomplete="off" spellcheck="false">
+      </div>
+      <label class="check"><input type="checkbox" id="labels-toggle" checked><span>Show labels in the view</span></label>
+      <ul id="place-list" class="place-list"></ul>
+      <p class="empty" id="place-empty" hidden>No place matches that search.</p>
+      <button type="button" class="btn quiet" id="place-more" aria-pressed="false" hidden>Show all places</button>
+    </section>
+
+    <section class="panel" data-panel="layers" hidden>
+      <label class="check strong"><input type="checkbox" id="conjectural-toggle"><span>Show what is conjectural</span></label>
+      <p class="panel-note">Tints every structure whose position or form is a scholarly guess, so the firm evidence stands out from the filling.</p>
+      <div class="legend"><span class="swatch conj"></span><span>Conjectural</span><span class="swatch firm"></span><span>Attested or reconstructed</span></div>
+      <h3>Model layers</h3>
+      <ul id="layer-list" class="layer-list"></ul>
+      <h3 id="overlay-heading" hidden>Routes, alternatives and later lines</h3>
+      <p class="panel-note flush" id="overlay-note" hidden>Drawn on the ground: the ways taken during the week as the model reconstructs them, and, for comparison, other reconstructions, later works and traditional routes. None of them is a structure in the model.</p>
+      <div class="hint-legend" id="overlay-legend" hidden></div>
+      <ul id="overlay-list" class="layer-list"></ul>
+      <h3 id="instance-heading" hidden>People, planting and objects</h3>
+      <ul id="instance-list" class="layer-list"></ul>
+      <div class="problems" id="layer-problems" hidden></div>
+    </section>
+  </aside>
+
+  <article id="infocard" hidden aria-live="polite" aria-label="Place details">
+    <header class="info-head">
+      <p class="kicker" id="info-kind"></p>
+      <h2 id="info-title"></h2>
+      <p class="info-sub" id="info-sub" hidden></p>
+      <button type="button" class="icon-btn close" id="info-close" aria-label="Close place details">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </header>
+    <div class="info-scroll" id="info-body-wrap" tabindex="-1">
+      <div class="evidence" id="info-evidence"></div>
+      <div class="info-body" id="info-body"></div>
+    </div>
+    <div class="card-actions">
+      <button type="button" class="btn" id="info-fly">Fly here</button>
+      <button type="button" class="btn" id="info-walk">Walk here</button>
+    </div>
+  </article>
+
+  <div id="bottom">
+    <article id="tourcard" hidden aria-label="The Final Week: current stop">
+      <div class="tour-progress" id="tour-dots" role="group" aria-label="Tour stops"></div>
+      <div class="tour-text" aria-live="polite">
+        <p class="kicker" id="tour-when"></p>
+        <h2 id="tour-event"></h2>
+        <p class="lead" id="tour-lead" hidden></p>
+        <p class="refs" id="tour-refs"></p>
+        <p class="note" id="tour-note"></p>
+        <button type="button" class="link more" id="tour-more" aria-expanded="false" aria-controls="tour-note" hidden>Read the note</button>
+        <p class="layer-note" id="tour-layers" hidden></p>
+      </div>
+      <p class="tour-finish" id="tour-finish" hidden>The tour ends here. <button type="button" class="link" id="tour-explore">Explore freely</button> <button type="button" class="link" id="tour-again">Start again</button></p>
+      <div class="tour-controls">
+        <button type="button" class="btn" id="tour-prev" title="Previous stop (left arrow)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>Previous</span>
+        </button>
+        <button type="button" class="btn" id="tour-play" aria-pressed="false" title="Play or pause (space)">
+          <svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5l9 5.5-9 5.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg>
+          <span id="tour-play-label">Play</span>
+        </button>
+        <button type="button" class="btn primary" id="tour-next" title="Next stop (right arrow)">
+          <span>Next</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>
+        </button>
+        <span class="tour-count" id="tour-count"></span>
+        <button type="button" class="btn quiet" id="tour-walk" title="Walk at this stop">Walk<span class="wide">here</span></button>
+        <button type="button" class="btn quiet" id="tour-end" title="End the tour">End<span class="wide">tour</span></button>
+      </div>
+      <div class="tour-dwell" aria-hidden="true"><i id="tour-dwell-bar"></i></div>
+    </article>
+
+    <section id="timebar" aria-label="Time of day">
+      <p class="time-note" id="time-note" role="note" hidden></p>
+      <div class="time-row">
+        <output id="time-readout" for="time-slider">09:00</output>
+        <input type="range" id="time-slider" min="4" max="20" step="0.05" value="9" aria-label="Local solar time, from four in the morning to eight in the evening">
+        <span class="time-name" id="time-name">Third hour</span>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="Lighting presets"></div>
+    </section>
+  </div>
+
+  <section id="minimap" aria-label="Map">
+    <canvas id="minimap-canvas" width="220" height="205" role="img" aria-label="Map of the model area, north at the top. Clicking it moves the view there; the Places panel does the same from the keyboard."></canvas>
+    <button type="button" class="icon-btn" id="minimap-toggle" aria-label="Hide map" aria-expanded="true">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+    </button>
+  </section>
+
+  <section id="hud" aria-label="Position">
+    <button type="button" class="compass" id="compass" aria-label="Compass. Press to face north" title="Face north (N)">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" class="ring"/>
+        <g id="compass-rose">
+          <path d="M32 7l5 25h-10z" class="north"/>
+          <path d="M32 57l-5-25h10z" class="south"/>
+          <text x="32" y="6.5" class="n">N</text>
+        </g>
+        <path d="M32 0v6" class="lubber"/>
+      </svg>
+    </button>
+    <dl class="readout">
+      <div><dt>Heading</dt><dd id="hud-heading">N 0°</dd></div>
+      <div><dt>Elevation</dt><dd><span id="hud-elev">–</span><span class="up" id="hud-up"></span></dd></div>
+    </dl>
+    <button type="button" class="icon-btn" id="hud-home" aria-label="Back to the view of the whole city" title="Whole city (Home)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7V3.5H7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13"/><rect x="7" y="7" width="6" height="6" rx="1"/></svg>
+    </button>
+  </section>
+
+  <div id="hint" role="status" hidden></div>
+  <div id="notice" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="joystick" hidden aria-hidden="true"><i></i></div>
+</div>
+
+<!-- Labels come after the controls in the document so they never sit ahead of them for a keyboard; their stacking is set in the style sheet. -->
+<div id="labels" inert></div>
+
+<dialog id="opening" aria-labelledby="opening-title">
+  <p class="kicker">A historical reconstruction · Fable 5.2</p>
+  <h1 id="opening-title">Jerusalem at Passover, <span class="nowrap">c. 30–33 CE</span></h1>
+  <p class="lede">The city in the week of Jesus's final visit, trial and execution, when Pontius Pilate was prefect of Judaea and Caiaphas was high priest.</p>
+  <p>The hills, the Temple platform and stretches of the walls rest on surviving remains. Much of the rest is rebuilt from ancient descriptions, and some of it is informed guesswork. Every place is marked as attested, reconstructed, traditional or conjectural, so you can see how firm the ground is.</p>
+  <p class="fixture-note" id="fixture-note" hidden></p>
+  <div class="opening-actions">
+    <button type="button" class="btn primary large" id="open-tour">Begin the final week</button>
+    <button type="button" class="btn large" id="open-explore">Explore freely</button>
+    <button type="button" class="btn large" id="open-walk">Walk the streets</button>
+  </div>
+  <button type="button" class="link" id="open-about">About the reconstruction</button>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-title">
+  <header class="dialog-head">
+    <h1 id="about-title">About the reconstruction</h1>
+    <button type="button" class="icon-btn" data-close aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+  </header>
+  <nav class="about-nav" aria-label="Sections">
+    <a href="#about-method">Evidence and method</a>
+    <a href="#about-debates">Major debates</a>
+    <a href="#about-absent">Anachronisms</a>
+    <a href="#about-sources">Sources</a>
+  </nav>
+  <div class="dialog-body" id="about-body" tabindex="0"></div>
+</dialog>
+
+<dialog id="help" aria-labelledby="help-title">
+  <header class="dialog-head">
+    <h1 id="help-title">Controls</h1>
+    <button type="button" class="icon-btn" data-close aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+  </header>
+  <div class="dialog-body help-grid" id="help-body" tabindex="0"></div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <header class="dialog-head">
+    <h1 id="settings-title">Settings</h1>
+    <button type="button" class="icon-btn" data-close aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+  </header>
+  <form class="dialog-body settings" method="dialog">
+    <fieldset>
+      <legend>Quality</legend>
+      <div class="seg" role="radiogroup" aria-label="Quality">
+        <label><input type="radio" name="quality" value="low"><span>Low</span></label>
+        <label><input type="radio" name="quality" value="medium"><span>Medium</span></label>
+        <label><input type="radio" name="quality" value="high"><span>High</span></label>
+      </div>
+      <p class="field-note">Sets shadow detail, resolution and how far scattered objects are drawn. Resolution also drops by itself if frames take too long to draw.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Looking around</legend>
+      <label class="field"><span>Mouse sensitivity</span>
+        <input type="range" id="set-sensitivity" min="0.3" max="2.5" step="0.1"><output id="set-sensitivity-out"></output></label>
+      <label class="check"><input type="checkbox" id="set-inverty"><span>Invert vertical look</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Labels</legend>
+      <div class="seg" role="radiogroup" aria-label="Label density">
+        <label><input type="radio" name="density" value="few"><span>Few</span></label>
+        <label><input type="radio" name="density" value="normal"><span>Normal</span></label>
+        <label><input type="radio" name="density" value="all"><span>All</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Motion</legend>
+      <label class="check"><input type="checkbox" id="set-ambient"><span>Animate water and smoke</span></label>
+      <p class="field-note">Camera flights are replaced by fades when your system asks for reduced motion.</p>
+    </fieldset>
+    <button type="button" class="link" id="settings-help">Controls and touch gestures</button>
+    <p class="stats" id="stats"></p>
+  </form>
+</dialog>
+
+<div id="loading">
+  <div class="loading-inner">
+    <p class="kicker">A historical reconstruction · Fable 5.2</p>
+    <h1>Jerusalem at Passover</h1>
+    <p class="loading-sub">c. 30–33 CE</p>
+    <div class="bar" role="progressbar" aria-label="Loading the model" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
+    <p class="loading-stage" id="load-stage" role="status" aria-live="polite">Preparing</p>
+    <ul class="load-list" id="load-list" aria-hidden="true"></ul>
+    <div class="load-error" id="load-error" role="alert" hidden></div>
+  </div>
+</div>
+
+<noscript><p class="noscript">This reconstruction needs JavaScript and WebGL 2.</p></noscript>
+<script>
+  // If the 3D library never arrives (a blocked network, or a browser without import maps),
+  // the module below does not run at all. This plain script says so instead of leaving the
+  // page on "Preparing" for ever. main.js sets boot.started on its first line.
+  (function () {
+    var boot = window.__jfwBoot = { started: false, failed: false };
+    boot.fail = function (why) {
+      if (boot.started || boot.failed) return;
+      boot.failed = true;
+      var box = document.getElementById('load-error');
+      var stage = document.getElementById('load-stage');
+      if (stage) stage.textContent = '';
+      if (!box) return;
+      box.textContent = '';
+      var p = document.createElement('p');
+      var b = document.createElement('b');
+      b.textContent = 'The 3D view has not started.';
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(why));
+      box.appendChild(p);
+      box.hidden = false;
+    };
+    var blocked = 'The 3D library (three.js, from cdn.jsdelivr.net) could not be loaded. The network may be blocking it, or the browser may be too old: a current Chrome, Edge, Firefox or Safari is needed.';
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap')) {
+      boot.fail('This browser cannot load it: a current Chrome, Edge, Firefox or Safari is needed.');
+    }
+    window.addEventListener('error', function () { boot.fail(blocked); });
+    boot.timer = setTimeout(function () {
+      boot.fail('The 3D library (three.js, from cdn.jsdelivr.net) has not loaded yet. On a slow connection it may still arrive; if this message stays, the network may be blocking it, or the browser may be too old.');
+    }, 20000);
+  })();
+</script>
+<script type="module" src="js/main.js" onerror="window.__jfwBoot.fail('The viewer or the 3D library it needs (three.js, from cdn.jsdelivr.net) could not be loaded. The network may be blocking it.')"></script>
+</body>
+</html>

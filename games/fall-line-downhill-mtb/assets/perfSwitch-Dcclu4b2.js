@@ -1,0 +1,1 @@
+function e(e,t,n){let r=n??(typeof location>`u`?``:location.search),i=new URLSearchParams(r).get(e);return i===`0`?!1:i===`1`||t}export{e as t};

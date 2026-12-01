@@ -1,0 +1,36 @@
+/* The "Abstract" style's page (abstract-home.mjs). The options panel is the site's own, styled by style.css; only what
+   belongs to the classic map steps aside: its canvases and tools, its four option sections, History and its loading notes. */
+body.abstract #map,body.abstract #overlay,body.abstract #show-history,body.abstract .history-tools,body.abstract #reposition-done,body.abstract #legend-toggle,body.abstract #floating-legend,body.abstract #rotate-dial,body.abstract #zoom-value{display:none!important}
+body.abstract #effects-panel,body.abstract #positioning-panel,body.abstract #overlays-panel,body.abstract #animation-panel,body.abstract #map-loading,body.abstract #height-credit,body.abstract #status{display:none!important}
+body.abstract #stage{background:#0b0f17}
+body.abstract #abs-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0f17}
+body.abstract a.style-preset-card{text-decoration:none;color:inherit;display:block;box-sizing:border-box}
+body.abstract .layout-preset-card:disabled{opacity:.34;cursor:not-allowed;filter:grayscale(1)}
+/* The site's heading lies over the dark map. */
+body.abstract .map-heading{pointer-events:none}
+body.abstract .map-heading h1,body.abstract .map-heading p{color:#fff;text-shadow:0 1px 10px rgba(11,15,23,.85),0 0 2px rgba(11,15,23,.7)}
+/* A small sign while the map waits for data. */
+body.abstract #abs-busy{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(16,22,34,.85);color:#e8ecf3;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .2s;z-index:4}
+body.abstract #abs-busy.on{opacity:1}
+/* The legend (23 Nov 2026), where the format cards stood: what a hexagon, a house, a colour and a line stand for at the level shown. The small panel
+   shows its first rows only (a hexagon's size, the people a house stands for); the open panel all of it. */
+body.abstract .abs-legend{margin:2px 0 10px;color:#1f3a44;font-size:12.5px;line-height:1.3}
+body.abstract:not(.customizing) aside>.abs-legend{display:block!important;margin:0 0 6px;padding:0 2px}
+body.abstract:not(.customizing) .abs-legend .more{display:none}
+body.abstract .abs-row{display:flex;align-items:center;gap:8px;min-height:22px;padding:1px 0}
+body.abstract .abs-row>i{flex:0 0 22px;display:flex;align-items:center;justify-content:center;font-style:normal}
+body.abstract .abs-row>b{font-weight:600;white-space:nowrap}
+body.abstract .abs-row>span{color:#4f6870;min-width:0}
+body.abstract .abs-people{gap:3px 12px;flex-wrap:wrap}
+body.abstract .abs-chip .more{color:#4f6870}
+body.abstract .abs-chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+body.abstract .abs-chip i{display:flex}
+body.abstract .abs-chip b{font-weight:600;color:#1f3a44}
+body.abstract .abs-unit{color:#4f6870}
+body.abstract .abs-sub{padding-left:30px;min-height:18px}
+body.abstract .abs-zones{flex-wrap:wrap;gap:4px 12px;padding:5px 0}
+body.abstract .abs-zone{display:inline-flex;align-items:center;gap:5px;color:#1f3a44;white-space:nowrap}
+body.abstract .abs-zone i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+body.abstract .abs-ramp{display:block}
+body.abstract .abs-rampbar{height:10px;border-radius:3px;margin:4px 0 2px}
+body.abstract .abs-ticks{display:flex;justify-content:space-between;color:#4f6870;font-size:11px}

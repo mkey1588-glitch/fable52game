@@ -1,0 +1,25 @@
+# rendered frames, logs, caches
+renders/
+__pycache__/
+*.pyc
+.claude/
+
+# reference images and downloaded audio are not redistributed here (sources: audio/CREDITS.md)
+refs/
+audio/*
+!audio/CREDITS.md
+
+# full-quality masters are too large for git; the preview copies are included
+out/*.wav
+out/koi_keycap.mp4
+out/koi_keycap_alt_music.mp4
+out/deep_sea_keycap.mp4
+
+# one-off development scripts
+src/_patch*.py
+src/dbg_*.py
+src/lv_*.py
+src/prof*.py
+src/bench.py
+src/qtest.py
+src/probe_devices.py

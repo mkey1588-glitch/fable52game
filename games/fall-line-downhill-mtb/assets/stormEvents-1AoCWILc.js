@@ -1,0 +1,1 @@
+var e=new WeakMap;function t(){let e=new Set,t=0,n=0,r=!1;return{onStrike(t){return e.add(t),()=>e.delete(t)},rain:()=>t,gust:()=>n,on:()=>r,strike(t){for(let n of e)try{n(t)}catch{}},setRain(e,r=0){n=Math.min(1,Math.max(0,r)),t=Math.min(1,Math.max(0,e))},setOn(e){r=e}}}function n(n){let r=e.get(n);return r||(r=t(),e.set(n,r)),r}export{n as t};

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090b">
+<title>一枚 ― 1ページで、どこまでやれるか</title>
+<meta name="description" content="流体・文字・布・音・探索・模様は、ライブラリを使わず素手で。物理・地球・組版は、世界中の道具を借りて。1ページでどこまでやれるかを試した展示です。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一枚 ― 1ページで、どこまでやれるか">
+<meta property="og:description" content="前半の6つは素手で、後半の3つは世界中の道具を借りて。1ページの中で、流体も物理も音も、その場で計算しています。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090b'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23ff4d2e'/%3E%3C/svg%3E">
+<link rel="preload" href="/ichimai/assets/shippori-600-D25MBPot.woff2" as="font" type="font/woff2" crossorigin>
+<noscript><style>.rv,.kumi-text>*{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
+  <script type="module" crossorigin src="/ichimai/assets/index-BG-4JvFn.js"></script>
+  <link rel="modulepreload" crossorigin href="/ichimai/assets/runtime-B9yzv0AW.js">
+  <link rel="stylesheet" crossorigin href="/ichimai/assets/index-DeWmX8nZ.css">
+</head>
+<body>
+<a class="skip" href="#ex1">展示へ移動</a>
+<noscript><p>このページの展示は JavaScript で動きます。有効にしてからご覧ください。</p></noscript>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="一枚 先頭へ戻る"><i></i>一枚</a>
+  <nav aria-label="展示の目次">
+    <ol>
+      <li><a href="#ex1">流体</a></li>
+      <li><a href="#ex2">文字</a></li>
+      <li><a href="#ex3">布</a></li>
+      <li><a href="#ex4">音</a></li>
+      <li><a href="#ex5">探索</a></li>
+      <li><a href="#ex6">模様</a></li>
+      <li><a href="#ex7">物理</a></li>
+      <li><a href="#ex8">地球</a></li>
+      <li><a href="#ex9">組版</a></li>
+      <li><a href="#fin">内訳</a></li>
+    </ol>
+  </nav>
+  <div class="hud">
+    <span aria-hidden="true"><b id="fps">–</b> fps</span>
+    <button class="btn sm" id="pause" type="button" aria-pressed="false">動きを止める</button>
+  </div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="c-hero" aria-hidden="true"></canvas>
+  <p class="tate" aria-hidden="true">素手で六つ ・ 道具で三つ ・ 一枚で全部</p>
+  <div>
+    <p class="eyebrow">1ページ完結の展示</p>
+    <h1 id="h1">この一枚に、<br><em>全部</em>入れた。</h1>
+    <p class="lead">流体、文字、布、音、探索、模様。ここまでは、ライブラリを使わず素手で書きました。物理、地球、組版。ここからは、世界中の道具を借りました。すべて、いまこの瞬間に、あなたのブラウザが計算しています。</p>
+    <ul class="chips">
+      <li>ページ<b>1</b></li>
+      <li>実演<b data-k="all">–</b></li>
+      <li>自作のコード<b data-k="own">–</b></li>
+      <li>読み込んだ量<b data-k="bytes">–</b></li>
+    </ul>
+  </div>
+  <p class="cap"><b>零　光</b>この立体に形のデータはありません。画素ごとに光線を飛ばし、距離の式だけで描いています。ポインターを動かすと、小さな滴がついてきます。</p>
+</section>
+
+<main>
+<div class="part" id="part1">
+  <p class="part-no rv">第一部</p>
+  <h2 class="rv">素手</h2>
+  <p class="part-tx rv">ここからの6つは、ライブラリを一切使っていません。シェーダーも、物理も、音の合成も、探索も、すべてこのページのために書き下ろしたコードです。</p>
+</div>
+<section class="ex" id="ex1" aria-labelledby="t1">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">壱</span><p class="tag">流体シミュレーション<br>WebGL2</p></div>
+    <h3 id="t1">なぞれば、流れる。</h3>
+    <p>流体の運動方程式(ナビエ–ストークス方程式)を、GPUの上で毎フレーム解いています。移流・渦・圧力の計算を重ねて、墨流しのような渦が生まれます。指やマウスでなぞってください。</p>
+    <div class="ctl">
+      <button class="btn" type="button" id="fl-drop">墨を落とす</button>
+      <button class="btn" type="button" id="fl-clear">水を替える</button>
+    </div>
+    <ul class="meta">
+      <li>速度の格子 <b data-k="fl.grid">–</b></li>
+      <li>圧力の反復 <b data-k="fl.iter">–</b></li>
+      <li>描画パス <b data-k="fl.pass">–</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-fluid" role="img" aria-label="色のついた流体が渦を巻く実演。なぞるとかき混ぜられます。"></canvas>
+    <span class="hint">なぞって、かき混ぜる</span>
+  </div>
+</section>
+
+<section class="ex flip" id="ex2" aria-labelledby="t2">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">弐</span><p class="tag">粒子と文字<br>Canvas 2D</p></div>
+    <h3 id="t2">言葉が、粒になる。</h3>
+    <p>好きな言葉を入れてください。文字の形をその場で読み取り、数千の粒がばねの力で並び直します。ポインターを近づけると、粒はよけます。</p>
+    <div class="field">
+      <label for="mj-in">言葉</label>
+      <input id="mj-in" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ここに入力">
+    </div>
+    <div class="ctl" id="mj-pre">
+      <button class="btn sm" type="button">実力</button>
+      <button class="btn sm" type="button">一枚</button>
+      <button class="btn sm" type="button">こんにちは</button>
+      <button class="btn sm" type="button">∞</button>
+    </div>
+    <ul class="meta">
+      <li>粒の数 <b data-k="mj.n">–</b></li>
+      <li>読み取った点 <b data-k="mj.pts">–</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-moji" role="img" aria-label="たくさんの粒が集まって文字の形をつくる実演。"></canvas>
+    <span class="hint">近づくと、よける</span>
+  </div>
+</section>
+
+<section class="ex" id="ex3" aria-labelledby="t3">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">参</span><p class="tag">布の物理<br>ベルレ積分</p></div>
+    <h3 id="t3">つかめる布。</h3>
+    <p>質点とばねだけでできた布です。風に揺れ、つかめば伸び、強く引けば裂けます。「切る」に切り替えると、なぞった所が切れます。</p>
+    <div class="ctl">
+      <button class="btn" type="button" id="nn-grab" aria-pressed="true">つかむ</button>
+      <button class="btn" type="button" id="nn-cut" aria-pressed="false">切る</button>
+      <button class="btn" type="button" id="nn-reset">張り直す</button>
+    </div>
+    <ul class="meta">
+      <li>質点 <b data-k="nn.pts">–</b></li>
+      <li>ばね <b data-k="nn.links">–</b></li>
+      <li>切れたばね <b data-k="nn.cut">0</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-nuno" role="img" aria-label="朱色の布が風に揺れる実演。つかんで引いたり、切ったりできます。"></canvas>
+    <span class="hint">つかんで、引く</span>
+  </div>
+</section>
+
+<section class="ex flip" id="ex4" aria-labelledby="t4">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">肆</span><p class="tag">音の合成<br>Web Audio</p></div>
+    <h3 id="t4">録音なしで、鳴らす。</h3>
+    <p>このページに録音は1秒も入っていません。発振器とフィルターを組み合わせ、琴に似た音と鼓の音をその場で合成しています。音階は都節。マス目を押すと、作曲できます。</p>
+    <div class="ctl">
+      <button class="btn shu" type="button" id="ot-play" aria-pressed="false">▶ 鳴らす</button>
+      <button class="btn" type="button" id="ot-rand">おまかせ作曲</button>
+      <button class="btn" type="button" id="ot-clear">消す</button>
+    </div>
+    <div class="ctl">
+      <label class="rng" for="ot-bpm">速さ <input id="ot-bpm" type="range" min="60" max="150" step="1" value="96"> <b data-k="ot.bpm">96</b></label>
+    </div>
+    <ul class="meta">
+      <li>録音データ <b>0秒</b></li>
+      <li>残響 <b>乱数から生成</b></li>
+      <li>置いた音 <b data-k="ot.notes">–</b></li>
+    </ul>
+  </div>
+  <div class="stage free rv">
+    <div class="viz"><canvas id="c-oto" role="img" aria-label="鳴っている音の波形と周波数の分布。"></canvas></div>
+    <div class="seq" id="seq" role="group" aria-label="音を置くマス目。横が時間、縦が音の高さです。"></div>
+  </div>
+</section>
+
+<section class="ex" id="ex5" aria-labelledby="t5">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">伍</span><p class="tag">経路の探索<br>A* アルゴリズム</p></div>
+    <h3 id="t5">最短の道を、探す。</h3>
+    <p>ゴールまでの見込みの距離を手がかりに、調べるマスを絞り込む「A*(エースター)探索」です。壁を描いたり、始点と終点を動かしたりすると、道はその場で引き直されます。</p>
+    <div class="ctl">
+      <button class="btn" type="button" id="mc-maze">迷路を作り直す</button>
+      <button class="btn" type="button" id="mc-clear">壁を消す</button>
+      <button class="btn" type="button" id="mc-play">探索をもう一度</button>
+    </div>
+    <ul class="meta">
+      <li>盤面 <b data-k="mc.grid">–</b></li>
+      <li>調べたマス <b data-k="mc.seen">–</b></li>
+      <li>道のり <b data-k="mc.len">–</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-michi" role="img" aria-label="迷路の中で最短の道を探す実演。壁を描いたり、始点と終点を動かしたりできます。"></canvas>
+    <span class="hint">壁を描く ・ 丸を動かす</span>
+  </div>
+</section>
+
+<section class="ex flip" id="ex6" aria-labelledby="t6">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">陸</span><p class="tag">反応拡散系<br>グレイ–スコット模型</p></div>
+    <h3 id="t6">式から、模様が育つ。</h3>
+    <p>2つの物質が反応しながら広がる。それだけの式から、珊瑚や迷路に似た模様が育ちます。条件を切り替えると、模様は別の姿へ移り変わります。なぞると、種をまけます。</p>
+    <div class="ctl" id="my-pre">
+      <button class="btn" type="button" data-f="0.0545" data-kk="0.062" aria-pressed="true">珊瑚</button>
+      <button class="btn" type="button" data-f="0.0367" data-kk="0.0649" aria-pressed="false">分裂</button>
+      <button class="btn" type="button" data-f="0.029" data-kk="0.057" aria-pressed="false">迷路</button>
+      <button class="btn" type="button" data-f="0.039" data-kk="0.058" aria-pressed="false">泡</button>
+      <button class="btn" type="button" id="my-seed">まき直す</button>
+    </div>
+    <ul class="meta">
+      <li>格子 <b data-k="my.grid">–</b></li>
+      <li>計算 <b data-k="my.steps">–</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-moyou" role="img" aria-label="珊瑚や迷路のような模様がゆっくり育つ実演。なぞると種をまけます。"></canvas>
+    <span class="hint">なぞって、種をまく</span>
+  </div>
+</section>
+<div class="part" id="part2">
+  <p class="part-no rv">第二部</p>
+  <h2 class="rv">道具</h2>
+  <p class="part-tx rv">ここからの3つは、世界中の開発者が磨いてきた道具を借ります。重い道具は、あなたがここへ近づいたときに初めて読み込みます。</p>
+</div>
+
+<section class="ex" id="ex7" aria-labelledby="t7">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">漆</span><p class="tag">剛体の物理と3D<br>three.js ・ Rapier</p></div>
+    <h3 id="t7">碁石を、こぼす。</h3>
+    <p>碁石がぶつかり、すべり、重なります。衝突の計算は Rust 製の物理エンジン Rapier(WebAssembly)、質感と影は three.js。盤の木目と線も、その場で描いています。盤の上をなぞると、石をかき分けられます。</p>
+    <div class="ctl">
+      <button class="btn" type="button" id="bt-rain">石を降らせる</button>
+      <button class="btn" type="button" id="bt-sweep">盤を払う</button>
+    </div>
+    <ul class="meta">
+      <li>碁石 <b data-k="bt.n">–</b></li>
+      <li>止まっている石 <b data-k="bt.sleep">–</b></li>
+      <li>物理の計算 <b>毎秒60回</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-butsuri" role="img" aria-label="碁盤の上に黒と白の碁石が降り、ぶつかって重なる実演。なぞると石をかき分けられます。"></canvas>
+    <span class="hint">なぞって、かき分ける</span>
+  </div>
+</section>
+
+<section class="ex flip" id="ex8" aria-labelledby="t8">
+  <div class="txt rv">
+    <div class="hd"><span class="no" aria-hidden="true">捌</span><p class="tag">地球と時刻<br>D3 ・ Natural Earth</p></div>
+    <h3 id="t8">いま、どこが昼か。</h3>
+    <p>地図の投影は D3、陸地の形は Natural Earth の公開データです。太陽の位置は、いまの時刻から天文の式で求めています。朱色の線が昼と夜の境目、その内側の帯が薄明、金色の線は東京からの最短航路です。</p>
+    <div class="ctl">
+      <label class="rng" for="ck-t">時刻をずらす <input id="ck-t" type="range" min="-720" max="720" step="10" value="0"> <b data-k="ck.off">±0時間</b></label>
+      <button class="btn sm" type="button" id="ck-now">いまに戻す</button>
+    </div>
+    <ul class="meta">
+      <li>表示の時刻 <b data-k="ck.time">–</b></li>
+      <li>太陽の真下 <b data-k="ck.sun">–</b></li>
+      <li>東京 <b data-k="ck.tokyo">–</b></li>
+    </ul>
+  </div>
+  <div class="stage rv">
+    <canvas id="c-chikyu" role="img" aria-label="地球儀の上に、いまの昼と夜の境目を描く実演。つかんで回せます。"></canvas>
+    <span class="hint">つかんで、回す</span>
+  </div>
+</section>
+<section class="kumi" id="ex9" aria-labelledby="t9">
+  <div class="kumi-pin">
+    <div class="kumi-hd">
+      <div class="hd"><span class="no" aria-hidden="true">玖</span><p class="tag">縦書きの組版<br>CSS ・ Shippori Mincho</p></div>
+      <div class="rv">
+        <h3 id="t9">縦に、組む。</h3>
+        <p>振り仮名、傍点、縦中横、禁則。日本語の組版を、ブラウザの機能だけで組んでいます。明朝体は、このページで使う <b data-k="glyphs">–</b> 字だけを抜き出して <b data-k="fontkb">–</b> で届けています。下へスクロールすると、左へ読み進みます。</p>
+      </div>
+    </div>
+    <div class="kumi-track" id="kumi-track" tabindex="0" role="region" aria-label="縦書きの本文。夏目漱石『草枕』の冒頭">
+      <!-- kumihan:start -->
+      <div class="kumi-text">
+        <p class="ttl">草枕</p>
+        <p class="by">夏目漱石<span class="seal" aria-hidden="true">一枚</span></p>
+        <p><ruby>山路<rt>やまみち</rt></ruby>を登りながら、こう考えた。</p>
+        <p><ruby>智<rt>ち</rt></ruby>に働けば<ruby>角<rt>かど</rt></ruby>が立つ。<ruby>情<rt>じょう</rt></ruby>に<ruby>棹<rt>さお</rt></ruby>させば流される。意地を<ruby>通<rt>とお</rt></ruby>せば<ruby>窮屈<rt>きゅうくつ</rt></ruby>だ。<em>とかくに人の世は住みにくい</em>。</p>
+        <p>住みにくさが<ruby>高<rt>こう</rt></ruby>じると、安い所へ引き越したくなる。どこへ越しても住みにくいと<ruby>悟<rt>さと</rt></ruby>った時、詩が生れて、<ruby>画<rt>え</rt></ruby>が出来る。</p>
+        <p>人の世を作ったものは神でもなければ鬼でもない。やはり向う三軒<ruby>両隣<rt>りょうどな</rt></ruby>りにちらちらするただの人である。ただの人が作った人の世が住みにくいからとて、越す国はあるまい。あれば人でなしの国へ行くばかりだ。人でなしの国は人の世よりもなお住みにくかろう。</p>
+        <p>越す事のならぬ世が住みにくければ、住みにくい所をどれほどか、<ruby>寛容<rt>くつろげ</rt></ruby>て、<ruby>束<rt>つか</rt></ruby>の<ruby>間<rt>ま</rt></ruby>の命を、束の間でも住みよくせねばならぬ。ここに詩人という天職が出来て、ここに画家という使命が<ruby>降<rt>くだ</rt></ruby>る。あらゆる芸術の士は人の世を<ruby>長閑<rt>のどか</rt></ruby>にし、人の心を豊かにするが<ruby>故<rt>ゆえ</rt></ruby>に<ruby>尊<rt>たっ</rt></ruby>とい。</p>
+        <p class="note">夏目漱石『草枕』の冒頭。明治<span class="tcy">39</span>年(一九〇六年)発表。本文と振り仮名は青空文庫による。傍点は引用者。</p>
+      </div>
+      <!-- kumihan:end -->
+    </div>
+    <div class="kumi-ft">
+      <div class="kumi-bar" aria-hidden="true"><i></i></div>
+      <p>右から左へ ― 縦スクロールが、頁を繰る手になります</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="fin" id="fin" aria-labelledby="tfin">
+  <div class="hd rv"><span class="no" aria-hidden="true">結</span><p class="tag">内訳<br>いま測った値</p></div>
+  <h2 id="tfin" class="rv">ここまで、一枚。</h2>
+  <p class="rv">下の数字のうち通信にかかわるものは、いまあなたのブラウザが測った値です。部品も書体も、すべてこのページと同じ場所から届けています。外部と通信するのは、アクセス解析と広告だけです。</p>
+  <dl class="spec rv">
+    <div><dt>ページ</dt><dd>1<small>枚</small></dd></div>
+    <div><dt>実演</dt><dd><span data-k="all">–</span><small>個</small></dd></div>
+    <div><dt>自作のコード</dt><dd><span data-k="own">–</span><small>行</small></dd></div>
+    <div><dt>読み込んだ量</dt><dd><span data-k="bytes">–</span></dd></div>
+    <div><dt>通信した回数</dt><dd><span data-k="reqs">–</span><small>回</small></dd></div>
+    <div><dt>外部への通信(解析と広告)</dt><dd><span data-k="ext">0</span><small>回</small></dd></div>
+    <div><dt>動いている実演</dt><dd><span data-k="live">0</span><small>/ <span data-k="all">–</span></small></dd></div>
+  </dl>
+  <h3 class="cred-h rv">借りた道具と素材</h3>
+  <ul class="cred rv">
+    <li><b>three.js</b><span>3Dの描画</span><small>MIT</small></li>
+    <li><b>Rapier</b><span>剛体の物理</span><small>Apache-2.0</small></li>
+    <li><b>D3 ・ TopoJSON</b><span>地図の投影と形の復元</span><small>ISC</small></li>
+    <li><b>Natural Earth</b><span>陸地の形</span><small>パブリックドメイン</small></li>
+    <li><b>Shippori Mincho</b><span>明朝体</span><small>SIL OFL 1.1</small></li>
+    <li><b>青空文庫</b><span>『草枕』の本文</span><small>著作権の保護期間満了</small></li>
+    <li><b>Vite</b><span>組み立て</span><small>MIT</small></li>
+  </ul>
+  <div class="colophon">
+    <span>設計・文章・コード ― Claude</span>
+    <span>2026年11月</span>
+  </div>
+</footer>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
+  </filter>
+</svg>
+</body>
+</html>

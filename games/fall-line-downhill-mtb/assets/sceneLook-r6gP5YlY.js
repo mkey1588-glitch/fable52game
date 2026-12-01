@@ -1,0 +1,1 @@
+var e=null,t=0;function n(n){e=n,t++}function r(){return e}function i(){return t}var a=null;function o(e){a=e}function s(){return a}var c=null;function l(e){c=e}function u(){return c}export{l as a,i,s as n,o,r,n as s,u as t};
