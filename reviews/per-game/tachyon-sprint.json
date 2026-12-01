@@ -1,0 +1,48 @@
+{
+  "slug": "tachyon-sprint",
+  "title": "Tachyon Sprint",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Vanilla DOM",
+    "WebGPU"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.5,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "入口重定向至缺失 ../v2/ 目录，本地 404 白屏导致赛车无法运行。",
+  "codeReview": {
+    "architecture": "本地镜像仅抓到 2 个文件（共 30.0 KB）：根目录 index.html（637 B）只包含一段 meta refresh 与 location.replace(\"../v2/\" + location.search + location.hash) 重定向桩代码；另一文件 __origin__/race/v2/config.js（29.3 KB，59 行可读源码）是工程化较好的版本发布配置文件，定义了 window.TACHYON_DEPLOY（指向 CloudFront CDN、uat4.mixar.app/api/v1/race 排行榜与 PostHog 埋点），并通过劫持 window.fetch 与 window.assetUrl 将 Bevy/WASM 相对资源路径映射到带内容哈希的发布文件。",
+    "strengths": [
+      "__origin__/race/v2/config.js 注释极清晰且部署解耦设计良好：集中管理分享地址、CDN 前缀、哈希资源映射表及 CORS 无凭证策略，方便协作者一键切换独立部署。"
+    ],
+    "issues": [
+      "镜像缺失全部游戏本体：原站 /race/v1/ 自动跳转至 /race/v2/，而本地抓取未跟随并落盘 v2 目录下的 Bevy WASM 程序、WebGPU 着色器及赛车模型资源。",
+      "相对路径跳转在本地多游戏目录结构下直接越界：../v2/ 被解析为 /games/v2/，触发 404 导致彻底无法启动。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，虽然页面壳读取到 62 FPS，但 pixelDiffPct 为 0%、Console 报错 1 条 404（请求 /games/v2/ 返回 Not Found），整个游戏从未加载。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全一致，均为刺眼纯白背景左上角仅显示一行黑色等宽文字“Game 'v2' is not available locally”，无任何 3D 画面、赛车模型或 HUD。",
+    "gameplayAndFeel": "由于核心 WebGPU 引擎与 Bevy 编译产物完全缺失，作者宣传的自研 WebGPU 赛车物理、加速感与赛道体验在本地均无法评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正抓包或构建目标地址，直接以最终版本目录（/race/v2/ 及其 CloudFront CDN 静态清单）为入口完整打包 WASM、着色器与赛车资产，消除 ../v2/ 相对跳转断链。",
+      "在 config.js 的 window.TACHYON.base 中支持纯本地相对路径 ./ 离线回退，避免强依赖外网 CDN。"
+    ],
+    "midTermP1": [
+      "为离线或内网运行环境增加 uat4.mixar.app 排行榜接口失败时的本地 localStorage 圈速兜底，并增加 WebGPU 不支持时的友好降级提示页。"
+    ],
+    "longTermP2": [
+      "利用现有的哈希清单与 assetUrl 管线封装自包含的离线 PWA 发布包，兼顾多赛道扩展与跨浏览器 WebGL2 回退支持。"
+    ]
+  }
+}

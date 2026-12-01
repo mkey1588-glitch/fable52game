@@ -1,0 +1,56 @@
+{
+  "slug": "undertow-y8xvs5",
+  "title": "Undertow",
+  "categories": [
+    "racing",
+    "simulation"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r180)",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "暴雨夜港拖拽模拟佳作，物理子步、拖拽张力与纯合成声景结合紧实，完成度极高。",
+  "codeReview": {
+    "architecture": "基于 Saltline 引擎的单文件（1.71 MB，8,190 行），包含 Three.js r180 WebGL2 渲染内核、纯代码 Web Audio 合成器 window.UTAudio 以及未压缩的拖船核心系统。业务涵盖 5 个剧情章节（castoff、flotsam、knock、channel、lee）与无尽 Storm Shift 模式，集成浮力姿态同步（syncBody/seaH）、3 次子步物理引擎（physStep）与 200×200 Canvas 雷达（drawRadar）。",
+    "strengths": [
+      "极其优秀的纯 Web Audio 音频工程（UTAudio）：挂载动态压缩器（DynamicsCompressor）与 WaveShaper 饱和塑形，动态驱动主机轰鸣、风暴风浪、缆绳绷紧呻吟、集装箱敲击水听声纳（setKnock/ping）及渡轮汽笛。",
+      "扎实的拖曳与水动力建模：physStep() 每帧执行 3 次子步积分，真实计算纵横水阻、风浪推力、弹簧拖缆拉力（tow.F）及超过安全阈值后的断缆应力（snapLine），并配有驳船吊机平滑起吊动画（updateLifts）。",
+      "完备的工程防护：99 处 dispose 资源释放、visibilitychange 暂停静音衰减、指针锁定及报错兜底、DPR 限制及完整的移动端虚拟摇杆与按键支持。"
+    ],
+    "issues": [
+      "静态分析提示主循环外层与内层分离（hasDeltaClamp=false/fixedStep=false），虽然 Saltline 外层使用 Math.min(d, 0.05) 钳位，但在极端掉帧下 physStep 子步仍依赖可变 dt。",
+      "单文件 1.71 MB 将底层引擎与剧情逻辑紧密耦合，且存在 10 处 innerHTML 界面文本注入，不利于大规模章节增量扩展。",
+      "主界面进入需用户交互后解锁 Web Audio 上下文，在无头自动化或静音浏览场景下初次声画同步存在轻微延迟。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，稳定跑满 57 FPS，pixelDiffPct 达 87.24%，nonBlankPct 为 100%，零 Console 错误、零 Page Error 与零 404，整体运行稳如磐石。",
+    "visualAndHud": "01_initial.png 为极简压抑的暗黑加载页（「UNDERTOW / WAITING FOR FIRST LIGHT」），氛围营造直切主题。02_active.png 进入暴雨夜晚的港口实时画面：斜织雨丝、深沉翻涌的水面纹理、港口龙门吊与货轮轮廓、克制的琥珀金高亮主菜单（BEGIN / CHAPTERS / STORM SHIFT）以及底部键位图例排版极佳，视觉质感在网页 3D 游戏中属一流水准。",
+    "gameplayAndFeel": "从穿门控船、打捞浮箱、听水听声纳营救被困男孩 Nico，到清理航道及顶住停电渡轮 Albatross 撞向防波堤，五幕剧情张力十足；无尽 Storm Shift 模式进一步提供三命高压循环。拖拽缆绳需控制油门避免过载崩断（超过约 40 米或拉力过载会断裂），拖船惯性、转舵延迟与波浪摇晃带来了令人信服的船舶操纵手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 physStep() 引入固定物理步长累加器，确保低帧率设备上弹簧拖缆与船体碰撞的稳定性一致。",
+      "在拖缆张力接近临界断缆（r > 0.85）时增加船尾缆绳高亮/火花粒子预警，减少新手因未听清语音而频繁断缆的挫败感。"
+    ],
+    "midTermP1": [
+      "将 UI 文本渲染从 innerHTML 迁移至声明式 DOM 节点更新，并按章节或资源模块拆分源码工程。",
+      "在 Storm Shift 无尽模式中加入随机港口突发事件（如能见度骤降大雾、浮标熄灭、多箱连锁漂流）与高分回放。"
+    ],
+    "longTermP2": [
+      "扩展多艘特性各异的可解锁拖船（如双推进全回转拖轮、破冰/消防援救艇）及双船协同拖拽大型货轮的挑战关卡。",
+      "接入本地/云端成绩榜与章节速通评级（S/A/B 级评价体系），提升二周目重玩价值。"
+    ]
+  }
+}

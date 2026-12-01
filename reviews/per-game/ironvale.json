@@ -1,0 +1,51 @@
+{
+  "slug": "ironvale",
+  "title": "Ironvale",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.0,
+    "codeQuality": 6.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "网页端难得的帝国式三时代 3D 即时战略作品，内容体量惊人但帧率与体积偏重。",
+  "codeReview": {
+    "architecture": "项目由 5 个文件构成（index.html 自动跳转至 500.8 KB 的压缩核心页 ironvale.html，引入 589.3 KB 的 lib/three.min.js 与高达 11.28 MB 的混淆模型包 models/core.js，总计约 12.1 MB）。围绕经典 RTS 架构实现了 3 条战役线（共 10 章，首章可玩）与遭遇战（Skirmish）、三时代演进（Settlement → Feudal → Iron）、四类资源经济、村民自动作业（AUTO-WORK）、驻军与箭塔防御、战争迷雾、天气系统及奇观倒计时胜利条件。",
+    "strengths": [
+      "在单浏览器环境内完整搭建出高度成熟的经典 RTS 闭环，涵盖科技树建筑前置（如升级封建时代需 400 食物及两座特定采集建筑）、编年史、快捷键映射（R/T/Y/F/G/H/C）与 8 步新手引导。",
+      "美术资源整合度高，利用 poly.pizza CC0/CC-BY 资产拼装出极具秋日森林氛围的城镇中心、农田、鹿雕像与栅栏场景。"
+    ],
+    "issues": [
+      "资源载荷与渲染性能负担重：models/core.js 单体文件高达 11.28 MB（占总包体 89%），且进入实际战局后右上角自测帧率仪直接跌至 27 fps；缺少 DPR 钳制（hasDprClamp: false）与几何/材质销毁（disposeCount: 0）。",
+      "系统工程能力缺口明显：完全没有 Web Audio 音效（hasAudioApi: false）；未检测到标准窗口 resize 处理与页面失焦暂停（hasVisibilityPause: false）；仅支持桌面键鼠（hasTouchSupport: false），未对触控屏做交互降级。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 下虽无 Console/Page Error 与 404 且测试框架录得平均 47 FPS，但进入 02_active.png 实际战局视图时游戏内建帧率显示已降至 27 fps；点击「Play」后场景完全切入战役地图，nonBlankPct 99.83%，pixelDiffPct 为 85.17%。",
+    "visualAndHud": "01_initial.png 在秋叶彩林与蓝顶城镇中心的实时 3D 环绕背景上叠加古铜金边框选关面板，Campaign/Skirmish 页签与四章进度状态清晰；02_active.png 展示第一章「The Green Vale」任务简报弹窗与完整 RTS HUD：顶部四项资源、人口、时代、天气（Clear）、闲置村民/部队计数、自动采集开关与 27 fps 指示条一目了然，底部城镇中心（2880/2880 HP）信息卡、指令快捷键格与右下带视野锥的战争迷雾小地图专业度极高，唯独未探索区域迷雾过于漆黑，削弱了初期视野明亮度。",
+    "gameplayAndFeel": "融合采集、造屋、爆兵、驻防箭塔与奇观胜利的玩法深度在网页小游戏中罕见其匹，引导提示（Step 1 of 8）与「AUTO-WORK ON」降低了上手门槛；但 27 fps 下的镜头拖拽略显沉滞，且全程缺乏点击确认音、伐木采矿与交战号角声，操作反馈不够清脆。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "排查并治理战局 27 FPS 性能瓶颈：合并静态树木/矿石为 InstancedMesh、限制渲染器 DPR 上限至 1.5、降低战争迷雾与阴影贴图的每帧重绘频率。",
+      "补充 Web Audio API 基础选中、建造落成、警报号角音效，并加上 window resize 自适应与失焦暂停。"
+    ],
+    "midTermP1": [
+      "将 11.28 MB 的 models/core.js 拆分为按章节或时代按需流式加载的独立 glTF 分包，大幅缩短首屏等待。",
+      "优化战争迷雾边缘过渡与灰暗色调以提升地形可读性，并加入 localStorage 战役关卡进度与局内快速存档。"
+    ],
+    "longTermP2": [
+      "基于现有 Skirmish 遭遇战引擎拓展异步局域网/WebSocket 双人对战与地图编辑器。",
+      "在其余两大阵营（Windrider Clans、Stoneholt Clans）实现差异化兵种科技树与独特英雄技能。"
+    ]
+  }
+}

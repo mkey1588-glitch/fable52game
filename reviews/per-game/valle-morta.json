@@ -1,0 +1,52 @@
+{
+  "slug": "valle-morta",
+  "title": "Valle Morta",
+  "categories": [
+    "shooter",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 5.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "底层Three.js丧尸FPS工程架构雄厚，但试玩时terrain.json 404未容错导致启动JSON解析崩溃黑屏。",
+  "codeReview": {
+    "architecture": "全包 43 个文件（约 40.7 MB，压缩后的 Vite 构建产物，含 index-fIOWaokJ.js 531 KB、materials-DWzFYslB.js 370 KB、three.core-BF58tRDi.js 383 KB、buildings-B0J9usXZ.js 93 KB、vegetation-CENY9OW5.js 57 KB、water-ywNFRIXT.js 11 KB 及高度/遮罩图与 11.6 MB 的 heli.glb）。核心实现扎实：buildings 模块采用 2D 纹理数组打包（uBCol/uBNrm）与高度混合（vmBlend）；主模块含 3D Worley+Perlin FBM 体积云（Rt/zt）、武器控制器 Tc（开镜着色器、脚架展开、程序化换弹与拉栓同步、枪口焰与弹道追踪），以及丧尸系统 Zc（Uc 流场寻路网格、Ic 十段骨骼胶囊射线命中判定、Bc 顶点抽稀 LOD 与四类丧尸行为树）。",
+    "strengths": [
+      "具备准商业级 WebGL FPS 骨架：骨骼胶囊分层伤害判定、网格流场寻路、LOD 抽稀与纹理数组打包极大提升了大场景性能上限。",
+      "工程容错意识与资源管理较好，内置了占位枪械（_placeholder）、轻量清单模式（./assets/m/manifest.json）以及 140 处 dispose 与 DPR 限制/可见性暂停。"
+    ],
+    "issues": [
+      "启动链路存在致命脆弱点：当 ./assets/terrain/terrain.json 在试玩时返回 404（响应体为纯文本 \"File not found\"）时，加载器未先校验 res.ok 便直接按 JSON 解析，导致在“Raising the mountains”阶段抛出 SyntaxError 中断启动。",
+      "静态检查显示指针锁定缺少 pointerlockerror 监听，缺少显式 resize 监听，且初期镜像缺失 heli.glb 与 terrain.json（后续才补齐抢救）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管遥测中 runtimeStatus 记为 playable_with_warnings（空闲帧率 62 FPS），但 pixelDiffPct 为 0%，控制台同时出现 404 报错（heli.glb 与 terrain.json）以及未捕获的 SyntaxError: Unexpected token 'F', \"File not f\"... is not valid JSON。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均呈纯黑错误屏，仅左上角显示红色 SyntaxError 文本；DOM 文本快照虽能读取隐藏在加载层下的操作键位提示（WASD/Shift/C/Z/V/H/F 与弹药/血量数值），但实测画面完全未能进入 3D 山谷场景。",
+    "gameplayAndFeel": "由于地形初始化在 JSON 解析阶段即发生致命异常，本次记录的本地实测完全无法体验第一人称射击、战术姿态切换、绷带治疗及丧尸潮生存玩法。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在请求 terrain.json 时严格校验 response.ok 与 Content-Type，404 时降级使用默认程序化高度场参数避免启动崩溃，并用已抢救落盘的 terrain.json 与 heli.glb 重跑实测验证。",
+      "为 pointerLock 补充 pointerlockerror 降级提示与显式窗口 resize 监听。"
+    ],
+    "midTermP1": [
+      "对 11.6 MB 的 heli.glb 与多张 8 MB 地形高度图增加分块流式加载或 Draco/KTX2 压缩，显著缩短首屏下载耗时。"
+    ],
+    "longTermP2": [
+      "扩展本地波次难度预设、武器配件持久化存档与发布前静态资源完整性自动化校验。"
+    ]
+  }
+}

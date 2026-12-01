@@ -1,0 +1,20 @@
+{
+  "name": "fable52-local-arcade",
+  "version": "1.0.0",
+  "description": "Local replica of fable52.games (aiarcade.games) with mirrored games, automated playtests, static analysis, and per-game reviews.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node scripts/vercel_build.mjs",
+    "scrape": "node scripts/01_scrape_catalog.mjs",
+    "download": "node scripts/02_download_games.mjs",
+    "playtest": "node scripts/03_dynamic_capture.mjs",
+    "analyze": "node scripts/04_static_analyze.mjs",
+    "compile-reports": "node scripts/05_compile_reports.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "cheerio": "^1.0.0",
+    "playwright-core": "^1.50.0"
+  }
+}

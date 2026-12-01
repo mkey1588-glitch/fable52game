@@ -1,0 +1,23 @@
+{
+  "slug": "uno-com-escada-a-fiat-uno-with-a",
+  "title": "Uno com Escada: a Fiat Uno with a ladder on a race circuit",
+  "version": "v2",
+  "p0Completed": [
+    "Added friendly, styled WebGPU capability check & fallback card (#gpuFallback) with clear launch guidance, retry button, trilingual labels, and an interactive 120 Hz offline telemetry simulator while keeping the full WebGPU engine untouched when supported.",
+    "Enhanced document.visibilitychange & pagehide pause handling to clear held/touch/gamepad inputs, suspend Web Audio synth immediately when hidden, resume cleanly only when active, and reliably hide the 'gerando cenário...' (#msg) overlay on the first rendered frame.",
+    "Added an Always-On compact Rally Telemetry HUD (#rallyHud) showing km/h, gear/RPM bar, current/best lap timers, live Roof-Ladder aero drag badge (+14.5% share in N), condition & opponent gap badges, responsive multi-touch mobile controls (#touchControls), and PT / 中文 / EN trilingual toggle.",
+    "Added adaptive DPR capping and frame-time quality scaling (Auto / High / Eco) with throttled cubemap & far shadow cascade updates in Eco mode."
+  ],
+  "p1Completed": [
+    "Surfaced the AI Rival & Ghost Best-Lap Time-Trial Opponent directly in the HUD and menu (#v2Bar / #segRival), reusing the procedural Fiat Uno + roof ladder GPU meshes with distinct racing red / ghost gold liveries (O.p0.w), non-blocking kinematics, 10 Hz circular-buffer best-lap ghost recording, and live HUD time gap.",
+    "Added Track Condition toggle (Dry Asphalt vs Wet Post-Rain) wired both to the mat_track WGSL wetness channel (F.car2.y + in.col.g) for circuit-wide puddles/reflections and to 4-wheel tire grip (computeTrackGripMultiplier) and wet spray particles.",
+    "Persisted best lap times, top speeds, and lap counts per track condition (dry / wet) in localStorage ('unoescada.v2.laps') with safe try/catch parsing, legacy 'uno-melhor' migration, and finite bounds validation."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

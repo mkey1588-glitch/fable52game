@@ -1,0 +1,54 @@
+{
+  "slug": "mirror-earth",
+  "title": "Mirror Earth",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受限于跨域 iframe 安全策略拦截，本地镜像仅显示报错占位页，核心玩法无法加载。",
+  "codeReview": {
+    "architecture": "本地抓取到的 81 个文件（总计约 10 MB，JS 高度混淆压缩）实质为 Spawn 平台的 Next.js 宿主壳页面（`__origin__/_next/static/immutable/chunks/...`）及引导脚本（`_ready/early-plate.js` 等）。`index.html` 中通过 `<iframe>` 嵌套远程地址 `https://earth-play.spawnfile.io/` 承载实际 WebGPU 地球与实时天气交互程序，宿主壳自身还包含 WebSocket、WebRTC、`getUserMedia` 与 Pointer Lock 通信桥接逻辑。",
+    "strengths": [
+      "Next.js 宿主壳前端框架完整，具备自适应 Resize、页面可见性监听、`localStorage` 状态存储及基于 `dtClamp` 的平台循环适配代码。",
+      "原始设计意图具备前瞻性（结合 WebGPU 行星级可破坏地貌与实时天气同步），且为宿主嵌入保留了统一的侧边栏与分享交互壳层。"
+    ],
+    "issues": [
+      "致命运行阻塞：核心游戏域 `https://earth-play.spawnfile.io/` 响应头设置了严格的 CSP `frame-ancestors 'self' https://www.spawn.co https://spawn.co`，导致本地任何非 `spawn.co` 域名下的 `<iframe>` 嵌入均被浏览器直接拒连拦截。",
+      "静态指标存在多处隐患：`hasDprClamp=false`、`hasPointerLockError=false` 且 `innerHtmlCount=17`，同时强依赖远程专有后端/静态域分发，脱离原始平台域名后无法独立离线运行。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然自动化检测因宿主 Next.js 壳页面完成渲染而将其标为 `playable_with_warnings`（外壳空转帧率 63 FPS、零 404），但 Console 明确报出关键安全拦截错误：`Framing 'https://earth-play.spawnfile.io/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://www.spawn.co https://spawn.co\"`，导致核心游戏子页面根本未能建立连接。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 均完全一致地呈现大面积浅灰色浏览器错误页，屏幕中央仅显示断页图标与报错文字 `earth-play.spawnfile.io refused to connect.`，右侧边缘悬浮 3 个 Spawn 平台侧栏图标，没有任何 3D 地球渲染或游戏 HUD 元素。",
+    "gameplayAndFeel": "由于核心玩法 iframe 被 CSP `frame-ancestors` 策略彻底拦截，本地环境下完全无法进入地球场景、无法体验移动、破坏地貌或实时天气效果，实际可玩性与交互手感度为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "解除对 Spawn 平台 `<iframe>` 嵌套架构的强依赖，直接将 `earth-play.spawnfile.io` 对应的 WebGPU 核心包构建为可独立同源部署的静态资源，或改用直连入口链接跳转。",
+      "在独立运行入口补齐 WebGPU 不支持时的 WebGL2 降级提示与明确的加载失败重试按钮，避免出现裸露的浏览器拒绝连接错误页。"
+    ],
+    "midTermP1": [
+      "为地球天气同步接口提供离线/降级预设天气包（晴朗、暴雨、极光等），在外部气象 API 不可达时仍可体验核心地貌破坏循环。",
+      "补全 DPR 上限限制（`Math.min(window.devicePixelRatio, 2)`）与 `pointerlockerror` 容错处理，清理多余的 `innerHTML` 拼接逻辑。"
+    ],
+    "longTermP2": [
+      "剥离平台级多余的 WebRTC/摄像头冗余权限声明，将产品拆分为轻量化单页 WebGPU 沙盒引擎与可选的多人房间扩展。",
+      "在开源或独立托管前提下开放地球破坏模组（如陨石、气候灾难模拟器），强化长线探索与沙盒创造价值。"
+    ]
+  }
+}

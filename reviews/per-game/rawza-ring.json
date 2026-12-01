@@ -1,0 +1,53 @@
+{
+  "slug": "rawza-ring",
+  "title": "Rawza Ring",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "基于真实 OSM 路网与自绘马赛克清真寺打造的黄金时刻街道赛标杆。",
+  "codeReview": {
+    "architecture": "项目共 33 个文件（约 2.42 MB、3816 行清晰未混淆 ES Module），以真实 OpenStreetMap 提取数据 data/map.json（490.4 KB，含 351 条街道与 8046 座建筑轮廓）构建马扎里沙里夫蓝色清真寺周边 2.77 km 环线。核心模块包括 collision.js（CELL=16 空间哈希网格 CSR 碰撞加速与 Surface 路面距离场）、vehicle.js（120 Hz 子步漂移与三点车身碰撞）、shrine.js（Canvas 程序化伊斯兰星纹马赛克与车削穹顶）、audio.js（DynamicsCompressor + WaveShaper 多谐波引擎、立体声与多普勒频移）以及后期接入的 billboards.js/live.js。",
+    "strengths": [
+      "空间数据结构与图形工艺俱佳：collision.js 的均匀空间哈希将 8046 栋建筑多边形查询降为常数级；shrine.js 通过 drawMosaic()、archPath() 与 domeGeo() 在代码中精雕细琢出极具地域辨识度的蓝色清真寺建筑群。",
+      "全链路 Web Audio 声场设计突出：audio.js 不仅合成玩家车辆的多谐波引擎，还为 3 名 AI 对手配备了基于相对闭合速度的简易多普勒频移与左右声像定位，并叠加了胎噪、风噪与砂石路噪。"
+    ],
+    "issues": [
+      "本地存储与资源释放不完整：未使用 localStorage 保存个人最佳圈速（hasLocalStorage: false），且全局 disposeCount 仅 3；main.js 采用 Math.round(dt * 120) 动态拆分子步而非标准余数累加器。",
+      "后加运营脚本存在外部与冗余依赖：live.js 依赖外网 Firebase RTDB 统计在线人数；billboards.js 在路边植入了 4 组频道推广视频与图片（media/bb_*.mp4/.jpg），静态扫描出现 8 个 js/media/* 404（运行时由根目录加载兜底）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 下以 61 FPS 流畅运行，Console/Page Error 与本地 404 均为 0，nonBlankPct 100%。点击「START RACE」后画面切换明显，pixelDiffPct 达 88.22%。",
+    "visualAndHud": "01_initial.png 以黄金时刻暖霞中的环绕航拍开局，中央半透明启动卡采用英语/波斯语双语排版，底部注明 351 条真实街道与 8046 个建筑轮廓及「1 player online now」实时状态；02_active.png 进入起跑倒计时「1」，左侧蓝色清真寺双宣礼塔与琉璃马赛克拱门极其醒目，顶部中央双语路名牌（Rawza Ring Boulevard / بلوار گرد روضه）及 18/18 检查点计数、右上角叠加真实街道网格的小地图与右下角机械指针式时速表兼具美感与高可读性。",
+    "gameplayAndFeel": "三圈 18 检查点街道赛节奏紧凑，Space 手刹可将后轮抓地力从 17.5 骤降至 5.5 实现爽快漂移过弯；main.js 加入了基于进度差的 AI 橡皮筋微调（bias/power）以保持缠斗张力，C 键多视角切换、R 键一键回溯检查点与横屏触控适配齐全。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "接入 localStorage 持久化玩家单圈与总赛时最佳纪录，并在结算页增加与自身最佳圈的差值对比。",
+      "为 live.js 的 Firebase 请求和 billboards.js 的 MP4 视频加载增加更温和的离线降级与预加载节流，避免弱网环境下占用带宽。"
+    ],
+    "midTermP1": [
+      "将 120 Hz 子步拆分改为标准固定步长余数累加器，并增加日落/正午/夜赛多时段光照切换及车灯照明效果。",
+      "在赛道关键直角弯前增设更明显的路边反光减速标识，减少高速误入旁街的概率。"
+    ],
+    "longTermP2": [
+      "将 OSM 地图解析管线抽象为通用城市赛道生成器，支持玩家导入或选择不同历史古城地标举办街头赛。",
+      "基于已接入的 Firebase 基础设施扩展轻量异步鬼车数据上传与地区排行榜。"
+    ]
+  }
+}

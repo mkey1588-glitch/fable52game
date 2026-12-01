@@ -1,0 +1,154 @@
+=== CODE DIGEST: graveyard-shift ===
+Files: 2 | Total Bytes: 2510989 (2452.1 KB) | Lines: 10238 | Minified: true
+Engines: Three.js (187), WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=140, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (2447.7KB), _vercel/insights/script.js (4.4KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 10140 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+--- [index.html <script #2>] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [index.html <script #3>] (10180 lines, skipped 45 minified lines) ---
+1: 
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,MU=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+8: #endif`,BU=`#ifdef USE_ALPHAHASH
+9: 	const float ALPHA_HASH_SCALE = 0.05;
+10: 	float hash2D( vec2 value ) {
+11: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+12: 	}
+13: 	float hash3D( vec3 value ) {
+14: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+15: 	}
+16: 	float getAlphaHashThreshold( vec3 position ) {
+17: 		float maxDeriv = max(
+18: 			length( dFdx( position.xyz ) ),
+19: 			length( dFdy( position.xyz ) )
+20: 		);
+21: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+22: 		vec2 pixScales = vec2(
+23: 			exp2( floor( log2( pixScale ) ) ),
+24: 			exp2( ceil( log2( pixScale ) ) )
+25: 		);
+26: 		vec2 alpha = vec2(
+27: 			hash3D( floor( pixScales.x * position.xyz ) ),
+28: 			hash3D( floor( pixScales.y * position.xyz ) )
+29: 		);
+30: 		float lerpFactor = fract( log2( pixScale ) );
+31: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+32: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+33: 		vec3 cases = vec3(
+34: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+35: 			( x - 0.5 * a ) / ( 1.0 - a ),
+36: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+37: 		);
+38: 		float threshold = ( x < ( 1.0 - a ) )
+39: 			? ( ( x < a ) ? cases.x : cases.y )
+40: 			: cases.z;
+41: 		return clamp( threshold , 1.0e-6, 1.0 );
+42: 	}
+43: #endif`,HU=`#ifdef USE_ALPHAMAP
+44: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+45: #endif`,WU=`#ifdef USE_ALPHAMAP
+46: 	uniform sampler2D alphaMap;
+47: #endif`,VU=`#ifdef USE_ALPHATEST
+48: 	#ifdef ALPHA_TO_COVERAGE
+49: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+50: 	if ( diffuseColor.a == 0.0 ) discard;
+51: 	#else
+52: 	if ( diffuseColor.a < alphaTest ) discard;
+53: 	#endif
+54: #endif`,qU=`#ifdef USE_ALPHATEST
+55: 	uniform float alphaTest;
+56: #endif`,GU=`#ifdef USE_AOMAP
+57: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+58: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+59: 	#if defined( USE_CLEARCOAT ) 
+60: 		clearcoatSpecularIndirect *= ambientOcclusion;
+61: 	#endif
+62: 	#if defined( USE_SHEEN ) 
+[Slice lines 4258..4323 of 10140 readable lines]
+4269: 		float fade = gsEdgeFade( p.xy ) * ( 1.0 - smoothstep( 0.92, 1.0, p.z ) );
+4270: 		if ( fade <= 0.0 || p.z <= 0.0 ) return 1.0;
+4271: 		vec2 texel = 1.0 / mapSize;
+4272: 		vec2 grad = gsPlaneGradient( p.xy, p.z );
+4273: 		float gMax = GS_MAX_SLOPE / ( uvPerMetre * depthRange );
+4274: 		grad *= min( 1.0, gMax / max( length( grad ), 1e-9 ) );
+4275: 		float bias = 0.008 / depthRange + 0.15 * ( abs( grad.x ) + abs( grad.y ) ) * texel.x;
+4276: 		float phi = gsNoise( gl_FragCoord.xy ) * 6.2831853;
+4277: 
+4278: 		float searchR = clamp( tanAngle * 10.0 * uvPerMetre, 2.0 * texel.x, 0.02 );
+4279: 		float sum = 0.0; float n = 0.0;
+4280: 		for ( int i = 0; i < GS_BLOCKER_TAPS; i ++ ) {
+4281: 			vec2 c = gsTexelCentre( p.xy + gsDisk( i, GS_BLOCKER_TAPS, phi ) * searchR, mapSize );
+4282: 			float zb = texture2D( map, c ).r;
+4283: 			float zr = p.z + dot( grad, c - p.xy ) - bias;
+4284: 			if ( zb < zr ) { sum += zb; n += 1.0; }
+4285: 		}
+4286: 		// No blocker among the search taps is not proof of light: the rotated, texel-snapped search
+4287: 		// misses a thin or just-touching occluder on some pixels and finds it on their neighbours,
+4288: 		// which drew contact shadows as a dotted screen. One bilinear comparison at the pixel's own
+4289: 		// position settles those pixels smoothly (four fetches; open ground still leaves here lit).
+4290: 		if ( n < 0.5 ) {
+4291: 			vec2 st0 = p.xy * mapSize - 0.5; vec2 f0 = fract( st0 ); vec2 c0 = ( floor( st0 ) + 0.5 ) * texel;
+4292: 			float l0 = mix( mix( GS_MOON_CMP( c0 ), GS_MOON_CMP( c0 + vec2( texel.x, 0.0 ) ), f0.x ),
+4293: 				mix( GS_MOON_CMP( c0 + vec2( 0.0, texel.y ) ), GS_MOON_CMP( c0 + texel ), f0.x ), f0.y );
+4294: 			return mix( 1.0, l0, fade );
+4295: 		}
+4296: 
+4297: 		float gap = max( p.z - sum / n, 0.0 ) * depthRange; // metres between blocker and receiver
+4298: 		float r = clamp( tanAngle * gap * uvPerMetre, 1.25 * texel.x, 0.03 );
+4299: 		// every search tap blocked and the filter disk inside the searched area: fully in shadow
+4300: 		if ( n > float( GS_BLOCKER_TAPS ) - 0.5 && r <= searchR ) return 1.0 - fade;
+4301: 		float lit = 0.0;
+4302: 		// Each tap blends the four texels round it by its position between them (every texel still
+4303: 		// compared against the receiver plane at its own centre). A tap snapped to one texel is all
+4304: 		// or nothing, and with the per-pixel rotation that showed as a screen-door stipple up close.
+4305: 		for ( int i = 0; i < GS_FILTER_TAPS; i ++ ) {
+4306: 			vec2 st = ( p.xy + gsDisk( i, GS_FILTER_TAPS, phi + 1.7 ) * r ) * mapSize - 0.5;
+4307: 			vec2 f = fract( st );
+4308: 			vec2 c = ( floor( st ) + 0.5 ) * texel;
+4309: 			lit += mix( mix( GS_MOON_CMP( c ), GS_MOON_CMP( c + vec2( texel.x, 0.0 ) ), f.x ),
+4310: 				mix( GS_MOON_CMP( c + vec2( 0.0, texel.y ) ), GS_MOON_CMP( c + texel ), f.x ), f.y );
+4311: 		}
+4312: 		return mix( 1.0, lit / float( GS_FILTER_TAPS ), fade );
+4313: 	}
+4314: 
+4315: 	// Perspective (spot). Works in metres along the light axis: coord.w is the receiver's depth, and
+4316: 	// with a fixed near plane the map's 0..1 depth converts back to metres without knowing far.
+4317: 	float gsSpotShadow( sampler2D map, vec2 mapSize, float tanHalf, float biasMetres, float sourceRadius, vec4 coord ) {
+4318: 		float w = coord.w;
+4319: 		if ( w <= GS_SPOT_NEAR * 1.05 ) return 1.0;
+4320: 		vec3 p = coord.xyz / w;
+4321: 		float fade = gsEdgeFade( p.xy );
+4322: 		if ( fade <= 0.0 || p.z >= 1.0 || p.z <= 0.0 ) return 1.0;
+4323: 		float A = p.z / ( 1.0 - GS_SPOT_NEAR / w ); // far / ( far - near )
+4324: 		vec2 texel = 1.0 / mapSize;
+4325: 		float metresPerUv = 2.0 * tanHalf * w;
+4326: 		vec2 grad = gsPlaneGradient( p.xy, w );
+4327: 		float gMax = GS_MAX_SLOPE * metresPerUv;
+4328: 		grad *= min( 1.0, gMax / max( length( grad ), 1e-9 ) );
+4329: 		float bias = biasMetres + 0.15 * ( abs( grad.x ) + abs( grad.y ) ) * texel.x;
+4330: 		float phi = gsNoise( gl_FragCoord.xy ) * 6.2831853;
+4331: 
+4332: 		float searchR = clamp( sourceRadius * ( w - GS_SPOT_NEAR ) / ( w * 2.0 * tanHalf * GS_SPOT_NEAR ), 2.0 * texel.x, 0.03 );
+4333: 		float sum = 0.0; float n = 0.0;
+[Slice lines 10075..10140 of 10140 readable lines]
+10114:     vec2 q = vUv * 2.0 - 1.0;
+10115:     float r2 = dot(q, q);
+10116:     float g = max(exp(-r2 * 5.0) - 0.0067, 0.0) + exp(-r2 * 40.0) * 1.5;
+10117:     outColor = vec4(vColor.rgb * emis * g * (1.0 - u * u) * vColor.a * soft, 0.0);
+10118:     return;
+10119:   } else if (kind == 3) { // chip
+10120:     if (t.a < 0.5) discard;
+10121:     vec2 n2 = t.rg * 2.0 - 1.0;
+10122:     vec3 N = normalize(vT * n2.x + vB * n2.y + vN * sqrt(max(1.0 - dot(n2, n2), 0.1)));
+10123:     fxLight(vWorld, N, V, 0.2, mix(0.8, 0.22, emis), diff, spec, back); // emissive slot = wetness for chips
+10124:     col = vColor.rgb * (0.65 + 0.7 * t.b) * diff + spec * 0.04;
+10125:     alpha = vColor.a * endFade;
+10126:   }
+... [digest truncated at 8.2 KB]

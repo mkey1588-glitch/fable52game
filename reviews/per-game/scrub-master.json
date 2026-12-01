@@ -1,0 +1,53 @@
+{
+  "slug": "scrub-master",
+  "title": "搓澡大师",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "实时泥垢纹理与泥条物理极具创意，工程结构精干但本地因依赖404未渲染。",
+  "codeReview": {
+    "architecture": "全项目25个文件（约827.6 KB、1,717行），由75行index.html、311行30.4 KB的game.js以及11条voice/v00–v10.mp3语音构成。在同系列作品中技术亮点最为突出：domeGeo()通过超椭圆参数（NP=3）生成带UV映射的穹顶形背部网格，配合48x66 Float32Array泥垢场（dirt）实时刷写THREE.DataTexture（dirtTex）叠加至背部皮肤上；累积搓掉的泥量按阈值生成多达260根胶囊体泥条InstancedMesh（noodleMesh）并沿曲面外法线滑落床沿，另有PMAX=2600的自研ShaderMaterial粒子系统渲染浴池热气、泡泡与水花。",
+    "strengths": [
+      "搓泥可视化与手感机制扎实：污垢按浓度呈现浅泥与深色“老泥”斑块（blob），搓动时精确沿椭圆形刷头半径逐格削减dirt值、实时计算93%清洁度达标线，并转化为具象飞溅的棕色泥条，解压感与真实感极强。",
+      "障碍与爆发节奏张弛有度：红色痛点（sores）周边预留无泥安全区避免误判、触碰仅扣2秒并抖动惩罚；随机刷出的粉红香皂可触发6秒“泡泡时间”（放大刷头1.7倍、效率翻倍并喷洒发光泡沫粒子）。"
+    ],
+    "issues": [
+      "本地镜像因../vendor/three/路径404未能加载game.js；性能细节上，updateParticles()每帧全量标记2,600顶点3个GPU属性为needsUpdate=true，且搓动过程中paintDirt()每帧全遍历3,168个像素并重传DataTexture。",
+      "game.js第275行存在无效死表达式`n.x + cust.position.x * 0`（致顾客进退场时泥条不随身体平移），且与同系列一样缺少visibilitychange后台暂停。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩统计FPS 62、nonBlankPct 100%，状态为playable_with_warnings，但实际canvasCount=0、pixelDiffPct=0%，共有10条/games/vendor/three/...的404网络错误与1条game.js动态加载Page Error，未能启动Three.js主循环。",
+    "visualAndHud": "实测01_initial.png与02_active.png仅展示蓝绿色澡堂背景色与左上角“‹ 游戏厅”按钮。依据index.html与game.js源码可知，正式界面配备时间条、带93%白线刻度（#cbar u）的清洁度进度条、顾客幽默称号及绿色条纹搓澡巾跟随手势。",
+    "gameplayAndFeel": "因本地脚本未执行无法在截图中体验，但从scrub()物理参数来看，基于路径长度L与连续搓动连击流（flow）计算除垢效率并避让痛点，加上逐位缩短限时（最低12秒）与加厚老泥的递进曲线，极适合移动端单指往复擦拭交互。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复importmap依赖路径以恢复本地运行，修正game.js:275泥条位置计算并加入仅在粒子/污垢脏标记触发时才上传GPU纹理与缓冲区。",
+      "增加visibilitychange切后台暂停与UI静音开关，完善基础运行健壮性。"
+    ],
+    "midTermP1": [
+      "引入多阶段工具切换（粗搓巾去老泥、香皂起泡、花洒冲洗收尾）与不同顾客个性反应（怕痒扭动位移的痛点）。",
+      "为顾客背部增加晒伤脱皮、拔罐印或纹身等视觉变体，增强持续游玩的视觉新鲜感。"
+    ],
+    "longTermP2": [
+      "拓展“东北澡堂经营”元玩法，允许用小费升级浴床、解锁红酒浴/牛奶浴特效并招揽稀有顾客。",
+      "封装共用的WebGL渲染与粒子底层，支持导出顾客“前/后对比”战绩卡片。"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+=== CODE DIGEST: red-clay-chase-a-police-chase-on-red ===
+Files: 13 | Total Bytes: 1068824 (1043.8 KB) | Lines: 5690 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=11, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (19.2KB), js/car.js (27.4KB), js/game.js (64.3KB), js/main.js (100.2KB), js/menu.js (7.7KB), js/people.js (36.9KB), js/props.js (23.2KB), js/textures.js (33.4KB), js/three.min.js (654.0KB), js/traffic.js (12.4KB), js/util.js (10.7KB), js/veg.js (19.2KB), js/world.js (35.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6:   function spline(keys) {
+34:   const ZH0 = 0.62, ZH1 = 2.0, JH = 13; // hood panel: between these stations, inboard of ring point JH on both sides
+36:   function section(z, cabin, archY) {
+55:   function surfPoint(z, f) {
+59:   function bodyGeometry() {
+76:     const RING = 2 * K - 2, S = stn.length;
+84:     const tri = (list, a, b, c) => list.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+100:       const fan = (list, pts) => { let cx = 0, cy = 0; for (const p of pts) { cx += p[0]; cy += p[1]; } const c = [cx / pts.length, cy 
+103:     const cap = (i, list, flip) => {
+108:     const mk = (arr, ang) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3
+113:   function lensPatch(sx, z0, z1, f0, f1, lift) {
+127:   function wheelGeo() {
+145:     const M = {};
+182:     const add = (g, m, parent) => { const ms = new THREE.Mesh(g, m); ms.castShadow = true; ms.receiveShadow = true; (parent || body).ad
+186:     const rb = (w, h, d, r, x, y, z, rx, ry, rz) => U.tf(U.roundedBox(w, h, d, r, 2), x, y, z, rx || 0, ry || 0, rz || 0);
+187:     const bx = (w, h, d, x, y, z, rx, ry, rz) => U.tf(new THREE.BoxGeometry(w, h, d), x, y, z, rx || 0, ry || 0, rz || 0);
+207:       const quad = (a, b, c, d) => { const p = []; for (const t of [[a, b, c], [a, c, d], [a, c, b], [a, d, c]]) for (const v of t) p.p
+237:     const lamp = (x, y, r) => {
+330:     const parts = {};
+331:     const part = (name, px, py, pz, cx, cy, cz, sx, list) => {
+8:     const f = {}, f2 = {}, q = {}, sf = {}, sf2 = {}, hit = {};
+9:     const VCOP = 68, MAXCOPS = 4;
+11:     const INTRO = 5.4, HEAT = [15, 35, 60, 90]; // length of the opening shot (s); pursuit time at which each further star is added
+20:     const lvl = () => LV[U.clamp(S.heat, 1, 5)];
+21:     const soft = () => G.touchMode ? 0.7 : 1;       // on a phone everything is a notch gentler
+22:     const survive = () => G.touchMode ? 45 : 60;    // seconds to last at five stars
+25:     const rand = (a, b) => a + Math.random() * (b - a);
+29:       const MAX = 360, pos = new Float32Array(MAX * 3), dat = new Float32Array(MAX * 2), col = new Float32Array(MAX * 3), vel = new Floa
+63:     const fire = (x, y, z, vx, vz, n, big) => { // flames (buoyant, short-lived) + smoke
+70:       const MAX = 28, pos = new Float32Array(MAX * 6), list = [];
+96:     function impact(b) { // a round arrives: sparks on the car, or a puff where it hit the ground
+106:     function mkVehicle(kind, type, color) {
+116:     const CIV = [
+122:     function placeCiv(t, s) {
+146:     function mkCop(n) {
+149:       const add = (g, m) => { const ms = new THREE.Mesh(g, m); ms.receiveShadow = true; b.add(ms); return ms; };
+162:     function ground(b, dt) {
+183:     function trees(b, rad) { // trunks, poles, piers
+197:     function show(b) {
+202:     function laneStep(t, dt) {
+232:     function freeStep(b, dt) {
+249:     function sat(A, B, o) {
+272:     function resolve(A, B, c) {
+290:     const pb = { isPlayer: true, hw: 0.95, hl: 2.19, mass: 1700, inertia: 1700 * (0.95 * 0.95 + 2.19 * 2.19) / 3, x: 0, z: 0, yaw: 0, v
+291:     function knock(b, dv) { // a vehicle takes a hit of dv m/s
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4144 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: if (location.protocol !== "file:") document.documentElement.classList.add("web");
+--- [js/car.js] (358 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: /* Player convertible (lofted body) and simple traffic vehicles. Car space: +Z forward, +Y up, +X left. */
+3: (function () {
+4:   const U = G.U;
+5: 
+6:   function spline(keys) {
+7:     const n = keys.length, m = new Array(n);
+8:     for (let k = 0; k < n; k++) {
+9:       const a = keys[Math.max(0, k - 1)], b = keys[Math.min(n - 1, k + 1)];
+10:       m[k] = (b[1] - a[1]) / ((b[0] - a[0]) || 1);
+11:     }
+12:     return function (x) {
+13:       if (x <= keys[0][0]) return keys[0][1];
+14:       if (x >= keys[n - 1][0]) return keys[n - 1][1];
+15:       let k = 0; while (keys[k + 1][0] < x) k++;
+16:       const x0 = keys[k][0], x1 = keys[k + 1][0], h = x1 - x0, t = (x - x0) / h, t2 = t * t, t3 = t2 * t;
+17:       return (2 * t3 - 3 * t2 + 1) * keys[k][1] + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * keys[k + 1][1] + (t3 - t2) * h * m[k + 1];
+18:     };
+19:   }
+20:   const gauss = x => Math.exp(-x * x);
+21: 
+22:   /* ---------------- convertible body: lofted from side/plan curves ----------------
+23:      Long hood with a centre bulge between raised front fenders, a waistline crease that kicks up into
+24:      wide rear haunches, a ducktail and twin fairings flowing back from the headrests. */
+25:   const ZF = 1.36, ZR = -1.26, RA = 0.405, WR = 0.35, ZC0 = -0.72, ZC1 = 0.40, ZT = -2.16, ZN = 2.22;
+26:   const fTop = spline([[-2.16, 0.895], [-2.02, 0.902], [-1.8, 0.897], [-1.3, 0.902], [-0.74, 0.918], [0.42, 0.925], [0.8, 0.897], [1.36, 0.818], [1.8, 0.716], [2.05, 0.612], [2.22, 0.515]]);
+27:   const fSh = spline([[-2.16, 0.84], [-2.0, 0.872], [-1.7, 0.906], [-1.26, 0.926], [-0.9, 0.902], [-0.3, 0.866], [0.42, 0.868], [0.9, 0.861], [1.36, 0.846], [1.75, 0.758], [2.03, 0.632], [2.22, 0.505]]);
+28:   const fBot = spline([[-2.16, 0.36], [-1.95, 0.27], [-1.7, 0.18], [-1.5, 0.15], [1.65, 0.15], [1.95, 0.19], [2.22, 0.27]]);
+29:   const fW = spline([[-2.16, 0.8], [-2.1, 0.874], [-1.95, 0.92], [-1.26, 0.956], [-0.6, 0.926], [0.3, 0.914], [1.36, 0.946], [1.8, 0.902], [2.03, 0.824], [2.15, 0.705], [2.22, 0.565]]);
+30:   const fCr = spline([[-2.16, 0.66], [-1.26, 0.705], [-0.2, 0.628], [1.36, 0.602], [2.0, 0.5], [2.22, 0.425]]);
+31:   const fDip = z => 0.012 + 0.022 * U.smooth(0.3, 0.8, z);
+32:   G.carShape = { fW, fSh, fTop };
+33:   const KS = 11, KD = 8, K = KS + KD;
+34:   const ZH0 = 0.62, ZH1 = 2.0, JH = 13; // hood panel: between these stations, inboard of ring point JH on both sides
+35: 
+36:   function section(z, cabin, archY) {
+37:     const w = fW(z), yt = fTop(z), ys = fSh(z), yb = fBot(z), yc = Math.min(fCr(z), ys - 0.07), pts = [];
+38:     pts.push([0, yb], [0.55 * w, yb], [w - 0.085, yb], [w - 0.045, yb + 0.02], [w - 0.02, yb + 0.09], [w - 0.003, yb + (yc - yb) * 0.6],
+39:       [w, yc - 0.035], [w - 0.008, yc], [w - 0.04, yc + (ys - yc) * 0.5], [w - 0.09, yc + (ys - yc) * 0.88], [w - 0.15, ys]);
+40:     if (archY > 0) for (const p of pts) if (p[1] < archY) p[1] = archY; // wheel arch: the lower panel collapses onto the arch line
+41:     if (cabin) {
+42:       pts.push([w - 0.215, ys + 0.003], [w - 0.225, ys - 0.25], [w - 0.235, 0.34], [0.5 * (w - 0.235) + 0.1, 0.33], [0.2, 0.33], [0.17, 0.55], [0.1, 0.575], [0, 0.58]);
+43:     } else {
+44:       const xe = w - 0.15, yv = Math.min(ys, yt) - fDip(z), hz = z < ZC0 ? U.smooth(-1.75, -0.85, z) : 0;
+45:       for (let k = 1; k <= KD; k++) {
+46:         const u = 1 - k / KD, x = xe * u;
+47:         let y = u > 0.7 ? yv + (ys - yv) * U.smooth(0.7, 1.0, u) : yt + (yv - yt) * U.smooth(0.12, 0.7, u);
+48:         y += 0.044 * hz * gauss((x - 0.375) / 0.18);
+49:         pts.push([x, y]);
+50:       }
+51:     }
+52:     return pts;
+53:   }
+54:   /* point on the upper body surface: f = 0 (waist crease) .. 1 (centre line) */
+55:   function surfPoint(z, f) {
+56:     const s = section(z, false, 0), n = K - 1 - 7, t = 7 + f * n, i = Math.min(K - 2, Math.floor(t)), u = t - i;
+57:     return [s[i][0] + (s[i + 1][0] - s[i][0]) *
+... [digest truncated at 8.2 KB]

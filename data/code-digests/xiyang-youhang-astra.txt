@@ -1,0 +1,120 @@
+=== CODE DIGEST: xiyang-youhang-astra ===
+Files: 8 | Total Bytes: 536695 (524.1 KB) | Lines: 364 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (5.2KB), __origin__/ai-game-duel/assets/background.webp (149.9KB), __origin__/ai-game-duel/assets/cloud.png (23.8KB), __origin__/ai-game-duel/assets/player.png (64.5KB), __origin__/ai-game-duel/assets/stamp.png (34.3KB), __origin__/ai-game-duel/assets/title.webp (225.1KB), game.js (12.6KB), style.css (8.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6:   const pictures = {}, keys = new Set(), held = new Set();
+17:   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+19:   const spriteSize = () => Math.min(89, width * .145);
+22:   function resize() {
+31:   function hud() {
+39:   function audioLabel() {
+43:   function wakeAudio() {
+50:   function tone(freq, length, delay=0, type='sine') {
+77:   function setMode(value) {
+94:   function start() {
+106:   function togglePause() {
+110:   function finish(won) {
+120:   function onBlur() {keys.clear(); held.clear(); drag=null; if (mode==='play') setMode('paused');}
+123:   const directions = {ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
+153:   function spawn(kind,x,y) {
+156:   function addWave() {
+167:   function label(text,color,x,y) {effects.push({text,color,x,y,life:.95});}
+168:   function contact(e) {
+184:   function update(dt) {
+219:   function objectSize(kind){return kind==='cloud'?Math.min(69,width*.115):Math.min(42,width*.085);}
+220:   function drawSprite(im,x,y,w,angle=0) {
+225:   function render() {
+244:   function frame(ts) {
+249:   async function boot(){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 343 readable lines]
+--- [index.html] (72 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="zh-Hant">
+3: <head>
+4:   <meta charset="utf-8">
+5:   <meta name="viewport" content="width=device-width,initial-scale=1">
+6:   <meta name="theme-color" content="#191720">
+7:   <title>夕陽郵航 ｜ 貓掌遊戲室</title>
+8:   <link rel="icon" href="../../assets/stamp.png">
+9:   <link rel="stylesheet" href="style.css">
+10:   <script src="game.js" defer></script>
+11: </head>
+12: <body>
+13: <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+14:  <symbol id="cat" viewBox="0 0 32 28"><path fill="currentColor" d="M2 3h4v3h3v3h14V6h3V3h4v19h-3v3h-4v2H9v-2H5v-3H2z"/><path fill="#2b2028" d="M6 9h2v3H6zm18 0h2v3h-2zM8 15h3v3H8zm13 0h3v3h-3zm-7 3h4v2h-4z"/><path fill="#ffad75" d="M5 19h5v2H5zm17 0h5v2h-5z"/></symbol>
+15:  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+16:  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></symbol>
+17:  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+18:  <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zm0 2H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4m-4 2v4m-4 1h8"/></symbol>
+19:  <symbol id="heart" viewBox="0 0 16 15"><path d="M1 2h2V1h3v1h1v1h2V2h1V1h3v1h2v2h1v4h-2v2h-2v2h-2v2H8v1H7v-2H5v-2H3V9H1V7H0V4h1z" fill="currentColor" stroke="none"/></symbol>
+20:  <symbol id="plane" viewBox="0 0 24 24"><path d="m2 10 20-7-7 18-4-7-9-4zm9 4L22 3"/></symbol>
+21:  <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+22:  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1"/></symbol>
+23:  <symbol id="keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></symbol>
+24:  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+25:  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/></symbol>
+26: </svg>
+27: <header>
+28:  <div class="header-inner">
+29:   <div class="brand"><svg class="cat-mark"><use href="#cat"/></svg><strong>貓掌遊戲室</strong></div>
+30:   <div class="tools"><button id="audio" type="button" aria-pressed="true"><svg><use href="#sound"/></svg><span>音效開啟</span></button><button id="fullscreen" type="button" title="全螢幕" aria-label="全螢幕"><svg><use href="#expand"/></svg></button></div>
+31:  </div>
+32: </header>
+33: <main>
+34:  <section class="cabinet" aria-label="夕陽郵航遊戲機">
+35:   <div class="hud">
+36:    <div class="state"><i></i><span id="state">準備起飛</span></div>
+37:    <div class="stats">
+38:     <div class="stat"><span>得分</span><b id="score">00000</b></div>
+39:     <div class="stat record"><svg><use href="#trophy"/></svg><span>最高紀錄</span><b id="best">00000</b></div>
+40:     <div class="stat lifes"><span>生命</span><div id="hearts" role="img" aria-label="三顆愛心"></div></div>
+41:    </div>
+42:   </div>
+43:   <div class="stage" id="stage">
+44:    <canvas id="game" width="1200" height="460" aria-label="用方向鍵移動紙飛機，收集郵票並躲開雷雲"></canvas>
+45:    <div class="cover" id="cover">
+46:     <div class="intro">
+47:      <div class="route-label"><svg><use href="#plane"/></svg>海港航線<span></span>第 01 班</div>
+48:      <h1 id="headline">夕陽郵航</h1>
+49:      <p id="description">與郵差貓「柑仔」一起駕著紙飛機，<br>收集散落在晚霞裡的夕陽郵票。</p>
+50:      <button class="launch" id="launch" disabled><span class="triangle"></span><strong>開始飛行</strong><kbd>↵</kbd></button>
+51:     </div>
+52:    </div>
+53:    <div id="flight-tools" hidden><span id="chain">集章 0／3</span><button id="pause" aria-label="暫停飛行" title="暫停"><svg><use href="#pause"/></svg></button></div>
+54:    <div class="frame-corner tl"></div><div class="frame-corner tr"></div><div class="frame-corner bl"></div><div class="frame-corner br"></div>
+55:   </div>
+56:   <div class="route"><span><svg><use href="#pin"/></svg>橘灣郵局</span><div class="route-line"><i id="route-progress"><svg><use href="#plane"/></svg></i></div><span><svg><use href="#flag"/></svg>日落燈塔</span></div>
+57:  </section>
+58:  <div class="guides">
+59:   <section class="guide controls"><h2><svg><use href="#keyboard"/></svg>操作指南</h2>
+60:    <div class="control-items"><div class="control"><div class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div><span>移動飛機</span></div><i></i><div class="control"><kbd>P</kbd><span>暫停</span></div></div>
+61:    <p class="touch-hint">觸控操作<span>／</span>拖曳畫面移動飛機</p>
+62:   </section>
+63:   <section class="guide"><h2><svg><use href="#book"/></svg>航線圖鑑</h2>
+64:    <div class="items"><div class="item"><div class="tile"><img src="../../assets/stamp.png" alt=""></div><div><b>夕陽郵票</b><small>收集 <em>＋100</em> 分</small></div></div><i></i><div class="item"><div class="tile storm"><img src="../../assets/cloud.png" alt=""></div><div><b>搗蛋雷雲</b><small>碰撞 <em>－1</em> 生命</small></div></div></div>
+[Slice lines 144..209 of 343 readable lines]
+71:     } catch { $('announce').textContent = '瀏覽器無法切換全螢幕。'; }
+72:   };
+73:   document.addEventListener('fullscreenchange', () => {
+74:     full.title = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
+75:     full.setAttribute('aria-label', full.title);
+76:   });
+77:   function setMode(value) {
+78:     mode = value; keys.clear(); drag = null;
+79:     stage.dataset.state = value;
+80:     $('state').textContent = {title:'準備起飛', play:'飛行中', paused:'暫停飛行', lost:'航班結束', won:'順利抵達'}[value];
+81:     cover.hidden = value === 'play';
+82:     $('flight-tools').hidden = value !== 'play';
+83:     cover.classList.toggle('interlude', value !== 'title');
+84:     if (value === 'play') { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); return; }
+85:     if (value === 'title') return;
+86:     const paused = value === 'paused', won = value === 'won';
+87:     $('headline').textContent = paused ? '飛行暫停' : won ? '郵件送達！' : '迫降海灣';
+88:     $('description').textContent = paused ? '休息一下，準備好了就繼續飛往燈塔。' :
+89:       (won ? '柑仔將夕陽送到了
+... [digest truncated at 8.2 KB]

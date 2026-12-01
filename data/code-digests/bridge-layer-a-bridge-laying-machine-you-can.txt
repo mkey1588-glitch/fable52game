@@ -1,0 +1,106 @@
+=== CODE DIGEST: bridge-layer-a-bridge-laying-machine-you-can ===
+Files: 150 | Total Bytes: 64251203 (62745.3 KB) | Lines: 800 | Minified: true
+Engines: Three.js, WebAssembly, glTF / 3D Assets, WebGPU, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=202, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=10, eval=false
+File Tree (top 25): index.html (4.6KB), __origin__/assets/tracker.js (5.9KB), __origin__/https:/www.airsup.ai/01ab5f07-103b-45bd-b04a-1908cf573d9a (10.4KB), __origin__/https:/www.airsup.ai/06530c29-4a48-4551-b18c-4ade2f861f77 (257.0KB), __origin__/https:/www.airsup.ai/06768537-26d6-4fb4-a5c3-635a58e30f91 (8.4KB), __origin__/https:/www.airsup.ai/06d594f5-2d78-4801-8825-794a94421ea0 (7.5KB), __origin__/https:/www.airsup.ai/0b533fa7-1297-49ab-b33c-d7e1918ab391 (4.5KB), __origin__/https:/www.airsup.ai/0eceb415-2542-44d8-a811-fe403377e262 (8.6KB), __origin__/https:/www.airsup.ai/0f0667d6-ce24-4681-8bd5-15d154208ec0 (32.5KB), __origin__/https:/www.airsup.ai/0fc26623-5717-4a04-9aa8-fba6e03e2a26 (36.0KB), __origin__/https:/www.airsup.ai/11302fc4-e850-4408-b20f-ba22ed7688ae (51.7KB), __origin__/https:/www.airsup.ai/11c25adf-4a19-459c-89b4-e16a2ae401a3 (16.7KB), __origin__/https:/www.airsup.ai/12a1b803-da61-4b86-95f9-966e0bd7d511 (303.7KB), __origin__/https:/www.airsup.ai/207950fc-0d5a-453f-a860-61cc464423de (25.8KB), __origin__/https:/www.airsup.ai/298b924f-e292-4ab6-b9cf-deb767295991 (10.4KB), __origin__/https:/www.airsup.ai/29c06abd-f90f-45d9-88cf-21d7d7c856ab (34.5KB), __origin__/https:/www.airsup.ai/29e870e5-6fe5-48ab-978e-c7c7ae62b9da (358.8KB), __origin__/https:/www.airsup.ai/3013b61b-fd27-47cd-bfa5-bb14bc823713 (56.2KB), __origin__/https:/www.airsup.ai/308ca802-39d4-48eb-9a52-39d26ce352d5 (29.6KB), __origin__/https:/www.airsup.ai/31f96c50-ecbf-45e4-8ed1-faf616cc772c (63.5KB), __origin__/https:/www.airsup.ai/32627e86-fbdb-42f7-a6f0-e29e658878bb (23.2KB), __origin__/https:/www.airsup.ai/3381ea5b-e6d2-4936-9e03-c7635ceb723e (11.4KB), __origin__/https:/www.airsup.ai/357a6f58-4ee1-483e-ae2a-c31f4edb5a4c (43.3KB), __origin__/https:/www.airsup.ai/360cbb7d-e915-46d8-a159-aa12587a97d3 (30.9KB), __origin__/https:/www.airsup.ai/3703608a-ea03-4188-b090-1af177fdd235 (12.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+16:   function pagePath(url) {
+27:   function post(url, body) {
+32:   function send(type, element, value) {
+35:   function sendPageView(nextPage) {
+39:   function scrollPct() {
+45:   function flushTime() {
+94:   function onNav(newPage) {
+
+--- CODE SLICES ---
+[Slice lines 0..129 of 129 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: !function(){if(!/airsup\.ai$/.test(location.hostname))return;var s=sessionStorage.getItem("_asid");if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem("_asid",s);}if(navigator.sendBeacon){navigator.sendBeacon("/api/analytics/track",new Blob([JSON.stringify({page:location.pathname+location.search,session_id:s,referrer:document.referrer||null})],{type:"application/json"}));};var t=document.createElement("script");t.src="/assets/tracker.js";t.defer=true;document.head.appendChild(t);}();
+--- [__origin__/assets/tracker.js] (118 lines, skipped 0 minified lines) ---
+1: (function () {
+2:   var EVENT_API = "/api/analytics/event";
+3:   var PAGE_API = "/api/analytics/track";
+4:   // Privacy: Do Not Track, Global Privacy Control, webdriver and the founder's
+5:   // opt-out flag (?airsup_notrack=1) all mean nothing is sent.
+6:   try {
+7:     var optOut = new URLSearchParams(location.search).get("airsup_notrack");
+8:     if (optOut === "1") localStorage.setItem("airsup_no_track", "1");
+9:     if (optOut === "0") localStorage.removeItem("airsup_no_track");
+10:     if (localStorage.getItem("airsup_no_track") === "1") return;
+11:   } catch (_) {}
+12:   var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+13:   if (dnt === "1" || dnt === "yes" || navigator.globalPrivacyControl === true || navigator.webdriver) return;
+14:   var sid = sessionStorage.getItem("_asid");
+15:   if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("_asid", sid); }
+16:   function pagePath(url) {
+17:     try {
+18:       var parsed = new URL(url || location.href, location.href);
+19:       return parsed.pathname + parsed.search;
+20:     } catch (_) { return location.pathname; }
+21:   }
+22:   var page = pagePath(location.href);
+23:   var visibleAt = Date.now();
+24:   var activeMs = 0;
+25:   var visible = true;
+26: 
+27:   function post(url, body) {
+28:     var payload = JSON.stringify(body);
+29:     if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([payload], { type: "application/json" }))) return;
+30:     try { fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }); } catch (_) {}
+31:   }
+32:   function send(type, element, value) {
+33:     post(EVENT_API, { session_id: sid, page: page, type: type, element: element || null, value: value == null ? null : String(value) });
+34:   }
+35:   function sendPageView(nextPage) {
+36:     post(PAGE_API, { session_id: sid, page: nextPage, referrer: document.referrer || null });
+37:   }
+38:   var maxScroll = 0, sentScroll = 0;
+39:   function scrollPct() {
+40:     var h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+41:     if (h <= innerHeight + 4) return 100;
+42:     return Math.max(0, Math.min(100, Math.round(((scrollY + innerHeight) / h) * 100)));
+43:   }
+44:   addEventListener("scroll", function () { maxScroll = Math.max(maxScroll, scrollPct()); }, { passive: true });
+45:   function flushTime() {
+46:     if (visible) activeMs += Date.now() - visibleAt;
+47:     if (activeMs > 500) send("time_on_page", null, Math.max(1, Math.round(activeMs / 1000)));
+48:     activeMs = 0;
+49:     visibleAt = Date.now();
+50:     if (maxScroll > sentScroll) { send("scroll", null, maxScroll); sentScroll = maxScroll; }
+51:   }
+52:   // Once per session: referrer host, UTM tags, device class, seen before. Same shape as the app.
+53:   try {
+54:     if (sessionStorage.getItem("_asstart") !== "1") {
+55:       sessionStorage.setItem("_asstart", "1");
+56:       var params = new URLSearchParams(location.search), info = { ref: "", dev: innerWidth < 768 ? "mobile" : innerWidth < 1100 ? "tablet" : "desktop", ret: localStorage.getItem("airsup-seen") === "1" ? 1 : 0 };
+57:       try { info.ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (_) {}
+58:       if (params.get("utm_source")) info.us = params.get("utm_source").slice(0, 60);
+59:       if (params.get("utm_medium")) info.um = params.get("utm_medium").slice(0, 60);
+60:       if (params.get("utm_campaign")) info.uc = params.get("utm_campaign").slice(0, 80);
+61:       localStorage.setItem("airsup-seen", "1");
+62:       send("session_start", page, JSON.stringify(info));
+63:     }
+64:   } catch (_) {}
+65:   // Heartbeat for the admin Live view: while visible, for up to 30 minutes.
+66:   var loadedAt = Date.now();
+67:   setInterval(function () { if (visible && Date.now() - loadedAt < 30 * 60000) send("ping", null, null); }, 30000);
+68: 
+69:   // Track clicks - button text, link text, data-track attr, or element tag+id
+70:   document.addEventListener("click", function (e) {
+71:     var el = e.target;
+72:     // Walk up to find meaningful element
+73:     for (var i = 0; i < 5; i++) {
+74:       if (!el || el === document.body) break;
+75:       var tag = el.tagName ? el.tagName.toLowerCase() : "";
+76:       if (tag === "button" || tag === "a" || tag === "label" || el.dataset && el.dataset.track) {
+77:         var label = el.dataset && el.dataset.track
+78:           ? el.dataset.track
+79:           : (el.textContent || "").trim().slice(0, 80) || el.id || tag;
+80:         send(el.dataset && el.dataset.track ? "cta" : "click", label, null);
+81:         return;
+82:       }
+83:       el = el.parentElement;
+84:     }
+85:     // Fallback
+... [digest truncated at 8.2 KB]

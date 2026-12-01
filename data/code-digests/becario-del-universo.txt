@@ -1,0 +1,104 @@
+=== CODE DIGEST: becario-del-universo ===
+Files: 1 | Total Bytes: 49462 (48.3 KB) | Lines: 729 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (48.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: const C={ink:tk('--tinta','#14163a'),ink2:tk('--tinta-2','#262a6e'),out:tk('--fondo','#0b0c22'),paper:tk('--papel','#f6ecd2'),
+9: const TAU=Math.PI*2, W=400;
+11: const TOP=112, BOT=()=>H-58, MID=()=>(TOP+BOT())/2;
+12: const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+13: const ri=(a,b)=>Math.floor(rnd(a,b+1));
+15: const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+16: const lerp=(a,b,t)=>a+(b-a)*t;
+17: const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+21: const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')';};
+23: function resize(){
+33: function circ(x,y,r,fill,stroke,lw=4){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke
+34: function rr(x,y,w,h,r,fill,stroke,lw=4){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo
+35: function line(x1,y1,x2,y2,col,lw=4){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap
+36: const fontOf=(size,o)=>o&&o.mono?((o.it?'italic ':'')+(o.b?'700 ':'400 ')+size+'px '+FM):(size+'px '+FD);
+37: function txt(s,x,y,size,color,o={}){
+44: function wrap(s,maxW,size,o){ctx.font=fontOf(size,o);const out=[];let cur='';for(const w of String(s).split(' ')){const t=cur?cur+' '+w:
+45: function star(x,y,r,fill,stroke,lw=3,rot=-Math.PI/2){ctx.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.46:r,a=rot+i*Math.PI/5;ctx[i?'
+46: function face(x,y,s,mood,col=C.out){
+65: function planet(x,y,r,col,style=0){
+67:   const ring=(a,b)=>{ctx.save();ctx.translate(x,y);ctx.rotate(-.3);ctx.beginPath();ctx.ellipse(0,0,r*1.75,r*.45,0,a,b);ctx.strokeStyle=C
+78: const STARS=Array.from({length:64},()=>({x:Math.random(),y:Math.random(),r:rnd(.6,1.9),p:rnd(TAU)}));
+79: function drawStars(a=1){ctx.fillStyle=C.paper;for(const s of STARS){ctx.globalAlpha=a*(reduce?.7:.5+.4*Math.sin(T*1.6+s.p));ctx.beginPat
+83: function burst(x,y,n,cols,sp=280,life=.7){if(reduce)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(.3,1)*sp;parts.push({x,
+84: function confetti(){const n=reduce?8:28;for(let i=0;i<n;i++)parts.push({x:rnd(W),y:rnd(-40,-5),vx:rnd(-60,60),vy:rnd(140,380),l:1.3,m:1.
+88: function audioInit(){
+95: function tone(f,d,type='square',vol=.12,when=0,to=0){
+100: function noise(d,vol=.2,when=0){
+104: const SCALE=[0,2,4,7,9,12,14,16];
+105: const sfx={
+119: const BASS=[0,0,7,0,3,0,7,10];
+121: function music(){
+138: const P={x:W/2,y:300,down:false,touch:false};
+141: const WIN=['APROBADO','CORRECTO','COSMOS OK','CONFORME','BIEN HECHO'];
+142: const LOSE=['DENEGADO','CATÁSTROFE','APOCALIPSIS','A RR. HH.','SINIESTRO'];
+143: const PRISAS=[
+150: const RANGOS=[[0,'Becario en prácticas (sin remunerar)'],[3,'Auxiliar de constelaciones'],[7,'Técnico de gravedad'],[12,'Subdeidad adju
+151: const NOTAS=['El universo ha sido devuelto al fabricante.','Se han perdido un par de galaxias. Nadie las usaba.','Aceptable. El cosmos 
+153: function setState(s){state=s;st=0;}
+154: function startGame(){score=0;lives=4;lvl=0;played=0;bag=[];newBest=false;parts.length=0;
+156: function showMemo(text,dur){memo={text,dur,n:lvl+1};setState('memo');sfx.paper();}
+157: function nextTask(){
+167: function win(){if(state!=='play')return;G.done='win';score++;stamp={t:pick(WIN),ok:true,hit:false};setState('result');sfx.win();confett
+168: function fail(){if(state!=='play')return;G.done='fail';lives--;stamp={t:pick(LOSE),ok:false,hit:false};setState('result');sfx.fail();sh
+169: function afterResult(){
+177: function dino(x,y,s){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 696 readable lines]
+--- [index.html <script #1>] (695 lines, skipped 0 minified lines) ---
+1: 
+2: (()=>{
+3: 'use strict';
+4: const cv=document.getElementById('juego'), ctx=cv.getContext('2d');
+5: const css=getComputedStyle(document.documentElement), tk=(n,d)=>(css.getPropertyValue(n)||'').trim()||d;
+6: const C={ink:tk('--tinta','#14163a'),ink2:tk('--tinta-2','#262a6e'),out:tk('--fondo','#0b0c22'),paper:tk('--papel','#f6ecd2'),
+7:   gold:tk('--carpeta','#f2c14e'),red:tk('--sello','#ff4b3e'),mint:tk('--visto','#5fe3c0'),lila:tk('--lila','#9d8cff')};
+8: const FD=tk('--f-display','"Bungee","Arial Black",Impact,sans-serif'), FM=tk('--f-memo','"Courier Prime","Courier New",monospace');
+9: const TAU=Math.PI*2, W=400;
+10: let H=720, sc=1, ox=0, oy=0, vw=0, vh=0, dpr=1, T=0;
+11: const TOP=112, BOT=()=>H-58, MID=()=>(TOP+BOT())/2;
+12: const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+13: const ri=(a,b)=>Math.floor(rnd(a,b+1));
+14: const pick=a=>a[Math.floor(Math.random()*a.length)];
+15: const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+16: const lerp=(a,b,t)=>a+(b-a)*t;
+17: const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+18: const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+19: const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+20: const hex=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255];};
+21: const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')';};
+22: 
+23: function resize(){
+24:   vw=cv.clientWidth||window.innerWidth||400; vh=cv.clientHeight||window.innerHeight||700;
+25:   const asp=clamp(vh/vw,1.45,2.3);
+26:   H=Math.round(W*asp); sc=Math.min(vw/W,vh/H); ox=(vw-W*sc)/2; oy=(vh-H*sc)/2;
+27:   dpr=Math.min(window.devicePixelRatio||1,2.5);
+28:   cv.width=Math.round(vw*dpr); cv.height=Math.round(vh*dpr);
+29: }
+30: window.addEventListener('resize',resize); resize();
+31: 
+32: /* ---------- dibujo ---------- */
+33: function circ(x,y,r,fill,stroke,lw=4){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+34: function rr(x,y,w,h,r,fill,stroke,lw=4){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.stroke();}}
+35: function line(x1,y1,x2,y2,col,lw=4){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.stroke();}
+36: const fontOf=(size,o)=>o&&o.mono?((o.it?'italic ':'')+(o.b?'700 ':'400 ')+size+'px '+FM):(size+'px '+FD);
+37: function txt(s,x,y,size,color,o={}){
+38:   s=String(s);ctx.font=fontOf(size,o);
+39:   if(o.max){const w=ctx.measureText(s).width;if(w>o.max){size=size*o.max/w;ctx.font=fontOf(size,o);}}
+40:   ctx.textAlign=o.align||'center';ctx.textBaseline='middle';
+41:   if(o.stroke){ctx.lineWidth=o.sw||8;ctx.strokeStyle=o.stroke;ctx.lineJoin='round';ctx.strokeText(s,x,y);}
+42:   ctx.fillStyle=color;ctx.fillText(s,x,y);
+43: }
+44: function wrap(s,maxW,size,o){ctx.font=fontOf(size,o);const out=[];let cur='';for(const w of String(s).split(' ')){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w;}else cur=t;}if(cur)out.push(cur);return out;}
+45: function star(x,y,r,fill,stroke,lw=3,rot=-Math.PI/2){ctx.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.46:r,a=rot+i*Math.PI/5;ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.stroke();}}
+46: function face(x,y,s,mood,col=C.out){
+47:   ctx.save();ctx.translate(x,y);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.li
+... [digest truncated at 8.2 KB]

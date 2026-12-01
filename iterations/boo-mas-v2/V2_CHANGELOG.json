@@ -1,0 +1,33 @@
+{
+  "slug": "boo-mas",
+  "title": "Boo-mas",
+  "version": "v2",
+  "p0Completed": [
+    "Added AutoQualityScaler (auto-FPS < 50 drops Bloom pass, shadowMap 2048->1024, HalfFloat HDR, DPR & snow density across high -> med -> low) plus manual Auto / Low / Med / High graphics toggle in Title toolbar and Pause menu persisted in boomas.v2.quality.",
+    "Hardened document.visibilitychange auto-pause in main.js and AudioEngine (suspending/resuming AudioContext, skipping background scheduler ticks, clearing stuck inputs, and resetting frame/accumulator delta for clean dt recovery).",
+    "Eliminated all 12 innerHTML splices across index.html, src/main.js, and src/ui.js, replacing them with safe DOM node creation, SVG createElementNS, textContent, structured comboPopup(), and setRichText().",
+    "Added full bilingual EN / 中文 UI toggle persisted in boomas.v2.lang covering title screen, settings, HUD, clock/buffs/streak, notifications, banners, popups, pause, customize/records modals, and results debrief."
+  ],
+  "p1Completed": [
+    "Upgraded main animation loop in src/main.js to a clamped 60Hz FixedStepAccumulator (dt = Math.min(raw, 0.05), spiral cap <= 5 substeps) separating deterministic simulation steps from per-frame visual/camera interpolation.",
+    "Added Daily Seed challenge mode (daily-YYYY-MM-DD) with boomas.v2.daily and boomas.v2.history localStorage best-night, fastest-clear, and score history leaderboard modal.",
+    "Added 5 unlockable/selectable Ghost Companion Skins and 5 Festive Garland Color Palettes persisted in boomas.v2.skin and boomas.v2.palette, updating 3D ghost/hat/halo/world bulbs and HUD SVG garland live."
+  ],
+  "filesChanged": [
+    "index.html",
+    "css/style.css",
+    "src/i18n.js",
+    "src/v2state.js",
+    "src/config.js",
+    "src/ghost.js",
+    "src/world.js",
+    "src/sky.js",
+    "src/audio.js",
+    "src/minimap.js",
+    "src/ui.js",
+    "src/main.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "demoscene-demo",
+  "title": "Demoscene Demo",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "浏览器Demoscene炫技作品受Claude反爬门控，无本地源码且实测呈404页。",
+  "codeReview": {
+    "architecture": "该作品原始外链为 claude.ai/artifact/4aEy6FtUi7jrm9U7uYgp8K（创作者 @ndril，提示词要求按传统 Demoscene 风格制作浏览器实时演示作品）。受限于 claude.ai 的 Cloudflare 反爬挑战与 SPA 鉴权沙箱隔离，本地镜像未取得任何源码文件；staticAnalysis 显示 fileCount: 0、totalBytes: 0、totalLines: 0，代码摘要确认“No local runnable source mirrored (gated by claude.ai / external auth frame).”。",
+    "strengths": [
+      "将经典 Demoscene 音画同步炫技传统引入浏览器创意编程赛道，方向契合 WebGL/Canvas 与 Web Audio 技术展示。"
+    ],
+    "issues": [
+      "离线镜像完全失败，缺失全部着色器/画布渲染及音频合成源码，无法验证其帧率、体积控制（如 4KB/64KB 传统约束）与内存释放质量。",
+      "本地访问触发 /api/frame/1cef9162-77f8-4bb4-943f-ee50529775cc、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 404 请求，同时伴随 frame.claudeusercontent.com 的 CSP frame-ancestors 违规错误。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 0，isBlank 为 true，pixelDiffPct 2.39%；Console 存在 404 与 CSP frame-ancestors 报错，local404s 记录 6 条失效接口，演示短片未能启动运行。",
+    "visualAndHud": "结合 01_initial.png 实测截图与 activeTextSnippet：01_initial.png 仅呈现白底居中的 Claude“Page not found”错误提示页与“Go back home”按钮，激活后退化为纯白页面左上角“Not found”，未见任何实时图形特效、时间轴或字幕滚屏。",
+    "gameplayAndFeel": "由于核心演示程序被平台门控阻断，无法评估镜头转场节奏、音画卡点表现及交互式播放控制，当前处于不可运行状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将原 Artifact 导出为脱离 Claude 沙箱的独立单文件 HTML（可直接双点击运行或部署至静态托管），彻底解除鉴权与 CSP frame-ancestors 限制。",
+      "在收录平台将此条目标记为 blocked_antibot，防止无效空白页进入可试玩推荐流。"
+    ],
+    "midTermP1": [
+      "独立发布后，确保遵循传统 Demoscene 规范：提供一键全屏启动（同时激活 Web Audio 合成音乐）、章节时间轴跳转与 FPS/片段体积 HUD 开关。"
+    ],
+    "longTermP2": [
+      "针对多端兼容补充 DPR 封顶、窗口 resize 自适应与后台标签页暂停保护，并支持通过 URL 参数开启 60fps 无损逐帧录制模式。"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+=== CODE DIGEST: jester ===
+Files: 34 | Total Bytes: 3290335 (3213.2 KB) | Lines: 5791 | Minified: true
+Engines: Three.js, MediaPipe, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=8, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=true, innerHTML=19, eval=false
+File Tree (top 25): index.html (71.7KB), apple-touch-icon.png (7.8KB), art.svg (5.9KB), assets/composite-CqMbOi7q.css (65.4KB), assets/composite-huYNigHA.js (337.5KB), assets/main-CkvLooVW.js (187.3KB), assets/puppet3d-Cks2Zo2U.js (524.8KB), assets/qrcode-DJw-22Yv.js (20.6KB), assets/src-DLbgeNir.js (791.1KB), bank/air-canada-6a870e/poster.jpg (59.1KB), bank/brainrot-d1079c/poster.jpg (60.2KB), bank/fun-lil-guy-345be4/poster.jpg (66.6KB), bank/gains-244098/poster.jpg (26.3KB), bank/hoppity-0c5438/poster.jpg (124.6KB), bank/index.json (5.0KB), bank/love-options-by-bestie-291738/poster.jpg (44.3KB), bank/neon-wall-groove/poster.jpg (48.3KB), bank/punching-130d37/poster.jpg (50.0KB), bank/talent-show-215d3c/poster.jpg (111.9KB), favicon-32.png (1.7KB), favicon.svg (1.0KB), fonts/gaegu-400.woff2 (11.9KB), fonts/gaegu-700.woff2 (11.5KB), fonts/special-elite.woff2 (51.8KB), fonts/titan-one.woff2 (10.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2:   const BUILD = {"commit":"c86ea377372c5d7b3aed27f7369583b4c5c22e92","builtAt":"2026-11-15T13:02:20.146Z"};
+3:   const EVERY = 60000;
+21:   const show = () => {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 523 readable lines]
+--- [index.html <script #1>] (51 lines, skipped 0 minified lines) ---
+1: (() => {
+2:   const BUILD = {"commit":"c86ea377372c5d7b3aed27f7369583b4c5c22e92","builtAt":"2026-11-15T13:02:20.146Z"};
+3:   const EVERY = 60000;
+4:   if (document.querySelector(".jester-build-stamp")) return;
+5:   const style = document.createElement("style");
+6:   style.textContent = "\nbody[data-screen]:not(.dev) .jester-build-stamp, body[data-screen]:not(.dev) .jester-update-notice { display: none !important; }\n.jester-build-stamp { position: fixed; right: 8px; bottom: 6px; z-index: 2147483000; pointer-events: none; user-select: none;\n  font: 11px/1.2 ui-monospace, \"Courier New\", monospace; color: rgba(30, 27, 24, .5); text-shadow: 0 0 2px rgba(255, 255, 255, .7); }\n.jester-update-notice { position: fixed; right: 8px; bottom: 24px; z-index: 2147483000; display: flex; gap: 8px; align-items: center;\n  max-width: min(330px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px 8px; font: 12px/1.3 system-ui, sans-serif;\n  color: #1e1b18; background: #fffef6; border: 1px solid rgba(30, 27, 24, .25); border-radius: 4px; box-shadow: 2px 3px 0 rgba(30, 27, 24, .15); }\n.jester-update-notice__refresh { flex: none; font: inherit; padding: 2px 8px; color: inherit; background: #fff;\n  border: 1px solid rgba(30, 27, 24, .4); border-radius: 3px; cursor: pointer; }\n";
+7:   document.head.appendChild(style);
+8:   const stamp = document.createElement("div");
+9:   stamp.className = "jester-build-stamp";
+10:   if (BUILD) {
+11:     const when = new Date(BUILD.builtAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+12:     stamp.textContent = (BUILD.commit ? BUILD.commit.slice(0, 7) : "build") + " · " + when;
+13:     stamp.title = "Build " + (BUILD.commit || "with no commit") + ", made " + BUILD.builtAt;
+14:   } else {
+15:     stamp.textContent = "local";
+16:     stamp.title = "Running on a dev server";
+17:   }
+18:   document.body.appendChild(stamp);
+19:   if (!BUILD || !BUILD.commit) return;
+20:   let shown = false;
+21:   const show = () => {
+22:     shown = true;
+23:     const box = document.createElement("div");
+24:     box.className = "jester-update-notice";
+25:     box.setAttribute("role", "status");
+26:     const text = document.createElement("span");
+27:     text.className = "jester-update-notice__text";
+28:     text.textContent = "A newer version is live. Refresh when you are between rounds.";
+29:     const button = document.createElement("button");
+30:     button.type = "button";
+31:     button.className = "jester-update-notice__refresh";
+32:     button.textContent = "Refresh";
+33:     button.addEventListener("click", () => location.reload());
+34:     box.append(text, button);
+35:     document.body.appendChild(box);
+36:   };
+37:   const check = async () => {
+38:     if (shown || document.hidden) return;
+39:     try {
+40:       const url = new URL("version.json", document.baseURI);
+41:       url.searchParams.set("t", String(Date.now()));
+42:       const response = await fetch(url.href, { cache: "no-store" });
+43:       if (!response.ok) return;
+44:       const live = await response.json();
+45:       if (live && typeof live.commit === "string" && live.commit && live.commit.toLowerCase() !== BUILD.commit) show();
+46:     } catch (err) {
+47:       // No network or no version.json: try again next minute.
+48:     }
+49:   };
+50:   setInterval(check, EVERY);
+51: })();
+--- [assets/composite-huYNigHA.js] (51 lines, skipped 9 minified lines) ---
+2:     <style>
+3:       .box { position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; max-width: 300px; padding: 8px 10px;
+4:              font: 12px/1.35 system-ui, sans-serif; color: #111; background: #fffbe8; border: 1px solid #b9a64b;
+5:              border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+6:       .box.closed .body { display: none; }
+7:       b { font-weight: 600; }
+8:       select, input { font: inherit; width: 100%; box-sizing: border-box; margin-top: 4px; }
+9:       .hint, .last { color: #555; margin-top: 4px; }
+10:       button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: #6b5a00; }
+11:     </style>
+12:     <div class="box">
+13:       <button class="toggle"><b>Round log</b> <span class="count"></span></button>
+[Slice lines 219..284 of 523 readable lines]
+128:  * Copyright (c) 2026-present, Vanilagy and contributors
+129:  *
+130:  * This Source Code Form is subject to the terms of the Mozilla Public
+131:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+132:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+134:  * Copyright (c) 2026-present, Vanilagy and contributors
+135:  *
+136:  * This Source Code Form is subject to the terms of the Mozilla Public
+137:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+138:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+140:  * Copyright (c) 2026-present, Vanilagy and contributors
+141:  *
+142:  * This Source Code Form is subject to the terms of the Mozilla Public
+143:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+144:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+146:  * Copyright (c) 2026-present, Vanilagy and contributors
+147:  *
+148:  * This Source Code Form is subject to the terms of the Mozilla Public
+149:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+150:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+151:  */const $u=i=>{let t=(i.hasVideo?"video/":i.hasAudio?"audio/":"application/")+(i.isWebM?"webm":"x-matroska");if(i.codecStrings.length>0){const r=[...new Set(i.codecStrings.filter(Boolean))];t+=`; codecs="${r.join(", ")}"`}return t};/*!
+152:  * Copyright (c) 2026-present, Vanilagy and contributors
+153:  *
+154:  * This Source Code Form is subject to the terms of the Mozilla Public
+155:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+156:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+158:  * Copyright (c) 2026-present, Vanilagy and contributors
+159:  *
+160:  * This Source Code Form is subject to the terms of the Mozilla Public
+161:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+162:  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+164:  * Copyright (c) 2026-present, Vanilagy and contributors
+165:  *
+166:  * This Source Code Form is subject to the terms of the Mozilla Public
+167:  * License, v. 2.0. If a copy of the MPL was not distributed with this
+168:  * file, You can obtain one at https://mozil
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,50 @@
+{
+  "slug": "cloud-stunt-3d",
+  "title": "Cloud Stunt 3D",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "WebGL2",
+    "Web Audio API",
+    "SpeechSynthesis API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "因头部第三方统计脚本阻塞DOMContentLoaded导致本地超时黑屏；源码实为69KB纯WebGL2互动短片。",
+  "codeReview": {
+    "architecture": "单文件 index.html（70,620 字节，69 KB，1,098 行未压缩）。通读源码确认本作实际是一部名为《云上叠罗汉 · 3D》（CLAUDE 导演作品）的互动 3D 动画短片，以趣味画面演绎数学“糖果抽屉原理题（答案 21）”：孙悟空驾驶双翼机巡航云海，右翼上鹈鹕骑车托着北极熊，熊背端坐秦始皇，周围环绕 12 颗星形糖与 9 颗圆形糖。代码完全手写 WebGL2 引擎（M4 矩阵、Geo 程序化放样网格、Node 场景树、2048×2048 PCF 阴影贴图 shTex、法线外扩卡通描边 uOutline、ACES 调色 TONE 与天空穹顶着色器），配有 7 个导演分镜时间轴（SHOTS，共 52 秒）、自由轨道视角接管（setFree）、Web Audio 发动机/风声合成与中文 speechSynthesis 配音。",
+    "strengths": [
+      "仅 69 KB 零外部 3D 库依赖，程序化建模与多层级骨骼摆动（animate）表现力极强，还实现了 3D 嘴部坐标投影气泡的屏幕安全区钳制（ui.bub）。",
+      "源码主循环已内置 dt 钳制（clamp((now-last)/1000, 0, .1)）以及每帧自适应 DPR（min(devicePixelRatio||1, 2)）画布尺寸同步。"
+    ],
+    "issues": [
+      "致命运行阻塞：第 66 行 <head> 中的 <script defer src=\"https://umami.jisikeji.cn/script.js\"> 在离线/本地沙盒环境中挂起，而 defer 脚本会阻塞 DOMContentLoaded 事件触发，直接导致页面在 14,000 ms 超时并无法执行内联 WebGL2 主脚本。",
+      "缺少标签页失焦暂停（visibilityPause=false），分镜列表使用 innerHTML 拼接，且声音合成依赖宿主浏览器 SpeechSynthesis 支持。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 broken（fps: 0，isBlank: true，无截图）。Playwright 在等待 domcontentloaded 时超过 14,000 ms 报错超时，根因正是头部阻塞性的第三方 umami 统计脚本。",
+    "visualAndHud": "因超时未能捕获实测截图；从 HTML/CSS 结构可见其配备了电影上下黑边（--bar: 9vh）、左上角 REC 时间码与镜号、底部居中字幕、自适应泡泡台词框、开场打板（#slate）以及自由视角/分镜表/声音/暂停四个胶囊按钮。",
+    "gameplayAndFeel": "本质为可交互 3D 导演分镜短片（支持 1–7 快捷键跳镜、F 键无缝切入自由轨道视角拖拽缩放及糖果题干面板），并非传统特技飞行游戏；但在修复外部统计脚本阻塞前本地完全无法运行。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将第 66 行的第三方统计脚本由 defer 改为 async（或在本地/归档构建中移除），彻底解除对 DOMContentLoaded 与主脚本启动的阻塞。",
+      "为 WebGL2 上下文与字体降级补充明确的加载超时提示与容错。"
+    ],
+    "midTermP1": [
+      "补充 visibilitychange 自动暂停（同步暂停 D.t 与 AudioContext），并增加交互式点击摸糖果验证答案的玩法小模式。"
+    ],
+    "longTermP2": [
+      "将 SHOTS 分镜系统与 Geo 程序化建模库抽离为通用的轻量 WebGL2 互动短片创作模板。"
+    ]
+  }
+}

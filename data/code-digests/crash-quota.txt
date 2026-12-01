@@ -1,0 +1,139 @@
+=== CODE DIGEST: crash-quota ===
+Files: 26 | Total Bytes: 908718 (887.4 KB) | Lines: 22947 | Minified: false
+Engines: WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=3, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (1.8KB), src/art/car-art.js (45.6KB), src/art/dummy-art.js (26.0KB), src/art/prop-art.js (18.1KB), src/art/world-art.js (72.4KB), src/engine/geom.js (21.0KB), src/engine/math.js (17.2KB), src/engine/renderer.js (75.1KB), src/game/ai.js (86.3KB), src/game/config.js (12.0KB), src/game/dummies.js (43.6KB), src/game/fx.js (62.9KB), src/game/game.js (28.3KB), src/game/kit.js (9.3KB), src/game/pickups.js (6.3KB), src/game/props.js (41.0KB), src/game/vehicle.js (29.7KB), src/game/world.js (51.8KB), src/main.js (12.6KB), src/sys/audio.js (57.3KB), src/sys/input.js (28.0KB), src/sys/storage.js (1.3KB), src/ui/minimap.js (12.3KB), src/ui/ui.js (48.0KB), src/view.js (24.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+23: const FLARE = 0.03;
+25: const BUMP = 0.07;
+27: const POD_H = 0.18;
+29: const CROWN = 0.015;
+31: const PLATE_H = 0.03;
+33: const ARCH_MARGIN = 0.065;
+35: const MAX_GAP = 0.46;
+36: const EPS = 1e-4;
+38: const LAMP_HEAD = '#fff3c4';
+39: const LAMP_TAIL = '#e3241b';
+40: const LAMP_AMBER = '#ff9d1a';
+41: const WHITE = '#f4f4ee';
+45: function plerp(pts, z) {
+59: function luma(c) {
+65: function inkOn(c) {
+71: function triArea2(a, b, c) {
+82: function looseQuad(b, a, p, c, d, col) {
+92: const GLYPHS = {
+105: const FRAME = new Float32Array(16);
+111: function pushFrame(b, o, u, v) {
+120: const NO_BACK = { skip: ['ny'] };
+127: function addNumber(b, text, o, u, v, opts) {
+149: function wheelWidth(spec) {
+158: function buildWheel(spec) {
+161:   const SEG = 12, rr = R * 0.66, dish = 0.045;
+197: const FLOOR = { hatch: 0.22, coupe: 0.2, pickup: 0.42, van: 0.26, wedge: 0.18 };
+200: function baseDims(spec, proto) {
+227: function endT(g, z) {
+232: function widthAt(g, z) {
+236: function floorAt(g, z) {
+240: function archAt(g, z, floor) {
+249: function humpAt(g, z) {
+255: function topAt(g, z) {
+259: function deckAt(g, z) {
+277: function ringAt(g, s) {
+285:   const P = (k, x, y) => { ring[k * 2] = x; ring[k * 2 + 1] = y; };
+317: function buildStations(g) {
+319:   const add = (z) => {
+333:   const mk = (z, ze) => st.push(ringAt(g, { z, ze, ring: new Float64Array(K * 2) }));
+346: function shellColor(g, C, s0, s1, k) {
+372: function addShell(b, g, st, C) {
+402: function addFlares(b, g, st, col) {
+441: const DEFAULTS = {
+447: const STYLES = {
+540: function makeDesign(g) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 6507 readable lines]
+--- [index.html] (35 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, minimum-scale=1, maximum-scale=1, user-scalable=no">
+6: <title>Crash Quota</title>
+7: <meta name="description" content="Crash Quota is a sunny 3D smash-up driving game where the last human test driver races a shift clock around a proving ground, wrecking feral prototype cars and bonking runaway crash-test dummies.">
+8: <meta name="theme-color" content="#ffc61a">
+9: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1d21'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffc61a'/%3E%3Cpath d='M16 5a11 11 0 0 1 11 11H16zM16 27A11 11 0 0 1 5 16h11z' fill='%231d1d21'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ffc61a' stroke-width='2'/%3E%3C/svg%3E">
+10: <link rel="stylesheet" href="./style.css">
+11: </head>
+12: <body>
+13: <canvas id="scene">Crash Quota draws its world here.</canvas>
+14: <div id="ui">
+15:   <div class="boot" data-boot>
+16:     <div class="poster">
+17:       <h1 class="logo" aria-label="Crash Quota">
+18:         <span class="logo-plate" aria-hidden="true"><span class="logo-w1">CRASH</span><span class="logo-w2">QU<i class="logo-o"></i>TA</span></span>
+19:         <span class="logo-tag" aria-hidden="true">Bashwell Proving Ground &middot; demo shift</span>
+20:       </h1>
+21:       <p class="loading-hint">Setting out the cones</p>
+22:       <div class="loadbar" role="progressbar" aria-label="Loading"><i></i></div>
+23:     </div>
+24:   </div>
+25: </div>
+26: <div id="touch"></div>
+27: <noscript>
+28:   <div class="noscript">
+29:     <p><strong>Crash Quota needs JavaScript.</strong> Switch it on in your browser settings, then reload this page.</p>
+30:   </div>
+31: </noscript>
+32: <script type="module" src="./src/main.js"></script>
+33: </body>
+34: </html>
+35: 
+--- [src/art/car-art.js] (954 lines, skipped 0 minified lines) ---
+1: // Car models: bodies, wheels and crumple deformation.
+2: //
+3: // Every body is one watertight "loft": a row of cross-sections (stations) from tail to nose,
+4: // each a ring of K points running from the floor centre line, out along the floor, up the
+5: // flank and back over the deck or roof to the top centre line. Neighbouring rings are joined
+6: // with quads and the two ends are capped. Wheel wells, the cabin and the pickup bed are all
+7: // just rings whose points move, so nothing is glued on and no internal faces exist. That also
+8: // makes the shell evenly tessellated, which is what lets deformCarMesh() crumple it believably
+9: // without opening cracks. Bumpers, lights, flares, numbers and the sensor pod are small solids
+10: // added on top of the shell.
+11: //
+12: // Model space: origin on the ground under the middle of the car, +Z nose, +Y up, +X the car's LEFT.
+13: // Pure JS: no DOM, no WebGL (it also runs under Node for tests and previews).
+14: 
+15: import { MeshBuilder, toRgb, mixColor, computeBounds, recomputeFlatNormals } from '../engine/geom.js';
+16: import { clamp01 } from '../engine/math.js';
+17: import { CARS, RIVALS, PALETTE } from '../game/config.js';
+18: 
+19: // ---------------------------------------------------------------- shared proportions
+20: /** Ring points per half cross-section (see ringAt for what each one is). */
+21: const K = 13;
+22: /** Arch flares and bumpers stand this far proud of the flank, so they reach exactly halfWidth. */
+23: const FLARE = 0.03;
+24: /** Bumpers stick out this far beyond the shell, so they reach exactly halfLength. */
+25: const BUMP = 0.07;
+26: /** Height of the roof sensor pod; a prototype's roof is lowered by this so the total stays spec.height. */
+27: const POD_H = 0.18;
+28: /** Rise of the roof / deck centre line above its edges. */
+[Slice lines 2732..2797 of 6507 readable lines]
+669:       // a ribbed shutter, teal on some bays and pale steel on the rest, with a dark kick rail
+670:       const door = teal ? P.brand : COL.shutter, rib = teal ? P.brandDark : COL.shutterRib;
+671:       panelZ(mb, xc - 3.2, xc + 3.2, 0.03, 3.8, zf, true, door);
+672:       for (let k = 0; k < 4; k++) panelZ(mb, xc - 3.2, xc + 3.2, 0.7 + k * 0.8, 0.82 + k * 0.8, zf + 0.02, true, rib);
+673:       panelZ(mb, xc - 3.2, xc + 3.2, 0.03, 0.3, zf + 0.02, true, P.steelDark);
+674:       panelZ(mb, xa + 0.5, xb - 0.5, 4.2, 5.1, zf, true, P.glassDark, [P.glassDark, '#35566c']);
+675:       panelZ(mb, xa, xb, 5.4, 6.2, zf, true, P.brand);
+676:       wallText(mb, String(i + 1), xc - 0.24, 5.5, zf + 0.03, 0.085, COL.white);
+677:       // back wall: a strip of windows and a service door
+678:       panelZ(mb, xa + 1, xb - 1, 3.4, 4.5, -hz - 0.04, false, P.glassDark, [P.glassDark, '#35566c']);
+679:       if (i % 2 === 0) panelZ(mb, xc - 0.7, xc + 0.7, 0.03, 2.3, -hz - 0.04, false, P.brandDark);
+680:       panelZ(mb, xa, xb, 5.4, 6.2, -hz - 0.04, false, P.brand);
+681:       if (i % 3 === 0) mb.boxBase(xc + 1.5, h, -1.5, 2.4, 0.9, 1.7, P.steel, { skip: ['ny'], colors: { py: P.steelDark } });
+682:       // roof letters: the part of the word that stands over this bay
+683:       const x0 = -wordW / 2;
+684:       mb.boxBase(xc, h, hz - 0.9, bw, 0.14, 0.3, P.steelDark, { skip: ['ny', 'nx', 'px'] });
+685:       for (let c = 0; c <
+... [digest truncated at 8.2 KB]

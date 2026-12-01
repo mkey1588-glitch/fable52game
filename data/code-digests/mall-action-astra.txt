@@ -1,0 +1,236 @@
+=== CODE DIGEST: mall-action-astra ===
+Files: 10 | Total Bytes: 107127 (104.6 KB) | Lines: 3868 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.3KB), splash/studio.js (0.5KB), src/art.js (15.3KB), src/audio.js (5.8KB), src/copy.js (6.1KB), src/data.js (1.1KB), src/input.js (2.2KB), src/main.js (4.3KB), src/render.js (33.0KB), src/rules.js (35.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2:   const palette = {
+30:   const font = {
+117:   const tiny = {};
+154:   function artist(ctx) {
+155:     const col = (c) => palette[c] || c;
+156:     const rect = (x, y, w, h, c) => {
+160:     function line(x, y, X, Y, c) {
+184:     function poly(pts, c) {
+205:     function write(
+235:     const text = (...a) => write(...a),
+237:     function box(x, y, w, h, bg, edge) {
+241:     function drawSprite(
+267:   const sprites = {};
+268:   function sprite(n, w, h, colors, draw) {
+272:       const r = (x, y, a, b, c) => {
+282:   const people = {
+309:         const d = (x, y, w, h, c) => r(x, y + oy, w, h, c);
+3:   const songs = {
+40:   const effects = {
+79:   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+80:   function unlock() {
+104:   function tone(p, dur, vol, type = "square", end = p, delay = 0) {
+128:   function play(id) {
+145:   function frame(s) {
+2:   const letters = {
+14:   const codes = {
+25:   const map = (key, code) =>
+29:   class Pad {
+55:         const buttons = {
+76:   function clock() {
+31:   function resize() {
+51:   function simulate(input) {
+83:   function draw() {
+131:   function frame(now) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1375 readable lines]
+--- [index.html] (51 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width,initial-scale=1" />
+6:     <meta name="theme-color" content="#050409" />
+7:     <link rel="icon" href="data:," />
+8:     <title>Mall Action • FLICKERSOFT</title>
+9:     <style>
+10:       * {
+11:         box-sizing: border-box;
+12:       }
+13:       html,
+14:       body {
+15:         width: 100%;
+16:         height: 100%;
+17:         margin: 0;
+18:         background: #000;
+19:         overflow: hidden;
+20:       }
+21:       body {
+22:         display: grid;
+23:         place-items: center;
+24:         color: white;
+25:         font: 16px monospace;
+26:       }
+27:       canvas {
+28:         display: block;
+29:         image-rendering: pixelated;
+30:         image-rendering: crisp-edges;
+31:       }
+32:     </style>
+33:   </head>
+34:   <body>
+35:     <canvas
+36:       width="256"
+37:       height="240"
+38:       aria-label="Mall Action arcade game. Enter to start. Arrows move, Z shoots, X jumps or searches."
+39:     ></canvas>
+40:     <script src="./src/copy.js"></script>
+41:     <script src="./src/data.js"></script>
+42:     <script src="./src/input.js"></script>
+43:     <script src="./splash/studio.js"></script>
+44:     <script src="./src/rules.js"></script>
+45:     <script src="./src/art.js"></script>
+46:     <script src="./src/render.js"></script>
+47:     <script src="./src/audio.js"></script>
+48:     <script src="./src/main.js"></script>
+49:   </body>
+50: </html>
+51: 
+--- [splash/studio.js] (15 lines, skipped 0 minified lines) ---
+1: globalThis.Flickersoft = {
+2:   duration: 180,
+3:   visible: (frame, i) => frame >= 60 || (frame + i) % 2 === 0,
+4:   draw(g, t) {
+5:     const { rect, text } = g;
+6:     rect(0, 0, 256, 240, "ink");
+7:     const colors = ["pink", "coral", "gold", "mint", "ice", "lilac"];
+8:     [..."FLICKERSOFT"].forEach((c, i) => {
+9:       if (this.visible(t, i)) text(c, 19 + 20 * i, 103, colors[i % 6], 3);
+10:     });
+11:     if (t >= 60) rect(19, 129, 218, 2, "ice");
+12:     if (t >= 95) text("P R E S E N T S", 128, 144, "cream", 1, "center");
+[Slice lines 577..642 of 1375 readable lines]
+509:     [
+510:       "lava",
+511:       ["plum", "pink", "gold"],
+512:       "00011000 00022000 00223200 00232200 02223320 02232220 00222200 00011000 00111100",
+513:     ],
+514:     [
+515:       "record",
+516:       ["ink", "slate", "coral"],
+517:       "00111100 01221110 12111111 11133111 11133121 01111210 00111100",
+518:     ],
+519:     [
+520:       "boombox",
+521:       ["denim", "ice", "cream"],
+522:       "00333300 00300300 11111111 12322321 12233221 12322321 11111111",
+523:     ],
+524:     [
+525:       "vac",
+526:       ["navy", "aqua", "cream"],
+527:       "00000000 00111100 01233210 12222221 01111110",
+528:     ],
+529:     [
+530:       "drink",
+531:       ["rust", "gold", "cream"],
+532:       "00000300 00003300 33333333 02222220 02223220 00222200 00111100",
+533:     ],
+534:     [
+535:       "corndog",
+536:       ["rust", "gold", "cream"],
+537:       "00220000 02322000 02222000 00222000 00022000 00001000 00000100",
+538:     ],
+539:     [
+540:       "shoe",
+541:       ["navy", "coral", "cream"],
+542:       "00000000 01100000 12221000 12322100 12222221 33333333",
+543:     ],
+544:     [
+545:       "ball",
+546:       ["rust", "ochre", "ink"],
+547:       "00111100 01231210 12232221 33333333 12232221 01231210 00111100",
+548:     ],
+549:     [
+550:       "book",
+551:       ["wine", "lilac", "cream"],
+552:       "01111110 01222310 01222210 01222310 01333310 01111110",
+553:     ],
+554:     [
+555:       "parcel",
+556:       ["rust", "gold", "cream"],
+557:       "00333300 12233221 12233221 12222221 12222221 11111111",
+558:     ],
+559:   ];
+560:   for (const [n, colors, data] of goods) {
+561:     const rows = data.split(" ");
+562:     sprite(n, 12, 12, colors, (r, t) =>
+563:       rows.forEach((row, j) =>
+564:         [...row].forEach((c, i) => {
+565:           if (+c)
+566:             r(
+567:               2 + i,
+568:               12 - rows.length + j,
+569:               1,
+570:               1,
+571:               n === "tv" && c === "3" && t % 2 ? 2 : +c,
+572:             );
+573:         }),
+[Slice lines 1310..1375 of 1375 readable lines]
+82:   mc.fillRect(0, 0, 256, 240);
+83:   function draw() {
+84:     view.draw(s, t, gallery);
+85:     if (toastTime) {
+86:       view.g.box(88, 18, 80, 15, "ink", "mint");
+87:       view.g.text(toast, 128, 22, "cream", 1, "center");
+88:     }
+89:     screen.imageSmoothingEnabled = false;
+90:     if (!crt) {
+91:       screen.drawImage(buffer, 0, 0);
+92:       return;
+93:     }
+94:     screen.fillStyle = "#080810";
+95:     screen.fillRect(0, 0, 256, 240);
+96:     for (let y = 0; y < 240; ) {
+97:       const inset = Math.floor(2.8 * ((y - 120) / 120) ** 2);
+98:       let end = y + 1;
+99:       while (end < 240 && Math.floor(2.8 * ((end - 120) / 120) ** 2) === inset)
+100:         end++;
+101:       screen.drawImage(buffer, 0, y, 8, end - y, inset, y, 8 - inset, end - y);
+102:       screen.drawImage(buffer, 8, y, 240, end - y, 8, y, 240, end - y);
+103:       screen.drawImage(buffer, 248, y, 8, end - y, 248, y, 8 - inset, end - y);
+104:       y = end;
+105:     }
+106:     screen.drawImage(mask, 0, 0);
+107:     screen.fillStyle = "rgba(205,222,255,.09)";
+108:     for (let j = 0; j < 39; j++)
+109:       screen.fillRect((j * 103 + t * 17) % 256, (j * 67 + t * 19) % 240, 1, 1);
+110:   }
+111:   let paused = false;
+112:   if (debug)
+113:     globalThis.mall = {
+114:       state: s,
+115:       pad,
+116:       get crt() {
+117:         return crt;
+118:       },
+119:       setManual(v) {
+120:         paused = v;
+121:       },
+122:       step(n, buttons = []) {
+123:         const held = new Set(buttons);
+124:         for (let i = 0; i < n; i++)
+125:           simulate({ held, press: i === 0 ? buttons[0] : undefined });
+126:         draw();
+127:         return s;
+128:       },
+129:       draw,
+130:     };
+131:   function frame(now) {
+132:     let pads = [];
+133:     try {
+134:       pads = navigator.getGamepads?.() || [];
+135:     } catch {}
+136:     pad.gamepads(pads);
+137:     if (pad.queue.length) audio.unlock();
+138:     clock(now, () => {
+139:       if (!paused) simulate(pad.read());
+140:  
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,53 @@
+{
+  "slug": "lanternfall",
+  "title": "LANTERNFALL",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件 3834 行源码打造的暗黑荒原小队 RPG 标杆，HDR 管线与全采样音效惊艳。",
+  "codeReview": {
+    "architecture": "整部作品打包于单个可读的 `index.html`（4,732.2 KB、3,834 行，`isMinified: false`），内部分模块清晰标注（`util`、`kit`、`humanoid rig`、`heroes`、`monsters`、`animation`、`world`、`render pipeline`、`effects`、`game data`、`game logic`、`interface`、`audio`、`main`）。角色与怪物全部由自定义 `Geo` 放样几何与 CPU 蒙皮 `Figure` 骨骼驱动（`HumanAnim`、`QuadAnim`、`WispAnim`，自带 IK 与步态平稳度统计工具 `LF.ikReport`/`LF.gaitReport`/`LF.rootReport`）；渲染管线（`LF.gfx`）使用 MSAA 半浮点离屏缓冲 `rtScene`，经 `mFog`（8 采样 AO + 指数高度雾 + 4 光源解析点光散射）、4 级 `mDown` 降采样泛光至 `mFinal`（22 采样景深 + AgX 色调映射 + 冷暖分离调色）输出。逻辑层（`LF.game`）严格运行在 `DT = 1/60` 固定步长累加器上并支持切屏追赶模拟（`catchUp`）；音频层（`LF.audio`）零振荡器，全部采用内嵌 157 段真实录音采样（`LF.SFX`）与两首内嵌 OGG 音轨（`MUSIC_B64`）。",
+    "strengths": [
+      "主机级后处理与材质光照：仅凭单个 HTML 文件实现了带解析点光源雾散射、AgX 色调映射、动态景深与 4 种精细敌人死亡特效（`shatter` 物理碎裂、`burn` 火星消融、`burst`、`gutter`），画面质感远超常规网页作品。",
+      "极其严谨的仿真与声音工程：物理/战斗逻辑与渲染彻底解耦（固定步长 `1/60` + `dtR` 夹断 + 81 处 `dispose` 清理），并独创全采样库加频率限流（`EV` 冷却表）与动态压限避让（`DUCK_DB`），听感克制耐听，零刺耳合成啸叫。"
+    ],
+    "issues": [
+      "将 157 段音频采样与 2 首 OGG 曲目全部以 Base64 内嵌在单文件 HTML 中，导致首包体积膨胀至约 4.73 MB，在弱网环境下首次加载会有一定等待开销。",
+      "由于采用高规格 HalfFloat MSAA 与多 Pass 全屏着色器，虽已配置 `cap = 2.1e6` 总像素上限保护，但在开启高倍速或软件渲染时帧率会降至约 47 FPS，缺少显式的图形画质（如关闭景深/降低 MSAA）调节入口。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，稳定运行在 47 FPS，像素变化率 `pixelDiffPct` 达 94.62%，有效画面占比 99.87%，全程零 Console Error、零 Page Error、零本地 404，自动行进与战斗模拟完全自洽流畅。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 可谓美轮美奂：标题界面以低角度镜头展现四位英雄驻足于泥泞水洼与暖黄提灯旁，大字 `LANTERNFALL` 与半透明水面倒影相得益彰；进入实机 `LOW MOOR · STAGE 1` 后，提灯的暖橙火光（动态闪烁随血量变化）与荒原冷蓝夜雾、石墙、倒影水洼形成电影级光影对比。底部四张队员卡片（`WARDEN`、`REAVER`、`FLETCHER`、`LAMPLIGHTER`）直接实时渲染 3D 角色肖像与血量/技能条，搭配 `FLARE` 提灯技能与 `TONICS 2` 药水；顶部一字排开 `1×/2×/4×` 加速、`SOUND` 音量滑块、`DEFAULT: PUSH` 战术、`STEWARD ON` 托管与 `MENU`，信息层级极度优雅克制。",
+    "gameplayAndFeel": "定位为带战术微操的暗黑荒原小队自动推进 RPG：队伍由提灯使引路照亮浓雾，遇敌自动接战，玩家可通过点击集火目标（`FOCUS`）或地面集结（`RALLY`）、按空格释放 `FLARE` 强光驱散危机、以及在路灯篝火（`waylight`）点亮后分配卡牌/装备构筑，兼顾挂机推进与 Boss 战关键手操的节奏张力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在菜单（`MENU`）中开放图形档位切换（允许手动开关 `mFinal` 22 采样景深、降低 MSAA 采样或雾散射质量），帮助中低端笔记本与移动设备稳跑 60 FPS。",
+      "在主界面或初次进图时增加 1–2 句轻量操作气泡提示（点击敌人集火、点击地面集结走位、空格键释放提灯耀斑），避免部分玩家误以为是纯无操作挂机。"
+    ],
+    "midTermP1": [
+      "拓展可解锁职业（代码已预留 `apothecary` 与 `rimebinder`）之间的羁绊技能与更多高阶遗物特效（`RELIC_SPECIALS`），丰富多周目配队策略。",
+      "增加不同荒原区域（`REACHES`）的环境机制差异（如风雪减速、沼泽毒雾迫使更频繁依赖 `FLARE` 照明），强化“光源即生存”核心主题。"
+    ],
+    "longTermP2": [
+      "提供分包异步音频资源构建选项（将 `MUSIC_B64` 与高码率音效外置按需加载），在保留单文件发行版的同时推出首屏秒开轻量版。",
+      "依托已有的确定性种子（`mulberry(run.seed)`）与离线追赶机制，扩展每日同种子挑战与通关构筑分享卡片。"
+    ]
+  }
+}

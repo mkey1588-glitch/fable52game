@@ -1,0 +1,115 @@
+=== CODE DIGEST: emberhold-xwn1lu ===
+Files: 1 | Total Bytes: 186476 (182.1 KB) | Lines: 1723 | Minified: false
+Engines: Three.js (0.170.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=4, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=false, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (182.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+14: const URLP = new URLSearchParams(location.search);
+20: const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+21: const lerp = (a, b, t) => a + (b - a) * t;
+22: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+23: const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+24: const angDiff = (a, b) => { const d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); };
+25: const dampAng = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+26: function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>
+28: const rr = (a, b) => a + (b - a) * R();
+31: const PERM = new Uint8Array(512), VAL = new Float32Array(256);
+35: function vn(x, y, px, py, s) {
+43: function fbm(u, v, oct, px, py, s = 0) {
+48: const h2 = (ix, iy, s = 0) => { let h = Math.imul(ix * 374761393 + iy * 668265263 + s * 974711 | 0, 1274126177); h ^= h >>> 15; h = Math
+49: const wob = (t, s = 0) => vn(t, s * 3.7, 256, 256, s) * 2 - 1;          // 一维平滑噪声，-1..1
+56: const GPU = dbgInfo ? gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+57: const SOFT = /swiftshader|llvmpipe|software/i.test(GPU);
+58: const prFor = () => URLP.has('pr') ? parseFloat(URLP.get('pr')) : Math.min(window.devicePixelRatio || 1, 1.5, Math.max(.75, Math.sqrt(2.
+68: const MAXA = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+77: function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+78: function texFrom(c, srgb, repeat = true) {
+85: function pbr(N, fn, ns = 2) {
+89:   const o = { h: .5, r: .5, g: .5, b: .5, rough: .5, metal: 0, ao: 1 };
+105: function layer(N, oct, px, py = px, s = 0) { const f = new Float32Array(N * N); for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < 
+106: function maskOf(N, draw) {
+112: function stdMat(t, o = {}) {
+117: const flatMat = (color, rough = .6, metal = 0) => { const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: meta
+118: const emis = (c, i) => { const m = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(...c), emissiveIntensity: i, ro
+120: const T = {};
+123:   const PORE = maskOf(N, (x) => { for (let i = 0; i < 2000; i++) { const s = rr(.7, 2.6); x.fillStyle = `rgba(255,255,255,${rr(.3, 1)})
+166: function painted(col, th = .7, rust = .5, gloss = .5) {
+190: const M = {
+201: function TRS(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+205: function boxUV(g, tile) {
+211: function paintGeo(g, col) {
+217: class Kit {
+258: const solid = (x0, y0, z0, x1, y1, z1) => colliders.push([x0, y0, z0, x1, y1, z1]) - 1;
+267: function vlight(x, y, z, color, I, dist, o = {}) { const v = { pos: new V3(x, y, z), color: new THREE.Color(color), I, dist, on: o.on ?
+272: function assignLights(cp) {
+279: function flash(pos, color, peak, dur, dist = 12) { let b = dynLights[0]; for (const l of dynLights) if (l.userData.ttl < b.userData.ttl
+282: const VS = {};
+283: function vspot(name, pos, target, color, I, o = {}) { return VS[name] = { pos: new V3(...pos), target: new V3(...target), color: new TH
+285: function applySpot(l, v) { l.position.copy(v.pos); l.target.position.copy(v.target); l.target.updateMatrixWorld(); l.color.copy(v.color
+286: function setSpots(names, instant = false) {
+304: const FU = { uRefl: { value: reflRT.texture }, uReflMat: { value: new THREE.Matrix4() }, uReflK: { value: 1 }, uPudT: { value: .55 } };
+337: function sign(w, h, pxw, pxh, draw, x, y, z, ry, o = {}) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1609 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+--- [index.html <script #2>] (1606 lines, skipped 0 minified lines) ---
+1: 
+2: /* ══════ 10-core.js ══════ */
+3: import * as THREE from 'three';
+4: import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+5: import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+6: import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+7: import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+8: import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+9: import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+10: import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+11: import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+12: 
+13: const $ = id => document.getElementById(id);
+14: const URLP = new URLSearchParams(location.search);
+15: const stage = t => { $('lt').textContent = t; return new Promise(r => setTimeout(r, 30)); };
+16: await stage('正在砌石');
+17: 
+18: /* ───────────────────────── 数学、随机、噪声 ───────────────────────── */
+19: const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2;
+20: const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+21: const lerp = (a, b, t) => a + (b - a) * t;
+22: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+23: const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+24: const angDiff = (a, b) => { const d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); };
+25: const dampAng = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+26: function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+27: const R = mulberry(20261113);
+28: const rr = (a, b) => a + (b - a) * R();
+29: const pick = arr => arr[(R() * arr.length) | 0];
+30: 
+31: const PERM = new Uint8Array(512), VAL = new Float32Array(256);
+32: { const r = mulberry(7); for (let i = 0; i < 256; i++) { PERM[i] = i; VAL[i] = r(); }
+33:   for (let i = 255; i > 0; i--) { const j = (r() * (i + 1)) | 0; const t = PERM[i]; PERM[i] = PERM[j]; PERM[j] = t; }
+34:   for (let i = 0; i < 256; i++) PERM[i + 256] = PERM[i]; }
+35: function vn(x, y, px, py, s) {
+36:   const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+37:   const x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px, y0 = ((yi % py) + py) % py, y1 = (y0 + 1) % py;
+38:   const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+39:   const a = VAL[PERM[(PERM[x0 & 255] + y0 + s) & 255]], b = VAL[PERM[(PERM[x1 & 255] + y0 + s) & 255]];
+40:   const c = VAL[PERM[(PERM[x0 & 255] + y1 + s) & 255]], d = VAL[PERM[(PERM[x1 & 255] + y1 + s) & 255]];
+41:   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+42: }
+43: function fbm(u, v, oct, px, py, s = 0) {
+44:   let a = .5, sum = 0, n = 0;
+45:   for (let i = 0; i < oct; i++) { sum += a * vn(u * px, v * py, px, py, s + i * 19); n += a; a *= .5; px *= 2; py *= 2; if (px > 256 || py > 256) break; }
+46:   return sum / n;
+47: }
+48: const h2 = (ix, iy, s = 0) => { let h = Math.imul(ix * 374761393 + iy * 668265263 + s * 974711 | 0, 1274126177); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h >>> 8) & 0xffff) / 65535; };
+49: const wob = (t, s = 0) => vn(t, s * 3.7, 256, 256, s) * 2 - 1;          // 一维平滑噪声，-1..1
+50: 
+51: /* ───────────────────────── 渲染器 ───────────────────────── */
+52: const canvas = $('c');
+53: const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+54: const gl = renderer.getContext();
+55: const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+56: const GPU = db
+... [digest truncated at 8.2 KB]

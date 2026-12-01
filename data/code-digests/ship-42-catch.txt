@@ -1,0 +1,116 @@
+=== CODE DIGEST: ship-42-catch ===
+Files: 1 | Total Bytes: 145093 (141.7 KB) | Lines: 1738 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (141.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+14: const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+15: const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+16: const lerp=(a,b,t)=>a+(b-a)*t;
+17: const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+18: const ease=(t)=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+19: const DEG=Math.PI/180;
+22: const SHIP_H=52.1, R=4.5, PIN_H=38.5, PIN_DROP=0.3;
+23: const RAIL_Y=129, TOWER_TOP=133, HAT_TOP=143;
+24: const CATCH_X=24, PIVOT_X=7.3, PIVOT_Z=6.6, ARM_L=34, ARM_HALF=0.8;
+25: const DECK_BASE=820, DECK_TOP=2400;
+29: const VID_ID='noNS3dBkAmA', VID_T0=74;
+32: const DT_ONB=-1.2, DT_CROWD=1.45, DECK_ONB=DECK_BASE, DECK_CROWD=665;
+33: const MET0=22*3600+32*60+0.4;
+35: const Y_AX=V(0,1,0);
+37: const ARM_BEARING=153;
+38: const comp=(bearing,r,y=0)=>{const t=(bearing-ARM_BEARING)*DEG;return V(r*Math.cos(t),y,r*Math.sin(t));};
+39: const EAST=comp(90,1), NORTH=comp(0,1);
+40: const E_N=(e,n,y=0)=>V(EAST.x*e+NORTH.x*n,y,EAST.z*e+NORTH.z*n);
+41: const COAST_D=566;            // surf line, metres east of the catch tower
+42: const PAD1=comp(84,290);      // the other tower, east-north-east
+43: const SUN=V(-0.35,0.86,0.36).normalize();
+44: const WIND=V(-2.1,0,3.6);     // light breeze toward the west-south-west, as the post-catch venting shows
+45: const seaDist=(x,z)=>{const e=EAST.x*x+EAST.z*z, n=NORTH.x*x+NORTH.z*z; return e-COAST_D-25*Math.sin(n/600)-8*Math.sin(n/140+1.3);};
+49: const U_APP=V(0.975,0,0.22).normalize();          // ground track of the approach: it arrives from behind the tower
+50: const SLIDE=[16,5], SLIDE_T0=19.2, SLIDE_T=7.0;   // after stopping just outside the arms it slides in toward the tower
+51: const VY_KNOTS=[[0,-97],[11.2,-93],[11.7,-88],[12.5,-75],[13.5,-65],[14.5,-56],[15.5,-48],[16.5,-42],[17.5,-38],[18.5,-35],[19.5,-30],[2
+52: function knot(K,s){ for(let i=1;i<K.length;i++){ if(s<=K[i][0]){ const a=K[i-1],b=K[i]; return lerp(a[1],b[1],(s-a[0])/(b[0]-a[0])); } }
+53: const hSpeed=(s)=>50*clamp(1-(s-12.5)/7.3,0,1);
+54: function carriageY(s){ if(s<S_CATCH) return RAIL_Y; const u=s-S_CATCH; return RAIL_Y-1.6*(1-(1+1.2*u)*Math.exp(-1.2*u))-0.08*Math.sin(5*
+55: function armAngle(s){ return lerp(7*DEG,-2.7*DEG,ease(clamp((s-25.6)/2.2,0,1))); }
+56: const ENG_ON=[S_IGN,S_IGN+0.1,S_IGN+0.2], ENG_OFF=[S_CATCH,S_CATCH,S_STEP];
+57: function engLevel(i,s){ if(i>2) return 0; return smooth(ENG_ON[i],ENG_ON[i]+0.5,s)*(1-smooth(ENG_OFF[i],ENG_OFF[i]+0.25,s)); }
+60: const TR={pos:new Float32Array(NS*3),vel:new Float32Array(NS*3),acc:new Float32Array(NS*3),quat:new Float32Array(NS*4),thr:new Float32Ar
+79:   const flop=(s)=>{ const p=(4+2.5*Math.sin(1.1*s))*DEG; return V(U_APP.x*Math.cos(p),Math.sin(p),U_APP.z*Math.cos(p)).normalize(); };
+104: const ST={s:0,pos:V(),vel:V(),acc:V(),quat:new THREE.Quaternion(),thr:0,g:1,prop:100,eng:[0,0,0,0,0,0],nLit:0,axis:V(),center:V(),cy:RA
+106: function sample(s,out=ST){
+108:   const L=(arr,k,n)=>lerp(arr[i*n+k],arr[(i+1)*n+k],t);
+118: const EVENTS=[
+146: const HAZE=new THREE.Color().setRGB(0.445,0.49,0.52);
+152: const U={uTime:{value:0},uMode:{value:0},uSun:{value:SUN},uHaze:{value:HAZE.clone()},uCamY:{value:100},uHole:{value:new THREE.Vector4(0
+155: const F=(n)=>Number(n).toFixed(4);
+156: const GL_NOISE=`
+172: const GEO_GLSL=`
+178: const DECK_GLSL=`
+216: const DECK_VS=`varying vec3 vW; void main(){vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1475 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+4:   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+5: } }
+6: 
+--- [index.html <script #2>] (1467 lines, skipped 0 minified lines) ---
+1: 
+2: import * as THREE from 'three';
+3: import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+4: import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+5: import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+6: import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+7: import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+8: import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+9: import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+10: 
+11: window.addEventListener('error', e => { const el = document.getElementById('err'); el.hidden = false; el.textContent = 'Error: ' + (e.message || e); });
+12: 
+13: /* ===================================================================== constants */
+14: const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+15: const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+16: const lerp=(a,b,t)=>a+(b-a)*t;
+17: const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+18: const ease=(t)=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+19: const DEG=Math.PI/180;
+20: let _seed=7; const rnd=()=>{_seed=(_seed*16807)%2147483647;return (_seed-1)/2147483646;};
+21: 
+22: const SHIP_H=52.1, R=4.5, PIN_H=38.5, PIN_DROP=0.3;
+23: const RAIL_Y=129, TOWER_TOP=133, HAT_TOP=143;
+24: const CATCH_X=24, PIVOT_X=7.3, PIVOT_Z=6.6, ARM_L=34, ARM_HALF=0.8;
+25: const DECK_BASE=820, DECK_TOP=2400;
+26: let clockOverride=null; const clk=()=>clockOverride??performance.now();
+27: // Timeline: s = webcast replay second minus 74. Every time below was read off the replay frame by frame.
+28: const S0=0, S1=42, S_IGN=11.2, S_CATCH=28.3, S_STEP=25.0;
+29: const VID_ID='noNS3dBkAmA', VID_T0=74;
+30: // The broadcast's sources are not in step with each other. Taking the drone cameras as the clock, the crowd camera shows the ship about 1.45 s ahead,
+31: // the onboard camera about 1.2 s behind (and the telemetry readout about 2 s behind). The split screen reproduces that.
+32: const DT_ONB=-1.2, DT_CROWD=1.45, DECK_ONB=DECK_BASE, DECK_CROWD=665;
+33: const MET0=22*3600+32*60+0.4;
+34: const G=9.81;
+35: const Y_AX=V(0,1,0);
+36: // World frame: +x is the way the chopsticks point, y is up. Compass bearings from the catch tower are turned into this frame with comp().
+37: const ARM_BEARING=153;
+38: const comp=(bearing,r,y=0)=>{const t=(bearing-ARM_BEARING)*DEG;return V(r*Math.cos(t),y,r*Math.sin(t));};
+39: const EAST=comp(90,1), NORTH=comp(0,1);
+40: const E_N=(e,n,y=0)=>V(EAST.x*e+NORTH.x*n,y,EAST.z*e+NORTH.z*n);
+41: const COAST_D=566;            // surf line, metres east of the catch tower
+42: const PAD1=comp(84,290);      // the other tower, east-north-east
+43: const SUN=V(-0.35,0.86,0.36).normalize();
+44: const WIND=V(-2.1,0,3.6);     // light breeze toward the west-south-west, as the post-catch venting shows
+45: const seaDist=(x,z)=>{const e=EAST.x*x+EAST.z*z, n=NORTH.x*x+NORTH.z*z; return e-COAST_D-25*Math.sin(n/600)-8*Math.sin(n/140+1.3);};
+46: 
+47: /* ===================================================================== trajectory */
+48: // Built from velocities read off the footage (ship centre), smoothed, then integrated backwards from the catch point.
+49: const U_APP=V(0.975,0,0.22).normalize();          // ground track of the approach: it arrives from behind the tower
+50: const SLIDE=[16,5], SLIDE_T0=19.2, SLIDE_T=7.0;   // after stopping just outside the arms it slides in toward the tower
+51: const VY_KNOTS=[[0,-97],[11.2,-93],[11.7,-88],[12.5,-75],[13.5,-65],[14.5,-56],[15.5,-48],[16.5,-42],[17.5,-38],[18.5,-35],[19.5,-30],[20.5,-23],[21.5,-16],[22.5,-13],[23.5,-10],[24.5,-8],[25.5,-6.5],[26.5,-4.5],[27.5,-2.5],[28.3,-0.4],[28.31,0],[60,0]];
+52: function knot(K,s){ for(let i=1;i<K.length;i++){ if(s<=K[i][0]){ const a=K[i-1],b=K[i]; return lerp(a[1],b[1],(s-a[0])/(b[0]-a[0])); } } return K[K.le
+... [digest truncated at 8.2 KB]

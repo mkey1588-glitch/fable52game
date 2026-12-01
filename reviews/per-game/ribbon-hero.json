@@ -1,0 +1,52 @@
+{
+  "slug": "ribbon-hero",
+  "title": "Ribbon Hero",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Three.js",
+    "WebGL",
+    "TanStack Router",
+    "Supabase"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "镜像自模板画廊站点壳，因水合与脚本报错导致主画面黑屏仅剩促销横幅。",
+  "codeReview": {
+    "architecture": "当前本地目录并非独立的 Ribbon Hero 页面，而是从 https://motionsites.ai/?prompt=vante-ribbon-hero 镜像的完整商业画廊站点壳（manifest 状态为 partial_assets，下载 43 个核心文件；全量扫描 67 个文件，85,831,988 字节，主要体积来自画廊其余模板的大尺寸 GIF 预览图）。代码采用 TanStack Router（index.html 含 $_TSR 流式 SSR 脱水脚本）+ React + Vite + Supabase（client-Ot1gmLoZ.js）+ Three.js EffectComposer（PromptDetailDialog-Dku7XPF3.js、BlackFridayHero-B8udIwik.js、tile-wall-C-y9hGGQ.js），并嵌入了 ParityDeals、Facebook Pixel、GA 与 Twitter 广告追踪脚本。",
+    "strengths": [
+      "原站点前端工程化设施较为完整，内置 TanStack Router 预加载清单、Three.js 后处理资源释放（静态检出 67 处 disposeCount）与 DPR 钳位（hasDprClamp=true）。"
+    ],
+    "issues": [
+      "运行期严重崩溃：页面抛出两项致命异常——Minified React error #418（SSR 水合 DOM 不匹配）与 Cannot set properties of undefined (setting 't')，直接导致主内容区与目标 PromptDetailDialog 弹窗未能挂载渲染。",
+      "本地离线镜像状态为 partial_assets 且高度耦合在线接口，触发 /cdn-cgi/trace 404 请求以及对 Supabase（nav_tab_clicks、user_prompt_access 等）和外部 CDN 脚本的依赖，静态检测亦缺 resize 监听。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，表面帧率 63 FPS，但 pixelDiffPct 仅 0.01%。控制台报出 1 条 404 错误（/cdn-cgi/trace），页面抛出 2 条致命 JS 异常（Minified React error #418 与 Cannot set properties of undefined (setting 't')），核心视图初始化失败。",
+    "visualAndHud": "01_initial.png 与 02_active.png 画面几乎完全一致：整个主视口呈纯黑空白状态，既看不到 Three.js 丝带（Ribbon）主视觉，也看不到模板预览弹窗；仅屏幕最底端固定悬浮一条黑色星期五/网络星期一倒计时促销横幅（“Offer ends in 11h 54m... CYBER MONDAY 50% OFF Lifetime Access”）。",
+    "gameplayAndFeel": "由于主视图在 React 水合阶段即发生崩溃，目标“Ribbon Hero”首屏动画、鼠标交互与源码预览功能在本地试玩中完全不可见、不可操作，体验中断。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 vante-ribbon-hero 对应的 Three.js/WebGL 丝带首屏代码从 MotionSites 商业画廊壳中独立剥离，去除 TanStack $_TSR 流式脱水、Supabase 鉴权及第三方广告埋点，作为纯静态独立页面运行。",
+      "排查并修复导致“Cannot set properties of undefined (setting 't')”与 React #418 的模块初始化顺序及水合不一致问题，增加 React ErrorBoundary 兜底提示。"
+    ],
+    "midTermP1": [
+      "补全离线缺失的着色器纹理与字体资源，移除对 /cdn-cgi/trace 的强请求或提供本地 mock 响应。",
+      "补充窗口 resize 自适应逻辑，确保 WebGL 画布在不同分辨率下正常重建渲染目标。"
+    ],
+    "longTermP2": [
+      "为独立版 Ribbon Hero 增加丝带扭曲频率、光泽材质、配色方案与镜头景深交互调节面板，提升作为开源/演示首屏组件的实用价值。"
+    ]
+  }
+}

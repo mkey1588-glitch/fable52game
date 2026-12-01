@@ -1,0 +1,46 @@
+{
+  "slug": "harvest-standoff",
+  "title": "Harvest Standoff",
+  "categories": ["动作", "团队射击", "休闲竞技"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "合家欢 5v5 农场水枪攻防战，规则与 Bot AI 颇具巧思，但画面偏简模积木且缺少静音与切屏暂停。",
+  "codeReview": {
+    "architecture": "前端资源整合度高（共 21 个文件、6.06MB），`index.html` 内含 5,643 行未混淆打包代码（清晰保留 `src/gfx.js`、`src/bot.js`、`src/combat.js` 等模块注释边界），并随包携带本地 `vendor/three.min.js`、9 张 `.jpg` 农场景观贴图、`audio.mp3` 及 `Lilita One`/`Nunito` 字体。`gfx.js` 通过 `rboxGeo()` 圆角挤出几何体与材质缓存构建农场建筑、5 种动物及农夫骨骼角色；`combat.js` 实现投射物重力抛物线、射线碰撞与命中水花/颜料泼溅（`addSplat`）；`bot.js` 为 5v5 AI 队友与对手提供 `Easy`/`Medium`/`Hard` 三档难度、导航路径寻路、卡死脱困（`stuckT`）、烟雾视野遮挡（`sightBlocked`）与连射点射逻辑；底部还内建了完整的自动化评测钩子 `window.__hs`（支持 `simulate()`、`lineup()` 等）。",
+    "strengths": [
+      "无暴力合家欢设计出彩：巧妙将经典 5v5 爆破拆弹（Stink-Pumpkin 安放与拔塞）和经济局买枪（Corn coins 商店）改造为水枪、番茄、豌豆与面粉烟雾弹大战，规则直观且策略性不减。",
+      "资源本地化与健壮性好：完整打包了字体、贴图、音频与 Three.js 核心库，实现 `pointerlockerror` 容错、帧间隔钳制（`Math.min(0.05, ...)`）及本地设置持久化（`hs-mode`、`hs-sens`、`hs-vol`）。"
+    ],
+    "issues": [
+      "静态检测与代码审查显示缺少快速静音按钮（`hasMuteToggle=false`，仅菜单提供音量滑块）以及 `visibilitychange` 切屏自动暂停逻辑（`visibilityPause=false`）。",
+      "当前仅支持单机人机对战（虽然菜单与 `#touch-note` 做了触屏检测，但实际缺少移动端虚拟摇杆与射击控件），且场景远景山丘与树木偏向低模纯色，与精美的 2D Keyart 美术存在一定落差。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测 62 FPS，零 Console Error、零 Warning、零 Page Error、零 404，资源救回率 100%（9 个运行时资产均完整）。需注意试玩器在点击阶段触发了阵营卡片 `The Herd` 而未点击红色 `Play` 按钮，导致 `02_active.png` 仍停留在菜单界面（背景 3D 农场相机持续旋转带来 19.81% 像素变化）。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：菜单面板采用醒目的手绘粗描边卡通贴纸风格（`--cream` 米黄底配粗褐边框与硬阴影），顶部 `Harvest Standoff` Logo 与动物农夫水枪混战插画极具亲和力；`Stink-Pumpkin` / `Last Team Standing` 切换、双阵营卡片、三步玩法卡、双地图（`Sunnyside Farm` / `Applewood Mill`）及 `<kbd>` 键位图例一目了然。背景实景 3D 农场色彩明快（蓝天、绿篱、草垛、谷仓），但山坡与树冠几何体较为简朴。",
+    "gameplayAndFeel": "拥有完整 5v5 攻防节奏（6 胜制、5 回合换边、40 秒臭南瓜引信、局内 `B` 键购置不同弹道发射器与面粉/公鸡/泥巴投掷物，支持 `V` 键切换第一/第三人称视角）。全靠 Bot 支撑的 5v5 在 `Medium`/`Hard` 下具备基础掩护与绕后表现，但缺乏真人联机交互，且移动端目前无法顺畅游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 `visibilitychange` 自动暂停与 HUD 快捷静音按键（如 `M` 键及局内图标），优化键盘/鼠标离开窗口时的对局体验。",
+      "在进入对局按钮 `Play` 处进一步强化焦点/默认确认交互（如支持回车直接开战），避免自动化测试或新玩家误点阵营卡以为已开局。"
+    ],
+    "midTermP1": [
+      "强化 3D 场景与角色美术表现（增加农场作物细节、风车动态转动、命中水花贴花及更丰富的角色表情动作），拉近实机画面与顶部精美 Keyart 的预期差。",
+      "增强 Bot 战术协同（如守护已安放的臭南瓜、主动丢面粉烟雾掩护拆除、根据队友经济决定保钱或起装备）。"
+    ],
+    "longTermP2": [
+      "实现作者规划中的在线多人联机（WebSocket 房间匹配与轻量级服务端权威判定），真正释放 5v5 团队战术乐趣。",
+      "补全移动端触屏操作控件（左手虚拟摇杆 + 右手开火/跳跃/换弹/装包按钮）与自定义房间规则。"
+    ]
+  }
+}

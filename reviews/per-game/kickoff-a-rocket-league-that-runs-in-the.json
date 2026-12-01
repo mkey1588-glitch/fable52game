@@ -1,0 +1,51 @@
+{
+  "slug": "kickoff-a-rocket-league-that-runs-in-the",
+  "title": "KICKOFF — a Rocket League that runs in the browser",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Rapier Physics",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "Patch 平台外部 iframe 受 CSP 策略阻断，本地无法加载球车对局。",
+  "codeReview": {
+    "architecture": "镜像共 434 个文件（约 28.7 MB，1806 行混淆代码），主入口 index.html（41.2 KB）为基于 Next.js 与 Turbopack 的 Patch.gg（patch.gg）游戏播放页。其内部的 GamePlayer 组件（脚本块 #7）并未内联游戏本体，而是通过外部 iframe 指向 https://01a20fe80ede7636a696375e5a0bef94-production.patchusercontent.com/（版本号 v1.1.1）。",
+    "strengths": [
+      "平台外壳工程规格较高：静态分析检测到 34 处 dispose 调用，并具备 DPR 夹逼（dprClamp=true）、resize 监听、visibilitychange 暂停、触控与静音开关标记。"
+    ],
+    "issues": [
+      "核心游戏内容托管于受 CSP 严格保护的外部域：01a20fe80ede7636a696375e5a0bef94-production.patchusercontent.com 返回 Content-Security-Policy: frame-ancestors https://patch.gg，在本地 127.0.0.1 环境下直接被浏览器拒绝嵌入。",
+      "镜像体积虽达 28.7 MB，但大部分为 Patch.gg 站点与平台前端 chunk，且静态扫描未在当前壳中检出实际游戏音频 API（hasAudioApi=false）或固定物理步长逻辑（fixedStep=false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，名义帧率 63 FPS，控制台出现 1 条致命 CSP 报错（Violates Content Security Policy directive: \"frame-ancestors https://patch.gg\"）。pixelDiffPct 为 92.76% 仅源于 iframe 拒绝连接提示文案与背景的渲染切换，并非游戏画面运动。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均仅显示顶部一条极简黑色平台顶栏（左侧“← kickoff v1.1.1”，右侧“sign in”与“fullscreen”），下方占满屏幕的浅灰画布中央只出现 Chromium 断页图标及“01a20fe80ede7636a696375e5a0bef94-production.patchusercontent.com refused to connect.”错误提示。",
+    "gameplayAndFeel": "由于核心 iframe 被 CSP 拦截，基于 Rapier Physics 的火箭联盟式车辆加速、空中翻转击球与球场物理碰撞体验在本地完全无法进入。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "既然作品宣称开源，建议直接从作者仓库构建独立的静态 HTML5 产物，剥离 Patch.gg 的 Next.js 包装壳与 patchusercontent.com 的 frame-ancestors 跨域嵌入限制。",
+      "本地测试流应直接抓取并指向真实的静态游戏构建目录，而非平台播放页壳。"
+    ],
+    "midTermP1": [
+      "在独立游戏包内确保 Rapier 物理世界采用固定时间步长（如 60/120 Hz）更新与帧间隔夹逼，保证飞车顶球与反弹手感在不同刷新率下稳定一致。",
+      "补全 Web Audio API 引擎轰鸣、火箭推进与进球爆破音效（当前壳未检出音频接口）。"
+    ],
+    "longTermP2": [
+      "基于独立构建接入 WebRTC P2P 或轻量化房间服务器，提供 1v1/2v2 无账号即时联机踢球体验。"
+    ]
+  }
+}

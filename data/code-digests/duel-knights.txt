@@ -1,0 +1,133 @@
+=== CODE DIGEST: duel-knights ===
+Files: 20 | Total Bytes: 211942 (207.0 KB) | Lines: 3071 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=20, resize=true, visibilityPause=false, pointerLock=true (errHandler=true), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=14, eval=false
+File Tree (top 25): index.html (22.5KB), src/arena.js (14.7KB), src/audio.js (5.5KB), src/brain.js (10.0KB), src/characters.js (5.7KB), src/combat.js (5.1KB), src/fighter.js (22.1KB), src/fx.js (3.2KB), src/knight.js (16.4KB), src/lists.js (4.8KB), src/main.js (29.2KB), src/moves.js (13.7KB), src/ragdoll.js (4.9KB), src/render.js (2.1KB), src/save.js (3.2KB), src/starfall.js (8.3KB), src/textures.js (18.7KB), src/util.js (1.3KB), src/weapons.js (4.8KB), src/wyrmfire.js (10.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:   function show(h){e.innerHTML=h;e.style.display='flex';}
+9: export const ARENAS=[
+15: export const arenaId=()=>activeId;
+18: function clearArena(){
+33: export function setArenaQuality(level){
+37: export function buildArena(id='courtyard'){
+46: function addBanner(x,y,z,angle,slot){
+52: export const ARENA_R=8.6, WALL_R=11.6;
+56: function buildSky(){
+89: function buildCourtyard(){
+161: export function setBannerEmblems(mine,theirs){
+162:   const cache={},old=new Set();
+171: function addFire(pos,size,intensity,shadow){
+172:   const f={pos,size,base:intensity,shadow,light:null,sprites:[],seed:rand(100)};
+185: const EMB_N=140,embPos=new Float32Array(EMB_N*3),embData=[];
+187: export function buildEmbers(){
+193: export function updateEnvironment(dt,t){
+4: export const Snd=(()=>{
+6:   const level=()=>{if(master)master.gain.value=muted?0:.85*vol;};
+7:   function init(){
+27:   function noise(dur,type,f0,f1,q,peak,echo=0,att=.004){
+37:   function tone(f0,f1,dur,peak,type='sine',echo=0,delay=0){
+46:   const metal=(f,dur,vol,echo)=>{[1,2.76,5.4,8.93,11.3].forEach((m,i)=>tone(f*m*(1+rand(-.01,.01)),f*m,dur/(1+i*.45),vol/(1+i*.7),i%2?'t
+7: const AI_BASE={circle:.8,pressure:1.3,heavy:.3,feint:.3,bait:.45};
+8: export const DIFF={
+13: export class Brain{
+59:     const P={...AI_BASE,...me.char.ai};
+60:     const w={circle:P.circle,pressure:P.pressure,heavy:P.heavy,feint:P.feint*c.feint,bait:P.bait*c.bait,retreat:0};
+12: export const ROSTER=[
+91: export const CHARACTERS=Object.fromEntries(ROSTER.map(c=>[c.id,c]));
+9: export function initCombat(g){game=g;}
+12: const isBlunt=(A,atk)=>atk.blunt??A.weapon.blunt; // a shield blow is blunt whatever the weapon
+13: const inFront=(D,A)=>Math.abs(angDiff(D.yaw,Math.atan2(A.pos.x-D.pos.x,A.pos.z-D.pos.z)))<1.4;
+16: function kill(D,A,dir,atk){
+22: function resolveHit(A,D,pt,atk){
+44: function resolveBlock(A,D,pt,atk){
+64: function clash(A,D,pt){
+72: export function sweep(A,D){
+12: export const BASE_STATS={
+22: const _ik={d:V(),perp:V(),E:V(),dU:V(),dF:V(),T:V(),qU:new THREE.Quaternion(),qF:new THREE.Quaternion()};
+23: function ik2(upper,fore,S,T,pole,L1,L2,outQ){
+35: class Trail{
+55: const _q={hInv:new THREE.Quaternion(),cInv:new THREE.Quaternion(),all:new THREE.Quaternion(),d:new THREE.Quaternion(),f:new THREE.Quater
+61: const elbow=(pole,side,handY)=>{const k=smooth((handY-SH_R.y+.12)/.42);return pole.set(side*(.55+.25*k),-1+.9*k,-.35+1.05*k);};
+64: const GRIP_AT=V(.15,.2,.34),GRIP=[.12,.55];
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 992 readable lines]
+--- [index.html <script #1>] (4 lines, skipped 0 minified lines) ---
+1: 
+2: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+3:             "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+4: 
+--- [index.html <script #2>] (9 lines, skipped 0 minified lines) ---
+1: 
+2: (function(){
+3:   var e=document.getElementById('err');
+4:   function show(h){e.innerHTML=h;e.style.display='flex';}
+5:   if(location.protocol==='file:')show('Duel Knights is split into modules, and browsers will not load those from a file on disk.<br>'+
+6:     'Run <b>python -m http.server 8000</b> in this folder, then open <b>http://localhost:8000</b>.');
+7:   else setTimeout(function(){if(!window.__booted)show('The game could not start. Three.js loads from a CDN, so the page needs an internet connection the first time it opens.');},9000);
+8: })();
+9: 
+--- [src/arena.js] (217 lines, skipped 0 minified lines) ---
+1: import * as THREE from 'three';
+2: import {rand,TAU,V} from './util.js';
+3: import {renderer,scene} from './render.js';
+4: import {cv,tex,softTex,groundCanvas,brickCanvas,bannerTex} from './textures.js';
+5: import {buildStarfall} from './starfall.js';
+6: import {buildWyrmfire} from './wyrmfire.js';
+7: 
+8: /* Every arena shares the same level fighting floor and collision radius. */
+9: export const ARENAS=[
+10:   {id:'courtyard',name:'Ashen Courtyard',tag:'The old proving ground',description:'Firelit stone. Iron gates. The banners of rival houses.',sigil:'♜',orbit:0,fog:0x0a0d18,density:.016,build:buildCourtyard},
+11:   {id:'starfall',name:'Starfall Cloister',tag:'Where fallen stars are kept',description:'A ruined sanctuary above the clouds. An ancient star still turns.',sigil:'✧',orbit:Math.PI+.25,fog:0x101b2a,density:.010,build:buildStarfall},
+12:   {id:'wyrmfire',name:'Wyrmfire Crucible',tag:'Beneath the sleeping wyrm',description:'A dragon-carved forge above a molten chasm. Ancient runes burn in the stone.',sigil:'♢',orbit:Math.PI+.16,fog:0x211119,density:.013,build:buildWyrmfire},
+13: ];
+14: let arena=null,activeId=null,animateArena=null,quality=2,skyBuilt=false;
+15: export const arenaId=()=>activeId;
+16: 
+17: // Only the selected arena lives on the GPU. The sky and reflection map are shared.
+18: function clearArena(){
+19:   if(!arena)return;
+20:   const geometries=new Set(),materials=new Set(),textures=new Set();
+21:   arena.traverse(o=>{
+22:     if(o.geometry)geometries.add(o.geometry);
+23:     if(o.material)for(const m of [].concat(o.material)){
+24:       materials.add(m);for(const v of Object.values(m))if(v?.isTexture&&v!==softTex)textures.add(v);
+25:     }
+26:     if(o.isInstancedMesh)o.dispose();
+27:     if(o.shadow)o.shadow.dispose();
+28:   });
+29:   textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());
+30:   scene.remove(arena);fires.length=0;banners.length=0;animateArena=null;
+31:   for(const e of embData)e.f=null;
+32: }
+33: export function setArenaQuality(level){
+34:   quality=level;
+35:   fires.forEach((f,i)=>{if(f.light)f.light.castShadow=f.shadow&&level>0&&(level===2||i%2===0);});
+36: }
+37: export function buildArena(id='courtyard'){
+38:   const definition=ARENAS.find(a=>a.id===id)||ARENAS[0];id=definition.id;
+39:   if(id===activeId)return;
+40:   if(!skyBuilt){buildSky();skyBuilt=true;}
+41:   clearArena();arena=new THREE.Group();arena.name='arena:'+id;scene.add(arena);activeId=id;
+42:   scene.fog.color.setHex(definition.fog);scene.fog.density=definition.density;
+43:   animateArena=definition.build(arena,{addFire,addBanner})||null;
+44:   setArenaQuality(quality);
+45: }
+46: function addBanner(x,y,z,angle,slot){
+47:   const g=new THREE.PlaneGeometry(1.3,2.6,6,10);g.translate(0,-1.3,0);
+48:   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:bannerTex(slot?'ashen':'azure'),alphaTest:.5,side:THREE.DoubleSide,roughness:.9,envMapIntensity:.2}));
+49:   m.position.set(x,y,z);m.rotation.y=angle;m.castShadow=true;arena.add(m);
+[Slice lines 416..481 of 992 readable lines]
+93:     I.mx=I.mz=0;I.block=false;I.taunt=false;
+94:     const dx=foe.pos.x-me.pos.x,dz=foe.pos.z-me.pos.z,dist=Math.hypot(dx,dz)||1e-3,ux=dx/dist,uz=dz/dist;
+95:     I.face=Math.atan2(dx,dz);
+96:     h.agg=Math.max(0,h.agg-dt*.14);h.blk=damp(h.blk,foe.blocking?1:0,.9,dt);h.dodge=Math.max(0,h.dodge-dt*.12);
+97:     while(this.q.length&&this.q[0].at<=me.t)this.handle(this.q.shift(),dist);
+98:     if(foe.state==='dead'||me.state==='dead')return;
+99:     if(me.state!=='free'&&me.state!=='attack'){this.react=null;if(me.state!=='dodge')this.plan=null;return;}
+100:     // ── reactive layer
+101:     if(this.react&&me.state==='free'){
+102:       const r=this.react;
+103:     
+... [digest truncated at 8.2 KB]

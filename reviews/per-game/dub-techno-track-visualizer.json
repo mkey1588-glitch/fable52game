@@ -1,0 +1,47 @@
+{
+  "slug": "dub-techno-track-visualizer",
+  "title": "Dub Techno Track + Visualizer",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "Dub Techno音画作品受Claude反爬门控，本地无源码且实测呈404错误页。",
+  "codeReview": {
+    "architecture": "该作品原始外链指向 claude.ai/artifact/Pk6rHPyRwfShT37kiU1sT6（由 @bartdecrem 创作，定位为单次生成完成的 Dub Techno 电子乐曲与实时可视化工具）。因托管域名受 Cloudflare 反爬及 Claude SPA 登录帧保护，本地抓取仅保留外层站点壳体文件，未能镜像到真实音频合成与可视化源码；staticAnalysis 显示 fileCount: 0、totalBytes: 0、totalLines: 0，代码摘要提示“No local runnable source mirrored (gated by claude.ai / external auth frame).”。",
+    "strengths": [
+      "目录保留了创作者信息与“单次生成 Dub Techno 曲目 + 可视化”核心命题，具备明确的产品方向识别价值。"
+    ],
+    "issues": [
+      "未获取到任何可执行的 Web Audio 合成器或可视化渲染代码，完全无法验证其音色架构、时序调度精度与帧率性能。",
+      "本地运行时请求 /api/frame/b82da33c-2438-402d-96b9-4948f1c32801、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 及 /new 全部 404，导致应用主体崩溃在错误路由页面。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 0，isBlank 为 true，pixelDiffPct 2.39%；Console 存在 404 资源加载失败报错，local404s 记录 6 条缺失接口与挑战脚本请求，音画演示完全无法启动。",
+    "visualAndHud": "依据实测文本片段（Page not found / Not found）与同批 Claude 受阻产物一致的报错页结构，浏览器初始与交互后仅显示空白报错画面，未呈现任何播放控制栏、频谱图形或暗调 Dub Techno 视觉元素。",
+    "gameplayAndFeel": "由于音频播放与可视化画布均未加载，无法测试节拍启动、滤波/延迟参数调节或音画同步响应，用户侧体验为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Claude Artifact 导出独立自包含 HTML/JS 构建并部署到公开 CDN 或 GitHub Pages，使音频与图形引擎脱离 Claude 运行时沙箱。",
+      "在目录中屏蔽或折叠 blocked_antibot 作品的在线试玩入口，避免空页影响整体体验。"
+    ],
+    "midTermP1": [
+      "公开托管后，采用 Web Audio API 精确前瞻时钟（AudioContext.currentTime lookahead）驱动 4/4 拍底鼓与磁带延迟和弦，并配以基于 AnalyserNode 的频域/波形 Canvas 渲染与独立静音按钮。"
+    ],
+    "longTermP2": [
+      "开放 BPM、Dub 和弦延音、磁带饱和度及预设切换界面，将单曲演示升级为面向创作者的在线 Dub Techno 氛围生成工作站。"
+    ]
+  }
+}

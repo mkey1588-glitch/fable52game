@@ -1,0 +1,177 @@
+{
+  "slug": "hamster-colony",
+  "title": "Hamster Colony V3",
+  "category": "Strategy & Sim",
+  "subgenre": "3D 低多边形 AI 生态模拟",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.6,
+    "polishFeel": 7.9,
+    "codeQuality": 8.1,
+    "overall": 8.3
+  },
+  "v3Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.1,
+    "polishFeel": 8.8,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 快照导入 DOM XSS 与畸形 events/hist 导致未捕获 TypeError 崩溃",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/icons.js:47-63 建立 VALID_ICONS 白名单与 safeIconName() 且 icon() 强制兜底；js/state.js:385-423,558-563,659 通过 sanitizeEvent()/sanitizeHist() 严格清洗图标、事件键/参数及定长 3 有限数 hist 元组；js/state.js:708-736 以 try/catch 兜底归一化异常；js/main.js:343-344,488 全部转义渲染；test/verify.mjs:34-73 实测恶意 <img onerror> 图标与畸形快照零抛错零 XSS。"
+    },
+    {
+      "bugRef": "[High] 透明爬行管道 3D 网格（CatmullRom）与仿真寻路曲线（二次贝塞尔）错位穿模",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:30-43 抽取共享常量 TUNNEL_P0/P1/P2 与 createTunnelCurve(THREE)（THREE.QuadraticBezierCurve3）；js/world.js:750-799 改用该共享曲线生成 TubeGeometry、4 处套环及两处贴地支架底座；test/verify.mjs:76-84 验证 u=0,0.25,0.5,0.75,1 最大偏差 <1e-4，V3 01_initial.png 实测管体与底座完全贴合无悬浮。"
+    },
+    {
+      "bugRef": "[High] 跑轮中仓鼠被零食抢断穿柱而出及自然离世未解绑伴侣/零食认领",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:1077-1085 在 spawnTreat() 候选过滤中排除 h.action === 'wheel' && h.phase === 'active'；js/sim.js:1022-1023 离世循环在 splice 前调用 endPair(state, h) 与 releaseTreatClaim(state, h)，并在 js/sim.js:910-916 补充 waiting 阶段伴侣存活兜底；test/verify.mjs:87-119 完整通过两项行为断言。"
+    },
+    {
+      "bugRef": "[High] 桌面英文工具栏折行、720p 首屏 KPI 挤出、平板补给栏挤压与手机 3D 视口压扁",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "css/style.css:1814-2257 按断点重排媒体查询消除末尾级联覆写；.carebar 设为 nowrap 并收紧英文短标签（css/style.css:1065-1076,1841-1845），Chrome 实测 enLayout={carebarH:40,sceneH:342,kpiBottom:647}，V3 01_initial.png 确认英文单行、左右底边齐平、4 张 KPI 与动态栏完整位于 720p 首屏；<=850px 平板 .side .resourcegrid 恢复纵排（css/style.css:2003-2007）；<=490px .scene 设 min-height:276px（css/style.css:2116-2119），实测 mobileSceneH=276 且 04_mobile.png 排版清晰。"
+    },
+    {
+      "bugRef": "[Medium] 仓鼠实例化深度克隆显存放大、快照残留 3D 道具网格、disposeWorld() 漏清与未接入卸载",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/world.js:1185-1188 释放 toNonIndexed() 前原始 SphereGeometry；js/world.js:1280-1326 改为共享 hamTemplates 不可变几何体/材质及共享脚底阴影，仅池化 Object3D 骨架；js/world.js:1516-1534,2263-2279 的 syncAfterSnapshot() 调用 clearDynamicEffects() 先 dispose 并清空 treatMeshes/spotMeshes/sparkles；js/world.js:2339-2369 完整释放 AbortController/ResizeObserver/池/模板/缓存并挂载于 beforeunload（js/main.js:1135）。"
+    },
+    {
+      "bugRef": "[Medium] pendingSeconds 积压死亡螺旋与 visibilitychange 音频常驻/拖拽态残留",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/state.js:7,661,686-690 与 js/main.js:1011 强制钳制 pendingSeconds <= 600s（Node 满员 10 鼠 600s/4286 步压测仅耗时 63.2ms）；js/audio.js:13-29,63-67 新增 suspendAudio()/resumeAudio() 且静音淡出后自动挂起 AudioContext；js/main.js:1121-1132 在 visibilitychange 切后台时同步调用 clearPointerState() 与 suspendAudio()。"
+    },
+    {
+      "bugRef": "[Medium] 垫料百分比舍入冲突、满洁净度无限刷愉悦度与双语/#snapReset DOM 破坏",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/main.js:351,428-437 统一采用 Math.round(state.cleanliness)（01_initial.png 82%/82%、02_gameplay.png 81%/81% 完全一致）；js/sim.js:1104-1116 对 cleanliness >= 99 && soiledSpots.length === 0 直接跳过；index.html:28-422 与 js/i18n.js:35-45,245,504,612,624-629 补全按钮 data-i18n-title/aria 及 'a neighbor' 双语化；index.html:439-441 与 js/main.js:684,922-931 改写子 span #snapResetLabel 保留 SVG 图标；js/main.js:884-901 补齐 execCommand('copy') 降级与真实失败提示。"
+    },
+    {
+      "bugRef": "[Medium] 导入/重置后谱系 selectedLineageId 悬空及 state.lineage 无限增长",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/pedigree.js:483-504 新增 resetPedigreeSelection() 并由 js/main.js:663,934 在导入/重置时调用，打开弹窗亦校验旧 ID 有效性；js/sim.js:673-696 新增 pruneLineageIfNeeded() 在超过 MAX_LINEAGE_RECORDS(240) 时裁剪非关键已故记录并保护在世居民、双亲与初代（260 次生育压测稳定在 169 条）。"
+    },
+    {
+      "bugRef": "[Low] resize() 快进导演计时器、生产暴露无上限 __BURROW__ 钩子与粒子步长硬编码",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "js/world.js:1688-1740 的 resize() 改调不推进 directorElapsed 的 updateProjection(1)；js/main.js:1143-1159 仅在 ?debug=1 暴露 window.__BURROW__ 且 triggerBirthForTest() 校验 residents.length < CAPACITY；js/world.js:1536-1556 的 updateSparkles(dt, now) 改用真实帧间隔 stepDt。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "毛色与罕见表型收集图鉴（8 基础毛色 + 2 稀有突变）",
+      "status": "pass",
+      "evidence": "js/state.js:23-34,253-278 定义 8 种基础毛色与 2 种稀有突变（calico 双色花斑、goldvelvet 金绒琉璃）及 coatAlmanac 状态；js/world.js:1216-1225,1397-1404 生成专属 3D 顶点着色与 10 套 3D 头像；js/sim.js:733-747,780-807 在繁育时自动触发罕见突变解锁与事件播报；js/main.js:500-543 在侧栏/日志/谱系三入口展示解锁进度、首现天数、累计诞育数与剪影。"
+    },
+    {
+      "feature": "定向配对窝（「推荐筑巢互动」）",
+      "status": "partial",
+      "evidence": "js/main.js:260-315 在居民档案卡提供搭档选择与「推荐配对」交互，js/sim.js:1161-1195,708-739 实现 pairBoost 亲本定向选择、缩短生育冷却、提升罕见突变概率并触发双鼠贴贴，test/verify.mjs:160-170 覆盖核心链路。但未按任务书校验双方为“成年在世仓鼠”（幼崽可直接配对并在 14s 后生育），且重复点击缺少冷却或防重校验可无限刷 +8 愉悦度与日志。"
+    },
+    {
+      "feature": "谱系树老世代折叠归档 + 高清 PNG 纪念海报导出",
+      "status": "pass",
+      "evidence": "js/sim.js:673-696 实现 240 条长期归档裁剪；js/pedigree.js:196-236 在超过 80 条记录或 5 代时默认折叠早期世代仅渲染近 4 代并提供全量展开开关；js/pedigree.js:303-481 实现 2× Canvas 高清谱系海报渲染（标题、代际标签、贝塞尔遗传连线、裁剪 3D 头像、毛色/特质/双亲）并下载 PNG，V3 03_feature.png 验证入口按钮与谱系渲染完整。"
+    },
+    {
+      "feature": "多主题生态箱一键切换（向日葵 / 樱花青苔 / 冬日暖绒）",
+      "status": "pass",
+      "evidence": "js/state.js:111-165 配置 3 套零外部贴图程序化主题（木屑、草丛、卵石、花瓣形态、地面着色器 tint、氛围粒子与灯光倍率）；js/world.js:703-729,1087-1145,1764-1790 的 applyHabitatTheme() 先 disposeObject3D 旧批次几何体再重建合批，零显存泄漏，支持工具栏 #toolTheme 一键切换并持久化至 state.habitatTheme。"
+    },
+    {
+      "feature": "离线归来生态简报弹窗 + 一键拍照截图",
+      "status": "partial",
+      "evidence": "index.html:128-136,394-414、js/main.js:133-181,545-595,1015-1029 与 js/world.js:2281-2304 已完整实现离开简报弹窗（离开时长、新生/离世、粮水消耗、跑轮健将、新解锁毛色）与带水印高清拍照功能。但 js/main.js:1114-1119 的后台 4s setInterval 持续以 showBriefingOnLargeCatchup:false 推进 advance() 并消耗 elapsed，导致常规切后台 1–5 分钟返回前台时 remaining < 60 无法弹出简报，且未持久化 lastSavedAt 不支持关闭页面重开后的离线补算。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "Medium",
+    "summary": "test/verify.mjs（178 行）可完全独立于任何外部服务器运行（node test/verify.mjs 耗时 70ms，exitCode=0，7/7 套件全过），且直接导入真实 ES 模块（state/sim/icons/i18n 与本地 vendor/three.module.min.js）执行行为级断言，绝非表面字符串匹配，完整覆盖 Phase 3.1 要求的 XSS/畸形快照清洗、管道曲线 <1e-4 精度、跑轮防抢断、死后解绑、满洁净度防刷、600s pending 封顶、中英字典 100% 键位对齐以及图鉴/配对/主题核心逻辑。扣分点在于：未在仓库内沉淀 Phase 3.2 的 Playwright 端到端回归脚本，且未覆盖 world.js GPU 释放、pedigree.js 折叠与 PNG 导出、recommendPairing 年龄/防刷边界及 visibilitychange 简报触发链路（正因此漏过了配对幼崽与后台定时器吞噬离线时长两项真实缺陷）。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 在 V2 的 ESM 离线模块化底座上完成了高质量生产加固：安全层在 icons.js 与 state.js 形成双层白名单+全量 escapeText 纵深防御；几何层由 sim.js 统一导出权威二次贝塞尔管道参数彻底消除跨模块漂移；图形层回归共享模板几何/材质与批次 disposeObject3D 策略，配合 AbortController 与 beforeunload 完整收口生命周期；CSS 断点也整理为严格递增/递减顺序。整体架构清晰健壮、零外网依赖、兼容 V1/V2 存档自动升级，仅在后台离线时间记账机制（4s setInterval 与归来简报冲突）和少量边界校验上尚需打磨。",
+    "highlights": [
+      "双层安全防线与结构化状态清洗：js/icons.js:47-63 强制图标白名单 + js/state.js:385-423,708-736 逐项清洗 events/milestones/hist 并以 try/catch 隔离损坏快照，所有动态 innerHTML 统一经 escapeText 转义。",
+      "权威共享几何与零外贴程序化主题合批：js/sim.js:30-43 统一仿真与渲染的 QuadraticBezierCurve3 曲线；js/world.js:308-366,703-729 在切换 3 套生态箱主题时先释放旧批次几何体再单次合批绘制，兼顾视觉差异度与 62 FPS 性能。",
+      "规范的 WebGL 资源共享与无 preserveDrawingBuffer 拍照：js/world.js:1280-1326 复用不可变仓鼠模板几何/材质仅池化容器；js/world.js:2140,2281-2304 通过渲染后同步 drawImage 实现无额外显存开销的高清水印截图。",
+      "高稳健性的多代谱系与长期仿真闭环：js/sim.js:673-696 按亲缘保护策略裁剪 lineage <= 240，配合 js/pedigree.js:196-236 折叠渲染与 2× Canvas PNG 海报导出；Node 3,400s 多代压测与 600s 瞬时补算（63.2ms）均实现零 NaN 零卡死。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Medium",
+        "location": "js/main.js:1114-1132",
+        "description": "后台 4 秒 setInterval 持续以 showBriefingOnLargeCatchup:false 推进 advance() 并刷新 lastAdvance，将常规切标签页 1–5 分钟期间的离线耗时切碎吞噬，导致切回前台触发 visibilitychange 时 remaining 仅 0–4 秒（<60s），无法弹出「离开期间生态简报」；同时存档未记录墙钟 lastSavedAt，关闭页面再打开也无离线补算与简报。",
+        "impact": "玩家在最常见的切后台工作几分钟后返回生态箱场景下看不到离线生态简报，该特性仅在系统休眠或浏览器深度冻结定时器超 60 秒时生效。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:1161-1195; js/main.js:260-315",
+        "description": "「推荐筑巢互动」未过滤成年仓鼠：renderDetail() 下拉列表包含全部居民且 recommendPairing() 未校验 ageOf(state, h) >= 3，且 birth() 使用 pairBoost 优先于成年父母筛选，使 0 天幼崽可被配对并在 14 秒后生育；此外重复点击无冷却/防重保护，可无限为双鼠叠加 +8 愉悦度并刷爆 event.pairGuided 日志。",
+        "impact": "违背“两位成年在世仓鼠”设计规格，并引入与 V2 垫料清理类似的无成本刷愉悦度与日志污染漏洞。"
+      },
+      {
+        "severity": "Medium",
+        "location": "css/style.css:278,497-505,1065-1076,1160-1188,1847-1890",
+        "description": "1280px 英文态右侧居民顶栏空间过紧（V3 01_initial.png 可见 Residents 与 Coats 按钮间距仅约 1–2px），点击仓鼠进入详情态后标题变为更长的 Resident profile 且 #back(33px) 替换 #residentcount(28px) 而 Coats/Tree 未隐藏，顶栏内容宽超 300px（容器内宽 264px）触发挤压折行；另 851–1020px 桌面窄屏下 .carebar 为 flex-wrap:nowrap 且无横向滚动，受 .viewer overflow:hidden 限制易裁切最右侧 Tunnel 按钮。",
+        "impact": "英文用户查看仓鼠详情或在 900–1020px 分屏窗口下运行时，右侧标题栏拥挤错位且底部工具栏最右按钮可能被裁切。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/pedigree.js:196-198,498-504",
+        "description": "当谱系记录 >80 条或 >5 代触发默认折叠（仅展示最近 4 代）时，openPedigreeModal() 默认回退选中的仍是 lineage.find(e => e.gen >= 2) 即最早的已折叠 Gen 02 节点，导致当前可见的近 4 代中非该支系卡片全部变灰（dimmed）。",
+        "impact": "长期挂机多代后打开谱系树首次观感偏暗，需手动点选当前可见世代节点恢复高亮。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/state.js:519-545",
+        "description": "normalizeAndValidateState() 导入外部快照时未对 raw.lineage 执行 MAX_LINEAGE_RECORDS(240) 上限裁剪（仅在 sim.js:673 生育时裁剪），导入超长谱系快照（实测 500 条保留 506 条）会放大自动存档体积并可能导致 2× PNG 海报画布超过浏览器最大尺寸上限。",
+        "impact": "导入异常庞大的第三方谱系快照时存在存档膨胀与 PNG 导出失败风险。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:50,174,201,444; js/pedigree.js:350; js/world.js:2293",
+        "description": "4 处静态容器/文本域（nav、#speeds、#carebar、#snapshotText）的 aria-label 未挂载 data-i18n-aria 保持硬编码英文；导出 PNG 海报副标题与拍照水印亦为固定英文。",
+        "impact": "中文读屏器无障碍提示存在轻微中英混杂，不影响正常视觉与操作。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "硬核运行指标全线飘绿：本地离线加载 2,462ms，Chrome 实测初始 61 FPS / 终态 62 FPS，0 Console Error、0 Console Warning、0 Page Error、0 本地 404、0 外部网络请求、0 弹窗阻塞、0 移动端报错；storageKeys 严格隔离为 burrow.sunflower.v2 与 burrow.sunflower.lang，V1 零改动；内置 test/verify.mjs 独立 70ms 全绿通过；Node 压测满载 600s 瞬时补算仅 63.2ms、3,400s 跨代模拟零 NaN。唯一运行时遗憾是后台 4s setInterval 导致常规切页返回无法触发离线简报。",
+    "visualAndResponsive": "对比 V2 与 V3 全部截图跃升极为直观：1280×720 英文首屏（01_initial.png）彻底消除 V2 工具栏折行，carebarH 稳守 40px 单行，底部 4 张 KPI 卡（kpiBottom=647px）与最新动态栏完整露在首屏折线内，左右分栏底边精确齐平；透明管道与两处支架贴合紧密无悬浮错位；清洁度工具栏与补给栏数值完全同步（82%/82%、81%/81%）；谱系弹窗（03_feature.png）新增图鉴与 PNG 导出按钮层次精致；390×844 手机竖屏（04_mobile.png）3D 观察窗高达 276px（>=260px），工具栏双排与居民双列网格舒适清晰。仅观察到 1280px 英文态右侧 Residents 标题紧贴 Coats 按钮，详情态与 900px 窄屏仍需微调。",
+    "gameplayAndPolish": "V3 将原本偏单线观赏的生态箱升级为具备清晰中长线收集与装扮目标的精品微缩模拟：10 色图鉴（含程序化双色花斑与金绒稀有突变）、定向配对窝、多代谱系折叠归档与高清 PNG 海报导出、3 套光影/植被/飘落粒子各异的程序化生态箱主题以及一键水印拍照，配合修复后的跑轮/管道/离世解绑与防刷清理逻辑，操控顺手且治愈感拉满；补齐成年鼠配对限制与后台离线简报触发后即可达标杆 S 级。"
+  },
+  "finalVerdict": "达到带轻微瑕疵放行标准：V2 全部安全、几何与排版缺陷彻底清零，三主题与图鉴谱系跃升亮眼，仅余离线简报触发与配对校验短板。",
+  "nextSteps": [
+    "修复离线简报触发链路（js/main.js:1114-1132, js/state.js）：切后台 document.hidden 时暂停 4s 后台消费（或在 hidden 期间累计独立 awayReport 并于返回前台超过 60s 时展示），同时持久化 lastSavedAt 支持关闭标签页重开后的离线补算简报。",
+    "补齐定向配对校验（js/sim.js:1161-1195, js/main.js:260-315）：仅允许 ageOf(state, h) >= 3 的成年鼠发起与被选为配对搭档，对已激活同组合或冷却期内的重复点击禁止刷 +8 愉悦度与日志。",
+    "微调右侧顶栏与 851–1020px 窄屏排版（css/style.css）：在仓鼠详情态隐藏 Coats/Tree 按钮或紧凑化标题防溢出，为 .carebar 增加 overflow-x:auto 与滚动条隐藏防止 900–1020px 裁切最右按钮。",
+    "收尾两项低级边缘项：pedigree.js 折叠态回退选中最近可见世代居民；normalizeAndValidateState() 复用谱系 240 条裁剪防超长导入；为剩余 4 处静态 aria-label 补充 data-i18n-aria 并将 Playwright 回归测试纳入 test/ 目录。"
+  ]
+}

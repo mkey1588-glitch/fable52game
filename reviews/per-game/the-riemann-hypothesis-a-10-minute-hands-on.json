@@ -1,0 +1,46 @@
+{
+  "slug": "the-riemann-hypothesis-a-10-minute-hands-on",
+  "title": "The Riemann Hypothesis: a 10-minute hands-on course",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["HTML5", "CSS3", "Three.js", "Web Audio API"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 5.0,
+    "codeQuality": 7.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "中英双语黎曼猜想互动教学课程，目录页优雅且第一课源码含精良 Three.js 数值计算，但本地跳转 404 受阻。",
+  "codeReview": {
+    "architecture": "本地共 5 个文件（330,117 B），含 index.html（即课程目录页，168 行）、course（同内容无后缀副本）、封面图 img/lesson1.jpg 与 img/lesson2.jpg，以及无 .html 后缀的 lesson1（601 行）。目录页 index.html 采用零框架原生 DOM 与 IntersectionObserver 渐显动画，并通过 localStorage 持久化双语切换（双语 · Both / 中文 / EN）；未通过 .html 路由触达的 lesson1 内部则采用 Three.js 0.160（通过 cdn.jsdelivr.net importmap）配合 EffectComposer / UnrealBloomPass / 色散 ShaderPass，并从头实现了 100 项 Borwein 加速 zetaR、cgamma、hardyZ、二分求根 findZeros(80) 及 Web Audio 合成音效。",
+    "strengths": [
+      "数学可视化与教学脚本功底深厚：lesson1 源码将 50 秒短片与 4 步任务制互动课结合，实时计算复平面螺旋链矢量和并引导学习者亲手寻找第一个非平凡零点 t = 14.13。",
+      "视听与双语细节考究：极光星空与暗金视觉语言贯穿目录与课程，双语状态通过 localStorage 跨页同步且兼顾移动端响应式布局。"
+    ],
+    "issues": [
+      "镜像扩展名与子页面缺失：index.html 跳转链接为 lesson1.html 与 lesson2.html，但本地仅抓取了无后缀的 lesson1 文件（导致点击第一课直接 404），且 lesson2.html、story.html、learn/index.html 等页面完全缺失。",
+      "lesson1 仍依赖外部 cdn.jsdelivr.net importmap 加载 Three.js，且内部缺少 WebGLRenderTarget 资源销毁（disposeCount: 0）与 visibilitychange 后台降帧处理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable_with_warnings，目录首页实测 63 FPS、nonBlankPct 为 49.85%，点击“开始第一课”后因 lesson1.html 404 导致页面跳转到纯白报错页（pixelDiffPct 100%），触发 1 条资源 404 控制台错误。",
+    "visualAndHud": "01_initial.png 展示深邃星夜背景（#04060b）与磨砂玻璃导航胶囊（首页/背景/课程 + 双语切换），第一课卡片左侧配高饱和彩色 ζ 地形渲染图，右侧步骤清单与金色主按钮层级分明、中英混排可读性极高；02_active.png 则显示点击主按钮后跳转至纯白报错页：File not found in game 'the-riemann-hypothesis-a-10-minute-hands-on': lesson1.html。",
+    "gameplayAndFeel": "从目录结构与 lesson1 源码可见“先猜想、再拧旋钮收敛螺旋、再观察地形与质数波叠加”的优秀教学心流设计，但本地试玩因 lesson1.html 路由缺失在第一步即告中断，未能实际体验 3D 交互与短片节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐并将 lesson1 规范命名为 lesson1.html，同时补全 lesson2.html、story.html、learn/ 扩展页面及相关音视频媒体资源，修复本地导航链路。",
+      "将 cdn.jsdelivr.net 的 Three.js 模块本地化打包或提供本地 importmap 回退，确保完全离线可用。"
+    ],
+    "midTermP1": [
+      "在目录页增加内嵌交互预览窗口或单页路由容器，避免跨文件跳转失败。",
+      "在 lesson1 主渲染循环中补全 visibilitychange 后台降帧与 WebGLRenderTarget / 几何体 dispose 释放。"
+    ],
+    "longTermP2": [
+      "扩展更多高阶零点探索与交互式素数阶梯对比沙盒，支持保存并导出学习笔记。",
+      "针对低端移动设备增加关闭 UnrealBloomPass 多采样后处理的轻量画质开关。"
+    ]
+  }
+}

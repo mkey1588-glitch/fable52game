@@ -1,0 +1,52 @@
+{
+  "slug": "breach-transport-ship-online",
+  "title": "BREACH · 运输船联机大厅",
+  "categories": [
+    "shooter",
+    "fps",
+    "multiplayer"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "3D FPS",
+    "Multiplayer"
+  ],
+  "scores": {
+    "gameplay": 2.0,
+    "visualsAudio": 2.0,
+    "polishFeel": 2.0,
+    "codeQuality": 2.0,
+    "overall": 2.0
+  },
+  "oneLineVerdict": "外链服务器返回 HTTP 503 导致源码与资源完全不可达，本地无法启动试玩。",
+  "codeReview": {
+    "architecture": "由于作者自托管站点（https://cf.hanyue.io/）在抓取与检测期间持续返回 HTTP 503，manifest 状态为 unreachable，本地未获取到任何 HTML/JS 源码或资源文件（fileCount=0，totalBytes=0），因此无法对内部引擎选型、渲染管线或网络同步架构开展源码级审阅。",
+    "strengths": [
+      "从目录元数据可见，产品定位明确聚焦于经典“运输船”对称竞技地图的即时 3D 多人联机 FPS 大厅流程（起名即进房开战，无需注册账号），具有清晰的快餐式多人对战诉求。"
+    ],
+    "issues": [
+      "强依赖单一作者自托管源站（cf.hanyue.io），在服务器宕机、容器休眠或反代故障（HTTP 503）时前端资源也随之完全不可用。",
+      "缺少静态资源镜像与离线降级路径，一旦联机匹配服务中断，玩家连核心场景预览与单人靶场均无法进入。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测判定为 broken：因源站返回 HTTP 503 无法拉取页面，fps=0、canvasCount=0、isBlank=true、pixelDiffPct=0，无任何可用实测截图（screenshots 为空）。",
+    "visualAndHud": "由于目标站点返回 HTTP 503 未能生成 01_initial.png 与 02_active.png，无法对实际 3D 美术风格、运输船场景光影及大厅/局内 HUD 可读性作出观测评价。",
+    "gameplayAndFeel": "受限于源站 503 故障，未能进入对局实际验证射击手感与网络延迟。根据公开操作说明，本作面向桌面端键鼠操作（WASD 移动、鼠标瞄准射击），未针对移动端触控做专门适配。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即排查并恢复 cf.hanyue.io 源站服务与反向代理配置，将前端静态资源（HTML/JS/3D 模型/贴图）托管至高可用 CDN 或对象存储，避免后端故障连带前端白屏 503。",
+      "在前端加入健壮的联机服务器健康检查与超时提示弹窗，提供重连按钮与清晰的状态反馈。"
+    ],
+    "midTermP1": [
+      "增加纯本地“离线练习/靶场 AI Bot 模式”，当联机大厅或 WebSocket 信令服不可达时，允许玩家直接在运输船地图中进行人机对战并保持核心体验可玩。",
+      "补充断线自动重连、房主迁移或房间状态恢复机制，并针对运输船经典对角掩体结构加入延迟补偿与客户端命中反馈。"
+    ],
+    "longTermP2": [
+      "为多人匹配架构引入多区域边缘节点或无服务器信令 + WebRTC P2P 混合架构，降低单点源站运维成本与跨区对枪延迟。",
+      "扩展经典地图池、武器皮肤与观战/回放系统，并视桌面端受众情况决定是否补充移动端虚拟摇杆适配。"
+    ]
+  }
+}

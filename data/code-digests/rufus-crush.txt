@@ -1,0 +1,166 @@
+=== CODE DIGEST: rufus-crush ===
+Files: 7 | Total Bytes: 2609333 (2548.2 KB) | Lines: 1957 | Minified: false
+Engines: WebAssembly, WebGL2, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.1KB), engine.js (71.7KB), icons/icon-180.png (18.2KB), icons/icon-192.png (19.9KB), manifest.webmanifest (0.6KB), rufus-crush.wasm (2431.2KB), rufus.js (3.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+8:     function Tracked() {
+27: function init_webgl(version) {
+31:         function acquireVertexArrayObjectExtension(ctx) {
+46:         function acquireInstancedArraysExtension(ctx) {
+56:         function acquireDisjointTimerQueryExtension(ctx) {
+67:         function acquireDrawBuffers(ctx) {
+110: function assert(flag, message) {
+116: function getArray(ptr, arr, n) {
+120: function UTF8ToString(ptr, maxBytesToRead) {
+162: function stringToUTF8(str, heap, outIdx, maxBytesToWrite) {
+291: function _glGenObject(n, buffers, createFunction, objectTable, functionName) {
+308: function _webglGet(name_, p, type) {
+423: function resize(canvas, on_resize) {
+437: function animation() {
+447: const SAPP_EVENTTYPE_TOUCHES_BEGAN = 10;
+448: const SAPP_EVENTTYPE_TOUCHES_MOVED = 11;
+449: const SAPP_EVENTTYPE_TOUCHES_ENDED = 12;
+450: const SAPP_EVENTTYPE_TOUCHES_CANCELED = 13;
+452: const SAPP_MODIFIER_SHIFT = 1;
+453: const SAPP_MODIFIER_CTRL = 2;
+454: const SAPP_MODIFIER_ALT = 4;
+455: const SAPP_MODIFIER_SUPER = 8;
+457: function into_sapp_mousebutton(btn) {
+466: function into_sapp_keycode(key_code) {
+590: function dpi_scale() {
+598: function texture_size(internalFormat, width, height) {
+611: function mouse_relative_position(clientX, clientY) {
+1466: function register_plugins(plugins) {
+1477: function init_plugins(plugins) {
+1507: function miniquad_add_plugin(plugin) {
+1514: function add_missing_functions_stabs(obj) {
+1527: function load(wasm_path) {
+1593: function audio_init() {
+1647: function audio_add_buffer(content, content_len) {
+1662: function audio_source_is_loaded(sound_key) {
+1666: function recycle_playback() {
+1686: function stop(playback) {
+1700: function audio_play_buffer(sound_key, volume, repeat) {
+1729: function audio_source_set_volume(sound_key, volume) {
+1737: function audio_source_stop(sound_key) {
+1743: function audio_source_delete(sound_key) {
+1749: function audio_playback_stop(playback_key) {
+1755: function audio_playback_set_volume(playback_key, volume) {
+1763: function register_plugin(importObject) {
+10:   function bytes(ptr, len) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1895 readable lines]
+--- [index.html <script #1>] (17 lines, skipped 0 minified lines) ---
+1: 
+2:   // Keep hold of the audio contexts the engine creates, so sound can be
+3:   // paused when the game is in the background (see rufus.js).
+4:   (function () {
+5:     var Real = window.AudioContext || window.webkitAudioContext;
+6:     window.rufusAudio = [];
+7:     if (!Real) return;
+8:     function Tracked() {
+9:       var ctx = new Real();
+10:       window.rufusAudio.push(ctx);
+11:       return ctx;
+12:     }
+13:     Tracked.prototype = Real.prototype;
+14:     window.AudioContext = Tracked;
+15:     window.webkitAudioContext = Tracked;
+16:   })();
+17: 
+--- [index.html <script #2>] (3 lines, skipped 0 minified lines) ---
+1: 
+2:   load("rufus-crush.wasm");
+3: 
+--- [engine.js] (1777 lines, skipped 0 minified lines) ---
+1: // load wasm module and link with gl functions
+2: //
+3: // this file was made by tons of hacks from emscripten's parseTools and library_webgl
+4: // https://github.com/emscripten-core/emscripten/blob/master/src/parseTools.js
+5: // https://github.com/emscripten-core/emscripten/blob/master/src/library_webgl.js
+6: //
+7: // TODO: split to gl.js and loader.js
+8: 
+9: "use strict";
+10: 
+11: const version = 2;
+12: 
+13: const canvas = document.querySelector("#glcanvas");
+14: var gl;
+15: 
+16: var clipboard = null;
+17: 
+18: var plugins = [];
+19: var wasm_memory;
+20: var animation_frame_timeout;
+21: 
+22: var high_dpi = false;
+23: // if true, requestAnimationFrame will only be called from "schedule_update"
+24: // if false, requestAnimationFrame will be called at the end of each frame
+25: var blocking_event_loop = false;
+26: 
+27: function init_webgl(version) {
+28:     if (version == 1) {
+29:         gl = canvas.getContext("webgl");
+30: 
+31:         function acquireVertexArrayObjectExtension(ctx) {
+32:             // Extension available in WebGL 1 from Firefox 25 and WebKit 536.28/desktop Safari 6.0.3 onwards. Core feature in WebGL 2.
+33:             var ext = ctx.getExtension('OES_vertex_array_object');
+34:             if (ext) {
+35:                 ctx['createVertexArray'] = function () { return ext['createVertexArrayOES'](); };
+36:                 ctx['deleteVertexArray'] = function (vao) { ext['deleteVertexArrayOES'](vao); };
+37:                 ctx['bindVertexArray'] = function (vao) { ext['bindVertexArrayOES'](vao); };
+38:                 ctx['isVertexArray'] = function (vao) { return ext['isVertexArrayOES'](vao); };
+39:             }
+40:             else {
+41:                 alert("Unable to get OES_vertex_array_object extension");
+42:             }
+[Slice lines 795..860 of 1895 readable lines]
+773:             return gl.getAttribLocation(GL.programs[program], UTF8ToString(name));
+774:         },
+775:         glEnableVertexAttribArray: function (index) {
+776:             gl.enableVertexAttribArray(index);
+777:         },
+778:         glDisableVertexAttribArray: function (index) {
+779:             gl.disableVertexAttribArray(index);
+780:         },
+781:         glVertexAttribPointer: function (index, size, type, normalized, stride, ptr) {
+782:             gl.vertexAttribPointer(index, size, type, !!normalized, stride, ptr);
+783:         },
+784:         glVertexAttribIPointer: function (index, size, type, stride, ptr) {
+785:             gl.vertexAttribIPointer(index, size, type, stride, ptr);
+786:         },
+787:         glGetUniformLocation: function (program, name) {
+788:             GL.validateGLObjectID(GL.programs, program, 'glGetUniformLocation', 'program');
+789:             name = UTF8ToString(name);
+790:             var arrayIndex = 0;
+791:             // If user passed an array accessor "[index]", parse the array index off the accessor.
+792:             if (name[name.length - 1] == ']') {
+793:                 var leftBrace = name.lastIndexOf('[');
+794:                 arrayIndex = name[leftBrace + 1] != ']' ? parseInt(name.slice(leftBrace + 1)) : 0; // "index]", parseInt will ignore the ']' at the end; but treat "foo[]" as "foo[0]"
+795:                 name = name.slice(0, leftBrace);
+796:             }
+797: 
+798:             var uniformInfo = GL.programInfos[program] && GL.programInfos[program].uniforms[name]; // returns pair [ dimension_of_uniform_array, uniform_location ]
+799:             if (uniformInfo && arrayIndex >= 0 && arrayIndex < uniformInfo[0]) { // Check if user asked for an out-of-bounds element, i.e. for 'vec4 colors[3];' user could ask for 'colors[10]' which should return -1.
+800:                 return uniformInfo[1] + arrayIndex;
+801:             } else {
+802:                 return -1;
+803:             }
+804:         },
+805:         glUniformMatrix4fv: function (location, count, transpose, value) {
+806:             GL.validateGLObjectID(GL.uniforms, location, 'glUniformMatrix4fv', 'location');
+807:             assert((value & 3) == 0, 'Pointer to float data passed to glUniformMatrix4fv must be aligned to four bytes!');
+808:             var view = getArray(value, Float32Array, 16);
+809:             gl.uniformMatrix4fv(GL.uniforms[location], !!transpose, view);
+810:         },
+811:         glUseProgram: function (program) {
+812:             GL.validateGLObjectID(GL.programs, program, 'glUseProgram', 'program');
+813:             gl.useProgram(GL.programs[program]);
+814:         },
+815:         glGenVertexArrays: function (n, arrays) {
+816:             _glGenObject(n, arrays, 'createVertexArray', GL.vaos, 'glGenVert
+... [digest truncated at 8.2 KB]

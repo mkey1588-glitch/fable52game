@@ -1,0 +1,45 @@
+{
+  "slug": "xiyang-youhang-astra",
+  "title": "夕陽郵航 (Sunset Airmail)",
+  "categories": ["action", "puzzle"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Canvas 2D", "SVG", "HTML5", "CSS3", "Web Audio API"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 5.0,
+    "codeQuality": 6.0,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "街机外壳与无障碍工程细腻，但因 ../../assets/ 路径硬编码 404 且无降级方案导致本地完全卡死。",
+  "codeReview": {
+    "architecture": "项目共 8 个文件（364 行代码，约 524.1 KB，未混淆），由 index.html 街机框体、style.css 与 268 行自包含 game.js 组成，另有 5 张位图（title.webp、background.webp、player.png、stamp.png、cloud.png）被镜像存放在 __origin__/ai-game-duel/assets/。game.js 采用清晰的状态机（title/play/paused/lost/won）、ResizeObserver 动态分辨率（DPR 上限 2）与 60 秒横版卷轴躲避收集循环。",
+    "strengths": [
+      "无障碍与移动端细节到位：支持 prefers-reduced-motion 减弱动效、aria-live 实时播报（#announce）、setPointerCapture 相对拖拽触控与 WASD/方向键双端操控，并通过 visibilitychange 与 blur 自动暂停。",
+      "数值节奏紧凑明确：内置 8 段开场定序波次（line=[.53,.33,.53,.70,.41,.24,.62,.78]）引导玩家熟悉航线，连续收集 3 枚邮票触发 150 分邮戳奖励，1.65 秒受击无敌帧与 3 颗爱心容错设计合理。"
+    ],
+    "issues": [
+      "致命资源路径耦合缺陷：game.js 的 boot() 通过 ../../assets/... 请求 5 张图像，index.html 航线图鉴同样引用 ../../assets/stamp.png 与 cloud.png；在本地镜像目录结构下全部解析为服务器根路径 /assets/ 触发 8 次 404，且 catch 分支将 loaded 锁死为 false 并禁用开始按钮（launch.disabled=true），无任何 Canvas 矢量兜底绘制导致游戏完全无法开局。",
+      "音频与内容深度偏薄：仅使用单一 OscillatorNode（tone()）播放正弦/三角波短音效，缺乏背景音乐；敌人类型仅有上下正弦微幅晃动的雷云，60 秒单局后缺乏后续航线关卡。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态 playable_with_warnings，帧率 62 FPS，但因 8 个 /assets/*.png|.webp 资源全部 404，界面弹出“無法載入飛行圖像，請重新整理頁面。”，像素变化率 pixelDiffPct 为 0%，游戏无法进入飞行阶段。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全一致：外围“貓掌遊戲室”深紫街机面板、得分/最高紀錄/三颗像素红心、底部“橘灣郵局 → 日落燈塔”进度条与操作指南图标排版精致；但主舞台 Canvas 因图片解码失败呈纯紫渐变空背景，且“開始飛行”按钮处于禁用灰态，实际飞行画面在本地不可见。",
+    "gameplayAndFeel": "从源码逻辑推演，其 60 秒飞行+连击集章+触摸拖拽手感对轻度手机端玩家十分友好，但当前本地部署必须先修复资源路径或增加矢量绘制兜底才能实际体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 game.js（boot 函数）与 index.html 中的 ../../assets/ 路径修正为相对当前目录或支持可配置资产根路径（如 ./assets/ 或探测 __origin__ 回退），彻底消除 404。",
+      "在 boot() 的 catch 兜底逻辑中实现 Canvas 2D 程序化矢量/几何图形替代绘制（小猫纸飞机、金边邮票、闪电雷云与晚霞渐变），确保即使图片离线或 404 时仍可解除 launch.disabled 正常开玩。"
+    ],
+    "midTermP1": [
+      "使用 Web Audio API 合成轻快的 Lo-Fi 晚霞背景旋律，并为“郵戳獎勵 ＋250”增加粒子拖尾与纸飞机翻滚特效。",
+      "扩展多班航线关卡（如第 02 班夜航灯塔、强侧风气流、加速顺风带与可拾取护盾信封），打破 60 秒单局上限。"
+    ],
+    "longTermP2": [
+      "支持简繁中文与英文多语言切换，并在“貓掌遊戲室”框架下接入每日航线挑战与好友分数分享卡片。"
+    ]
+  }
+}

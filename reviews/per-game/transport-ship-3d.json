@@ -1,0 +1,55 @@
+{
+  "slug": "transport-ship-3d",
+  "title": "运输船 3D",
+  "categories": [
+    "shooter",
+    "第一人称射击",
+    "团队竞技"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r186)",
+    "WebGL",
+    "Canvas 2D",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "高度还原 CF 运输船空间结构与蹲跳战术，但默认极致画质帧率仅 22 FPS。",
+  "codeReview": {
+    "architecture": "项目为 841.6 KB（5122 行）单文件 HTML，内嵌 Three.js r186 与完整客户端竞技架构。工程模块清晰：环境层 Jl 构建天空盒、云层着色器（$v）、海浪及船体开尔文尾波着色器（Yv），并通过 PMREMGenerator 实时烘焙环境光贴图；物理与导航层由 4 米空间哈希网格 gr（支持旋转包围盒 rayOBB 检测及子步胶囊碰撞体平滑台阶跨越 move）和 A* 寻路网格 Ql（含直线路径拉平 lineFree）构成；表现层包含程序化枪械构造器 Jv（AK-47、M4A1、AWM、MP5、沙鹰、军刀与手雷）、弹簧阻尼第一人称手臂系统 rc、实例化弹孔 xr 与粒子池 tc。",
+    "strengths": [
+      "经典地图物理还原极到位：利用 OBB 空间网格与阶梯/蹲跳支持，精确复刻了船头/船尾出生舱、中路斜放 V 形集装箱、两侧管道及二楼架枪点，A* 寻路配合直线拉平让机器人能稳定走位。",
+      "零外部素材自包含：海洋尾波 GLSL、程序化木材/粗糙度/法线纹理、枪模几何合并缓存（Na）以及随光线探针（updateLightProbe）动态变化的室内外手部照明皆在单文件内自给自足。"
+    ],
+    "issues": [
+      "默认画质预设采用「极致」（4096 阴影贴图、高精度海洋片段着色器、全分辨率 DPR 上限 2），在无头浏览器/核显环境下仅跑出 22 FPS，且调用已被 Three.js r186 弃用的 PCFSoftShadowMap 触发 Console 警告。",
+      "缺少主循环 dtClamp 保护与 pointerlockerror 异常监听，无全局静音按钮（hasMuteToggle=false），且切换画质需要整页刷新重载；自动试玩流程中开始菜单按钮容易被误触成难度选项。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测运行状态为 playable，但平均帧率仅 22 FPS 偏低；主画布 1280x720 与雷达等双画布正常初始化，pixelDiffPct 为 9.3%，产生一条 Three.js PCFSoftShadowMap 废弃警告，无报错与 404。因自动化点击未能点中底部「开始游戏」黄色宽按钮（clickedStart 为 null，误触「简单」难度），实测截图停留在主配置弹窗。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展示了信息密度极高但排版规整的「CROSSFIRE · 团队竞技 运输船」开局设置浮层：左侧为背景故事与完整键位图（含 C 蹲、Shift 静步、B 换枪、F 检视、1–4 切武器），右侧支持阵营（潜伏者/保卫者）、4 把主武器、对战规模（4v4/6v6/8v8）、击杀目标、4 档人机难度、白天/黄昏及画质调节；背景透出带有反光海浪与船舷栏杆的 3D 海景，黄黑字体对比醒目。",
+    "gameplayAndFeel": "具备完整团队死斗规则、武器差异化数值（AK-47 高爆头倍率、AWM 开镜单发击杀、MP5 高射速及快切 Q）、复活无敌闪烁保护及 Tab 计分板，并适配移动端触控；但 22 FPS 会显著拖累急停点射与狙击甩枪手感，亟需下调默认画质门槛。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将默认画质调整为「均衡」（2048 阴影贴图、中等海洋分辨率），替换已废弃的 PCFSoftShadowMap 为 PCFShadowMap 以消除警告，并支持局内热切换画质而无需整页重载。",
+      "补充 dtClamp 与 pointerlockerror 处理、添加快捷键静音开关，并优化首屏「开始游戏」按钮聚焦与快捷键回车启动。"
+    ],
+    "midTermP1": [
+      "为机器人 AI 增加掩体探头、听声辨位（响应 Shift 静步与枪声）与二楼高点架枪行为，避免机械式对枪。",
+      "增加击杀播报特效、伤害方向指示器及武器后坐力/弹道落点微调反馈，进一步逼近端游枪感。"
+    ],
+    "longTermP2": [
+      "基于现有空间网格与规则框架接入 WebSocket/WebRTC 轻联机房间，实现真正的 4v4 真人运输船对战与观战回放。"
+    ]
+  }
+}

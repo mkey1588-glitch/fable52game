@@ -1,0 +1,91 @@
+=== CODE DIGEST: where-is-everybody ===
+Files: 8 | Total Bytes: 1827284 (1784.5 KB) | Lines: 3281 | Minified: true
+Engines: Vanilla DOM
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=7, eval=true
+File Tree (top 25): index.html (235.8KB), bind.js (22.3KB), charts1.js (101.5KB), charts2.js (63.5KB), data.js (1017.6KB), style.css (66.8KB), vendor/d3.min.js (273.2KB), wave2.js (3.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10:   const q = (arr, p) => d3.quantile(arr.slice().sort(d3.ascending), p);
+19:   const surv = (p, v) => v / (1 - p.excluded);
+20:   const splitParts = (p, f) => [f.alone, f.stuck, f.spread - p.excluded].map(v => Math.round(surv(p, v) * 100) + "%");
+21:   const split = (p, f) => splitParts(p, f).join(", ").replace(/, ([^,]*)$/, " and $1");
+22:   const B = {
+70:   const WHY = { "Expansionist, Carter steps, long-lived planets": " because our early arrival then counts as evidence of civilizations t
+79:   const cs = (n, f) => { const c = M.camps[n]; return c ? pct(f(c.schools.site)) : ""; };
+90:   const lev = (k, f) => { const d = M.levers[k]; return [pct(f(d[0])), pct(f(d[d.length - 1])), pct(d[0].value), pct(d[d.length - 1].val
+100:   const FK = { sg: "Independent origin of life confirmed in the Solar System", hwo: "HWO: 25 habitable-zone planets, at least one biosi
+134:     const rng = (a, b) => { const lo2 = Math.min(a, b), hi2 = Math.max(a, b), f = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math
+152:   const PAPER = { flyby: ["flyby"], headstart: ["headstart"], "fp-hist": ["fp_kiii"], "kiii-limits": ["fp_kiii", "tf_kiii"], seti: ["se
+153:   const PNAME = { fp_kiii: "ellipticals", tf_kiii: "spirals", mdwarf_early: "red dwarfs", planet_lifetime: "planet lifetimes" };
+168:   const toRef = () => {
+203:   const link = (key, text) => { const a = document.createElement("a"); a.className = "cite"; a.href = "#ref-" + key; a.textContent = te
+9:   const SHORT = {
+13:   const VAR = { empty_universe: "--c-empty", rare: "--c-rare", en_route: "--c-route", stuck: "--c-stuck", unnoticed: "--c-unnot", hidden
+15:   const SCHOOL = { site: "Our existence proves nothing", ssa_all: "We’re an average civilization", ssa_obs: "You’re an average person", 
+16:   const SCHOOL5 = { site: "Our existence proves nothing", ssa_now: "We’re an average civilization (among civilizations so far)", ssa_all
+19:   const pctS = (v, school) => (school !== "sia" ? pct(v) : v < 0.005 ? "<1%" : v > 0.995 ? ">99%" : "≈" + Math.max(Math.round(v * 20) * 
+29:   function showTip(ev, html) {
+39:   function hideTip() { tip.attr("hidden", true); d3.selectAll("svg .pick").attr("display", "none"); }
+42:   const tipFocus = (sel, html) => sel.attr("tabindex", 0).on("focus", (ev, d) => { if (mute) return; tapY = null; showTip(ev, html(d)); 
+45:   const tipOn = (sel, html) => sel.on("mousemove", (ev, d) => showTip(ev, html(d))).on("mouseleave", () => { if (Date.now() - tapped > 5
+55:   const FAM = [["alone", "We’re alone", "var(--c-rare)"], ["stuck", "They never left home", "var(--c-stuck)"], ["spread", "They spread o
+58:   const HART = "Hart, crossed: easy and obvious", HANSON = "Expansionist, Carter steps, long-lived planets";
+59:   const campPct = (k, f) => (M.camps[k] ? pct(f(M.camps[k])) : "");
+60:   const CAMP_ROWS = [
+87:   const hush = () => {
+93:   const FOCUSABLE = "a[href], button, input, summary, [tabindex]";
+94:   const focusKey = () => {
+111:   function paced(fns, first = 0) {
+117:       const next = () => {
+128:   const NAV = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+129:   const DIRECT = !!location.hash || !NAV || NAV.type !== "navigate";
+131:   function rove(nodes) {
+144:   const mk = (sel, W, H, aria) => d3.select(sel).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria
+146:   function tw(svg, str, cls) { const t = svg.append("text").attr("class", cls || null).attr("opacity", 0).text(str); let w = 0; try { w
+148:   function lines(svg, str, width, cls = "lab") {
+154:   function even(svg, str, width, cls = "lab") {
+161:   function label(svg, str, x, y, width, cls = "lab", anchor = "start", lh = 16) {
+167:   const widest = (svg, items) => Math.ceil(d3.max(items, ([str, cls]) => tw(svg, str, cls)) || 0);
+175:   const HATCH_CSS = "repeating-linear-gradient(-45deg, var(--c-excl) 0 2px, var(--c-excl-tint) 2px 6px)";
+178:   function hatch(svg, id) {
+199:   function verdictBar(sel, rows, opts = {}) {
+236:         const segTip = () => `<b>${name(c)}</b><br>${M.class_labels[c]}<br><span class="num">${row.approx ? pctS(s.v, "sia") : (s.v * 1
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1802 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: document.documentElement.classList.add("js")
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: window.d3 && window.FERMI && window.FERMI_UI || document.documentElement.classList.remove("js")
+--- [bind.js] (222 lines, skipped 0 minified lines) ---
+1: /* Fills every [data-b] element with a number taken from the model output, so the text can never drift from the charts.
+2:    The page carries the same numbers as text, written in when it was last built (bake.js), so that they are there before this script
+3:    has run and for a reader without scripts; here each is written over.
+4:    Loaded after charts1.js (which defines the three-answer partition and the list of camps shown). */
+5: (function () {
+6:   const F = window.FERMI, M = F.model, S = M.base.schools, P = M.base.prior_stats, UI = window.FERMI_UI;
+7:   const pct = v => (v < 0.005 ? "under 1%" : v > 0.995 ? "over 99%" : Math.round(v * 100) + "%");
+8:   const about5 = v => (v < 0.025 ? "under 5%" : v > 0.975 ? "over 95%" : Math.round(v * 20) * 5 + "%");      // for the self-indication column (few effective samples)
+9:   const pts = v => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 100));
+10:   const q = (arr, p) => d3.quantile(arr.slice().sort(d3.ascending), p);
+11:   const p10 = v => { const e = Math.round(v); return e === 0 ? "1" : e > 0 && e < 4 ? d3.format(",")(Math.pow(10, e)) : "10<sup>" + String(e).replace("-", "−") + "</sup>"; };
+12:   const odds = p => p / Math.max(1 - p, 1e-12);
+13:   const fam = UI.fam, famP = UI.famP, f1 = fam(S.site), f0 = famP(M.base.prior);
+14:   const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+15:   const word = n => words[n] || String(n), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+16:   const sh = (M.shap && M.shap.alone) ? M.shap.alone.contributions : M.shapley.site.contributions;
+17:   const lo = (M.shap && M.shap.logodds_alone) ? M.shap.logodds_alone.contributions : null;
+18:   const fut = k => M.future[k] && M.future[k].schools;
+19:   const surv = (p, v) => v / (1 - p.excluded);
+20:   const splitParts = (p, f) => [f.alone, f.stuck, f.spread - p.excluded].map(v => Math.round(surv(p, v) * 100) + "%");
+21:   const split = (p, f) => splitParts(p, f).join(", ").replace(/, ([^,]*)$/, " and $1");
+22:   const B = {
+23:     nsamp: (M.n_total / 1e6).toFixed(M.n_total >= 1e7 ? 0 : 1).replace(/\.0$/, "") + " million",
+24:     excl_prior: pct(M.base.prior.excluded), excl_post: pct(S.site.posterior.excluded),
+25:     nobody_site: pct(f1.alone), nobody_prior: pct(f0.alone), stuck_site: pct(f1.stuck), stuck_prior: pct(f0.stuck), spread_site: pct(f1.spread),
+26:     split_before: split(M.base.prior, f0), split_after: split(S.site.posterior, f1),
+27:     split_b0: splitParts(M.base.prior, f0)[0], split_b1: splitParts(M.base.prior, f0)[1], split_b2: splitParts(M.base.prior, f0)[2],
+28:     alone_prior: pct(M.base.prior_alone), alone_site: pct(S.site.alone), alone_all: pct(S.ssa_all.alone), alone_obs: pct(S.ssa_obs.alone),
+29:     settled_site: pct(S.site.alone - f1.alone), alone_exact: pct(S.site.alone_exact),
+30:     life_common_prior: pct(P.p_life_common), life_common
+... [digest truncated at 8.2 KB]

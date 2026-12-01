@@ -1,0 +1,115 @@
+=== CODE DIGEST: worm-rider ===
+Files: 30 | Total Bytes: 449644 (439.1 KB) | Lines: 2982 | Minified: false
+Engines: Three.js (0.165.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=4, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.9KB), .gitignore (0.3KB), assets/.gitkeep (0.0KB), lab.html (1.5KB), LICENSE (1.0KB), look-frame-01.html (20.5KB), README.md (4.4KB), serve.mjs (1.4KB), shots/01-breach.jpg (38.7KB), shots/02-devoured.jpg (52.4KB), shots/03-chase.jpg (49.5KB), shots/04-arena.jpg (30.9KB), shots/07-fangs.jpg (61.3KB), src/audio.js (6.4KB), src/capture.js (5.0KB), src/convoy.js (3.0KB), src/env.js (11.7KB), src/fx.js (9.3KB), src/game.js (25.1KB), src/lab.js (5.2KB), src/mats.js (3.7KB), src/noise.js (1.3KB), src/rider.js (7.0KB), src/rock.js (11.0KB), src/tex.js (9.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+8: const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '
+3: export class Sound {
+15:     const loop = (type, freq, q, gain) => {
+4: export async function run(seconds = 60) {
+11:   const font = (px, w = 600) => `${w} ${px}px Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif`, ink = '#efe6d8', dim = 'rgba(239,23
+12:   const text = (s, px, X, Y, col, sp, w, align = 'left') => { x.font = font(px, w); x.fillStyle = col; x.textAlign = align; x.letterSpac
+40:   const wr = (o, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(o + i, s.charCodeAt(i)); };
+6: export class Convoy {
+10: export const SUN = new THREE.Vector3();
+11: export function setSun(azDeg, elDeg) {
+17: const SKY = /* glsl */`
+45: function skyMat(disk, back = null) {
+54: export function makeEnv(renderer, scene, { backdrop = null, shadowSize = 4096 } = {}) {
+67:   function focus(target, extent) {
+76: export async function makePost(renderer, scene, camera, { ao = true, bloomStrength = 0.22 } = {}) {
+121: class DofPass extends Pass {
+156: export function makeGamePost(renderer, scene, camera, { bloomStrength = 0.26, samples = 4 } = {}) {
+8: export class Particles {
+52: export class Debris {
+88: export class Furrow {
+14: const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, rand = (a = 0, b = 1) => a + Math.r
+15: const angd = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return 
+16: const count = (rate, dt) => Math.floor(rate * dt + Math.random());            // frame-rate independent emission
+47: const MAXPX = +(Q.get('px') || 1920 * 1080); let cssW = 16, cssH = 9, dyn = 1, applied = 0;
+48: function applyScale() {
+52: function resize() {
+61: const manual = () => { if (auto) { auto = false; $('auto').classList.remove('on'); } idle = 0; };
+62: const begin = () => { if (started) return; started = true; sound.start(); $('title').classList.add('gone'); };
+83: const ai = { dive: false, cool: 2, t: 0, prev: 1e9, closing: 0 }, tv = V(), tv2 = V(), hf = V();
+84: function avoidance(yaw) {
+94: function nearestTruck() {
+100: function bearing(n) { const lead = clamp(n.d / 46, 0, 2.4); tv.copy(n.k.pos).addScaledVector(n.k.vel, lead); return angd(Math.atan2(tv.
+101: function autopilot(dt, n) {
+115: const SANDC = [0.74, 0.44, 0.27];
+116: const puff = (x, y, z, vx, vy, vz, ttl, s0, s1, a, k = 1, grav = 2, drag = 0.9) => dust.spawn(x, y, z, vx, vy, vz, ttl, s0, s1, a, SAND
+117: function burst(x, z, n, power, big = 0) {
+124: function eat(k, crushed) {
+136: const cam = { pos: V(), look: V(), cpos: V(), clook: V(), cinePos: V(), cineLook: V(), mode: null, truck: null, side: 1, frozen: false,
+139: function triggerWide(dur, dist) {
+153: function triggerTruck(k) {
+157: function updateCamera(rdt) {
+216: function updateShadow() {
+223: function step(rdt) {
+299: function frame(real) {
+312: function raf() { frame(true); requestAnimationFrame(raf); }
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 839 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: {"imports":{
+3:   "three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+4:   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+5: }}
+6: 
+--- [serve.mjs] (27 lines, skipped 0 minified lines) ---
+1: // Local preview: node serve.mjs → http://127.0.0.1:5350
+2: import { createServer } from 'node:http';
+3: import { readFile, writeFile } from 'node:fs/promises';
+4: import { extname, join, normalize } from 'node:path';
+5: import { fileURLToPath } from 'node:url';
+6: 
+7: const root = fileURLToPath(new URL('.', import.meta.url));
+8: const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wav': 'audio/wav', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' };
+9: 
+10: createServer(async (req, res) => {
+11:   // capture helper: POST /capture/<file> stores the body under capture/ (used to record frame-locked video)
+12:   if (req.method === 'POST' && req.url.startsWith('/capture/')) {
+13:     const name = req.url.slice(9).replace(/[^\w.\-\/]/g, ''), chunks = [];
+14:     for await (const c of req) chunks.push(c);
+15:     try { await writeFile(join(root, 'capture', name), Buffer.concat(chunks)); res.writeHead(200).end('ok'); } catch (e) { res.writeHead(500).end(String(e)); }
+16:     return;
+17:   }
+18:   const path = normalize(new URL(req.url, 'http://x').pathname).replace(/^[\\/]+/, '') || 'index.html';
+19:   try {
+20:     const body = await readFile(join(root, path));
+21:     res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream', 'cache-control': 'no-store' });
+22:     res.end(body);
+23:   } catch {
+24:     res.writeHead(404).end('not found');
+25:   }
+26: }).listen(5350, '127.0.0.1');
+27: 
+--- [src/audio.js] (69 lines, skipped 0 minified lines) ---
+1: // The worm, the sand and the drone bed are synthesised in the browser.
+2: // Three recorded samples sit on top: two layered explosions for the haulers and a desert wind ambience.
+3: export class Sound {
+4:   constructor() { this.ctx = null; this.muted = false; }
+5:   // clock can be driven from outside so the same graph renders offline, frame-locked, for video capture
+6:   now() { return this.clock ?? this.ctx.currentTime; }
+7:   start(ctx) {
+8:     if (this.ctx) { this.ctx.resume?.(); return; }
+9:     const C = this.ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+10:     const comp = C.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.005; comp.release.value = 0.25;
+11:     this.master = C.createGain(); this.master.gain.value = 0.9; this.master.connect(comp); comp.connect(C.destination);
+12:     const len = C.sampleRate * 3, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0); let b = 0;
+13:     for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; d[i] = w * 0.35 + b * 2.2; }
+14:     this.noise = buf;
+15:     const loop = (type, freq, q, gain) => {
+16:       const s = C.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = 0.8 + Math.random() * 0.4;
+17:       const f = C.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = C.createGain(); g.gain.value = gain;
+18:       s.connect(f); f.connect(g); g.connect(this.master); s.start(); return { f, g };
+19:     };
+20:     this.rumble = loop('lowpass', 85, 0.7, 0); this.hiss = loop('bandpass', 2600, 0.5, 0); this.under = loop('lowpass', 140, 2, 0);
+21:     // recorded layers (levels set from measured loudness: explosions peak at 0 / -1 dBFS, ambience sits at -17 LUFS)
+22:     this.samples = {}; this.amb = C.createGain(); this.amb.gain.value = 0; this.amb.connect(this.master);
+23:     const load = async (name) => { try { const r = await fetch(`./assets/${name}.wav`); this.samples[name] = await C.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn(
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,115 @@
+=== CODE DIGEST: thunder-valley-dino-chase ===
+Files: 1 | Total Bytes: 2682654 (2619.8 KB) | Lines: 2693 | Minified: false
+Engines: WebGL2, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2619.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+13: const TAU = Math.PI * 2;
+15: const MAXI = 130000;                  // draw items per frame
+16: const MAXF = 26000;                  // slices in the air at once
+19: const FLY = 0.62;                    // flight time of one slice
+20: const SUNX = -0.5, SUNY = -0.62, SUNZ = 0.6;   // direction toward the sun (world space)
+26: const PAL = [null], PALRGB = [[0, 0, 0]], RAMPS = [], RAMP_OF = [0], RPOS = [0];
+27: function ramp(cols) {
+56: const CY_ = ramp(['#5a3d08', '#84600c', '#b08712', '#d8ae20', '#f0cf45', '#fbe682', '#fef6c0']);  // car paint
+69: const EYE = ramp(['#f8d030']), GLO = ramp(['#fff6c8']), BLK = ramp(['#050506']);
+70: const NOSHADE = new Uint8Array(PAL.length);
+72: function sh(c, d) {
+78: function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+79: function lerp(a, b, t) { return a + (b - a) * t; }
+80: function smooth(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+81: function frac(x) { return x - Math.floor(x); }
+82: function rnd(a, b) { return a + Math.random() * (b - a); }
+83: function angDiff(a, b) { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+84: function hash2(x, y) {
+89: function hash3(x, y, z) { return hash2(x + Math.imul(z | 0, 7919), y - Math.imul(z | 0, 104729)); }
+90: function vnoise(x, y) {
+96: function fbm(x, y) { return vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 7.3, y * 2.1 - 3.1) * 0.3 + vnoise(x * 4.3 - 1.7, y * 4.3 + 9.2) * 0.
+97: function mulberry(seed) {
+102: function key(k, s) {
+117: const NOFF = [];
+123: function buildStack(w, h, n, vox, opt) {
+134:   const filled = function (zz, x, y) {
+199: function mkSprite(w, h, fn) {
+209: const BALLS = new Map();
+210: function ball(skin, rxy, rz) {
+229: function mkSkin(col, gain) { return { id: skinId++, col: col, gain: gain }; }
+233: const SHEET = 2048, NSHEET = 12, MAXQ = 170000;
+237: function glInit(cv) {
+238:   const opt = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-perform
+247:   const mkS = function (type, src) { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+269: function mkTex(unit, w, h, data) {
+277: function sheetSlot(w, h) {
+283:   const s = { t: sheetN - 1, sx: atX, sy: atY, u0: atX / SHEET, v0: atY / SHEET, u1: (atX + w) / SHEET, v1: (atY + h) / SHEET, w: w, h:
+288: function slicePut(s, d) { gl.activeTexture(gl.TEXTURE0 + s.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, s.sx, s.sy, s.w, s.h, gl.RGBA, gl.UNS
+290: function sliceFrom(a, fw, fh, pivX, pivY) {
+304: function sliceSoft(w, h, fn) {
+311: function quad(t, u0, v0, u1, v1, a, b, c, d, tx, ty, x0, y0, w, h, col) {
+319: function qs(im, a, b, c, d, tx, ty, col) { quad(im.t, im.u0, im.v0, im.u1, im.v1, a, b, c, d, tx, ty, -im.px, -im.py, im.w, im.h, col);
+320: function flush(add) {
+328: function rgba(hx, al) { return (parseInt(hx.substr(1, 2), 16) | (parseInt(hx.substr(3, 2), 16) << 8) | (parseInt(hx.substr(5, 2), 16) <
+331: function skin3(top, mid, bot, t1, t2, sp, spc) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2677 readable lines]
+--- [index.html <script #1>] (2677 lines, skipped 1 minified lines) ---
+1: 
+2: 'use strict';
+3: /* =====================================================================
+4:    THUNDER VALLEY  -  a sprite-stacked dinosaur chase
+5:    Everything on screen is a stack of flat slices drawn in code: the car,
+6:    the trees, the ground, and every dinosaur. Slices are painted once into
+7:    sprite sheets and then only moved, turned and layered, so the camera can
+8:    swing all the way round the chase.
+9:    ===================================================================== */
+10: 
+11: // ---------------------------------------------------------------- constants
+12: const K = 2;                         // buffer pixels per art unit
+13: const TAU = Math.PI * 2;
+14: const NB = 760;                      // height buckets, one per buffer pixel row of height
+15: const MAXI = 130000;                  // draw items per frame
+16: const MAXF = 26000;                  // slices in the air at once
+17: const G = 40;                        // height of the valley floor (the ravine drops to 0)
+18: const TS = 32;                       // ground tile size in art units
+19: const FLY = 0.62;                    // flight time of one slice
+20: const SUNX = -0.5, SUNY = -0.62, SUNZ = 0.6;   // direction toward the sun (world space)
+21: 
+22: let BW = 640, BH = 480, CX = 320, CY = 250;
+23: 
+24: // ---------------------------------------------------------------- palette
+25: // colours live in ramps, dark to light; shading walks along a ramp
+26: const PAL = [null], PALRGB = [[0, 0, 0]], RAMPS = [], RAMP_OF = [0], RPOS = [0];
+27: function ramp(cols) {
+28:   const ids = [], r = RAMPS.length;
+29:   for (let i = 0; i < cols.length; i++) {
+30:     const h = cols[i];
+31:     PAL.push(h); PALRGB.push([parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]);
+32:     RAMP_OF.push(r); RPOS.push(i); ids.push(PAL.length - 1);
+33:   }
+34:   RAMPS.push(ids);
+35:   return ids;
+36: }
+37: const GR = ramp(['#16301c', '#234a22', '#35662a', '#4f8433', '#74a340', '#a3c459', '#cfe07e']);   // valley grass
+38: const JG = ramp(['#0b211e', '#113428', '#184c32', '#24693c', '#3a8a48', '#62ac58', '#98cf74']);   // deep jungle leaf
+39: const LM = ramp(['#22400f', '#365c14', '#50801c', '#73a428', '#9ec83e', '#c9e268', '#ecf5a2']);   // lime fern
+40: const TE = ramp(['#08221f', '#0e3832', '#165248', '#22705f', '#3a927a', '#62b697', '#98d8b8']);   // blue-green needles
+41: const EA = ramp(['#1c120d', '#301e14', '#4a2f1e', '#66442b', '#86603d', '#a98052', '#c9a472']);   // earth
+42: const DT = ramp(['#4e3622', '#6b4d30', '#8b6a42', '#aa8856', '#c6a56f', '#dec28f', '#f0dcb2']);   // dry dirt of the track
+43: const MU = ramp(['#17110e', '#2a1e16', '#40301f', '#58432c', '#73593c']);                         // mud
+44: const RK = ramp(['#1e1d26', '#32303a', '#4b4850', '#69656a', '#8c8785', '#b0aa9f', '#d2ccb9', '#ece7d4']); // rock
+45: const WD = ramp(['#22140c', '#3a2214', '#55341d', '#744a29', '#966538', '#b9864e', '#d8a96c']);   // sawn timber
+46: const BK = ramp(['#181311', '#2a211d', '#40332b', '#5a483b', '#77614e', '#957c63']);              // bark
+47: const WT = ramp(['#0a2a36', '#0f4252', '#175f70', '#27808c', '#49a3a6', '#7fc6c0', '#bfe6da', '#f2fcf4']); // water
+48: const PR = ramp(['#1f0f0d', '#371813', '#55241a', '#77341f', '#9a4a26', '#bb6632', '#d98846']);   // big hunter, back
+49: const PO = ramp(['#4a2f17', '#6c4820', '#90652b', '#b3853a', '#d0a552', '#e6c476', '#f5e0a2']);   // big hunter, flank
+50: const CR = ramp(['#6a563e', '#8e7652', '#b3996e', '#d2ba8e', '#e9d7b0', '#f8eed2']);              // pale belly
+51: const PS = ramp(['#0e090b', '#1a1014', '#2a181c', '#3e2226', '#572e30']);                         // dark stripes
+52: const RP = ramp(['#0f1622', '#182436', '#243750', '#345172', '#4b7198', '#6c95ba', '#9bbcd8']);   // pack hunters, slate
+53: const RO = ramp(['#571c0c', '#822d0c', '#b04614', '#d96a22', '#f39540', '#fcc170', '#fee4a8']);   // pack hunters, ember
+54: const SA = ramp(['#252332', '#383548', '#4f4b62', '#6b677e', '#8b879b', '#aeaab8', '#cfcbd3', '#e9e6e8']); // long-necks
+55: const SB = ramp(['#5c5349', '#7c7162', '#9e927d', '#beb49a', '#d9d1b8']);                         // long-neck belly
+56: const CY_ = ramp(['#5a3d08', '#84600c', '#b08712', '#d8ae20', '#f0cf45', '#fbe682', '#fef6c0']);  // car paint
+57: const CT = ramp(['#0a2e34', '#10474d', '#17646a', '#228686', '#40aba2', '#74cfc0']);              // car trim
+58: const TY = ramp(['#09090c', '#131318', '#1f1f27', '#30303a', '#474752', '#
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,162 @@
+=== CODE DIGEST: castle-cinematic ===
+Files: 59 | Total Bytes: 3329467 (3251.4 KB) | Lines: 10765 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.3KB), assets/audio/ANALYSIS.md (2.5KB), assets/audio/CREDITS.md (8.9KB), build.py (5.5KB), docs/AGENT_BRIEF.md (5.2KB), docs/blender52_api_notes.txt (11.5KB), docs/media/still_fire.jpg (496.6KB), docs/media/still_hero.jpg (472.9KB), docs/media/still_pool.jpg (516.7KB), docs/media/still_spires.jpg (289.3KB), docs/media/still_waterfall.jpg (354.5KB), docs/media/still_window.jpg (537.6KB), docs/STATUS.md (2.7KB), LICENSE (1.0KB), PROMPT.md (4.7KB), README.md (4.9KB), render_frames.py (4.0KB), scene/__init__.py (0.0KB), scene/atmo.py (3.3KB), scene/common.py (31.6KB), scene/gothic.py (31.9KB), scene/layout.py (12.2KB), scene/mats.py (21.2KB), scene/mods/__init__.py (0.0KB), scene/mods/birds.py (4.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+84: class MB:
+532: class NT:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2368 readable lines]
+--- [build.py] (131 lines, skipped 0 minified lines) ---
+1: """Scene builder / preview renderer.  Run through the serialized launcher:
+2: 
+3:   pwsh -File tools\bl.ps1 build.py --mods castle,terrace --cam hero,pool --res 960x540 --samples 16 --out out/previews/test
+4: 
+5: Arguments (after the script name):
+6:   --mods a,b,c        modules from scene/mods to build, in order ("all" = full scene in canonical order)
+7:   --cam n1,n2         preview cameras from scene/layout.py CAMERAS to render (default: none = build only)
+8:   --campos x,y,z --camtarget x,y,z [--lens 35]   one extra custom camera named "custom" (add it to --cam)
+9:   --res WxH           render resolution (default 960x540)
+10:   --samples N         EEVEE samples (default 16)
+11:   --frame N           frame to render (default 1)
+12:   --out PATH          output prefix; images are written as <prefix>_<cam>.png  (default out/previews/prev)
+13:   --save PATH         save the built scene as a .blend
+14:   --quality preview|final   passed to modules as ctx.quality (final = full densities)
+15:   --exposure E        view exposure override
+16:   --at 0,0.5,1        for shot cameras (names from scene/mods/cameras.py SHOTS): render at these fractions of the shot
+17: Each module is  scene/mods/<name>.py  exposing  build(ctx).
+18: """
+19: import bpy, sys, os, time, importlib, types, traceback
+20: 
+21: ROOT = os.path.dirname(os.path.abspath(__file__))
+22: if ROOT not in sys.path:
+23:     sys.path.insert(0, ROOT)
+24: 
+25: ALL = ["sky", "landscape", "terrace", "castle", "water", "vegetation", "props", "birds", "cameras", "comp", "perf"]
+26: 
+27: 
+28: def parse(argv):
+29:     a = {"mods": "", "cam": "", "res": "960x540", "samples": "16", "frame": "1", "out": "out/previews/prev",
+30:          "save": "", "quality": "preview", "campos": "", "camtarget": "", "lens": "35", "exposure": "", "at": ""}
+31:     i = 0
+32:     while i < len(argv):
+33:         k = argv[i]
+34:         if k.startswith("--") and k[2:] in a:
+35:             a[k[2:]] = argv[i + 1]; i += 2
+36:         else:
+37:             print("unknown arg", k); i += 1
+38:     return a
+39: 
+40: 
+41: def main():
+42:     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+43:     a = parse(argv)
+44:     t0 = time.time()
+45:     bpy.ops.wm.read_factory_settings(use_empty=True)
+46:     scene = bpy.context.scene
+47: 
+48:     from scene import setup, layout, common, mats
+49:     res = tuple(int(x) for x in a["res"].split("x"))
+50:     setup.setup_render(scene, res=res, samples=int(a["samples"]), quality=a["quality"])
+51: 
+52:     mods = [m for m in (ALL if a["mods"] == "all" else a["mods"].split(",")) if m]
+53:     ctx = types.SimpleNamespace(scene=scene, quality=a["quality"], mods=mods, fps=setup.FPS,
+54:                                 frame_end=setup.FRAME_END, col=common.get_col, layout=layout)
+55:     cams = setup.make_cameras(scene)
+56:     ctx.cams = cams
+57:     if "sky" not in mods:
+58:         setup.fallback_world(scene)
+59:     for name in mods:
+60:         path = os.path.join(ROOT, "scene", "mods", name + ".py")
+61:         if not os.path.exists(path):
+62:             print("[build] module %s missing - skipped" % name)
+63:             continue
+64:         t = time.time()
+[Slice lines 994..1059 of 2368 readable lines]
+701: # =====================================================================================
+702: # geometry nodes helpers
+703: # =====================================================================================
+704: def new_gn_group(name):
+705:     """New geometry node group with Geometry in/out.  Returns (group, NT, input_node, output_node)."""
+706:     g = bpy.data.node_groups.new(name, 'GeometryNodeTree')
+707:     g.interface.new_socket("Geometry", in_out='INPUT', socket_type='NodeSocketGeometry')
+708:     g.interface.new_socket("Geometry", in_out='OUTPUT', socket_type='NodeSocketGeometry')
+709:     nt = NT(g)
+710:     gi = nt.n('NodeGroupInput'); go = nt.n('NodeGroupOutput')
+711:     return g, nt, gi, go
+712: 
+713: 
+714: def add_gn_modifier(obj, group, name="GN"):
+715:     md = obj.modifiers.new(name, 'NODES')
+716:     md.node_group = group
+717:     return md
+718: 
+719: 
+720: def set_smooth(obj, angle=None):
+721:     me = obj.data
+722:     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
+723:     if angle is not None:
+724:         me.set_sharp_from_angle(angle=math.radians(angle))
+725:     me.update()
+726: 
+727: 
+--- [scene/gothic.py] (611 lines, skipped 0 minified lines) ---
+1: """Gothic architecture kit (used by castle.py / terrace.py).
+2: 
+3: Conventions
+4:   * Facade local frame (see common.frame_xf): +X along the wall, +Z up, OUTSIDE = -Y, wall face at y = 0.
+5:   * Plan outlines of buildings are CCW, so walking along an edge the outside is on the right.
+6:   * Everything is added to an MB; winding is outward by construction (to_object(recalc=False, weld=True)).
+7: """
+8: import math, random
+9: from mathutils import Vector, Matrix
+10: from .common import MB, pointed_arch, arch_apex, frame_xf, xf, circle_pts, rect_pts, TAU
+11: 
+12: STONE, TRIM, DARK = "stone", "stone_trim", "stone_dark"
+13: SLATE, LEAD, METAL, GOLD, GLASS = "slate", "roof_lead", "metal_dark", "gold", "glass_warm"
+14: 
+15: RNG = random.Random(11)
+16: 
+17: 
+18: # =====================================================================================
+19: # windows
+20: # =====================================================================================
+21: def W(kind='arch', w=1.6, spring=2.2, sharp=1.0, depth=0.38, nx=2, nz=4, hood=True, sill=True,
+22:       tracery=False, glass=GLASS, lit=None, n=9, frame=METAL, open=False):
+23:     """Window spec.  kind: 'arch' | 'rect' | 'round'.  spring = jamb height (total height for rect).
+24:     lit: None = random per window, or a fixed 0..1 value for the face attribute 'rnd' (<=0.14 = dark)."""
+25:     return dict(kind=kind, w=w, spring=spring, sharp=sharp, depth=depth, nx=nx, nz=nz, hood=hood, sill=sill,
+26:                 tracery=tracery, glass=glass, lit=lit, n=n, frame=frame, open=open)
+27: 
+28: 
+29: def win_height(s):
+30:     if s['kind'] == 'arch':
+31:         return s['spring'] + arch_apex(s['w'], s['sharp'])
+32:     if s['kind'] == 'round':
+33:         return s['w']
+34:     return s['spring']
+35: 
+36: 
+37: def window(mb, cx, zs, s, rng=RNG):
+[Slice lines 2303..2368 of 2368 readable lines]
+24:     me = bpy.data.meshes.new(name)
+25:     me.from_pydata(verts, [], faces)
+26:     me.materials.append(_mat())
+27:     return me
+28: 
+29: 
+30: def _drv(obj, path, idx, expr):
+31:     fc = obj.driver_add(path, idx)
+32:     fc.driver.expression = expr
+33:     return fc
+34: 
+35: 
+36: def build(ctx):
+37:     col = get_col("birds")
+38:     rnd = random.Random(5)
+39:     body = _mesh("bird_body", [(0, 0.24, 0.0), (0.05, 0.02, 0.0), (0, 0.02, 0.045), (-0.05, 0.02, 0.0), (0, 0.02, -0.04),
+40:                               
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,202 @@
+{
+  "slug": "ushiro-no-haniwa",
+  "title": "うしろのハニワ V3",
+  "category": "Puzzle & Casual",
+  "subgenre": "第一人称视线解谜迷宫",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "v2Scores": {
+    "gameplay": 9.1,
+    "visualsAudio": 9.0,
+    "polishFeel": 7.8,
+    "codeQuality": 7.5,
+    "overall": 8.4
+  },
+  "v3Scores": {
+    "gameplay": 9.3,
+    "visualsAudio": 9.1,
+    "polishFeel": 8.6,
+    "codeQuality": 8.4,
+    "overall": 8.8
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[Critical] 标题页/选关页直进关卡工坊崩溃死循环",
+      "severity": "Critical",
+      "status": "fixed",
+      "evidence": "js/game.js:1647-1650 在 render() 入口拦截 G.mode === 'editor' 并清空 ARIA 层后直接返回，停止底层 3D 软件光栅与空指针访问；js/game.js:1693-1713 将 requestAnimationFrame(frame) 提前至帧首并以 try/catch 保护 update/render。Chrome 实测确认标题页直点 Dungeon Workshop 后稳帧 60 FPS、editorErrorsAfterOpen 为空、03_feature.png 正常渲染并可安全返回。"
+    },
+    {
+      "bugRef": "[High] 暂停/被捕/通关弹窗点击穿透引发软锁",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/game.js:1668,1676-1688 在绘制 rules、caught、clear、pause、fadeout 模态前均强制清空 hits = [] 与 ariaEntries = []；js/game.js:1287 放大地图亦清空底层热区；js/game.js:1641-1646 在非 play 态自动隐藏 #touch-dock。Chrome 实测暂停态 finalDom.visibleButtons 仅暴露 6 个暂停菜单项，无任何底层 HUD 热区泄漏。"
+    },
+    {
+      "bugRef": "[High] 工坊关闭来源栈缺失与返回标题未清理 G.L/G.s",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/game.js:38,205-207 新增 G.editorReturn 记录来源模式（将 caught/clear/challenge 规整为 title）；js/game.js:596-600 在 pauseGo('title') 彻底清理 G.L/G.s/G.an/G.vt/G.queue/G.history/G.replay/G.customMode；js/game.js:1739-1746 的 onClose 按来源恢复并对空 G.L 回退 title。（注：V3 新增的工坊最优演示回放路径引入了新的 editorReturn 污染，单列于 Phase 2 与新缺陷表。）"
+    },
+    {
+      "bugRef": "[High] UTF-8 关卡名分享码按 32 裸字节硬截断导致末尾乱码",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/editor.js:14-35,122 实现 utf8ByteLen 与 utf8Truncate(str, 32)，完整处理多字节码点与 UTF-16 代理对；test/verify.mjs:85-98 实测 19 字中文、22 字日文及含 4 字节 Emoji 关卡名 H2- 编解码往返零 U+FFFD/'?' 乱码。"
+    },
+    {
+      "bugRef": "[Medium] 切回前台无条件恢复音频与负 dt 风险",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/game.js:480-494 在切回前台时仅于 G.mode !== 'pause' && G.mode !== 'editor' 时调用 AU.resume()；js/game.js:1696 将 dt 严格钳制为 Math.max(0, Math.min(0.05, ...))，根除暂停页音频即刻复响与负 dt。"
+    },
+    {
+      "bugRef": "[Medium] 正前方隔墙移动波纹误报底边 'B'",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/game.js:272-285 重写 pushRipple，将 rel.fwd > 0 && |rel.lat| <= rel.fwd 映射为顶边 'T'；js/game.js:1000-1001 绘制顶边波纹弧线；js/game.js:301 将正前方闪光标为 'F' 不再触发底边 'B' 拟音红闪。"
+    },
+    {
+      "bugRef": "[Medium] 竖屏双方向板重叠、等待键折行及 fit() 未扣触控栏高度",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/game.js:61-63,1228 在 isPortraitDock() 激活时隐藏画布内 D-pad；js/game.js:71 与 index.html:382 将等待键收敛为 '␣ 等待' 并强制 white-space: nowrap；js/game.js:1716-1719 在 fit() 中扣除 210px 竖向高度。04_mobile.png 实测为干净单套底部触控栏、零重叠零折行。"
+    },
+    {
+      "bugRef": "[Medium] HUD 楼层名压勾玉、2 行字幕撞 D-pad、4+ 埴轮状态卡溢出",
+      "severity": "Medium",
+      "status": "partial",
+      "evidence": "js/game.js:1036 将含勾玉时的楼层名 maxW 收紧至 240 - ftagW（右界 <= 286 < 290），02_gameplay.png 证实零重叠；js/game.js:1211-1217 将字幕支持扩展至 3 行并上移至 cy = 442 - ch/2（底界 <= 484 < 504），彻底避开 D-pad；js/game.js:1139-1182 对多埴轮自动缩宽并在 7+ 尊时双行折返、右界严格 <= 938 < 958，但自定义关卡 4 尊以上埴轮在桌面端（x=18..938, y=566..702）仍与底部居中快捷键提示 keyGuide（js/game.js:1272, x=435..925, y=702）局部重叠。"
+    },
+    {
+      "bugRef": "[Medium] Analyzer 触顶或完成后未释放大对象内存",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/rules.js:373-377 触及 200,000 cap 时显式置空 ids/pred/winning/queue/_parent/_act；js/rules.js:391-392 逆向 BFS 完成后置空 pred/winning/queue/_parent/_act 仅留 isAlive 所需的 ids 与 alive；test/verify.mjs:56-58,133-137 断言通过。"
+    },
+    {
+      "bugRef": "[Medium] 工坊改朝向未清校验、无 Pointer Events/全量重建格网、S/X 唯一性与 URL 草稿污染",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/editor.js:822-829 修改 dirSel 立即调用 invalidateVerify() 并局部刷新 S 格；js/editor.js:430-458,854-863 改为委托 pointerdown/pointermove + 增量 updateCellDOM()；js/rules.js:64-65 与 js/editor.js:169-206 严检 S/X 各自恰好为 1；js/game.js:1751-1766 解析非法 URL 码时直接捕获忽略不污染草稿。"
+    },
+    {
+      "bugRef": "[Medium] EX 关误触全剧终与主线 9 层通关后标题页无法衔接 EX-1",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/game.js:497-506 的 nextFloor() 仅在 !G.L.def.advanced && G.floor === CLASSIC_COUNT - 1 时进入安眠之室结局，通关 EX-5 返回选关页；js/game.js:508-531 新增 nextUnclearedExIndex() 令主线全通后标题页展示「继续挑战（进阶 n）」；js/game.js:1554-1609 选关页清晰分区主线 B1F-B9F（含结局）与挑战塔 EX-1-EX-5。"
+    },
+    {
+      "bugRef": "[Low] 工坊模板下拉、规则解析报错未三语化及 settledMask 按印记合并",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "js/editor.js:567-573 模板下拉全面接入 I18N.t('exNum'/'floorNum')；js/rules.js:14-19,28-65 抛出结构化错误码并由 js/editor.js:155-167 映射为三语报错；js/rules.js:89-107 实现 isPedSettled() 与按台座数 L.pedCount 计数的 settledMask()，并在 js/game.js:726,913 与 test/verify.mjs:64-82 全链路落地验证。"
+    },
+    {
+      "bugRef": "[Low] 标题/选关/HUD 缺乏语义化 DOM/ARIA 按钮层",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "index.html:304-327,397 与 js/game.js:604-640 构建签名差分同步的 #aria-layer 语义按钮层，覆盖标题、选关、局内工具栏、暂停、被捕、通关、挑战卡、规则图鉴、大图与结局页，具备 :focus-visible 焦框与三语 aria-label；Chrome 实测借此打通全链路自动点击验收。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "工坊 2.0：Web Worker 异步校验与主线程回退",
+      "status": "partial",
+      "evidence": "js/verify-worker.js（53 行）在 Worker 中按 35ms 分片运行 Analyzer 并回传进度与 bestPath，HTTP 环境下 03_feature.png 60 FPS 零卡顿。但存在两处真实缺陷：① js/editor.js:501 误用未定义键 'edWorkerVerifying'（js/i18n.js 仅定义 'edVerifying'），导致 Worker 验算中三语界面均直接显示原始键名文本；② js/editor.js:731-742 的主线程回退路径在调用 runVerifyFallback(parsed, seq) 前先执行 stopVerify() 自增了 verifySeq，导致 pump()（673 行）因 verifySeq !== seq 永久早退卡死，在 file:// 或 Worker 不可用时回退完全失效。"
+    },
+    {
+      "feature": "工坊 2.0：URL #code= 一键挑战预览卡与通关/最优步数回放（Ghost Replay）",
+      "status": "partial",
+      "evidence": "js/editor.js:972-993 与 js/game.js:1373-1404,1750-1768 完整实现 #code=H2-...&par= 直开挑战预览卡（展示尺寸、作者最优步数、接受挑战/工坊打开/返回标题），js/game.js:370,448,665-674,1347-1351 落地通关后按 P 观看本人回放录像与暂停/退出。但从工坊点击「最优步数演示」存在 High 级状态机缺陷（js/game.js:194-211,1738-1746）：演示结束后 stopReplay() 在 G.mode === 'play' 且 G.s.won === true 时调用 openEditor()，既通过 loadDef() 清空了已验算的 bestPath/状态，又把 G.editorReturn 覆盖为 'play'，导致随后点「返回游戏」直接落入 s.won === true 的软锁状态且 A/D 转向与逻辑朝向脱节。"
+    },
+    {
+      "feature": "新机制「阴风走廊（W 格）」+ EX-4 / EX-5 进阶关 + 单台座匹配 settledMask",
+      "status": "pass",
+      "evidence": "js/rules.js:12,34,47,167,252-254 实现踩上 W 格正面直视缩至 2 格而铜镜仍远距反射；js/tex.js:262-280,490-509、js/render.js:28-31,47、js/audio.js:116-118 与 js/game.js:680-682,732-738,760-764,886-892,1085-1088,1446 全链路补齐冷青石格贴图、飘风精灵、提灯摇曳冷暗角、风声合成、HUD 徽章、图鉴第 6 卡与工坊画笔/编码支持。经 Node 全状态空间与消融实测：ex4（33/37 步，3,084 态）与 ex5（39/43 步，10,968 态）100% 可解且 par/parGem 精确，移除 W 后两关均变为不可解，ex5 移除 K 或 m 亦不可解，机制正交度极高；单台座 settledMask 通过多同印记单测。"
+    },
+    {
+      "feature": "标题/选关/HUD 语义化无障碍 DOM/ARIA 覆盖层",
+      "status": "pass",
+      "evidence": "index.html:304-327,397 与 js/game.js:604-640 为全部核心界面叠加透明 <button class='aria-btn'> 同步层，通过 lastAriaSig 差分避免每帧重建 DOM 并维持焦点连续性。v3-playtest-results.json 证实初始页暴露 7 按钮、局内工具栏暴露 5 按钮、暂停页暴露 6 按钮，彻底打通无障碍键盘导航与端到端 Playwright 实测。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "Medium",
+    "summary": "test/verify.mjs（155 行）可在纯 Node 环境零外部端口独立运行（exitCode=0，耗时 2.18s），并非表面字符串匹配：它真实加载 i18n/rules/levels/editor 模块，对全部 14 关执行带路径记录的 BFS 全状态空间求解并逐帧回放 bestPath 断言无撞墙、精确步数与通关，验证多同印记单台座 settledMask、20 字中日文+Emoji 的 UTF-8 码点截断、6 种非法地图拒收、cap 内存释放及三语字典对齐。但测试仍存在明显盲区：① i18n 测试仅比对三语字典内部键集，未扫描源码引用的 t() 键名，因此漏掉了 js/editor.js:501 拼错的 'edWorkerVerifying'；② 未覆盖 js/verify-worker.js 与 runVerifyFallback() 回退逻辑，漏掉了 verifySeq 失配死挂 Bug；③ 缺少仓库内可独立复跑的浏览器状态机回归脚本，未能捕捉工坊最优演示退回软锁。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 保持了零第三方库、零 CDN、零 innerHTML XSS 风险与严格存档隔离（ushiro_no_haniwa_v2 / ushiro_no_haniwa_workshop_v2）的优良工程底色，新增的 js/verify-worker.js、js/rules.js 规则引擎（含 UMD 双端运行）与 js/editor.js 增量网格更新设计克制高效。但核心控制器 js/game.js 从 V2 的 1,460 行进一步膨胀至 1,794 行，未按 V2 建议拆分为独立 StateMachine / HUDRenderer / InputRouter，多模式共享字段（G.mode、G.editorReturn、G.customMode、G.replay、G.s.won）相互耦合，直接酿成最优演示回退工坊后的状态泄漏软锁；同时 js/editor.js 的 verifySeq 生命周期管理在 Worker 异常回退分支存在逻辑漏洞。",
+    "highlights": [
+      "严谨且极具正交深度的阴风机制与关卡设计（js/rules.js:12,167, js/levels.js:138-160）：W 格仅用 1 行 maxF 切换即可让视距=2 与远距墙镜反射产生精妙化学反应，经消融实证 EX-4/EX-5 离开 W（及 EX-5 离开 K/m）均严格无解。",
+      "双层 Canvas 与增量 ARIA/网格性能优化扎实（js/game.js:609-640,1647-1657, js/editor.js:430-458）：editor 模式零光栅空转、#aria-layer 靠签名差分避免 DOM 抖动、工坊绘图由 225 格全量重建改为 1-2 格增量更新，全流程稳守 60-61 FPS。",
+      "全量纯原生零外网与安全卫生：全仓 10 个源码文件经扫描零 innerHTML/eval/外部 URL，Worker 在 stopVerify() 显式 terminate()，Analyzer 触顶与完成均主动置空十万级中间图数组。",
+      "独立可复现的 Node 数学求解验证闭环（test/verify.mjs:27-155）：对 14 关全状态空间精确校验状态数、par/parGem 并实跑 bestPath 动作序列，而非浅层冒烟检查。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "High",
+        "location": "js/game.js:194-211,1738-1746",
+        "description": "在关卡工坊验算后点击「最优步数演示」（returnMode='editor'），演示通关（G.s.won=true）或按 Esc 触发 stopReplay() 时，G.mode 仍为 'play' 即调用 openEditor()：一方面将 G.editorReturn 覆盖为 'play' 而非原入口（如 title），另一方面向 EDITOR.open() 传入 G.L.def 触发 loadDef()->invalidateVerify() 抹除已验算结果与 bestPath；玩家随后点击「返回游戏」会落入 G.mode='play' 且 G.s.won===true 的状态，此时 R.tick() 直接返回空数组导致移动彻底失效，而 act() 仍播放脚步声、将重复通关态压入 undo 栈并单方面旋转 G.view.ang 造成视角与逻辑朝向脱节。",
+        "impact": "工坊 V3 招牌功能「最优步数演示」回退后必然丢失验算状态，关闭工坊即陷入无法移动的软锁界面（虽可按 R 重开或 Esc 返回标题脱困，不阻断主线及普通试玩，但属明确的高优先级状态机回归）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/editor.js:312-319,673,731-742",
+        "description": "runVerify() 在 worker.onerror（733 行）和 catch(err)（739 行）回退主线程校验前先调用了 stopVerify()，而 stopVerify() 会执行 verifySeq++；随后调用 runVerifyFallback(parsed, seq) 传入的仍是旧 seq，导致 pump()（673 行）首句 if (!activeAn || verifySeq !== seq) return 立即终止循环。",
+        "impact": "当以 file:// 本地直开或环境不支持/加载 Worker 失败时，主线程回退验算 100% 永久卡死在 1 状态且滞留 activeAn 对象（HTTP 正常支持 Worker 环境下不触发）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/editor.js:501",
+        "description": "renderVerifyStatus() 在 Worker 校验进行中查询 I18N 键 'edWorkerVerifying'，但 js/i18n.js 三语字典仅定义了 'edVerifying'（内容已写明 Worker 检索中），未定义 'edWorkerVerifying'。",
+        "impact": "玩家在工坊点击校验且 Worker 运行期间，中/日/英三语状态栏均直接显示未翻译的原始键名 'edWorkerVerifying'，直至验算完成才刷新。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/game.js:1141-1182,1272",
+        "description": "桌面端自定义关卡放置 4 尊及以上埴轮时，左下角状态卡区域延伸至 x=546..938、y=566..702，与底部居中快捷键提示条 keyGuide（x=435..925, y=702）发生重叠。",
+        "impact": "仅在含 4 尊以上埴轮的自定义地图中遮挡底部操作提示文字，不影响所有官方 14 关（最多 3 尊）及右下角 D-pad。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/audio.js:133-150",
+        "description": "环境音定时循环 phrase() 仅检查 !muted && document.visibilityState !== 'hidden'，未判断 ac.state === 'running'。",
+        "impact": "玩家切后台返回并停留在自动暂停菜单期间，AudioContext 虽已挂起不发声，但每隔 3.5-10 秒仍会向冻结的 currentTime 排入新振荡器节点，恢复播放瞬间集中叠响。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/game.js:552-566",
+        "description": "选关页 selectKey() 仅在长度为 14 的 PARSED 数组上按 cols=5 上下加减索引，未考虑第 2 行第 5 列插入的「安眠之室」结局卡片。",
+        "impact": "键盘方向键在 B5F 按下会跳至第 3 行第 1 列的 EX-1，且结局卡片无法通过方向键选中（仍支持鼠标点击与 ARIA Tab 访问）。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/editor.js:979-989",
+        "description": "点击「复制挑战链接」在剪贴板 API 不可用或被拒时虽已将链接填回输入框，但反馈文案仍固定显示 edLinkCopied（已复制），未降级为手动复制提示。",
+        "impact": "在非 HTTPS 或禁剪贴板环境下文案略有误导。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "内置 test/verify.mjs 独立通过（2.18s，0 失败），全部 10 个 JS 文件 node --check 零语法错误。Chrome 实测（1280×720 DPR=2，#view3d=640×360，#hud=2560×1440）加载 2,532ms，初始/局内/工坊/终态稳守 60-61 FPS，全程 0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、0 mobileError；标题页直进工坊并关闭流畅无错，visibilitychange 自动切入暂停（注：因未在事件内即时触发 render()，ARIA 层顺延至下帧切出暂停按钮，finalDom 确认 6 项暂停控件到位）。",
+    "visualAndResponsive": "对比 V2 三张停留在标题页的截图，V3 完整展现了标题（01_initial.png）、简体中文局内实战（02_gameplay.png）、关卡工坊 2.0（03_feature.png）与 390×844 竖屏移动端（04_mobile.png）。Retina HUD 锐利度与 640×360 古坟软件光栅质感相得益彰：02_gameplay.png 中楼层名与勾玉清晰留白、左边缘红色波纹与「咚」字直观醒目、字幕与 D-pad 留足间距、Space·等待单行居中；04_mobile.png 彻底消除 V2 竖屏双方向板，底部 #touch-dock 紧凑无折行，唯上方画布黑边略宽属 16:9 比例保真取舍。",
+    "gameplayAndPolish": "经典 9 层与 EX-1..5 构成极具说服力的视线解谜曲线，V3 新增「阴风走廊 W（直视缩为 2 格但墙镜远距反射）」机制与 EX-4/EX-5 关卡严密咬合，配合单台座匹配、通关步数回放与 #code= 挑战卡，可玩深度达到精品水准。主线与挑战塔通关手感流畅、无障碍 ARIA 层大幅提升可用性；唯一明显拖累打磨度的是工坊 2.0 细节（最优演示退回工坊引发可恢复软锁、Worker 验算期闪现原始键名 'edWorkerVerifying' 及无 Worker 回退失效）。"
+  },
+  "finalVerdict": "V2阻断全清、阴风双关与ARIA闭环扎实，达到有条件放行标准；唯工坊演示退回软锁、Worker回退失效及键名拼错待热修。",
+  "nextSteps": [
+    "【立即热修 P0】修复 js/game.js:194-211,1738-1746：为 startReplay 记录进入回放前的 editorReturn（或仅在非 replay 返回时更新 G.editorReturn），stopReplay() 返回工坊时不向 EDITOR.open() 重传 G.L.def 以保留已验算的 bestPath，并在 onClose 补充 if ((ret === 'play' || ret === 'pause') && (!G.L || !G.s || G.s.won || G.s.caught >= 0)) ret = 'title'。",
+    "【立即热修 P1】修复 js/editor.js:731-742：在 worker.onerror 与 catch 中调用 stopVerify() 之后重新读取 var fallbackSeq = verifySeq 再传入 runVerifyFallback(parsed, fallbackSeq)，确保 file:// 或无 Worker 环境回退正常运转。",
+    "【立即热修 P1】将 js/editor.js:501 的 'edWorkerVerifying' 改为已定义的三语键 'edVerifying'（或补充双键），并在 test/verify.mjs 中增加源码引用键名全覆盖断言与 Worker 回退单测。",
+    "【可选打磨】js/audio.js:134 补充 ac.state === 'running' 守卫；js/game.js:1272 在 4+ 尊埴轮时隐藏或上移 keyGuide 避开状态卡；js/game.js:552-566 令方向键支持导航至安眠之室卡片。"
+  ]
+}

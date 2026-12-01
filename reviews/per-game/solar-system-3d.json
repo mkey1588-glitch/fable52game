@@ -1,0 +1,57 @@
+{
+  "slug": "solar-system-3d",
+  "title": "太阳系三维沙盘 · Solar System 3D",
+  "categories": [
+    "explore",
+    "simulation",
+    "education"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "OrbitControls"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "天文数据扎实、比例双模切换流畅的WebGL太阳系科普沙盘，标签防遮挡与音频待补。",
+  "codeReview": {
+    "architecture": "项目采用单文件 HTML（996.4 KB，总计 1,143 行，主逻辑脚本约 980 行）承载完整 Three.js 场景与 OrbitControls 交互。天体数据库 DEFS 定义了 36 个天体，涵盖太阳、八大行星、矮行星、小行星、哈雷彗星（带 160 粒子彗尾）、主要卫星及旅行者/先驱者/新视野号 5 艘探测器；通过 solveKepler(M, e) 7 次牛顿迭代求解开普勒方程并由 helioPos 映射至黄道三维坐标，探测器轨迹则以 Catmull-Rom 样条（CR）插值历史飞掠节点并线性外推 60 年。借助 makeTexture、glowTexture 与 markerTexture 程序化生成天体纹理与光晕，同时构建了小行星带（3,200 粒子）、柯伊伯带（4,200 粒子）、奥尔特云（7,000 粒子）及 3,500 颗背景星空。",
+    "strengths": [
+      "天体轨道与科普档案严谨详实，内置观赏模式与严格真实比例（applyMode）双模式切换，并在模式切换时正确调用 geometry.dispose() 重建卫星轨道线以防内存泄漏。",
+      "多层级拾取逻辑（pick）兼顾 3D 网格射线检测、屏幕空间 18px 最近标记吸附以及随相机距离自适应阈值的粒子带点击，解决了真实比例下天体缩成单像素点难以点击的痛点。",
+      "主循环 animate 中使用 Math.min(clock.getDelta(), 0.1) 对时间步长进行钳位，且开启了 DPR 限制与窗口 resize 适配。"
+    ],
+    "issues": [
+      "updateBelts(jd) 每帧在 CPU 上循环更新小行星带与柯伊伯带共 7,400 个粒子的三角函数坐标并置位 position.needsUpdate = true，未能将轨道角速度推进下放至自定义 Vertex Shader。",
+      "缺少 document visibilitychange 后台暂停逻辑，且完全未集成 Web Audio API 背景音或交互音效（整作处于完全静音状态）。",
+      "updateLabels() 仅针对距离母行星小于 13px 的卫星标签做了避让隐藏，缺少全局屏幕空间标签碰撞检测；代码内存在 9 处 innerHTML 拼接操作用于图层列表和档案表。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩表现稳定，主画布分辨率 1280x720，运行帧率稳定在 61 FPS；非空白像素占比 58.15%，交互前后像素变化率 diffPct 为 18.22%；全程零 Console Error、零 Console Warning、零 Page Error 且无本地 404 请求。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，深空黑蓝配色与半透明磨砂玻璃面板质感出色，顶部快捷视角按钮（内太阳系、全太阳系、柯伊伯带、奥尔特云、重置视角）与时间倍率滑块布局明确，02_active.png 点击选中“爱神星 433 Eros”后右侧平滑弹出“天体档案”与“聚焦跟随”按钮。不过在默认全太阳系视角下，内太阳系中心区域大量白色中文标签（水星、金星、爱神星、健神星、木星、哈雷彗星等）发生明显重叠；此外左侧常驻“轨道与图层”面板与底部提示栏在窄屏移动端上容易遮挡核心三维区域。",
+    "gameplayAndFeel": "左键旋转、滚轮缩放、右键平移、单击查看档案与双击聚焦跟随组成了直观流畅的科普探索循环，时间倍率最高支持 10 年/秒（1 天/秒起步）便于观察外行星公转与彗尾变化。由于缺乏音效反馈与引导式天文任务（如“寻找旅行者 1 号”或“观察土星冲日”），交互乐趣偏静态查阅；移动触控虽有事件支撑，但面板未默认折叠，小屏单指操控舒适度有待加强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 updateLabels() 中引入基于屏幕包围盒的标签碰撞检测与优先级聚合（按天体类型/距相机距离分级显隐），彻底解决内太阳系中心标签重叠问题。",
+      "为左侧“轨道与图层”面板与底部操作提示添加移动端自动折叠抽屉开关，并补充 visibilitychange 监听以在页面失焦时暂停模拟时间累积。"
+    ],
+    "midTermP1": [
+      "将 updateBelts 中 7,400 个星带粒子的开普勒角速度计算移入自定义 GLSL Vertex Shader，通过单次 uniform uJd 驱动 GPU 运动以降低 CPU 开销。",
+      "接入 Web Audio API 合成轻柔的深空环境音垫与天体选中/聚焦/时间变速微反馈音效，并新增“天文导览任务”（如追踪哈雷彗星近日点或探测器交会历史）。"
+    ],
+    "longTermP2": [
+      "新增“航天器第一视角/跟飞模式”、日食/月食及拉格朗日点专题可视化预设，深化天文教学价值。",
+      "开放自定义天体参数沙盒与分享链接，允许用户输入自定义偏心率、倾角与质量参数测试轨道演化并导出课堂演示配置。"
+    ]
+  }
+}

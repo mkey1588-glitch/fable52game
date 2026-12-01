@@ -1,0 +1,56 @@
+{
+  "slug": "ringfall",
+  "title": "Ringfall",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Three.js",
+    "Rapier Physics",
+    "Cannon.js",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.0,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "Patch.gg 门户可交互但本体沙箱未镜像，本地并未进入 FPS 游玩。",
+  "codeReview": {
+    "architecture": "本地镜像（静态统计 462 个文件 / 约 29.87 MB；清单记录挽救 63 个文件）实际是 Patch.gg 平台的 Next.js/Turbopack 门户应用（包含 `_next/static/chunks/*.js`、`games/rehan/ringfall` 与 `play/rehan/ringfall` 等页面路由数据）。审查 `play/rehan/ringfall` 可确认其实际游戏沙箱指向外部域名 `https://01a1c3167df775c69baf2f50cb1cf9e0-production.patchusercontent.com/`，本地目录内并未镜像到实际游戏的 `.glb` 模型、`.wasm` 物理或音频资产（仅门户页宣传图与平台脚本）。",
+    "strengths": [
+      "Patch.gg 门户页面自身打包完整：Next.js 流式水合脚本（`$RC`/`$RS`）与 Turbopack 分片在本地零 404 运行正常，静态指标包含 `dprClamp`、`resize`、`visibilityPause` 与 35 处 `dispose` 调用。",
+      "页面内嵌完整的 Schema.org 元数据与公开源码仓库地址（`git.patch.gg/rehan/ringfall.git`），为后续独立编译拉取提供了明确入口。"
+    ],
+    "issues": [
+      "镜像边界错位导致本地“有壳无核”：真正承载 Three.js + Rapier 第一人称射击的 `patchusercontent.com` 运行时未被本地镜像捕获，点击页面无法在本地拉起实际 3D 关卡。",
+      "关键交互与音频指标在当前代码集中缺失：静态分析显示 `hasAudioApi` 为 `false`、`dtClamp` 为 `false`、`fixedStep` 为 `false` 且 `pointerLock` 为 `false`，缺乏独立运行态应有的键鼠锁与物理步长保护。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "自动遥测给出 `playable`（63 FPS、`nonBlankPct` 21.58%、`pixelDiffPct` 40.94%，0 报错与 0 404），但结合截图核实，该 40.94% 像素变化仅来自门户页面媒体轮播图滑动，并非进入 3D FPS 游戏的真实运行帧。",
+    "visualAndHud": "实测截图 `01_initial.png` 清晰显示 Patch.gg 详情页（左侧 `discover / library / create / toolbox / analytics / blender` 导航栏、顶部搜索框、黑色视频占位框、下方缩略图栏、“ringfall / 196 plays · 7 remixes”与右下角粉色 `▶ play` 按钮）；`02_active.png` 仍停留在同一个 Patch.gg 页面，仅将轮播区向右滑动展示了静态宣传截图（`BREAK THE PYLONS` 目标提示、带光环的行星天空、黄色龙门吊与手持 `LIGHTLOOM` 步枪的 `12 / 176` 弹药 HUD），页面并未跳转进可玩画布。",
+    "gameplayAndFeel": "门户浏览与轮播切换流畅无报错，但由于未进入 `patchusercontent.com` 游戏沙箱，拆船厂三座能量塔破坏与工头 Boss 战的射击手感、移动与音效在本地均无法实测。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接拉取 `https://git.patch.gg/rehan/ringfall.git` 或抓取 `patchusercontent.com` 沙箱静态产物并本地构建，确保点击 `▶ play` 或打开首页即可直接运行 3D FPS 本体。",
+      "修正本地验证脚本的点击目标，直接定位并进入游戏全屏运行页而非停留在门户轮播图区域。"
+    ],
+    "midTermP1": [
+      "在独立游戏包中确认接入 `Web Audio API` 枪械射击与命中反馈音效（当前静态检测 `hasAudioApi` 为 `false`），并补齐 `PointerLock` 与 `pointerlockerror` 逻辑。",
+      "为 Rapier/Cannon 物理与枪械射速补充 `dtClamp` 与 `fixedStep` 固定步长，避免高刷屏与低帧设备手感漂移。"
+    ],
+    "longTermP2": [
+      "精简近 30 MB 的平台壳冗余分片，输出轻量化、可离线一键部署的开源 FPS 演示包。",
+      "丰富船厂多层垂直立体地形、技能冷却 HUD 反馈与敌方 AI 行为树。"
+    ]
+  }
+}

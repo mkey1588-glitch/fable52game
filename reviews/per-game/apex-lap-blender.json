@@ -1,0 +1,52 @@
+{
+  "slug": "apex-lap-blender",
+  "title": "Apex Lap: Blender Edition",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "Blender glTF 建模与云天着色器拉满视觉表现，可惜零音频且物理步长未固定。",
+  "codeReview": {
+    "architecture": "项目共 6 个文件（约 1.37 MB、4572 行未混淆 Vite 打包产物），核心由 index-D1D0e3Lk.js 驱动并通过 GLTFLoader（sd()）异步载入 Blender MCP 导出的 car.glb、pieces.glb 与 scenery.glb。渲染端自研物理大气与 Beer-powder 体积感云层着色器（含 Henyey-Greenstein 银边散射），配合 PMREMGenerator 烘焙天空环境反射、InstancedMesh（Dm/Om）批量铺设赛道构件与植被，以及 4 档自适应性能降级控制器（bp/_p）。",
+    "strengths": [
+      "资产管线与细节还原出色：Gm() 精细绑定了 glTF 车辆的四个独立车轮（wheel_fl/fr/rl/rr）、转向角度、车身侧倾/点头阻尼（o.rotation.z/x）、刹车尾灯自发光（car_tail）及氮气喷焰（Hm），并提供半透明幽灵车。",
+      "自研渲染质量调度务实：Op() 依据显卡信息与滑动帧时窗口（bp）在 2×DPR+阴影到 0.5×DPR 无阴影四档间平滑降级，保障中低端设备运行流畅度。"
+    ],
+    "issues": [
+      "音频系统完全缺席：hasAudioApi 为 false，无发动机声浪、轮胎抓地摩擦、碰撞或起跑倒计时音效，极大削弱了竞速临场感。",
+      "主循环物理未做固定步长与时间增量限幅：sh() 的帧函数 _(e) 直接将无上限的 (e - g) / 1000 传入物理步进（hasDeltaClamp: false、hasFixedTimestep: false），切屏或掉帧时易造成车辆冲出赛道；同时缺少 visibilitychange 自动暂停与 localStorage 最佳圈速持久化。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 分辨率下稳态运行 55 FPS，画面非空白率 100%，Console Error、Page Error 与本地 404 均为 0（静态扫描的 assets/models/*.glb 404 已在运行时由根目录 models/*.glb 兜底加载）。两张截图均落于起跑倒计时阶段，pixelDiffPct 为 0.78%。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，Tarn Hollow 赛道视觉水准突出：四台带白条纹与大尾翼的 Orvane GT9 赛车停在发车格，前方 TARN HOLLOW 龙门架与五盏红灯清晰，左侧彩色观众看台与赞助广告牌、右侧分层松阔叶林及远景云海层次分明；倒计时数字（1/2）居中醒目，左上角圈速名次面板、右上角 SVG 环形小地图、左下角键位提示与右下角时速/Boost 条排版干净易读。",
+    "gameplayAndFeel": "围绕 3 圈场地赛与「路面 216 km/h / 氮气 270 km/h、松开方回充」的节奏展开，支持 P 键切换演示自动驾驶及触控按钮（np 绑定 [data-control]），操控逻辑清晰；但因缺少声音反馈与碰撞震感，高速过弯和氮气开启的爽快度打了一定折扣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将主循环 _(e) 的可变 dt 改造为带最大步长限幅（如 0.05s）与 120 Hz 固定物理子步累加器，并增加 visibilitychange 自动暂停。",
+      "接入 Web Audio API 合成基础发动机转速谐波、氮气喷射、路肩压线与发车倒计时提示音。"
+    ],
+    "midTermP1": [
+      "引入 localStorage 持久化存储各赛道最佳圈速与幽灵车回放轨迹，并丰富发车灯逐盏熄灭与赛后单圈分段对比。",
+      "补充碰撞火花/烟尘粒子特效，并在触屏端将左下角键盘提示自动折叠为移动端触控面板。"
+    ],
+    "longTermP2": [
+      "利用现有 Blender MCP + glTF 模块化构件管线（pieces.glb/scenery.glb）构建多主题赛道编辑器或社区赛道 JSON 分享。",
+      "扩展多档调校车辆参数与异步鬼车排行榜对战。"
+    ]
+  }
+}

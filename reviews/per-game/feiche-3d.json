@@ -1,0 +1,58 @@
+{
+  "slug": "feiche-3d",
+  "title": "飞车 3D",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r169)",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 6.5,
+    "codeQuality": 6.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "玩法还原度颇高的单文件3D同人竞速，集气双喷齐全，但默认高画质拖累帧率。",
+  "codeReview": {
+    "architecture": "单文件 index.html（701.0 KB，4,362 行）内嵌完整 Three.js r169 源码及压缩后的主控类 qc。渲染管线集成 EffectComposer、UnrealBloomPass、2048 级阴影贴图、Canvas 2D 速度线叠加层及 skids/smoke/glow 粒子池；音频由 Web Audio API 合成；支持 localStorage 持久化、DPR 限制与移动端触控。",
+    "strengths": [
+      "单文件实现完整竞速机制，涵盖 4 条赛道（11城、情迷爱琴海、法老金字塔、雪地大冒险）、竞速与道具双模式、漂移集气、smallBoost 小喷、双喷、氮气及 AI 车手。",
+      "主循环具备时间步长钳位（Math.min），并包含 62 处资源 dispose 清理调用、DPR 限制与自适应视口 resize 处理。",
+      "粒子系统与刹车拖痕（skids）根据距离进行剔除优化，在氮气与小喷期间动态调整相机 FOV、镜头震动与 Bloom 辉光强度。"
+    ],
+    "issues": [
+      "主逻辑（qc 类所在尾段）高度压缩在单行内，与内嵌引擎源码混排，后期维护与模块拆分成本较高。",
+      "缺少页面可见性监听（visibilitychange 自动暂停缺失），切出标签页后比赛计时与状态易异常。",
+      "默认画质设为 high（极致），同时开启抗锯齿、2048 阴影贴图与 UnrealBloomPass 后处理，无头环境实测仅 23 FPS；另存在 7 处 innerHTML 写入，需注意 XSS 与重排风险。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，零 Console 错误、零 Page 错误与零本地/外链 404，画布正常渲染（4 个 Canvas，主视图 1280×720，pixelDiffPct 达 95.62%），但默认极致画质下实测仅 23 FPS，软件渲染与中低端设备性能余量不足。",
+    "visualAndHud": "01_initial.png 显示选图/赛车/圈数/画质主界面，深蓝底色搭配橙黄渐变的扁平卡片层次清晰，键位引导明确。02_active.png 进入「START·11城」发车倒计时，车辆尾灯泛红光与路边护栏清晰可见，右上角小地图、左上角排名与右下角仪表盘完备，但左下角默认展开的按键说明面板体量偏大，在战斗/竞速视野中略有遮挡。",
+    "gameplayAndFeel": "精准复刻端游默认键位（↑↓←→ 控车、Shift+方向漂移、出弯点按 ↑/W 触发小喷、Ctrl 释放氮气或道具），同时支持起始喷射与落地喷；道具赛涵盖导弹、香蕉皮、天使与磁铁。低帧率一定程度削弱了出弯小喷与双喷的判定跟手度，移动端虽预留触控按钮，多指并发操作门槛依然偏高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将默认画质档位调整为均衡或增加首次启动自动降级策略，在低帧率下自动关闭 2048 实时阴影与 UnrealBloomPass，确保 60 FPS 基线。",
+      "补充 visibilitychange 与 blur 事件自动暂停逻辑，避免切屏后倒计时与 AI 车手继续推进。",
+      "收窄左下角按键说明弹窗默认尺寸或默认折叠为悬浮小角标（按 H 展开），释放左侧赛道视野。"
+    ],
+    "midTermP1": [
+      "将内嵌的 Three.js 引擎与业务脚本拆分模块并保留未压缩源码构建流程，清理 innerHTML 拼接为安全的 DOM 节点更新。",
+      "优化漂移起漂与回正小喷的时间窗口提示，增加更直观的音画反馈（如方向回正闪烁图标），降低双喷上手门槛。",
+      "针对移动端重构触控布局，提供自动油门开关与更大的漂移/喷射拇指热区防误触设计。"
+    ],
+    "longTermP2": [
+      "引入基于 WebRTC 或 WebSocket 的轻量级幽灵车计时赛与实时联机房间，增强竞速社交留存。",
+      "开放赛道 JSON 配置格式或内置简易赛道编辑器，支持社区 UGC 地图创作与分享。",
+      "完善赛车涂装定制与赛道成绩排行榜系统，探索轻量皮肤解锁或赛季挑战任务。"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "patchwork-quilt",
+  "title": "Patchwork Quilt",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "Turbopack",
+    "React",
+    "Three.js",
+    "Rapier Physics"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅镜像 Patch.gg 展示外壳，拼布定格风演示框架被 CSP 策略拦截。",
+  "codeReview": {
+    "architecture": "本地镜像包含 39 个文件（约 3.52 MB，isMinified 为 true，manifest 状态为 partial_assets 且 6 个资源返回非 200），结构与同作者的 Coloured Pencil 一致，仅包含 patch.gg/blendi/patchwork-quilt 的 Next.js/Turbopack 展示页（index.html 110.9 KB 及通用平台 chunks）。index.html 的 JSON-LD 指向开源仓库 git.patch.gg/blendi/patchwork-quilt.git，Live Demo iframe 嵌入 https://01a1cdc2d88776bb9f49c05a4cb5d914-production.patchusercontent.com/（version 1.0.3）；本地静态分析检出 Three.js (0)，证实拼布缝线着色器与布偶行走的 Rapier 物理代码并未镜像到本地。",
+    "strengths": [
+      "开源代码索引（git.patch.gg/blendi/patchwork-quilt.git）与 MIT/CC0 授权信息完整，便于拉取源码进行独立构建。",
+      "平台壳层具备窗口自适应、失焦暂停、触控支持及 17 处资源销毁清理调用。"
+    ],
+    "issues": [
+      "外部游戏载体 patchusercontent.com 未镜像到本地且强制要求 frame-ancestors https://patch.gg，本地直接预览时浏览器阻止 iframe 建立连接。",
+      "缺失 6 个页面资源引用，且静态检测未检出 Web Audio API、DPR 上限钳制（hasDprClamp）与固定物理步长（hasFixedTimestep）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩遥测为 playable_with_warnings（61 FPS、pixelDiffPct 53.42%、nonBlankPct 59.07%），Console 明确报出 Framing 'https://01a1cdc2d88776bb9f49c05a4cb5d914-production.patchusercontent.com/' violates 'frame-ancestors https://patch.gg'，游戏内容未执行。",
+    "visualAndHud": "核验 01_initial.png 与 02_active.png，页面渲染了 Patch.gg 黑色左侧菜单栏与「patchwork quilt @blendi mit, cc0 · 1.7K views」顶栏；主舞台预览框全灰，02_active.png 中央提示「...patchusercontent.com refused to connect.」，完全看不到手工拼布与毛毡定格动画场景。",
+    "gameplayAndFeel": "由于 Three.js + Rapier Demo 未能连接加载，无法评估拼布国度中的布偶物理移动手感、微缩摄影机景深与交互表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "克隆公开仓库 git.patch.gg/blendi/patchwork-quilt.git 并在本地独立构建静态页面，摆脱 Patch.gg iframe 的 frame-ancestors CSP 限制。",
+      "补全当前镜像缺失的 6 个外部资源，消除控制台跨域/框架阻止报错。"
+    ],
+    "midTermP1": [
+      "在游戏本地构建中补充 DPR 钳制（hasDprClamp）与固定时间步长（hasFixedTimestep），确保布料纹理与微缩景深后处理在中低端 GPU 上流畅运行。",
+      "基于 Web Audio API 补全织物摩擦、针线穿梭及布偶落地的轻量定格拟音。"
+    ],
+    "longTermP2": [
+      "将代码生成的拼布贴图、立体缝线与毛毡着色器拆分为独立可复用材质库，支持外部贴图或配色方案一键替换。",
+      "围绕布偶角色扩展轻量化关卡目标（如收集纽扣/修补裂口），让视觉切片成长为完整小品。"
+    ]
+  }
+}

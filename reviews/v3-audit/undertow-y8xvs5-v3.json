@@ -1,0 +1,166 @@
+{
+  "slug": "undertow-y8xvs5",
+  "title": "Undertow V3",
+  "category": "Racing & Flying",
+  "subgenre": "3D 暴雨航海拖船物理模拟",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.7,
+    "visualsAudio": 8.9,
+    "polishFeel": 8.2,
+    "codeQuality": 8.6,
+    "overall": 8.6
+  },
+  "v3Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.1,
+    "polishFeel": 8.8,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 无尽模式 saveShift() 历史最高评分被覆写、evaluateShift()/getOverallGrade() 评级过宽、第 5 章缺单章评级及 localStorage 未校验",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/i18n.js:246-247 修复为对比 prev.bestRatingScore ?? prev.score（实测 90->40->50 后保留 bestRatingScore=90）；js/i18n.js:203-216 收紧 evaluateShift() 为 S 需 boxesSaved>=8 && snaps<=1 && score>=78、A 需 boxesSaved>=4 && score>=52（实测 2 箱 55 分=B、4 箱 70 分=A）；js/i18n.js:278-301 的 getOverallGrade()/getCampaignSummary() 严格要求 5 章全评否则返回 null 并显示完成进度；js/main.js:733-745 与 js/chapters.js:138-140 让第 5 章在过场后先展示单章评级页与破晓总评入口；js/i18n.js:6-14,91-170 及 js/main.js:471-489 补齐白名单与 Number.isFinite 校验，实测注入非法存档后无 NaN/INVALID 且第 1 章正常解锁。"
+    },
+    {
+      "bugRef": "[High] 移动端 390×844 竖屏 HUD/触控按键 5 处重度重叠、缺暂停键及暂停态背景文字穿帮",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "index.html:209-243 为 <=760px 重建严格分区布局（雷达缩至 100px、仪表与雷达置于 bottom:136px、左下 108px 摇杆与右下 2×2 按键区独立成带、事件横幅与电台错层排布）；js/hud.js:121 新增显式 #ut-touch-pause（❚❚）按钮；js/main.js:755,761-762 在暂停态调用 clearCard() 并隐藏 #ut-hud 与 #ut-touch。V3 实测 03_feature.png 像素确认竖屏层次清爽无叠压，实机补充探针在 13 个 HUD/事件/双语电台/标题卡/挂缆/触控元素同屏时测得 overlaps=[]，且点击 #ut-touch-pause 正常进入暂停并隐藏 HUD。"
+    },
+    {
+      "bugRef": "[High] 第 1 章重开导致浮标 Mesh/Geometry 持续泄漏（buoys.length 22->52）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/main.js:200-211,581-594 将 16 个永久航道浮标（channelBuoys）与 6 个第 1 章门标（gateBuoys）彻底分离；resetWorld()（js/main.js:565）调用 UTChapters.disposeGateBuoys()（js/chapters.js:13-24）从 root 移除对象并遍历释放所有子网格 geometry.dispose()。实测连续重开第 1 章 5 次，buoys 前后恒为 { total: 22, channel: 16, gate: 6 }。"
+    },
+    {
+      "bugRef": "[High] 双拖船物理参数未形成真实分化及巨鲸号（Boreas）主界面泊位穿模",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/vessels.js:19-47 重调双船数值（Petrel dragF=0.15/turnRate=2.85/dragW=2.15 vs Boreas m=38/dragF=0.29/turnRate=1.75/dragW=2.40/maxTowNormal=175），实测满油极速与转向角速度 Petrel(5.78 m/s, 1.513 rad/s) 全面领先 Boreas(3.95 m/s, 0.820 rad/s) 达 +46.2% 航速与 +84.6% 转向优势；出生点统一右移至 W.berth.x - 1.8（x=39.2，js/main.js:1398、js/chapters.js:39、js/shift.js:38），三船主界面 overlaps 均为 []，V3 02_gameplay.png 清晰可见巨鲸号右舷与木码头间留有干净水隙。"
+    },
+    {
+      "bugRef": "[Medium] 多语言热切换清空第 2 章计数与暂停截断英文电台、本地化遗漏",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/chapters.js:45,58,158 与 js/main.js:1345 改走带参 S.subKey='objProgress'，实测第 2 章切换 EN/中文/双语后 0 / 3 保持不丢；js/hud.js:429-452 的 refreshCurrentRadioText() 按 ratio=radioShown/oldLen 等比映射新译文长度（实测暂停中切英输出完整 95 字而非截断 30 字）；js/i18n.js:357,382,477,502,789-791 及 js/hud.js:502-508,660-663 补全秒单位、拖拽键名、初始 #boot-msg 与活跃章节大标题卡本地化（仅未改动的 engine.js 加载阶段仍短暂写入英文状态词）。"
+    },
+    {
+      "bugRef": "[Medium] Storm Shift 浓雾鸣笛未接通雷达与 twin_drift 拆链横幅残留、偏移符号与链长松垮",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/hud.js:902-935 的 drawRadar() 已接入 S.fogIntensity（淡化 55m 外回波）与 S.hornPulseT（按 H 鸣笛绘制双道扩张琥珀声纳圈并瞬时恢复全部回波亮度）；js/shift.js:82-95 改用 axes({a}) 对齐偏移方向并收紧铁链原长至 4.2m；js/main.js:384-401 与 js/shift.js:120-127 在拆链/交付后若 chains.length===0 立即结算事件并消除警报横幅，实测验证通过。"
+    },
+    {
+      "bugRef": "[Medium] 固定步长插值不完整、多子步碰撞未去重及 endCine 在步外改写姿态",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/physics.js:18-29,127-139 新增 interpPose()/toWorldInterp() 与按碰撞对去重保留最大 vn 的 flushUniqueEvents()；js/main.js:905-947,1070-1072,1177-1216 将相机、船灯、水炮、铁链与拖缆端点全部接入 physAlpha 插值，并将第 5 章过场 CHAPTERS.endCineFixed()（js/chapters.js:130-141）纳入 PHYS_FIXED_DT 固定步循环。"
+    },
+    {
+      "bugRef": "[Medium] visibilitychange/blur 状态清理遗漏、墙钟计时、clearCriticalVisuals 无守卫及 330 行死 CSS",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/main.js:805-830 通过 clearTransientInputs() 在 blur 与 hidden 时统一清空 KEYS/PRESSED/ptr.drag/touch/knobEl/tb 并挂起音频；fail() 改用帧步进 S.dyingT=1.4（js/main.js:791,997-1000）替代 setTimeout；结局总耗时改为累加 S.playTime（js/main.js:1012、js/hud.js:562）；js/main.js:1265,1270 补齐 if (tow.crit > 0) 守卫；js/hud.js:697,735-741 合并视口尺寸读取并复位 tensLow；index.html 由 540 行精简至 275 行，彻底清除 Saltline 死 FPS CSS。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "零每帧 TubeGeometry GC 的预分配动态缆绳网格（DynamicRopeMesh）",
+      "status": "pass",
+      "evidence": "js/physics.js:254-375 实现 createDynamicRopeMesh()，预分配 DynamicDrawUsage 的 Float32Array 位置/法线与 Uint16Array 索引缓冲并原地更新各环顶点与包球；js/main.js:433-447 为拖缆、吊机缆与水炮一次性预建 3 个网格，实测拖拽至断缆红光预警全程 ropeGeomAllocations 恒为 3->3（零新建/销毁）。"
+    },
+    {
+      "feature": "js/game.js 六模块架构拆解 + 去外链字体实现 100% 离线零外部请求",
+      "status": "pass",
+      "evidence": "原 2,733 行巨石 js/game.js 已拆分为 js/physics.js（386 行）、js/vessels.js（299 行）、js/chapters.js（244 行）、js/shift.js（291 行）、js/hud.js（964 行）、js/main.js（1,408 行）；index.html:9-11 移除全部 Google Fonts 外链改用本地 DIN Condensed/PingFang SC/monospace 字体栈，桌面与移动端 Chrome 实测 externalRequests=[]，首屏加载由 V2 的 3,455ms 降至 2,604ms。"
+    },
+    {
+      "feature": "第 3 艘全回转消防援救艇·神盾号（Aegis）与起火货柜/潮汐横流突发事件",
+      "status": "partial",
+      "evidence": "js/vessels.js:49-68,193-222 完整建模神盾号红白船身、侧推喷口、船顶水炮炮塔与蓝光警灯；js/main.js:1036,1190-1199 与 js/audio.js:128-139 接入 F 键挂缆、R 键抛物线水柱与泵浦音效；js/shift.js:98-116,129-191 落地 fire_box（水炮 27m 压制或普通拖船高速近距冲刷/入栏皆可解，灭火奖 +2 箱/+15% 船体）与 cross_current（物理横流推力 + js/hud.js:881-892 雷达动态流向箭头）。扣分项：桌面端 Q/E 侧推左右方向反转（KeyE 向屏幕左推、KeyQ 向屏幕右推），且移动端触控未提供侧推按键。"
+    },
+    {
+      "feature": "分轨设置面板（主音量/引擎/电台 + 画质档位）+ 每日风暴种子 + 历史 Top 5 航次榜",
+      "status": "pass",
+      "evidence": "js/audio.js:30-38,428-430 实现 master/engBus/radioBus 三总线独立增益；js/main.js:517-531 定义与 engine.js jr 完全匹配的 low/medium/high 画质预设并联动 G.render.setQuality() 与 G.ground.setReflections()；js/hud.js:41,248-275,302-324 在顶栏/主菜单/暂停页均提供设置入口；js/i18n.js:17-43,149-170,257-275 与 js/shift.js:30-35 实现基于当日日期 FNV+Mulberry32 种子的每日风暴挑战与持久化 Top 5 航次榜（带 ★ 标记），实测交互与持久化均通过（仅 spawnBox 内箱型/颜色仍调用 Math.random()）。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "Medium",
+    "summary": "test/verify.mjs（457 行）并非走过场的字符串匹配脚本，而是基于真实无头 Chrome（Metal WebGL）覆盖桌面 1280×720 与竖屏 390×844 的端到端自动化门禁，实质断言了评级防覆写、非法存档净化、三船实测速度/角速度与零穿模、第 1 章 5 次重开零浮标泄漏、第 2 章热切语言、零每帧缆绳分配、第 5 章单章评级、桌面 FPS（60.5）、雾中鸣笛、双箱拆链、横流、设置切换、visibilitychange 暂停、Top 5 入榜与 12 项移动端零重叠及零外链/零报错（v3-tests-output.json 耗时 46.6s，exitCode=0）。但存在明显工程短板：脚本未内置静态 HTTP 服务器，直接依赖外部先启动 127.0.0.1:3506（独立运行必报连接拒绝），且硬编码了 playwright-core 绝对路径、macOS Chrome 路径与历史 scratch 截图目录；此外第 167 行用 Math.abs() 校验神盾号侧推位移，未能拦截 Q/E 方向反转 Bug。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 相比 V2 完成了高含金量的客户端工程重构：2,733 行单文件 game.js 按职责清晰拆解为 physics/vessels/chapters/shift/hud/main 六个低耦合 IIFE 模块，配合 i18n 与 audio 形成 8 个业务文件；HUD 全程维持 0 处 innerHTML 声明式 DOM + 脏检查缓存，拖缆/吊机缆/铁链/水炮全面升级为预分配 DynamicRopeMesh 彻底消除每帧 WebGL 几何体重建 GC，index.html 瘦身 49% 并摘除全部外网字体依赖，所有持久化键保持向后兼容与结构净化。唯一仍拖累包体的历史包袱是 1.62MB 的 engine.js 原封未动，仍打包着未启用的 Saltline FPS 敌兵/武器代码与加载期英文提示。",
+    "highlights": [
+      "零 GC 预分配动态缆绳网格：js/physics.js:256-375 通过预分配 DynamicDrawUsage 顶点/法线/索引缓冲并原地更新横截圆环，彻底消灭 V2 每帧 60Hz+ new TubeGeometry() 的显存分配与 GC 抖动，同时复用于拖缆、吊机缆、铁链与神盾号抛物线水炮。",
+      "移动端 390×844 严格非重叠垂直带设计：index.html:209-243 与 js/hud.js:114-125 将顶部目标/倒计时/语言/暂停、中上突发事件与双语电台、底部仪表/100px 雷达、最底摇杆与 2×2 动作键严格分区，13 元素极限同屏实测 0 重叠。",
+      "防篡改存档与严谨的数值分层：js/i18n.js:91-170 对章节评级、无尽成绩、Top 5 航次及设置做全字段白名单+有限数值钳制；js/vessels.js:19-68 拉开海燕（+46% 速度/+85% 转向）、巨鲸（175 kN 重载抗伤）、神盾（消防横移）三船定位。",
+      "全链路固定步长插值与碰撞对去重：js/physics.js:18-29,127-139 与 js/main.js:905-947,1202-1218 补齐相机、拖缆、铁链与灯光插值并杜绝低帧多子步重复扣血。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Medium",
+        "location": "js/main.js:1019; js/physics.js:12, 152-155",
+        "description": "神盾号（Aegis）桌面端 Q/E 独立侧推左右方向反转：axes(b) 的局部 +X 轴 (cos a, -sin a) 指向船体左舷/屏幕左侧（与 vessels.js:166-167 左红右绿航行灯及 KeyD 向 -X 右转一致），但 main.js:1019 设为 strafe=(KeyE?1:0)-(KeyQ?1:0) 且 physics.js:154 沿 +ux 施力。实测 a=0 时按 KeyE 船向 +X（屏幕左侧，x=120->121.05）横移，按 KeyQ 船向 -X（屏幕右侧，x=120->119.31）横移。",
+        "impact": "使用新船神盾号精确侧移靠泊时左右操控与 A/D 转向及直觉完全相反，显著影响桌面端新船手感。"
+      },
+      {
+        "severity": "Medium",
+        "location": "test/verify.mjs:3-7, 59, 167",
+        "description": "自带自动化验证脚本未自启静态 HTTP 服务（硬依赖外部在 127.0.0.1:3506 启动服务），同时硬编码了 playwright-core 绝对路径、macOS Chrome 路径与历史对话 scratch 截图路径；第 167 行仅用 Math.abs() 校验侧推距离，放过了 Q/E 反向缺陷。",
+        "impact": "跨环境或脱离外部端口无法直接运行复验，且未覆盖方向正确性断言。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/hud.js:114-125; js/main.js:876-891",
+        "description": "移动端 #ut-touch 为神盾号补充了水炮按钮，但缺少 Q/E 侧推横移触控键；且虚拟摇杆虽保存 touch.id=e.pointerId（L877），但 pointermove/pointerup/pointercancel 回调均未校验 e.pointerId === touch.id。",
+        "impact": "触屏玩家无法使用神盾号的独立侧推核心卖点，多指同时点击按钮与拖摇杆时存在摇杆被误归零风险。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/shift.js:47-56; js/main.js:348-371",
+        "description": "每日风暴挑战（Daily Storm Seed）中，shift.js 虽用确定性 shiftRng 决定事件队列与落点坐标，但 main.js:348-371 的 spawnBox() 仍直接使用 Math.random() 生成集装箱尺寸（20/40 英尺）、颜色、初始角度与角速度。",
+        "impact": "同日不同局次的每日风暴事件与坐标一致，但货柜规格与姿态存在轻微非确定性波动。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:117; js/hud.js:328, 567, 627",
+        "description": "局部 UI 细节瑕疵：(1) .ut-screen 同时设置 justify-content: center 与 overflow-y: auto，在 390×844 竖屏展开章节列表或 Top 5 航次榜时会导致顶部内容向上溢出不可滚达；(2) js/hud.js:567 未满 5 章结局时将 '1/5' 传入 grade 参数而非 placeholder，输出非法 CSS 类名 ut-grade grade-1/5；(3) 无尽模式暂停界面的重开按钮文案仍为「重开本章节 / Restart chapter」。",
+        "impact": "窄屏展开抽屉菜单时可能遮裁顶行，其余两处仅属轻微样式与文案细节。"
+      },
+      {
+        "severity": "Low",
+        "location": "engine.js:6050-6070; js/main.js:531, 574",
+        "description": "遗留引擎与轻微资源细节：(1) engine.js 未改动，加载条期间 fa() 仍短暂以英文覆写 #boot-msg（如 Ready），且包内仍含未使用的 Saltline FPS 代码；(2) main.js:531 默认应用 medium 画质覆盖了 engine.js 对移动端的自动 low 降档；(3) 起火货柜被吊上驳船后经 clearDeck() 清理时未单独释放 fireObj 的球体 geometry。",
+        "impact": "不影响核心运行稳定性与实测帧率，但略微影响中文化首屏一致性与低端手机首局画质策略。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "硬核运行指标全面达标：v3-playtest-results.json 实测桌面 1280×720 加载 2,604ms（较 V2 快 851ms）、初始/终态稳定 61 FPS，consoleErrors=0、consoleWarnings=0、pageErrors=0、local404s=0、externalRequests=0、mobileErrors=0，visibilitychange 后台切屏正常触发自动暂停并隐藏活动 HUD；test/verify.mjs 46.6s 全项绿灯（桌面 60.5 FPS，但需注意其依赖外部 3506 端口）；全部 10 个脚本 node --check 零语法错误。",
+    "visualAndResponsive": "对比 V2 与 V3 实测截图进步极其显著：V3 01_initial.png 在纯本地字体下排版凌厉清晰，三拖船配置卡片、每日风暴种子按钮、Top 5 与设置入口层次分明，底部键位「拖拽」已中文化；02_gameplay.png 清晰展示巨鲸号双烟囱造型且与泊位码头保持干净水隙，中文字幕与仪表清晰；03_feature.png（390×844 竖屏）相比 V2 的 5 处叠压实现脱胎换骨，顶部目标、语言+设置+❚❚ 暂停键、双语电台、章节卡片、底部紧凑仪表、100px 雷达与摇杆/动作键全区零重叠（13 元素实测 overlaps=[]），桌面端电台与突发事件横幅亦留出 44px 干净水平间距。",
+    "gameplayAndPolish": "V3 真正兑现了多拖船与暴雨港湾值班的玩法深度：海燕号与巨鲸号形成 +46% 航速/+85% 转向 vs 175 kN 重载抗浪的真实二选一策略；神盾号消防水炮搭配起火货柜（且为普通拖船留出近距冲刷/入栏解法）、潮汐横流雷达流向箭头、浓雾鸣笛声纳雷达、紧凑 4.2m 双箱拆链、收紧后的 S/A/B 评级与每日风暴 Top 5 榜单构成了扎实的重玩闭环。唯一明显手感硬伤是神盾号 Q/E 横移方向反向及移动端缺侧推键，修复成本极低但立竿见影。"
+  },
+  "finalVerdict": "V2高危缺陷全面清零，零外链、零GC拖缆与竖屏零重叠落地扎实，仅余神盾号Q/E侧推反向及测试端口依赖等微瑕，达标可放行。",
+  "nextSteps": [
+    "修复神盾号 Q/E 侧推符号反转：将 js/main.js:1019 改为 (k.has('KeyQ') ? 1 : 0) - (k.has('KeyE') ? 1 : 0)（或 physics.js:154 沿 -ux 施力），并在 test/verify.mjs:167 增加带符号方向断言。",
+    "改造 test/verify.mjs 为完全独立可运行脚本：内置 http.createServer(0) 随机端口服务、改用相对路径解析 playwright 与系统临时截图目录。",
+    "为移动端神盾号补充左右侧推触控键（或手势）并在 js/main.js:882-891 为虚拟摇杆增加 e.pointerId === touch.id 校验；为 @media (max-width: 760px) 下的 .ut-screen 设置 justify-content: flex-start 防止抽屉展开裁切顶部。",
+    "补齐每日风暴确定性（spawnBox 接收可选 rng 参数）、修正 js/hud.js:567 的 placeholder 传参和无尽模式暂停重试文案，并在 V4 考虑瘦身 engine.js 剔除 Saltline 遗留模块。"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "age-of-epochs-a-holiday-break-game",
+  "title": "Age of Epochs — a holiday-break game",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Canvas 2D",
+    "Three.js",
+    "Web Audio API",
+    "PeerJS / WebRTC"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "确定性锁步 RTS 工程标杆，兼具 2D/3D 双视角与纯代码大厅混响音频。",
+  "codeReview": {
+    "architecture": "全项目 45 个未混淆源码文件（约 8.74 MB、47,995 行，`isMinified: false`），`index.html` 按序加载模块化脚本并由末位 `js/boot.js` 在全部脚本就绪后解锁 `#start-game-btn` 防竞态。核心由确定性 20 TPS 锁步仿真驱动：`js/core.js` 定义 `TPS = 20` 与标准 30fps 换算器 `T30()`，支持 2–10 队（`NUM_TEAMS`）、外交同盟（`teamAlliance`）及 4 档地图（60–160 格）；`js/determinism.js`（444 行）实现基于 FNV-1a 的浮点位级校验 `detEntityHash` 与 `DET.strict` 随机数陷阱；`js/lockstep.js`（683 行）与 `js/net.js`（892 行）基于 PeerJS 星型 WebRTC 中继与浏览器原生 `CompressionStream`（`deflate-raw` 将约 13 KB 同步包压至 1.8 KB）实现 300 tick 有界快照回滚与持久令牌断线重连；`js/loop.js`（528 行）严格隔离仿真 `update()` 与表现层 `updateCosmetics()`；渲染采用 `js/render.js`（737 行）等距 Canvas 2D（含 `withDrawPositions` 帧间插值与 `PROXY_PARTS` 多部件深度排序）叠加懒加载 Three.js r159 的 `js/pov3d.js`（7,730 行，支持 `orbit`/`chase`/`eye` 视角与模板缓冲树冠描边 `CROWN_BIT`）；`js/audio.js`（1,376 行）构建带母线压缩、双段高频均衡与 2.8 秒立体声脉冲大厅混响（`hallImpulse`）及 `musicClock` 前瞻调度的纯代码合成音频引擎；`js/ai.js` 搭配 `rusher.js`/`boomer.js`/`turtle.js` 规则脚本驱动 AI。",
+    "strengths": [
+      "极高水准的多人锁步与性能优化工程：`lockstep.js` 精准对齐快照周期与视野刷新周期（`LOCKSTEP_SNAP_EVERY % VISION_REFRESH_PERIOD === 0`），`loop.js` 中 `separateUnits()` 使用一维空间哈希配合垂直车道避让（`lanePush`）及每 600 tick 的 `buildingFxTick`/代理池泄漏清扫，注释与边界分析极为扎实。",
+      "罕见的 2D RTS 与 3D 附身漫游双视角融合及纯合成音频：`pov3d.js` 复用 2D `drawUnit` 输出离屏纹理作为 3D 公告牌并做好了几何体/材质 `.dispose()` 清理（静态分析工具未统计到 `disposeCount`）；`audio.js` 以 `_audioResumeBlocked` 锁存器优雅规避了未交互前 Chrome 控制台海量自动播放警告。"
+    ],
+    "issues": [
+      "本地检测标记为 `needs_backend_or_media`：联机大厅依赖 PeerJS 信令及 `index.html` 引用了外网统计脚本 `//gc.zgo.at/count.js`；桌面端 `js/core.js` 未对高分屏 `dpr` 设上限（仅 `isMobile` 限为 2），在 3x 桌面屏或软件光栅化下易受 Canvas 填充率拖累（实测 31 FPS）。",
+      "全局脚本作用域与部分 DOM 拼接：40 余个 `js/*.js` 共享全局命名空间，存在 60 处 `innerHTML` 模板更新（`js/chat.js` 已严格改用 `textContent` 防 XSS）；另外主界面遮罩开启时右下角按钮文字在窄边处有轻微裁切，右上角缩略小地图初始为纯黑菱形。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头 Chrome 运行十分稳健，实测帧率 31 FPS（软件光栅化环境下可接受），`nonBlankPct` 达 84.55%、`pixelDiffPct` 达 32.56%，全程 0 控制台错误、0 Page Error、0 个 404，单人模式与菜单切换流程完全畅通。",
+    "visualAndHud": "截图 `01_initial.png` 展现精致的古典策略界面：背景已实时渲染出绿地岛屿、浅滩海岸与深蓝海水，顶部资源栏（`200 / 200 / 100 / 200 / 4/10 / DARK`）一目了然，中央羊皮纸质感弹窗呈现醒目的盾徽插画与“PLAY / Learn to Play / Load Game / Multiplayer / Settings / Help”及“Switch to Classic UI”入口；`02_active.png` 显示点击 PLAY 后流畅切换至“MATCH SETUP”面板（玩家数、E/M/H 难度、S/M/L/XL 地图、迷雾、巨龙与速度开关均清晰可点），仅右上角未开局小地图呈全黑且右下角底栏文字有轻微边缘截断。",
+    "gameplayAndFeel": "从开局配置到 AI 剧本预设、经典/移动端双皮肤、教学关卡（Lessons）、场景触发器乃至随时切入单位 3D 第一/第三人称视角，整体玩法闭环完整度和工程诚意均大幅领先同批作品，是极少数能直接作为学习范本的 AI+人机共创策略佳作。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `js/core.js` 中将桌面端 `dpr` 同样上限钳制在 `Math.min(2, ...)`，并修复开局菜单遮罩下右下角文字裁切与右上角纯黑小地图预览占位。",
+      "为 `//gc.zgo.at/count.js` 与 PeerJS 联机模块增加离线环境静默兜底，使单机本地运行时不再触发外网依赖标记。"
+    ],
+    "midTermP1": [
+      "利用 `js/determinism.js` 中已有的 `DET.log` 指令日志机制，向玩家开放本地录像回放与对局导出/分享功能。",
+      "提供更多可读易改的 `ai-scripts/*.js` 策略编辑器提示与巨龙/野生动物生态平衡调优。"
+    ],
+    "longTermP2": [
+      "逐步将 40 余个全局 `<script>` 文件迁移至 ES Modules + TypeScript 类型检查，并收口剩余 60 处 `innerHTML` 模板拼接。",
+      "将 `DET` 校验与 `tools/sim.html` 接入自动化 CI 回归流水线，确保后续单位与建筑扩充不破坏跨端锁步一致性。"
+    ]
+  }
+}

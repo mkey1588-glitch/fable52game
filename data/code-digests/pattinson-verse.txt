@@ -1,0 +1,73 @@
+=== CODE DIGEST: pattinson-verse ===
+Files: 2 | Total Bytes: 851475 (831.5 KB) | Lines: 1829 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=1, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (177.3KB), three.min.js (654.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: function rng(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+13: const poly=(c,p,fill)=>{c.fillStyle=fill;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+14: function line(c,p,col,l=1){c.strokeStyle=col;c.lineWidth=l;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+15: function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+16: function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+17: function grad(c,h,cols){let g=c.createLinearGradient(0,0,0,h);cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g}
+18: function pine(c,x,y,h,ink,r){let p=[[x,y-h]];for(let j=1;j<=11;j++){let w=(.02+j*.015)*h*(.8+r()*.3);p.push([x+w*.5,y-h+h*j/13],[x+w,y-h
+19: function city(c,w,base,col,win,r,scale,mode){let x=-20;while(x<w){let b=(14+r()*32)*scale,h=(17+Math.pow(r(),1.7)*70)*scale,y=base-h;rec
+20: function tower(c,x,y,h,col,win){let s=h/160; c.save();c.translate(x,y);c.scale(s,s);rect(c,-12,-108,24,110,col);for(let i=-9;i<10;i+=4)r
+21: function bridge(c,w,y,col,light){rect(c,0,y,w,5,col);for(let x=-20;x<w;x+=88){c.fillStyle=col;c.beginPath();c.moveTo(x,y+3);c.lineTo(x+8
+22: function castle(c,x,y,s,col,light,r){c.save();c.translate(x,y);c.scale(s,s);for(let i=0;i<8;i++){let dx=(i-4)*18,h=34+r()*34;rect(c,dx,-
+23: function spiral(c,x,y,r,color){c.save();c.translate(x,y);c.strokeStyle=color;c.lineWidth=r*.012;for(let i=0;i<12;i++){c.rotate(TAU/12);c
+24: function landmark(c,x,y,s,col,lit){rect(c,x-34*s,y-40*s,68*s,40*s,col);rect(c,x-40*s,y-42*s,80*s,4*s,col);c.fillStyle=col;c.beginPath();
+25: function art(which,brief=false){
+46: const ORDER=[0,4,3,1,2,5];let level=0;for(let n=0;n<6;n++){const i=ORDER[n];let f=document.createElement('figure');f.className='card'+(n
+53: function mat(color,metal=0,rough=.75,glow=0){let k=[color,metal,rough,glow].join();if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial
+54: function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
+55: function mesh(p,g,m,x=0,y=0,z=0){let a=new T.Mesh(g,m);p.add(a);a.position.set(x,y,z);return a}
+56: function geom(k,fn){if(!geos.has(k))geos.set(k,fn());return geos.get(k)}
+57: function box(p,m,x,y,z,w,h,d){let a=mesh(p,geom('box',()=>new T.BoxGeometry()),m,x,y,z);a.scale.set(w,h,d);return a}
+58: function orb(p,m,x,y,z,w,h,d,n=12){let a=mesh(p,geom('sphere'+n,()=>new T.SphereGeometry(1,n,Math.max(6,n>>1))),m,x,y,z);a.scale.set(w,h
+59: function tube(p,m,from,to,ra,rb,n=10){let d=vec(...to).sub(vec(...from)),l=d.length(),k=[ra,rb,n].join('/');let a=mesh(p,geom('tube'+k,(
+60: function tris(pos,idx){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos.flat(),3));if(idx)g.setIn
+61: function patch(p,m,pts){let faces=[];for(let j=1;j<pts.length-1;j++)faces.push(0,j,j+1);let a=mesh(p,tris(pts,faces),m);a.material.side=
+62: function shell(p,m,rows,n=12){let pts=[],idx=[];rows.forEach(([y,rx,rz,cz=0],j)=>{for(let i=0;i<n;i++){let a=TAU*i/n;pts.push([Math.sin(
+63: function strand(p,m,pts,width,thick){let v=[],idx=[];pts.forEach(([x,y,z],i)=>{let w=width*[.50,1,.70,.015][i],t=thick*[.46,1,.68,.015][
+144: function costume(k){let on=(g,v)=>g.visible=v;on(tux,k===0||k===5);on(armor,k===1);on(robe,k===2);on(vamp,k===3);on(desert,k===4);on(cl
+147: const warp={value:0},phase={value:0},clockU={value:0};
+148: function morphMaterial(m){let dir={value:0};m.userData.direction=dir;m.onBeforeCompile=sh=>{
+159: function wears(g,k){if(g===coiff)return k!==1&&k!==4;if(g===crop)return k===4;if(g===cloak)return [1,2,5].includes(k);return outfitSets
+160: function dressWave(a,b,p){for(let g of clothing){let oa=wears(g,a),ob=wears(g,b);g.visible=oa||ob;g.userData.materials.forEach(m=>m.use
+161: function finishDress(k){costume(k);clothing.forEach(g=>g.userData.materials.forEach(m=>m.userData.direction.value=0))}
+164: function bake(g){let lights=[];g.traverse(o=>{if(o.isMesh&&o.material===lamp&&o.geometry.type==='SphereGeometry')lights.push(o.position
+169: function arch(g,x,y,z,r,depth,material){for(let j=0;j<10;j++){let a=Math.PI*j/10,b=Math.PI*(j+1)/10; tube(g,material,[x+Math.cos(a)*r,y
+170: const pineGeo=(()=>{let pts=[],idx=[],cols=[],r=rng(908);
+187: function paving(k){
+200: function finial(g,x,y,z,a){tube(g,gold,[x,y,z],[x,y+a,z],.07,.035,8);orb(g,lamp,x,y+a,z,.11,.15,.11,8)}
+217: function foe(k,mini=false){const root=new T.Group(),body=group(root);let col=mini?[0x2b2630,0x47583a,0x15151b,0x3b2c23,0x17171b][k]:[0x
+255: function spineParts(spine,neck){
+266: function cloud(parent,count,color,size,texture){let arr=new Float32Array(count*3),g=new T.BufferGeometry();g.setAttribute('position',ne
+272: function sprites(k,t,trans){let attr=dust.geometry.attributes.position;for(let i=0;i<attr.count;i++){let [x,y,z,q]=seeds[i];attr.setXYZ
+283: function audioStart(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();ma
+284: function tone(freq,len,wave='sine',vol=.12,end=freq,delay=0){if(!audioCtx||muted)return;let t=audioCtx.currentTime+delay,o=audioCtx.cre
+285: function hiss(len=.12,vol=.15,freq=1200){if(!audioCtx||muted)return;let t=audioCtx.currentTime,s=audioCtx.createBufferSource(),f=audioC
+287: function music(k){let interval=[.32,.42,.31,.43,.52,.245][k];if(elapsed<nextBeat)return;nextBeat=elapsed+interval;let f=[146.83,98,196,
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1745 readable lines]
+--- [index.html <script #1>] (1744 lines, skipped 0 minified lines) ---
+1: 
+2: 'use strict';
+3: const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
+4: function rng(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+5: const worlds=[
+6:  {name:'Casino Royale',title:'CASINO ROYALE',role:'JAMES BOND',short:'BOND',attack:'Walther PPK',sig:'Licence to kill',passive:'Bullet time · crit shots',icon:'◎',light:0xffcf7e,fog:0x795c59,sky:['#111e33','#856358','#edb270'],ink:'#242632'},
+7:  {name:'Gotham',title:'GOTHAM',role:'THE BATMAN',short:'BATMAN',attack:'Fists / batarang',sig:'Grapnel slam',passive:'Armour · −40% damage',icon:'◆',light:0xff544e,fog:0x70343e,sky:['#180f24','#9c293a','#ff8362'],ink:'#201c2b'},
+8:  {name:'Hogwarts',title:'HOGWARTS',role:'CEDRIC DIGGORY',short:'CEDRIC',attack:'Stupefy',sig:'Expelliarmus',passive:'Spells home in',icon:'✦',light:0xffda85,fog:0x6b617b,sky:['#20243c','#877a92','#f0bc8c'],ink:'#353346'},
+9:  {name:'Forks',title:'FORKS',role:'EDWARD CULLEN',short:'EDWARD',attack:'Vampire rush',sig:'Blood hunt',passive:'Kills heal +3 HP',icon:'ϟ',light:0xbeeee5,fog:0x80a8a2,sky:['#345b6a','#96c8bf','#dfdfac'],ink:'#254b50'},
+10:  {name:'Arrakis',title:'ARRAKIS',role:'SCYTALE',short:'SCYTALE',attack:'Crysknife',sig:'Call the worm',passive:'Shield stops shots',icon:'◈',light:0xffbb73,fog:0xcb895f,sky:['#ac6654','#efb083','#ffdf9b'],ink:'#9c573b'},
+11:  {name:'Convergence',title:'CONVERGENCE',role:'ALL IDENTITIES',short:'ALL',attack:'Multiverse strike',sig:'Echo',passive:'Every power at once',icon:'✹',light:0xcfadff,fog:0x675782,sky:['#262442','#7a5b94','#db9bbd'],ink:'#373348'}
+12: ];
+13: const poly=(c,p,fill)=>{c.fillStyle=fill;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+14: function line(c,p,col,l=1){c.strokeStyle=col;c.lineWidth=l;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+15: function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+16: function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TA
+... [digest truncated at 8.2 KB]

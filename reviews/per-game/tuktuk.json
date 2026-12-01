@@ -1,0 +1,56 @@
+{
+  "slug": "tuktuk",
+  "title": "TukTuk: وسّع يا باشا",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r187)",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 6.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "全代码程序化构建的开罗街头突突车跑酷，美术风格鲜明但存在动态资源未销毁隐患。",
+  "codeReview": {
+    "architecture": "精简的 4 文件结构（index.html 4.2 KB、game.js 38.9 KB 及本地 Three.js r187 模块），源码完全未压缩且逻辑直白。场景由 7 块可循环道路区块（NCHUNK = 7）组成，所有建筑立面、阿拉伯语商铺招牌（facadeTex）、埃及车牌（plate）、小巴（microbus）、出租车（taxi）、西瓜皮卡（pickup）与减速带（speedBump）均通过几何体合并（bake）及 Canvas 2D 程序化纹理生成；音频由 Web Audio 锯齿波/方波/低频振荡器实时合成。",
+    "strengths": [
+      "零外部模型依赖，通过 bake() 合并静态几何体并复用顶点色材质（FLAT/FLAT2/GLOW），大幅降低 Draw Call，本地跑出 55 FPS 流畅表现。",
+      "地道文化细节与视觉氛围出色：RTL 阿拉伯语排版、路边水果摊、跨街彩旗（bunting）及带阿拉伯文车牌与西瓜货物的车辆辨识度极高。",
+      "具备确定性随机数生成器 mulberry32(SEED)、Math.min(0.05, dt) 步长钳位、双音喇叭（honk）以及内置演示自动驾驶（autopilot）与截图调试接口。"
+    ],
+    "issues": [
+      "静态检测 disposeCount 为 0：每次调用 microbus()、taxi()、pickup()、coin() 与 speedBump() 均会新建 BufferGeometry 与 CanvasTexture（如车牌贴图），移出视野后仅执行 traffic.remove()/world.remove() 而未调用 dispose()，长局运行存在显存泄漏风险。",
+      "缺少 visibilitychange 切屏自动暂停机制，窗口失焦后车辆位置与碰撞判定仍会在恢复瞬间受影响。",
+      "静态资源爬取阶段有 19 条纹理/模型/音频引用返回 404（主要来自未清理的 Three.js 模块内字符串与占位引用），且界面依赖 Google Fonts Cairo 在线字体。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态为 playable，稳定维持 55 FPS，pixelDiffPct 达 92.91%，nonBlankPct 为 97.63%。虽然静态抓取报告 19 条无关静态引用 404，但实际运行时 Console、Page Error 与本地/外链运行时请求错误均为 0。",
+    "visualAndHud": "01_initial.png 呈现暖色调夕阳埃及街道、彩旗与黄黑相间突突车背影（车后印有「وسّع يا باشا」），黄黑对比鲜明的标题与「ابدأ」按钮居中清晰。02_active.png 展示实际行驶画面，右上角距离（30 م）与左上角车费（0 ج）卡片紧凑、与背景高对比度易读，唯底部作者署名在部分角度会压住车牌区域。",
+    "gameplayAndFeel": "核心为三车道无尽躲避，辅以金币收集（+5 镑）、全路幅不可躲避减速带（强制弹跳并短暂减速）与随距离加快的车速曲线（最高 34）。操作支持键盘方向键/A/D、点击左右半屏及滑动换道，响应干脆（指数平滑换道与车身倾角反馈自然），但玩法深度偏轻，中后期仅靠车流密度提速略显单调。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为车辆、金币与减速带建立对象池或集中管理几何体/贴图模板，在移除或 reset() 时调用 geometry/material/texture.dispose() 消除显存泄漏。",
+      "增加 visibilitychange 与 blur 自动暂停逻辑，避免玩家切出后直接撞车结束游戏。",
+      "将 Cairo 字体本地化或提供优雅离线字体回退，同时清理打包产物中触发静态扫描 404 的冗余路径引用。"
+    ],
+    "midTermP1": [
+      "丰富街区生态与障碍变化：加入随机变道车辆、积水打滑带或可撞击路边障碍物，提升三车道博弈纵深。",
+      "引入道具与连击系统（如短时加速「鸣笛清路」、磁铁吸金币或连续近距超车加分），增加车费收入的局内正反馈。"
+    ],
+    "longTermP2": [
+      "增加多种突突车皮肤/改装系统与埃及多城市主题路段（如尼罗河滨大道、老城区集市），利用赚取的车费形成局外成长闭环。",
+      "提供英文/简体中文等多语言切换支持及轻量级全球/好友里程榜单。"
+    ]
+  }
+}

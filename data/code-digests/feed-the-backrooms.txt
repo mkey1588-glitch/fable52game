@@ -1,0 +1,168 @@
+=== CODE DIGEST: feed-the-backrooms ===
+Files: 58 | Total Bytes: 10007682 (9773.1 KB) | Lines: 4645 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=51, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (6.4KB), _vercel/insights/script.js (4.4KB), assets/index-DSUyeUO8.js (643.5KB), assets/sfx/amb_drone.mp3 (626.2KB), assets/sfx/amb_hum.mp3 (469.8KB), assets/sfx/flicker_1.mp3 (141.7KB), assets/sfx/flicker_2.mp3 (17.2KB), assets/sfx/gore_1.mp3 (14.7KB), assets/sfx/gore_2.mp3 (18.4KB), assets/sfx/gore_3.mp3 (24.5KB), assets/sfx/heartbeat.mp3 (465.3KB), assets/sfx/manifest.json (1.0KB), assets/sfx/monster_breath.mp3 (81.7KB), assets/sfx/monster_growl_1.mp3 (49.4KB), assets/sfx/monster_growl_2.mp3 (23.3KB), assets/sfx/monster_growl_3.mp3 (22.5KB), assets/sfx/monster_growl_4.mp3 (34.3KB), assets/sfx/monster_roar_1.mp3 (63.7KB), assets/sfx/monster_roar_2.mp3 (56.0KB), assets/sfx/monster_step_1.mp3 (29.0KB), assets/sfx/monster_step_2.mp3 (26.2KB), assets/sfx/monster_step_3.mp3 (27.0KB), assets/sfx/prey_death_1.mp3 (16.4KB), assets/sfx/prey_death_2.mp3 (40.0KB), assets/sfx/prey_death_3.mp3 (15.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4628 readable lines]
+--- [index.html] (62 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+6: <meta name="description" content="Backrooms horror. You are the monster.">
+7: <meta name="theme-color" content="#000000">
+8: <meta name="mobile-web-app-capable" content="yes">
+9: <meta name="apple-mobile-web-app-capable" content="yes">
+10: <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+11: <meta name="apple-mobile-web-app-title" content="FEED">
+12: <link rel="manifest" href="/manifest.webmanifest">
+13: <link rel="icon" type="image/png" href="/icon-192.png">
+14: <link rel="apple-touch-icon" href="/icon-180.png">
+15: <title>FEED</title>
+17:   <script type="module" crossorigin src="/assets/index-DSUyeUO8.js"></script>
+18: </head>
+19: <body>
+20:   <div id="hud" class="hidden">
+21:     <div id="tally"></div>
+22:     <div id="hunger"><i></i></div>
+23:     <div id="stam"><i></i></div>
+24:     <div id="msg"></div>
+25:   </div>
+26: 
+27:   <div id="touch" class="hidden">
+28:     <div id="stick"><i></i></div>
+29:     <button id="bSmell">smell</button>
+30:     <button id="bRoar">roar</button>
+31:     <button id="bAtk">tear</button>
+32:   </div>
+33: 
+34:   <div id="rotate" class="screen">
+35:     <h2>TURN</h2>
+36:     <p class="sub">hold your phone sideways</p>
+37:   </div>
+38: 
+39:   <div id="title" class="screen">
+40:     <h1>FEED</h1>
+41:     <p class="sub">they wandered in. you were already here.</p>
+42:     <p class="go" id="go">waking</p>
+43:     <div class="keys" id="keys">
+44:       <b>W A S D</b> stalk &nbsp;·&nbsp; <b>shift</b> run them down &nbsp;·&nbsp; <b>click</b> tear<br>
+45:       <b>hold right click</b> smell their fear &nbsp;·&nbsp; <b>R</b> roar &nbsp;·&nbsp; <b>1 / 2</b> faster / sharper
+46:     </div>
+47:   </div>
+48: 
+49:   <div id="pause" class="screen hidden">
+50:     <h2>IT WAITS</h2>
+51:     <p class="go">click to return</p>
+52:   </div>
+53: 
+54:   <div id="end" class="screen hidden">
+55:     <h2 id="endTitle"></h2>
+56:     <p class="sub" id="endSub"></p>
+57:     <p class="go">click to wake again</p>
+58:   </div>
+59: 
+60: </body>
+61: </html>
+62: 
+--- [assets/index-DSUyeUO8.js] (4582 lines, skipped 17 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,fa=`void main() {
+[Slice lines 1943..2008 of 4628 readable lines]
+1883: 		};
+1884: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1885: 	#endif
+1886: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1887: 		#if defined( SHADOWMAP_TYPE_PCF )
+1888: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1889: 		#else
+1890: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1891: 		#endif
+1892: 		struct SpotLightShadow {
+1893: 			float shadowIntensity;
+1894: 			float shadowBias;
+1895: 			float shadowNormalBias;
+1896: 			float shadowRadius;
+1897: 			vec2 shadowMapSize;
+1898: 		};
+1899: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1900: 	#endif
+1901: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1902: 		#if defined( SHADOWMAP_TYPE_PCF )
+1903: 			uniform samplerCubeShadow pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1904: 		#elif defined( SHADOWMAP_TYPE_BASIC )
+1905: 			uniform samplerCube pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1906: 		#endif
+1907: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1908: 		struct PointLightShadow {
+1909: 			float shadowIntensity;
+1910: 			float shadowBias;
+1911: 			float shadowNormalBias;
+1912: 			float shadowRadius;
+1913: 			vec2 shadowMapSize;
+1914: 			float shadowCameraNear;
+1915: 			float shadowCameraFar;
+1916: 		};
+1917: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+1918: 	#endif
+1919: 	#if defined( SHADOWMAP_TYPE_PCF )
+1920: 		float interleavedGradientNoise( vec2 position ) {
+1921: 			return fract( 52.9829189 * fract( dot( position, vec2( 0.06711056, 0.00583715 ) ) ) );
+1922: 		}
+1923: 		vec2 vogelDiskSample( int sampleIndex, int samplesCount, float phi ) {
+1924: 			const float goldenAngle = 2.399963229728653;
+1925: 			float r = sqrt( ( float( sampleIndex ) + 0.5 ) / float( samplesCount ) );
+1926: 			float theta = float( sampleIndex ) * goldenAngle + phi;
+1927: 			return vec2( cos( theta ), sin( theta ) ) * r;
+1928: 		}
+1929: 	#endif
+1930: 	#if defined( SHADOWMAP_TYPE_PCF )
+1931: 		float getShadow( sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1932: 			float shadow = 1.0;
+1933: 			shadowCoord.xyz /= shadowCoord.w;
+1934: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+1935: 				shadowCoord.z -= shadowBias;
+1936: 			#else
+1937: 				shadowCoord.z += shadowBias;
+1938: 			#endif
+1939: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1940: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1941: 			if ( frustumTest ) {
+1942: 				vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1943: 				vec2 radius = shadowRadius * texelSize;
+1944: 				float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+1945: 				shadow = (
+1946: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +
+1947: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +
+[Slice lines 4563..4628 of 4628 readable lines]
+4516:     float hash( vec2 p ) {
+4517:       p = fract( p * vec2( 123.34, 456.21 ) );
+4518:       p += dot( p, p + 45.32 );
+4519:       return fract( p.x * p.y );
+4520:     }
+4521:     void main() {
+4522:       vec2 c = vUv - 0.5;
+4523:       float r2 = dot( c, c );
+4524:       vec2 uv = 0.5 + c * ( 1.0 - uDistort * 0.5 + uDistort * r2 );
+4525:       vec2 dir = c * ( uCA * ( 0.35 + 3.2 * r2 ) );
+4526:       vec3 col;
+4527:       col.r = texture2D( tDiffuse, uv + dir ).r;
+4528:       col.g = texture2D( tDiffuse, uv ).g;
+4529:       col.b = texture2D( tDiffuse, uv - dir ).b;
+4530: 
+4531:       float l = dot( col, vec3( 0.299, 0.587, 0.114 ) );
+4532:       // smelling: the room drains to cold grey-blue, anything hot (body heat, scent) keeps its colour
+4533:       float hot = smoothstep( 0.04, 0.22, col.r - col.b );
+4534:       vec3 sc = vec3( l ) * vec3( 0.62, 0.74, 1.0 );
+4535:       col = mix( col, sc, uSense * ( 1.0 - hot ) );
+4536: 
+4537:       float v = smoothstep( 0.1, 0.6, r2 );
+4538:       col *= 1.0 - ( uVig + uSense * 0.2 ) * v;
+4539: 
+4540:       float pulse = 0.5 + 0.5 * sin( uTime * 4.2 );
+4541:       col += vec3( 0.42, 0.01, 0.0 ) * v * ( uBlood * 1.4 + uStarve * ( 0.3 + 0.4 * pulse ) );
+4542:     
+... [digest truncated at 8.2 KB]

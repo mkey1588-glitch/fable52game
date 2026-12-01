@@ -1,0 +1,135 @@
+=== CODE DIGEST: cat-garden-a-botanical-garden-through-a-cat ===
+Files: 32 | Total Bytes: 2595147 (2534.3 KB) | Lines: 594 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): audio_report.txt (0.6KB), audio_spectrogram.png (677.6KB), build.sh (0.3KB), contact_sheet.jpg (1314.9KB), preview.jpg (179.0KB), qc_report.txt (0.9KB), README.md (27.0KB), README.zh-CN.md (22.6KB), render.sh (1.7KB), src/assemble.py (3.3KB), src/assemble.sh (0.4KB), src/audio_check.py (2.0KB), src/audio.py (18.2KB), src/base.h (7.2KB), src/cat.h (28.8KB), src/expo.py (0.7KB), src/geom.h (17.8KB), src/layout.h (8.1KB), src/main.mm (19.7KB), src/make_sheet.sh (0.4KB), src/plants.h (26.6KB), src/plants2.h (20.3KB), src/qc.py (3.9KB), src/render_all.py (1.3KB), src/render.metal (56.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+41: class Bus:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 584 readable lines]
+--- [src/assemble.py] (77 lines, skipped 0 minified lines) ---
+1: #!/usr/bin/env python3
+2: """Final assembly: rendered segments -> despeckle (numpy) -> one H.264 encode + the synthesised sound track.
+3: 
+4:   assemble.py OUT.mp4 CRF [first_seg last_seg]
+5: 
+6: ffmpeg is used only to decode the intermediate segments and to encode/mux the result.
+7: The despeckle is the only image operation done here: a pixel may not be brighter than its
+8: 2nd-brightest 8-neighbour (+10/255).  At 16 samples per pixel the out-of-focus areas carry isolated
+9: bright samples (one lens sample that happened to hit a sunlit blade or a white petal); this removes
+10: the isolated ones and leaves lines, edges and anything two or more pixels wide untouched.
+11: """
+12: import sys, os, glob, subprocess
+13: import numpy as np
+14: from multiprocessing import Pool
+15: 
+16: W, H, FPS = 1920, 1080, 30
+17: K, THR = 2, 10.0
+18: LW = np.array([0.2126, 0.7152, 0.0722], np.float32)
+19: 
+20: def despeckle(buf):
+21:     a = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32)
+22:     L = a @ LW
+23:     P = np.pad(L, 1, mode='edge')
+24:     nb = np.stack([P[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+25:                    for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy, dx) != (0, 0)], 0)
+26:     lim = np.partition(nb, 8 - K, axis=0)[8 - K] + THR
+27:     s = np.where(L > lim, lim / np.maximum(L, 1e-3), 1.0).astype(np.float32)
+28:     changed = float((s < 1.0).mean())
+29:     return np.clip(a * s[..., None] + 0.5, 0, 255).astype(np.uint8).tobytes(), changed
+30: 
+31: def frames(pipe):
+32:     n = W * H * 3
+33:     while True:
+34:         b = pipe.read(n)
+35:         if len(b) < n:
+36:             return
+37:         yield b
+38: 
+39: def main():
+40:     out, crf = sys.argv[1], sys.argv[2]
+41:     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+42:     segs = sorted(glob.glob(os.path.join(root, 'work/seg/seg_[0-9][0-9][0-9].mp4')))
+43:     part = len(sys.argv) > 4
+44:     if part:
+45:         segs = segs[int(sys.argv[3]):int(sys.argv[4]) + 1]
+46:     lst = os.path.join(root, 'work/concat.txt')
+47:     with open(lst, 'w') as f:
+48:         for s in segs:
+49:             f.write("file '%s'\n" % s)
+50:     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst,
+51:                             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=1 << 24)
+52:     cmd = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H),
+53:            '-r', str(FPS), '-i', '-']
+54:     if not part:
+55:         cmd += ['-i', os.path.join(root, 'work/audio.wav')]
+56:     cmd += ['-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+57:             '-g', '60', '-bf', '2', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+58:             '-color_range', 'tv']
+59:     if not part:
+60:         cmd += ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest']
+61:     cmd += ['-movflags', '+faststart', out]
+62:     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE, bufsize=1 << 24)
+63:     n, tot = 0, 0.0
+64:     with Pool(max(2, (os.cpu_count() or 8) - 4)) as pool:
+[Slice lines 245..310 of 584 readable lines]
+136:         i = rng.integers(0, max(1, int(n) - 300)); k = rng.integers(60, 260)
+137:         x[i:i + k] += noise(k) * env_exp(k, k / SR / 4, 0.0003) * rng.uniform(0.3, 1.0)
+138:     return filt(x, 'high', hp)
+139: def step_sound(surf, strength):
+140:     if surf == 0:   # dry leaves
+141:         n = int(0.11 * SR); s = clicks(n, 14, 2200) * 0.9 + filt(noise(n), 'band', [1200, 5500]) * env_exp(n, 0.03, 0.006) * 0.5; g = 0.10
+142:     elif surf == 1: # grass
+143:         n = int(0.08 * SR); s = filt(noise(n), 'band', [1500, 6500]) * env_exp(n, 0.022, 0.012); g = 0.028
+144:     elif surf == 2: # soil / mulch
+145:         n = int(0.07 * SR); s = filt(noise(n), 'low', 520) * env_exp(n, 0.016, 0.004) * 1.5 + clicks(n, 4, 1500) * 0.4; g = 0.05
+146:     elif surf == 3: # gravel
+147:         n = int(0.14 * SR); s = clicks(n, 22, 900) + filt(noise(n), 'band', [800, 5200]) * env_exp(n, 0.035, 0.004) * 0.6; g = 0.11
+148:     else:           # stone
+149:         n = int(0.05 * SR); s = filt(noise(n), 'low', 380) * env_exp(n, 0.012, 0.003) * 2.0
+150:         if rng.random() < 0.35: s[200:260] += noise(60) * 0.8
+151:         g = 0.028
+152:     return s * g * strength * rng.uniform(0.75, 1.25)
+153: for i, (t, strength, surf) in enumerate(tl['steps']):
+154:     insideNow = inside_raw[min(N - 1, int(t * SR))] > 0.5
+155:     (closeIn if insideNow else close).add(step_sound(int(surf), strength), t, 0.18 * (1 if i % 2 else -1), 1.0)
+156: 
+157: # movement rumble on the "microphone" (body noise, air)
+158: rum = filt(noise(N), 'band', [25, 110]) * smooth(np.clip(cam_speed * 0.5 + turn * 0.05, 0, 2.5), 0.08)
+159: close.l += 0.016 * rum; close.r += 0.016 * filt(noise(N), 'band', [25, 110]) * smooth(np.clip(cam_speed * 0.5 + turn * 0.05, 0, 2.5), 0.08)
+160: swish = filt(noise(N), 'band', [2500, 9000]) * smooth(np.clip(turn - 2.0, 0, 8) * 0.03, 0.05)
+161: close.l += 0.02 * swish; close.r += 0.02 * swish
+162: 
+163: # ------------------------------------------------------------------ sniffing
+164: for a, b in tl['sniffs']:
+165:     t = a; k = 0
+166:     while t < b:
+167:         n = int(0.085 * SR)
+168:         s = filt(noise(n), 'band', [1800, 6500] if k % 2 == 0 else [1200, 4200]) * np.sin(np.pi * np.arange(n) / n) ** (0.7 if k % 2 == 0 else 1.5)
+169:         close.add(s, t, rng.uniform(-0.1, 0.1), 0.06 * (1.0 if k % 2 == 0 else 0.55))
+170:         t += 1.0 / 6.5 * rng.uniform(0.9, 1.1); k += 1
+171: 
+172: # ------------------------------------------------------------------ insects (distance + pan tracks from the renderer)
+173: def insect(name, f0, harm, amp0, dref, power, lp, jit=0.04, am=0.0, amf=30.0, gate=None, hp=0):
+174:     d = track(name, 0); pan = track(name, 1)
+175:     on = (d > 0).astype(float)
+176:     if gate is not None: on = on * gate
+177:     if on.max() <= 0: return
+178:     amp = amp0 * np.minimum(1.0, dref / np.maximum(d, 0.03)) ** power * smooth(on, 0.15)
+179:     f = f0 * (1 + jit * smooth(filt(noise(N), 'low', 6) * 25, 0.05))
+180:     dd = np.gradient(np.where(d > 0, d, np.nan)); dd = np.nan_to_num(dd) * SR
+181:     f = f * (1 - np.clip(smooth(dd, 0.05), -6, 6) / 343.0 * 4.0)   # exaggerated doppler
+182:     ph = 2 * np.pi * np.cumsum(f) / SR
+183:     s = sum(np.sin(k * ph + k) / k ** harm for k in range(1, 11))
+184:     if am: s = s * (1 - am + am * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * amf * T))))
+185:     s = filt(s, 'low', lp)
+186:     if hp: s = filt(s, 'high', hp)
+187:     close.addpan(s * amp, pan * 0.9)
+188: insect('bee', 188.0, 0.85, 0.085, 0.14, 1.7, 3200, jit=0.05)
+189: insect('lady', 112.0, 0.4, 0.016, 0.10, 1.6, 2400, jit=0.08, hp=450)
+190: perch = ((T > 50.2) & (T < 53.3))
+191: drag_gate = smooth(1.0 - perch.astype(float), 0.1)
+192: d = track('dragon', 0); pan = 
+... [digest truncated at 8.2 KB]

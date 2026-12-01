@@ -1,0 +1,52 @@
+{
+  "slug": "assetora-an-asset-dashboard-built-in-two-days",
+  "title": "Assetora — an asset dashboard built in two days",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "SVG",
+    "Turbopack"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "造型清爽克制的 Next.js 房地产资产看板原型，图表与布局完整但交互仍偏静态展示。",
+  "codeReview": {
+    "architecture": "离线镜像包含 46 个下载文件（1,322,633 字节），静态分析扫描 63 个文件（总计 1,837,082 字节，70 行，产物已压缩 isMinified=true）。应用基于 Next.js App Router 与 Turbopack 构建，主逻辑封装在 AssetoraDashboard 与 Providers 服务端组件流式载荷中（主入口 chunk 3as4ttnh45qs3.js 约 261.1 KB，样式表 007g6jjp0fvf-.css 77.4 KB，并内置本地 woff2 字体）。入口内联主题脚本通过 localStorage 读取 light/dark 主题偏好，运行时具备 rAF 循环、resize 监听、visibilitychange 监听及触控支持。",
+    "strengths": [
+      "页面视觉体系与排版规范度高，内联防闪烁主题初始化脚本与本地字体预加载保证首屏即现可用后台布局，零控制台错误与零资源 404。",
+      "信息架构清晰，结合 React 与矢量 SVG 呈现高对比度 KPI 统计卡片和双年份对比面积折线图，适配常规桌面端窗口变化与标签页可见性事件。"
+    ],
+    "issues": [
+      "源码为压缩产物且偏静态展示，静态指标显示未接入 Web Audio（hasAudioApi=false），存在 4 处 innerHTML 与未声明资源释放计数（disposeCount=0）和 DPR 钳位（hasDprClamp=false）。",
+      "演示数据存在时间文案不一致（右上角日期标签显示 Sep 07 – Sep 21, 2023，而折线图高亮气泡标注 2025: 143 sold / 2024: 132 sold），且缺少真实状态持久化或子页面联动反馈。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 63 FPS，nonBlankPct 为 100%，控制台错误、页面异常与本地 404 均为 0；但 pixelDiffPct 为 0%，表明通用点击交互未在当前主视图触发明显画面或状态变更。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均完整呈现浅色极简 SaaS 后台界面：左侧边栏按 Main menu（Home/Payments/Maintenance/Inbox）、Data（Properties/Tenants/Transactions/Finance/Commissions/Report）及 Agents/Pinned property 分组，底部配有 Andrew Smith 账户卡；主内容区顶部为搜索框与 Export/帮助/通知按钮，中部四联 KPI 卡片（Total properties 284、Total tenants 213、Total rental income $159,746.39、Total revenue $200,642.28）与下方“Selling report”双折线图表字体锐利、留白充足。",
+    "gameplayAndFeel": "作为 Web 资产管理工具原型，打开浏览器即可直观浏览房地产组合核心指标、对比两年销售曲线并切换对比开关（Compare to previous period），信息可读性强；但当前主要停留在首屏总览展示，缺少子路由数据钻取、图表动态悬停提示与表格筛选等深度操作手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "统一右上角时间范围选择器与“Selling report”图表年份标签（消除 2023 与 2024/2025 混用），并为折线图补全鼠标悬停十字准线与动态数据气泡。",
+      "完善左侧边栏各业务路由（Properties、Tenants、Transactions、Finance 等）的模拟切换视图，避免通用点击后页面保持静态无反馈。"
+    ],
+    "midTermP1": [
+      "为 Export 按钮接入真实 CSV/JSON 报表导出，并支持按固定物业（Green Lake Apartment 等）或经纪人维度过滤 KPI 与图表曲线。",
+      "补充物业详情抽屉、租金催缴状态筛选及本地 IndexedDB/localStorage 编辑持久化。"
+    ],
+    "longTermP2": [
+      "沉淀通用的房产/资产管理可视化组件库，对接真实后端数据库与权限体系，从两天生成的 UI 原型演进为可部署的多租户 SaaS 产品。"
+    ]
+  }
+}

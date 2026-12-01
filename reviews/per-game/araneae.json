@@ -1,0 +1,52 @@
+{
+  "slug": "araneae",
+  "title": "araneae",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "HTML5 Video",
+    "CSS Modules",
+    "Three.js"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 6.5,
+    "codeQuality": 6.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "仅镜像了付费模板展示页与预览视频，真正的Three.js蜘蛛交互舞台受Pro付费墙阻隔。",
+  "codeReview": {
+    "architecture": "本地镜像共 82 个文件（静态分析计入 75 个、约 2.28 MB，代码为 Turbopack 编译后的压缩混淆产物），实质上是 uberdesigner.ai 平台的 Next.js/React 商业模板详情页（index.html 74.7 KB 搭配 __origin__/_next/static/chunks/* 静态分块）。尽管静态分析在依赖分块中检测到 rAF、19 处 dispose、resize 与 visibilityPause 等特性及 Three.js (0) 标记，但该页面左侧媒体区实际通过 <video src=\"https://assets.uberdesigner.ai/araneae/preview.fb600fe0.mp4\" poster=\"https://assets.uberdesigner.ai/araneae/cover.2a85667f.jpg\" muted loop playsInline> 循环播放预录演示视频，而正文介绍中所谓的 20 万根实例化毛发、8 条 7 节逆运动学蜘蛛腿与 6 章节滚动互动 WebGL 舞台源码被锁定在 PRO 付费下载之后，并未在当前页面直接运行。",
+    "strengths": [
+      "商品详情页前端工程规范，具备 Next.js 服务端渲染结构、SmoothScroll 平滑滚动、粘性媒体展示栏、基于 localStorage 的优惠横幅关闭持久化以及 touch 指针类型检测。",
+      "页面右侧拆解了原模板的交互章法、配色色板、字体（Antonio）与技术栈清单，作为创意网页设计参考卡片具备较高的信息整理度。"
+    ],
+    "issues": [
+      "名实不符的打包与收录风险：外链指向模板售卖页而非可交互的 WebGL 实例本身，核心代码（Vite + React + Three.js 项目压缩包与完整 Prompt）受限于月付 $29 / 年付 $249 的 PRO 付费墙；预览视频源也仍硬编码指向外域 assets.uberdesigner.ai。",
+      "index.html 残留 Cloudflare 挑战注入脚本（<script #7> 请求 /cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b927acf461a3d），本地离线运行时产生 404 Console Error；顶部黑五优惠倒计时存在 data-ready=\"false\" 静态时间留白。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，FPS 63，pixelDiffPct 63.42%（主要来自右侧详情栏滚动及顶部优惠条变化），nonBlankPct 91.35%；存在 1 条 Console 404 错误以及两条对 /cdn-cgi/challenge-platform/scripts/jsd/main.js 的本地 404 与中止记录。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见：白底双栏编辑风格布局干净克制，01_initial.png 顶部带紫色黑五促销横幅（02_active.png 中已关闭或滚出），左侧粘性黑框展示八眼蜘蛛正面特写预览画面与右下角白色“pause”胶囊按钮（画面左上角的“* ARANEAE / 02 · EIGHT EYES”与深度标尺属于视频内嵌视觉），右侧为 araneae PRO 标题、copy prompt/download project 按钮、六章体验长文及底部“WHAT YOU GET / WHAT'S INSIDE / STACK / TAGS”结构化标签卡。",
+    "gameplayAndFeel": "在本地可访问的页面范围内，用户无法真正用滚轮驱动蜘蛛垂丝入巢、体验光标手电筒照明或触发“苍蝇落网捕食”等介绍中描述的核心互动；实际可操作反馈仅停留在右侧长文滚动、点击视频 pause 暂停预览以及关闭促销条，互动深度远低于标题承诺。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将目录收录链接替换为可直接运行的公开 WebGL 交互 Demo 地址（或补充明确标注“商业模板展示页”的提示），避免用户误判为可直接试玩的 3D 网页。",
+      "清理镜像 HTML 中无效的 Cloudflare challenge-platform 内联注入脚本并本地化封面图/预览视频，消除本地 404 报错与外域媒体依赖。"
+    ],
+    "midTermP1": [
+      "在展示页左侧将纯 MP4 视频升级为至少包含第 1–2 章节的轻量化实时 Three.js 试玩窗格，让访客亲手测试光标光源与蜘蛛毛发/腿部响应。"
+    ],
+    "longTermP2": [
+      "在作品收录与自动化抓取管线中增加“付费墙/纯视频商店页”前置识别规则，把可交互运行作品与商业模板商品页分流归档。"
+    ]
+  }
+}

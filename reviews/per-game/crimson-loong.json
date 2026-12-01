@@ -1,0 +1,53 @@
+{
+  "slug": "crimson-loong",
+  "title": "Crimson Loong",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零外部素材纯代码 Three.js 巨龙短片，渲染与合成水准极高，唯冷启动较重。",
+  "codeReview": {
+    "architecture": "全项目共 44 个文件、24,505 行非压缩源码（约 12.5 MB），src/ 按 00_util.js 至 90_main.js 顺序模块化拆分并由 tools/build.py 内联 Three.js r180 编译为单文件 index.html（1966.4 KB）。88_film.js 以 80 bpm 冻结节拍表 Film.T 与单调三次插值 CAM/LOOK 驱动全片；60_dragon.js 将双龙动画解耦为轨线、游动波、脉冲冲击与瞄准四层纯时间函数，并通过 Seat 空间哈希将红龙盘绕吸附至岩体顶点及 rollLimit 抑制翻转；80_post.js 实现 MSAA HDR、屏幕空间 AO（mAO/mAOBlur）、四级防萤火虫泛光（mDown0/mDown/mUp）、体积光束（mShaft）与 ACES 映射；85_audio.js 在 Web Worker 中合成二胡、笛子、古筝、箫、玻璃琴及双龙声效；90_main.js 实现分阶段异步加载、EXT_disjoint_timer_query_webgl2 动态画质分级（QL 6 档 + tier 植被/阴影减半）与 webglcontextlost 自动恢复。",
+    "strengths": [
+      "严格实现零外部资源单文件离线运行，网格（10_sdf.js/30_rock.js/35_arch.js/40_flora.js）、贴图、体积云及民族器乐配乐全部程序化生成，disposeCount 达 125",
+      "画面与音频共享 Film.T 纯函数时间轴，支持任意帧随机渲染、Space 音画同步暂停及基于 GPU 计时器的自适应分辨率降级"
+    ],
+    "issues": [
+      "启动阶段需执行多帧 Sky.bakeStep(R, 40) 云层烘焙、4096x4096 PCFSoftShadowMap 及 FIRST LIGHT 预热（frame(0) 与 0.62*DUR），在无头软件 WebGL 或低端显卡上加载耗时极长",
+      "缺少移动端触控视角偏移支持（hasTouchSupport 为 false），且静态检测因内联 Three.js r180 字符串出现 hasWebSocket 与 Map API 误报"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，零 consoleErrors、零 pageErrors、零 local404s。受限于启动阶段高负载程序化世界构建与 4K 阴影/体积云烘焙，短时自动化试玩窗口录得 fps 为 9、pixelDiffPct 为 0.3%、nonBlankPct 为 69.49%。",
+    "visualAndHud": "实测截图 01_initial.png 与 02_active.png 均捕获于精美的深绯红暗调加载屏（#ld）：居中发光红色书法体“赤龍”与“CRIMSON LOONG”，下方 1px 金色进度条伴随“GROWING MAPLES AND PINES”（约 50%）推进至“FIRST LIGHT”（约 100%）。画面排版克制雅致，但自动化试玩结束时刚完成首光预热，正片 3D 峡谷尚未淡入显示。",
+    "gameplayAndFeel": "交互定位为可微调视角的实时 3D 电影：支持指针微偏机位（pointermove）、Space 音画同步暂停恢复以及点击/M 键开启与静音 Web Worker 合成配乐；若硬件支持 WebGL 2 浮点渲染目标（RGBA16F），可完整呈现从红龙盘峰、白龙破云到双龙争珠的 90 秒连贯镜头语言。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为冷启动增加“快速/轻量模式”预设（如初始使用 2048 阴影贴图、减半 Sky.bakeStep 采样步数），缩短首帧淡入等待时间",
+      "在加载进度卡顿超过阈值时允许自动降级 tier=1，改善低端集显与无头环境的首屏表现"
+    ],
+    "midTermP1": [
+      "增加底部可隐藏的播放控制条（进度拖拽、90 秒关键节拍章节跳转如 OMEN/CLASH1/BEAM/FINALE）",
+      "补全触摸屏拖拽微调视角与双指缩放控制，完善移动端体验"
+    ],
+    "longTermP2": [
+      "探索利用 WebGPU Compute Shader 加速体积云烘焙与龙鳞/流体粒子实时模拟",
+      "将 10_sdf.js、60_dragon.js 与 85_audio.js 的时间轴编排抽离为可复用的 WebGL 实时短片引擎"
+    ]
+  }
+}

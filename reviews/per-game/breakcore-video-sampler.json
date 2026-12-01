@@ -1,0 +1,50 @@
+{
+  "slug": "breakcore-video-sampler",
+  "title": "Breakcore video sampler",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)",
+    "SPA"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Claude 门控阻断，本地仅获 404 壳页，视频切片采样功能无法运行。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/4P1urBdptp6gWiJo3R6Vpv（xLikes 546），但因受 Cloudflare 挑战与 Claude SPA 鉴权 iframe 门控限制，本地离线镜像仅抓回 10 个外层 SPA 壳文件（总计 1,206,354 字节）。静态分析显示 fileCount 为 0、totalLines 为 0，代码摘要 breakcore-video-sampler.txt 亦明确记录本地无可运行源码，视频切片解码与 Breakcore 节拍重排逻辑均未能落盘。",
+    "strengths": [
+      "在产品立意上紧扣浏览器端视频切片采样（Video Chopping）与 Breakcore 碎拍重排场景，话题传播度高（X 点赞 546）。",
+      "原站点依赖 Claude Artifact 容器隔离运行，避免了常规静态网页的跨域脚本污染风险。"
+    ],
+    "issues": [
+      "强依赖 claude.ai 登录态与 Cloudflare 验证（/cdn-cgi/challenge-platform/scripts/jsd/main.js），离线环境完全无法拉取核心 Artifact 代码。",
+      "本地沙盒运行触发 Content Security Policy 的 frame-ancestors 阻断及多个内部接口 404（/api/frame/...、/api/account?parts=identity、/new），导致整个应用在本地彻底失效。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 blocked_antibot：FPS 为 0，isBlank 为 true，pixelDiffPct 仅 2.39%；控制台报 404 资源加载失败与 frame-ancestors CSP 违规错误，累计 6 条本地请求 404/ERR_ABORTED，核心采样器完全未加载。",
+    "visualAndHud": "01_initial.png 仅呈现 Claude 官方“Page not found（Claude can help with many things, but finding this page isn’t one of them.）”与“Go back home”按钮；02_active.png 在交互触发后跳转至纯白背景左上角黑字“Not found”，无任何音频波形、视频垫片或采样器界面。",
+    "gameplayAndFeel": "由于核心业务代码未能穿透鉴权帧镜像到本地，实测阶段无法导入视频片段、设置切片点或试听 Breakcore 节奏重排效果，实际可用性为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将源码从 claude.ai Artifact 导出为独立单页 HTML 或 GitHub Pages / Vercel 静态工程，彻底解除 Cloudflare 与 SPA 鉴权门控。",
+      "移除对 /api/account 与 /api/frame 等平台私有接口的耦合，确保离线与嵌入环境下可直接挂载渲染。"
+    ],
+    "midTermP1": [
+      "基于 WebCodecs / HTMLVideoElement + Web Audio API 补全本地视频帧精确切片（Transient/Grid Slicing）与低延迟 AudioWorklet 碎拍触发器。",
+      "内置 2-3 段免版权测试视频与 Breakcore 预设鼓组，打开页面无需上传即可一键试玩采样。"
+    ],
+    "longTermP2": [
+      "加入 MIDI 控制器映射、步进音序器（Step Sequencer）时间轴与 WAV/WebM 一键导出，演进为完整的浏览器端视听采样工作站。"
+    ]
+  }
+}

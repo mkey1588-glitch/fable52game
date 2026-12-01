@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="The Tallow Deep V2 — 第一人称哥特恐怖地牢 Roguelike RPG。仅凭一盏提灯与残存理智，步入圣奥德里克济贫院地下的烛油深渊。">
+<meta name="theme-color" content="#050403">
+<meta name="color-scheme" content="dark">
+<title>烛油深渊 · The Tallow Deep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070504'/%3E%3Cpath d='M32 8c6 9 9 14 9 20a9 9 0 0 1-18 0c0-6 3-11 9-20z' fill='%23e8a33c'/%3E%3Cpath d='M32 18c3 5 4 8 4 11a4 4 0 0 1-8 0c0-3 1-6 4-11z' fill='%23fff1c4'/%3E%3Crect x='25' y='38' width='14' height='20' rx='2' fill='%23d9ccb2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Game view"></canvas>
+
+<div id="lang-switch" role="group" aria-label="Language switch">
+  <button type="button" data-lang="zh" class="on">中文</button>
+  <button type="button" data-lang="en">EN</button>
+</div>
+
+<div id="hud" class="hidden" aria-hidden="true">
+  <canvas id="sense-canvas" aria-hidden="true"></canvas>
+  <div id="vignette-hit"></div>
+  <div id="dmgdir"></div>
+  <div id="floaties"></div>
+  <div class="hud-tl">
+    <div class="floor-n" id="h-floor"></div>
+    <div class="obj" id="h-obj"></div>
+    <div class="hunt-t hidden" id="h-hunt"></div>
+    <div class="stair-cue hidden" id="h-stair-cue"></div>
+  </div>
+  <div class="hud-tr">
+    <div class="lvl"><span id="h-lvl-lbl">等级</span> <b id="h-lvl">1</b></div>
+    <div class="bar xp" style="width:130px;margin-left:auto"><div class="fill" id="h-xp"></div></div>
+    <div class="coins" id="h-coins">0 先令</div>
+    <div class="status" id="h-status"></div>
+  </div>
+  <div id="bossbar" class="hidden"><div class="bn" id="boss-name"></div><div class="bar"><div class="lag" id="boss-lag"></div><div class="fill" id="boss-fill"></div></div></div>
+  <div id="crosshair"></div>
+  <svg id="charge" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(240,207,138,.8)" stroke-width="2" stroke-dasharray="88" stroke-dashoffset="88" id="charge-c" transform="rotate(-90 17 17)"/></svg>
+  <div id="prompt"></div>
+  <div id="lockhint" class="hidden"></div>
+  <div id="hints"></div>
+  <div id="onboard-guide" class="hidden"></div>
+  <div id="notify"></div>
+  <div id="subs"></div>
+  <div id="bigmsg"></div>
+  <div class="hud-bl">
+    <div class="bar-lbl"><span id="h-hp-lbl">生命</span><b id="h-hpt">100</b></div>
+    <div class="bar hp" id="h-hpbar"><div class="lag" id="h-hplag"></div><div class="fill" id="h-hp"></div></div>
+    <div class="bar-lbl"><span id="h-san-lbl">理智</span><b id="h-sant">100</b></div>
+    <div class="bar san" id="h-sanbar"><div class="lag" id="h-sanlag"></div><div class="fill" id="h-san"></div></div>
+    <div class="bar st"><div class="fill" id="h-st"></div></div>
+  </div>
+  <div class="hud-br">
+    <div>
+      <div class="wpn"><div class="wn" id="h-wn"></div><div class="wa" id="h-wa"></div><div class="ws" id="h-ws"></div></div>
+      <div class="belt" id="h-belt"></div>
+    </div>
+    <div class="lamp-wrap"><div class="lamp" id="h-lamp"><div class="oil" id="h-oil"></div></div><span id="h-oilt">灯油</span></div>
+  </div>
+  <div id="fps" class="hidden"></div>
+</div>
+
+<div id="touch"></div>
+<div id="fader"></div>
+<canvas id="scare" aria-hidden="true"></canvas>
+<div id="toast"></div>
+
+<div id="scr-loading" class="screen solid on">
+  <div class="candle-ico"><b></b><i></i></div>
+  <div class="lt" id="load-title">烛油深渊 · THE TALLOW DEEP</div>
+  <div id="load-bar"><div id="load-fill"></div></div>
+  <div id="load-msg">正在熬炼烛油…</div>
+</div>
+<div id="scr-title" class="screen"></div>
+<div id="scr-class" class="screen backdrop"></div>
+<div id="scr-settings" class="screen backdrop"></div>
+<div id="scr-howto" class="screen backdrop"></div>
+<div id="scr-pause" class="screen backdrop"></div>
+<div id="scr-journal" class="screen backdrop"></div>
+<div id="scr-levelup" class="screen backdrop"></div>
+<div id="scr-shop" class="screen backdrop"></div>
+<div id="scr-shrine" class="screen backdrop"></div>
+<div id="scr-note" class="screen backdrop"></div>
+<div id="scr-dead" class="screen backdrop"></div>
+<div id="scr-ending" class="screen solid"></div>
+<div id="scr-transition" class="screen solid"></div>
+<div id="scr-vigil" class="screen backdrop"></div>
+<div id="scr-codex" class="screen backdrop"></div>
+<div id="scr-credits" class="screen backdrop"></div>
+<div id="scr-confirm" class="screen backdrop"></div>
+<div id="scr-intro" class="screen solid"></div>
+<div id="err"><div class="panel" style="max-width:640px"><h2 id="err-title">微光熄灭</h2><p id="err-msg">发生了意外错误。</p><pre id="err-detail"></pre><div class="row center"><button class="btn box" id="err-reload" onclick="location.reload()">重新载入</button></div></div></div>
+<noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d9cdb5;font-family:Georgia,serif;background:#000">The Tallow Deep / 烛油深渊需要启用 JavaScript。</div></noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

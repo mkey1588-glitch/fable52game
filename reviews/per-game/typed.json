@@ -1,0 +1,53 @@
+{
+  "slug": "typed",
+  "title": "Typed",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "React",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "氛围与拟真手感俱佳的 3D 机械打字机，融合物理碰撞、色带消耗与环境音。",
+  "codeReview": {
+    "architecture": "核心镜像包含 42 个文件（全量静态统计 305 个文件，总计 12,127,185 字节，55,565 行，构建产物已压缩 isMinified=true）。技术栈采用 Three.js 渲染 3D 桌面与打字机机械结构、Rapier Physics 处理物理模拟、React 管理界面状态以及 Web Audio API 合成/混音机械敲击声、铃声与环境音。index.html（139 行）通过内联 #veil 遮罩和 Courier Prime 字体预加载消除首帧闪烁，并挂载 Writing（#shelf 历史文稿架）、Sound（#stations 电台与音乐/雨声/火车/房间音量滑块）、Desk（#lamp 亮度、#time 时段、#finish 机身材质、#ribbon 色带）及底部工具栏（Next page、Fix typos、Zoom in）与遥测栏（#tele：page/col/line/ink/wpm）。",
+    "strengths": [
+      "WebGL 内存与设备兼容性意识出色：静态分析检出 64 处 disposeCount 资源释放、DPR 钳位（hasDprClamp=true）、页面可见性暂停（hasVisibilityPause=true）、触控支持（hasTouchSupport=true）及静音控制。",
+      "首屏体验精细：index.html 内联字体与闪烁光标遮罩（#veil），支持 prefers-reduced-motion 降级，桌面环境、机械反馈与音频层深度融合。"
+    ],
+    "issues": [
+      "主循环未检出帧间隔上限钳位（hasDeltaClamp=false）及固定步长标记（hasFixedTimestep=false），切屏或掉帧恢复时 Rapier 物理动画存在瞬时大步进风险；静态分析亦提示缺少全局 resize 监听标记。",
+      "构建资产中残留了不少与打字机核心无关的 SaaS 模板分块（如 APIKeys、BillingPage、Checkout、ConfigureDirectorySyncWizard 等），增加了静态包体积与静态扫描噪音。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测稳定 61 FPS，pixelDiffPct 为 2.57%，nonBlankPct 为 94.97%，控制台错误、页面异常与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 营造出极富温度的深夜书桌场景：暖光圆罩台灯、三只彩色沙漏（计时/专注隐喻）、紫色马克杯、右侧旋转黑胶唱片机以及中央质感细腻的黑色机械打字机与纸张；顶部极简半透明深色状态栏（Next page / Fix typos / Zoom in、居中遥测与右上角 Writing / Sound / Desk 菜单）与底部“PRESS ANY KEY”提示胶囊高度克制。02_active.png 中按键输入后，提示胶囊消退，纸面出现真实落墨字符，顶部遥测实时从 line 1 / ink 100% 变为 line 2 / ink 87%。",
+    "gameplayAndFeel": "作为 3D 沉浸式创意写作工具，按键触发机械结构联动、纸卷进给、色带墨量消耗（ink%）与打字速率（wpm）统计一气呵成，配合雨声/火车白噪音与涂改纠错（Fix typos）、换页归档功能，拟真手感与情绪价值均达到高水准。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在动画与 Rapier 物理主循环中显式加入 dt 上限钳位（如 Math.min(dt, 0.05)）及稳定的窗口 resize 视口重算，避免切屏后机械部件穿模或错位。",
+      "借助打包 Tree-shaking 剥离未使用的账单/SSO/API Key 冗余前端模块，大幅缩减首屏加载字节数。"
+    ],
+    "midTermP1": [
+      "优化中文/CJK 输入法（IME compositionstart/compositionend）与盲打快捷键体验，增加色带耗尽更换、回车拨杆推车等互动细节。",
+      "支持更丰富的打字纸张预设（信纸、便签卡、牛皮纸）与打字偏移微扰参数调节。"
+    ],
+    "longTermP2": [
+      "开放打字完成页的高清仿真纸张 PNG/PDF 导出及可分享的带音效回放信件链接。"
+    ]
+  }
+}

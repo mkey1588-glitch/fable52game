@@ -1,0 +1,52 @@
+{
+  "slug": "er-6-terrain-explorer-a-self-driving-mars",
+  "title": "ER-6 Terrain Explorer — a self-driving Mars rover",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 7.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "摇臂悬挂与遥测系统设计扎实，但首屏三模式着色器预编译耗时近11秒拖累体验。",
+  "codeReview": {
+    "architecture": "本地镜像包含 13 个文件（总计 940,359 字节），主逻辑打包为可读但变量经过压缩的 Vite 产物 assets/index-IUeVgBPd.js（781.9 KB，含 Three.js 与应用控制器 eg）、样式表 index-7r2T8rcX.css（22.0 KB）及自托管 IBM Plex Mono 字体。应用对象 eg 完整构建了 6 轮摇臂-转向架（rocker-bogie）火星车机械运动学与 6-DOF 地形求解器、自动巡航与路径规划器（nav.mode = 'CRUISE'）、可部署侦察旋翼机（scoutView）、激光雷达扫描着色器（uScan / uScanAngle）、太阳能翼板与裂变反应堆热电仿真、轮下扬尘粒子系统（emitDust()）以及 4 个实时 Canvas 遥测面板（navMap、suspView、loadsView、powerView）和正交小视口（minis.render()）。",
+    "strengths": [
+      "工程制图美学与分阶段加载诊断极具辨识度：加载页以航天器总装蓝图（DWG VX-226）形式实时打印每个子系统初始化毫秒耗时，并配有 51 处资源释放点与动态分辨率调控 paceResolution(t)。",
+      "物理与系统仿真深度高：6 轮独立接地与转向、车轮轨迹（tracks.update）、爆炸分解视图与 X-Ray/多渲染模式联动紧凑，主循环 tick() 采用 Math.min(0.05, ...) 步长限幅确保物理稳定。"
+    ],
+    "issues": [
+      "首屏阻塞性着色器编译耗时过长：实测面板数据显示 SHADERS · 3 RENDER MODES 耗时 7.78 秒、PANELS · WIDGETS · ORTHO VIEWS 耗时 1.01 秒、FIRST LIGHT · WARM-UP FRAMES 耗时 865 毫秒，总计约 10.81 秒才完成加载动画并触发 1000ms 退场，导致常规试玩窗口期内 3D 场景尚未交出控制权。",
+      "缺失 Web Audio 机械/环境音效与 visibilitychange 后台暂停逻辑，且将全部 Three.js 与 3 种渲染模式着色器在首屏同步编译，造成无头浏览器下仅 28 FPS 的运行开销与局部资产清单中 1 条外部预览图（og.jpg）非 200 状态。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，帧率 28 FPS，consoleErrors、pageErrors 与 local404s 均为 0，但 pixelDiffPct 仅 5.66%，说明捕获窗口内画面变化主要集中在加载进度表推进而非 3D 漫游。",
+    "visualAndHud": "01_initial.png 定格在 T+3.45 S、进度 76% 的“VEHICLE ID ER-6 TERRAIN EXPLORER”工程蓝图加载纸页上，六轮摇臂结构线稿、尺寸标线与分项耗时列表排布精致考究；02_active.png 在 T+10.81 S 刚刚到达 100%（“SHEET COMPLETE · HANDING OVER CONTROLS”），正处于 loader.finish() 的 260ms 延时与 1s 渐隐阶段，仍未展现出 3D 火星地表与实机遥测 HUD。",
+    "gameplayAndFeel": "从源码验证该作具备自动驾驶寻路、手动油门接管、多地形切换、悬架受力图与侦察机伴飞等丰富玩法与极客级可玩深度；但受限于近 11 秒的首屏阻塞编译与 28 FPS 的渲染压力，实测未能及时进入真实 3D 驾驶环节，上手流畅度明显受影响。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 3 套渲染模式（含 X-Ray 等非常驻着色器）改为按需懒编译或异步 KHR_parallel_shader_compile 预热，把首屏等待从 ~11 秒压降至 2 秒内。",
+      "优化正交小视口 minis.render() 与 4 个遥测 Canvas 的刷新频率及阴影贴图尺寸，将基础帧率从 28 FPS 提升至 45–60 FPS。"
+    ],
+    "midTermP1": [
+      "增加 Web Audio 轮毂碾压砂石声、伺服转向电机音与火星风噪，以及可切换的预设挑战路线（陡坡/乱石阵/陨石坑避障）。",
+      "补充 visibilitychange 后台暂停与一键复位/重规划目标点快捷引导。"
+    ],
+    "longTermP2": [
+      "开放自定义悬架几何参数（轮距、摇臂比例、重力与大气密度）实验室模式，面向航空航天与机器人爱好者提供可分享的测试地形工况。"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "banana-mine-rush",
+  "title": "Banana Mine Rush",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGL2",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "Remix 门户外壳渲染完整无报错，但本地游戏本体始终卡在加载界面无法游玩。",
+  "codeReview": {
+    "architecture": "镜像共 136 个文件（约 6.79 MB，1120 行混淆代码），基于 Next.js 与 Turbopack 构建。index.html（265.9 KB）实际为 Remix（remix.gg）游戏门户页面，内嵌 Schema.org 元数据并指向独立游戏子域 https://g-b42b6021-b1ae-47ae-8e8d-22e341682049.games.remix.gg 与中继域名 assets.remix-relay.com，核心 WebGL2 矿车逻辑未随壳内联落盘。",
+    "strengths": [
+      "门户端工程细节完善：支持 React ViewTransition、resize 监听、visibilitychange 切换暂停、触控交互及静音切换，且无页面脚本异常。",
+      "音频与存储链路齐备：检测到 Web Audio API 与 localStorage 支持，并包含 10 处资源清理调用。"
+    ],
+    "issues": [
+      "游戏主体资源依赖外部子域隔离加载：本地镜像只捕获了 Remix 外壳与静态宣传图，真正的 3D 矿洞赛道与卡丁车代码未能离线就位，导致页面永久停留于 Loading 状态。",
+      "静态扫描显示缺失帧增量限幅（dtClamp=false）、固定步长（fixedStep=false）与 DPR 上限夹逼（dprClamp=false），若直接打包移植到端内可能产生高分屏性能与步长抖动隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "遥测记录 runtimeStatus 为 playable、60 FPS、非空白率 100%，且 Console Error、Page Error 与本地 404 均为 0；但关键指标 pixelDiffPct 为 0%，前后文本摘录完全停留在“Loading…”，说明实际游戏未进入可交互帧。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张画面完全静止一致：左侧为 Remix 黑色侧边栏（Play/Create/Search/Events/Social/Pricing/Log In），顶部为 Banana Mine Rush 标题栏及全屏/静音/收藏按钮，主区域始终被模糊底图上的“Loading... Banana Mine Rush”居中卡片与空进度条占据。",
+    "gameplayAndFeel": "由于无法跨过 Loading 界面加载 g-b42b6021-...games.remix.gg 里的 3D 矿车模块，分叉铁轨转向、断轨跳跃、低梁下蹲及加速带竞速手感均未能在本地实际体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 g-b42b6021-b1ae-47ae-8e8d-22e341682049.games.remix.gg 下的游戏运行包直接完整打包为独立静态目录，消除对 Remix 门户壳与外部中继的依赖。",
+      "在加载器中增加超时检测与错误提示，避免远程子域不可达时进度条无限静默空转。"
+    ],
+    "midTermP1": [
+      "为 WebGL2 主循环补上时间增量限幅（如最大 0.05s）、固定物理步长以及 devicePixelRatio <= 2 夹逼。",
+      "针对离线/单机镜像场景提供本地排行榜与 AI 对手兜底模式。"
+    ],
+    "longTermP2": [
+      "依托 Remix SDK 解耦纯游戏核心与社交/账户壳，支持单包离线试玩与跨端 PWA 缓存。"
+    ]
+  }
+}

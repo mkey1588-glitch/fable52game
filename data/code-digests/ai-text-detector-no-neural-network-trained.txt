@@ -1,0 +1,136 @@
+=== CODE DIGEST: ai-text-detector-no-neural-network-trained ===
+Files: 3 | Total Bytes: 112742 (110.1 KB) | Lines: 239 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (20.3KB), fonts/garamond-italic-latin.woff2 (46.7KB), fonts/garamond-latin.woff2 (43.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2: const LIMITS = {"minWords":100,"maxWords":500,"minSentences":5};
+5: const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+6: const pct = (x) => Math.round(x * 100) + "%";
+7: const nWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+8: const num = (n) => n.toLocaleString("en-US");
+11: function updateCount() {
+30: function showError(msg) { $("error").textContent = msg; $("error").classList.add("on"); }
+32: async function run() {
+69: function render(r) {
+
+--- CODE SLICES ---
+[Slice lines 0..117 of 117 readable lines]
+--- [index.html <script #1>] (117 lines, skipped 1 minified lines) ---
+1: 
+2: const LIMITS = {"minWords":100,"maxWords":500,"minSentences":5};
+4: const $ = (id) => document.getElementById(id);
+5: const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+6: const pct = (x) => Math.round(x * 100) + "%";
+7: const nWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+8: const num = (n) => n.toLocaleString("en-US");
+9: 
+10: let busy = false;
+11: function updateCount() {
+12:   const n = nWords($("text").value);
+13:   const ok = n >= LIMITS.minWords && n <= LIMITS.maxWords;
+14:   $("count").textContent = num(n) + (n === 1 ? " word" : " words") + " · minimum " + LIMITS.minWords + " · maximum " + num(LIMITS.maxWords);
+15:   $("count").className = n > LIMITS.maxWords ? "bad" : "";
+16:   $("go").disabled = !ok || busy;
+17: }
+18: $("text").addEventListener("input", updateCount);
+19: 
+20: if (EXAMPLES.length) {
+21:   $("examples").append("Try an example: ");
+22:   for (const ex of EXAMPLES) {
+23:     const b = document.createElement("button");
+24:     b.textContent = ex.label;
+25:     b.onclick = () => { $("text").value = ex.text; updateCount(); $("text").scrollIntoView({ behavior: "smooth", block: "center" }); };
+26:     $("examples").append(b);
+27:   }
+28: }
+29: 
+30: function showError(msg) { $("error").textContent = msg; $("error").classList.add("on"); }
+31: 
+32: async function run() {
+33:   busy = true; updateCount();
+34:   $("error").classList.remove("on"); $("result").classList.remove("on");
+35:   $("progress").classList.add("on"); $("fill").style.width = "4%";
+36:   try {
+37:     const res = await fetch("/detecteur/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: $("text").value }) });
+38:     if (!res.ok || !res.body) {
+39:       const e = await res.json().catch(() => ({}));
+40:       throw new Error(e.error || "The service is temporarily unavailable. Please try again in a moment.");
+41:     }
+42:     const reader = res.body.getReader();
+43:     const dec = new TextDecoder();
+44:     let buf = "", final = null;
+45:     for (;;) {
+46:       const { value, done } = await reader.read();
+47:       if (done) break;
+48:       buf += dec.decode(value, { stream: true });
+49:       let i;
+50:       while ((i = buf.indexOf("\n")) >= 0) {
+51:         const line = buf.slice(0, i); buf = buf.slice(i + 1);
+52:         if (!line.trim()) continue;
+53:         const ev = JSON.parse(line);
+54:         if (ev.type === "progress") $("fill").style.width = Math.max(4, Math.round((ev.done / ev.total) * 96)) + "%";
+55:         else if (ev.type === "error") throw new Error(ev.message);
+56:         else if (ev.type === "result") final = ev;
+57:       }
+58:     }
+59:     if (!final) throw new Error("The analysis was interrupted. Please try again.");
+60:     render(final);
+61:   } catch (e) {
+62:     showError(e.message || String(e));
+63:   } finally {
+64:     busy = false; updateCount(); $("progress").classList.remove("on");
+65:   }
+66: }
+67: $("go").addEventListener("click", run);
+68: 
+69: function render(r) {
+70:   const code = r.verdict.code;
+71:   $("verdict").className = "verdict " + (code.startsWith("ia") ? "ai" : code.startsWith("humain") ? "human" : "mid");
+72:   $("vlabel").textContent = r.verdict.label;
+73:   const mixed = code === "mixte";
+74:   $("needle").style.left = Math.min(99, Math.max(1, (mixed ? r.shareAI : r.docProb) * 100)) + "%";
+75:   const size = num(r.words) + " words analyzed in " + Math.round(r.ms / 1000) + " s";
+76:   $("vsub").textContent = mixed
+77:     ? "The text contains both passages attributed to a human and passages attributed to AI (" + pct(r.shareAI) + " of the words). Details below · " + size
+78:     : "Estimated probability that the text is AI-written: " + pct(r.docProb) + " · share of the text attributed to AI: " + pct(r.shareAI) + " of the words · " + size;
+79: 
+80:   // Zone neutre : aucun passage n'est colorié.
+81:   const neutral = code === "incertain" || code === "connu";
+82:   $("legend").style.display = neutral ? "none" : "";
+83:   $("ptable").style.display = neutral ? "none" : "";
+84:   if (neutral) {
+85:     $("vsub").textContent = (code === "connu"
+86:       ? "The model can recite this text almost word for word, which usually means a well-known published text rather than a freshly generated one. No conclusion is drawn"
+87:       : "The signals are not strong enough to tell whether this text is human- or AI-written, so no passage is highlighted") + " · " + size;
+88:     $("annotated").innerHTML = esc(r.text);
+89:   } else {
+90:     let html = "", pos = 0;
+91:     const rows = [];
+92:     r.passages.forEach((p, k) => {
+93:       html += esc(r.text.slice(pos, p.start));
+94:       const a = (0.1 + 0.5 * Math.min(1, Math.max(0, (p.confidence - 0.5) * 2))).toFixed(2);
+95:       const name = p.label === "ia" ? "AI" : "Human";
+96:       html += '<span class="p ' + p.label + '" style="--a:' + a + '"><span class="badge ' + p.label + '">' + name + " · " + pct(p.confidence) + "</span>";
+97:       let q = p.start;
+98:       for (let i = p.first; i < p.first + p.sentences; i++) {
+99:         const s = r.sentences[i];
+100:         html += esc(r.text.slice(q, s.start)) + '<span class="s" title="AI probability for this sentence: ' + pct(s.p) + '">' + esc(r.text.slice(s.start, s.end)) + "</span>";
+101:         q = s.end;
+102:       }
+103:       html += "</span>";
+104:       pos = p.end;
+105:       const words = nWords(r.text.slice(p.start, p.end));
+106:       const ex = r.text.slice(p.start, p.start + 70).replace(/\s+/g, " ");
+107:       rows.push("<tr><td class='num'>" + (k + 1) + "</td><td class='" + p.label + "'>" + name + "</td><td class='num'>" + pct(p.confidence) + "</td><td class='num'>" + words + "</td><td class='ex hide-s'>" + esc(ex) + "…</td></tr>");
+108:     });
+109:     html += esc(r.text.slice(pos));
+110:     $("annotated").innerHTML = html;
+111:     $("ptable").innerHTML = "<tr><th class='num'>#</th><th>Passage</th><th class='num'>Confidence</th><th class='num'>Words</th><th class='hide-s'>Opening</th></tr>" + rows.join("");
+112:   }
+113:   $("result").classList.add("on");
+114:   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+115: }
+116: updateCount();
+117: 

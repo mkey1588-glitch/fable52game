@@ -1,0 +1,180 @@
+{
+  "slug": "hitotsubu-teien",
+  "title": "ひとつぶ庭園 (One-Grain Garden) V3",
+  "category": "Explore & Sandbox",
+  "subgenre": "落沙细胞自动机微观生态沙盒",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.3,
+    "polishFeel": 8.3,
+    "codeQuality": 8.0,
+    "overall": 8.3
+  },
+  "v3Scores": {
+    "gameplay": 9.1,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.8,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 8 路循环白噪音频生命周期泄漏与后台 ambient 定时器残留",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/audio.js:68-123,133-137 新增 Sound.stopPours() 对全部 8 路循环噪声执行 cancelScheduledValues(t)+setValueAtTime(0,t)，Sound.suspend() 同步调用 stopPours() 与 clearAmbientTimer()；js/main.js:286,298,316,339,347,354,361,1406,1460,1470 在离场、开笔记/纪念卡/清档/工坊、失焦、切后台及 simActive 下降沿全链路止音。Chromium Web Audio 探针实测倒水时 pours.water=0.0999，按 N/C/Esc 后全部 8 路增益瞬间归 0。"
+    },
+    {
+      "bugRef": "[High] 萤火虫 75% 奇偶花心漏检、空图退化轮询与月露吸引子缺失",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:399-424 将 stepFireflies() 改为逐像素(y++,x++)全扫并保持 this.tick - this._blossomScanTick >= 8 严格节流（空列表不绕过节流），同时采集表层 DEW 坐标加入 attractors(prio:1)。test/verify.mjs:52-89 实测 4 个奇/偶相邻花心 4/4 全检出且空图严格 8 tick 节流。"
+    },
+    {
+      "bugRef": "[High] 萤火虫碰撞反弹硬编码向上导致垂直穿透岩板",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:346-350,479-506 重写为 X/Y 轴分离碰撞 isSolidForFly()，垂直碰岩按 f.vy<0 符号反向回弹并退回 ny=f.y。test/verify.mjs:92-110 实测岩板(y=32..51)下方 5 只萤火虫追逐上方花苞运行 200 tick 零穿岩(均满足 f.y>=52)。"
+    },
+    {
+      "bugRef": "[High] 原始 ASCII 导入校验缺失、.trim() 地形上移、配额/目标无上限与剪贴板伪报成功",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/stages.js:5-6,405,424-438,488-490,511-534 保留前导空行、拒绝含任意非法字符或全空文本，并在 HTG2/ASCII/工坊落笔(js/editor.js:206-210)双向钳制预算 <=9999 与花苞/灯笼总数 <=12；js/editor.js:303-321,357-382 剪贴板写入失败降级 document.execCommand('copy')，仍失败则红字提示 codeCopyFailed。test/verify.mjs:141-168 全部断言通过。"
+    },
+    {
+      "bugRef": "[High] 工坊 Toast 遮挡右侧按钮、配额/画刷拥挤与自定义名称/诗句无裁切",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/main.js:877-891 将工坊模式 drawToasts() 移至底部居中(x=480..800, y=626-i*50)，实测连发 3 条 Toast 完全位于瓶身下方，与右侧 x=1082 操作区零遮挡；js/editor.js:595-645,665 拉宽画刷卡至 94px、配额行至 194px，本地槽位改用 I18N.fitText() 省略号；js/main.js:726-731 限制游玩左上瓶名 2 行、诗句 3 行。"
+    },
+    {
+      "bugRef": "[Medium] 纪念卡无诗句布局瓶唇切穿明月、水印撞瓶角、长诗覆盖统计与显存未释放",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/card.js:5-16,109-129,269-347,357-366 将 withPoem=false 瓶宽调为 0.58W、月亮移至 (0.90W,0.14H)（1080p 下右瓶唇 1538px 距月左缘 1683px 留白 145px），水印落于木架右下 shelfY+23*sc 零碰撞（实测无诗句卡片截图确认）；withPoem=true 动态计算 maxPoemLines 防撞 cardStats；复用 sharedBlurCv 且 download() 导出后置零画布宽高释放显存。"
+    },
+    {
+      "bugRef": "[Medium] 月露遇火种不对称沸腾与月露促开双事件瞬时过曝",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/sim.js:522-542 移除 case DEW 的 100% 汽化逻辑，统一由 case EMBER(js/sim.js:600-608)按 !onIce && rnd()<0.07 与 life-=60 对称处理（verify.mjs ③ 通过）；js/sim.js:286-290 将满水开花事件改为 b.moonlit ? 'dew_bloom' : 'bloom' 互斥发送，彻底消除双事件叠加过曝与音轨过载。"
+    },
+    {
+      "bugRef": "[Medium] 首关引导与提示框重影、主循环 acc 无上限与工坊静置空转渲染",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/main.js:828 补齐 && !hintOpen，实测首关首次按 H 零重影；js/main.js:1401,1413 钳制 acc <= 50 并在 steps===3 时清零积压；js/editor.js:34,548-551 引入 renderDirty 脏标记，静态工坊帧跳过 renderCells() 与 blur 计算。"
+    },
+    {
+      "bugRef": "[Medium] 全画布无语义 DOM 控件与移动端竖屏 7px 按钮不可点",
+      "severity": "Medium",
+      "status": "partial",
+      "evidence": "index.html:27-112,160-169 与 js/main.js:45-86,1115-1394 已实现桌面木架 9 键 ARIA 层及移动端竖屏顶部全宽瓶+底部 >=44×44px DOM 触控栏（实测木架 18 键、游玩 10 键、工坊 29 键全数 >=44px 且零水平溢出）。但移动端打开纪念卡/发现笔记/清档弹窗时未映射至 #mobile-dock，弹窗内按钮仍退化回 390×219 画布内的 11.6–13.4px 微小热区。"
+    },
+    {
+      "bugRef": "[Low] stages.js 冗余日语副本、硬编码英文、i18n 死键与切语未刷新在屏 Toast",
+      "severity": "Low",
+      "status": "partial",
+      "evidence": "js/stages.js 冗余日语副本与全仓硬编码英文回退均已清理，原 3 个死键(resetBody/seasonTag/freeBottleTitle)已删且三语键 100% 对齐，发现/纪念卡/验证 Toast 切语即时刷新(js/main.js:373-384)。残留 1 个新增未引用键 defaultAsciiTitle(js/i18n.js:143,371,599)，且工坊预设/保存 Toast(js/main.js:1431)仅传 tagKey 未传 titleKey，切语时标题滞留旧语种。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "移动端竖屏自适应重构 + 桌面木架语义无障碍控制层",
+      "status": "partial",
+      "evidence": "index.html:40-112 与 js/main.js:45-86,712-718,1115-1394 完整落地 <768px 竖屏放大玻璃瓶(MV_W=920×MV_H=643，390×844 下为 390×273px)+下方大尺寸 DOM 触控栏（所有主界面/游玩/工坊按钮实测 >=44×44px）及手指上方 56px 微偏移瞄准环；桌面木架提供 9 个透明语义 DOM/ARIA 按钮，v3-playtest-results.json 实测成功识别并点击切换中文、进入第 1 关与打开工坊。但存在三项短板：① 移动端纪念卡/笔记/清档弹窗仍压在 390×219 画布内(按钮仅 11.6–13.4px)；② 有限配额关卡倾倒每帧重建 #mobile-dock DOM；③ 移动端顶栏下明月顶部被 MV_Y=52 轻微裁切，工坊 Dock 缺预设/槽位读取入口。"
+    },
+    {
+      "feature": "工坊 2.0（Undo/Redo 撤销栈 + 通关验证印章 + URL Hash 一键直开）",
+      "status": "pass",
+      "evidence": "js/editor.js:5,42-89,126-144,176-181,369-384,475-485,643-644 与 js/main.js:433-437,1558-1565,1581-1593 实现 40 步历史栈（支持 Ctrl+Z/Y、Cmd+Z/Shift+Z 与画布/移动按钮，空笔划自动去重）；实测游玩预设关卡浇水开花后自动触发 Editor.markVerified(sig) 盖章并弹出金色印章与提示，任意编辑地形/配额立即失效防作弊，导出 HTG2 码正确写入 ok:1；独立新页打开 #code=HTG2:... 一键直达自制关卡并保留 verified:true。"
+    },
+    {
+      "feature": "自由之瓶月相循环与二阶生态链（花蜜光尘 → 萤火虫停驻点亮）",
+      "status": "pass",
+      "evidence": "js/sim.js:50,352-392,418-469,561-564、js/main.js:125,543-577,646-667,799-803,1308-1316 与 js/card.js:39-95,222-231 完整实现新月/弦月/满月三档循环，联动夜空色温、弯月/弦月/满月绘制、纪念卡同步、月露辉度(0.65x–1.22x)、凝露速率(0.015–0.065)、萤火虫趋光半径(95–145)与花蜜光尘生成率(0.04–0.14)；萤火虫啜饮花蜜后获得 linger=150 减速环绕与 boost>=120 增亮并触发 Sound.nectarSip() 音画反馈。实测唯一轻微瑕疵为无萤火虫时彩瓣花暂不触发 _blossomPts 扫描而推迟产蜜。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "High",
+    "summary": "test/verify.mjs(201行)无需任何外部端口或服务即可独立运行(exitCode=0, 耗时~170ms)，通过 node:vm 真实加载 V1 与 V3 的 i18n.js/sim.js/stages.js，逐条执行物理与编解码实测断言（4/4 奇偶花心+8 tick 空扫节流、200 tick 零穿岩、DEW+EMBER 冰面护栏与对称沸腾、乱码拒收/10行空顶零位移/9999配额与12目标钳制/ok:1往返、STAGES[0..8] V1 逐字节零回归及三语键全齐备），绝非表面正则匹配。不足之处在于仅覆盖纯逻辑层，未覆盖 js/audio.js、js/editor.js(撤销栈/印章)、月相花蜜生态链（因而漏检无萤火虫时彩瓣花不产蜜的耦合 bug）与未用词条检测，且仓库内未留存可复跑的 Playwright E2E 脚本。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 在 V2 的 8 文件 4,062 行基础上稳健演进至 9 文件 5,481 行(243KB)，严守零外部 CDN、零构建工具、Sim 纯逻辑解耦与 hitotsubu-teien.v2 独立存档隔离原则，全仓零 eval/原生弹窗，innerHTML 仅用于置空容器无 XSS 风险。V2 暴露的音频生命周期、粒子/碰撞物理、ASCII 编解码、画布排版与显存管理短板在 V3 中得到系统性收口，新增的桌面无障碍层与移动端 DOM 触控架构思路清晰；主要欠债集中在移动端次级弹窗未 DOM 化以及移动 Dock 状态签名粒度过粗导致的倾倒期 DOM 抖动。",
+    "highlights": [
+      "严谨的音频全生命周期管控：js/audio.js:88-123 的 stopPours()/suspend() 与 js/main.js:1406 的 simActive 状态边沿兜底双保险，彻底消灭 8 路循环噪声泄漏与后台定时器空转。",
+      "防篡改的通关验证印章机制：js/editor.js:126-144,176-181 基于规范化 42×28 地形与 7 工具配额计算签名，通关盖章后重命名不失效、任意改图/改配额即时清印，兼具可玩性与公信力。",
+      "扎实的性能与显存细节：js/main.js:1401,1413 封顶主循环 acc<=50 防弱机快进，js/editor.js:34,548-551 工坊脏标记按需渲染，js/card.js:5-16,357 复用模糊离屏画布并在 1440p 导出后置零释放显存。",
+      "高信号比的无依赖回归套件：test/verify.mjs 利用 node:vm 同时载入 V1 与 V3 核心模块验证物理、编解码与 9 关零回归，170ms 即可完成离线门禁。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Medium",
+        "location": "js/main.js:45-70,1212-1221",
+        "description": "移动端竖屏打开纪念卡、发现笔记或清档确认浮层时，isMobileJarView() 变为 false 使画布缩回 390×219，而 syncMobileUI() 在 #mobile-dock 中仅渲染单个 Close 按钮，导致弹窗内核心按钮（保存 PNG、诗句开关、分辨率切换、笔记标签、确认清档）全留在微小画布中；Playwright 实测 390×844 纪念卡画布按钮仅 34.7×11.6 至 82.3×13.4 CSS px。",
+        "impact": "手机竖屏玩家无法以 >=44px 标准触控热区操作纪念卡导出、图鉴切页或确认清档，移动端交互体验割裂。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:1196-1201",
+        "description": "移动端游玩态 dockSig 直接拼接原始颗粒余量 Object.values(sim.budget).join(',')，在第 2–9 关有限配额倾倒期间每物理帧均变化，导致 mobileDock.innerHTML = '' 并重建全部 DOM 按钮与监听；Playwright MutationObserver 在第 2 关实测 500ms 倾倒触发 31 次整块 DOM 重建。",
+        "impact": "手机端长按倾倒时产生不必要的 60Hz DOM/GC 抖动，且倾倒瞬间点击下方工具/功能键可能因节点重建丢失点击。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:371-378,395-416",
+        "description": "stepNectar() 依赖 this._blossomPts 从彩瓣花/藤梢花生成花蜜光尘，但 _blossomPts 仅在 stepFireflies() 中更新，而后者第 395 行在 fireflies.length===0 时直接 return。实测自由之瓶培育 19 朵彩瓣花且未放萤火虫时 _blossomPts=0、nectar=0；放入 2 只萤火虫后立即恢复扫描并生成 11 粒花蜜光尘。",
+        "impact": "玩家先种满四季彩瓣花再观赏时看不到花蜜光尘飘升，削弱二阶生态链的自然发现感。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:12,673 & js/editor.js:515",
+        "description": "移动端竖屏放大玻璃瓶视口裁切顶界为 MV_Y=52，而 drawPlay()/Editor.draw() 绘制明月位于 moonY=62, moonR=26（顶缘 y=36），导致 04_mobile.png 与移动工坊截图中右上角明月顶部被切掉约 16 虚拟像素。",
+        "impact": "移动端竖屏夜空构图出现轻微切边瑕疵。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:1134-1151 & index.html:31-35",
+        "description": "桌面木架 #a11y-layer 9 个透明按钮(pointer-events:auto, z-index:5)覆盖于画布之上且无 CSS :hover 样式、未向 canvas 透传 pointermove，导致鼠标悬停在开始旅程/工坊/语言等主按钮上时原画布悬停高亮反馈失效；且游玩与工坊界面未提供桌面语义层。",
+        "impact": "桌面木架主按钮损失悬停微反馈，桌面游玩/工坊态暂不具备屏幕阅读器与自动化 DOM 按钮。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:872,1339-1393",
+        "description": "移动端竖屏工坊 Dock 未提供预设模板(空谷幽瓶/双崖流水/冰窟灯影)与本地已存自制瓶槽位的加载入口；移动端游玩态跳过 drawToasts()，新生态发现与通关盖章浮动提示不可见。",
+        "impact": "手机竖屏保存自制瓶后无法在同屏读取槽位或套用预设，且游玩期缺失发现反馈弹窗。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/i18n.js:143,371,599 & js/main.js:728,1431 & js/editor.js:282,402,528,670",
+        "description": "i18n.js 残留 1 个未引用的三语键 defaultAsciiTitle；工坊预设/保存/导入 Toast 仅传 tagKey 未传 titleKey/subKey，切语时标题滞留旧语种；main.js:727-728 与 card.js:300-301 在 fitText 前截断前 2 行标题，超 2 行标题若第 2 行未满宽则静默丢弃第 3 行且无省略号。",
+        "impact": "极轻微的边角文案与可维护性瑕疵。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "全量 8 个 JS/MJS 文件 node --check 零报错，自带 test/verify.mjs 独立离线运行 170ms 全数通过。官方 v3-playtest-results.json 与本次本地 Playwright 深度实测均录得 61 FPS、首屏 2462ms、0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、0 原生弹窗；DPR=3 严格钳制 effectiveDpr=2(2560×1440)，prod 下 window.__t 为 undefined、?debug=1 正常暴露，visibilitychange 后台暂停正常；Web Audio 探针实证全部 8 路循环噪声在切笔记/纪念卡/返回木架后瞬间归零。",
+    "visualAndResponsive": "对比 V2 截图（V2 三张官方截图因无 DOM 按钮全卡在木架页），V3 桌面端 01_initial/02_gameplay/03_feature 完整覆盖木架切中文、第 1 关实时注水与工坊 2.0 界面，视觉静谧雅致；实测补测确认首关提示零重影、工坊 3 连 Toast 居底零挡按钮、无诗句纪念卡明月与水印零穿模。390×844 移动端 04_mobile.png 较 V2 脱胎换骨，玻璃瓶全宽置顶清晰，底部主控与工坊 29 键均 >=44×44px 无溢出，但存在顶部明月轻微切边以及打开纪念卡/笔记/清档浮层时画布按钮退化至 13px 的残余短板。",
+    "gameplayAndPolish": "9 关原版核心解谜零回归，自由之瓶在修复萤火虫花心全检出、真法线防穿岩与 DEW/EMBER 对称热力学后交互质感大幅回升，月相循环与花蜜光尘→流萤停驻二阶生态链契合夜庭治愈基调；工坊 2.0 的 40 步 Undo/Redo、通关验证印章与 #code 链接直开打通了创作—验证—分享完整闭环。若后续顺手补齐移动端次级弹窗 DOM 化、消除倾倒 DOM 重建并解耦花蜜扫描，将稳步迈入 S 级标杆。"
+  },
+  "finalVerdict": "V2五项高危缺陷全部根治，工坊2.0与月相生态扎实，达有条件放行标准；仅余移动端弹窗热区小、倾倒DOM重建等非阻塞短板。",
+  "nextSteps": [
+    "在 js/main.js:1212-1221 为移动端竖屏的纪念卡/发现笔记/清档确认浮层在 #mobile-dock 中渲染完整 >=44px DOM 操作控件（导出 PNG、诗句开关、分辨率、图鉴标签与确认清档），消除 13px 微小画布按钮。",
+    "优化 js/main.js:1196 的 mobileDockSig，将原始 sim.budget 数值改为按显示百分比（Math.ceil(b/b0*100)）或就地更新 .md-sub 文本，根治有限配额倾倒时每秒 60 次 DOM 重建。",
+    "将 js/sim.js:399-416 的 8-tick _blossomPts 扫描抽离为独立方法并在 stepNectar() 前触发（无需依赖 fireflies.length > 0），保证未放萤火虫时四季彩瓣花也能自然飘出花蜜光尘。",
+    "移动端竖屏下将 drawPlay()/Editor.draw() 的明月微调至 y>=80（或将 MV_Y 调为 32）消除顶部裁切，并在移动工坊 Dock 补充预设模板/槽位加载按钮及轻量化移动端 Toast 提示。",
+    "为桌面 #a11y-layer 按钮补充 hover 样式或透传 pointermove 恢复悬停微反馈，清理 js/i18n.js 未使用键 defaultAsciiTitle 并为工坊 Toast 补全 titleKey/subKey。"
+  ]
+}

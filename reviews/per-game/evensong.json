@@ -1,0 +1,46 @@
+{
+  "slug": "evensong",
+  "title": "Evensong",
+  "categories": ["动作", "类魂单挑", "黑暗奇幻"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js r186", "GLSL", "glTF / GLB", "WebGL", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "本批次工程与视听标杆之作，具备 HDR 多pass 后处理、真水面反射波纹与电影级音画协同。",
+  "codeReview": {
+    "architecture": "高度工业化的模块化架构（301 个文件、85.7MB），通过 `Bus` 事件总线串联核心模块：`core/loop.js` 提供 `DT = 1/60` 固定逻辑步长与帧间插值 `alpha`（`step(dt)` + `frame(dt, alpha)`），支持顿帧 `hitStop()` 与慢动作 `slow()`；`gfx/renderer.js` 实现自定义 HDR 半浮点多采样渲染管线（`QUALITY` / `PHONE` 质量档位与动态降级阶梯 `_ladder()`），串联环境光遮蔽、体积光柱（shafts）、多级泛光与色调映射；`gfx/water.js` 结合平面镜像反射（`Mirror`）、GPU 波纹模拟场（`Ripples`）与 7 厘米积水表面着色器，监听脚步/翻滚/剑刃拖水自动触发水花；`chars/combat.js` 基于分段线段胶囊扫描（`segSeg`）实现精准挥剑与石柱弹刀（`bladeStopped`）；`audio/audio.js` 以 48kHz Opus 无损解码、24 世音+3 UI 声道池、大教堂卷积混响（`naveImpulse`）、动态人声闪避（`VOICE_DUCK`）与动态压缩器实现无缝音乐切片衔接。",
+    "strengths": [
+      "极致的 GPU/CPU 自适应调控与内存管理：`Gfx._ladder()` 在掉帧时依次牺牲 MSAA 采样数、AO/光柱采样步数最后才降渲染分辨率，避免画面骤糊；全工程显式资源释放 `disposeCount` 高达 156 处。",
+      "可测试性与跨端兼容完备：内置 `?shot`/`?perf`/`?pilot` 确定性随机种子模式与固定步长演练接口，支持键鼠（含完整 `pointerlockerror` 处理）、手柄与移动端双指触控，并贴心提供 Reduced Motion 选项。"
+    ],
+    "issues": [
+      "首屏资源体量较大（301 个文件约 85.7MB，含大量高精度 `.webp` 法线/ORM 贴图与 48kHz 音频），弱网环境下首次加载耗时较长。",
+      "为实现“不可失败（CANT LOSE）”体验而设计的战败救援循环（`rescue.js`）虽降低挫败感，但对追求高惩罚紧张感的传统魂系硬核玩家而言，缺少可选的“经典死亡重置”模式。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测 61 FPS，零 Console Error、零 Console Warning、零 Page Error、零 404 报错。`01_initial.png` 处于淡入加载状态（非空白率 2.18%），`02_active.png` 像素变化率 28.17%，整体运行极其稳健。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 为极简黑底衬线标题 `EVENSONG` 与细金线进度条；`02_active.png` 虽然停留在 Options 设置浮层，但背景已完整呈现淹没大教堂的惊艳实机画面——哥特式石拱柱廊与玫瑰花窗沐浴在冷蓝月色雾气中，地面黑水清晰倒映出数十盏漂浮烛火与带翼巨人 Boss Ondine 及其波浪形大剑（Flamberge），氛围感与 PBR 湿润材质质感堪称顶级。设置界面采用高对比度细衬线体配金色滑块与底部清晰键位图标，视觉统一性极强。",
+    "gameplayAndFeel": "集成了轻重攻击、盾反/格挡、翻滚无敌帧、4 瓶回血药（每瓶回 58/130 HP）及 Boss 半血二阶段转场演出（熄灭烛火并切换金色氛围 `mood.gold`）。从机制设计看，连击节奏、顿帧反馈（`hitStop`）与水面动态交互紧密耦合；美中不足是本地自动试玩误触进入 Options 未能直接推进至实机交战截图。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化初始加载进度反馈与首包体积（如对非首屏二阶段音频/贴图做后台渐进解码与流式预取），缩短玩家在黑屏标题界面的等待时间。",
+      "在设置或开局界面增加“标准挑战（死亡重开）/ 朝圣模式（救援续战）”开关，同时满足轻度体验与硬核魂系玩家需求。"
+    ],
+    "midTermP1": [
+      "将 `chapters.js` 中已预留的多章节框架（如 `briar` 章节音乐配置）扩展出第二位风格迥异的 Boss 战，提升内容复玩价值。",
+      "补充本地战绩统计面板（用时、受击次数、弹反次数、救援次数）与无伤勋章成就。"
+    ],
+    "longTermP2": [
+      "针对移动端高分屏实机进行性能 Profile（代码注释亦标注 `NOT MEASURED ON A REAL PHONE`），进一步精细化 `PHONE.low` 的水面反射采样预算。",
+      "开放 Boss 练习房（Boss Rush / 二阶段直通入口）与社区速通计时榜单。"
+    ]
+  }
+}

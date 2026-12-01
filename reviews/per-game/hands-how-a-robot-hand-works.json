@@ -1,0 +1,53 @@
+{
+  "slug": "hands-how-a-robot-hand-works",
+  "title": "Hands: how a robot hand works",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "SVG",
+    "Canvas 2D",
+    "Three.js",
+    "Web Components"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "工程考据扎实的机械手交互科普长文，11 组程序化物理图解与播放器出众。",
+  "codeReview": {
+    "architecture": "非压缩可读源码共 69 个文件（含高清拆解视频与图片共 38,624,613 字节，源码 5,387 行），核心页面与内联脚本集中于 index.html（3,307 行，554.7 KB）及自定义播放器 Web Component 文件 hands/assets/stormy-video-player.js（631 行）。页面内置 11 组由真实数学公式驱动的程序化 SVG 图表（f1–f11）：包括 fingerFig() 肌腱拉动与物体阻挡抓握仿真、handTendons() 随驱动关节数（6/11/16/22）扩展的肌腱与导向点网络、绞盘方程 e^(μθ) 摩擦衰减演示、3 关节连续 90° 弯曲拉力折损图、knuckleDL() 普通布线与过轴心布线引起的远端关节耦合漂移（Drift）、对数坐标下的 12 种人工肌肉力-时间散点图、不同商用/开源灵巧手单自由度成本对比、疲劳寿命对数分布以及复杂度增长曲线。所有视频通过 IntersectionObserver 与 preload='none' + data-auto 实现视口按需播放。",
+    "strengths": [
+      "罕见的数据可追溯性与物理严谨度：每项数值与交互公式（如 e^(μθ) 绞盘摩擦、knuckleDL 几何误差、lsq 最小二乘拟合）均有明确来源标注（paper / maker's claim / our inference），并通过实时渲染 SVG 工程制图清晰直观地反馈给读者。",
+      "自研 <stormy-video-player> Web Component 完成度极高：封装 Shadow DOM、YouTube 级分段章节进度条、transform: scaleX 零重排进度更新、倍速快捷键与触摸手势，并全面尊重 prefers-reduced-motion。"
+    ],
+    "issues": [
+      "index.html 单体文件超过 550 KB（内联全部 CSS、长文 HTML、图解数据与 JS），且视频与图文资源总包约 37.7 MB（如 explainer.mp4 达 18.3 MB），在弱网环境下全站冷加载压力较大。",
+      "静态分析显示存在 13 处 innerHTML 拼接（主要用于动态生成图解说明 readout）、未做显式 DPR 钳位（hasDprClamp=false）与资源销毁计数（disposeCount=0），且首部硬编码了 Google Analytics 与 PostHog 上报脚本。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 62 FPS，pixelDiffPct 达 83.85%，控制台错误、页面异常与本地 404 均为 0（nonBlankPct 55.14% 系因深黑主题首屏与高对比视觉留白所致）。",
+    "visualAndHud": "01_initial.png 展示深邃暗黑舞台的首屏“Hands”大标题、7:07 纪录片播放卡片、模拟渲染示意图与吸顶章节进度条（00 Start / Chapters）；02_active.png 下滑呈现高信息密度的核心工程结论卡片（76% 摩擦损耗、52.6–81% 电机成本占比、27 块人手骨骼、494,000 次最高实测循环、10^22 种姿态）并无缝过渡至米白色工程蓝图网格纸（Blueprint grid）正文章节，橙蓝双色编码（肌腱橙、关节蓝、电机绿）在浅色纸面上可读性与专业度极高。",
+    "gameplayAndFeel": "作为交互式工程科普作品，读者不仅能通过顶部章节目录快速跳转，还能亲手拖动肌腱拉力、摩擦系数 μ、包角 θ、指节屈曲角及每日抓握频次滑块，实时观察杠杆漂移、力衰减柱状图与寿命达标判定变化；图文、拆解实拍、专利图纸与交互仿真融合自然，沉浸感与启发价值极佳。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 index.html 中的样式、各图解模块脚本及数据数组（MUS、PRICE、LIFE、DOF）拆分为独立 ESM 模块并启用静态资源分包加载，提升代码可维护性。",
+      "为 18.3 MB 主视频 explainer.mp4 提供多码率分段/HLS 流或更轻量的默认首屏压缩版本。"
+    ],
+    "midTermP1": [
+      "为图形交互控制台增加“重置默认参数”与“对比基准方案快照”按钮，方便读者横向对比不同机械手构型的权衡差异。",
+      "补充键盘对 SVG 图解滑块与选点（data-pick）的完整无障碍焦点高亮与读屏提示。"
+    ],
+    "longTermP2": [
+      "将该套“工程蓝图风 SVG 交互图解引擎 + 章节视频播放器”抽象为独立开源交互式长文排版模板。"
+    ]
+  }
+}

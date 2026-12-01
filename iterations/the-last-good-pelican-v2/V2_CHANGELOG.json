@@ -1,0 +1,27 @@
+{
+  "slug": "the-last-good-pelican",
+  "title": "The Last Good Pelican",
+  "version": "v2",
+  "p0Completed": [
+    "Updated tools/build.mjs to synchronize src/*.js builds cleanly into both pelican.html and index.html",
+    "Added document.visibilitychange auto-pause and Web Audio AudioContext suspend/resume lifecycle in src/90-player.js",
+    "Added deltaTime frame clamping (Math.min(rawDt, 0.1)) and bidirectional adaptive maxK resolution scaling (0.75-1.5)",
+    "Added auto-hiding touch-friendly Cinema Transport Bar (Play/Pause, Prev/Next Shot, Scrub Timeline with 18 cut markers, Mute, Loop, Speed 0.5x-2x, CC Subtitles, Fullscreen) and swipe/tap touch gestures",
+    "Added EN / 中文 bilingual UI dictionary, title card overlay, and 18-shot poetic subtitles in src/85-v2-i18n.js with safe pelican.v2.* localStorage persistence"
+  ],
+  "p1Completed": [
+    "Added 18-Shot Chapter Strip Jumper with color-script swatches and instant shot seeking",
+    "Added live Storyboard Shot Inspector displaying current shot title, framing, timecode, frame/twos index, director note, colour grade, camera coordinates, bicycle kinematics, wind gust, procedural paint layer breakdown, rig/FX passes, and PEL.T story beats",
+    "Added 1-Click 1920x1080 Painted Cel Frame PNG Snapshot Export button and keyboard shortcut (S)"
+  ],
+  "filesChanged": [
+    "src/85-v2-i18n.js",
+    "src/90-player.js",
+    "tools/build.mjs",
+    "index.html",
+    "pelican.html",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

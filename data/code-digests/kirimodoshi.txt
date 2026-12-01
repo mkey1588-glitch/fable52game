@@ -1,0 +1,143 @@
+=== CODE DIGEST: kirimodoshi ===
+Files: 5 | Total Bytes: 64685 (63.2 KB) | Lines: 1129 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.7KB), js/audio.js (4.7KB), js/core.js (6.6KB), js/game.js (47.9KB), js/levels.js (3.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:   function init() {
+20:   function out(g, rev) { g.connect(master); if (rev) g.connect(wet); }
+23:   function pluck(freq, when, vol, dur) {
+36:   function bell(freq, when, vol) {
+47:   function noise(when, dur, freq, q, vol, type) {
+17:   function key(x, y) { return x + ',' + y; }
+20:   function parseLevel(def) {
+39:   function newState(L) {
+46:   function clone(S) {
+55:   function occupancy(S) {
+68:   function diagKey(x0, y0, x1, y1) {
+73:   function crossKey(x0, y0, x1, y1) {
+79:   function vigor(S, L) {
+86:   function budList(S) {
+102:   function plan(S, L) {
+120:   function spring(S, L) {
+136:   function subtree(S, id) {
+143:   function cut(S, id) {
+154:   function bloomed(S, L) {
+159:   function solved(S, L) { return !L.free && L.suns.length > 0 && bloomed(S, L) === L.suns.length; }
+162:   function stateKey(S) {
+26:   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
+27:   function unlocked(i) {
+31:   function packTree(S) { var a = [], k, n; for (k in S.nodes) { n = S.nodes[k]; a.push([n.id, n.x, n.y, n.parent, n.bloom ? 1 : 0]); } r
+32:   function unpackTree(a) {
+40:   function hash(x, y, k) { var s = Math.sin(x * 127.1 + y * 311.7 + (k || 0) * 74.7) * 43758.5453; return s - Math.floor(s); }
+41:   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+42:   function ease(p) { p = clamp(p, 0, 1); return 1 - Math.pow(1 - p, 3); }
+43:   function back(p) { p = clamp(p, 0, 1); var c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+44:   function font(size, bold) { ctx.font = (bold ? '600 ' : '') + size + 'px ' + FONT; }
+45:   function text(s, x, y, size, col, align, bold) { font(size, bold); ctx.fillStyle = col; ctx.textAlign = align || 'left'; ctx.textBasel
+46:   function vtext(s, x, y, size, col, bold) {
+56:   function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x
+62:     function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+75:   function drawBackground(season) {
+97:   function layoutFor(L) {
+102:   function miniLay(L, cx, baseY, cs) {
+108:   function weights(nodes) {
+113:   function segW(wt, cs) { return cs * Math.min(0.33, 0.05 + 0.036 * Math.sqrt(wt)); }
+114:   function ctrl(ax, ay, bx, by, n, cs) {
+119:   function leafShape(x, y, rot, len, col) {
+124:   function flowerShape(x, y, r, rot, sc) {
+137:   function drawTree(nodes, lay, o) {
+184:   function drawPot(x, top, s, col, lean) {
+196:   function shade(hex, d) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1134 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>切りもどし ― 鋏と春の小さな鉢</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #1d1814; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; background: #efe6d2; box-shadow: 0 10px 50px rgba(0,0,0,.55); touch-action: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="c" width="1280" height="720" aria-label="切りもどし ゲーム画面"></canvas>
+15: <script src="js/core.js"></script>
+16: <script src="js/levels.js"></script>
+17: <script src="js/audio.js"></script>
+18: <script src="js/game.js"></script>
+19: </body>
+20: </html>
+21: 
+--- [js/audio.js] (92 lines, skipped 0 minified lines) ---
+1: /* 切りもどし — 音（Web Audio で合成。外部素材なし） */
+2: (function () {
+3:   'use strict';
+4:   var ac = null, master = null, wet = null, muted = false, ambTimer = 2;
+5:   var SCALE = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
+6: 
+7:   function init() {
+8:     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+9:     var AC = window.AudioContext || window.webkitAudioContext;
+10:     if (!AC) return;
+11:     ac = new AC();
+12:     master = ac.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ac.destination);
+13:     // かんたんな残響（遅延の折り返し）
+14:     var d = ac.createDelay(1); d.delayTime.value = 0.23;
+15:     var fb = ac.createGain(); fb.gain.value = 0.32;
+16:     var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+17:     wet = ac.createGain(); wet.gain.value = 0.35;
+18:     wet.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
+19:   }
+20:   function out(g, rev) { g.connect(master); if (rev) g.connect(wet); }
+21: 
+22:   // 琴のような、はじく音
+23:   function pluck(freq, when, vol, dur) {
+24:     if (!ac) return;
+25:     var t = ac.currentTime + (when || 0), g = ac.createGain(), o = ac.createOscillator(), o2 = ac.createOscillator();
+26:     dur = dur || 0.9; vol = vol || 0.2;
+27:     o.type = 'triangle'; o2.type = 'sine';
+28:     o.frequency.setValueAtTime(freq * 1.012, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+29:     o2.frequency.value = freq * 2;
+30:     var g2 = ac.createGain(); g2.gain.value = 0.25;
+31:     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+32:     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+33:     o.connect(g); o2.connect(g2); g2.connect(g); out(g, true);
+34:     o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+35:   }
+36:   function bell(freq, when, vol) {
+37:     if (!ac) return;
+38:     var t = ac.currentTime + (when || 0);
+39:     [1, 2.76, 5.4].forEach(function (m, i) {
+40:       var o = ac.createOscillator(), g = ac.createGain();
+41:       o.type = 'sine'; o.frequency.value = freq * m;
+42:       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.16) / (i * 1.8 + 1), t + 0.01);
+[Slice lines 476..541 of 1134 readable lines]
+188:     ctx.fillStyle = '#4c5e36'; ctx.beginPath(); ctx.ellipse(x, top + 3 * s, w * 0.44, 9 * s, 0, Math.PI, 0); ctx.fill();   // 苔
+189:     var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, col); g.addColorStop(0.35, shade(col, 26)); g.addColorStop(1, shade(col, -34));
+190:     ctx.fillStyle = g;
+191:     ctx.beginPath(); ctx.moveTo(x - w * 0.5, top + 2 * s); ctx.lineTo(x + w * 0.5, top + 2 * s); ctx.lineTo(x + w * 0.38, top + h - 7 * s); ctx.quadraticCurveTo(x, top + h - 2 * s, x - w * 0.38, top + h - 7 * s); ctx.closePath(); ctx.fill();
+192:     ctx.fillStyle = shade(col, -40); ctx.fillRect(x - w * 0.34, top + h - 8 * s, w * 0.12, 8 * s); ctx.fillRect(x + w * 0.22, top + h - 8 * s, w * 0.12, 8 * s);
+193:     ctx.fillStyle = shade(col, 34); rrect(x - w * 0.54, top - 3 * s, w * 1.08, 10 * s, 4 * s); ctx.fill();
+194:     ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x - w * 0.36, top + 12 * s, w * 0.06, h * 0.5);
+195:   }
+196:   function shade(hex, d) {
+197:     var n = parseInt(hex.slice(1), 16), r = clamp((n >> 16) + d, 0, 255), g = clamp(((n >> 8) & 255) + d, 0, 255), b = clamp((n & 255) + d, 0, 255);
+198:     return 'rgb(' + r + ',' + g + ',' + b + ')';
+199:   }
+200: 
+201:   // ---------- 盤の上のもの ----------
+202:   function drawStone(x, y, cs, sx, sy) {
+203:     ctx.save(); ctx.translate(x, y);
+204:     var g = ctx.createLinearGradient(-cs / 2, -cs / 2, cs / 2, cs / 2); g.addColorStop(0, '#8d8a84'); g.addColorStop(1, '#55514d');
+205:     ctx.fillStyle = g; ctx.beginPath();
+206:     for (var i = 0; i < 9; i++) { var a = i / 9 * 6.283, r = cs * (0.43 + hash(sx, sy, i) * 0.11); if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.94); else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r * 0.94); }
+207:     ctx.closePath(); ctx.fill();
+208:     ctx.strokeStyle = 'rgba(30,
+... [digest truncated at 8.2 KB]

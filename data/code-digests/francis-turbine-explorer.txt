@@ -1,0 +1,141 @@
+=== CODE DIGEST: francis-turbine-explorer ===
+Files: 1 | Total Bytes: 1206987 (1178.7 KB) | Lines: 4097 | Minified: false
+Engines: Three.js, React, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=89, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (1178.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4054 readable lines]
+--- [index.html <script #1>] (4082 lines, skipped 29 minified lines) ---
+1: var TD=Object.defineProperty;var AD=(n,e,t)=>e in n?TD(n,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):n[e]=t;var Un=(n,e,t)=>AD(n,typeof e!="symbol"?e+"":e,t);(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))i(r);new MutationObserver(r=>{for(const s of r)if(s.type==="childList")for(const o of s.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&i(o)}).observe(document,{childList:!0,subtree:!0});function t(r){const s={};return r.integrity&&(s.integrity=r.integrity),r.referrerPolicy&&(s.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?s.credentials="include":r.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function i(r){if(r.ep)return;r.ep=!0;const s=t(r);fetch(r.href,s)}})();function k2(n){return n&&n.__esModule&&Object.prototype.hasOwnProperty.call(n,"default")?n.default:n}var F2={exports:{}},Pv={},z2={exports:{}},Ht={};/**
+2:  * @license React
+3:  * react.production.min.js
+4:  *
+5:  * Copyright (c) Facebook, Inc. and its affiliates.
+6:  *
+7:  * This source code is licensed under the MIT license found in the
+8:  * LICENSE file in the root directory of this source tree.
+10:  * @license React
+11:  * react-jsx-runtime.production.min.js
+12:  *
+13:  * Copyright (c) Facebook, Inc. and its affiliates.
+14:  *
+15:  * This source code is licensed under the MIT license found in the
+16:  * LICENSE file in the root directory of this source tree.
+17:  */var VD=ae,GD=Symbol.for("react.element"),WD=Symbol.for("react.fragment"),jD=Object.prototype.hasOwnProperty,XD=VD.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner,qD={key:!0,ref:!0,__self:!0,__source:!0};function Y2(n,e,t){var i,r={},s=null,o=null;t!==void 0&&(s=""+t),e.key!==void 0&&(s=""+e.key),e.ref!==void 0&&(o=e.ref);for(i in e)jD.call(e,i)&&!qD.hasOwnProperty(i)&&(r[i]=e[i]);if(n&&n.defaultProps)for(i in e=n.defaultProps,e)r[i]===void 0&&(r[i]=e[i]);return{$$typeof:GD,type:n,key:s,ref:o,props:r,_owner:XD.current}}Pv.Fragment=WD;Pv.jsx=Y2;Pv.jsxs=Y2;F2.exports=Pv;var k=F2.exports,Z2={exports:{}},qr={},K2={exports:{}},$2={};/**
+18:  * @license React
+19:  * scheduler.production.min.js
+20:  *
+21:  * Copyright (c) Facebook, Inc. and its affiliates.
+22:  *
+23:  * This source code is licensed under the MIT license found in the
+24:  * LICENSE file in the root directory of this source tree.
+26:  * @license React
+27:  * react-dom.production.min.js
+28:  *
+29:  * Copyright (c) Facebook, Inc. and its affiliates.
+30:  *
+31:  * This source code is licensed under the MIT license found in the
+32:  * LICENSE file in the root directory of this source tree.
+34: `+Ny+n}var Dy=!1;function Uy(n,e){if(!n||Dy)return"";Dy=!0;var t=Error.prepareStackTrace;Error.prepareStackTrace=void 0;try{if(e)if(e=function(){throw Error()},Object.defineProperty(e.prototype,"props",{set:function(){throw Error()}}),typeof Reflect=="object"&&Reflect.construct){try{Reflect.construct(e,[])}catch(c){var i=c}Reflect.construct(n,[],e)}else{try{e.call()}catch(c){i=c}n.call(e.prototype)}else{try{throw Error()}catch(c){i=c}n()}}catch(c){if(c&&i&&typeof c.stack=="string"){for(var r=c.stack.split(`
+35: `),s=i.stack.split(`
+36: `),o=r.length-1,a=s.length-1;1<=o&&0<=a&&r[o]!==s[a];)a--;for(;1<=o&&0<=a;o--,a--)if(r[o]!==s[a]){if(o!==1||a!==1)do if(o--,a--,0>a||r[o]!==s[a]){var l=`
+39: Error generating stack: `+s.message+`
+41:  * GSAP 3.15.1
+42:  * https://gsap.com
+43:  *
+44:  * @license Copyright 2008-2026, GreenSock. All rights reserved.
+45:  * Subject to the terms at https://gsap.com/standard-license
+46:  * @author: Jack Doyle, jack@greensock.com
+48:  * CSSPlugin 3.15.1
+49:  * https://gsap.com
+50:  *
+51:  * Copyright 2008-2026, GreenSock. All rights reserved.
+52:  * Subject to the terms at https://gsap.com/standard-license
+53:  * @author: Jack Doyle, jack@greensock.com
+55:  * @license
+56:  * Copyright 2010-2024 Three.js Authors
+57:  * SPDX-License-Identifier: MIT
+59: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+60: }`,Vz=`void main() {
+61: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+63: 
+64: 				varying vec3 vWorldDirection;
+65: 
+66: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+67: 
+68: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+69: 
+70: 				}
+71: 
+72: 				void main() {
+73: 
+74: 					vWorldDirection = transformDirection( position, modelMatrix );
+[Slice lines 1702..1767 of 4054 readable lines]
+1713: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1714: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1715: }
+1716: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1717: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1718: }
+1719: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1720: 	return ( viewZ + near ) / ( near - far );
+1721: }
+1722: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1723: 	return depth * ( near - far ) - near;
+1724: }
+1725: float viewZToPerspectiveDepth( const in float viewZ, const in float near, const in float far ) {
+1726: 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
+1727: }
+1728: float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1729: 	return ( near * far ) / ( ( far - near ) * depth - far );
+1730: }`,SB=`#ifdef PREMULTIPLIED_ALPHA
+1731: 	gl_FragColor.rgb *= gl_FragColor.a;
+1732: #endif`,wB=`vec4 mvPosition = vec4( transformed, 1.0 );
+1733: #ifdef USE_BATCHING
+1734: 	mvPosition = batchingMatrix * mvPosition;
+1735: #endif
+1736: #ifdef USE_INSTANCING
+1737: 	mvPosition = instanceMatrix * mvPosition;
+1738: #endif
+1739: mvPosition = modelViewMatrix * mvPosition;
+1740: gl_Position = projectionMatrix * mvPosition;`,MB=`#ifdef DITHERING
+1741: 	gl_FragColor.rgb = dithering( gl_FragColor.rgb );
+1742: #endif`,EB=`#ifdef DITHERING
+1743: 	vec3 dithering( vec3 color ) {
+1744: 		float grid_position = rand( gl_FragCoord.xy );
+1745: 		vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );
+1746: 		dither_shift_RGB = mix( 2.0 * dither_shift_RGB, -2.0 * dither_shift_RGB, grid_position );
+1747: 		return color + dither_shift_RGB;
+1748: 	}
+1749: #endif`,TB=`float roughnessFactor = roughness;
+1750: #ifdef USE_ROUGHNESSMAP
+1751: 	vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+1752: 	roughnessFactor *= texelRoughness.g;
+1753: #endif`,AB=`#ifdef USE_ROUGHNESSMAP
+1754: 	uniform sampler2D roughnessMap;
+1755: #endif`,bB=`#if NUM_SPOT_LIGHT_COORDS > 0
+1756: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+1757: #endif
+1758: #if NUM_SPOT_LIGHT_MAPS > 0
+1759: 	uniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];
+1760: #endif
+1761: #ifdef USE_SHADOWMAP
+1762: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1763: 		uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1764: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+1765: 		struct DirectionalLightShadow {
+1766: 			float shadowIntensity;
+1767: 			float shadowBias;
+1768: 			float shadowNormalBias;
+1769: 			float shadowRadius;
+1770: 			vec2 shadowMapSize;
+1771: 		};
+1772: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1773: 	#endif
+1774: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1775: 		uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1776: 		struct SpotLightShadow {
+1777: 			float shadowIntensity;
+[Slice lines 3989..4054 of 4
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,51 @@
+{
+  "slug": "harbor-lights-grand-prix",
+  "title": "Harbor Lights Grand Prix",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "单 HTML 文件塞入 20 车拟真围场调度、虚拟押注与昼夜天气演出，系统密度惊人。",
+  "codeReview": {
+    "architecture": "全作仅 1 个未压缩 index.html（101.3 KB、844 行，isMinified: false），纯原生 Canvas 2D 与 Web Audio API 构建，无任何 JS 外部库。核心由 22 个控制点（CP）Catmull-Rom 样条并按弧长重采样生成 2.082 km 街道赛道（TX/TY/TH），结合曲率 TK 与双向加减速扫描生成极限车速表 PROF；渲染采用离屏缓冲 buf 与光影层 lm 配合斜轴投影（PX/PY/DEP）排序绘制建筑、半透看台（S.ghost）、灯塔光束、无人机阵与 20 台车，并通过 LUT 查表与 ctx.filter 实现 CRT/Retro/Noir/Heat 与泛光/移轴后处理。",
+    "strengths": [
+      "极具工程巧思的围场策略与世界生态：覆盖 5 种轮胎配方（compPace/wearRate）、自动湿滑度演变（env.wet）、安全车/故障退赛事故链、局部积水反光、以及实时字符点阵无人机表演（textPts）和烟花/激光秀。",
+      "单文件实现全套虚拟筹码系统（hlgp_bank 存入 localStorage）与可拖拽旋转缩放的广播级多机位调度（action/follow/heli/track/island），支持 1/4× 到 4× 变速观赛。"
+    ],
+    "issues": [
+      "存在外部字体依赖与高频 DOM 拼接：第 10 行外链 fonts.googleapis.com 在离线环境中会触发字体回退；hud() 每 0.2s 对 #tower 与 #tbody 全量重写 innerHTML（innerHtmlCount: 11），倍速运行下存在无谓的重排开销。",
+      "主循环与窗口事件仍有欠缺：frame() 虽然用 Math.min(.05, ...) 夹紧 dt，但未采用固定步长（4× 速直接四次步进 step(h)）；缺少 visibilitychange 失焦暂停（hasVisibilityPause: false）；仅监听 ResizeObserver 而未绑定全局 resize，且 34 FPS 显示光影与模糊滤镜开销偏高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，稳定运行在 34 FPS，pixelDiffPct 为 10.35%，nonBlankPct 为 100%，0 Console Error、0 Page Error 与 0 404，所有交互面板均可即时响应。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，像素艺术海岛在 17:48 黄昏灯光下层次丰富，看台观众、海面波纹与赛道边缘清晰；左侧 10 强排名塔、顶部「FORMATION」旗帜状态、右上湿地预报、底部遥测条与右侧控制台（Race/Sky & Track/Show/Pit wall）构成极具专业F1转播感的黑金 UI。02_active.png 成功在居中「PLACE YOUR BET」窗格内点选 14 号车（#14 FER 18.8×），赔率与预计收益提示直观醒目。",
+    "gameplayAndFeel": "定位为「围场指挥台 + 赛前虚拟下注」策略模拟体验：玩家既可押注冷门冲冠，也可通过 Pit wall 选定主队调整推进节奏（Save tyres/Balanced/Push）与手动进站换胎应对突如其来的阵雨，并随时切换天气、时间流逝与夜景特效。Web Audio 默认关闭且由纯锯齿波/噪声合成，声音质感相对简朴，且当前偏重观赛与策略而非直接驾驶操控。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将排行榜 #tower 与计时表 #tbody 的全量 innerHTML 重写改为节点复用或差量更新，并减少全屏 ctx.filter 模糊调用频率，把帧率从 34 FPS 提升至 50–60 FPS。",
+      "补充 visibilitychange 失焦自动暂停，并在离线包中移除或替换为本地回退字体栈，确保字体对齐与样式完全一致。"
+    ],
+    "midTermP1": [
+      "为主循环引入固定时间步长，消除 4× 倍速或低帧率下超车判定与轮胎磨损积分误差；默认开启或显式提示开启引擎与进站换胎音效。",
+      "在下注与车队策略间建立更深度的关联，例如引入车队预算、赛季积分榜与多站巡回赛，增强长线目标感。"
+    ],
+    "longTermP2": [
+      "开放多条街道/永久赛道布局与赛道编辑器，支持玩家自定义 22 控制点与天气剧本并导出分享。",
+      "强化本地车队经理（Pit wall）玩法，加入更细粒度的燃油管理、DRS 区间与即时无线电语音文本反馈。"
+    ]
+  }
+}

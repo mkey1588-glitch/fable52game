@@ -1,0 +1,53 @@
+=== CODE DIGEST: ignition-fighting-game ===
+Files: 338 | Total Bytes: 20750871 (20264.5 KB) | Lines: 8090 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=121, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=43, eval=false
+File Tree (top 25): index.html (4.4KB), art/chars/mika_close.jpg (45.8KB), art/chars/mika_cut.jpg (131.9KB), art/chars/mika_face.jpg (28.2KB), art/chars/mika_facetex2.jpg (123.3KB), art/chars/mika_full.jpg (194.4KB), art/chars/mika_sheet.jpg (493.3KB), art/chars/ren_close.jpg (66.1KB), art/chars/ren_cut.jpg (208.5KB), art/chars/ren_face.jpg (41.6KB), art/chars/ren_facetex.jpg (87.8KB), art/chars/ren_full.jpg (98.8KB), art/chars/ren_sheet.jpg (433.6KB), art/stage/harbor_bg.jpg (794.1KB), art/stage/harbor_fx.jpg (15.3KB), art/stage/nobori.jpg (17.3KB), art/stage/toro_albedo.jpg (8.9KB), art/stage/toro_normal.jpg (56.1KB), art/ui/archivo-italic-var.woff2 (99.5KB), art/ui/key.jpg (405.4KB), art/ui/russo-one.woff2 (7.2KB), assets/admin-C32vYHCG.js (2.2KB), assets/assets/admin-C32vYHCG.js (4.4KB), assets/assets/audio-CxTMkZ28.js (4.4KB), assets/assets/audioPreview-DfEYwr6V.js (4.4KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 299 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"VideoGame","name":"IGNITION // 零界","url":"https://fighting-game-ignition.saito-931.workers.dev/","image":"https://fighting-game-ignition.saito-931.workers.dev/og.jpg","description":"3 秒、やり直せる格闘ゲーム。ブラウザですぐ遊べる 3D 対戦格闘。炎の REN と雷の MIKA、雨の港祭りで一対一。インストール不要。","genre":"Fighting","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"inLanguage":["ja","en","zh-CN","zh-TW","zh-HK"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"subjectOf":[{"@type":"WebPage","url":"https://fighting-game-ignition.saito-931.workers.dev/about","inLanguage":"ja"},{"@type":"WebPage","url":"https://fighting-game-ignition.saito-931.workers.dev/about.en","inLanguage":"en"}]}
+--- [assets/admin-C32vYHCG.js] (2 lines, skipped 0 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/preview-DtBhE4PM.js","assets/rules-ClSrmapg.js"])))=>i.map(i=>d[i]);
+2: import{s as e,t}from"./rules-ClSrmapg.js";import{t as n}from"./preload-helper-7y9sWmk5.js";async function r(r){let i=document.createElement(`div`);i.id=`adminbox`,i.style.cssText=`position:fixed;left:12px;top:12px;z-index:90;max-width:340px;padding:12px 14px;border:1px solid #5b6a86;border-radius:8px;background:rgba(10,13,22,.94);color:#dfe6f2;font:13px/1.5 system-ui,sans-serif;pointer-events:auto`;let a=(e,t=!1)=>{let n=document.createElement(`div`);return n.textContent=e,t&&(n.style.cssText=`font-weight:700;color:#ffd08a;margin-bottom:4px`),i.appendChild(n),n},o=(e,t)=>{let n=document.createElement(`button`);return n.type=`button`,n.textContent=e,n.style.cssText=`display:block;width:100%;margin-top:6px;padding:6px 8px;border:1px solid #5b6a86;border-radius:6px;background:#1a2132;color:#fff;font:inherit;text-align:left;cursor:pointer`,n.addEventListener(`click`,t),n.addEventListener(`pointerdown`,e=>e.stopPropagation()),i.appendChild(n),n};if(document.body.appendChild(i),a(`DIRECTION PREVIEW`,!0),!r.grant||!await r.check(r.grant)){a(`管理者としてログインしていません。`),r.signIn?o(`Google でログイン`,r.signIn):a(`このサイトにはログインが設定されていません。`);return}let{PREVIEWS:s,previewRuleset:c}=await n(async()=>{let{PREVIEWS:e,previewRuleset:t}=await import(`./preview-DtBhE4PM.js`);return{PREVIEWS:e,previewRuleset:t}},__vite__mapDeps([0,1]));a(`公開ルール: ${t.ref}（この画面からは変えられません）`);let l=a(``),u=(n,i)=>{r.pick(i);let a=i?Object.keys(i.on).filter(e=>!t.on[e]).map(t=>`＋${e[t]?.name??t} ${JSON.stringify(i.on[t])}`):[],o=i?Object.keys(t.on).filter(e=>!i.on[e]).map(t=>`－${e[t]?.name??t}`):[];l.textContent=i?`次の対戦: ${n}（${i.ref}）${[...a,...o].join(` `)}`:`次の対戦: 公開ルール`,l.style.cssText=`margin-top:6px;color:`+(i?`#9fe6ff`:`#dfe6f2`)};u(null,null),o(`公開ルールで遊ぶ`,()=>u(null,null));for(let e of Object.keys(s))o(`プレビュー: ${e}`,()=>u(e,c(e)));a(`プレビューの対戦は保存・共有されません。`).style.cssText=`margin-top:8px;color:#8f9ab0;font-size:12px`}export{r as openAdmin};
+--- [assets/assets/admin-C32vYHCG.js] (48 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8" />
+5: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+6: <title>IGNITION // 零界</title>
+7: <link rel="preload" href="/art/ui/russo-one.woff2" as="font" type="font/woff2" crossorigin />
+8: <link rel="preload" href="/art/ui/archivo-italic-var.woff2" as="font" type="font/woff2" crossorigin />
+9:   <script type="module" crossorigin src="/assets/index-DHoz3zlq.js"></script>
+10:   <link rel="modulepreload" crossorigin href="/assets/i18n-CliC4cnU.js">
+11:   <link rel="modulepreload" crossorigin href="/assets/preload-helper-7y9sWmk5.js">
+12:   <link rel="stylesheet" crossorigin href="/assets/index-hwlPsQJn.css">
+13:   <meta name="description" content="3 秒、やり直せる格闘ゲーム。ブラウザですぐ遊べる 3D 対戦格闘。炎の REN と雷の MIKA、雨の港祭りで一対一。インストール不要。">
+14:   <meta property="og:type" content="website">
+15:   <meta property="og:site_name" content="IGNITION // 零界">
+16:   <meta property="og:title" content="IGNITION // 零界">
+17:   <meta property="og:description" content="3 秒、やり直せる格闘ゲーム。ブラウザですぐ遊べる 3D 対戦格闘。炎の REN と雷の MIKA、雨の港祭りで一対一。インストール不要。">
+18:   <meta property="og:url" content="https://fighting-game-ignition.saito-931.workers.dev/">
+19:   <meta property="og:image" content="https://fighting-game-ignition.saito-931.workers.dev/og.jpg">
+20:   <meta property="og:image:width" content="1200">
+21:   <meta property="og:image:height" content="630">
+22:   <meta name="twitter:card" content="summary_large_image">
+23:   <meta name="twitter:title" content="IGNITION // 零界">
+24:   <meta name="twitter:description" content="3 秒、やり直せる格闘ゲーム。ブラウザですぐ遊べる 3D 対戦格闘。炎の REN と雷の MIKA、雨の港祭りで一対一。インストール不要。">
+25:   <meta name="twitter:image" content="https://fighting-game-ignition.saito-931.workers.dev/og.jpg">
+26:   <link rel="alternate" hreflang="ja" href="https://fighting-game-ignition.saito-931.workers.dev/?lang=ja">
+27:   <link rel="alternate" hreflang="en" href="https://fighting-game-ignition.saito-931.workers.dev/?lang=en">
+28:   <link rel="alternate" hreflang="zh-CN" href="https://fighting-game-ignition.saito-931.workers.dev/?lang=zh-CN">
+29:   <link rel="alternate" hreflang="zh-TW" href="https://fighting-game-ignition.saito-931.workers.dev/?lang=zh-TW">
+30:   <link rel="alternate" hreflang="zh-HK" href="https://fighting-game-ignition.saito-931.workers.dev/?lang=zh-HK">
+31:   <link rel="alternate" hreflang="x-default" href="https://fighting-game-ignition.saito-931.workers.dev/">
+32:   <link rel="manifest" href="/manifest.webmanifest">
+33:   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+34:   <meta name="theme-color" content="#07090f">
+35:   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"IGNITION // 零界","url":"https://fighting-game-ignition.saito-931.workers.dev/","image":"https://fighting-game-ignition.saito-931.workers.dev/og.jpg","description":"3 秒、やり直せる格闘ゲーム。ブラウザですぐ遊べる 3D 対戦格闘。炎の REN と雷の MIKA、雨の港祭りで一対一。インストール不要。","genre":"Fighting","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"inLanguage":["ja","en","zh-CN","zh-TW","zh-HK"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"subjectOf":[{"@type":"WebPage","url":"https://fighting-game-ignition.saito-931.workers.dev/about","inLanguage":"ja"},{"@type":"WebPage","url":"https://fighting-game-ignition.saito-931.workers.dev/about.en","inLanguage":"en"}]}</script>
+36: </head>
+37: <body>
+38:   <noscript><div style="max-width:40em;margin:12vh auto;padding:0 16px;font:17px/1.8 sans-serif;color:#dfe5f0"><h1>IGNITION // 零界</h1><p>3 秒、やり直
+... [digest truncated at 8.2 KB]

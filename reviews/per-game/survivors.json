@@ -1,0 +1,54 @@
+{
+  "slug": "survivors",
+  "title": "Survivors",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGL2",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.0,
+    "polishFeel": 3.5,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "宿主外壳运行稳定，但离线镜像缺少核心运行时与云端资源，试玩全程卡在加载卡片。",
+  "codeReview": {
+    "architecture": "镜像工程包含 69 个归档文件（静态分析统计 137 个文件、总计 7065953 字节、isMinified 为 true），基于 Next.js 与 Turbopack 构建，内联 Schema.org 元数据并引入了多份不可变静态 chunk。前端外壳依赖 React 视图过渡与 Remix 平台运行容器，底层宣称使用 WebGL2、SVG 与 Web Audio API，且存在 10 处资源 dispose 调用与 visibilitychange 失焦暂停监听。",
+    "strengths": [
+      "平台外壳模块化程度较高，具备响应式 resize 处理、触摸输入标记（hasTouchSupport: true）、静音开关（hasMuteToggle: true）与 localStorage 存档能力。",
+      "可见性失焦暂停（hasVisibilityPause: true）与资源释放计数（disposeCount: 10）说明生产构建本身具备基础生命周期管理意识。"
+    ],
+    "issues": [
+      "高度依赖 Remix 宿主运行环境与外部云端资源（如 video.remix-relay.com 与 Vercel Blob 存储图标），脱离官方运行时后核心游戏无法自举启动。",
+      "静态分析检出 hasEval 为 true、innerHtmlCount 达 14，且缺少 deltaTime 夹紧（hasDeltaClamp: false）、固定步长（hasFixedTimestep: false）与 DPR 上限约束（hasDprClamp: false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩遥测记录为 playable、61 FPS、0 Console Error、0 Page Error 且无本地 404，但像素变化率 pixelDiffPct 为 0%，游戏实际未能进入可玩态，仅在平台容器内原地空转。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张截图画面完全一致：左侧 Remix 桌面导航栏（Play/Create/Search/Events/Social/Pricing/Log In）与顶部标题栏清晰可见，中央视口在模糊背景下始终停留在「Loading... Survivors」卡片，底部进度条空置未推进。",
+    "gameplayAndFeel": "简介描述包含 9 名可选英雄、自动施法清怪、遗物叠加、传奇形态觉醒及最多 4 人合作模式，但因本地镜像未能通过加载阶段，无法进入选角与实战，核心玩法循环与打击手感均无法在本地验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全或解耦 Remix 宿主运行时 SDK 与外部 Blob 资源依赖，提供不依赖平台鉴权的独立 HTML5/WebGL2 离线入口包。",
+      "在游戏初始化阶段增加资源加载超时提示与降级容错界面，避免卡在静态 Loading 卡片而无任何错误反馈。"
+    ],
+    "midTermP1": [
+      "为核心战斗循环补充 deltaTime 夹紧与固定步长物理更新，防止切帧或高刷屏下出现弹幕与怪潮速度异常。",
+      "对 WebGL2 画布启用 devicePixelRatio 上限限制（如最大 2.0），并清理潜在的 eval 与高频 innerHTML 拼接路径。"
+    ],
+    "longTermP2": [
+      "将 4 人合作联机能力抽象为标准的 WebRTC/WebSocket 房间协议，减少对特定托管平台容器的强绑定。",
+      "开放独立静态构建（Static Export）流程，便于在各主流 Web 游戏平台一键分发与长期归档保存。"
+    ]
+  }
+}

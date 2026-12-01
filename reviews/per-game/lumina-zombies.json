@@ -1,0 +1,52 @@
+{
+  "slug": "lumina-zombies",
+  "title": "Lumina Zombies",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 5.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "本地镜像仅抓到Next.js详情包装页与缩略图，缺失iframe游戏本体而无法实玩。",
+  "codeReview": {
+    "architecture": "镜像共含 26 个文件（总计约 1.17 MB），全量经过 Next.js Turbopack 压缩打包，核心仅包含展示站 HTML/CSS 与 React 路由脚本（如 `__origin__/_next/static/chunks/26o2qrv8xb7bv.js`）。深入检索 `26o2qrv8xb7bv.js` 可见，该页面的 `.game-player` 组件实际上通过 `<iframe src=\"/play/lumina-zombies/?player=2\">` 嵌入真正的游戏内核，且仅在满足客户端桌面环境判断（`n && a`）时渲染，否则回退显示 `.game-desktop-notice` 提示框。本次下载清单（`partial_assets`，4 个资源非 200）并未抓取 `/play/lumina-zombies/` 目录及其底层 WebGL/音频资源，导致整个本地包实质仅为一页产品门户壳。",
+    "strengths": [
+      "Next.js 门户层结构规范：具备明暗主题切换（`lumina-theme` 写入 `localStorage`）、无障碍跳转链接、OpenGraph/JSON-LD 元数据以及 3 张地图的高清 `.webp` 封面预览。",
+      "包装页交互组件完整，内置工具栏骨架、分享按钮及针对非桌面端设备的优雅降级提示 UI。"
+    ],
+    "issues": [
+      "核心游戏代码与资产完全缺失：镜像未捕获 `/play/lumina-zombies/` 的 iframe 子应用，且本地缺少音频引擎与 3D 渲染模块，无法验证其宣称的“三张地图丧尸生存”与“硬件需求减半”性能表现。",
+      "客户端环境检测过于严苛或条件未满足：在本地 Chrome 1280×720 实测环境下直接落入了 `.game-desktop-notice`（`Desktop only`）分支，未能触发游戏加载流。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测表层页面返回 `playable`（FPS 63，`pixelDiffPct` 92.04%，`nonBlankPct` 99.63%，零 Console/Page Error 与零本地 404），但必须指出该 92.04% 像素变化仅源于页面向下滚动浏览，游戏内核并未运行。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 清晰证实当前仅为网站详情页：`01_initial.png` 展示白色极简编辑风的 `LuminaBench` 顶部导航栏、`Lumina Zombies` 标题与极光雪地机场静态海报（右上角带 `Share game` 按钮）；滚动至 `02_active.png` 后，预览图正中明确覆盖半透明黑框提示 `Desktop only — Open this page on a computer to play.`，底部 `Maps` 区块依次陈列 `Das Eishaus`、`The Rig`、`Castelul Negru` 三张静态缩略图，全程无任何游戏内 HUD 或实时画布。",
+    "gameplayAndFeel": "由于真正承载玩法的 `/play/lumina-zombies/` iframe 资源未被镜像且本地环境触发了桌面端门控拦截，本评测环境中完全无法体验其第一人称波次射击、地图彩蛋或键鼠操作手感；门户页本身的视觉编排与信息传达清晰，但作为收录作品包无法独立试玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像与抓取流程中显式递归下载 `/play/lumina-zombies/` 路径及其全量 WebGL/音频资源包，或直接提供独立单页游戏入口 URL 以免仅抓到外层营销包装页。",
+      "放宽或修复包装页前端的桌面端判断逻辑（避免误判桌面浏览器指针/视口状态而锁死在 `Desktop only` 提示层）。"
+    ],
+    "midTermP1": [
+      "在包装页增加无需进入全屏 iframe 即可直观预览三张地图（`Das Eishaus`、`The Rig`、`Castelul Negru`）差异点的交互标签与帧率/硬件模式开关。",
+      "为游戏本体补充基础触屏/手柄降级操作方案，打破纯桌面端限制。"
+    ],
+    "longTermP2": [
+      "将 `Lumina Zombies` 从站内深层 iframe 架构抽离为独立的静态可分发构建产物（Standalone Build），便于社区存档、离线评测与多平台分发。",
+      "建立公开性能基准面板，直观对比各地图渲染优化前后的 Draw Call 与帧时间分布。"
+    ]
+  }
+}

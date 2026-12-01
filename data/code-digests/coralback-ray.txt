@@ -1,0 +1,141 @@
+=== CODE DIGEST: coralback-ray ===
+Files: 5 | Total Bytes: 4490916 (4385.7 KB) | Lines: 3346 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=39, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (10.7KB), assets/index-CUDraA6v.css (25.4KB), assets/index-qlDVINGG.js (642.1KB), creature-4096.jpg (969.2KB), creature-model.js (2738.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3331 readable lines]
+--- [index.html] (173 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>Coralback Ray, hero and seabed</title>
+7: <link rel="preconnect" href="https://fonts.googleapis.com">
+8: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+9: <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+10:   <script type="module" crossorigin src="/assets/index-qlDVINGG.js"></script>
+11:   <link rel="stylesheet" crossorigin href="/assets/index-CUDraA6v.css">
+12: </head>
+13: <body>
+14: <canvas id="sea" aria-hidden="true"></canvas>
+15: <div id="cur" aria-hidden="true"><i></i><b id="cur-t"></b></div>
+16: 
+17: <div id="veil" role="status"><div class="v-top"><strong>Coralback</strong><span class="mono" id="veil-text">Descending</span></div><div class="v-count" id="veil-count">000</div><div class="bar"><i id="veil-bar"></i></div></div>
+18: 
+19: <div class="stripe" id="stripe" role="region" aria-label="Model credit">
+20:   <p class="stripe-t">The Coralback 3D model was created with <a href="http://developers.tripo3d.ai/?invite=RXAE3VEETG" target="_blank" rel="noopener">Tripo AI</a><span class="stripe-arrow" aria-hidden="true">&#8599;</span></p>
+21:   <button class="stripe-x" id="stripe-x" type="button" aria-label="Close banner">&times;</button>
+22: </div>
+23: 
+24: <header class="nav sky" id="nav">
+25:   <div class="nav-l"><a class="mark" href="#top" data-go="top">Coralback</a><div class="chip mono" aria-hidden="true" style="display:none"><i></i><span id="chip-t">Cruising</span></div></div>
+26:   <div class="nav-r">
+27:     <button class="snd mono" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="snd-t">Sound off</span></button>
+28:   </div>
+29: </header>
+30: 
+31: <aside class="gauge mono" aria-hidden="true">
+32:   <span>Depth <b id="g-depth">004 m</b></span>
+33:   <div class="rail"><i id="g-dot"></i></div>
+34:   <span class="lite">Light <b id="g-light">100%</b></span>
+35: </aside>
+36: 
+37: <main>
+38:   <section class="hero" id="top" data-scene>
+39:     <p class="hero-meta mono"><span>An imagined species</span><span>No. 01</span></p>
+40:     <p class="sky-hint mono"><span id="hint">Move your cursor into the sky. It leaps after it.</span><i></i></p>
+41:     <div class="sealevel mono" aria-hidden="true">Sea level, 0 m</div>
+42:     <div class="fathoms" aria-hidden="true"></div>
+43:     <h1 class="title" id="title" aria-label="Coralback Ray"><span class="t-top">Coralback</span></h1>
+44:     <p class="ray-word" aria-hidden="true">Ray</p>
+45:     <div class="hero-foot">
+46:       <p>A reef that learned to swim. Scroll to follow it down.</p>
+47:       <span class="mono">Below the surface: click the water and it circles the spot. Hold and drag to lead it.</span>
+48:       <div class="badge" aria-hidden="true"><svg id="badge" viewBox="0 0 104 104"><defs><path id="bp" d="M52 52m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs><text><textPath href="#bp">Scroll to dive · Scroll to dive · </textPath></text></svg><i></i></div>
+49:     </div>
+50:   </section>
+51: 
+52:   <section class="say" id="intro" hidden>
+53:     <p class="label mono" data-n="01">Field note</p>
+54:     <p class="statement" id="statement">Part ray, part reef. It wears two coral antlers and a cluster of shells, flies on wings wider than a diver is tall, and watches everything that comes near. <em>Including you.</em></p>
+55:   </section>
+56: 
+57:   <section class="pin" id="body" hidden style="--h:440vh">
+58:     <div class="pin-in">
+59:       <div class="anat-copy">
+60:         <p class="label mono" data-n="02">Anatomy</p>
+61:         <h2 class="rv">It carries the reef <em>on its back.</em></h2>
+62:         <ol class="parts" id="parts">
+63:           <li class="on"><span class="mono">01</span><div><h3>Eyes</h3><p>Gold, forward-set, and always on something. They follow the cursor, glance around when it is idle, and widen in the dark.</p></div></li>
+64:           <li><span class="mono">02</span><div><h3>Antlers</h3><p>Two, branching like staghorn coral. They are rigid, so they show every roll and turn of the head.</p></div></li>
+[Slice lines 1399..1464 of 3331 readable lines]
+1228: 	texelColor = mapTexelToLinear( texelColor );
+1229: 	diffuseColor *= texelColor;
+1230: #endif`,map_pars_fragment:`#ifdef USE_MAP
+1231: 	uniform sampler2D map;
+1232: #endif`,map_particle_fragment:`#if defined( USE_MAP ) || defined( USE_ALPHAMAP )
+1233: 	vec2 uv = ( uvTransform * vec3( gl_PointCoord.x, 1.0 - gl_PointCoord.y, 1 ) ).xy;
+1234: #endif
+1235: #ifdef USE_MAP
+1236: 	vec4 mapTexel = texture2D( map, uv );
+1237: 	diffuseColor *= mapTexelToLinear( mapTexel );
+1238: #endif
+1239: #ifdef USE_ALPHAMAP
+1240: 	diffuseColor.a *= texture2D( alphaMap, uv ).g;
+1241: #endif`,map_particle_pars_fragment:`#if defined( USE_MAP ) || defined( USE_ALPHAMAP )
+1242: 	uniform mat3 uvTransform;
+1243: #endif
+1244: #ifdef USE_MAP
+1245: 	uniform sampler2D map;
+1246: #endif
+1247: #ifdef USE_ALPHAMAP
+1248: 	uniform sampler2D alphaMap;
+1249: #endif`,metalnessmap_fragment:`float metalnessFactor = metalness;
+1250: #ifdef USE_METALNESSMAP
+1251: 	vec4 texelMetalness = texture2D( metalnessMap, vUv );
+1252: 	metalnessFactor *= texelMetalness.b;
+1253: #endif`,metalnessmap_pars_fragment:`#ifdef USE_METALNESSMAP
+1254: 	uniform sampler2D metalnessMap;
+1255: #endif`,morphnormal_vertex:`#ifdef USE_MORPHNORMALS
+1256: 	objectNormal *= morphTargetBaseInfluence;
+1257: 	objectNormal += morphNormal0 * morphTargetInfluences[ 0 ];
+1258: 	objectNormal += morphNormal1 * morphTargetInfluences[ 1 ];
+1259: 	objectNormal += morphNormal2 * morphTargetInfluences[ 2 ];
+1260: 	objectNormal += morphNormal3 * morphTargetInfluences[ 3 ];
+1261: #endif`,morphtarget_pars_vertex:`#ifdef USE_MORPHTARGETS
+1262: 	uniform float morphTargetBaseInfluence;
+1263: 	#ifndef USE_MORPHNORMALS
+1264: 		uniform float morphTargetInfluences[ 8 ];
+1265: 	#else
+1266: 		uniform float morphTargetInfluences[ 4 ];
+1267: 	#endif
+1268: #endif`,morphtarget_vertex:`#ifdef USE_MORPHTARGETS
+1269: 	transformed *= morphTargetBaseInfluence;
+1270: 	transformed += morphTarget0 * morphTargetInfluences[ 0 ];
+1271: 	transformed += morphTarget1 * morphTargetInfluences[ 1 ];
+1272: 	transformed += morphTarget2 * morphTargetInfluences[ 2 ];
+1273: 	transformed += morphTarget3 * morphTargetInfluences[ 3 ];
+1274: 	#ifndef USE_MORPHNORMALS
+1275: 		transformed += morphTarget4 * morphTargetInfluences[ 4 ];
+1276: 		transformed += morphTarget5 * morphTargetInfluences[ 5 ];
+1277: 		transformed += morphTarget6 * morphTargetInfluences[ 6 ];
+1278: 		transformed += morphTarget7 * morphTargetInfluences[ 7 ];
+1279: 	#endif
+1280: #endif`,normal_fragment_begin:`float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;
+1281: #ifdef FLAT_SHADED
+1282: 	vec3 fdx = vec3( dFdx( vViewPosition.x ), dFdx( vViewPosition.y ), dFdx( vViewPosition.z ) );
+1283: 	vec3 fdy = vec3( dFdy( vViewPosition.x ), dFdy( vViewPosition.y ), dFdy( vViewPosition.z ) );
+1284: 	vec3 normal = normalize( cross( fdx, fdy ) );
+1285: #else
+1286: 	vec3 normal = normalize( vNormal );
+1287: 	#ifdef DOUBLE_SIDED
+1288: 		normal = normal * faceDirection;
+1289: 	#endif
+1290: 	#ifdef USE_TANGENT
+1291: 		vec3 tangent = normalize( vTangent );
+1292: 		vec3 bitangent = normalize( vBitangent );
+[Slice lines 3266..3331 of 33
+... [digest truncated at 8.2 KB]

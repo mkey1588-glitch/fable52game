@@ -1,0 +1,56 @@
+{
+  "slug": "infall-you-are-the-black-hole",
+  "title": "INFALL — you are the black hole",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "以硬核 GLSL 史瓦西引力透镜与 19 数量级真实尺度吞噬为核心的 WebGL 标杆杰作。",
+  "codeReview": {
+    "architecture": "项目共 15 个本地文件（总计 2,578,922 字节、5,018 行，未混淆），核心逻辑与内联 Three.js r187 均集成于 741.9KB 的 index.html，辅以 9 张行星 .webp 贴图与本地 STIX Two Text 字体。渲染管线由后处理类 il 驱动：采用 rtBack/rtScene（含 DepthTexture）与分帧更新的 envRT 环境立方体贴图，在片段着色器 A2 中执行史瓦西光线弯曲积分、diskShade() 吸积盘多普勒束聚与黑体辐射着色及 segHit() 深度二分遮挡判定，并串联 6 级降/升采样 Bloom（P2/I2）与 ACES 色调映射（L2）。",
+    "strengths": [
+      "ul 引擎通过相对尺度归一化（this.S = this.rs / Gr）与 InstancedMesh 实例化池（Ad/Ie），让黑洞从 1 cm 跨越 19 个数量级成长至 Sloan Great Wall（22 亿光年）而无浮点精度抖动。",
+      "物理吞噬机制富有层次：小目标可直接螺旋吸入（swallow()），大天体则在靠近时触发潮汐剥离与吸积流粒子（drainT/draining），敌对黑洞（stepRival()）带来风险博弈。",
+      "工程鲁棒性出色：主循环 qd 采用 1/60 固定物理步长、dt 限幅 0.1s、动态分辨率缩放（帧耗时 Zr > 19.5ms 时自动降采样至最低 0.5）、ResizeObserver、visibilitychange 暂停、webglcontextlost 恢复及 Canvas 2D 战绩分享图生成（th()）。",
+      "gl 纯程序化 Web Audio 引擎利用多振荡器低通嗡鸣与带通风噪，随黑洞尺寸与吸积速度实时调制声场，并提供 52 处 GPU 资源 dispose() 清理。"
+    ],
+    "issues": [
+      "manifest.status 为 partial_assets（1 处外部引用返回非 200），且 index.html 头部引用了 guscastillo.com 与 gus-pulse.vercel.app 外链遥测脚本，离线环境存在外链冗余。",
+      "全量 Three.js 与 5,000 余行代码耦合在单份 index.html 中，且 toggleList()/update() 等处使用了 8 次 innerHTML 拼接 DOM，不利于长期模块化维护。",
+      "UI 仅暴露基础开关而未提供引力透镜采样步数（uSteps）或闪烁减弱选项，仅能通过 URL 参数 ?low=1 或 ?nolens 调整画质。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测以 61 FPS 稳定运行，pixelDiffPct 达 53.47%，nonBlankPct 为 99.41%，控制台零报错、零 pageError、零本地 404，首屏即利用内联 Base64 #veil 过渡至高清地球轨道渲染。",
+    "visualAndHud": "01_initial.png 展示地球与月球背景下的黑洞奇点，环绕吸积盘呈现明显的相对论多普勒明暗不对称与爱因斯坦环扭曲；STIX Two Text 衬线标题与琥珀色「Begin」无边框排版克制高级。02_active.png 中黑洞已成长至 1.12 cm，左上角实时提示「ate a bead of rocket-motor slag, 8.19 mm」，右上角计时「0:02」，底部对数刻度尺清晰标示从「1 cm」到「the largest things known」的演化进度。",
+    "gameplayAndFeel": "WASD/方向键/鼠标牵引/触控摇杆四端操作顺滑，吞噬碎片时的吸积盘爆发、屏幕冲击波（uRipple）与低频音效反馈极具爽感；从轨道残骸到太阳、星云、超星系团的真实尺度认知递进带来强烈震撼。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离离线状态下无响应的外部统计脚本（gus-pulse 等）并排查剩余 1 处非 200 资源引用，确保纯静态包零网络告警。",
+      "在暂停面板中增加「引力透镜画质（高/低）」与「减弱屏幕闪光」设置项，替代隐藏的 URL 参数。"
+    ],
+    "midTermP1": [
+      "将着色器（GLSL）、天体词典（xn）、音频引擎（gl）与 UI（pl）拆分为标准 ES Modules，并将 8 处 innerHTML 替换为安全的 DOM 构建。",
+      "为大型天体潮汐剥离阶段增加更直观的引力牵引线或质量转移百分比微提示，降低新手在恒星/星系阶段找不到可吞噬目标时的迷失感。"
+    ],
+    "longTermP2": [
+      "围绕对数尺度图鉴（Everything eaten）拓展科普百科卡片与特定天体挑战模式（如限时吞噬太阳系或避开双黑洞追猎的竞速榜）。"
+    ]
+  }
+}

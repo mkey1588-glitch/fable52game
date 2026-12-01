@@ -1,0 +1,26 @@
+{
+  "slug": "pine-hollow-a-living-ski-hill",
+  "title": "Pine Hollow — a living ski hill",
+  "version": "v2",
+  "p0Completed": [
+    "Removed external discourse.threejs.org references in inline Three.js bundle and unused audio/ path probe in r14_audio.js/r15_main.js for 0 external requests and 0 404s",
+    "Added document.visibilitychange handler in r15_main.js and SH.Audio.setPaused in r14_audio.js to pause rAF and Web Audio cleanly and resync clocks on return",
+    "Added pre-compile shader warmup and smooth #curtain fade-in hiding initial shader compilation stutter",
+    "Added adaptive DPR/post-processing quality controller with hysteresis in v2/core.js and r15_main.js",
+    "Replaced tags() el.innerHTML writes with persistent <b> and <span> textContent updates",
+    "Added full EN / 中文 bilingual HUD, director captions, run names, resident roster, and safe pinehollow.v2.settings localStorage persistence"
+  ],
+  "p1Completed": [
+    "Added on-screen Time-of-Day dock (Auto / Dawn / Noon / Golden / Night Lights) with smooth circular tod transitions",
+    "Added Snowfall Density dock (Clear / Light / Steady / Blizzard) backed by pre-allocated 5,000-flake BufferGeometry drawRange control in r13_fx.js",
+    "Added Resident Skier Roster drawer with live states/stats and 1-click Follow-Cam tracking for all 7 regulars",
+    "Added 1-Click Tilt-Shift Ski Postcard PNG Export captured synchronously after WebGL render and framed with Pine Hollow stamp"
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

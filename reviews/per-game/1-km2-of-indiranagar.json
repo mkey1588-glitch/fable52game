@@ -1,0 +1,51 @@
+{
+  "slug": "1-km2-of-indiranagar",
+  "title": "1 km² of Indiranagar",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "融合真实GIS地图与程序化街景的班加罗尔3D街区，光影、车流与双语地标表现俱佳。",
+  "codeReview": {
+    "architecture": "本地完整镜像共 5 个文件（总计 7,607,371 字节，约 7.43 MB），包含主页面 index.html（173 行）、内联 Three.js r184 与核心渲染逻辑的 viewer.js（4,795 行）、空间结构与路网数据 scene.json（1,489.6 KB）、二进制几何缓冲 scene.bin（4,635.3 KB）及卡纳达语字体 fonts/NotoSansKannada.ttf（626.3 KB）。入口 G_() 检查 WebGL2 与浮点渲染目标支持后初始化场景；Ka 类基于班加罗尔经纬度（12.97865°N, 77.64014°E）计算太阳星历 Pc()/Ic()，配合 fitShadow() 动态贴合 4096×4096 阴影图；后处理管线 $a 串联深度 AO、双边滤波、Bloom 泛光、ACES 色调映射与移轴微缩镜头（Miniature lens）；Ju() 动态烘焙 4096px 卡纳达语+英语双语商铺招牌图集；Zu() 构建紫线高架地铁及 Indiranagar 地铁站；rf() 基于道路拓扑生成汽车、三轮摩的（auto）、公交、摩托车与行人交通流；hf/ff() 按 67 个真实树种复原 3,352 棵行道树并随月份函数 uf() 实时呈现花期。",
+    "strengths": [
+      "数据驱动与程序化表现结合紧密：将 OpenStreetMap、Google Open Buildings、BBMP 树木普查与高程数据离线打包为 scene.json/scene.bin，并在运行期以 46 处资源释放点、InstancedMesh 批处理和动态字体图集还原高密度热带街区质感。",
+      "环境光影与视觉导览打磨极高：自定义天体光照、夜间路灯泛光池（lamp-pools）、移轴模糊及碰撞避让的屏幕空间双语地标系统 Ja，配合主循环 Et 中当 FPS 低于 26 时自动降级树木阴影与行人可见性的自适应保护，工程完成度出色。"
+    ],
+    "issues": [
+      "4096×4096 级联/高精度阴影贴图与多 Pass 后处理（AO + 16 采样移轴模糊 + Bloom）导致桌面无头浏览器实测仅 31 FPS，中低端核显负载偏高。",
+      "未接入 Web Audio 环境音景（缺失车流、地铁报站与城市底噪），且静态分析显示页面级 resize 与 visibilitychange 后台降频暂停机制尚不完善。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 31 FPS、pixelDiffPct 74.17%、nonBlankPct 100%，控制台错误、页面异常与本地 404 均为 0，整体启动加载与昼夜交互完全正常。",
+    "visualAndHud": "01_initial.png 呈现下午 2:24 日光下的 Indiranagar 等轴测鸟瞰，1,991 栋建筑、紫线弧形高架与青绿色地铁站顶棚、3,352 棵多树冠行道树及 Toit 等地标胶囊清晰可读，卡纳达语与英文双语路牌借助 NotoSansKannada 完整显示；右上、左下、右下磨砂深色面板布局克制协调。02_active.png 切换至下午 5:09 傍晚光影，暖金斜射光与长投影带来显著氛围跃迁。",
+    "gameplayAndFeel": "作为 3D 城市场景漫游作品，支持等轴测（Isometric）与自由轨道（Orbit）视角切换、5 个地标一键直达（Whole frame、Metro、Toit、Cornerstone Park、CMH × 100 Feet）、时间轴与季节月份滑块联动太阳高度角与四类当季开花树种统计，探索感与信息密度俱佳；唯独缺少第一人称地面漫步与声景反馈。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为移轴模糊与 4096 阴影贴图增加画质档位开关，并在 visibilitychange 切至后台时暂停 rAF 循环与交通仿真以降低闲置功耗。",
+      "补充基于 Web Audio API 的分层城市声景（主干道车鸣、地铁高架轰鸣、公园鸟鸣随视角高度衰减）及静音开关。"
+    ],
+    "midTermP1": [
+      "增加第一人称街面漫步/随车视角与紫线地铁列车实时班次动画，强化 100 Feet Road 街头尺度沉浸感。",
+      "支持点击任意建筑、树木或地铁站弹出真实普查属性卡片（树种学名、花期月份、建筑用途）。"
+    ],
+    "longTermP2": [
+      "将 GIS 管线（scene.json/scene.bin 生成器）模板化开源，支持用户输入任意城市 1 km² 经纬度一键生成同款数字孪生微缩街区。"
+    ]
+  }
+}

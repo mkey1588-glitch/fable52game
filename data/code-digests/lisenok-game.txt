@@ -1,0 +1,139 @@
+=== CODE DIGEST: lisenok-game ===
+Files: 1 | Total Bytes: 87871 (85.8 KB) | Lines: 1479 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (85.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: const HERO_W = 30, HERO_SMALL = 42, HERO_BIG = 84;
+7: const PHYS = { walk: 260, run: 430, acc: 1500, airAcc: 1100, fric: 1700, skid: 3000,
+9: const T = { EMPTY: 0, GROUND: 1, BRICK: 2, Q: 3, USED: 4, STONE: 5, STUMP: 6, HIDDEN: 7 };
+10: const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+11: const lerp = (a, b, t) => a + (b - a) * t;
+12: const rnd = (a, b) => a + Math.random() * (b - a);
+14: function sfx(name) { if (typeof playSfx === 'function') playSfx(name); } // звук — часть 4
+21: const ZONE_A = [ // солнечная поляна
+32: const ZONE_B = [ // лес с пнями
+43: const ZONE_C = [ // обрыв с платформами
+51: const ZONE_D = [ // вечерний холм с финишем
+62: const CAVE = [ // бонусная пещера
+78: const ZONES = [ZONE_A, ZONE_B, ZONE_C, ZONE_D];
+79: const ZONE_W = 55, MAIN_W = ZONE_W * 4, CAVE_X = MAIN_W + 4, CAVE_W = 28, LW = CAVE_X + CAVE_W;
+88: const area = { name: 'main', x0: 0, x1: MAIN_W * TILE };
+89: const cam = { x: 0, y: 0, look: 0 };
+90: const game = { mode: 'menu', modeT: 0, frame: 0, score: 0, coins: 0, lives: 3, time: LEVEL_TIME,
+93: function saveHiscore() {
+99: const hero = { power: 0 }; // power: 0 маленький, 1 большой, 2 огненный
+102: const bkey = (tx, ty) => tx + ty * LW;
+103: function tileAt(tx, ty) {
+108: function setTile(tx, ty, t) { if (tx >= 0 && tx < LW && ty >= 0 && ty < ROWS) tiles[ty * LW + tx] = t; }
+109: function solidAt(tx, ty) { const t = tileAt(tx, ty); return t !== T.EMPTY && t !== T.HIDDEN; }
+110: function zoneOf(x) { return x >= CAVE_X * TILE ? 4 : clamp(Math.floor(x / (ZONE_W * TILE)), 0, 3); }
+111: function makeEnemy(type, cx, by) { // cx — центр по X, by — низ
+112:   const S = { beetle: [40, 36, 60], snail: [42, 38, 45], hedgehog: [44, 36, 50], flower: [40, 60, 0] }[type];
+117: function makePlatform(tx, ty, axis) {
+121: function parseCell(ch, tx, ty) {
+149: function loadLevel() {
+153:   const put = (rows, x0, w) => {
+166: function moveBody(e, dt) {
+193: function spawnP(type, x, y, n, o) {
+203: function updateFx(dt) {
+216: function setMode(m) { game.mode = m; game.modeT = 0; }
+217: function addScore(n, x, y) { game.score += n; if (x !== undefined) floatTexts.push({ x, y, text: String(n), t: 0 }); }
+218: function addLife(x, y) { game.lives++; sfx('life'); if (x !== undefined) floatTexts.push({ x, y, text: '1UP', t: 0 }); }
+219: function addCoin(x, y) {
+223: function setArea(name) {
+228: function placeHero(cx, footY) {
+234: function resetLevel(fromCheckpoint) {
+241: function newGame(demo) {
+245: function togglePause() {
+250: const keys = {};
+251: const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump',
+253: const input = { left: false, right: false, down: false, jump: false, run: false, fire: false,
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1475 readable lines]
+--- [index.html <script #1>] (1474 lines, skipped 0 minified lines) ---
+1: 
+2: // ================= ЧАСТЬ 1: ЯДРО ИГРЫ «Лисёнок и огненный жёлудь» =================
+3: // ---------- 1. Константы и настройки ----------
+4: const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+5: const W = 1280, H = 720, TILE = 48, ROWS = 15, DT = 1 / 60, LEVEL_TIME = 300;
+6: const HERO_W = 30, HERO_SMALL = 42, HERO_BIG = 84;
+7: const PHYS = { walk: 260, run: 430, acc: 1500, airAcc: 1100, fric: 1700, skid: 3000,
+8:   jump: 920, grav: 2300, cut: 2.6, maxFall: 960, coyote: 0.1, buffer: 0.12 };
+9: const T = { EMPTY: 0, GROUND: 1, BRICK: 2, Q: 3, USED: 4, STONE: 5, STUMP: 6, HIDDEN: 7 };
+10: const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+11: const lerp = (a, b, t) => a + (b - a) * t;
+12: const rnd = (a, b) => a + Math.random() * (b - a);
+13: const sign = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+14: function sfx(name) { if (typeof playSfx === 'function') playSfx(name); } // звук — часть 4
+15: 
+16: // ---------- 2. Карта уровня ----------
+17: // . пусто  # земля  X камень  B кирпич  ? монета  M бонус (жёлудь/цветок)  T 10 монет  S звезда
+18: // L скрытая жизнь  P пень  o монета  b жук  s улитка  h ёж  f хищный цветок (над пнём)
+19: // - платформа ↔  ^ платформа ↕  C чекпоинт  F флаг  D вход в пещеру  E выход из пещеры
+20: // I точка появления в пещере  O пень-выход в пещере. Строки зон выравниваются по низу (15 рядов).
+21: const ZONE_A = [ // солнечная поляна
+22:   '......................?................................',
+23:   '.......................................................',
+24:   '.......................................................',
+25:   '.......................................................',
+26:   '............?.......BMB?B.......................L......',
+27:   '.......ooo..........................PP......PP.........',
+28:   '............................PP......PP......PP.........',
+29:   '..................b.........PP...b..PP..b.b.PP.........',
+30:   '###################################################..##',
+31:   '###################################################..##'];
+32: const ZONE_B = [ // лес с пнями
+33:   '........................BBSBB..........................',
+34:   '.......................................................',
+35:   '.......................................................',
+36:   '..................................o....................',
+37:   '....BTB..............D...?M?.....o.o..........E........',
+38:   '.............f.......PP...............f.......PP.......',
+39:   '.............PP......PP...............PP......PP.......',
+40:   '.........s...PP..b.b.PP.......h.......PP..s.b.PP..C....',
+41:   '#################################...###################',
+42:   '#################################...###################'];
+43: const ZONE_C = [ // обрыв с платформами
+44:   '...........ooo...............................ooo.......',
+45:   '.......X.............?M?............B?BB...............',
+46:   '......XX.-.............................................',
+47:   '.....XXX...................................-...........',
+48:   '....XXXX............h....s...^......b.b................',
+49:   '########.........###########......########.........####',
+50:   '########.........###########......########.........####'];
+51: const ZONE_D = [ // вечерний холм с финишем
+52:   '....................?....................XX............',
+53:   '........................................XXX............',
+54:   '.......................................XXXX............',
+55:   '......................................XXXXX............',
+56:   '...?B?.........f...BMB...............XXXXXX............',
+57:   '...............PP...................XXXXXXX............',
+58:   '...............PP..................XXXXXXXX............',
+59:   '......s........PP.h.........b.b.s.XXXXXXXXX....F.......',
+60:   '##########...#########....#############################',
+61:   '##########...#########....#############################'];
+62: const CAVE = [ // бонусная пещера
+63:   '############################',
+64:   '#.I........................#',
+[Slice lines 619..684 of 1475 readable lines]
+619:   }
+620:   if (above && e.type !== 'hedgehog') { // прыжок сверху
+621:     if (e.type === 'beetle') e.state = 'squash'; else { e.state = 'shell'; e.kickT = 0.25; }
+622:     e.t = 0; e.vx = 0;
+623:     h.vy = input.jump ? -800 : -520;
+624:     comboScore(h.combo++, cx, e.y - 10);
+625:     sfx('stomp'); game.shake = Math.max(game.shake, 3);
+626:     spawnP('dust', cx, e.y + e.h, 5, { speed: 90, spread: 2.8, g: -20, life: 0.4, size: 8, color: '#e9dcc0' });
+627:     return;
+628:   }
+629:   hurtHero(); // касание сбоку, ёж или летящая раковина
+630: }
+631: function updateEnemies(dt) {
+632:   const h = hero, falling = h.vy > 60;
+633:   for (let i = enemies.length - 1; i >= 0; i--) {
+634:     const e = enemies[i];
+635:     if (!e.alive) 
+... [digest truncated at 8.2 KB]

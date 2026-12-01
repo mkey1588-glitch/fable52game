@@ -1,0 +1,47 @@
+{
+  "slug": "dustfall",
+  "title": "Dustfall",
+  "categories": ["explore", "action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "六章体量扎实、系统丰富的开放世界西部 RPG，但美术精细度、帧率与指针适配仍有打磨空间。",
+  "codeReview": {
+    "architecture": "Vite 打包的多文件工程（36 个文件，约 13.6 MB），核心逻辑集中在 `assets/index-Da3mDYhM.js`（4315 行，包含完整 Three.js 场景与任务系统），搭配 `human.glb`（约 6.5 MB）、`horse.glb`、`cow.glb`、`wolf.glb` 等骨骼动画模型与地面 PBR 贴图。内建六章主线任务机 `V_` / `W_`、AI 行为与通缉系统 `Ug()` / `Jg()`、17000 实例 GPU 摇曳草地着色器 `uh()`、24 小时昼夜与五态天气系统 `Ah()`、西部对决 `R_()` / `z_()`、21 点小游戏 `blackjack()` 及程序化音效合成器 `J`。",
+    "strengths": [
+      "玩法系统覆盖极其全面：含骑马驯服与羁绊喂养、潜行/死眼减速射击、动物狩猎剥皮与篝火烹饪、钓鱼、悬赏看板、酒馆 21 点及双线道德结局，可玩内容远超一般网页试玩。",
+      "角色换装与复用设计巧妙：通过 `$h()` / `eg()` 对单一 `human.glb` 骨骼提取皮肤权重并动态生成衬衫、马甲、外套、帽子及警徽网格壳，实现数十名 NPC 差异化外观。",
+      "内建自适应动态分辨率 `ev()`：当 2.5 秒均值低于 30 FPS 时自动阶梯下调 DPR（最低至 0.6），高于 56 FPS 时再缓步回调。"
+    ],
+    "issues": [
+      "`assets/human.glb` 单模型体积高达 6.5 MB 且未见 Draco/Meshopt 压缩，加载压力偏重；场景建筑与地形材质偏基础几何拼接，精致度不及系统深度。",
+      "完全缺乏移动端触控适配（`hasTouchSupport=false`）与页面失焦自动暂停（`hasVisibilityPause=false`）；指针锁定提示依赖点击画布，但在多弹窗切换后偶有需要二次点击捕获的割裂感。",
+      "托管注入脚本 `/.netlify/scripts/hud` 在页面右下角生成固定徽标，在实测画面中直接遮挡了右下角武器状态栏。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态 `playable`，无控制台报错、页面异常或 404。在 1280×720 视口下实测 FPS 为 34，受限于帧率自适应模块 `ev()`，主画布内部分辨率已自动降采样至 `1088×612`（约 0.85 倍缩放），点击 `NEW GAME` 后像素变化率 91.59%。",
+    "visualAndHud": "`01_initial.png` 采用经典西部海报风标题框，白底红字衬线排版干净利落；`02_active.png` 展现出高度致敬《荒野大镖客》的 HUD 布局——左下圆形小地图（独立 Canvas 绘制）、四枚环形状态核心（生命/体力/死眼专注/饥饿）、左上任务栏与右上金钱/时间/荣誉滑条，字体对比度优秀。不足之处在于远景山体与水塔模型较为粗糙，且右下角「Powered by Netlify」悬浮胶囊直接盖住了左下方的 `Holstered` 武器信息框。",
+    "gameplayAndFeel": "六章叙事推进顺畅，从镇上杂货店起步、驯马建营、狩猎潜行到终局牧场枪战对决节奏完整；骑乘与拔枪瞄准（`Q` 键时间减速）反馈明确，但 34 FPS 基准下镜头转向与枪战跟手度略显沉重，且纯键鼠定位限制了手机端游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整右下角武器弹药 HUD 的底部边距或隐藏宿主平台默认 `hud` 徽标，彻底解决「Holstered」状态栏被遮挡的问题。",
+      "对 `human.glb` 等模型启用 Draco/Meshopt 压缩并将草地/地形绘制距离分级化，将基准帧率从 34 FPS 提升至 50+ FPS，减少 `1088×612` 降采样模糊。"
+    ],
+    "midTermP1": [
+      "为人物移动、草地与建筑补充更高精度的 PBR 法线/边缘细节及角色面部动作，缩短「玩法丰富度」与「视觉表现力」之间的落差。",
+      "添加页面 `visibilitychange` 自动暂停、可自定义键位映射以及基础的虚拟摇杆与触控交互支持。"
+    ],
+    "longTermP2": [
+      "在 Sorrel 盆地之外拓展动态随机遭遇事件与多周目荣誉值分支剧情，并支持云端存档导出与社区悬赏任务编辑器。"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "slug": "san-francisco-at-golden-hour",
+  "title": "San Francisco at golden hour",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "仅 43.7 KB 纯手写 Canvas 2D 代码勾勒出金门大桥、水波倒影与爬坡叮当车的旧金山黄昏动态画卷。",
+  "codeReview": {
+    "architecture": "项目仅 4 个文件、总体积 64,672 字节，核心逻辑全部集中在结构工整、注释详尽的 `sf.js`（43.7 KB，1,262 行）中。采用经典的动静分层渲染架构：`layout()` 在初始化与防抖 `resize` 时将远山天空 `back`、金门大桥 `bridge`、含科伊特塔/泛美金字塔/Salesforce 大厦的市区天际线 `city`、前景斜坡街道 `fore` 以及胶片噪点 `grain` 与暗角 `vignette` 预绘至离屏 Canvas；每帧 `render(t)` 将静态层合成为水位线以上画布 `top`，随后交由 `drawWater(t)` 逐水平条带采样倒映并与飘动海雾（`drawPuffs`）、拍翅海鸥（`drawGulls`）和缓坡往返的叮当车（`carState`、`drawCar`）合成。",
+    "strengths": [
+      "极致的零依赖性能与工程克制：不引入任何图片或 3D 库，依靠确定性 `rng()`（mulberry32）与离屏缓存分层把单帧绘制开销压到极低，轻松满帧运行。",
+      "物理感与光影氛围兼备：`drawWater(t)` 按对数波频与景深振幅切分水平条带模拟海湾涟漪倒影，并叠加日落光柱与随机闪烁金斑（`glints.sun`/`glints.bay`）；完整支持 `prefers-reduced-motion` 减弱动态模式及 `dpr <= 2` 限幅。"
+    ],
+    "issues": [
+      "作为动态风景画卷缺少任何玩家交互入口（无鼠标视差、无点击缆车鸣铃或时间轴调节），且完全没有海浪/海鸥/缆车铃声等 Web Audio 环境音。",
+      "`sf.js` 主循环直接使用 `performance.now()` 墙钟时间驱动，自身未在 `visibilitychange` 切后台时暂停 `requestAnimationFrame`（静态检测的 `visibilityPause` 来自外围脚本），且 `drawWater(t)` 每帧执行上百次细条带 `drawImage` 在高刷高分辨率屏幕上仍有进一步合并优化空间。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，稳定运行在 61 FPS，像素变化率 `pixelDiffPct` 为 3.85%（主要由水波折射闪烁、海鸥飞翔、雾气飘移及缆车缓行贡献），`nonBlankPct` 100%，`consoleErrors`、`pageErrors` 与 `local404s` 均为 0。",
+    "visualAndHud": "观察 `01_initial.png` 与 `02_active.png`：紫橙渐变的黄金时刻天空烘托着被雾气轻笼的金门大桥，桥塔航空警示红灯与落日余晖柔和扩散，对岸电报山科伊特塔与金融区摩天楼剪影错落有致，海面逐波摇曳的倒影、右侧爬坡途中透出暖黄车厢灯光的复古缆车与路灯草坡光点共同组成极高完成度的矢量插画质感。全屏无多余 UI 干扰，仅右下角带有宿主平台 `Made with Webly` 徽标。",
+    "gameplayAndFeel": "属于“数字冥想窗景 / 实时程序艺术”体验。观察叮当车以 96 秒为周期沿缓坡爬升停靠再滑行下山、海鸥间歇扑翅滑翔以及金门海峡海雾流动，节奏舒缓惬意；但因为没有任何可控参数或交互触发点，观赏数分钟后缺乏主动探索驱动力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `sf.js` 增加鼠标/陀螺仪轻量视差偏移，并支持点击前景叮当车触发加速或车灯闪烁、点击天空切换黄昏/蓝调时刻光照，赋予画面基础把玩感。",
+      "在 `sf.js` 内直接监听 `document.visibilitychange` 暂停/恢复 `raf` 循环并采用累积时钟替代绝对 `now`，防止切回页面时动画突跳。"
+    ],
+    "midTermP1": [
+      "利用 Web Audio API 合成轻柔的海湾浪声、远方雾号、海鸥鸣叫与叮当车“当当”铜铃声（附带右上角极简静音开关），补齐音画同步体验。",
+      "优化 `drawWater(t)` 切片步长或提供画面导出壁纸功能，将纯代码矢量风景转化为实用桌面/屏保资产。"
+    ],
+    "longTermP2": [
+      "将该离屏分层渲染管线模板化，扩展为多城市黄金时刻系列交互明信片（如旧金山/东京/纽约），支持自定义天气雾浓度、时间滑块与 URL 分享。"
+    ]
+  }
+}

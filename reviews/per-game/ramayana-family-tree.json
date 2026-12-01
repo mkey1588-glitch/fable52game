@@ -1,0 +1,47 @@
+{
+  "slug": "ramayana-family-tree",
+  "title": "Ramayana Family Tree",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "宝莱坞明星家谱受Claude鉴权与CSP策略门控，本地无源码且实测呈404页。",
+  "codeReview": {
+    "architecture": "该作品原始地址为 claude.ai/artifact/5ufHvxgvXTf5YgQeTR8TbG（作者 @chhavsz，主题为梳理《罗摩衍那》男主通过血缘与婚姻关联的 65 位宝莱坞明星关系图谱）。由于 claude.ai 的 Cloudflare 防护与内嵌鉴权沙箱机制，离线镜像未获取任何可执行网页源码与图谱数据；staticAnalysis 报告 fileCount: 0、totalBytes: 0、totalLines: 0，代码摘要注明“No local runnable source mirrored (gated by claude.ai / external auth frame).”。",
+    "strengths": [
+      "选题聚焦印度影坛庞大的家族谱系可视化（65 个节点规模），在数据叙事与信息图领域具有清晰的辨识度。"
+    ],
+    "issues": [
+      "受到平台鉴权框架及 CSP frame-ancestors 策略限制，本地完全缺失家谱节点数据与图形渲染脚本，无法评估其布局算法（如树图/力导向图）及交互性能。",
+      "本地运行时请求 /api/frame/27bed433-0282-4aac-b928-dd260452a603、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 及 /new 全部返回 404，并触发 frame.claudeusercontent.com 的 CSP 违规控制台错误。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 为 0，isBlank 为 true，pixelDiffPct 2.39%；Console 包含 404 错误及 CSP frame-ancestors 拒绝内嵌报错，local404s 共 6 条，图谱界面未加载。",
+    "visualAndHud": "结合实测快照文本（Page not found / Not found）与同批受阻 Claude 产物一致的错误截图结构，界面仅展示 Claude 官方“Page not found”白底提示页与“Not found”字样，未见任何人物节点、连线或图例 UI。",
+    "gameplayAndFeel": "由于图谱页面与数据集均不可达，无法体验缩放平移、人物关系检索或点击明星查看姻亲路径等预期交互，处于完全受阻状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Artifact 代码与 65 位明星关系 JSON 数据提取导出为纯静态网页（如单文件 HTML + SVG/D3），托管至无需登录的公开静态站点。",
+      "在收录索引中标注受阻状态，避免将无法直接打开的鉴权链接作为可交互工具展示。"
+    ],
+    "midTermP1": [
+      "独立发布后，补充按姓名搜索定位、血缘/婚姻连线类型过滤以及任意两位演员之间最短关系路径高亮功能。"
+    ],
+    "longTermP2": [
+      "支持社区提交校对家族谱系条目与参演作品关联卡片，演进为开放可扩展的宝莱坞影史关系图谱数据库。"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "makinamon-pulso",
+  "title": "MAKINAMON · 脉冲版",
+  "categories": ["角色扮演", "怪兽收集", "像素风", "复古"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["HTML5 Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "纯粹手写GBC像素引擎与四声道芯片音频极佳，唯高刷屏未锁步长。",
+  "codeReview": {
+    "architecture": "全作18个文件（约907 KB，7242行），构建了一套纯手写160×144原生分辨率（CSS放大至640×576）的Game Boy Color风格RPG引擎。engine.js实现帧协程等待队列（wait/until）、缓动补间（tw）、粒子系统及自带西班牙语重音字形的5×7点阵比例字体；art.js使用Bayer 4×4有序抖动（BAYER/gradV）与程序化像素绘制地形建筑并切片assets/mons.png的50种机械生物；audio.js用Web Audio createPeriodicWave精准合成GBC双脉冲波（12.5%/25%/50%）+4-bit 32采样波形表+双频噪波四声道音乐；main.js暴露window.game自动化测试框架与文本溢出检测window.__ovf。",
+    "strengths": [
+      "声画复古还原度极高：audio.js以离线/实时Web Audio波形表还原4-bit颗粒感与A/A'/B乐曲曲式，art.js的Bayer抖动与整数像素呼吸偏移（battle.js）杜绝了亚像素模糊。",
+      "工程测试基建完善：自带window.game自动化闯关验证接口与TEST模式文字越界自动监控，且为移动端提供了仿真GBC十字键与A/B/菜单布局（movil.js）。"
+    ],
+    "issues": [
+      "主循环完全依赖requestAnimationFrame逐帧计步（wait(n)按帧数倒计，缺少dt时间钳制与60fps固定时间步长累加器），在120Hz/144Hz高刷新率显示器上会导致角色移动、对话打字与过场动画倍速运行。",
+      "index.html仍通过同步document.write拼接时间戳脚本加载13个JS文件，破坏浏览器并行预解析；全西语剧本未做i18n多语言词条抽离。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测60 FPS，像素变化率diffPct为39.69%，0个Console Error、Page Error与本地404，所有运行时切片与逻辑运行零报错。",
+    "visualAndHud": "01_initial.png呈现极具情怀的雨夜铁塔城市剪影标题屏，顶部黄橙渐变像素标题与三只风格鲜明的初始机械兽并列，右下角标注v1.0，底部提示键位；02_active.png顺利推进到博士（ESTAÑO）实验室开场对话，像素头像框、书架背景与带青绿边框的白色对话框锐利清晰，重音字符（ñ/¡）点阵工整。",
+    "gameplayAndFeel": "具备50种三段进化机械怪兽图鉴、6枚保险丝道馆挑战、昼夜时段切换（Alt+T）与完整回合制属性克制战斗，探索与对战节奏紧凑；但在现代高刷桌面显示器上亟需补齐帧率锁步，否则手感会偏快。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在engine.js主循环中引入基于performance.now()的固定时间步长累加器（固定60Hz步进+dt上限钳制），彻底解决120Hz/144Hz高刷屏二倍速运行问题。",
+      "将index.html的document.write同步加载重构为原生ES Module或静态defer标签，配合manifest缓存版本控制。"
+    ],
+    "midTermP1": [
+      "抽离剧情对话、招式名称与道具文本为独立JSON语言包，提供英语与简体中文切换以拓展非西语用户群。",
+      "在手机竖屏模式下优化GBC虚拟按键震动反馈（Vibration API）与长按连发灵敏度。"
+    ],
+    "longTermP2": [
+      "增加GBC原版四色绿幕/怀旧CRT扫描线滤镜切换开关，以及可分享的怪兽图鉴与通关队伍编码。",
+      "探索基于WebRTC的回合制怪兽交换与好友联机对战大厅。"
+    ]
+  }
+}

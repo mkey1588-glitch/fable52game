@@ -1,0 +1,156 @@
+=== CODE DIGEST: fire-in-ice ===
+Files: 10 | Total Bytes: 10834679 (10580.7 KB) | Lines: 5867 | Minified: false
+Engines: WebGPU
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (1.0KB), __origin__/assets/bubble-grid-CHFX49gA.bin (438.8KB), __origin__/assets/bubbles-Dhb7BCWl.bin (1973.7KB), __origin__/assets/cracks-D6wfm_Vq.png (1078.0KB), __origin__/assets/cracks-EyYG8vEI.bin (3.7KB), __origin__/assets/crystals-Bq4YsSjq.png (4709.8KB), __origin__/assets/frost-DLCqnsXO.png (2047.2KB), __origin__/assets/main-C5MqBfdB.js (326.5KB), __origin__/assets/scene-Bp2xV6Qb.js (0.7KB), __origin__/assets/scene-Cfj6gGAI.css (1.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2996: const LIGHT_POS = array<vec3f, 5>(
+3006: const LIGHT_HALF = array<vec2f, 5>(vec2f(0.17, 0.62), vec2f(0.15, 0.58), vec2f(0.60, 0.50), vec2f(0.75, 0.55), vec2f(0.70, 0.36));
+3007: const LIGHT_TINT = array<vec3f, 5>(vec3f(0.62, 0.82, 1.0), vec3f(0.62, 0.82, 1.0), vec3f(0.80, 0.91, 1.0), vec3f(0.84, 0.93, 1.0), vec
+3874: const AXES = array<vec3f, 3>(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0));
+4230: const CUTS = array<vec4f, 9>(
+4241: const CHIPS = array<vec4f, 57>(
+4301: const FROST_CORNER = array<vec4f, 6>(
+4308: const FROST_WEIGHT = array<f32, 6>(1.000, 0.900, 0.800, 0.700, 0.550, 0.600);
+4322: const HOLLOW_COEF = array<f32, 11>(0.0407355, -0.0002334, 0.0112611, 0.0000428, 0.0032859, -0.0000667, 0.0010340, 0.0001487, 0.0004383
+4325: const HOLLOW_PROFILE = array<vec4f, 129>(
+4456: const HOLLOW_ARC = array<f32, 129>(
+4483: const BEADS = array<vec4f, 170>(
+4852: const PAPER_SLOPE = vec2f(0.105, -0.064);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5861 readable lines]
+--- [index.html] (26 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+6:     <meta name="color-scheme" content="dark" />
+7:     <title>Fire in Ice</title>
+8:     <script type="module" crossorigin src="../assets/scene-Bp2xV6Qb.js"></script>
+9:     <script type="module" crossorigin src="../assets/main-C5MqBfdB.js"></script>
+10:     <link rel="stylesheet" crossorigin href="../assets/scene-Cfj6gGAI.css">
+11:   </head>
+12:   <body>
+13:     <canvas
+14:       id="view"
+15:       tabindex="0"
+16:       aria-label="A flame burning inside a block of ice. Drag to turn the view, scroll to move closer or away, double-click to go back to the opening view."
+17:     ></canvas>
+18:     <div id="status" role="status" aria-live="polite" hidden>
+19:       <p id="status-text"></p>
+20:       <div id="status-bar" hidden><i></i></div>
+21:       <p id="status-step" hidden></p>
+22:       <button id="status-go" type="button" hidden></button>
+23:     </div>
+24:   </body>
+25: </html>
+26: 
+--- [__origin__/assets/main-C5MqBfdB.js] (5838 lines, skipped 7 minified lines) ---
+2: Please open it in a recent version of Chrome, Edge or Safari.`)}async function o(e,t){a();let n=await navigator.gpu.requestAdapter({powerPreference:`high-performance`});if(!n)throw new i(`No GPU that can run this demo was found on this device.`);let o=await n.requestDevice();o.addEventListener(`uncapturederror`,e=>{r(`uncaptured: ${e.error.message}`)}),o.lost.then(e=>{r(`device lost (${e.reason}): ${e.message}`),t(e.reason,e.message)});let s=e.getContext(`webgpu`);if(!s)throw new i(`This browser could not give the page a WebGPU canvas.`);let c=navigator.gpu.getPreferredCanvasFormat();return s.configure({device:o,format:c,alphaMode:`opaque`}),{adapter:n,device:o,canvas:e,context:s,format:c}}async function s(e,t,n){let i=e.createShaderModule({label:t,code:n}),a=await i.getCompilationInfo();if(a.messages.length>0){let e=n.split(`
+3: `);for(let n of a.messages){let i=[n.lineNum-1,n.lineNum,n.lineNum+1].filter(t=>t>=1&&t<=e.length).map(t=>`${t===n.lineNum?`>`:` `} ${String(t).padStart(4)} | ${e[t-1]}`).join(`
+5:   font-family: var(--font-family);
+6:   font-size: var(--font-size);
+7:   line-height: 1;
+8:   font-weight: normal;
+9:   font-style: normal;
+10:   text-align: left;
+11:   color: var(--text-color);
+12:   user-select: none;
+13:   -webkit-user-select: none;
+14:   touch-action: manipulation;
+15:   --background-color: #1f1f1f;
+16:   --text-color: #ebebeb;
+17:   --title-background-color: #111111;
+18:   --title-text-color: #ebebeb;
+19:   --widget-color: #424242;
+20:   --hover-color: #4f4f4f;
+21:   --focus-color: #595959;
+22:   --number-color: #2cc9ff;
+23:   --string-color: #a2db3c;
+24:   --font-size: 11px;
+25:   --input-font-size: 11px;
+26:   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+27:   --font-family-mono: Menlo, Monaco, Consolas, "Droid Sans Mono", monospace;
+28:   --padding: 4px;
+29:   --spacing: 4px;
+30:   --widget-height: 20px;
+31:   --title-height: calc(var(--widget-height) + var(--spacing) * 1.25);
+32:   --name-width: 45%;
+33:   --slider-knob-width: 2px;
+34:   --slider-input-width: 27%;
+35:   --color-input-width: 27%;
+36:   --slider-input-min-width: 45px;
+37:   --color-input-min-width: 45px;
+38:   --folder-indent: 7px;
+39:   --widget-padding: 0 0 0 3px;
+[Slice lines 2461..2526 of 5861 readable lines]
+2437:   dst: vec4f,  // w, h, 1/w, 1/h of the canvas
+2438:   misc: vec4f, // x = frame index, y = 1 when the image is being resampled, z = grain strength
+2439: }
+2440: 
+2441: @group(0) @binding(0) var<uniform> u: FinalU;
+2442: @group(0) @binding(1) var srcTex: texture_2d<f32>;
+2443: @group(0) @binding(2) var samp: sampler;
+2444: 
+2445: fn tap(uv: vec2f) -> vec3f {
+2446:   return textureSampleLevel(srcTex, samp, uv, 0.0).rgb;
+2447: }
+2448: 
+2449: // Catmull-Rom in 9 bilinear taps.
+2450: fn catmullRom(uv: vec2f) -> vec3f {
+2451:   let pos = uv * u.src.xy;
+2452:   let p1 = floor(pos - 0.5) + 0.5;
+2453:   let f = pos - p1;
+2454:   let w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+2455:   let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+2456:   let w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+2457:   let w3 = f * f * (-0.5 + 0.5 * f);
+2458:   let w12 = w1 + w2;
+2459:   let t0 = (p1 - 1.0) * u.src.zw;
+2460:   let t3 = (p1 + 2.0) * u.src.zw;
+2461:   let t12 = (p1 + w2 / w12) * u.src.zw;
+2462:   var c = vec3f(0.0);
+2463:   c += tap(vec2f(t0.x, t0.y)) * w0.x * w0.y;
+2464:   c += tap(vec2f(t12.x, t0.y)) * w12.x * w0.y;
+2465:   c += tap(vec2f(t3.x, t0.y)) * w3.x * w0.y;
+2466:   c += tap(vec2f(t0.x, t12.y)) * w0.x * w12.y;
+2467:   c += tap(vec2f(t12.x, t12.y)) * w12.x * w12.y;
+2468:   c += tap(vec2f(t3.x, t12.y)) * w3.x * w12.y;
+2469:   c += tap(vec2f(t0.x, t3.y)) * w0.x * w3.y;
+2470:   c += tap(vec2f(t12.x, t3.y)) * w12.x * w3.y;
+2471:   c += tap(vec2f(t3.x, t3.y)) * w3.x * w3.y;
+2472:   return c;
+2473: }
+2474: 
+2475: fn hash21(p: vec2f) -> f32 {
+2476:   var p3 = fract(vec3f(p.x, p.y, p.x) * 0.1031);
+2477:   p3 += dot(p3, p3.yzx + 33.33);
+2478:   return fract((p3.x + p3.y) * p3.z);
+2479: }
+2480: 
+2481: @fragment
+2482: fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
+2483:   let uv = fc.xy * u.dst.zw;
+2484:   var c: vec3f;
+2485:   if (u.misc.y > 0.5) {
+2486:     c = catmullRom(uv);
+2487:   } else {
+2488:     c = tap(uv);
+2489:   }
+2490:   // Film grain: luminance noise, strongest in the mid-tones, absent from pure
+2491:   // black so the background stays clean.
+2492:   let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+2493:   let grainPos = floor(fc.xy / 1.5);
+2494:   let grain = hash21(grainPos + u.misc.x * 7.31) + hash21(grainPos * 1.91 + 3.7 + u.misc.x * 3.17) - 1.0;
+2495:   c += grain * u.misc.z * (0.35 + 2.6 * luma * (1.0 - luma)) * smoothstep(0.0, 0.02, luma);
+2496: 
+2497:   // Triangular-PDF dither, +-1 LSB.
+2498:   let n = hash21(fc.xy + u.misc.x * 1.618) + hash21(fc.xy * 1.37 + 17.0 + u.misc.x * 2.71) - 1.0;
+2499:   // Leave exact black alone, so the background stays truly black.
+2500:   c += n / 255.0 * smoothstep(0.0, 0.5 / 255.0, max(c.r, max(c.g, c.b)));
+2501:   return vec4f(clamp(c, vec3f(0.0), vec3f(1.0)), 1.0);
+[Slice lines
+... [digest truncated at 8.2 KB]

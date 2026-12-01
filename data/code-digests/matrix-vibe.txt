@@ -1,0 +1,131 @@
+=== CODE DIGEST: matrix-vibe ===
+Files: 8 | Total Bytes: 763583 (745.7 KB) | Lines: 4993 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=40, resize=false, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (2.4KB), assets/index-BJkOI7sb.css (2.1KB), assets/index-DtLqnizS.js (12.8KB), assets/tours-BZ38cLVI.js (59.6KB), assets/ui-CG_CU-7t.js (558.1KB), sky/galaxy.jpg (12.8KB), sky/moon.jpg (58.6KB), sky/stars.bin (39.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4978 readable lines]
+--- [index.html] (48 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+6: <title>MATRIX VIBE</title>
+7: <meta name="description" content="Fly through an endless night city in the rain. The whole world is generated in your browser. Written by Claude Fable 5.2, directed by a person.">
+8: <link rel="canonical" href="https://feelthematrix.com/">
+9: <meta name="theme-color" content="#000000">
+10: <!-- the card that a link to the page gets on social media -->
+11: <meta property="og:type" content="website">
+12: <meta property="og:site_name" content="Matrix Vibe">
+13: <meta property="og:title" content="Matrix Vibe: fly through an endless night city">
+14: <meta property="og:description" content="Fly through an endless night city in the rain. The whole world is generated in your browser. Written by Claude Fable 5.2, directed by a person.">
+15: <meta property="og:url" content="https://feelthematrix.com/">
+16: <meta property="og:image" content="https://feelthematrix.com/og.jpg">
+17: <meta property="og:image:width" content="1200">
+18: <meta property="og:image:height" content="630">
+19: <meta property="og:image:alt" content="Lightning strikes a spire over a night city of lit windows, in heavy rain">
+20: <meta name="twitter:card" content="summary_large_image">
+21:   <script type="module" crossorigin src="./assets/index-DtLqnizS.js"></script>
+22:   <link rel="modulepreload" crossorigin href="./assets/ui-CG_CU-7t.js">
+23:   <link rel="stylesheet" crossorigin href="./assets/index-BJkOI7sb.css">
+24: </head>
+25: <body>
+26: <canvas id="gl"></canvas>
+27: <div id="ui">
+28:   <div id="stats"></div>
+29:   <div id="toggles">
+30:     <button id="tRain"></button>
+31:     <button id="tTraffic"></button>
+32:     <button id="tGlitch"></button>
+33:     <button id="tCode"></button>
+34:     <button id="tSound"></button>
+35:     <button id="tMusic"></button>
+36:   </div>
+37:   <div id="hint">WASD move &middot; MOUSE look (click) &middot; SPACE launch &middot; SHIFT boost &middot; Q/E down/up &middot; F bullet-time &middot; G recompile &middot; C cinematic &middot; R new seed &middot; H hide UI</div>
+38:   <div id="touch">
+39:     <div id="stick"><div id="knob"></div></div>
+40:     <div id="tbtns"><button id="bBoost">BOOST</button><button id="bTime">TIME</button><button id="bCine">CINE</button></div>
+41:   </div>
+42: </div>
+43: <div id="intro"><div id="introbox"><span id="typed"></span><span id="cursor"></span></div></div>
+44: <div id="err">This needs WebGL2. Try a current Chrome, Edge, Firefox or Safari.</div>
+45: 
+46: </body>
+47: </html>
+48: 
+--- [assets/index-DtLqnizS.js] (4 lines, skipped 2 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./tours-BZ38cLVI.js","./ui-CG_CU-7t.js"])))=>i.map(i=>d[i]);
+3: CINEMATIC`:``)+(q.slow>.5?`
+--- [assets/tours-BZ38cLVI.js] (333 lines, skipped 4 minified lines) ---
+2: attribute vec3 iPos; attribute vec3 iSize; attribute vec4 iPar; attribute vec3 iBld;
+3: varying vec3 vWP; varying vec3 vN; varying vec4 vPar;
+4: void main(){
+5:   vWP = position * iSize + iPos; vN = normal; vPar = iPar;
+6:   gl_Position = projectionMatrix * viewMatrix * vec4(vWP, 1.0);
+7: }`,`
+8: vec3 pal(float i){ return i < 0.5 ? vec3(1.0, 0.62, 0.30) : i < 1.5 ? vec3(0.25, 0.85, 1.0) : i < 2.5 ? vec3(1.0, 0.20, 0.55) : i < 3.5 ? vec3(0.30, 1.0, 0.45) : vec3(0.85, 0.95, 0.90); }
+9: // the light of the set at p: the tubes of the corridor, the lamps of the stairwell, and the local lamps
+10: vec3 setLight(vec3 p, vec3 n){
+11:   vec3 s = localLight(p, n);
+12:   if (p.x > 528.0 && p.x < 532.0 && p.z > -367.6 && p.z < -348.8 && p.y < 3.1) {              // corridor: a tube every 3.1 m
+13:     float k = floor((-350.6 - p.z) / 3.1 + 0.5);
+[Slice lines 2090..2155 of 4978 readable lines]
+1711: 		if (hard_shadow != 1.0 ) {
+1712: 			float distance = compare - distribution.x ;
+1713: 			float variance = max( 0.00000, distribution.y * distribution.y );
+1714: 			float softness_probability = variance / (variance + distance * distance );			softness_probability = clamp( ( softness_probability - 0.3 ) / ( 0.95 - 0.3 ), 0.0, 1.0 );			occlusion = clamp( max( hard_shadow, softness_probability ), 0.0, 1.0 );
+1715: 		}
+1716: 		return occlusion;
+1717: 	}
+1718: 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1719: 		float shadow = 1.0;
+1720: 		shadowCoord.xyz /= shadowCoord.w;
+1721: 		shadowCoord.z += shadowBias;
+1722: 		bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1723: 		bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1724: 		if ( frustumTest ) {
+1725: 		#if defined( SHADOWMAP_TYPE_PCF )
+1726: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1727: 			float dx0 = - texelSize.x * shadowRadius;
+1728: 			float dy0 = - texelSize.y * shadowRadius;
+1729: 			float dx1 = + texelSize.x * shadowRadius;
+1730: 			float dy1 = + texelSize.y * shadowRadius;
+1731: 			float dx2 = dx0 / 2.0;
+1732: 			float dy2 = dy0 / 2.0;
+1733: 			float dx3 = dx1 / 2.0;
+1734: 			float dy3 = dy1 / 2.0;
+1735: 			shadow = (
+1736: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 ), shadowCoord.z ) +
+1737: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy0 ), shadowCoord.z ) +
+1738: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy0 ), shadowCoord.z ) +
+1739: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy2 ), shadowCoord.z ) +
+1740: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy2 ), shadowCoord.z ) +
+1741: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy2 ), shadowCoord.z ) +
+1742: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, 0.0 ), shadowCoord.z ) +
+1743: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, 0.0 ), shadowCoord.z ) +
+1744: 				texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) +
+1745: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, 0.0 ), shadowCoord.z ) +
+1746: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, 0.0 ), shadowCoord.z ) +
+1747: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy3 ), shadowCoord.z ) +
+1748: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy3 ), shadowCoord.z ) +
+1749: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy3 ), shadowCoord.z ) +
+1750: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy1 ), shadowCoord.z ) +
+1751: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy1 ), shadowCoord.z ) +
+1752: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy1 ), shadowCoord.z )
+1753: 			) * ( 1.0 / 17.0 );
+1754: 		#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+1755: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1756: 			float dx = texelSize.x;
+1757: 			float dy = texelSize.y;
+1758: 			vec2 uv = shadowCoord.xy;
+1759: 			vec2 f = fract( uv * shadowMapSize + 0.5 );
+1760: 			uv -= f * texelSize;
+1761: 			shadow = (
+1762: 				texture2DCompare( shadowMap, uv, shadowCoord.z ) +
+1763: 				texture2DCompare( shadowMap, uv + vec2( dx, 0.0 ), shadowCoord.z ) +
+1764: 				texture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ) +
+1765: 				texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ) +
+1766: 				mix( texture2DCompare( shadow
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,161 @@
+=== CODE DIGEST: dafeiyu-live3d-an-interactive-undersea-character ===
+Files: 58 | Total Bytes: 4110336 (4014.0 KB) | Lines: 4396 | Minified: false
+Engines: Three.js (187), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=99, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.7KB), __origin__/https:/gordensun.github.io/2ba79a43-fc46-4c24-8f41-ad470b644144 (22.7KB), __origin__/https:/gordensun.github.io/322b0881-4598-482e-8dcf-a27ec3586dce (14.4KB), __origin__/https:/gordensun.github.io/3962d3b2-f2df-4edb-a08d-14ac193ebe0b (16.0KB), __origin__/https:/gordensun.github.io/59797121-820e-4010-a5f4-872fcd3fe206 (279.1KB), __origin__/https:/gordensun.github.io/6ce383e7-3e6a-4033-8626-903781acc3b3 (26.5KB), __origin__/https:/gordensun.github.io/cccd24a6-c50d-40e2-87c0-a582e3b585a1 (22.2KB), __origin__/https:/gordensun.github.io/e1a9ee21-eb74-4e72-bf68-373917318173 (102.7KB), __origin__/https:/gordensun.github.io/fab9dde8-e9eb-485a-b092-cf533bd2e9d6 (19.4KB), __origin__/https:/gordensun.github.io/fda066cb-cf70-427d-af6c-2aae90d57412 (40.4KB), app.js (908.9KB), assets/audio/ball_dodge.mp3 (19.8KB), assets/audio/ball_hit.mp3 (19.8KB), assets/audio/bow.mp3 (11.9KB), assets/audio/cheer.mp3 (17.5KB), assets/audio/cry.mp3 (16.8KB), assets/audio/dance.mp3 (17.5KB), assets/audio/dance2.mp3 (19.3KB), assets/audio/dizzy.mp3 (16.8KB), assets/audio/feed_full.mp3 (20.7KB), assets/audio/feed1.mp3 (14.0KB), assets/audio/feed2.mp3 (14.8KB), assets/audio/fin1.mp3 (15.0KB), assets/audio/fin2.mp3 (18.9KB), assets/audio/flip.mp3 (13.5KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4301 readable lines]
+--- [index.html] (64 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="zh-CN">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+6: <title>大肥鱼 Live3D · 海底互动乐园</title>
+7: <meta name="description" content="用 Tripo 3D 做的大肥鱼互动乐园：眼睛跟着鼠标转，头发尾巴会飘，可以摸头、拽尾巴、拔呆毛、拖着饭团喂她、换装、跳舞。">
+8: <meta property="og:title" content="大肥鱼 Live3D · 海底互动乐园">
+9: <meta property="og:description" content="摸摸头、拽拽尾巴、拖一个饭团喂她，和大肥鱼一起玩吧！">
+10: <meta property="og:image" content="assets/cover.jpg">
+11: <link rel="icon" href="assets/icon.png">
+12: <link rel="stylesheet" href="css/style.css">
+13: </head>
+14: <body>
+15: <div id="sea"><div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div></div>
+16: <canvas id="c"></canvas>
+17: 
+18: <div id="bubble" class="hide"><span id="bubbleText"></span></div>
+19: 
+20: <header id="title">
+21:   <div class="logo">大肥鱼<b>Live3D</b>乐园</div>
+22:   <div class="sub">Made with Tripo 3D · 眼睛会跟着你转哦</div>
+23:   <div id="love" title="好感度"><span class="hearts"><i></i></span><em id="loveLv">初次见面</em></div>
+24: </header>
+25: 
+26: <div id="toolbar">
+27:   <button id="btnMusic" class="round" title="背景音乐">音乐</button>
+28:   <button id="btnAuto" class="round" title="自动表演">表演</button>
+29:   <button id="btnPhoto" class="round" title="拍照">拍照</button>
+30:   <button id="btnChar" class="round on" title="切换成年版 / Q版" style="display:none">Q版</button>
+31:   <button id="btnReset" class="round" title="回到正面">正面</button>
+32: </div>
+33: 
+34: <aside id="panel">
+35:   <nav id="tabs">
+36:     <button data-tab="act" class="on">动作</button>
+37:     <button data-tab="exp">表情</button>
+38:     <button data-tab="outfit">换装</button>
+39:     <button data-tab="prop">玩耍</button>
+40:   </nav>
+41:   <div class="page on" id="tab-act"></div>
+42:   <div class="page" id="tab-exp"></div>
+43:   <div class="page" id="tab-outfit"></div>
+44:   <div class="page" id="tab-prop"></div>
+45: </aside>
+46: 
+47: <div id="hint">拖空白处旋转 · 滚轮 / 双指缩放 · 摸头、戳脸、拽尾巴、拔呆毛、拉头发、挠肚子、击掌都可以试试</div>
+48: <div id="toast" class="hide"></div>
+49: 
+50: <div id="loader">
+51:   <div class="card">
+52:     <img src="assets/icon.png" alt="" class="avatar">
+53:     <h1>大肥鱼 Live3D 乐园</h1>
+54:     <p class="tip">模型、骨骼、部件分割、舞蹈动作、换装和道具都由 Tripo 3D 生成</p>
+55:     <div class="bar"><i id="barFill"></i></div>
+56:     <p id="loadText">正在游进来…</p>
+57:     <button id="btnStart" class="hide">点我进入（会有声音）</button>
+58:   </div>
+59: </div>
+60: 
+61: <script type="module" src="app.js?v=11281006"></script>
+62: </body>
+63: </html>
+64: 
+[Slice lines 1806..1871 of 4301 readable lines]
+1743: 	return 2.0 * rgb.xyz - 1.0;
+1744: }
+1745: const float PackUpscale = 256. / 255.;const float UnpackDownscale = 255. / 256.;const float ShiftRight8 = 1. / 256.;
+1746: const float Inv255 = 1. / 255.;
+1747: const vec4 PackFactors = vec4( 1.0, 256.0, 256.0 * 256.0, 256.0 * 256.0 * 256.0 );
+1748: const vec2 UnpackFactors2 = vec2( UnpackDownscale, 1.0 / PackFactors.g );
+1749: const vec3 UnpackFactors3 = vec3( UnpackDownscale / PackFactors.rg, 1.0 / PackFactors.b );
+1750: const vec4 UnpackFactors4 = vec4( UnpackDownscale / PackFactors.rgb, 1.0 / PackFactors.a );
+1751: vec4 packDepthToRGBA( const in float v ) {
+1752: 	if( v <= 0.0 )
+1753: 		return vec4( 0., 0., 0., 0. );
+1754: 	if( v >= 1.0 )
+1755: 		return vec4( 1., 1., 1., 1. );
+1756: 	float vuf;
+1757: 	float af = modf( v * PackFactors.a, vuf );
+1758: 	float bf = modf( vuf * ShiftRight8, vuf );
+1759: 	float gf = modf( vuf * ShiftRight8, vuf );
+1760: 	return vec4( vuf * Inv255, gf * PackUpscale, bf * PackUpscale, af );
+1761: }
+1762: vec3 packDepthToRGB( const in float v ) {
+1763: 	if( v <= 0.0 )
+1764: 		return vec3( 0., 0., 0. );
+1765: 	if( v >= 1.0 )
+1766: 		return vec3( 1., 1., 1. );
+1767: 	float vuf;
+1768: 	float bf = modf( v * PackFactors.b, vuf );
+1769: 	float gf = modf( vuf * ShiftRight8, vuf );
+1770: 	return vec3( vuf * Inv255, gf * PackUpscale, bf );
+1771: }
+1772: vec2 packDepthToRG( const in float v ) {
+1773: 	if( v <= 0.0 )
+1774: 		return vec2( 0., 0. );
+1775: 	if( v >= 1.0 )
+1776: 		return vec2( 1., 1. );
+1777: 	float vuf;
+1778: 	float gf = modf( v * 256., vuf );
+1779: 	return vec2( vuf * Inv255, gf );
+1780: }
+1781: float unpackRGBAToDepth( const in vec4 v ) {
+1782: 	return dot( v, UnpackFactors4 );
+1783: }
+1784: float unpackRGBToDepth( const in vec3 v ) {
+1785: 	return dot( v, UnpackFactors3 );
+1786: }
+1787: float unpackRGToDepth( const in vec2 v ) {
+1788: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1789: }
+1790: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1791: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1792: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1793: }
+1794: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1795: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1796: }
+1797: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1798: 	return ( viewZ + near ) / ( near - far );
+1799: }
+1800: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1801: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1802: 	
+1803: 		return depth * ( far - near ) - far;
+1804: 	#else
+1805: 		return depth * ( near - far ) - near;
+1806: 	#endif
+1807: }
+[Slice lines 4236..4301 of 4301 readable lines]
+4180: 	const float samples = float( VSM_SAMPLES );
+4181: 	float mean = 0.0;
+4182: 	float squared_mean = 0.0;
+4183: 	float uvStride = samples <= 1.0 ? 0.0 : 2.0 / ( samples - 1.0 );
+4184: 	float uvStart = samples <= 1.0 ? 0.0 : - 1.0;
+4185: 	for ( float i = 0.0; i < samples; i ++ ) {
+4186: 		float uvOffset = uvStart + i * uvStride;
+4187: 		#ifdef HORIZONTAL_PASS
+4188: 			vec2 distribution = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( uvOffset, 0.0 ) * radius ) / resolution ).rg;
+4189: 			mean += distribution.x;
+4190: 			squared_mean += distribution.y * distribution.y + distribution.x * distribution.x;
+4191: 		#else
+4192: 			float depth = texture2D( shadow_pass, ( gl_FragCoord.xy + vec2( 0.0, uvOffset ) * radius ) / resolution ).r;
+4193: 			mean += depth;
+4194: 			squared_mean += depth * depth;
+4195: 		#endif
+4196: 	}
+4197: 	mean = mean / samples;
+4198: 	squared_mean = squared_mean / samples;
+4199: 	float std_dev = sqrt( max( 0.0, squared_mean - mean 
+... [digest truncated at 8.2 KB]

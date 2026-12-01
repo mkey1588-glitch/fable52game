@@ -1,0 +1,117 @@
+=== CODE DIGEST: ryu ===
+Files: 117 | Total Bytes: 19609215 (19149.6 KB) | Lines: 67991 | Minified: false
+Engines: Three.js (160), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=12, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (1.5KB), .gitignore (0.2KB), audio.html (14.2KB), CONTRACT.md (9.0KB), dist/ryu_lite.html (6536.6KB), dist/ryu.html (6536.6KB), docs/ARCHITECTURE.md (4.9KB), docs/film-sheet.jpg (985.6KB), docs/stills/dusk.jpg (242.7KB), docs/stills/eye.jpg (274.3KB), docs/stills/hero.jpg (280.4KB), docs/stills/joy.jpg (123.3KB), docs/stills/storm.jpg (120.2KB), docs/stills/sweep.jpg (191.9KB), docs/stills/town.jpg (279.5KB), docs/WORKFLOW.md (6.0KB), LICENSE (1.0KB), package.json (0.7KB), player/player.html (2.4KB), README.md (10.5KB), src/assets/clawd/clawd.glb (1380.5KB), src/assets/clawd/clawd.js (8.2KB), src/assets/clawd/emotions/angry.json (0.6KB), src/assets/clawd/emotions/cheeky.json (0.4KB), src/assets/clawd/emotions/curious.json (0.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+16: const DEG = Math.PI / 180;
+17: const EYE_RZ = 0.092;
+18: const BLINKABLE = ['eye_', 'eyeWhite_', 'eyeStar_', 'eyeHeart_', 'eyeSpiral_'];
+19: const LOOK = [['eye', 0.035], ['brow', 0.028], ['mouth', 0.018], ['tongue', 0.018], ['', 0.012]];
+20: const SUB_OFF = ['_hl2', '_tongue'];          // sub-parts hidden unless an emotion's "sub" turns them on
+21: const hlV = (lid) => Math.min(0.45 * EYE_RZ, EYE_RZ * (1 - 0.9 * lid) - 0.22 * EYE_RZ);
+22: const lerp = (a, b, t) => a + (b - a) * t;
+25: export function makeMaterials() {
+26:   const P = (o) => new THREE.MeshPhysicalMaterial(o);
+27:   const decal = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 };
+45: export async function loadClawd(url = new URL('./clawd.glb', import.meta.url).href,
+47:   const getJson = (n) => emotionsData ? Promise.resolve(emotionsData[n])
+50:   const emotions = {};
+55:   const nodes = {};
+74:   const partSpec = (emo, p) => {
+79:   const subOn = (emo, name) => emo.sub?.[name] ?? !SUB_OFF.some(e => name.endsWith(e));
+81:   function setEmotion(name, opts = {}) {
+85:     const st = { parts: {}, subs: {}, twitchEye: (t < 0.5 || !B ? A : B).twitchEye || 'eye_L' };
+90:         const morph = {};
+101:   function applyFace({ blink = 0, lookX = 0, lookY = 0, twitch = 0 }) {
+105:       const morph = { ...s.morph };
+126:   function pose({ armL: aL = 0, armR: aR = 0, squash = 0, squashXZ = null, lean = 0, turn = 0, tilt = 0, blink = 0, lookX = 0, lookY = 
+135:   const emotionPose = (name) => ({ ...(emotions[name]?.pose || {}) });
+10: export const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+11: export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+12: export const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+13: export const lerp = (a, b, k) => a + (b - a) * k;
+16: export function rng(seed) {
+22: export function fft(re, im) {
+35: function periodicNoise(n, sr, slope, lo, hi, r) {
+47: export function createKit(ctx, { seed = 3232 } = {}) {
+51:   const K = { ctx, sr, r };
+109:   const mkNoise = (slope, lo, hi) => { const b = ctx.createBuffer(2, NN, sr); for (let c = 0; c < 2; c++) b.copyToChannel(periodicNoise
+175:   const PIANO = K.wave([1, 0.5, 0.28, 0.17, 0.1, 0.07, 0.045, 0.03, 0.02]);
+176:   const MELLOW = K.wave([1, 0.32, 0.12, 0.05, 0.02]);
+235:   const VOWELS = { a: [[800, 1, 7], [1150, 0.55, 8], [2900, 0.12, 10]], o: [[480, 1, 6], [820, 0.45, 8], [2830, 0.07, 10]], u: [[330, 1
+303:   const FLUTE = K.wave([1, 0.32, 0.16, 0.05, 0.025]);
+12: const db = (x) => 20 * Math.log10(Math.max(x, 1e-12));
+13: const lufs = (ms) => -0.691 + 10 * Math.log10(Math.max(ms, 1e-20));
+16: function kCoefs(sr) {
+19:   const s1 = { b: [(Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0], a: [2 * (K * K - 1) / a0, (1 
+24: function biquad(x, { b, a }) {
+30: function chunkPower(L, R, sr) {
+36: export function loudness(L, R, sr) {
+44:   const LRA = sg.length ? sg[Math.floor(0.95 * (sg.length - 1))] - sg[Math.floor(0.1 * (sg.length - 1))] : 0;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1160 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "./vendor/three/build/three.module.js",
+4:   "three/addons/": "./vendor/three/examples/jsm/"
+5: } }
+6: 
+--- [index.html <script #2>] (19 lines, skipped 0 minified lines) ---
+1: 
+2: // Live scrub: ?t=12.5 | ?f=300 | ?shot=s16 (or s16@0 / s16@1) | ?scale=1 (full 1080p; default 2 = 960x540) | ?play=1
+3: // Debug: ?cam=x,y,z&at=x,y,z&fov=40 | ?groups=town,sea | ?labels=1 | ?dragon=0 (skip a department) | ?render=1 (headless)
+4: import { boot } from './src/main.js';
+5: import { liveUI } from './src/ui.js';
+6: const q = new URLSearchParams(location.search);
+7: const scale = +(q.get('scale') || (q.has('render') ? 1 : 2));
+8: window.__mc = { ready: null, error: null };
+9: window.__mc.ready = (async () => {
+10:   try {
+11:     const mc = await boot({ scale, query: q });
+12:     Object.assign(window.__mc, mc);
+13:     document.getElementById('mc-boot').remove();
+14:     if (!q.has('render')) { window.__ui = liveUI(mc, q); }
+15:     else document.body.appendChild(mc.canvas);
+16:     return true;
+17:   } catch (e) { window.__mc.error = String(e && e.stack || e); document.getElementById('mc-boot').textContent = 'boot failed: ' + e; console.error(e); throw e; }
+18: })();
+19: 
+--- [src/assets/clawd/clawd.js] (139 lines, skipped 0 minified lines) ---
+1: // Soft Clawd for three.js (0.160, 'three' + 'three/addons/' from the importmap).
+2: //   import { loadClawd } from '../../mascot/clawd.js';
+3: //   const clawd = await loadClawd();                 // default: mascot/clawd.glb next to this file
+4: //   scene.add(clawd.root);
+5: //   clawd.setEmotion('panic');                       // instant switch
+6: //   clawd.setEmotion('smug', { mix: 'happy', t: 0.3 }); // blend two emotions (morphs/transforms of shared parts)
+7: //   clawd.pose({ armL: 40, armR: 40, squash: 0.1, blink: 0.0, lookX: 0.3 });
+8: // Conventions: units = body width 1.0 (scale clawd.root as needed), feet at y = 0, body centred on x/z, the face
+9: // looks toward +Z, +Y up. "L"/"R" in node names = the viewer's left/right (x < 0 is L).
+10: // setEmotion() stores the face state; pose() is absolute — a pure function of its arguments on top of the current
+11: // emotion (no time, no accumulation, no randomness). Per frame: setEmotion(...) then pose(...).
+12: // Emotions = mascot/emotions/<name>.json (shared with the Blender builder mascot/clawd.py).
+13: import * as THREE from 'three';
+14: import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+15: 
+16: const DEG = Math.PI / 180;
+17: const EYE_RZ = 0.092;
+18: const BLINKABLE = ['eye_', 'eyeWhite_', 'eyeStar_', 'eyeHeart_', 'eyeSpiral_'];
+19: const LOOK = [['eye', 0.035], ['brow', 0.028], ['mouth', 0.018], ['tongue', 0.018], ['', 0.012]];
+20: const SUB_OFF = ['_hl2', '_tongue'];          // sub-parts hidden unless an emotion's "sub" turns them on
+21: const hlV = (lid) => Math.min(0.45 * EYE_RZ, EYE_RZ * (1 - 0.9 * lid) - 0.22 * EYE_RZ);
+22: const lerp = (a, b, t) => a + (b - a) * t;
+23: 
+24: // Soft terracotta vinyl (matches mascot/model-sheet.jpg); colours are sRGB hex.
+25: export function makeMaterials() {
+26:   const P = (o) => new THREE.MeshPhysicalMaterial(o);
+27:   const decal = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 };
+28:   return {
+29:     clawd_body: P({ color: 0xD97757, roughness: 0.52, metalness: 0, specularIntensity: 0.45, clearcoat: 0.18, clearcoatRoughness: 0.42,
+30:       sheen: 0.5, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xFFB59A), envMapIntensity: 0.5 }),
+31:     clawd_ink: P({ color: 0x1E1612, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.08, ...decal }),
+32:     clawd_shine: P({ color: 0xFFFFFF, roughness: 0.3, emissive: 0xFFFFFF, emissiveIntensity: 0.35, ...decal }),
+33:     clawd_blush: P({ color: 0xEE8C7C, r
+... [digest truncated at 8.2 KB]

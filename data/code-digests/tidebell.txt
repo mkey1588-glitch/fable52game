@@ -1,0 +1,205 @@
+=== CODE DIGEST: tidebell ===
+Files: 1 | Total Bytes: 3184302 (3109.7 KB) | Lines: 5636 | Minified: true
+Engines: Three.js (170), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=37, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (3109.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5493 readable lines]
+--- [index.html <script #1>] (1017 lines, skipped 0 minified lines) ---
+1: {
+2:  "anemone": {
+3:   "max": [
+4:    0.495,
+5:    0.488,
+6:    0.78
+7:   ],
+8:   "min": [
+9:    -0.56,
+10:    -0.495,
+11:    0
+12:   ],
+13:   "tris": 2796
+14:  },
+15:  "angler": {
+16:   "lure": [
+17:    0.94,
+18:    0,
+19:    0.56
+20:   ],
+21:   "max": [
+22:    0.994,
+23:    0.358,
+24:    0.789
+25:   ],
+26:   "min": [
+27:    -0.864,
+28:    -0.358,
+29:    -0.395
+30:   ],
+31:   "tris": 1366
+32:  },
+33:  "basalt": {
+34:   "max": [
+35:    3.133,
+36:    2.838,
+37:    7.302
+38:   ],
+39:   "min": [
+40:    -3.133,
+41:    -2.838,
+42:    -0.5
+43:   ],
+44:   "tris": 888
+45:  },
+46:  "clam": {
+47:   "max": [
+48:    0.723,
+49:    0.291,
+50:    0.501
+51:   ],
+52:   "min": [
+53:    -0.723,
+54:    -0.291,
+55:    0.03
+56:   ],
+57:   "tris": 520
+58:  },
+59:  "column": {
+60:   "colliders": [
+61:    [
+62:     0,
+63:     0,
+64:     1,
+[Slice lines 2307..2372 of 5493 readable lines]
+1292: 		#if ( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS )
+1293: 		#define SPOT_LIGHT_MAP_INDEX UNROLLED_LOOP_INDEX
+1294: 		#elif ( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS )
+1295: 		#define SPOT_LIGHT_MAP_INDEX NUM_SPOT_LIGHT_MAPS
+1296: 		#else
+1297: 		#define SPOT_LIGHT_MAP_INDEX ( UNROLLED_LOOP_INDEX - NUM_SPOT_LIGHT_SHADOWS + NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS )
+1298: 		#endif
+1299: 		#if ( SPOT_LIGHT_MAP_INDEX < NUM_SPOT_LIGHT_MAPS )
+1300: 			spotLightCoord = vSpotLightCoord[ i ].xyz / vSpotLightCoord[ i ].w;
+1301: 			inSpotLightMap = all( lessThan( abs( spotLightCoord * 2. - 1. ), vec3( 1.0 ) ) );
+1302: 			spotColor = texture2D( spotLightMap[ SPOT_LIGHT_MAP_INDEX ], spotLightCoord.xy );
+1303: 			directLight.color = inSpotLightMap ? directLight.color * spotColor.rgb : directLight.color;
+1304: 		#endif
+1305: 		#undef SPOT_LIGHT_MAP_INDEX
+1306: 		#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS )
+1307: 		spotLightShadow = spotLightShadows[ i ];
+1308: 		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] ) : 1.0;
+1309: 		#endif
+1310: 		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+1311: 	}
+1312: 	#pragma unroll_loop_end
+1313: #endif
+1314: #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
+1315: 	DirectionalLight directionalLight;
+1316: 	#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+1317: 	DirectionalLightShadow directionalLightShadow;
+1318: 	#endif
+1319: 	#pragma unroll_loop_start
+1320: 	for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
+1321: 		directionalLight = directionalLights[ i ];
+1322: 		getDirectionalLightInfo( directionalLight, directLight );
+1323: 		#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
+1324: 		directionalLightShadow = directionalLightShadows[ i ];
+1325: 		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+1326: 		#endif
+1327: 		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+1328: 	}
+1329: 	#pragma unroll_loop_end
+1330: #endif
+1331: #if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )
+1332: 	RectAreaLight rectAreaLight;
+1333: 	#pragma unroll_loop_start
+1334: 	for ( int i = 0; i < NUM_RECT_AREA_LIGHTS; i ++ ) {
+1335: 		rectAreaLight = rectAreaLights[ i ];
+1336: 		RE_Direct_RectArea( rectAreaLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+1337: 	}
+1338: 	#pragma unroll_loop_end
+1339: #endif
+1340: #if defined( RE_IndirectDiffuse )
+1341: 	vec3 iblIrradiance = vec3( 0.0 );
+1342: 	vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
+1343: 	#if defined( USE_LIGHT_PROBES )
+1344: 		irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );
+1345: 	#endif
+1346: 	#if ( NUM_HEMI_LIGHTS > 0 )
+1347: 		#pragma unroll_loop_start
+1348: 		for ( int i = 0; i < NUM_HEMI_LIGHTS; i ++ ) {
+1349: 			irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );
+1350: 		}
+1351: 		#pragma unroll_loop_end
+1352: 	#endif
+1353: #endif
+1354: #if defined( RE_IndirectSpecular )
+1355: 	vec3 radiance = vec3( 0.0 );
+1356: 	vec3 clearcoatRadiance = vec3( 0.0 );
+[Slice lines 5428..5493 of 5493 readable lines]
+4420:   float l = max(c.r, max(c.g, c.b));
+4421:   gl_FragColor = vec4(c * smoothstep(uThreshold, uThreshold * 2.2, l), 1.0);
+4422: }`,Uh=`
+4423: uniform sampler2D tSrc;
+4424: uniform vec2 uDir;
+4425: varying vec2 vUv;
+4426: void main() {
+4427:   vec3 c = texture2D(tSrc, vUv).rgb * 0.227027;
+4428:   c += (texture2D(tSrc, vUv + uDir * 1.3846).rgb + texture2D(tSrc, vUv - uDir * 1.3846).rgb) * 0.316216;
+4429:   c += (texture2D(tSrc, vUv + uDir * 3.2308).rgb + texture2D(tSrc, vUv - uDir * 3.2308).rgb) * 0.070270;
+4430:   gl_FragColor = vec4(c, 1.0);
+4431: }`,Fh=`
+4432: uniform sampler2D tScene;
+4433: uniform sampler2D tShafts;
+4434: uniform sampler2D tBloom0;
+4435: uniform sampler2D tBloom1;
+4436: uniform sampler2D tBloom2;
+4437: uniform sampler2D tBloom3;
+4438: uniform float uTime;
+4439: uniform float uExposure;
+4440: uniform float uPressure;   // 0..1 hull strain: darkens and reddens the frame edge
+4441: uniform float uFlash;      // bell awakening flash
+4442: uniform vec3 uFlashCol;
+4443: uniform float uFade;       // 0 = black
+4444: varying vec2 vUv;
+4445: vec3 aces(vec3 x) {
+4446:   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+4447: }
+4448: vec3 sampleScene(vec2 uv) {
+4449:   vec3 c = texture2D(tScene, uv).rgb;
+4450:   if (any(isnan(c))) c = vec3(0.0);
+4451:   return c + texture2D(tShafts, uv).rgb;
+4452: }
+4453: void main() {
+4454:   vec2 uv = vUv;
+4455:   vec2 c = uv - 0.5;
+4456:   float r2 = dot(c, c);
+4457:   uv += vec2(sin(uv.y * 26.0 + uTime * 1.1), cos(uv.x * 22.0 + uTime * 0.9)) * 0.0007 * (1.0 + uPressure * 4.0);
+4458:   vec2 ca = c * r2 * (0.012 + uPressure * 0.03);
+4459:   vec3 col = vec3(sampleScene(uv + ca).r, sampleScene(uv).g, sampleScene(uv - ca).b);
+4460:   vec3 bloom = texture2D(tBloom0, uv).rgb * 0.5 + texture2D(tBloom1, uv).rgb * 0.5 + texture2D(tBloom2, uv).rgb * 0.45 + texture2D(tBloom3, uv).rgb * 0.4;
+4461:   col += bloom * 0.55;
+4462:   col += uFlashCol * uFlash * (0.25 + 0.75 * smoothstep(0.7, 0.0, sqrt(r2)));
+4463:   col *= uExposure;
+4464:   col = aces(col);
+4465:   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+4466:   col = max(mix(vec3(l), col, 1.12), 0.0);
+4467:   col = mix(col, col * vec3(0.92, 1.0, 1.06), 0.5);
+4468:   float vig = smoothstep(0.85, 0.2, sqrt(r2) * (1.0 + uPressure * 0.5));
+4469:   col *= mix(0.55 - uPressure * 0.35, 1.0, vig);
+4470:   col = mix(col, col * vec3(1.3, 0.55, 0.5), uPressure * (1.0 - vig) * 0.8);
+4471:   col = pow(col, vec3(1.0 / 2.2));
+4472:   float grain = fract(sin(dot(gl_FragCoord.xy + uTime * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+4473:   col += grain * 0.018;
+4474:   gl_FragColor = vec4(col * uFade, 1.0);
+4476: /*! Bundled license information:
+4477: 
+4478: three/build/three.module.js:
+4479:   (**
+4480:    * @license
+4481:    * Copyright 2010-2024 Three.js Authors
+4482:    * SPDX-License-Identifier: MIT
+4483:    *)
+4484: */
+4485: 

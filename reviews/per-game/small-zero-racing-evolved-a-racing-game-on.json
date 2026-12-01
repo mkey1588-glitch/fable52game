@@ -1,0 +1,54 @@
+{
+  "slug": "small-zero-racing-evolved-a-racing-game-on",
+  "title": "Small Zero: Racing Evolved — a racing game on Spawn",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "Spawn平台Next.js镜像缺包，实测卡死Not found与加载圈无法游玩。",
+  "codeReview": {
+    "architecture": "镜像共抓取 60 个文件（静态分析总计约 13.4 MB，代码均经过高度混淆压缩），外层为 Spawn 平台的 Next.js / React 运行时外壳（包含 `_ready/early-plate.js`、`GeistPixel`/`SpawnBounce` 字体与多个 `_next/static/immutable/chunks/*.js` 分包），结合 `core/_/cdn/` 下的二进制资产与 `box.glb.arrays.13.9` 等资源，底层拟调用 WebGPU、Canvas 2D 与 Web Audio API 驱动 3D 赛车场景。",
+    "strengths": [
+      "基础运行时防护相对齐全：静态检测显示打包产物中包含帧间隔钳制（`dtClamp=true`）、窗口可见性暂停（`visibilityPause=true`）、静音开关（`mute=true`）、`localStorage` 存取及 7 处 `dispose()` 清理逻辑。",
+      "平台框架预置了较完整的设备兼容探测与外链引导层，包含针对移动端 WebView、触摸输入与指针锁定的识别逻辑。"
+    ],
+    "issues": [
+      "关键构建分包与平台核心接口大量缺失：`manifest.status` 为 `partial_assets`，本地运行时请求 `/core/eb53b6e4-689b-4550-b3e0-3971d7acc98b`、`/api/session/grant`、`/api/t` 以及 4 个核心 JS 分包（`7pplkvrnlm.js`、`qbo4uckbde.js`、`l0ft7s8hm2.js`、`g50meyn10r.js`）全部返回 404，触发 `?spawnReask=1/2` 重试后依旧失败，核心赛车业务脚本未能加载。",
+      "静态检查存在工程隐患：缺少固定物理步长（`fixedStep=false`）与高分屏 DPR 限制（`dprClamp=false`），同时启用了 `pointerLock` 但未捕获 `pointerlockerror` 异常。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态虽记录为 `playable_with_warnings`（平台外壳空转 63 FPS、`nonBlankPct` 因深蓝背景呈现 100%），但因关键 Next.js chunk 与 `/core/` 会话接口 404，页面自始至终未能渲染任何 3D 赛车画布，像素变化率 `pixelDiffPct` 为 0。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致：全屏为深藏青色空白背景，左上角隐约可见黑色 `Not found` 报错文本，画面正中停留着白色像素风加载圆点与灰色 `Small Zero: Racing Evolved` 标题，右侧仅能看到 Spawn 平台的三个悬浮功能图标，无任何赛车 HUD 或赛道画面。",
+    "gameplayAndFeel": "由于 Spawn 平台强绑定动态路由鉴权与懒加载分包，离线本地环境下完全卡死在加载页，无法触发发车、转向、物理碰撞或音频播放，实际可玩体验为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离对 Spawn 平台 `/api/session/grant`、`/core/<uuid>` 及在线鉴权校验的强依赖，将赛车游戏本身打包为不依赖平台后端的独立静态构建产物。",
+      "补齐缺失的 4 个核心 JS chunk（`7pplkvrnlm.js` 等），并在资源加载失败时于界面直接展示明确错误与离线重试入口，替代当前隐蔽的 `Not found`。"
+    ],
+    "midTermP1": [
+      "补充固定时间步长（`fixedStep`）赛车物理循环与 DPR 上限约束（建议不超过 2.0），确保 WebGPU 3D 渲染与车辆操控在不同刷新率显示器下保持一致。",
+      "为 `pointerLock` 补充 `pointerlockerror` 兜底处理，避免浏览器拦截鼠标锁定时导致视角操控失灵。"
+    ],
+    "longTermP2": [
+      "支持将独立赛车核心导出为标准开源仓库或轻量单页包，方便脱离托管平台进行多端分发与性能基准对比测试。",
+      "在单机竞速基础上增加赛道计时排行榜、AI 对手配置与可调画质档位，完整呈现作者对 Fable 5.2 基准测试的工程实力。"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+=== CODE DIGEST: age-of-epochs-a-holiday-break-game ===
+Files: 45 | Total Bytes: 8945705 (8736.0 KB) | Lines: 47995 | Minified: false
+Engines: Three.js, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=true, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=true, cam=true, innerHTML=60, eval=false
+File Tree (top 25): index.html (2.4KB), __origin__/https:/ageofepochs.com/6653bc00-ebc8-4d2c-b4ba-05d531600d85 (10.3KB), ai-scripts/boomer.js (0.9KB), ai-scripts/rusher.js (1.0KB), ai-scripts/turtle.js (0.9KB), js/ai.js (167.6KB), js/aiscript-ui.js (7.1KB), js/aiscript.js (11.7KB), js/audio.js (70.3KB), js/boot.js (1.0KB), js/chat.js (6.1KB), js/commands.js (77.0KB), js/core.js (117.3KB), js/determinism.js (26.7KB), js/entities.js (6.6KB), js/init.js (85.3KB), js/input.js (100.2KB), js/iso.js (5.5KB), js/lobby.js (33.8KB), js/lockstep.js (36.9KB), js/logic.js (223.9KB), js/loop.js (27.5KB), js/map.js (14.3KB), js/net-sync.js (2.7KB), js/net.js (47.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: function aiScale(){return MAP/60;}
+9: function aiProbe(k){let p=window.__aiProbe||(window.__aiProbe={});p[k]=(p[k]||0)+1;}
+18: const AI_GARRISON_HOLD_TICKS = T30(360); // ~12s at 30 ticks/sec: stay hidden briefly after the last hit
+19: const AI_BASE_ALARM_RADIUS = 18; // tiles from TC center (scaled by aiScale) that count as "home"
+20: function updateAIGarrisonReaction(ai){
+92: const AI_SHELTER_R=8, AI_RELEASE_R=12;
+93: function aiShelterPass(ai){
+117: function aiMilitiaThreat(ai){
+135: function tryAIMilitiaResponse(ai){
+158: function updateAI(ai){
+240: function huntAIBears(ai,mils){
+269: function rescueTrappedAIVillagers(ai,aiTC,vils,profile){
+291: function aiVisibleEnemies(ai,pred){
+302: function getSpottedEnemies(ai){
+306: function updateAIIntel(ai,aiTC){
+369: function aiIdleResearchBuilding(team,key,used){
+376: function planAIAgeUp(ai,aiTC,vils,profile){
+406: function aiEcoFund(ai,profile,skipBastion){
+443: function aiEcoFundClear(ai,profile,cost,skipBastion){
+451: function aiCanAffordBoth(team,a,b){
+457: const AI_TECH_ORDER=['forging','scale_armor','fletching','wheelbarrow','double_bit_axe','horse_collar','gold_mining','iron_casting','bo
+458: function planAIResearch(ai,profile){
+486: function queueAIVillagers(ai,aiTC,vils,profile){
+505: const AI_HOUSE_AHEAD=10;   // the housing margin kept with wood to spare (profile.houseBuffer without)
+506: function ensureAIHousing(ai,aiTC,profile){
+522: const AI_DROP_COVER=10;  // a drop-off "covers" resource within this radius:
+524: const AI_MAX_LCAMP=3, AI_MAX_MCAMP=2;
+527: const AI_CAMP_LIVE_MIN=3;
+531: const AI_CAMP_SPACING=6;
+532: function planAIDropSites(ai,aiTC,vils,profile){
+540:   const campLive=(c,terrs)=>terrs.some(t=>countResourceTilesNear(t,c.x,c.y,4)>=AI_CAMP_LIVE_MIN);
+581: function planAITowers(ai,aiTC,vils,profile){
+614: function planAIWalls(ai,aiTC,vils,profile){
+790: function aiReserveGateRun(tiles,side,ok){
+810: function breachAIWallRing(ai,plan,aiTC){
+837: function terrainBarrier(x,y){
+846: function ringPieceAt(x,y,team){
+853: function wallTileSealed(pt,team){
+869: function ffBegin(){
+874: const ffCached=(gen,pass)=>(x,y)=>{if(x<0||y<0||x>=MAP||y>=MAP)return pass(x,y);const i=x+y*MAP; // (off the map: asked straight, never
+876: function aiBaseSealed(aiTC,radius,extraBlock){
+910: function armyCanReachEnemy(ai,aiTC){
+930: function computeAIWallRing(ai,tc,radius){
+940:   const GROW_CAP=4;
+968:   const SIDE_BAND=6;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4712 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: window.UI_VARIANT='mobile';
+--- [ai-scripts/boomer.js] (33 lines, skipped 0 minified lines) ---
+1: // AI script preset: everything after the first line is plain JSON (docs/ai-scripts.md)
+2: AI_SCRIPT_PRESETS["boomer"] =
+3: {
+4:   "name": "Boomer",
+5:   "about": "70 villagers and eco techs first; a knight-heavy Castle army at 50 villagers.",
+6:   "rules": [
+7:     {
+8:       "set": {
+9:         "maxVils": 70,
+10:         "armyPerVil": 0.3,
+11:         "armyReserve": 4,
+12:         "attackTick": 1200,
+13:         "targetFarms": 10,
+14:         "maxTowers": 1,
+15:         "techOrder": ["wheelbarrow", "horse_collar", "double_bit_axe", "gold_mining", "bow_saw", "heavy_plow", "forging", "scale_armor", "fletching", "iron_casting", "chain_mail", "bodkin_arrow", "ballistics", "masonry", "fortified_wall", "guilds"]
+16:       }
+17:     },
+18:     {
+19:       "when": [
+20:         { "age": 2 },
+21:         { "villagers": 50 }
+22:       ],
+23:       "set": {
+24:         "armyPerVil": 1,
+25:         "armyCap": 60,
+26:         "maxBarracks": 4,
+27:         "attackSize": 10,
+28:         "unitMix": { "knight": 3, "archer": 2, "spearman": 1 }
+29:       }
+30:     }
+31:   ]
+32: }
+33: 
+--- [ai-scripts/rusher.js] (39 lines, skipped 0 minified lines) ---
+1: // AI script preset: everything after the first line is plain JSON (docs/ai-scripts.md)
+2: AI_SCRIPT_PRESETS["rusher"] =
+3: {
+4:   "name": "Rusher",
+5:   "about": "Feudal at 16 villagers, three barracks, small early waves; Castle after minute 18.",
+6:   "rules": [
+7:     {
+8:       "set": {
+9:         "maxAge": 1,
+10:         "maxVils": 24,
+11:         "ageUpVils": [1, 16, 99],
+12:         "ageUpTick": [1, 1, 1],
+13:         "barracksVil": 4,
+14:         "maxBarracks": 3,
+15:         "darkAgeArmy": 5,
+16:         "ecoRatios": { "forage": 4, "chop": 4, "mine_gold": 5 },
+17:         "unitMix": { "militia": 2, "archer": 3, "spearman": 1 },
+18:         "counterPick": 0.3,
+19:         "techOrder": ["fletching", "forging", "wheelbarrow"],
+20:         "attackSize": 5,
+21:         "attackTick": 300,
+22:         "waveCooldown": 90,
+23:         "armyPerVil": 1.2,
+24:         "walls": false,
+25:         "maxTowers": 0
+26:       }
+27:     },
+28:     {
+[Slice lines 1979..2044 of 4712 readable lines]
+1874:   // Saving for the next age: bias gatherers toward the resources that age
+1875:   // actually COSTS. Gold always drops at the TC, so pointing more hands at
+1876:   // gold accrues the age price even with the gold camp unreachable — this is
+1877:   // what unlocks Castle-age units for the AI at all.
+1878:   if(ai.savingForAge){
+1879:     let next=teamAge[ai.team]+1;
+1880:     let cost=(AGES[next]&&AGES[next].cost)||{};
+1881:     if(cost.g&&store.gold<cost.g)   base.mine_gold=(base.mine_gold||1)+4;
+1882:     else if(base.mine_gold)         base.mine_gold=1;   // the age's gold (if any) is banked
+1883:     if(cost.f&&store.food<cost.f){ if(base.farm)base.farm+=2; base.forage=(base.forage||1)+2; }
+1884:     // don't keep pouring hands into wood/stone the age-up (food/gold) doesn't need — but only once wood is banked:
+1885:     // farms are reseeded with wood, and a dry woodline idled the farmers the age's food was waiting on (deadlock)
+1886:     if(base.chop&&store.wood>=150)base.chop=Math.max(1,Math.floor(base.chop/2));
+1887:     if(base.mine_stone)delete base.mine_stone;
+1888:   }
+1889:   // Dark Age: food and wood only (AoE2) — gold and stone buy nothing until Feudal; the starting gold covers the
+1890:   // token militia. Gatherers banked 300+ gold there while the Feudal food took 19 minutes.
+1891:   if(teamAge[ai.team]===0){ delete base.mine_gold; delete base.mine_stone; }
+1892:   // A deep bank keeps one hand at most: the rest gather what's actually short (19 000 banked food with ten farmers
+1893:   // still on it, and no wood for the houses the army needed).
+1894:   const DEEP={food:['farm','forage'],wood:['chop'],gold:['mine_gold'],stone:['mine_stone']};
+1895:   for(const k in DEEP) if(store[k]>AI_BANK_DEEP) for(const g of DEEP[k]) if(base[g]) base[g]=1;
+1896:   return base;
+1897: }
+1898: 
+1899: function countAIGatherers(vils){
+1900:   return vils.reduce((counts,v)=>{
+1901:     if(GATHER_TASKS[v.task])counts[v.task]=(counts[v.task]||0)+1;
+1902:     // Sheep-hunters carry no gather task (target-based) — credit them as
+1903:     // forage so the plan doesn't pile still more hands onto food.
+1904:     else if(v.target){ let t=entitiesById.get(v.target); if(t&&(t.utype==='sheep'||t.utype==='sheep_carcass'))count
+... [digest truncated at 8.2 KB]

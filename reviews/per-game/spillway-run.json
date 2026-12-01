@@ -1,0 +1,45 @@
+{
+  "slug": "spillway-run",
+  "title": "Spillway Run",
+  "categories": ["puzzle", "迷你高尔夫", "物理益智"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["SVG", "Web Audio API", "Vanilla JS"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "工业蓝图美学与 SVG 矢量质感堪称惊艳，可切换施工图纸叠加层颇具巧思。",
+  "codeReview": {
+    "architecture": "以 2 个未混淆文件构建（index.html 286.2KB / 906 行内嵌 Barlow Condensed 字体声明、复杂分层 SVG 球场与完整物理脚本；my-hole.svg 17.9KB 为对照蓝图）。渲染完全基于 DOM SVG（viewBox=\"0 0 1000 555\"），物理采用固定步长累加器（frame 中对 elapsed 做 0.12s 钳位并驱动固定 step 迭代），包含双遍线段墙体碰撞求解（bank）、圆形弹簧保险杠（springs）、周期性液压吊桥（updateBridge 的 smoothstep 运动与 matrix 透视投影）、加速传送带（onBelt）及 SVG 粒子池（splash/ripple）。指针瞄准通过 world.getScreenCTM().inverse() 实现跨分辨率坐标映射。",
+    "strengths": [
+      "独创「设计蓝图实时叠加（Blueprint Overlay，O 键切换 setOverlay）」功能，将 SVG 图纸层（#planLayer / #raisedPlan）与球场机关一一对齐，兼具交互式说明书与工程美学展示价值。",
+      "细节打磨扎实：Web Audio tone() 在 osc.onended 回调中主动断开节点防泄漏，监听 lostpointercapture 与 visibilitychange 自动取消误触瞄准，并尊重 prefers-reduced-motion 减少动画刺激。"
+    ],
+    "issues": [
+      "重度依赖 DOM SVG 滤镜（如 feTurbulence #papergrain）与大量波浪 <use> 节点，且每帧更新 SVG transform/d 属性，导致本地无头浏览器实测帧率降至 39 FPS，复杂设备下存在 SVG 栅格化开销瓶颈。",
+      "资源清单记录 1 处静态引用 404（%23n），虽然未影响本地实际运行，但需清理无效锚点引用；同时声音默认关闭（sound=false），部分玩家可能错过碰撞、传送带加速与入水音效反馈。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率 39 FPS（19 个 SVG 节点，非空白率 100%），Console/Page Error 与本地 404 均为 0。实测交互触发一次击球（STROKES 由 00 变为 01，球体移至左上弯道）及 Restart，pixelDiffPct 为 0.96%。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展现出极高水准的「PUTTWORKS MINI GOLF ARCADE」工业水利站视觉风格：深邃水绿色图纸底纹配以管道阀门、涡轮风扇、条纹传送带与立体水池剖面；顶部记分卡（STROKES / PAR 04 / BEST）、右侧「CADDIE NOTES / ROUTE GUIDE」撕页便签详尽图解高风险泄洪道与稳健绕行路线，底部状态条实时显示吊桥周期（BRIDGE • DOWN），字体对比度与排版秩序堪称教科书级。",
+    "gameplayAndFeel": "单洞 Par 4 的双路线博弈清晰有趣：走加速带抢过限时开启的吊桥（RISK）或沿上部安全通道借弹簧星形挡板反弹绕行（SAFE）。拉杆蓄力线、球杆退避动画与力道百分比指示手感细腻，但全作仅包含 1 个球洞，耐玩度受限。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化 SVG 渲染性能：将静态波浪纹理、背景网格与 papergrain 噪点合并预渲染为离屏位图或精简滤镜区域，力争将帧率从 39 FPS 提升至稳定 60 FPS。",
+      "修复打包脚本残留的 %23n 无效资源引用，并在首次击球时引导或默认在交互后安全解锁音频提示。"
+    ],
+    "midTermP1": [
+      "将当前单洞扩展为「WATERWORKS 主题 3–5 洞系列赛」（如水闸、虹吸管、分流堰等新机关），延续蓝图叠加机制。",
+      "为桌面端增加「预测第一段反弹辅助线（微弱虚线）」开关与更明显的吊桥倒计时蜂鸣/视觉闪烁预警。"
+    ],
+    "longTermP2": [
+      "抽象 SVG 球场几何配置（land/walls/belt/bridge JSON 化），允许玩家基于同一套物理内核与蓝图风格创作并分享自定义迷你高尔夫球洞。"
+    ]
+  }
+}

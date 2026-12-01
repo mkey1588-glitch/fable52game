@@ -1,0 +1,50 @@
+{
+  "slug": "a-claude-demo-you-can-walk-into",
+  "title": "A Claude demo you can walk into",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 claude.ai Cloudflare 反爬与 SPA 鉴权门控阻断，本地未抓到可运行源码且实测呈现 404 报错页。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/R6YBDkAm2GjAC5A65D9djx，由于目标站点存在 Cloudflare 人机挑战与 iframe 鉴权框架限制，本地镜像未能提取出任何实际可运行的 3D 场景或逻辑源码（静态分析 fileCount=0、totalBytes=0、engines 为空）。",
+    "strengths": [
+      "从条目元数据与 215 次 X 点赞热度可见其「走进房间并坐到任意电脑前」的空间交互构思具备一定社区传播吸引力",
+      "本地归档流程准确识别了受门控状态并保留了请求报错遥测，避免误判为离线纯静态站点"
+    ],
+    "issues": [
+      "完全受阻于 claude.ai 外部鉴权与 frame-ancestors CSP 策略（仅允许 claude.ai / claudeusercontent.com 嵌套），无法脱离原平台离线运行或审计真实渲染/物理代码",
+      "缺少作者独立的 GitHub 源码仓库或静态页镜像地址，导致所有资源请求（/api/frame/...、/api/account、/cdn-cgi/challenge-platform/...、/new）在本地全部 404"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot：fps 为 0，isBlank 为 true，pixelDiffPct 为 2.39%。控制台抛出资源 404 错误及 frame-ancestors CSP 违例警告，本地共记录 6 条 404/ERR_ABORTED 请求，核心 3D 场景完全未能启动。",
+    "visualAndHud": "实测截图 01_initial.png 仅显示 Claude 官方 SPA 兜底的「Page not found — Claude can help with many things, but finding this page isn’t one of them. Go back home」提示页面，无任何 3D 房间画面或玩法 HUD。",
+    "gameplayAndFeel": "由于本地镜像无法绕过反爬与登录/帧隔离门控，无法体验「走进场景并坐到电脑前」的实际交互流程与操作手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Claude Artifact 导出独立单页 HTML/JS 代码并托管至 GitHub Pages 或独立静态 CDN，彻底剥离 claude.ai 的 iframe 鉴权与 Cloudflare 挑战依赖",
+      "移除代码对 /api/account、/api/frame 等平台私有接口的隐式耦合，确保离线或第三方嵌入环境可直接加载"
+    ],
+    "midTermP1": [
+      "在独立运行版本中完善第一人称漫游碰撞、靠近电脑触发交互高亮提示与平滑坐下视角过渡动画",
+      "补充触屏虚拟摇杆与 Esc 指针锁定异常处理，兼顾桌面端与移动端体验"
+    ],
+    "longTermP2": [
+      "将房间内的多台虚拟电脑接入可交互的模拟桌面或迷你网页沙盒，打造真正可嵌套探索的微型元宇宙演示间"
+    ]
+  }
+}

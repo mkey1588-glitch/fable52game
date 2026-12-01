@@ -1,0 +1,161 @@
+{
+  "slug": "crash-quota",
+  "title": "Crash Quota V2",
+  "category": "Racing & Flying",
+  "subgenre": "3D 车辆形变破坏德比",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "v2Scores": {
+    "gameplay": 9.2,
+    "visualsAudio": 8.8,
+    "polishFeel": 8.3,
+    "codeQuality": 8.9,
+    "overall": 8.8
+  },
+  "scoreDelta": -0.2,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "加入「60 秒标准考核 / 自由破坏沙盒 / 无尽连击加时」三种模式",
+      "status": "partial",
+      "evidence": "三模式核心规则、独立计分键（main.js:50-72）、沙盒免费修复/自动重建（game.js:284-288,583-593,733-738）、无尽连击加时与敌车波次复活（config.js:93-143, game.js:144-151,599-616）均已落地且在标题/结算页可切换（ui.js:184-187,250,300）。但存在两处明显缺陷：① game.js:347-357 在全清 40 假人时立即调用 respawnGoneDummies()，而 dummies.js:1161 仅复活 state==='gone' 的假人，导致刚撞飞/倒地（12s lingerTime）的假人复活数为 0，空场长达 12 秒却弹窗「Fresh batch deployed!」，且 game.js:620 每 2.5s 在 remaining<=8 时提前补刷使波次全清赏金几乎不可达；② 倒计时阶段暂停时 ui.js:910 仍显示结算按钮，点击后 game.js:752 返回 false 导致直接退出暂停且丢失倒计时数字。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "升级选车界面，增加 3D 实车旋转展台与质量/极速/装甲属性条对比",
+      "status": "pass",
+      "evidence": "view.js:66-93 构建带 4 盏地灯底座、黑黄警示斜面转盘、校准十字线与中心轮毂的 3D 旋转展台，view.js:236-259,418-427,660-665 实现车库恒定展厅机位与带惯性衰减的拖拽旋转（ui.js:723-743）；ui.js:28-57,196-204,746-810 落地车辆快捷标签与 4 项连续对比进度条（撞击质量、极速、装甲耐久、加速爆发），附具体数值、MAX 峰值徽章与全车队竖线刻度（.metric-tick），02_gameplay.png 实测画面清晰可用（次要瑕疵：车库水平键盘导航被拦截、顶栏略压皮卡车顶、文案中英混杂，均已单列缺陷）。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "完善 renderer.js/world.js 地图卸载资源清理（GPU 缓冲/纹理 dispose）",
+      "status": "partial",
+      "evidence": "GPU 侧清理表现扎实：renderer.js:1070-1105,1185-1202 在 destroyMesh/destroyTexture 中先解绑 VAO/VBO/IBO 与活动纹理单元再删除 GL 对象，并清空绘制对象池 items[] 中残留引用，新增 destroyMeshes() 与 resourceCounts()；view.js:100-108,158-163,637-650 完整销毁地形、贴花、区块、检查门、动态车体与胎痕，截图实测由 Bashwell 切至 Stormharbor 后 GPU 资源计数由 MESH:189/TEX:1 净降至 MESH:103/TEX:1 且 GL:0。但 CPU 侧 world.js:1089,1120 与 world-harbor.js:668,696 存在典型闭包 Bug：dispose() 仅重写局部变量 queryColliders 而未覆盖 worldObj.queryColliders，实测 dispose() 后查询仍返回 75/92 个残留碰撞体，且 minimap.js:51,203 持续持有旧 world 引用直至下局开跑。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "新增第 2 张风格迥异的试验场地图（如港口集装箱区/跳台场），带差异化地面摩擦与跳台",
+      "status": "partial",
+      "evidence": "新增 700 行 src/game/world-harbor.js 与 world-art.js 暴雨港口美术管线（暴雨洋面、2 艘远洋集装箱货轮、西侧峭壁灯塔、4 座海上风机、4 座跨轨龙门吊、油罐区与 1355m 码头环线），落地 5 种差异化摩擦地面（config.js:37-41：wetAsphalt 0.82、wetConcrete 0.87、steelDeck 0.68、puddle 0.55+水阻 0.28、gravel 0.74）及配套雨滴/水花/钢板火花 FX（game.js:443-470,691-699）与水花/金属啸叫音效（audio.js:1220-1270），5 台 AI 120s 无头实测全员零卡死顺畅刷圈（1.55–2.31 圈）。但存在两处硬伤：① world-harbor.js:122-128 龙门吊支腿 (87.8,-88.5) 侵入 5 号跳台之一 Gantry Rail Vault (91.5,-106) 入口前 12.5m 助跑走廊左侧；② 标题页暴雨港口卡片文字在 1280×720 截图中明显右溢出裁切且移动端未折行。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "在 car-art.js/vehicle.js 深化局部损伤（引擎冒黑烟降速、高速侧撞车门/保险杠碎片飞散）",
+      "status": "partial",
+      "evidence": "vehicle.js:93-94,207-210,663-734 实现 4 部位损伤区（engine/rear/leftDoor/rightDoor），引擎损伤 >30% 线性衰减极速（最高 -18%）与起步加速（最高 -15%）并冒黑烟（game.js:480-491），受损/修复支持 car-art.js:769-805,912-989 保险杠/后视镜/车门号牌几何坍缩隐藏、水密车门内凹碳黑腔体与引擎盖熏黑（8 款车全测 0 NaN 且修复零误差还原），配合 fx.js:405-413 飞散车门/保险杠碎片与 +250 拆件加分。但 vehicle.js:396-409,515-533,713 存在明显物理判定盲区：墙体侧撞仅在夹角 <1° 时取边中点，≥2° 时 supportPoint 退化为单车角（|nzCar|=1.0）导致无法通过 Math.abs(nzCar)<0.68 车门检测；场地边界碰撞更恒取单极值角点，0° 25m/s 正侧撞墙仍误算为引擎受损而绝不掉门（仅车对车 T-bone 稳定掉门）。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 在保持 V1 零第三方依赖、纯原生 ESM + 零 GC 热路径与确定性固定步长（60Hz / MAX_STEPS_PER_FRAME=4 / dt<=0.1s）优秀骨架的前提下，净增 1 个新文件（src/game/world-harbor.js，701 行）与 2552 行代码（总计 27 文件、25499 行）。world.js 通过 WORLD_HELPERS 注入契约将暴雨港口地图解耦为独立模块，AI 曲率速度曲线（ai.js:407-408）无缝读取新地表摩擦参数，STORAGE_PREFIX 更换为 crash-quota-v2-fable: 避免污染 V1 存档，visibilitychange/blur 链路完整释放输入并挂起 AudioContext。但本次迭代在收口质量上显著低于 V1 的 9.5 水准：多处新增逻辑未经充分边界单测（world.dispose 闭包遗漏、假人波次刷新状态机错配、侧撞接触点量化盲区、暂停倒计时结算漏判），UI 层直接向英文原模板硬拼中文词条且常驻生产态性能调试浮窗并轮询 gl.getError()，拉低了整体工程洁净度。",
+    "highlights": [
+      "零泄漏 WebGL2 切换清理管线（src/engine/renderer.js:1070-1105,1185-1202 & src/view.js:100-108,158-163,637-650）：销毁 Mesh/Texture 前主动解绑状态并重置对象池 items[] 悬挂引用，跨地图切换实测 GPU 网格由 189 精准回落至 103、纹理恒定 1 张且 GL 错误码为 0。",
+      "水密无撕裂局部车体拆件方案（src/art/car-art.js:769-805,912-989）：通过记录外挂件顶点区间（保险杠/后视镜/门牌）内部坍缩隐藏 + 车门蒙皮内凹 0.13m 着深钢灰 + 引擎盖渐变熏黑，在保持 K=13 放样车身拓扑不变与零动态内存分配的同时实现可逆局部破坏（全部 8 款车型验证 0 NaN 且修复零误差复原）。",
+      "多地图契约复用与 AI 自适应湿滑物理（src/game/world-harbor.js & src/game/ai.js:407-408 & src/sys/audio.js:1220-1270）：新港口地图完整复用了路网、碰撞、小地图、AI 与合成音频管线，AI 自动按湿滑柏油/钢板/积水抓地力重新规划弯速，120 秒压测 5 台原型车 0 卡死。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "src/game/world.js:1089,1120 & src/game/world-harbor.js:668,696",
+        "description": "world.dispose() 存在闭包变量重赋值失效 Bug：worldObj.queryColliders 在对象字面量创建时已按值绑定 buildColliderIndex 返回的旧函数，dispose() 内仅执行局部变量重赋值 queryColliders = () => 0 而未覆盖 worldObj.queryColliders。实测 dispose() 后调用 world.queryColliders(x, z, 250, out) 仍返回 75（Bashwell）/ 92（Harbor）个碰撞盒；且 src/ui/minimap.js:51,203 会持有已卸载 world 的引用直至下局开跑重绘。",
+        "impact": "地图卸载后旧地图静态碰撞空间哈希表与全部碰撞对象无法通过接口解绑释放，既构成 CPU 侧内存滞留隐患，也会令任何误访问已销毁 world 的查询读到脏碰撞数据。"
+      },
+      {
+        "severity": "High",
+        "location": "src/game/world-harbor.js:122-128,207",
+        "description": "暴雨港口地图 2 号跳台 Gantry Rail Vault（中心 (91.5,-106)、yaw=π、halfWidth=3.8，有效车道 x=87.7..95.3）的助跑道与 Gantry Alley 跨路龙门吊东北支腿（(87.8,-88.5)，hx=0.85, hz=0.85，占据 x=86.95..88.65）发生几何重叠，支腿直接立于跳台入口前 12.5m 左侧助跑线上。",
+        "impact": "玩家沿赛道顺势靠左冲刺上跳台时会直接迎头撞上不可破坏的龙门吊钢腿，打断飞跃节奏并造成非预期重伤。"
+      },
+      {
+        "severity": "High",
+        "location": "src/game/game.js:347-357,617-625 & src/game/dummies.js:1156-1180",
+        "description": "沙盒/无尽连击加时模式的假人波次刷新存在逻辑断层：当 40 个假人全部被撞倒（dummies.remaining===0）时，刚被击飞的假人处于 fly/down 状态（需等待 DUMMY.lingerTime=12s 才变为 gone），但 respawnGoneDummies() 仅复活 state==='gone' 的假人。无头实测全清 40 人后立即触发「ALL DUMMIES BONKED · WAVE 2 / Fresh batch deployed!」并加波次，但实际复活数为 0，场地长达 12 秒无假人可撞；同时 game.js:620 每 2.5s 在 remaining<=8 时提前补刷 gone 假人，导致全清波次奖励（+3,000）在常规游玩中几乎无法触发。",
+        "impact": "无尽连击加时模式高度依赖撞击假人续秒，全清播报「新批次已部署」却出现长达十余秒的空场期会直接导致连击断裂与冤枉超时。"
+      },
+      {
+        "severity": "High",
+        "location": "style.css:3085-3087,3146-3156,3522-3543 (01_initial.png, 03_feature.png)",
+        "description": "标题页地图选择卡片文字右溢出裁切且移动端缺少折行规则：.pill-map .pill-title 设置了 white-space: nowrap，与 .pill-code 同排于 .pill-top 且无 flex-wrap/overflow 控制，导致 1280×720 桌面实测截图中「暴雨港口集装箱撞击场 STORMHARBOR」卡片的 STORMHARBOR 及「5 跳台」被右边框裁切溢出；且 @media (max-width: 759px) 仅将 .mode-pills 降为单列，遗漏了 .map-pills，窄屏手机将强行维持两列导致严重挤爆。",
+        "impact": "游戏首屏即暴露肉眼可见的文字截断，严重拉低产品第一印象，且移动端标题页地图卡片不可读。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/game/vehicle.js:396-409,515-533,713-733",
+        "description": "高速侧撞车门脱落存在显著角度盲区：collideVehicleWorld 使用 supportPoint() 寻找最深车角，仅当两角投影差 <0.08m（车长 4.6m 下约 1° 夹角）才返回侧边中点，实测与建筑/护栏以 ≥2° 夹角 25m/s 侧撞时接触点退化为单个车角（|nzCar|=1.0），直接跳过车门区条件 Math.abs(nzCar)<0.68 而误判为车头/车尾损伤；场地外墙边界（vehicle.js:522-533）更始终取单一极值角点，即使 0° 正侧面高速撞墙也完全不触发车门损伤与掉门。",
+        "impact": "P1-2 核心卖点「高速侧撞车门飞散」在撞击墙体/护栏场景下极难触发，仅车对车 T-bone 碰撞表现正常，削弱了破坏爽感与预期一致性。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/ui/ui.js:134-135,249-304,416-445,746-819 & src/game/game.js:228-248,865-900",
+        "description": "多语言切换完全缺失且全界面中英严重混杂：V2 新增的模式/地图/车库属性名/暂停结算项直接写死简体中文，而右键位图、车评简介、核心 CTA（SELECT CAR & START / LAUNCH SHIFT / PICK YOUR RIDE）、HUD 标签（WET QUAY · 82% / ENG SMOKE）、全部局内 Toast 与 <html lang=\"en\"> 均保留英文；此外暂停菜单的键位说明（ui.js:289）在沙盒模式下仍硬编码显示 Recover -3 s / Repair -8 s，与实际免费机制冲突。",
+        "impact": "视觉语言体系割裂感强烈，缺乏国际化开关，且暂停页误导沙盒玩家以为修复/复位仍会扣时。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:339-354 & style.css:3500-3520 (01_initial.png, 02_gameplay.png, 03_feature.png)",
+        "description": "调试遥测条 .perf-stamp 常驻正式界面并在渲染主循环中定时调用 gl.getError()：updateTelemetry() 每 1.5s 执行一次 gl.getError()（部分 GPU 驱动会触发同步管线停顿），并永久在右下角显示 60 FPS · MESH:xxx · TEX:1 · GL:0；在 900–1160px 桌面窗口下与底部居中快捷键条 .hud-hint 发生重叠，在移动端 .is-touch 模式（小地图已移至左上）仍以 --map 偏移悬浮在右下触控踏板区附近。",
+        "impact": "既引入无谓的 WebGL 同步查询风险，又破坏画面沉浸感并在中窄屏与移动端造成 HUD/触控遮挡。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/ui/ui.js:956-965",
+        "description": "车库界面的键盘/手柄左右导航被硬拦截：ui.js:956-965 在 current==='garage' 时将全部 left/right 按键无条件导向 stepCar(-1/+1) 并立即 return，阻止其进入通用空间焦点移动 move('left'/'right')。",
+        "impact": "键盘与手柄玩家进入车库后无法通过方向键/十字键水平切换顶部新增的双地图按钮（晴空工业试验场 / 暴雨港口），只能依赖鼠标或触屏点击。"
+      },
+      {
+        "severity": "Medium",
+        "location": "style.css:868,1383-1422,3223-3259 (01_initial.png, 02_gameplay.png, 03_feature.png)",
+        "description": "标题底栏与车库顶栏/底卡局部排版退化：主按钮文案由 START SHIFT 加长为 SELECT CAR & START 后挤窄 .title-actions 两侧 1fr 列，导致最高分标签出现孤字折行且 SOUND ON / MUSIC ON 从 V1 的横排被迫折成两行竖排；车库界面（02_gameplay.png）顶部的 .garage-subbar 轻微压到皮卡 MULE 车顶，.garage-tabs-wrap 在 760–1100px 宽度缺乏折行或隐藏断点易撞中栏，.car-id 仅占 0.85fr 使两句英文车评挤成 4 窄行。",
+        "impact": "对比 V1 原本干净利落的工业警示牌构图出现明显排版回退，信息密度与呼吸感下降。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:92-115,286-297 & src/ui/ui.js:909-911 & src/game/game.js:751-755",
+        "description": "暂停提前结算与热切地图存在状态机缺口：① 沙盒/无尽模式允许在 3-2-1 倒计时阶段暂停，但 ui.js:910 仅凭 activeMode 显示「结算本局 · End Shift」，未校验 game.state==='racing'；倒计时内点击该按钮后 game.endSession() 返回 false，main.js:289-295 直接切回 race 屏幕却漏掉 resume() 中的倒计时数字重显逻辑；② main.js:97-112 switchMap() 会 dispose 并置空 game，但仅在 title/garage/results 态重建 attract 局，若在 race/pause 态通过全局句柄调用将导致下一帧 main.js:394 读取 game.input 抛空指针异常。",
+        "impact": "倒计时暂停点结算会产生“点完没结算且倒计时数字消失”的困惑体验；调试或后续扩展在局内切图会直接触发致命异常进入报错页。"
+      },
+      {
+        "severity": "Low",
+        "location": "src/game/game.js:224,486 & src/art/world-art.js:1427",
+        "description": "局部视觉细节与数据配置未完全对齐：① game.js:224,486 引擎黑烟发射点恒取车头 +halfLength*0.62，与 car-art.js:782 及 vehicle.js:684 对后置引擎原型车 TAILGATER（wedge）引擎区的定义不符；② world-art.js:1427 绘制龙门吊支腿时硬编码橙色 #e85d12，忽略了 world-harbor.js:118,126 为黄色与青色龙门吊配置的独立配色。",
+        "impact": "后置引擎敌车出现尾部熏黑却车头冒烟的违和细节，港口多座龙门吊支腿与横梁撞色略显粗糙。"
+      },
+      {
+        "severity": "Low",
+        "location": "src/game/dummies.js:1164-1176",
+        "description": "respawnGoneDummies() 复活假人时未重置路径索引（pathIndex/pathDir）、卡阻避障状态（stuck/detour）及动画权重（d.anim.splay/tumble），且直接写回未经 resolveStatic() 校正的原始 postX/postZ 坐标。",
+        "impact": "假人复活首帧需依赖后续阻尼逐步从倒地姿态收敛回站立姿态，且未来地图若出生点贴墙可能复现卡墙。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "自动化实测（1280×720，v2-playtest-results.json）录得首帧与终帧均稳锁 61 FPS，loadMs 2732ms，0 Console Error、0 Console Warning、0 Page Error、0 Local 404、0 外部请求；截图右下遥测验证 Bashwell -> Stormharbor 切图后 GPU 网格由 189 净降至 103、纹理维持 1 张且 GL:0。补充无头 Node.js 压测（2 地图 × 3 模式各 45s 仿真 + Harbor 120s AI 巡航 + 全 8 车型拆件测试）确认 0 NaN、AI 0 卡死。需特别指出：自动化脚本点击 SELECT CAR & START 后停留在车库页（02_gameplay.png），随后切回标题页切换港口+沙盒（03_feature.png），并未进入真实局内驾驶测试，且遥测缺少 visibilityTest 与 mobileDom 字段，属于实测覆盖缺口。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2（01_initial.png / 02_gameplay.png / 03_feature.png）：3D 实车展台（02_gameplay.png）与暴雨港口远景货轮/龙门吊/暗色湿滑码头（03_feature.png）视觉升级显著，车库 4 维属性条与车队刻度对比直观专业。但 UI 收口明显退步：01_initial.png 与 03_feature.png 首屏暴雨港口卡片右侧文字被直接裁切、底部主按钮拉长挤爆了原本横排的 SOUND/MUSIC 开关与最高分牌、中英文硬拼接随处可见、右下角常驻调试性能黑条破坏了工业警示牌美术一致性，且 02_gameplay.png 顶部地图条略微遮挡皮卡车顶、车评被挤成 4 窄行。",
+    "gameplayAndFeel": "玩法骨架扩张极有含金量：自由破坏沙盒（免扣时修复/自动重建）与无尽连击加时（45s 生死连击续命）彻底打破了 V1 单一 60 秒 Demo 的耐玩天花板；Stormharbor 5 种湿滑/钢板/积水地表从 100% 降至 55% 抓地并叠加水阻、水花与金属啸叫，操控漂移差异真实可感；引擎受损降速与 T-bone 撞飞车门/保险杠的拆件反馈极爽。但受制于 Gantry Rail Vault 跳台左助跑撞龙门吊腿、无尽模式假人全清 12s 空窗期与墙体侧撞 ≥2° 不掉门三处缺陷，实玩体验尚未完全兑现设计上限。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "修复 world.dispose() 闭包泄漏（src/game/world.js:1120 & src/game/world-harbor.js:696）：改为 worldObj.queryColliders = () => 0 并清空 ramps/checkpoints/spawns 等数组，同时在 minimap.js 增加 clearWorld() 在切图时释放旧 world 引用。",
+      "修正暴雨港口跳台阻挡（src/game/world-harbor.js:207）：将 Gantry Rail Vault 跳台右移至 x=94.5 或将龙门吊支腿（line 122）北移/收窄，确保跳台前 18m 完整宽度零静态障碍。",
+      "修复无尽/沙盒假人波次空窗（src/game/dummies.js:1156-1180 & src/game/game.js:347-357,617-625）：新增强制整波复活参数（复活 fly/down/gone 全部非 alive 假人并清零 d.anim 与路径状态），且将常规定时补刷与全清波次刷新解耦避免互斥。",
+      "修补标题与移动端 UI 回归（style.css:3085-3156,3522-3543 & src/ui/ui.js:260）：移除 .pill-map .pill-title 的 nowrap 或允许 .pill-top 折行并加 overflow:hidden；@media (max-width:759px) 补充 .map-pills 单列规则；缩短主 CTA 文案或放宽 .title-actions 布局恢复 SOUND/MUSIC 单行横排；默认隐藏 .perf-stamp（改为 URL 参数或快捷键开关）并停止常规态每 1.5s 轮询 gl.getError()。",
+      "完善侧撞车门判定与状态机细节（src/game/vehicle.js:515-533,713 & src/ui/ui.js:910,956-965）：对车体侧向碰撞（法线与车体侧轴夹角接近平行时）按法线投影而非单角点判入车门区；统一中英双语 i18n 字典并加语言切换；车库界面仅在焦点不在顶部按钮组时才将左右键映射为切车；暂停页仅在 game.state==='racing' 时显示结算本局。"
+    ],
+    "nextIterationV3": [
+      "引入真正独立的多部位物理状态与战术损坏：在现有引擎/车门/保险杠基础上，补充爆胎单侧拉偏漂移、车轮飞脱与可碰撞残骸体（让撞飞的保险杠/车门留在赛道上继续被二次撞击弹飞），进一步放大《横冲直撞/死亡飞车》式破坏爽感。",
+      "构建轻量班次生涯与改装成长循环（基于现有 localStorage 架构）：利用三模式+双地图产出的破坏积分，解锁防撞尖刺杠（提升 ramPower）、雨胎套件（补偿港口湿滑抓地）与涂装贴纸，并复用现有 3D 旋转展台实现实时改装预览。",
+      "上线第 3 张垂直立体试验场（多层立交/螺旋停车楼或采石场矿坑）与自动化实机局内回归测试：利用现有斜坡/高度场管线打造上下交错撞击点，同时将 Playwright 自动化验收脚本补全至点击 LAUNCH SHIFT 后的真实驾驶、碰撞拆件、切后台 visibilitychange 与移动端 390×844 视口截图断言。"
+    ]
+  },
+  "overallVerdict": "内容扩张诚意十足（港口新图、3D展台与拆件均真落地），但标题裁切、中英混杂与清理/波次缺陷拖累了收口，修复后方可上线。"
+}

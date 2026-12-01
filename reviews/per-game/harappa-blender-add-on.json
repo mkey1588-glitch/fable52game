@@ -1,0 +1,52 @@
+{
+  "slug": "harappa-blender-add-on",
+  "title": "Harappa (Blender add-on)",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender 5.0+",
+    "Geometry Nodes",
+    "EEVEE Shaders"
+  ],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 5.5,
+    "polishFeel": 5.0,
+    "codeQuality": 8.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "工程架构极规范的 Blender 5.0 动画原野生成插件源码，因属本地离线插件无法在浏览器运行评测。",
+  "codeReview": {
+    "architecture": "仓库包含 83 个文件、约 13,598,049 字节（13279.3 KB）、20,475 行可读源码（isMinified=false）。harappa/blender_manifest.toml 声明其为面向 Blender 5.0.0+ EEVEE 的 GPL-3.0-or-later 扩展插件（v1.2.1）。核心模块划分清晰：__init__.py（3,101 行，定义 COLOUR_PROPS/VALUE_PROPS 与 HRP_OT_make_meadow 等数十个操作器）、scatter.py（897 行，构建 HRP Wind/Grass/Flowers/Foliage 几何节点组并读取 hrp_grass/hrp_flowers/hrp_height/hrp_tint 点色笔刷层）、shading.py（1,412 行，利用 HRP Clump Normal 的 Voronoi 穹顶法线投影与 HRP Cel 三段赛璐璐着色实现新海诚式光影）、ui.py（943 行，接入 i18n.py 多语言），并额外配有 agent/harappa_agent.py（546 行无头 CLI）与 tests/ 回归测试集。",
+    "strengths": [
+      "技术方案极具巧思：shading.py 通过世界空间投射的 Voronoi 法线场统一地面与草叶受光，避免烘焙即可呈现连贯的动画色块质感，且颜色参数存入共享节点组 HRP Palette，脱离插件仍可渲染",
+      "工程化程度极高，不仅提供多语言 README 与界面翻译（i18n.py），还专为 AI Agent 编写了命令行接口 agent/harappa_agent.py 及完备的自动化测试脚本（test_custom.py、test_generic.py、run_matrix.sh）"
+    ],
+    "issues": [
+      "强依赖 Blender 5.0+ 原生 Python API（bpy/bmesh/mathutils）与 EEVEE 管线，无法在浏览器沙盒构建运行（source_only_unbuilt），缺少在线预览体验",
+      "依赖用户自行安装 Blender 5.0 并执行 build.sh 打包验证，普通 Web 评测端无法直接检验成片效果"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地浏览器遥测为 source_only_unbuilt，FPS 为 0、pixelDiffPct 为 0、isBlank 为 true，无运行时截图。原因在于该项目是桌面端 Blender 扩展源码仓，并非 HTML5/WebGL 网页应用。",
+    "visualAndHud": "无浏览器实测截图，无法评估网页运行画面；从 harappa/ui.py 源码结构看，插件在 Blender 3D 视图侧边栏（N 面板）提供分层折叠属性、枚举菜单（HRP_MT_*）及季节/画风预设按钮，并全程通过 i18n.t() 实时跟随界面语言。",
+    "gameplayAndFeel": "无法在浏览器中实操交互；依据 agent/harappa_agent.py 与 __init__.py 操作器设计推断（未实际在 Blender 中执行），其支持从零生成山丘草地、小径、池塘、溪流、瀑布、9 种树型、积云、锦鲤及晴雨夜景切换，兼顾美术师笔刷微调与 AI Agent 命令行批处理。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在仓库 Release 或官网补充预编译的 .zip 插件安装包，并搭建轻量 WebGL/glTF 展台页或预渲染多季节对比画廊，方便非 Blender 用户直观评测",
+      "在 README 顶部更醒目地标注 Blender 5.0.0 最低版本依赖及常见显卡 EEVEE 兼容注意事项"
+    ],
+    "midTermP1": [
+      "将 tests/run_matrix.sh 接入 GitHub Actions 无头 Blender 容器 CI，为每个季节与天气预设自动生成视觉回归基线",
+      "在插件 N 面板内增加 Look 预设的缩略图预览选择器"
+    ],
+    "longTermP2": [
+      "探索 Cycles 渲染器着色节点兼容模式，并提供一键烘焙导出至 glTF/USD 供 Unity/Unreal/Three.js 游戏引擎直接调用的管线"
+    ]
+  }
+}

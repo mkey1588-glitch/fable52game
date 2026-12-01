@@ -1,0 +1,121 @@
+=== CODE DIGEST: riemann-hypothesis-live ===
+Files: 1 | Total Bytes: 30883 (30.2 KB) | Lines: 415 | Minified: false
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (30.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const C=(re,im=0)=>({re,im});
+4: const add=(a,b)=>C(a.re+b.re,a.im+b.im), sub=(a,b)=>C(a.re-b.re,a.im-b.im);
+5: const mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+6: const scl=(a,k)=>C(a.re*k,a.im*k);
+7: const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+8: const npow=(n,s)=>{const l=Math.log(n),m=Math.exp(-s.re*l),a=-s.im*l;return C(m*Math.cos(a),m*Math.sin(a))}; // n^-s
+13: function zeta(s){
+32: const T_MAX=240, T0=8;
+37: function countStrip(T){
+42: const N_STRIP_RAW=countStrip(T_MAX), N_STRIP=Math.round(N_STRIP_RAW);
+43: const OFF_LINE=N_STRIP-zeros.length;
+46: const SP_STEP=.01, spiral=[];
+50: const X_MAX=60;
+61: const X_ZOOM=30, NX_ZOOM=XS.findIndex(x=>x>X_ZOOM)-1, errZ=approx.map(ap=>{let s=0;for(let i=0;i<=NX_ZOOM;i++)s+=Math.abs(ap[i]-psiTrue[
+64: const cv={spiral:document.getElementById('c-spiral'),primes:document.getElementById('c-primes'),strip:document.getElementById('c-strip')
+65: function ctx(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,W=Math.round(r.width*d),H=Math.round(r.height*d);if(c.wid
+67: const COL={ink:css('--ink'),mute:css('--mute'),grid:css('--grid'),line:css('--line'),red:css('--red'),blue:css('--blue'),ok:css('--ok'),
+73: const DURATION=28;
+78: function pulse(t){let p=0;for(const g of zeros){if(g>66)break;const a=Math.min(1,(66-g)/44),d=(t-g)/1.5;p=Math.max(p,a*Math.exp(-d*d))}r
+79: function advance(dt){const slow=1-.82*pulse(T);U=Math.max(0,Math.min(1,U+Math.max(0,dt)/DURATION*slow));T=tOfU(U);if(U>=1)playing=false}
+82: function drawSpiral(){
+123: function drawStrip(){
+140: function drawPrimes(){
+168: const LAND=new Float32Array(NROW*SG);
+171: const mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
+172: const rgb=(c,k=1)=>`rgb(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0})`;
+173: const PAL=[[245,239,224],[178,200,247],[86,124,233]], PALR=[[249,216,207],[238,146,126],[214,72,48]];
+174: const shade=(f,red)=>{const p=red?PALR:PAL;return f<.5?mix(p[0],p[1],f*2):mix(p[1],p[2],(f-.5)*2)};
+175: function drawLand(){
+178:   const BACK=vid?11:15, AHEAD=vid?5:6, CW=.3, HS=1.2, KY=CW/DTL;
+180:   const pr=(x,y,z)=>[x*ct-y*st,(x*st+y*ct)*sp-z*cp];
+184:   const P=(x,y,z)=>{const [a,b]=pr(x,y,z);return [ox+a*S,oy+b*S]};
+185:   const quad=(a,b,c,d,fill)=>{g.fillStyle=fill;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],
+225: const LESSON={
+231: function setScene(s){scene=s;const L=LESSON[s];document.body.className=(document.body.classList.contains('video')?'video ':'')+'lay-'+s
+239: function drawAll(){
+251: function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 269 readable lines]
+--- [index.html <script #1>] (268 lines, skipped 0 minified lines) ---
+1: 
+2: // ---------- complex helpers ----------
+3: const C=(re,im=0)=>({re,im});
+4: const add=(a,b)=>C(a.re+b.re,a.im+b.im), sub=(a,b)=>C(a.re-b.re,a.im-b.im);
+5: const mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+6: const scl=(a,k)=>C(a.re*k,a.im*k);
+7: const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+8: const npow=(n,s)=>{const l=Math.log(n),m=Math.exp(-s.re*l),a=-s.im*l;return C(m*Math.cos(a),m*Math.sin(a))}; // n^-s
+9: 
+10: // ---------- zeta (Euler-Maclaurin) ----------
+11: const B=[1/6,-1/30,1/42,-1/30,5/66,-691/2730,7/6,-3617/510,43867/798,-174611/330,854513/138,-236364091/2730];
+12: const F=[];{let f=1;for(let k=1;k<=24;k++){f*=k;if(k%2===0)F.push(f)}}
+13: function zeta(s){
+14:   const N=Math.floor(Math.abs(s.im)/(2*Math.PI))+20;
+15:   let acc=C(0);
+16:   for(let n=1;n<N;n++)acc=add(acc,npow(n,s));
+17:   const Ns=npow(N,s);
+18:   acc=add(acc,div(scl(Ns,N),sub(s,C(1))));
+19:   acc=add(acc,scl(Ns,.5));
+20:   let poch=s, powN=scl(Ns,1/N);
+21:   for(let k=0;k<12;k++){
+22:     acc=add(acc,scl(mul(poch,powN),B[k]/F[k]));
+23:     poch=mul(poch,mul(add(s,C(2*k+1)),add(s,C(2*k+2))));
+24:     powN=scl(powN,1/(N*N));
+25:   }
+26:   return acc;
+27: }
+28: const theta=t=>t/2*Math.log(t/(2*Math.PI))-t/2-Math.PI/8+1/(48*t)+7/(5760*t*t*t);
+29: const Zt=t=>{const z=zeta(C(.5,t)),th=theta(t);return z.re*Math.cos(th)-z.im*Math.sin(th)};
+30: 
+31: // ---------- zeros on the line, up to T_MAX ----------
+32: const T_MAX=240, T0=8;
+33: const zeros=[];
+34: (function(){let t=10,p=Zt(t);const h=.02;while(t<T_MAX){const t2=t+h,z2=Zt(t2);if(p*z2<0){let a=t,b=t2,fa=p;for(let i=0;i<46;i++){const m=(a+b)/2,fm=Zt(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}zeros.push((a+b)/2)}t=t2;p=z2}})();
+35: 
+36: // ---------- every zero in the strip: argument principle, N(T) = theta(T)/pi + 1 + S(T) ----------
+37: function countStrip(T){
+38:   const n=600;let prev=Math.atan2(zeta(C(2,T)).im,zeta(C(2,T)).re),tot=prev;
+39:   for(let i=1;i<=n;i++){const z=zeta(C(2-1.5*i/n,T)),a=Math.atan2(z.im,z.re);let d=a-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;tot+=d;prev=a}
+40:   return theta(T)/Math.PI+1+tot/Math.PI;
+41: }
+42: const N_STRIP_RAW=countStrip(T_MAX), N_STRIP=Math.round(N_STRIP_RAW);
+43: const OFF_LINE=N_STRIP-zeros.length;
+44: 
+45: // ---------- spiral samples ----------
+46: const SP_STEP=.01, spiral=[];
+47: for(let t=0;t<=T_MAX;t+=SP_STEP)spiral.push(zeta(C(.5,t)));
+48: 
+49: // ---------- primes: true psi and explicit formula ----------
+50: const X_MAX=60;
+51: const isPrime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+52: const psiJumps=[];for(let p=2;p<=X_MAX;p++)if(isPrime(p))for(let q=p;q<=X_MAX;q*=p)psiJumps.push([q,Math.log(p)]);
+53: psiJumps.sort((a,b)=>a[0]-b[0]);
+54: const NX=1400, XS=[];for(let i=0;i<=NX;i++)XS.push(1.5+(X_MAX-1.5)*i/NX);
+55: const psiTrue=XS.map(x=>{let s=0;for(const [q,l] of psiJumps)if(q<=x)s+=l;return s});
+56: const base=XS.map(x=>x-Math.log(2*Math.PI)-.5*Math.log(1-1/(x*x)));
+57: // cumulative approximations and their average error, one per number of zeros used
+58: const approx=[base.slice()], err=[];
+59: zeros.forEach(g=>{const rho=C(.5,g),prev=approx[approx.length-1];approx.push(XS.map((x,i)=>{const xr=Math.sqrt(x),a=g*Math.log(x);return prev[i]-2*div(C(xr*Math.cos(a),xr*Math.sin(a)),rho).re}))});
+60: approx.forEach(ap=>{let s=0;for(let i=0;i<=NX;i++)s+=Math.abs(ap[i]-psiTrue[i]);err.push(s/(NX+1))});
+61: const X_ZOOM=30, NX_ZOOM=XS.findIndex(x=>x>X_ZOOM)-1, errZ=approx.map(ap=>{let s=0;for(let i=0;i<=NX_ZOOM;i++)s+=Math.abs(ap[i]-psiTrue[i]);return s/(NX_ZOOM+1)});
+62: 
+63: // ---------- canvas ----------
+64: const cv={spiral:document.getElementById('c-spiral'),primes:document.getElementById('c-primes'),strip:document.getElementById('c-strip')};
+[Slice lines 112..177 of 269 readable lines]
+112:     g.fillStyle=COL.blue;g.font='600 12px '+FM;g.fillText('ζ(½ + it)',x+10,y-9)}
+113:   if(hot||fast){const tx=cx-16,ty=cy+(big?62:mobile?38:44),f1=`700 ${big?33:mobile?17:22}px ${FM}`,f2=`600 ${big?19:mobile?12:14}px ${FM}`,l1=`ZERO #${k}`,l2=hot?`t = ${lastZ.toFixed(6)}`:`of ${zeros.length}`;
+114:     g.font=f1;const w1=g.measureText(l1).width;g.font=f2;const w2=g.measureText(l2).width,bw=Math.max(w1,w2)+12;
+115:     if(tx-bw<4){g.translate(bw+4-tx,0)}g.fillStyle='rgba(251,250,245,.88)';g.fillRect(tx-bw+6,ty-(big?32:mobile?18:22),bw,big?70:mobile?42:50);
+116:     g.textAlign='right';g.fillStyle=COL.red;g.font=f1;g.fillText(l1,tx,ty);g.font=f2;g.fillText(l2,tx,ty+(big?29:mobile?18:21));g.textAlign='left';g.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0)}
+117:   if(!vid){const cap=mobile?'ζ(½ + it) passes through 0 at every zero':'the curve ζ(½ + it) passes through 0 at every zero';g.font='11.5px '+FM;
+118:   g.fillStyle='rgba(251,250,245,.88)';g.fillRect(8,6,g.measureText(cap).widt
+... [digest truncated at 8.2 KB]

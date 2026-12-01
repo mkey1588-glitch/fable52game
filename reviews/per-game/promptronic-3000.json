@@ -1,0 +1,55 @@
+{
+  "slug": "promptronic-3000",
+  "title": "Promptronic 3000",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "Vite",
+    "WebSocket"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "兼具硬核每采样 DSP 合成引擎与复古像素工业美学的网页模块合成器标杆。",
+  "codeReview": {
+    "architecture": "项目包含 203 个文件（3,201,205 B，22,447 行未压缩模块源码），基于 Vite 构建，入口 `index.html` 加载 `assets/index-HzGtoJ_5.js` 与 `assets/index-CHWlmNs8.css`，并配备 `api/modules` 及数十个独立合成器模块（如 `808-B8Kt58Zj.js`、`clock-CtgS2Y3g.js`、`adsr-Wn1KzCxK.js`、`additive-D02dlW3N.js` 等）。每个模块遵循标准声明式契约（`id`、`inputs`/`outputs`、`params` 含 `exp`/线性映射、`init(sr)`、`tick(i, o, p, s)` 每采样 DSP 计算与 `looks.svga` Canvas 2D 面板绘制），并支持通过 `rt()` 与 `hn()` 校验并动态加载 Agent 生成的新模块。",
+    "strengths": [
+      "音频 DSP 写得极为扎实：例如 `808` 模块采用 6 组非谐频金属振荡器（`Float64Array([205, 304, 369, 522, 540, 800])`）与 ~3 ms 重触发交叉淡出消除爆音；`clock` 模块支持 16 分音符摇摆（swing）与 1 ms 复位低电平间隙确保音序器准确触发第一步。",
+      "UI 与渲染性能俱佳：`kit` 工具层配合 Canvas 2D 像素屏与 CSS 主题（`svga`、`lcd`、`glass`），实现示波器、24 dB/oct 滤波器频响图、6 通道逻辑分析仪与动态悬垂跳线（patch cables），且支持 `dprClamp`、`visibilityPause` 与 `localStorage` 音色存储。",
+      "模块校验函数 `hn()` 对 `id` 格式、端口重名、`exp` 曲线 `min > 0` 约束及 `poly:'manual'` 接口做了完整前置检查。"
+    ],
+    "issues": [
+      "静态分析显示 `disposeCount: 0`，长时间高频添加/删除大量自定义模块时缺少显式的 Canvas 与音频节点清理跟踪。",
+      "`rt()` 通过 `new Function(t)()` 动态执行模块源码（触发静态检测 `eval: true`），若未来接入公开社区分享模块需加强沙箱隔离。",
+      "Agent MCP 工坊面板在无本地后端服务（WebSocket/MCP 桥接）的纯静态镜像下无法联网生成新模块。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测以 62 FPS 满帧流畅运行，交互前后像素变化率 `pixelDiffPct` 高达 75.74%，`nonBlankPct` 为 82.31%，全程零 Console Error、零 Page Error 且无任何 404 资源缺失。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：启动页为简洁深邃的 `PROMPTRONIC 3000` 复古蓝标引导屏（`CLICK ANYWHERE TO BEGIN`）；点击进入工作台后，顶部集成走带计时、BPM、`7MOD 9CBL` 状态与 `MODULES/AGENT/SAVE/PATCHES/KEYS` 功能键，机架上 `CLOCK`、`SEQ-8`、`VCO`、`LADDER`、`VCA`、`OUTPUT`、`ADSR` 面板色彩分区鲜明，7 位数码管、波形预览与彩色悬垂线缆极富硬件仪器质感，右下角黑色终端条贴心提示尚未连入 `MIDI->CV` 模块。",
+    "gameplayAndFeel": "默认载入的经典减法合成音色（Clock -> Seq-8 -> VCO/ADSR -> Ladder Filter -> VCA -> Output）开箱即响、参数调节丝滑（支持 Shift 精细微调与悬停参数提示），即便脱离 Agent 后端，作为纯网页 Eurorack 模块合成器其可玩性与手感也已达到一线水准。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `rt()` 动态编译的第三方或 Agent 模块增加隔离沙箱（如独立 AudioWorklet/Worker 边界或白名单校验），降低 `new Function` 直接在主线程执行的安全隐患。",
+      "在检测到 `/api` 或 MCP 连接不可用时，为 `AGENT` 面板提供若干离线预设 Patch 与模块源码示例，提升静态部署体验。"
+    ],
+    "midTermP1": [
+      "在模块销毁与切换音色时补充显式资源清理逻辑，释放离屏 Canvas 与临时缓冲区引用。",
+      "优化窄屏及移动端触控拖拽线缆与推子操作区域，增强跨设备演奏便利性。"
+    ],
+    "longTermP2": [
+      "全面迁移 `tick()` 逐采样循环至独立 AudioWorkletProcessor 线程，减轻高复音与复杂调制网络下的主线程压力。",
+      "开放社区 Patch 广场与标准 WebMIDI 硬件控制器映射导出，完善从网页实验到现场演出的工作流。"
+    ]
+  }
+}

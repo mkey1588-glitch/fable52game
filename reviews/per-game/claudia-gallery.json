@@ -1,0 +1,46 @@
+{
+  "slug": "claudia-gallery",
+  "title": "Claudia Gallery",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["HTML5", "CSS3", "JavaScript", "SVG", "hls.js"],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "视觉编排极富设计感的 AI 虚拟歌手档案站，但本地镜像仅含首页外壳，子页面与画廊数据未同步。",
+  "codeReview": {
+    "architecture": "静态多文件站点（136 文件、约 18.3 MB），主交互脚本 static/js/site.js 仅 283 行无框架原生 JS，配合 78 KB site.css 与按需加载的 hls.light.min.js。核心模块包含：基于 rAF 的翻页字母牌（flapBoard）、结合 object-fit:cover 坐标换算的目标检测框定位（place）、IntersectionObserver 驱动的静音循环视频控制（vIO）、纯 JS 生成 Code 128 Set B 条形码 SVG（barcode）以及灯箱与 HLS 播放器。",
+    "strengths": [
+      "前端工程轻量克制：遵循 prefers-reduced-motion 自动跳过翻页动画与视频自动播放，HLS 解码库仅在点击播放影片时动态注入。",
+      "细节彩蛋用心：Hero 检测框真实对齐底层图像人脸区域且随窗口尺寸实时重算，Code 128 条码可直接被扫码识别图片 ID。"
+    ],
+    "issues": [
+      "本地镜像范围有限：仅抓取了首页 index.html 及部分静态资源，site.js 中画廊过滤与灯箱依赖的 /api/films/${film}.json 及各影片子路由（如 /escape-velocity/、/wiki/）未镜像到本地。",
+      "Hero 轮播的 7 秒 setInterval 定时器未在页面不可见（visibilitychange）时暂停；灯箱面板拼接了少量 innerHTML 字符串（已通过 esc 转义防护）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测首页运行在 60 FPS，pixelDiffPct 高达 91.45%（首页滚动与轮播切换），nonBlankPct 99.59%，零控制台报错与本地 404。",
+    "visualAndHud": "01_initial.png 呈现出杂志级摄影视觉：全屏肖像上叠印着高对比度的翻页字母牌“CLAUDIA”、细线人脸识别框“a face 0.65”及底部极简胶片索引刻度；02_active.png 展示滚动后的暗黑工业排版，黑白接触印相图与橙色发丝点缀极具辨识度，字体层次与留白极佳。",
+    "gameplayAndFeel": "作为人物设定与 AI 视频作品集门户，首屏浏览动效与滚动节奏流畅高级；但因本地缺少子页面与影片 JSON 接口，深层画廊筛选、Prompt 复制与正片播放无法在离线镜像中体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "若需离线归档展示，补充抓取 /api/films/*.json 与核心影片子页面静态快照，避免点击导航出现本地断链。",
+      "在 site.js 中监听 visibilitychange，当标签页切至后台时暂停 Hero 7s 轮播计时器。"
+    ],
+    "midTermP1": [
+      "在首页首屏直接提供影片循环片段的轻量预览抽屉，无需跳转子页面即可快速赏析 10 支短片。",
+      "优化首屏多张大图（full/m/s webp）与视频资源的预加载优先级，减少弱网切换闪烁。"
+    ],
+    "longTermP2": [
+      "将“角色一致性 Prompt 百科 + 机器可读 /agents/ 规范 + CV 检测框标注”进一步打包为开源虚拟角色资产模板。",
+      "增加灯箱图片对比滑块，直观展示 Midjourney 原图与视频后期精修帧差异。"
+    ]
+  }
+}

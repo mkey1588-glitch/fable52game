@@ -1,0 +1,53 @@
+{
+  "slug": "dread-district",
+  "title": "Dread & District",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Workers",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "Web Workers与手绘水彩着色器驱动的奇幻公交策略佳作，桌案羊皮纸质感与趣味度俱佳。",
+  "codeReview": {
+    "architecture": "项目共18个文件、2.92MB，采用Vite模块化打包（index-CfTizMSI.js 1.54MB、three-Cf7mGESr.js 516KB），并通过Web Workers（sheetWorker-CwOZz1H3.js 73KB、job-BeqNtFeB.js 40KB）结合等高线与世界生成辅助模块（contours-vhZeEstA.js、fromWorld-C0Gb44IQ.js）将繁重计算移出主线程。内置AudioContext音频系统，GPU资源释放次数（disposeCount）高达124。",
+    "strengths": [
+      "非真实感着色器设计堪称艺术级：自定义ddPaint()、ddTie()与ddFresh()片段着色器采样纸纹tPaper，精细模拟水彩边缘浸润、笔触宽窄呼吸感及湿墨反光。",
+      "架构线程分离合理，地图生成与寻路调度拆入sheetWorker与job Worker执行，有效保证主线程62 FPS顺滑渲染。"
+    ],
+    "issues": [
+      "构建产物已高度混淆压缩，不利于第三方二次审计与快速定位运行时逻辑。",
+      "静态检测显示缺少localStorage持久化、visibilityPause后台暂停及移动端触控事件支持，长局游玩或切屏时体验保障不足。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为playable，稳定保持62 FPS，pixelDiffPct达79.85%、nonBlankPct为100%，全程零Console错误、零Page Error、零本地404，开箱即玩完成度极高。",
+    "visualAndHud": "01_initial.png以暖棕台灯光晕配衬衬线标题“Dread & District”及幽默世界观引言；02_active.png则展开了一幅铺在暗色书桌上的卷轴羊皮纸地图，立牌式村落（Brindle Halt、The Halfway House）、行驶中的蓝色马车、手绘水彩路线与左侧车票风格按钮（NEW CHARTER、SUNDAY SERVICE、SETTINGS、CREDITS）融为一体，排版与可读性俱佳。",
+    "gameplayAndFeel": "“靠优质公共交通阻止愚蠢冒险”的核心策略概念极富幽默感与辨识度，动态水彩路径绘制与站点客流反馈直觉清晰，桌面微缩立体绘本氛围能迅速将玩家带入调度节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "接入localStorage保存“Royal Charter”局内进度、线路方案与设置项，避免误刷新丢档。",
+      "补充visibilitychange自动暂停与DPR上限控制，防止笔记本切后台时持续空转耗电。"
+    ],
+    "midTermP1": [
+      "增强鼠标拖拽与移动端双指缩放/单指连线交互适配，释放PWA（manifest.webmanifest）跨端潜力。",
+      "丰富“恶龙扰流/霜冻封路”等动态事件提示动效与音效反馈，提升线路调度紧迫感。"
+    ],
+    "longTermP2": [
+      "增加自定义地图种子分享与高难“周日停运/多线路换乘”沙盒挑战模式，延长策略重玩寿命。"
+    ]
+  }
+}

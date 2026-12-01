@@ -1,0 +1,46 @@
+{
+  "slug": "the-garden",
+  "title": "The Garden",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["WebAssembly", "WebGPU", "Web Audio API", "Vanilla JS"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.5,
+    "codeQuality": 6.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "核心场景包 `garden.solstice` 缺失导致 404 停留在加载遮罩，但 Rust/WASM 流式引擎与纯合成音景架构精良。",
+  "codeReview": {
+    "architecture": "本地镜像包含 3 个文件（约 1.75 MB）：730 行 `index.html` 与 `pkg/solstice_viewer.js`（92.6 KB）、`pkg/solstice_viewer_bg.wasm`（1.62 MB）构成的 Rust/WASM + WebGPU 场景查看器 `WebViewer`。`index.html` 实现了完善的渐进式流式管线：`SceneFile` 优先以 HTTP `Range` 分片读取 `.solstice` 场景包（无 Range 支持时回退整包流式进度读取），`Streamer` 将相邻缺口 ≤256 KB、总量 ≤8 MB 的页请求合并，经浏览器原生 `DecompressionStream(\"deflate-raw\")` 解压后投递给 WASM 引擎；漫游层则由 `Ground` 解析二进制地形高度场与树干障碍表、`tourPath()` 生成闭合 Catmull-Rom 导览路径，并配以 170 余行纯 Web Audio `Soundscape`（布朗/白噪风声、池塘拍岸水声、4 种雀鸟声学合成、黄昏蟋蟀及 1.6 秒脉冲卷积混响）。",
+    "strengths": [
+      "WebGPU 流式资源调度设计非常工程化：WASM 侧按视锥反馈请求页（`stream_requests`），JS 侧合并 HTTP Range 区间并异步解压投递（`deliver`），兼顾 1.5 GB 几何预算与首屏启动速度",
+      "零录音文件依赖的 `Soundscape` 纯合成自然音景，能根据太阳高度（`daylight`）与距池塘距离（`nearWater`）平滑切换昼夜鸟鸣、蟋蟀与水声混响"
+    ],
+    "issues": [
+      "关键场景资产 `assets/garden.solstice`（及可选 `.walk` 碰撞数据）在本地镜像中未抓取成功（`manifest.status = \"partial_assets\"`），导致 `SceneFile.read()` 在读取文件头时直接抛出 HTTP 404 错误并中止启动",
+      "静态检查显示无 `resize` 事件监听器（实际使用了 `ResizeObserver`）、无 `visibilitychange` 后台暂停且 `disposeCount=0`，同时强制依赖 WebGPU 适配器"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 `playable_with_warnings`（`fps: 63`、`nonBlankPct: 100`），但 `local404s` 记录 `/games/the-garden/assets/garden.solstice` 返回 404，`pixelDiffPct` 为 0。WASM 模块虽加载成功，但因场景文件缺失无法初始化渲染画面，始终停留在入口错误提示状态。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致：居中呈现深墨绿径向渐变的 `#veil` 帷幕界面，采用衬线体展示标题 `The Garden`、副标题 `Willows over still water, oaks behind, and June in the borders.` 以及下方珊瑚红色报错信息 `Could not load assets/garden.solstice (HTTP 404).`。底部的 `Stroll / Sound / Hour / Calm / Full screen` 控制栏因未完成加载而保持隐藏。",
+    "gameplayAndFeel": "由于无法跨过 `#veil` 进入 3D 花园，未能实测自动漫游、WASD 第一人称指针锁定步行、触屏双指移动、时间滑块昼夜光影变化或 Web Audio 音景的实际表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全或重新镜像完整的 `assets/garden.solstice` 与 `assets/garden.walk` 资源包（或支持外链回源读取并配置 CORS），解除 HTTP 404 启动阻塞",
+      "在错误态界面提供更明确的诊断引导（区分本地缺失资产与浏览器不支持 WebGPU）并附带静态演示预览或重试按钮"
+    ],
+    "midTermP1": [
+      "为 `tick` 主循环补充 `document.visibilityState === 'hidden'` 暂停与 `Soundscape` 静音同步，避免后台标签页持续占用 GPU",
+      "增加 `pointerlockerror` 异常捕获与提示，避免非安全上下文或沙盒 iframe 中请求指针锁定静默失败"
+    ],
+    "longTermP2": [
+      "为超大型 `.solstice` 场景包增加多级精度（如低配轻量入口包 + 高清按需流式包），提升弱网与集成显卡用户的首屏进入成功率",
+      "开放植物/天气/萤火虫等场景参数脚本接口，使这套 Rust/WASM WebGPU 流式渲染器可复用于更多自然生态数字标本"
+    ]
+  }
+}

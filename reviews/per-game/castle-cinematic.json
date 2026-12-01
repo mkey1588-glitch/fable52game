@@ -1,0 +1,53 @@
+{
+  "slug": "castle-cinematic",
+  "title": "Castle Cinematic",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender",
+    "EEVEE",
+    "PowerShell",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "约九千行 Python 构建的 Blender 5.2 哥特古堡 4K 短片工程，架构模块化但属未构建离线脚本无法在浏览器试玩。",
+  "codeReview": {
+    "architecture": "本地共镜像 59 个文件（总计 3,329,467 字节、10,765 行，其中约 9,000 行为 Python 场景代码），无 index.html 或 Web 运行时。入口 build.py 接收 --mods、--cam、--res、--samples、--quality 等参数，通过 scene/setup.py 初始化场景并依次调用 scene/mods/ 下 11 个模块（sky、landscape、terrace、castle、water、vegetation、props、birds、cameras、comp、perf）；scene/common.py 封装网格构建器 MB 与节点树辅助类 NT；scene/gothic.py 与 scene/mods/castle.py 以参数化方式生成尖拱窗、飞扶壁、雕像与角塔（rect_block）；scene/mods/sky.py 用单一世界着色器实现三层程序化日落云层与按像素角分辨率 PIXEL_RAD 驱动的噪声 LOD；scene/mods/perf.py 专设渲染性能通道。",
+    "strengths": [
+      "高度工程化的模块边界与性能剖析意识：scene/mods/perf.py 实测太阳阴影占帧耗时 70%，因而针对性关闭远景山体、森林 veg_forest 与水体共约 760 万三角面的太阳投射阴影（SUN_MAX_SHADOW_RES=0.05），并配合 tools/bl.ps1 进行双进程并发与 7 GB 空闲内存保护。",
+      "纯程序化资产管线完备：除外链音频需下载外，78 种程序材质、约 23,000 棵森林树木、哥特建筑细节与 7 个运镜镜头全部由代码生成且文档（PROMPT.md、docs/AGENT_BRIEF.md、docs/STATUS.md）记录详尽。"
+    ],
+    "issues": [
+      "属于未构建的离线 Blender 5.2 渲染工程（source_only_unbuilt），缺少浏览器端 WebGL/WebGPU 实时预览入口及预烘焙成片视频，普通用户在网页环境中无法直接运行或交互。",
+      "自动化构建脚本 tools/*.ps1 强依赖 Windows PowerShell 7 与写死路径的 Blender 5.2 可执行文件，macOS/Linux 需手动逐条调用命令行；且 Mixkit/Freesound 音轨因版权协议未随库分发，需运行 tools/fetch_audio.ps1 拉取。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 source_only_unbuilt，未提供前端入口 index.html，浏览器实测 FPS=0、pixelDiffPct=0%、isBlank=true，playtest_screenshots 目录下无运行期截图。",
+    "visualAndHud": "本地 Chrome 无实测截图可评；源码内不含任何 HUD 或 Web UI（全片通过 render_frames.py 离线输出 3840×2160 序列帧并由 tools/make_video.ps1 封装成片），仓库 docs/media/ 中仅存 6 张预设静态宣传渲染图。",
+    "gameplayAndFeel": "作为非实时、非交互式的离线电影渲染管线，作品本身不具备网页端交互或游玩循环；其核心价值在于通过 Python 参数调整古堡结构、天光云层与 7 组推拉摇移镜头来验证多 Agent 协同生成复杂 3D 影视资产的工程可行性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为仓库补全跨平台 Python 启动脚本（替代 Windows 专属 tools/*.ps1），支持 macOS/Linux 自动探测 Blender 5.2 路径并执行预览帧渲染。",
+      "在仓库或发布页附带一条低码率预览视频及简易离线静态 HTML 播放器，至少保证无 Blender 环境时也能直接观赏成片。"
+    ],
+    "midTermP1": [
+      "增加简化版 glTF/GLB 轻量化烘焙导出脚本，将古堡主体、悬崖露台与烘焙光照贴图导出至 Three.js 网页查看器，实现浏览器 3D 漫游。",
+      "将 audio/CREDITS.md 中的音轨拉取与混音流程容器化或提供 CC0 替代音包，减少外部链接失效风险。"
+    ],
+    "longTermP2": [
+      "把 scene/gothic.py 与 scene/mods/sky.py 提炼为独立的开源 Blender 程序化建筑与大气节点库，支持通过 JSON 配置文件一键生成不同季节与时段的古堡场景。"
+    ]
+  }
+}

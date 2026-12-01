@@ -1,0 +1,54 @@
+{
+  "slug": "aussie-outback-4x4",
+  "title": "Aussie Outback 4x4",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Rust",
+    "WebAssembly",
+    "WebGPU",
+    "Web Audio API",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 5.0,
+    "polishFeel": 4.0,
+    "codeQuality": 6.0,
+    "overall": 4.5
+  },
+  "oneLineVerdict": "JS 胶水与音频工程扎实，但缺失 WASM 与场景包致使进入试玩 404。",
+  "codeReview": {
+    "architecture": "本地镜像归档了 16 个文件（总计 1780495 字节），包含宣传落地页 index.html（286 行，可读）、实机宣传图 art/*.jpg 与 play/ 目录下的前端胶水模块：play/game.js（207 行）、play/sound.js（123 行）、play/outback.world（106 行，配置了 crossroads/town/wombat/granite/blackwood/arena 共 6 张地图及 50 款越野车）和 play/game（47.6 KB）。play/game.js 通过 prepare()/trucks()/attach() 与 iframe UI、WASM WebGame 实例协同，按需拉取 .truck 包并使用 sessionStorage（CARRIED）在切换地图时接力状态；play/sound.js 封装了带 DynamicsCompressor 限幅器与防循环拍频错峰起始（loops.size * 1.37）的 Web Audio 混音器。",
+    "strengths": [
+      "浏览器端大场景流式架构设计清晰：play/game.js 提供了分块进度回调（stream）、复用已缓存字节统计（bytesShared）以及切图自动传递天气/时间/积水参数（time/weather/soaked）。",
+      "音频模块（play/sound.js）工程细节扎实：按 engine/bush 优先级四并发解码音频缓冲、基于 setTargetAtTime(EASE=0.05) 平滑调节转速音调，并绑定 visibilitychange 自动挂起/恢复 AudioContext。"
+    ],
+    "issues": [
+      "关键可玩本体完全缺失于本地镜像：点击落地页「PLAY IN YOUR BROWSER」指向 play/，但目录中缺少 play/index.html、Rust 编译的 WASM 二进制及 .solstice/.truck 场景包，且混入了未清理的 cdn-cgi/challenge-platform/ 脚本。",
+      "本地运行静态指标中缺少帧循环与画布控制（主落地页无 rAF/resize/localStorage），导致在离线环境中仅能浏览静态官网宣传页，无法验证底层 Rust + WebGPU 物理与泥地车辙系统。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，FPS 62、pixelDiffPct 100%、nonBlankPct 99.76%，存在 Cloudflare challenge 脚本 404 与核心路径 /games/aussie-outback-4x4/play/ 的 404 报错，实际游戏画面未曾启动。",
+    "visualAndHud": "01_initial.png 展示了制作精良的维多利亚高地越野落地页，深红土配色（--ochre/#e58a2e 与 --bone/#f2eadb）、斜纹 4X4 徽章、涉水红皮卡主视觉及「PLAY IN YOUR BROWSER / DOWNLOAD FOR WINDOWS」入口卡片排版极具商业级质感；但点击进入试玩后，02_active.png 直接变成白底黑字错误页「File not found in game 'aussie-outback-4x4': play/」。",
+    "gameplayAndFeel": "从 outback.world 与宣传文案可见原版规划了低速四驱、差速锁、放气胎压、车损件脱落、泥地留辙及淘金还贷成长循环等硬核玩法；然而由于本地环境缺失 WebGPU/WASM 播放器页面与流式资源，本地试玩全程停留在 404 报错页，真实驾驶物理与四驱脱困手感均未能体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像与分发包中完整补全 play/index.html、ui/ 子框架、WASM 核心模块及至少一张入门地图（如 crossroads 与基础车辆 .truck 包），修复 /play/ 404 问题。",
+      "清理落地页与镜像目录中的 Cloudflare /cdn-cgi/challenge-platform/ 残留脚本注入，并在不支持 WebGPU 的浏览器上提供明确的友好检测提示页。"
+    ],
+    "midTermP1": [
+      "为浏览器试玩版增加首包体积压缩与离线 Service Worker/OPFS 缓存提示，改善 1.3 GB 级地图流式下载期间的等待体验。",
+      "在浏览器版 UI 中集成清晰的手柄/键鼠按键热切换提示、胎压调节与差速锁状态 HUD。"
+    ],
+    "longTermP2": [
+      "为 Android 测试构建与桌面端同步优化渲染管线与触控适配，打通跨端存档同步。",
+      "围绕 outback.world 开放玩家自制高地越野路线（.solstice 地图包）与计时赛异步幽灵车榜单。"
+    ]
+  }
+}

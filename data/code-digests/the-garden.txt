@@ -1,0 +1,171 @@
+=== CODE DIGEST: the-garden ===
+Files: 3 | Total Bytes: 1791633 (1749.6 KB) | Lines: 3083 | Minified: false
+Engines: WebAssembly, WebGPU, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (32.9KB), pkg/solstice_viewer_bg.wasm (1624.1KB), pkg/solstice_viewer.js (92.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const el = (id) => document.getElementById(id);
+12: const megabytes = (name, fallback) => (Number(params.get(name)) || fallback) * 1048576;
+17: function fail(text) {
+26: class SceneFile {
+62: async function inflate(bytes) {
+68: class Streamer {
+121: class Ground {
+132:     const f = (v) => Math.min(Math.max((v + this.half) / (2 * this.half) * (this.n - 1), 0), this.n - 1.001);
+136:     const h = (i, j) => this.heights[j * this.n + i];
+155: const TOUR = [
+162: const TOUR_LOOP = 5;
+165: function tourPath() {
+169:   const at = (i) => TOUR[i < n ? i : TOUR_LOOP + ((i - n) % (n - TOUR_LOOP))];
+175:       const c = (a) => 0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2
+193: class Soundscape {
+245:     const band = (source, type, frequency, q) => {
+297:     const note = (from, to, lasts, trill) => {
+373: const canvasSize = () => {
+378: async function main() {
+403:   const WEATHERS = [["calm", "Calm"], ["fair", "Breezy"], ["broken", "Clouded"], ["overcast", "Grey"], ["clear", "Clear"]];
+423:   const clockText = (hours) => {
+434:   const EYE = 1.62;
+437:   const pose = { x: TOUR[0][0], z: TOUR[0][1], y: 0, yaw: 0, pitch: -0.04, travelled: 0, bob: 0 };
+438:   const groundAt = (x, z) => (ground ? Math.max(ground.height(x, z), 0.02) : 0.4);
+442:   const setStrolling = (on) => {
+462:   const setSound = (on) => { sounds.enable(on); el("sound").setAttribute("aria-pressed", String(on)); };
+469:   const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+510:   const stir = () => {
+525:   const turnTo = (from, to, share) => {
+529:   const tourPoint = (distance) => {
+542:   function step(delta) {
+557:       const axis = (positive, negative) => (positive.some((k) => keys.has(k)) ? 1 : 0) - (negative.some((k) => keys.has(k)) ? 1 : 0);
+586:   function tick(now) {
+4: export class WebViewer {
+598: export function header_bytes() {
+608: export function read_header(bytes) {
+623: export function start() {
+626: function __wbg_get_imports() {
+627:     const import0 = {
+1858: function wasm_bindgen__convert__closures_____invoke__h90c3fd585edeaf18(arg0, arg1, arg2) {
+1862: function wasm_bindgen__convert__closures_____invoke__h3f7b805d790a1545(arg0, arg1, arg2) {
+1869: function wasm_bindgen__convert__closures_____invoke__h2cf2c9f29f6397a5(arg0, arg1, arg2) {
+1876: function wasm_bindgen__convert__closures_____invoke__h2cf2c9f29f6397a5_58(arg0, arg1, arg2) {
+1883: function wasm_bindgen__convert__closures_____invoke__h2cf2c9f29f6397a5_59(arg0, arg1, arg2) {
+1890: function wasm_bindgen__convert__closures_____invoke__h8b921b4e7b7fb80c(arg0, arg1, arg2, arg3) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2997 readable lines]
+--- [index.html <script #1>] (643 lines, skipped 0 minified lines) ---
+1: 
+2: const params = new URLSearchParams(location.search);
+3: const el = (id) => document.getElementById(id);
+4: const canvas = el("view");
+5: const { default: init, WebViewer, header_bytes, read_header } = await import("./pkg/solstice_viewer.js").catch((error) => {
+6:   el("message").textContent = `Could not load the viewer: ${error.message ?? error}`;
+7:   el("message").className = "error";
+8:   throw error;
+9: });
+10: 
+11: const sceneUrl = params.get("scene-url") ?? "assets/garden.solstice";
+12: const megabytes = (name, fallback) => (Number(params.get(name)) || fallback) * 1048576;
+13: // The garden is all near the eye at once: it wants more of the GPU than a scene seen from afar.
+14: const geometryBudget = megabytes("geometry-mb", 1536);
+15: const textureBudget = megabytes("texture-mb", 512);
+16: 
+17: function fail(text) {
+18:   el("veil").classList.remove("lifted");
+19:   el("progress").hidden = true;
+20:   el("enter").hidden = true;
+21:   el("message").textContent = text;
+22:   el("message").className = "error";
+23: }
+24: 
+25: /// Reads parts of the scene file by HTTP Range, or the whole of it once from a server without ranges.
+26: class SceneFile {
+27:   bytesFetched = 0;
+28:   #whole = null;
+29:   #url;
+30:   constructor(url) { this.#url = url; }
+31:   async read(start, end) {
+32:     if (this.#whole) return this.#whole.subarray(start, end);
+33:     const response = await fetch(this.#url, { headers: { Range: `bytes=${start}-${end - 1}` } });
+34:     if (!response.ok) throw new Error(`Could not load ${this.#url} (HTTP ${response.status}).`);
+35:     if (response.status === 200) {
+36:       const total = Number(response.headers.get("content-length")) || 0;
+37:       const reader = response.body.getReader();
+38:       const chunks = [];
+39:       let received = 0;
+40:       el("progress").hidden = total === 0;
+41:       for (;;) {
+42:         const { done, value } = await reader.read();
+43:         if (done) break;
+44:         chunks.push(value);
+45:         received += value.length;
+46:         if (total) el("progress").value = received / total;
+47:       }
+48:       const bytes = new Uint8Array(received);
+49:       let offset = 0;
+50:       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+51:       el("progress").hidden = true;
+52:       this.#whole = bytes;
+53:       this.bytesFetched = received;
+54:       return bytes.subarray(start, end);
+55:     }
+56:     const bytes = new Uint8Array(await response.arrayBuffer());
+57:     this.bytesFetched += bytes.length;
+58:     return bytes;
+59:   }
+60: }
+61: 
+62: async function inflate(bytes) {
+63:   const unpacked = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+64:   return new Uint8Array(await new Response(unpacked).arrayBuffer());
+[Slice lines 1258..1323 of 2997 readable lines]
+614:     }
+615:     var v2 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+616:     wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+617:     return v2;
+618: }
+619: 
+620: /**
+621:  * Sets up logging and panic messages. Runs once when the module loads.
+622:  */
+623: export function start() {
+624:     wasm.start();
+625: }
+626: function __wbg_get_imports() {
+627:     const import0 = {
+628:         __proto__: null,
+629:         __wbg_Error_208446807d0d1e30: function(arg0, arg1) {
+630:             const ret = Error(getStringFromWasm0(arg0, arg1));
+631:             return ret;
+632:         },
+633:         __wbg_Window_2805651c516cb7aa: function(arg0) {
+634:             const ret = arg0.Window;
+635:             return ret;
+636:         },
+637:         __wbg_WorkerGlobalScope_174390815d0a4893: function(arg0) {
+638:             const ret = arg0.WorkerGlobalScope;
+639:             return ret;
+640:         },
+641:         __wbg___wbindgen_debug_string_f249a2a76caa9a55: function(arg0, arg1) {
+642:             const ret = debugString(arg1);
+643:             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+644:             const len1 = WASM_VECTOR_LEN;
+645:             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+646:             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
+647:         },
+648:         __wbg___wbindgen_is_function_741ff2bb612836f5: function(arg0) {
+649:             const ret = typeof(arg0) === 'function';
+650:             return ret;
+651:         },
+652:         __wbg___wbindgen_is_null_c22311b1cc228e3a: function(arg0) {
+653:             const ret = arg0 === null;
+654:             return ret;
+655:         },
+656:         __wbg___wbindgen_is_string_fc456fee5d3317de: function(arg0) {
+657:             const ret = typeof(arg0) === 'string';
+658:             return ret;
+659:         },
+660:         __wbg___wbindgen_is_undefined_be5b34249ff1fc15: function(arg0) {
+661:             const ret = arg0 === undefined;
+662:      
+... [digest truncated at 8.2 KB]

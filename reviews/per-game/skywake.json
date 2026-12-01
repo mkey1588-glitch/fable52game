@@ -1,0 +1,56 @@
+{
+  "slug": "skywake",
+  "title": "SKYWAKE",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Phaser",
+    "Rapier Physics",
+    "React",
+    "WebAssembly",
+    "WebGPU",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 5.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "Crayon平台3幕飞行冒险，本地运行因API报400错误长期卡死在Logo黑屏。",
+  "codeReview": {
+    "architecture": "镜像及抢救目录共包含数百个文件（静态分析统计 421 文件 / 24.19 MB，含 `__origin__/assetlibrary/models/*.glb` 公共模型库、平台前端模块 `assets/index-BLmOuI_J.js`、`gameServices`、`remoteBackend` 等及 `/api/play/`、`/api/code/` 接口缓存）。其本质是托管在 `app.usecrayon.ai` 上的 Prompt-to-Game 平台运行时外壳，前端集成了 React、Three.js 0.184.0、Phaser、Rapier WASM 物理、WebGPU 与 Web Audio API，按运行时动态从平台接口拉取特定作品（`992c2130-43da-416b-a577-aed9514d3057`）的关卡脚本与代码流来启动游戏。",
+    "strengths": [
+      "底层技术栈配置规格极高：前端运行时涵盖 Three.js 0.184、Rapier WASM 物理、WebGPU 与完善的工程防护（`dtClamp=true`、`dprClamp=true`、`visibilityPause=true`、`disposeCount=213`、触屏与静音控制）。",
+      "预设了三幕式（Dawn Reef、营救幼崽、Storm Peaks 修复巨环）完整的声画与飞行歌咏（`WASD` 飞行、`Shift` 加速、长按吟唱、护盾、翻滚）玩法设计目标。"
+    ],
+    "issues": [
+      "强耦合 Crayon 云端后端接口：本地静态托管环境下调用平台 API 触发 `Failed to load resource: the server responded with a status of 400 ()`，直接导致游戏代码未完成引导注入，主程序停摆。",
+      "安全与包体风险较高：静态分析检出代码内含 `eval=true` 与 `31` 处 `innerHTML` 写入，且指针锁定缺少 `pointerlockerror` 异常处理，跨平台独立归档成本大。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态虽标记为 `playable_with_warnings` 且表面循环维持 62 FPS，但 `pixelDiffPct` 为 `0%`、`nonBlankPct` 仅 `0.25%`，并伴随 Console Error `Failed to load resource: the server responded with a status of 400 ()`，实际处于启动卡死状态。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 两张实测截图完全没有任何变化：整块视口为纯黑色背景，仅正中央显示一枚深灰色的 `crayon` 平台品牌图标与文字，既无加载进度反馈或错误提示弹窗，也未渲染出任何 3D 云海场景、角色或飞行 HUD。",
+    "gameplayAndFeel": "由于 Crayon 运行时在本地加载 `/api/` 接口时遭遇 HTTP 400 报错并阻塞了作品逻辑挂载，玩家在实测中无法进入标题菜单或触发任何飞行、吟唱与加速交互，三幕空中冒险体验完全无法触达。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "提供脱离 Crayon 平台后端的独立静态导出包（Static Bundle Export），将 `/api/play/{id}` 与 `/api/code/{id}` 的动态载荷固化为本地静态 JSON/JS 模块。",
+      "在 Crayon 启动器画面补充接口请求失败的兜底错误提示与重试按钮，避免 HTTP 400/500 时无限停留在无响应的纯黑 Logo 页。"
+    ],
+    "midTermP1": [
+      "消除构建包内的动态 `eval` 执行方式与高风险 `innerHTML` 拼接，改为静态 ES Module 打包以提升浏览器安全性与首屏冷启动速度。",
+      "裁剪未使用的 `__origin__/assetlibrary/models/*.glb` 公共冗余资产，仅保留三幕飞行关卡实际引用的 3D 模型与音频。"
+    ],
+    "longTermP2": [
+      "开放独立的场景与飞行参数调试台，允许创作者针对三幕长流程直接分段导出与测试，降低平台运行时耦合度。",
+      "在确认可稳定运行的基础上，结合 WebGPU 与 Rapier WASM 进一步打磨云层穿透体积光与吟唱声波的视听交互。"
+    ]
+  }
+}

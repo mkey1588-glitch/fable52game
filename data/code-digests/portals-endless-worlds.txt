@@ -1,0 +1,97 @@
+=== CODE DIGEST: portals-endless-worlds ===
+Files: 437 | Total Bytes: 29812997 (29114.3 KB) | Lines: 126403 | Minified: true
+Engines: Three.js, Babylon.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=1363, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (7.8KB), icons/icon-180.png (35.6KB), manifest.webmanifest (0.7KB), src/core/audio.js (5.5KB), src/core/engine.js (34.2KB), src/core/extras.js (6.9KB), src/core/perf.js (3.5KB), src/core/pick.js (4.0KB), src/core/portal.js (27.4KB), src/core/post.js (7.1KB), src/core/quality.js (3.0KB), src/core/safemath.js (0.7KB), src/core/style.js (4.4KB), src/extras.js (0.6KB), src/kit/core.js (4.7KB), src/kit/fauna.js (2.8KB), src/kit/fauna/alien.js (11.4KB), src/kit/fauna/birds.js (14.7KB), src/kit/fauna/common.js (33.5KB), src/kit/fauna/fish.js (17.9KB), src/kit/fauna/insects.js (13.9KB), src/kit/fauna/land.js (25.7KB), src/kit/fauna/marine.js (16.9KB), src/kit/flora.js (90.8KB), src/kit/fx.js (114.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 409 readable lines]
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: document.getElementById('veil-sub').textContent = 'this browser is too old to show the worlds';
+--- [src/core/audio.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [src/core/engine.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [src/core/extras.js] (4 lines, skipped 2 minified lines) ---
+2: uniform vec3 uExtraFill;`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+4: 
+--- [src/core/perf.js] (3 lines, skipped 1 minified lines) ---
+2: `)}}export{w as Perf};
+3: 
+--- [src/core/pick.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [src/core/portal.js] (342 lines, skipped 1 minified lines) ---
+1: import*as a from"three";const g=`
+2: float hash21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+3: float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+4:   return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x), mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x), f.y); }
+5: float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+7.1; a*=.5; } return s; }
+6: `,p=`
+7: uniform int uShape; uniform vec2 uHalf; // uHalf.x = radius / half width, uHalf.y = half height
+8: float sdBox(vec2 p, vec2 b){ vec2 d=abs(p)-b; return length(max(d,0.))+min(max(d.x,d.y),0.); }
+9: float portalSdf(vec2 p){
+10:   if(uShape==0) return length(p)-uHalf.x;
+11:   if(uShape==1) return sdBox(p, uHalf);
+12:   // arch: box with a semicircle on top
+13:   float r=uHalf.x; float yTop=uHalf.y-r;
+14:   float box=sdBox(p-vec2(0.,(yTop-uHalf.y)*.5), vec2(r,(yTop+uHalf.y)*.5));
+15:   float cap=length(p-vec2(0.,yTop))-r;
+16:   return min(box,cap);
+17: }
+18: `;function N(f,e,t){if(f==="rect")return new a.PlaneGeometry(e*2,t*2);if(f==="arch"){const l=new a.Shape,i=t-e;return l.moveTo(-e,-t),l.lineTo(e,-t),l.lineTo(e,i),l.absarc(0,i,e,0,Math.PI,!1),l.lineTo(-e,-t),new a.ShapeGeometry(l,48)}return new a.CircleGeometry(e,96)}const V=["ring","iris","film","lens","corona","flock"],k="vec3 wash(){ vec4 b=textureLod(tBloom, clamp(vScr.xy/max(vScr.w,1e-4)*.5+.5,0.,1.), 0.); return clamp(b.rgb*b.a,0.,50.)*uDewash; }",L=`uniform mat4 uNextPV; varying vec2 vLocal; varying vec4 vClip, vScr; flat varying vec4 vC0, vCx, vCy; flat varying vec3 vCam;
+19:   void main(){ vLocal=position.xy;
+20:     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vScr=gl_Position; vClip=uNextPV*vec4(position,1.);
+21:     vC0=uNextPV[3]; vCx=uNextPV[0]; vCy=uNextPV[1];              // clip position of any local point = vC0 + x*vCx + y*vCy
+22:     vCam=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz; }`,M=`precision highp float;
+23:   uniform sampler2D tNext, tBloom; uniform float uReveal, uTime, uNear, uSeed, uGlow, uDewash; uniform vec3 uColor, uGain; uniform vec4 uVeil;
+24:   varying vec2 vLocal; varying vec4 vClip, vScr; flat varying vec4 vC0, vCx, vCy; flat varying vec3 vCam;
+25:   ${g}${p}
+26:   vec2 scr(vec2 q){ vec4 c=vC0+vCx*q.x+vCy*q.y; return c.xy/max(c.w,1e-4); }
+27:   ${k}
+28:   // the next world as it would be seen through local point q of the opening (q == vLocal gives exactly the plain window);
+29:   // uGain shows it at its own exposure and tint rather than the host's. The result can be below zero (see wash()).
+30:   vec3 nextAt(vec2 q){ vec2 s=vClip.xy/max(vClip.w,1e-4)+(scr(q)-scr(vLocal)); return textureLod(tNext, clamp(s*.5+.5,0.,1.), 0.).rgb*uGain-wash(); }
+31:   // the glow inside the rim is gone at the crossing; uNear only clears what uReveal has already opened, so a portal
+32:   // whose next world is not ready yet keeps its rim and its veil instead of going black
+33:   float rimLeft(){ return 1.-smoothstep(.72,1.,uNear)*smoothstep(0.,1.,uReveal); }
+34:   vec3 veilAt(vec2 p, float R){ float ang=atan(p.y,p.x), r=length(p)/R;
+35:     float sw=fbm(vec2(ang*1.6+r*2.5-uTime*.25, r*3.5-uTime*.5)); float sw2=fbm(vec2(ang*3.-uTime*.15, r*7.+uTime*.3));
+36:     float wr=smoothstep(1.6,3.1416,abs(ang));                    // cross-fade over the atan seam (the classic veil has a cut there)
+37:     if(ang<0. && wr>0.){ float a2=ang+6.2832;
+38:       sw=mix(sw, fbm(vec2(a2*1.6+r*2.5-uTime*.25, r*3.5-uTime*.5)), wr); sw2=mix(sw2, fbm(vec2(a2*3.-uTime*.15, r*7.+uTime*.3)), wr); }
+39:     return uColor*(.12+1.5*pow(sw,2.2)+.6*pow(sw2,3.))*(.35+.9*r); }
+40:   // portal.veil: a world may ask for one flat colour in place of the swirl. uVeil.a is then 1 and uVeil.rgb the colour
+41:   // (linear, like uColor); each look writes it where it would write its veil. With uVeil.a 0 nothing changes.
+42: `,h={};h.iris=`
+43:   #define NB 9
+44:   void main(){
+45:     vec2 p=vLocal; float d=portalSdf(p); float R=min(uHalf.x,uHalf.y);
+46:     float RB=uShape==0 ? R : length(uHalf);
+47:     float edge=smoothstep(-.22*R,0.,d);
+48:     float rev=smoothstep(0.,1.,uReveal), open=smoothstep(0.,.8,uNear);
+49:     float a=mix(R*(.04+.5*rev), RB*1.14, open);                 // aperture radius; past the rim well before the crossing
+50:     float Rc=RB*1.3, off=Rc-a;
+[Slice lines 171..236 of 409 readable lines]
+157:     float rev=smoothstep(0.,1.,uReveal), k=smoothstep(0.,.85,uNear)*rev;
+158:     float n=(fbm(dn*2.2+uSeed*5.+uTime*.04)*.16+fbm(dn*7.+uTime*.07)*.05)*smoothstep(0.,.3,r);
+159:     float cr=mix(-.06+.74*rev, 1.7, k), soft=.3;
+160:     float clr=(1.-smoothstep(cr-soft, cr, r+n))*smoothstep(0.,.12,uReveal);
+161:     vec3 moon=-vec3(.12)*(1.-.4*pow(r,6.));                     // a touch under black against the bloom of its own corona
+162:     if(rev<.999) moon=mix(moon, uVeil.a>.5 ? uVeil.rgb : veilAt(p,R)*.35, uNear*(1.-rev)); // reached before the next world is ready: embers, not a hole
+163:     vec3 pale=mix(uColor, vec3(1.,.97,.92), .7);
+164:     vec3 col=mix(moon, nextAt(p), clr);
+165:     float ring=exp(-pow((r+n-cr+soft*.35)/.09,2.));
+166:     col+=pale*ring*.14*rev*(1.-k);                                // pale light at the edge of the clearing
+167:     col+=(mix(uColor,vec3(1.,.45,.38),.4)*pow(edge,14.)*.7+pale*pow(edge,40.)*2.2)*rimLeft();   // chromosphere and limb
+168:     gl_FragColor=vec4(col,1.);
+169:   }`;const H=`
+170:   float flockCut(vec2 p){ vec2 dn=normalize(p+1e-5); float n=fbm(dn*2.6+uSeed*7.+vec2(uTime*.06,-uTime*.04));
+171:     return mix(.8+.17*n, 1., smoothstep(.45,.95,uNear)); }      // the feather survives to the rim: no bare edge in the last metres
+172:   float flockFeather(){ return mix(.22,.14,smoothstep(.45,.95,uNear)); }
+173:   float flockMist(vec2 p, float rs){ vec2 dn=normalize(p+1e-5); return .45+.7*fbm(dn*5.+rs*3.-uTime*.15); }
+174:   vec4 flockPix(vec2 p, float R, float rs, float cut, float a){  // premultiplied; a is exactly 1 over the part seen at the crossing
+175:     float rev=smoothstep(0.,1.,uReveal), fade=1.-smoothstep(.5,.95,uNear)*rev;
+176:     vec3 next=nextAt(p), col=next;
+177:     if(rev<.999) col=mix(uVeil.a>.5 ? uVeil.rgb : veilAt(p,R)*.7, next, rev);
+178:     fl
+... [digest truncated at 8.2 KB]

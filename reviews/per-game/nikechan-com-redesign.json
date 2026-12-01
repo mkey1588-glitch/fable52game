@@ -1,0 +1,52 @@
+{
+  "slug": "nikechan-com-redesign",
+  "title": "nikechan.com redesign",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "React",
+    "Canvas 2D",
+    "Chart.js",
+    "CSS Animations"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "日系二次元视觉表现亮眼的个人官网改版，角色切换与动效完整，但属展示型网站而非工具应用。",
+  "codeReview": {
+    "architecture": "项目共 44 个文件、约 5,186,865 字节（5065.3 KB）、12,432 行（isMinified=true），采用 React + Vite 构建（static/client.js 434.6 KB）并搭配 Canvas 2D 与外部 Chart.js。index.html 包含完整的英日双语结构：sessionStorage('nkOpened') 控制的开屏遮罩、SVG 流体色块（#nk-blob1/#nk-blob2）、跑马灯背景、5 角色选项卡（ainike/nike/mikaze/punike/today_norma）、双行画廊轮播以及开发博客与赞助模块。",
+    "strengths": [
+      "动画与响应式图片工程细心，立绘与 Logo 均配备 320w–1280w WebP srcset 及 fetchPriority/lazy 加载优化，并支持无障碍 ARIA tabpanel 语义",
+      "CSS 动效体系统一，globals.css 通过 clip-path: inset 与 nk-unroll 关键帧实现分层入场节奏，色彩变量按角色主题动态切换"
+    ],
+    "issues": [
+      "static/styles/globals.css 第 9797 行 .nk-hero__copy span 使用 clip-path: inset(0 0 100% 0) 配合延迟动画，在首屏未播完或特定视口下会导致文字右缘出现短暂裁切",
+      "静态指标显示 disposeCount=0、dprClamp=false 且缺少 visibilityPause；同时大量画廊插画依赖外部域名 images.nikechan.com 及 CDN 上的 Chart.js/Font Awesome"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测表现稳定，帧率达 62 FPS，pixelDiffPct 高达 97.84%（随页面滚动切换区块），nonBlankPct 为 100%，零 Console/Page Error、零本地 404，状态为 playable。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，首屏粉蓝渐变配超大描边跑马灯与跳跃立绘极具品牌辨识度，顶部导航与 EN 语言切换清晰；但 01_initial.png 捕捉到左侧文案“an AI assistant / to my master.”右端字母被 nk-unroll 动画裁切了半个字符；02_active.png 中的 News 列表排版整洁，悬停高亮与箭头反馈明确。",
+    "gameplayAndFeel": "作为创作者/AI 角色官网改版，页面滚动流畅、5 位角色资料切换及多页面导航响应迅速；不过在工具赛道下它偏向信息展示与品牌门户，互动深度主要集中在标签页切换和外部链接跳转。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 .nk-hero__copy span 的 nk-unroll 动画或为其增加 prefers-reduced-motion 降级与右侧安全留白，避免首帧文字边缘裁切",
+      "为跑马灯与 Canvas 2D 动效补全 visibilitychange 后台暂停和 DPR 上限钳制，减少后台标签页功耗"
+    ],
+    "midTermP1": [
+      "将画廊缩略图与 Chart.js 等第三方依赖本地打包，消除离线或弱网环境下的外链风险",
+      "在首页嵌入轻量交互式 AI Nike-chan 对话体验沙盒，强化站点作为 AI 角色门户的可玩性"
+    ],
+    "longTermP2": [
+      "集成 WebGL VRM 3D 模型在线预览与语音试听面板，把平面设定集升级为可交互的角色展示空间"
+    ]
+  }
+}

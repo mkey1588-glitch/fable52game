@@ -1,0 +1,53 @@
+{
+  "slug": "how-fsd-drives",
+  "title": "How FSD Drives",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Three.js",
+    "WebGL",
+    "WebAssembly"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 5.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "3D 资产已镜像但 SPA 路由回退至作者主页，本地无法进入 FSD 仿真界面。",
+  "codeReview": {
+    "architecture": "本地镜像目录包含作者个人站 `zkevinbai.com` 的完整静态抓取结果（聚合扫描 445 个文件、33.7 MB、30,742 行压缩代码）。目录中确实存在目标子应用文件 `games/how-fsd-drives/apps/tesla-fsd`、`assets/TeslaFSD-rZPcu38U.js`（200 KB）及 `fsd/modely.bin.gz`、`traffic.bin.gz`、`tree.bin.gz`、`/fsd/sky`、`/fsd/tex` 等核心 3D 与纹理资产；但主入口 `index.html` 加载的 React 打包脚本 `assets/index-DZkfUvFX.js` 使用基于站点根路径的客户端路由来匹配 `/apps/tesla-fsd`，与本地镜像挂载路径 `/games/how-fsd-drives/` 不匹配。",
+    "strengths": [
+      "原始前端工程保留了 `TeslaFSD` 独立代码分包（`TeslaFSD-rZPcu38U.js`）以及 gzip 压缩的车辆/交通/树木二进制 3D 资产，源码层面具备 `dprClamp`、`visibilityPause` 与大量 `disposeCount` 资源释放逻辑。",
+      "个人站与多应用入口采用统一的字体与暗黑模式预加载机制，结构清晰。"
+    ],
+    "issues": [
+      "SPA 客户端路由强依赖根路径 `/apps/tesla-fsd`，在本地子目录 `/games/how-fsd-drives/` 下打开直接回退渲染为作者个人简介首页，完全跳过 FSD 仿真应用。",
+      "页面内大量资源引用了站点根绝对路径（`/assets/...` 与 `/museums/...`），导致本地测试触发 22 条 404 错误（包括 `kevin-portrait-CSCYVQZ4.webp`、`rolldown-runtime-XKyaHtl9.js`、`jsx-runtime-75ovkuds.js`、`VisitorsGlobe-BMEO-4hM.js` 及多家机构 logo）。",
+      "镜像体积高达 33.7 MB，混杂了作者全站数十个无关项目目录（如 `/2048`、`/ocean`、`/museums` 等），可移植性差。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 `playable_with_warnings`（61 FPS，`pixelDiffPct: 23.3%`，`nonBlankPct: 100%`），但产生 1 条控制台 404 报错与 22 条 `local404s` 缺失资源记录，且未能成功加载目标应用。",
+    "visualAndHud": "核查 `01_initial.png` 与 `02_active.png` 可确认：画面展示的完全是 Kevin Bai 的个人主页（`\"Hello, I'm Kevin.\"` 及滚动后的 `\"I speak customer, executive, and engineer.\"` 履历区与工作城市地球仪），既没有特斯拉 Model Y 道路场景，也没有七路摄像头视角或驾驶接管 HUD；甚至首页右侧头像圆框因图片 404 而露出残缺的 alt 文本 `\"al\"`。",
+    "gameplayAndFeel": "在当前本地镜像环境下，《How FSD Drives》的 45 秒导览、7 摄像头视野切换、方向盘接管与微型驾驶模型训练等核心功能均处于不可达状态，用户只能浏览被截断的个人履历网页。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `How FSD Drives` 建立独立子应用构建配置（设置 `base: './'` 或 Hash 路由 `#/apps/tesla-fsd`），确保在任意子路径或离线镜像中打开首页即直达 FSD 仿真界面。",
+      "将 `TeslaFSD` 所需的 `/assets/` 与 `/fsd/` 资源路径统一改为相对路径，并清理无关全站路径引用以消除 22 个本地 404。"
+    ],
+    "midTermP1": [
+      "精简打包与镜像产物，剥离全站其余无关子应用与履历静态图片，将部署包体积从 33 MB 压降至仅含 FSD 模型与纹理的数 MB 级别。",
+      "为图片与 3D 资产加载增加优雅的降级占位与错误提示，避免出现破损头像 `alt` 文本。"
+    ],
+    "longTermP2": [
+      "将 FSD 仿真器抽离为独立可嵌入的微前端组件或开源独立仓库，方便技术社区直接拉取运行、二次调试与复现。"
+    ]
+  }
+}

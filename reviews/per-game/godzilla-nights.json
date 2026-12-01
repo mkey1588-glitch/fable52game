@@ -1,0 +1,51 @@
+{
+  "slug": "godzilla-nights",
+  "title": "Godzilla Nights",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "HTML5",
+    "Canvas 2D",
+    "JavaScript"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "纯 Canvas 2D 绘制的四联哥斯拉动态海报画廊，光影笔触与分层调度表现出色，仅缺声效且被工具脚本触发误判。",
+  "codeReview": {
+    "architecture": "本地完整镜像共 15 个文件（总计 1,103,758 字节、8,619 行），核心由 index.html（163 行）、共享工具库 pieces/common.js（94 行）以及四幅独立海报模块 pieces/p1.js 至 pieces/p4.js（各 81.9–127.4 KB）构成，另有 dist/godzilla-nights.html 单文件构建产物。index.html 通过 window.PIECES 注册面板，使用队列泵 pump()（基于 setTimeout 分帧让出主线程）异步初始化四块 1:2 竖幅画布，避免首屏阻塞；结合 ResizeObserver 与防抖重绘、DPR 上限 2（最高宽度 1200 px）完成自适应布局；common.js 提供确定性 mulberry32 随机数 GZ.rng、分形噪声 GZ.noise/GZ.fbm、Catmull-Rom 样条 GZ.spline、动态火焰喉光 GZ.mouthFire 与胶片颗粒 GZ.grain。",
+    "strengths": [
+      "非阻塞分步初始化策略：pump() 按面板顺序逐一执行 initPanel 并间隔 16 ms 让出绘制周期，使页面先亮出“drawing…”占位状态再逐张呈现，首屏交互响应极快。",
+      "纯代码程序化质感丰富：四幅海报在统一接口下演绎出红烬剪影、紫光射线、星夜涡流吐息与像素点阵夜空四种截然不同的美术风格，并支持平滑指针视差与确定性 ?cap&p=&t= 截图基准模式。"
+    ],
+    "issues": [
+      "batch_36.json 中的 hasWebSocket=true 与 localRunStatus=needs_backend_or_media 属于静态分析误报——实际 WebSocket 仅出现在本地截图辅助脚本 tools/live.mjs（连接 Chrome CDP），网页本体可完全离线独立运行。",
+      "作品未接入 Web Audio API 声景（hasAudioApi=false，缺少怪兽低吼、火焰/电浆吐息或都市风声），pieces/p1.js–p4.js 内嵌大量预测量归一化轮廓坐标数组（单文件高达 127 KB），且缺少页面切后台暂停（hasVisibilityPause=false）与移动端滑动切换支持。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "清单标记为 needs_backend_or_media（因 tools/live.mjs 触发 WebSocket 误判），但实际本地 Chrome 实测完全正常：稳定 60 FPS，pixelDiffPct 为 69.35%，nonBlankPct 为 71.99%，控制台报错、页面异常与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示深黑画廊背景中并排陈列的四幅 1:2 竖构图动态海报（01 — Red Ash 烈焰剪影、02 — Violet Beam 紫束穿云、03 — Starry Breath 梵高式星夜吐息、04 — Ink Night 像素点阵夜空），底部极简等宽字体 HUD“GODZILLA NIGHTS · four living posters drawn in code · click a poster to focus · ← → / 1–4 · esc for all”对比度克制清晰；02_active.png 呈现点击或快捷键聚焦第一幅“01 — Red Ash”后的居中放大状态，火光与余烬细节更加突出。",
+    "gameplayAndFeel": "作为互动动态海报展陈作品，支持点击任意海报进入单幅聚焦、数字键 1–4 / 左右方向键切幅、Esc 返回全景四联视图以及轻微鼠标视差响应；交互干脆利落，但聚焦后除了视觉微动与视差外缺少进一步参数调节或声画互动层次。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将静态扫描范围与构建工具（tools/live.mjs、tools/shot.mjs）隔离，修正本地运行状态误判并补充 visibilitychange 切后台暂停 rAF 逻辑。",
+      "为移动端触屏添加左右滑动切换海报与双指/点击缩放聚焦提示，完善无键盘环境的操作体验。"
+    ],
+    "midTermP1": [
+      "引入 Web Audio API 为四幅海报各自合成匹配氛围的轻量环境音景（火焰爆裂、高能紫光嗡鸣、夜风星辉、低沉吼声），并提供全局静音开关。",
+      "在单幅聚焦模式下增加“实时渲染倍率 / 颗粒度 / 吐息强度”折叠微调面板与一键导出高清静帧 PNG 功能。"
+    ],
+    "longTermP2": [
+      "将 pieces/*.js 中的静态轮廓多边形进一步参数化压缩或支持 OffscreenCanvas Worker 后台初始化，缩小单文件体积并提升高分屏初始化效率。"
+    ]
+  }
+}

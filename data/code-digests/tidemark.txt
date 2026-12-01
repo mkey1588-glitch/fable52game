@@ -1,0 +1,59 @@
+=== CODE DIGEST: tidemark ===
+Files: 1 | Total Bytes: 8526 (8.3 KB) | Lines: 73 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (8.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+12: function save() { try { localStorage.setItem('dsh-game-store.menu', JSON.stringify(menu)); } catch (x) {} }
+13: function shown() { return !menu.auto || near || peek || !!(dr && dr.moved); }
+14: function paint() { bar.classList.toggle('ghost', !shown()); bar.classList.toggle('low', menu.y > 50); bar.classList.toggle('l', menu.x <
+15: function place() { var w = bar.offsetWidth, hh = bar.offsetHeight; bar.style.left = (10 + menu.x / 100 * Math.max(0, innerWidth - w - 20
+16: function peekFor(ms) { peek = true; paint(); clearTimeout(peekT); peekT = setTimeout(function () { peek = false; paint(); }, ms); }
+32: function say(text, ms) { tip.textContent = text; tip.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(function () { ti
+
+--- CODE SLICES ---
+[Slice lines 0..43 of 43 readable lines]
+--- [index.html <script #1>] (42 lines, skipped 0 minified lines) ---
+1: 
+2: // On the real site the game is served from its own subdomain; in a local preview, from a folder of this server.
+3: var live = location.hostname === "dsh-game-store.com" || location.hostname === "www.dsh-game-store.com";
+4: var root = live ? 'https://' + "tidemark.play.dsh-game-store.com" + '/v/' + "dsh-game-tidemark@1.0.11" + '/' : '/_play/' + "tidemark" + '/';
+5: var f = document.getElementById('f'), bar = document.getElementById('bar'), timer;
+6: f.src = root + "game/index.html";
+7: f.addEventListener('load', function () { try { f.focus(); } catch (e) {} });
+8: // The menu: dragged by its icon anywhere in the window, remembered; with auto-hide on it shows only when the pointer comes near.
+9: var grip = document.getElementById('grip'), autoBtn = document.getElementById('auto'), tip = document.getElementById('tip'), tipTimer, leaveT, peekT;
+10: var menu = { x: 50, y: 0, auto: true }, near = false, peek = true, dr = null, swallow = false;
+11: try { var sv = JSON.parse(localStorage.getItem('dsh-game-store.menu') || 'null'); if (sv && sv.x >= 0 && sv.x <= 100 && sv.y >= 0 && sv.y <= 100) menu = { x: sv.x, y: sv.y, auto: sv.auto !== false }; } catch (e) {}
+12: function save() { try { localStorage.setItem('dsh-game-store.menu', JSON.stringify(menu)); } catch (x) {} }
+13: function shown() { return !menu.auto || near || peek || !!(dr && dr.moved); }
+14: function paint() { bar.classList.toggle('ghost', !shown()); bar.classList.toggle('low', menu.y > 50); bar.classList.toggle('l', menu.x < 34); bar.classList.toggle('r', menu.x > 66); autoBtn.classList.toggle('on', menu.auto); autoBtn.firstChild.textContent = menu.auto ? '✓' : ''; }
+15: function place() { var w = bar.offsetWidth, hh = bar.offsetHeight; bar.style.left = (10 + menu.x / 100 * Math.max(0, innerWidth - w - 20)) + 'px'; bar.style.top = (10 + menu.y / 100 * Math.max(0, innerHeight - hh - 20)) + 'px'; }
+16: function peekFor(ms) { peek = true; paint(); clearTimeout(peekT); peekT = setTimeout(function () { peek = false; paint(); }, ms); }
+17: place(); peekFor(4500); addEventListener('resize', place);
+18: bar.addEventListener('mouseenter', function () { clearTimeout(leaveT); near = true; paint(); });
+19: bar.addEventListener('mouseleave', function () { clearTimeout(leaveT); leaveT = setTimeout(function () { near = false; paint(); }, 700); });
+20: // A touch on the hidden menu only shows it; the next touch uses it.
+21: bar.addEventListener('pointerdown', function (e) { if (!shown() && e.pointerType !== 'mouse') { swallow = true; near = true; paint(); clearTimeout(leaveT); leaveT = setTimeout(function () { near = false; paint(); }, 4000); } }, true);
+22: bar.addEventListener('click', function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+23: grip.addEventListener('pointerdown', function (e) { dr = { x: e.clientX, y: e.clientY, left: bar.offsetLeft, top: bar.offsetTop, moved: false }; try { grip.setPointerCapture(e.pointerId); } catch (x) {} });
+24: grip.addEventListener('pointermove', function (e) {
+25:   if (!dr) return; if (!dr.moved && Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 4) return; dr.moved = true;
+26:   var rx = Math.max(1, innerWidth - bar.offsetWidth - 20), ry = Math.max(1, innerHeight - bar.offsetHeight - 20);
+27:   menu.x = Math.max(0, Math.min(100, (dr.left + e.clientX - dr.x - 10) / rx * 100)); menu.y = Math.max(0, Math.min(100, (dr.top + e.clientY - dr.y - 10) / ry * 100)); place(); paint();
+28: });
+29: grip.addEventListener('pointerup', function () { if (dr && dr.moved) save(); dr = null; paint(); try { f.focus(); } catch (x) {} });
+30: grip.addEventListener('pointercancel', function () { dr = null; paint(); });
+31: autoBtn.addEventListener('click', function () { menu.auto = !menu.auto; save(); paint(); try { f.focus(); } catch (x) {} });
+32: function say(text, ms) { tip.textContent = text; tip.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(function () { tip.classList.remove('on'); }, ms || 4500); }
+33: say("菜单可以全屏、看手册、回到游戏页。按住左边的图标能拖到任意位置；勾上“自动隐藏”，鼠标靠近时才显示");
+34: document.addEventListener('fullscreenchange', function () {
+35:   peekFor(5000); setTimeout(place, 50);
+36:   if (!document.fullscreenElement) { try { navigator.keyboard && navigator.keyboard.unlock(); } catch (x) {} return; }
+37:   // Keyboard Lock: a short Esc goes to the game; holding Esc leaves full screen.
+38:   var locked = false; try { if (navigator.keyboard && navigator.keyboard.lock) { navigator.keyboard.lock(['Escape']).catch(function () {}); locked = true; } } catch (x) {}
+39:   say(locked ? "全屏下短按 Esc 是游戏里的取消，长按 Esc 退出全屏" : "全屏下按 Esc 会退出全屏。游戏里取消请用右键或 Backspace", 5000);
+40: });
+41: document.getElementById('full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); try { f.focus(); } catch (e) {} });
+42: 

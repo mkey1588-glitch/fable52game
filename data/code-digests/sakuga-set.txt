@@ -1,0 +1,103 @@
+=== CODE DIGEST: sakuga-set ===
+Files: 12 | Total Bytes: 968836 (946.1 KB) | Lines: 3568 | Minified: false
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=11, eval=false
+File Tree (top 25): index.html (0.2KB), button/button.js (45.6KB), checkbox/checkbox.js (43.5KB), input/input.js (43.6KB), progress/progress.js (51.3KB), radio/radio.js (43.9KB), rating/rating.js (44.0KB), slider/slider.js (46.6KB), tabs/tabs.js (45.0KB), toast/toast.js (44.3KB), toggle/toggle.js (494.3KB), tooltip/tooltip.js (43.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: function component(fx) {
+12: class SakugaButton extends fx.Base {
+73: const TAU = Math.PI * 2;
+74: const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+75: const lerp = (a, b, t) => a + (b - a) * t;
+76: const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+77: const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, back = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+80: class Spring {
+87: const P = { fill: '#ffffff', shade: '#b8b3ff', line: '#5a4fd8', accent: '#ff5fa8', ink: '#1d1a4a', sfx: ['#1d1a4a', '#ffffff'] };
+88: const VARS = '--sk-card:#fff;--sk-ink:#1d1a4a;--sk-dim:#8580b0;--sk-soft:#b8b3ff;--sk-pri:#8f8df7;--sk-pri-ink:#1d1a4a;--sk-acc:#ff5fa8;
+101: const front = { c: null, g: null, live: [], dirty: false }, layers = [front];
+102: function ensureFront() {
+107: function size() { dpr = Math.min(2.5, devicePixelRatio || 1); if (front.c) { front.c.width = innerWidth * dpr; front.c.height = innerHe
+109: function backLayer(canvas) { const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false }; layers.push(L); return L; }
+110: const add = (life, draw, L) => { const p = { t: 0, life, draw }; if (!calm) { L = L || front; if (L === front) ensureFront(); L.live.pu
+112: const persist = (draw, layer) => add(Infinity, draw, layer);
+113: function tick(dt) {
+134: const later = (ms, f) => { timers.push({ at: now + ms / 1000, f }); start(); };
+135: function advance(dt) {
+142: function loop(ms) {
+149: function start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
+153: function blob(cs, lw = 1.5, _, { lx = -1, arcs = false, deep = 1 } = {}) {
+161: function shape(path, lw = 1.5, off = 3, fill = P.fill) {
+166: function puff(x, y, { n = 5, size = 13, vx = 0, vy = -18, life = 0.8, spread = 1 } = {}) {
+175: function burst(x, y, { r = 44, spikes = 13, life = 0.34, layer } = {}) {
+177:   const star = (R, turn, inner = 1) => { const p = new Path2D(); j.forEach((m, i) => { const a = rot + turn + (i / j.length) * TAU, rr 
+186: function shards(x, y, { n = 7, speed = 190, size = 5, life = 0.75, dir = -Math.PI / 2, arc = Math.PI, grav = 420 } = {}) {
+196: function ring(x, y, { rx = 40, ry = 12, life = 0.5, w = 5 } = {}) {
+200: function splash(x, y, { w = 34, h = 26, life = 0.7 } = {}) {
+214: function slash(x, y, { len = 110, ang = -0.5, life = 0.42, thick = 15, col } = {}) {
+218:     const cres = (T) => { const p = new Path2D(), N = 26; for (let i = 0; i <= N; i++) { const u = lerp(tail, head, i / N), a = a0 + sw
+224: function lines(x, y, { n = 7, dir = Math.PI, len = 46, spread = 26, life = 0.3 } = {}) {
+228: function ticks(x, y, { n = 3, r = 16, len = 9, dir = -0.9, life = 0.4, fan = 0.42 } = {}) {
+234: function donut(x, y, { r = 20, vx = 30, vy = -50, life = 1, tilt = -0.25 } = {}) {
+241: function wob(x, y, { dir = 1, r = 16, life = 0.45 } = {}) {
+245: function kira(x, y, { r = 9, life = 0.6, col } = {}) {
+255: const shapes = {}, baked = new Map();
+256: const word = (name) => shapes[name] || (WORDS[name] && (shapes[name] = { w: WORDS[name][0], h: WORDS[name][1], p: new Path2D(WORDS[name
+258: function bake(name, fc, oc, dots) {
+271: function sfx(name, x, y, { size = 64, rot = -0.14, life = 0.95, col, edge, dots } = {}) {
+281: const hollow = () => ({ col: '#ffffff', edge: '#1d1a4a' }), dotted = () => ({ dots: true, edge: '#1d1a4a' });
+284: const at = (el, fx = 0.5, fy = 0.5) => { const b = el.getBoundingClientRect(); return { x: b.left + scrollX + b.width * fx, y: b.top + 
+285: const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+287: function squashy(el, { low = 0.82, k = 520, d = 15, wide = 0.55 } = {}) {
+294: const BASE_CSS = `:host{display:inline-block;position:relative;isolation:isolate;vertical-align:middle;color:var(--sk-ink);font:500 15p
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2296 readable lines]
+--- [index.html] (6 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <meta charset="utf-8">
+3: <title>Sakuga VFX</title>
+4: <meta http-equiv="refresh" content="0; url=gallery/">
+5: <a href="gallery/">Open the gallery</a>
+6: 
+--- [button/button.js] (330 lines, skipped 1 minified lines) ---
+1: // Sakuga Button: a button that reacts like an anime impact frame.
+2: // Primary: press and it squashes flat with wedges above it. Let go and the button inverts for one frame and tilts, a spiky burst goes off
+3: // behind it with crystals and four clouds, ドン! lands above it, then it springs tall and smoke rings drift off. Call done() for a check and a glint.
+4: // Secondary (variant="secondary"): a small squash and three wedges at the corner.
+5: //
+6: // One file, no dependencies. Load it with a script tag and use <sakuga-button>Confirm</sakuga-button>.
+7: // It fires an ordinary click. With type="submit" inside a form, it submits the form.
+8: (() => {
+9: function component(fx) {
+10: const { rnd, later, at, esc, squashy, Spring, ticks, wob, lines, burst, shards, puff, sfx, donut, kira } = fx;
+11: 
+12: class SakugaButton extends fx.Base {
+13:   static delegates = true;
+14:   static observedAttributes = ['disabled'];
+15:   static css = `
+16:     .btn { position: relative; padding: 14px 30px; border: var(--sk-bw) solid var(--sk-btn-line); border-radius: var(--sk-r); background: var(--sk-card); color: var(--sk-ink); font: italic 800 19px/1.1 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; box-shadow: var(--sk-btn-sh); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; will-change: transform; }
+17:     .btn.alt { border-color: var(--sk-alt-line); box-shadow: var(--sk-alt-sh); }
+18:     .btn.inv { background: var(--sk-ink); color: var(--sk-card); box-shadow: none; }   /* the impact frame */
+19:     .btn:disabled { opacity: .45; cursor: not-allowed; }
+20:     .ok { display: inline-block; width: calc(var(--ok, 0) * 24px); height: 18px; margin-left: calc(var(--ok, 0) * 6px); vertical-align: -2px; overflow: visible; fill: none; stroke: var(--sk-acc); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; transform: scale(var(--ok, 0)); }`;
+21: 
+22:   get primary() { return this.getAttribute('variant') !== 'secondary'; }
+23:   get disabled() { return this.hasAttribute('disabled'); }
+24:   set disabled(v) { this.toggleAttribute('disabled', !!v); }
+25:   attributeChangedCallback() { if (this.b) this.b.disabled = this.disabled; }
+26: 
+27:   render() {
+28:     return `<button class="btn${this.primary ? '' : ' alt'}" type="button" part="button"${this.disabled ? ' disabled' : ''}><slot>${this.primary ? 'Confirm' : 'Cancel'}</slot>`
+29:       + (this.primary ? '<svg class="ok" viewBox="0 0 24 18" aria-hidden="true"><path d="M3 9.5l6 6L21 2.5"/></svg>' : '') + '</button>';
+30:   }
+31:   setup() {
+32:     const b = this.b = this.$('.btn');
+33:     this.ok = new Spring(0, 420, 14); this.seq = 0;
+34:     if (!this.primary) {
+35:       this.sq = squashy(b, { low: 0.72, wide: 0.3 });
+36:       b.addEventListener('click', () => { this.sq.s.x = Math.min(this.sq.s.x, 0.8); this.sq.s.v += 4; const c = at(b, 1, 0); ticks(c.x - 8, c.y - 4, { dir: -1.05, n: 3, r: 5, len: 17, fan: 0.36, life: 0.5 }); });
+37:     } else {
+38:       this.sq = squashy(b, { low: 0.5, wide: 0.24 }); this.back = this.backLayer();
+39:       b.addEventListener('po
+... [digest truncated at 8.2 KB]

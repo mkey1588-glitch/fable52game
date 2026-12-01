@@ -1,0 +1,54 @@
+{
+  "slug": "siege-wing-a-helicopter-in-a-medieval-war",
+  "title": "Siege Wing — a helicopter in a medieval war",
+  "categories": [
+    "shooter",
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "Three.js",
+    "WebGL",
+    "itch.io Embed"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.5,
+    "codeQuality": 3.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅镜像 itch.io 介绍页，外链直升机游戏未下载且统计接口报跨域。",
+  "codeReview": {
+    "architecture": "本地镜像仅包含 4 个文件（共 80.56 KB，isMinified 为 false）：36 KB 的 itch.io 详情页 index.html、siege-wing 及两张用户头像（static/images/frog-cyan.png、frog-red.png）。通读 index.html（14 行）可见，真正的 Three.js/WebGL 游戏包托管在 data-iframe 属性指向的外部地址 https://html-classic.itch.zone/html/20442416/index.html?v=1794407879，并未镜像到本地；页面仅提供了 itch.io 嵌入容器（init_HtmlEmbed、init_ViewHtmlGame）与社区评论逻辑。页内 AI Disclosure 注明作品由 Fable 5.2 完成设计与 3D 建模/开发、ElevenLabs 制作音效。",
+    "strengths": [
+      "页面元数据、开发者提示（C 键座舱视角、画质设置、三武器与两阶段攻城目标）及社区反馈保存完整，信息可读性强。",
+      "单页静态体积极小（80.6 KB），无冗余后端强校验阻塞页面基础展示。"
+    ],
+    "issues": [
+      "核心游戏入口 html-classic.itch.zone/html/20442416/index.html 未镜像到本地，本地无法加载 Three.js 直升机战斗逻辑（staticAnalysis 中 rAF、resize、audio 等均为 false）。",
+      "本地访问点击交互会向 https://bannerfall.itch.io/siege-wing/rh/... 发起统计 XHR 请求，被浏览器 CORS 策略拦截并报 net::ERR_FAILED。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩记为 playable_with_warnings（62 FPS、pixelDiffPct 46.63%、nonBlankPct 100%），Console 报错对 bannerfall.itch.io/siege-wing/rh/... 的 XMLHttpRequest 遭遇 CORS 策略拒绝及 net::ERR_FAILED，游戏本身从未在本地启动。",
+    "visualAndHud": "核验 01_initial.png 可见 itch.io 白色详情页、灰色游戏框中央的红色「Run game」按钮以及 10 分钟攻城简介；02_active.png 显示测试点击触发跳转到了评论详情页（Viewing post in Siege Wing comments），仅可见用户 BrainDebugger 的评论正文，全程无游戏画面或飞行 HUD。",
+    "gameplayAndFeel": "由于外部 itch.zone 游戏包未镜像，无法在本地实测直升机飞行物理与中世纪攻城手感；仅从 02_active.png 展示的 itch.io 第三方玩家评论反馈中可见（非本地源码验证），社区玩家评价其惯性、矢量推力与涡环状态物理机制扎实但键鼠操控门槛极高，且作者贴文说明使用鼠标俯仰滚转、A/D 偏航与 W/S 升降。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "抓取 html-classic.itch.zone/html/20442416/ 下的完整游戏构建包到本地，剥离 itch.io 详情页外壳直接作为 index.html 启动。",
+      "移除或拦截本地镜像中向 bannerfall.itch.io/siege-wing/rh/... 发起的跨域计数请求，消除 CORS 报错。"
+    ],
+    "midTermP1": [
+      "针对 02_active.png 社区评论集中反馈的「操控难以上手」痛点，在游戏本体增加「简化街机飞控」模式开关与交互式起飞靶场教程。",
+      "在首屏内直接内嵌清晰键位提示（鼠标俯仰滚转、W/S 升降、A/D 偏航、C 切换视角）与武器切换 HUD，避免玩家依赖外部评论区阅读说明。"
+    ],
+    "longTermP2": [
+      "完善两阶段攻城战（野战阵型清剿 + 城堡塔楼防空摧毁）的关卡节奏与低画质降级选项，提升 WebGL 场景帧率稳定性。",
+      "开放更多中世纪攻防目标或多人协同（地面突击/空中支援）模式拓展可玩性。"
+    ]
+  }
+}

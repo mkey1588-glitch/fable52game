@@ -1,0 +1,54 @@
+{
+  "slug": "hogwarts-royale",
+  "title": "Hogwarts Royale",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受Spawn平台CSP拦截与核心分块缺失影响，本地实测呈黑屏状态无法运行。",
+  "codeReview": {
+    "architecture": "本地镜像体积达10.52MB（115个文件、7059行），主体为www.spawn.co/@mattshumer/hogwarts-royale导出的Next.js外壳与平台加载脚本（_ready/early-plate.js、early-plate-wisp.js、GeistPixel-Square及SpawnBounce字体，以及高度混淆的_next/static/immutable/chunks/*.js）。外层宿主包含rAF、dtClamp、dprClamp、resize、visibilityPause与pointerLock等基础桥接逻辑，但游戏本体依赖iframe沙箱及/api/session/grant会话授权接口。",
+    "strengths": [
+      "外层宿主框架具备dprClamp、resize监听、visibilityPause后台暂停及触控支持，基础窗口适配较完整。",
+      "集成Next.js分块加载与自定义像素字体（GeistPixel-Square、SpawnBounce）资源管线，原站部署形态规范。"
+    ],
+    "issues": [
+      "强耦合Spawn平台鉴权与CSP策略：本地测试触发frame-src CSP违规，阻止iframe加载http://127.0.0.1:3452/，且/api/session/grant返回404。",
+      "本地镜像缺少核心不可变分块（7pplkvrnlm.js、l0ft7s8hm2.js、g50meyn10r.js、qbo4uckbde.js均404），导致游戏本体脚本未能启动。",
+      "静态扫描检出eval调用、13处innerHTML以及pointerLock缺少pointerlockerror异常监听，且混淆严重不可审计。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome实测虽记录fps=63，但pixelDiffPct为0%、nonBlankPct仅1.21%，且伴随大量404请求与CSP拦截报错，核心交互完全未能挂载，实际处于黑屏不可玩状态。",
+    "visualAndHud": "结合01_initial.png与02_active.png可见，两张截图画面均超过98%为纯黑背景，仅屏幕最右侧保留Spawn平台侧边悬浮栏图标（tab read、星标、好友等），未见任何霍格沃茨场景或吃鸡HUD元素。",
+    "gameplayAndFeel": "由于内嵌游戏iframe与关键JS分块在本地环境加载失败，魔杖拾取、施法战斗与缩圈淘汰等大逃杀核心循环均无法触发与评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离Spawn平台外壳与/api/session/grant鉴权依赖，直接打包独立可离线运行的静态WebGPU/Canvas2D游戏入口。",
+      "补全缺失的_next/static/immutable/chunks/*.js分块并移除硬编码frame-src限制，解决本地黑屏问题。"
+    ],
+    "midTermP1": [
+      "重构DOM拼接与动态脚本求值，清除eval与高风险innerHTML用法，补充pointerlockerror容错提示。",
+      "增加本地资源加载失败时的可视化降级提示页，而非停留在纯黑画布。"
+    ],
+    "longTermP2": [
+      "将多人联机（WebSocket/WebRTC）与单人Bot练习模式解耦，确保无后端会话服务时仍可离线开局试玩。"
+    ]
+  }
+}

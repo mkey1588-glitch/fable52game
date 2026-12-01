@@ -1,0 +1,54 @@
+{
+  "slug": "pulp-an-ai-native-daw",
+  "title": "PULP — an AI-native DAW",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "C++20",
+    "JUCE 9.0.4",
+    "CMake"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 5.0,
+    "polishFeel": 5.0,
+    "codeQuality": 8.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "硬核 C++20/JUCE 原生 Windows DAW 源码仓，支持脚本驱控但无网页版。",
+  "codeReview": {
+    "architecture": "该项目并非网页前端应用，而是从 GitHub 镜像的 Windows 原生数字音频工作站源码仓（共 200 个文件、3.69MB，采用 CMake + Ninja + MSVC 14.44 与 JUCE 9.0.4 构建，AGPL-3.0 协议）。工程结构严格分层为 engine/（纯 C++20 音频引擎 pulp_engine，完全剥离 JUCE 与 OS 依赖，960 PPQ 精度与固定 64-sample DSP 量子）、app/（ChannelRack、PianoRoll、MixerView、Browser 等桌面界面）、render/（无头命令行渲染器 pulp_render）与 tests/。",
+    "strengths": [
+      "AI 原生可编程底座扎实：docs/SCRIPTING.md 定义了覆盖播放控制、步进音序、钢琴卷帘、混音器路由、VST3 加载、自动化曲线与截图验证的 PULP.exe --script 完整指令集，配合 --no-audio 与 pulp_render.exe 让 Claude 等 Agent 可闭环编曲并导出音频",
+      "音频工程约束极为严谨：PROGRESS.md 记录测试套件通过自定义全局 operator new 探针验证音频回调零动态内存分配，并检验 1 至 4096 不同块大小下导出样本比特级一致",
+      "内置功能体量庞大：涵盖 10 种合成器、约 30-45 种效果器、采样切片 Chop、颗粒采样 Motes、人声调音与降噪、VST3 宿主以及 MIDI/SoundFont/WAV/FLAC/OGG/MP3 导入导出"
+    ],
+    "issues": [
+      "无法在浏览器或跨平台环境直接试玩：强绑定 Windows MSVC、ASIO 与 WASAPI，本地静态镜像状态为 source_only_unbuilt，未包含预编译产物或 WebAssembly 移植",
+      "作者在 README.md 与 PROGRESS.md 中明确指出重大验证盲区：“Nobody has listened to any of it yet: everything is verified by measurement, not by ear.”——所有合成器、效果器与混音听感均仅通过数学指标测试，尚未经过真实人耳听音校准",
+      "物理 MIDI 硬件设备、真实声卡环回校准以及第三方商业 VST3 乐器插件兼容性仍待实测验证，且缺少音高逐音编辑与 CLAP 支持"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "项目状态为 source_only_unbuilt（纯 C++ 桌面源码仓库未构建），浏览器测试帧率 fps=0、isBlank=true、无截图文件与运行日志，无法在本地 Chrome 环境中启动交互。",
+    "visualAndHud": "无实测截图；依据 app/ 目录源码（MainComponent.cpp、ChannelRack.cpp、MixerView.cpp 等）与 README.md 说明，界面仿照经典 Pattern/Playlist/Mixer 多浮窗 DAW 布局，支持悬停提示栏（hint bar）、波形预览与窗口停靠/分离。",
+    "gameplayAndFeel": "由于缺乏可执行桌面安装包与 Web 端移植，无法评估实际鼠标拖拽手感、音频延迟与真实音色听感；但其脚本化编曲接口与无头引擎架构极具技术前瞻性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "开展系统性人工听音评测（Ear Check），逐一校准 10 款合成器、出厂鼓组与人声/混响效果器的真实听感与增益平衡，消除“只测指标未听音”的风险",
+      "补充 GitHub Releases 预编译 Windows 便携包（dist/PULP-setup.zip）或提供演示工程渲染音频试听集，降低外部开发者验证门槛"
+    ],
+    "midTermP1": [
+      "完成物理 MIDI 键盘与主流第三方 VST3 乐器/效果器兼容性实测，并补全 MCP Server 封装使 Claude 等助手无需手动拼接临时 script 文件即可双向交互",
+      "实现跨平台音频/图形构建支持（补齐 macOS CoreAudio 与 Linux ALSA/PipeWire CMake 分支）"
+    ],
+    "longTermP2": [
+      "将纯 C++20 无依赖的 pulp_engine 编译为 WebAssembly + AudioWorklet，推出浏览器轻量试听与在线 AI 编曲预览沙盒",
+      "补齐笔记音高微调编辑器、模块化 Patcher 路由与 CLAP 插件宿主支持，迈向完整的开源现代 DAW"
+    ]
+  }
+}

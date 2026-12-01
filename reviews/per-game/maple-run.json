@@ -1,0 +1,46 @@
+{
+  "slug": "maple-run",
+  "title": "MAPLE RUN",
+  "categories": ["action", "runner", "3D", "WebGPU"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["PlayCanvas", "WebGPU", "WGSL", "3D Gaussian Splatting", "glTF", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "WebGPU 与 3D 高斯泼溅骨骼驱动技术的先锋应用，秋日铁道跑酷视效惊艳。",
+  "codeReview": {
+    "architecture": "基于 PlayCanvas WebGPU 后端构建的 26 文件多资源包（总计 14.75 MB，主包 assets/index-BOMQwnVQ.js 已压缩约 1.86 MB）。最大技术亮点是自研 Worker 解码器（assets/binary-gsplat-worker-IIWrm3lB.js），支持解析多种压缩平面高斯泼溅角色格式（VFCHARB1、VSPLAT01、VIGGCHAR，含 fp16/q23 量化位置、球谐颜色及骨骼蒙皮权重），并与 15 个 .glb 动作片段（standing_idle、running、gen_sprint_1、roll 等）实时驱动蒙皮泼溅人物（Beat/Wukong/Muse/Conductor），铁道与红叶林场景则全部在启动时程序化生成，辅以 Web Audio API 合成音效。",
+    "strengths": [
+      "前沿图形技术落地：将 3D Gaussian Splatting 动态蒙皮角色与 WebGPU 计算/WGSL 着色管线带入浏览器跑酷游戏，兼具流畅帧率与独特写实人物质感。",
+      "工程创新性强：支持通过“YOU”卡片调用 Viggle API 将玩家照片生成可游玩的高斯泼溅角色并本地持久化，且 index.html 内置基于 localStorage 选择英雄的智能 <link rel='preload'> 预加载。"
+    ],
+    "issues": [
+      "强依赖浏览器 WebGPU 支持（无 WebGL2 降级渲染器），在未开启或不支持 WebGPU 的移动端/旧版浏览器上无法游玩；此外静态分析未检测到 visibilitychange 自动暂停与显式 GPU 资源 dispose 释放计数。",
+      "index.html 依赖 fonts.googleapis.com 外部字体且脚本引用 Vercel Analytics（/_vercel/insights/script.js），在离线或网络受限环境下可能存在字体回退延迟。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable，在支持 WebGPU 的无头浏览器中稳定运行于 61 FPS，pixelDiffPct 达 94.06%，零 Console Error、零 Page Error、零本地 404，首屏到入局切换顺滑。",
+    "visualAndHud": "01_initial.png 呈现极具氛围感的黄昏秋叶车站：暖橙天光洒在三股铁轨与木质站台上，站长立于右侧站台，主角 Beat 站立在铁轨中央，左下角 4 张半透明角色卡片（BEAT/WUKONG/MUSE/YOU）与右下角朱红“出発 START”按钮构图平衡、日英双语排版雅致。02_active.png 进入漫天红黄枫叶隧道铁道跑酷，发光金叶、信号灯绿灯与紧追在镜头底部的站长层次分明，右上角超大衬线体里程数字“36”与倍率徽章醒目易读，底部按键提示条清晰不遮挡视线。",
+    "gameplayAndFeel": "核心为经典三线铁道无尽跑酷（换道、跳跃、翻滚、收集金叶、躲避列车与栅栏，同时被站长追逐），操控支持方向键/WASD 及移动端滑动点击；跑酷基础循环爽快直观，但在玩法机制差异化上仍偏传统地铁跑酷框架。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "添加 document.visibilitychange 自动暂停与 WebGPU device.lost 恢复提示，防止切屏后角色直接撞障失败。",
+      "将 Google Fonts 字体子集本地化打包并确保外部统计脚本完全可选，消除纯离线环境下的网络请求依赖。"
+    ],
+    "midTermP1": [
+      "为 Beat、Wukong、Muse 三位内置角色设计差异化主动/被动技能（如筋斗云二段跳、滑板磁吸等），放大选角策略深度。",
+      "扩充赛道机关与段落主题（如高架桥、隧道、平交道口动态列车与落叶阵风天气），丰富中后期跑酷节奏变化。"
+    ],
+    "longTermP2": [
+      "提供内置 WebGL2 传统网格角色回退模式或引导式云端录制视频导出，让非 WebGPU 设备用户也能体验并传播“YOU”自定义角色玩法。",
+      "优化高斯泼溅资产的增量流式加载与缓存策略，进一步缩短首次唤醒“WAKING THE RUNNERS…”的等待时长。"
+    ]
+  }
+}

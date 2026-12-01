@@ -1,0 +1,50 @@
+{
+  "slug": "four-character-fighting-game",
+  "title": "Four-character fighting game",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifact",
+    "ElevenLabs MCP"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受限于 Claude Artifact 反爬与鉴权门控，本地无法获取源码与 ElevenLabs 音频资产，实测无法运行。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/1QGGhB68jMCjjjeeKtKNUo，离线镜像仅捕获到受 Cloudflare 与 SPA 登录态门控的平台外壳响应（manifest 记录 10 个抓取文件共 1,208,894 字节），本地代码摘要确认未镜像到任何可运行的 HTML/JS 游戏源码（staticAnalysis.fileCount 为 0）。",
+    "strengths": [
+      "从目录元数据可见，作品立意结合了 Fable 5.2 与 ElevenLabs MCP 批量生成 39 段语音与播报音效，思路贴合街机格斗氛围。",
+      "本地镜像与评测流程对 blocked_antibot 状态及外部 404 链路有清晰标记，未误报为正常可玩作品。"
+    ],
+    "issues": [
+      "强依赖 claude.ai 的 SPA 鉴权与 Cloudflare challenge，导致离线环境下核心逻辑、角色状态机与 39 段音频完全缺失。",
+      "本地沙盒运行时触发 6 条 404 报错（包含 /api/frame/033f847c-c4c6-426f-b162-a3acb980ea40、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new），无法完成静态或动态代码审计。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 blocked_antibot，FPS 为 0，isBlank 判定为 true，像素变化率仅 2.39%（页面重定向/降级切换所致）；控制台报错 1 条资源加载失败（404），伴随 6 个本地 API 与 Cloudflare 挑战脚本 404。",
+    "visualAndHud": "实测截图 01_initial.png 仅呈现 Claude 官方的「Page not found」提示页及「Go back home」按钮；02_active.png 则退化为纯白背景左上角「Not found」文本，未能展示四名格斗角色、舞台背景或血条/计时 HUD。",
+    "gameplayAndFeel": "因本地缺失全部可执行脚本与音频文件，无法验证桌面键盘格斗操作响应、出招碰撞判定、受击反馈以及 ElevenLabs 播报语音的触发节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Claude Artifact 源码导出为独立静态 HTML/JS 包（或部署至 Vercel/GitHub Pages 等无鉴权静态托管），彻底解除 claude.ai 登录态与 Cloudflare 拦截。",
+      "将 39 条 ElevenLabs 生成的语音与音效文件随包打包为本地 MP3/OGG/WebM 资产，避免运行时外链失效。"
+    ],
+    "midTermP1": [
+      "增加资源预加载进度条与音频解码降级策略（如 Web Audio 解码失败时回退 HTMLAudioElement 或静音模式），确保桌面浏览器首帧即可稳定开打。",
+      "在首页补充 4 名角色的出招表与本地双人对战/AI 对战模式切换界面。"
+    ],
+    "longTermP2": [
+      "抽象统一的格斗角色状态机、帧数据表与输入缓冲（Input Buffer）架构，方便后续从 4 名角色继续扩充阵容与必杀技派生。"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "robot-hand-on-a-spiral-staircase",
+  "title": "Robot Hand on a Spiral Staircase",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "React", "TypeGPU", "WebGPU", "Vite"],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 6.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "WebGPU物理查看器前端代码规范现代，但未构建`.tsx`且缺失monorepo核心物理包导致彻底黑屏。",
+  "codeReview": {
+    "architecture": "本地镜像了`skild-ai/steel-webgpu`的`apps/viewer`子目录，共14个文件、1,238行未压缩TypeScript/React源码。`package.json`基于`react@19.3.1`、`@react-three/fiber@9.8.2`、`three@0.187.0`、`typegpu@0.12.9`与`vite-plus`，并依赖`\"@skild-ai/steel-webgpu\": \"workspace:*\"`核心物理引擎包。`src/demo/App.tsx`管理URL查询参数与画廊弹窗；`src/steel/SteelDemo.tsx`与`hudStore.ts`通过`useSyncExternalStore`实现HUD与3D画布解耦渲染，并内置分阶段加载计时（`formatLoadStages`）；`scripts/browser.ts`与`scripts/e2e.ts`提供GPU Buffer泄漏检测（`__probe`）与自动化端到端测试。",
+    "strengths": [
+      "`HudStore`结合`useSyncExternalStore`的外部状态订阅设计避免了物理遥测高频刷新触发React Three Fiber画布重渲染",
+      "URL参数驱动设计完善（支持`?demo=`、`?ss=`、`?it=`、`?sleep=`、`?nest=`、`?collision`），且自带完善的Playwright GPU显存泄漏与无subgroup降级测试套件"
+    ],
+    "issues": [
+      "`index.html`直接引用未编译的`<script type=\"module\" src=\"/src/demo/main.tsx\">`，且仓库未执行构建产出`dist/`，静态HTTP服务器以`application/octet-stream`返回`.tsx`被Chrome严格MIME校验直接拒绝",
+      "仅镜像了`apps/viewer`子目录，缺失`workspace:*`对应的`@skild-ai/steel-webgpu`物理求解器源码与`assets/`场景资源，本地即便安装依赖也无法直接打包运行；此外静态分析显示`hasResizeHandler: false`、`hasDprClamp: false`、`disposeCount: 1`"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态名义为`playable_with_warnings`（空白页63 FPS），但控制台报出致命模块加载错误`Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"application/octet-stream\"`，`pixelDiffPct`为0%。",
+    "visualAndHud": "实测截图`01_initial.png`与`02_active.png`完全相同，均为通体深灰底色（`index.html`内联CSS设定的`#1d2125`背景），页面上没有任何3D手部模型、螺旋楼梯场景或HUD控制面板渲染出来。",
+    "gameplayAndFeel": "由于React应用入口根本未能挂载，所有物理模拟、视角拖拽、碰撞体切换与求解器调参功能在本地均无法触发与体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在原monorepo根目录执行`vp build`打包`apps/viewer`（包含`@skild-ai/steel-webgpu`与场景静态资产）并将`dist/`编译产物部署到项目根目录",
+      "补充WebGPU不可用时的清晰前端提示与优雅降级文案（目前`SteelDemo.tsx`已有`unsupported`状态定义，但需打包生效后才能展示）"
+    ],
+    "midTermP1": [
+      "在`SteelDemo.tsx`中补齐画布`ResizeObserver`/窗口尺寸监听与`dpr`上限钳制，并增加加载失败或场景切换时的Three.js几何材质`dispose`清理"
+    ],
+    "longTermP2": [
+      "增加直接指向“机器手指走螺旋楼梯”主题场景的默认落地参数（当前`App.tsx`默认`DEFAULT_SCENE = 'bolt_sweep'`），并在界面上开放手指步态关键帧控制与外力拖拽交互"
+    ]
+  }
+}

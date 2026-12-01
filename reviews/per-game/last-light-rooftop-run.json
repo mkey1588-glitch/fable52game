@@ -1,0 +1,46 @@
+{
+  "slug": "last-light-rooftop-run",
+  "title": "LAST LIGHT — Rooftop Run",
+  "categories": ["action", "parkour", "first-person"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js (r170)", "WebGL", "GLSL", "glTF / DRACO", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 5.5,
+    "codeQuality": 8.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "底层架构与物理管线堪称标杆，但因缺失贴图阻塞加载而未能进入实机试玩。",
+  "codeReview": {
+    "architecture": "基于 Three.js r170 构建的 138 文件模块化工程（约 67,186 行，总计约 15.65 MB，未混淆）。核心采用清晰的职责分离：js/boot.js 封装并发上限为 4、带重试机制的 fetch 门控与缓存预热；js/physics.js 以纯 JS 实现 8m 网格索引（CELL=8）静态 AABB 与斜坡（ramp）碰撞世界；js/player.js 运行 120Hz 固定步长（C.dt = 1/120）动量状态机，覆盖 ground/slide/wallrun/climb/mantle/vault/zip 七种移动态；js/renderer.js 注入自定义指数高度雾（installFog）与黄昏天空球（makeSky）、4096 阴影贴图、PMREM 环境光、UnrealBloomPass、速度模糊/速度线后处理（FinalShader）及动态分辨率（adapt）；js/arms.js 基于 SkeletonUtils 对角色骨骼进行双骨骼 IK 裁剪复用；js/ghost.js 以 15Hz 采样记录并配合菲涅尔（Fresnel）着色器渲染最佳成绩幽灵；js/audio.js 完全通过 Web Audio API 合成踩踏不同材质的脚步声、风噪、滑索啸叫与自适应音乐。",
+    "strengths": [
+      "物理与渲染完全解耦：physics.js 与 player.js 零 Three.js 依赖（支持 Node 无头测试），并通过 120Hz 固定步长配合 alpha 插值保证不同刷新率下的跳跃与滑铲手感一致。",
+      "工程细节极扎实：renderer.js 对阴影相机做 texel 对齐消除抖动（updateSun），并在 Bloom 高通阈值前过滤 NaN/Inf 防止全屏光斑污染；boot.js 通过排队门控解决静态服务器连接数限制导致的模块加载丢包。"
+    ],
+    "issues": [
+      "资源加载缺乏容错降级：assets.js 中 tex() 在 fetch 非 200 时直接 throw Error 并在 loadAssets() 的 Promise.all 中引发整体中断，导致可选 PBR 贴图（如 Facade001/metalness.jpg）缺失时直接卡死全游戏启动。",
+      "未注册 pointerlockerror 回调、缺少全局静音快捷键与移动端触控适配（hasTouchSupport=false，hasMuteToggle=false），在非桌面键鼠环境及指针锁定被浏览器拒绝时体验受限。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头实测报告状态为 playable_with_warnings，FPS 63，但 pixelDiffPct 为 0%。主要原因是本地镜像缺少 assets/facades/Facade001/metalness.jpg 及 Facade005/*（共触发 20 次本地 404 请求与 2 条 Console Error），assets.js 第 52 行抛出异常后被 main.js 全局 unhandledrejection 捕获并中止启动。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张截图完全一致，均停留在黑底渐变标题“LAST LIGHT / ROOFTOP RUN”及“LOADING THE CITY…”进度条约一半处，底部以等宽红字输出完整 404 异常堆栈。加载界面排版克制、主标题渐变光晕质感出色，但错误栈直接裸露在游戏画布前且无重试/跳过入口。",
+    "gameplayAndFeel": "受限于本地资源 404 中断，未能进入实际 3D 屋顶跑酷试玩。从 player.js 与 config.js 源码可验证其设计了完整的 10 个检查点计时赛、2 条滑索、翻越/攀爬/蹬墙跳、0.32s 落地翻滚缓冲（可将致死着陆速度阈值从 27 m/s 提升至 31 m/s）、V 键 Runner's Vision 高亮引导及内置 ?bot 自动跑酷验证器。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 js/assets.js 中将非必需贴图（metalnessMap、roughnessMap、emissionMap）及部分外墙材质改为优雅降级（404 时记录 warning 并回退至 null 或程序化默认贴图），严禁单张贴图缺失阻塞 Promise.all 启动。",
+      "补齐本地镜像缺失的 Facade001/metalness.jpg、Facade005/* 及 HDRI/glTF 静态资源，并在界面错误提示旁增加“忽略缺失贴图继续进入”兜底按钮。"
+    ],
+    "midTermP1": [
+      "在 js/input.js 补充 pointerlockerror 监听与拖拽视角回退方案，并在暂停面板与快捷键（如 M 键）增加一键静音开关。",
+      "扩充赛道与玩法变体：增加每日种子挑战、检查点分段幽灵对比以及更高容错的虚拟摇杆移动端模式。"
+    ],
+    "longTermP2": [
+      "引入社区关卡编辑器（基于 leveldata.js 数据结构导出 JSON）与全球/好友幽灵排行榜（复用 15Hz 紧凑 6-float 录像格式）。",
+      "利用 Service Worker 缓存大型 HDRI 与 glTF 模型，并考虑使用 Basis/KTX2 压缩纹理将 15MB+ 资源包体削减 60% 以上。"
+    ]
+  }
+}

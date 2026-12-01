@@ -1,0 +1,135 @@
+=== CODE DIGEST: emberdeep-tomoshimori ===
+Files: 6 | Total Bytes: 167982 (164.0 KB) | Lines: 2219 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.7KB), js/audio.js (10.1KB), js/data.js (13.9KB), js/main.js (40.7KB), js/render.js (49.5KB), js/sim.js (49.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:   const EMB = window.EMB;
+22:   function tone(f, dur, o) {
+31:   function noise(dur, o) {
+95:   const ROOTS = [146.83, 130.81, 110.0, 164.81];
+96:   const MINOR = [0, 3, 5, 7, 10, 12, 15], MAJOR = [0, 2, 4, 7, 9, 12, 14];
+4:   const EMB = root.EMB = root.EMB || {};
+48:   function MB(id, name, w, h, tier) {
+4:   const EMB = window.EMB, R = EMB.R, A = EMB.A, W = R.W, H = R.H, TAU = Math.PI * 2;
+5:   const FONT = '"Yu Gothic UI","Hiragino Sans","Meiryo","Segoe UI",sans-serif';
+6:   const SAVE_KEY = 'emberdeep.save.v1';
+9:   function resize() {
+18:   const keys = {}, pressed = {}; const mouse = { x: W / 2, y: H / 2, down: false, clicked: false, rclicked: false, moved: 0 };
+20:   function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+22:   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S.g.serialize())); } catch (e) { } }
+23:   function newGame() { S.g = new EMB.Game(null, (Date.now() & 0xffff) + 1); S.g.flags.hints = {}; afterStart(); S.mode = 'intro'; S.intr
+24:   function loadGame() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); S.g = new EMB.Game(d, (Date.now() & 0xffff) + 1); if
+25:   function afterStart() { S.toasts = []; S.cards = []; S.banner = null; S.menu = null; R.P.length = 0; R.cam.x = S.g.p.x; R.cam.y = S.g.
+28:   const MAP = {
+39:   function mpos(e) { const r = cv.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * W; mouse.y = (e.clientY - r.top) /
+46:   function toast(text, gold) { S.toasts.push({ text: text, t: 0, gold: gold }); if (S.toasts.length > 3) S.toasts.shift(); }
+47:   function banner(big, small, col) { S.banner = { big: big, small: small || '', t: 0, col: col || '#ffe2a0' }; }
+48:   function drain() {
+79:   function openLamp() {
+81:     function build() {
+96:   function openEquip(fromLamp) {
+98:     function build() {
+109:   function openPause() {
+119:   function closeMenu() { S.menu = null; S.mode = 'play'; }
+120:   const MENU_X = 340, MENU_Y = 130, MENU_W = 600, ROW = 46;
+121:   function menuInput() {
+130:   function drawMenu() {
+147:   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, 
+148:   function panel(x, y, w, h) { ctx.fillStyle = 'rgba(22,16,36,0.96)'; rr(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = '#8a6a3a'; ctx.
+149:   function wrap(text, x, y, w, lh) { let line = '', yy = y; for (const ch of text) { if (ctx.measureText(line + ch).width > w) { ctx.fi
+152:   function cardInfo(it) {
+158:   function drawCard() {
+175:   function icon(k, x, y, s) {
+187:   function hint() {
+189:     const near = (k, d, f) => z.objs.some(o => o.k === k && Math.hypot(o.cx - p.x, o.cy - p.y) < d && (!f || f(o)));
+205:   function drawMap(g, zi, ox, oy, s, allLit, showPlayer) {
+224:   function drawMini(g) {
+232:   function drawFullMap(g) {
+244:   function drawHUD(g) {
+322:   function drawBackdrop(warm) {
+328:   function drawTitle() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2225 readable lines]
+--- [index.html] (22 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width,initial-scale=1">
+6: <title>EMBERDEEP ― 燈守りの坑道</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #05040a; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; background: #07050f; cursor: crosshair; outline: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="game" width="1280" height="720" tabindex="0"></canvas>
+15: <script src="js/data.js"></script>
+16: <script src="js/sim.js"></script>
+17: <script src="js/render.js"></script>
+18: <script src="js/audio.js"></script>
+19: <script src="js/main.js"></script>
+20: </body>
+21: </html>
+22: 
+--- [js/audio.js] (108 lines, skipped 0 minified lines) ---
+1: // EMBERDEEP — synthesized sound (WebAudio). No external assets.
+2: (function () {
+3:   'use strict';
+4:   const EMB = window.EMB;
+5:   const A = EMB.A = { ctx: null, sfx: true, bgm: true, danger: 0, zone: 0, boss: false, bright: 0 };
+6:   let ac, master, sfxG, bgmG, noiseBuf, nextBeat = 0, beat = 0;
+7: 
+8:   A.init = function () {
+9:     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+10:     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+11:     ac = A.ctx = new AC();
+12:     master = ac.createGain(); master.gain.value = 0.9;
+13:     const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+14:     sfxG = ac.createGain(); sfxG.gain.value = 0.55; sfxG.connect(master);
+15:     bgmG = ac.createGain(); bgmG.gain.value = 0.3; bgmG.connect(master);
+16:     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+17:     nextBeat = ac.currentTime + 0.2;
+18:   };
+19:   A.setSfx = function (v) { A.sfx = v; if (sfxG) sfxG.gain.value = v ? 0.55 : 0; };
+20:   A.setBgm = function (v) { A.bgm = v; if (bgmG) bgmG.gain.value = v ? 0.3 : 0; };
+21: 
+22:   function tone(f, dur, o) {
+23:     if (!ac) return; o = o || {};
+24:     const t = ac.currentTime + (o.delay || 0), os = ac.createOscillator(), g = ac.createGain();
+25:     os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+26:     if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
+27:     const v = o.vol === undefined ? 0.3 : o.vol, at = o.attack || 0.005;
+28:     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+29:     os.connect(g); g.connect(o.dest || sfxG); os.start(t); os.stop(t + dur + 0.05);
+30:   }
+31:   function noise(dur, o) {
+32:     if (!ac) return; o = o || {};
+33:     const t = ac.currentTime + (o.delay || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+34:     s.buffer = noiseBuf; s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || 1;
+35:     const v = o.vol === undefined ? 0.3 : o.vol;
+36:     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.attack || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+37:     s.connect(f); f.connect(g); g.connect(o.dest || sfxG); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+38:   }
+39:   let pickN = 0, pickT = 0;
+40:   A.ev = function (e) {
+41:     if (!ac) return;
+[Slice lines 934..999 of 2225 readable lines]
+113:     }
+114:   };
+115: 
+116:   // ------------------------------------------------------------ light map
+117:   let LC = null, lctx = null, LC2 = null, l2 = null; const LS = 4, LM = 48;
+118:   function lightPass(ctx, g) {
+119:     if (!LC) { LC = document.createElement('canvas'); LC.width = (W + LM * 2) / LS; LC.height = (H + LM * 2) / LS; lctx = LC.getContext('2d'); LC2 = document.createElement('canvas'); LC2.width = LC.width; LC2.height = LC.height; l2 = LC2.getContext('2d'); }
+120:     const z = g.z, def = z.def, l = lctx;
+121:     l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1;
+122:     l.fillStyle = 'rgb(7,6,20)'; l.fillRect(0, 0, LC.width, LC.height);
+123:     l.setTransform(1 / LS, 0, 0, 1 / LS, LM / LS, LM / LS);
+124:     l.globalCompositeOperation = 'destination-out';
+125:     const x0 = Math.floor(R.cam.x - W / 2 / TS) - 1, x1 = Math.ceil(
+... [digest truncated at 8.2 KB]

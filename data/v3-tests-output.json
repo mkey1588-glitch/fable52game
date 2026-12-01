@@ -1,0 +1,95 @@
+[
+  {
+    "slug": "sublevel-07-fps-repro",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 52,
+    "stdout": "====================================================\nSUBLEVEL 07 V3 — Node Unit Verification (verify.mjs)\n====================================================\n[PASS] 1. Spawn shafts & ground hatches have zero overlap with columns/props/walls\n[PASS] 2. CFG / REC corrupted save sanitization & rankFor / bestRank monotonicity\n[PASS] 3. 60Hz FixedStepper determinism, spiral-of-death cap & paused time freeze\n[PASS] 4. Bilingual i18n dictionary (EN/ZH) 100% key & placeholder alignment\nTOTAL: 4/4 SUITES PASSED\n",
+    "stderr": ""
+  },
+  {
+    "slug": "duel-knights",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 11063,
+    "stdout": "{\n  \"status\": \"ALL_PASSED\",\n  \"fps\": 61,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"pageErrors\": 0,\n  \"local404\": 0,\n  \"externalReqs\": 0,\n  \"memFirstCourtyard\": {\n    \"geometries\": 192,\n    \"textures\": 36\n  },\n  \"memLastCourtyard\": {\n    \"geometries\": 172,\n    \"textures\": 36\n  },\n  \"hudOverlap\": {\n    \"tipVisible\": true,\n    \"tipTop\": 112,\n    \"lBottom\": 105,\n    \"overlapLeft\": 0,\n    \"overlapRight\": 0\n  },\n  \"parryResults\": {\n    \"t0\": {\n      \"parried\": true,\n      \"goldFound\": true\n    },\n    \"t60\": {\n      \"parried\": true,\n      \"goldFound\": true\n    }\n  },\n  \"hazardCheck\": {\n    \"state\": \"parried\",\n    \"stDur\": 1.1,\n    \"speed\": 1.8,\n    \"hp\": 92\n  },\n  \"roundEndVis\": {\n    \"paused\": true,\n    \"suspended\": true\n  },\n  \"practiceRes\": {\n    \"hasL2\": true,\n    \"uniqueAtks\": [\n      \"l1\",\n      \"l2\",\n      \"l3\"\n    ],\n    \"drillBeforePad\": \"light\",\n    \"padDrillAfter\": \"heavy\"\n  },\n  \"hitStopAttacked\": true,\n  \"pauseNoDodge\": {\n    \"paused\": false,\n    \"state\": \"free\"\n  },\n  \"starfallCheck\": {\n    \"damaged\": true,\n    \"deflected\": false,\n    \"hpBefore\": 100,\n    \"hpAfter\": 93,\n    \"camDot\": -3.973\n  },\n  \"wyrmOk\": true,\n  \"secCheck\": {\n    \"dupRejected\": true,\n    \"over4Rejected\": true,\n    \"xssTriggered\": false\n  },\n  \"zhTitleCheck\": {\n    \"lang\": \"zh-CN\",\n    \"heading\": \"骑士决斗\",\n    \"beginText\": \"进入训练场\",\n    \"overflow\": false\n  },\n  \"listsCampRes\": {\n    \"armor\": 80,\n    \"campPending\": true,\n    \"campCards\": 3,\n    \"boonCards\": 3,\n    \"sfAffixes\": [\n      \"ironwall\"\n    ],\n    \"fnAffixes\": [\n      \"tempest\",\n      \"juggernaut\"\n    ],\n    \"overflowY\": true\n  },\n  \"sfHud\": {\n    \"boonPills\": [\n      \"◈ 鹰隼之眼\",\n      \"⚔ 已磨砺 +15% 攻击伤害\"\n    ],\n    \"affixPills\": [\n      \"⛨ 铁壁\"\n    ]\n  }\n}\n",
+    "stderr": "",
+    "standaloneExitCode": 1,
+    "standaloneError": "ERR_CONNECTION_REFUSED at http://127.0.0.1:3502/?debug=1 (script expects external static server on :3502)",
+    "requiredExternalServerOnPort": 3502
+  },
+  {
+    "slug": "emberdeep-tomoshimori",
+    "script": "test/sim.test.js",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 352,
+    "stdout": "✔ P0: Fixed-timestep accumulator produces identical state at 30Hz, 60Hz, 120Hz, 144Hz (33.381333ms)\n✔ P0: One-shot input is latched across sub-1/60s frames and never dropped (0.719083ms)\n✔ P0/V2.1: Hitstop (hs > 0) never swallows buffered roll, attack, or flask inputs (2.946208ms)\n✔ P0: Roll invulnerability frames (exact 18 fixed ticks) and 1-tile pit jump (4.141542ms)\n✔ Core Combat: Shell frontal clang and Hammer guard break (3.891417ms)\n✔ P1 Trap 1: Oil Barrel knocks, detonates, damages enemies, spawns fires & ignites nearby brazier (6.317417ms)\n✔ P1/V2.1 Trap 1 Pitfall: Barrel knocked into a pit detonates without spawning floating fires over pits (3.025125ms)\n✔ P1 Trap 2: Minecart trap launches, crushes enemy, triggers barrel, crashes & resets (10.745417ms)\n✔ P1 Mechanics & V2.1 Lantern Decoupling: Brazier chain-ignite bonus tiers + Lantern not hijacked by nearest() (17.678625ms)\n✔ V2.1 [High #1]: 100 consecutive days Daily Seed Abyss (500 floors) — ZERO enemy-solid overlaps & ZERO minecart overlaps (69.782042ms)\n✔ V2.1 [High #3]: Stable coordinate IDs & lossless V1 save migration without mutating legacy save (0.936875ms)\n✔ V2.1 [High #4]: Daily Seed 3-pick draft uses independent RNG — breaking crates never alters shrine pool (1.071042ms)\n✔ V2.1 [High #5]: Boss 5 relight:true braziers cannot be farmed for infinite score, HP, or crystals (0.477834ms)\n✔ P1 i18n: Simplified Chinese, Japanese, and English dictionaries have 1:1 key parity (0.257791ms)\n✔ P2 Daily Seed Abyss: Deterministic generation, mutator & 3-pick build draft application (2.711958ms)\n✔ P2 Charms & Serialization: V2 charm effects & save/load fidelity (3.648542ms)\n✔ V3 [Replay]: Compact RLE Input Replay reproduces Daily Abyss score, HP, position, kills & RNG bit-for-bit (11.110292ms)\n✔ V3 [Seed Share]: Seed share codes (#seed=YYYY-MM-DD, ED-HEX, custom text) parse deterministically (0.771375ms)\n✔ V3 [Synergies]: Wildfire Chain (13.5-tile arc), Flashstep Blaze (post-roll 1.8x crit), Iron Bulwark (retort detonation) (10.792917ms)\n✔ V3 [Interpolation]: Fixed-timestep snapshotPrev updates prevX/prevY before each tick (1.89ms)\nℹ tests 20\nℹ suites 0\nℹ pass 20\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 298.525292\n",
+    "stderr": ""
+  },
+  {
+    "slug": "the-tallow-deep",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 296,
+    "stdout": "=== The Tallow Deep V3 — Automated Verification Suite ===\n\n    Modules scanned: 15, edges: 76, cycles: 0\n  [PASS] 1. Static ESM import graph has 0 circular dependencies\n  [PASS] 2a. dailySeed() uses UTC date regardless of local timezone offset\n  [PASS] 2b. Same Daily seed generates identical Floor 1 layout, spawns, boons, & isolates Vigil upgrades\n  [PASS] 3a. Floor 10 bossLevel() has 0 staircold lights and 0 C_STAIRS cells\n  [PASS] 3b. Floor 11+ Endless Abyss generates procedural floors with escalating modifiers\n  [PASS] 4. Meta.recordRunEnd() never overwrites won Daily record with a later failed run\n  [PASS] 5. Sfx.play() still emits captions & sonar waves when AudioContext is disabled (!Sfx.ok)\n  [PASS] 6. Pilgrim name and Maren letter {sib} dynamically translate on ZH <-> EN switch\n\n=== Summary: 8/8 passed ===\n",
+    "stderr": ""
+  },
+  {
+    "slug": "crash-quota",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 924,
+    "stdout": "  [PASS] 1. Bashwell (3) & Stormharbor (5) ramp 18m approach corridors have 0 static obstacles\n  [PASS] 2. world.dispose() clears spatial index so world.queryColliders(...) === 0 on both maps\n  [PASS] 3. Wiping all 40 dummies in Sandbox & Endless revives all 40 immediately with 0s linger vacuum\n  [PASS] 4. High-speed side impacts at 0°, 10°, and 20° against static walls AND world bounds tear off doors\n  [PASS] 5. Bilingual i18n dictionaries (zh / en) have 100% recursive key & array-length parity\n  [PASS] 6. V3 tyre blowout steering pull, collidable debris punt, and 3D turntable upgrades work cleanly\n  [PASS] 7. Production loop omits gl.getError(), hides .perf-stamp by default, clears minimap & auto-pauses on visibilitychange\n\nAll 7 V2.1 + V3 verification suites PASSED!\n",
+    "stderr": ""
+  },
+  {
+    "slug": "undertow-y8xvs5",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 46613,
+    "stdout": "=== PART A: Desktop 1280x720 Verification ===\n1. Verifying UTRating saveShift, evaluateShift, getOverallGrade...\nRating check: {\n  bestRatingScore: 90,\n  twoBox: {\n    grade: 'B',\n    score: 55,\n    boxesSaved: 2,\n    hull: 100,\n    snaps: 0,\n    time: 300,\n    eventsSurvived: 5,\n    vessel: 'petrel',\n    daily: false\n  },\n  fourBox: {\n    grade: 'A',\n    score: 70,\n    boxesSaved: 4,\n    hull: 100,\n    snaps: 0,\n    time: 300,\n    eventsSurvived: 5,\n    vessel: 'petrel',\n    daily: false\n  },\n  partialOverall: null,\n  fullOverall: 'S'\n}\n2. Verifying corrupted localStorage sanitization...\n3. Verifying 3 vessels (Petrel vs Boreas >=25% diff, zero overlap, Aegis Q/E + R)...\nVessel petrel title overlaps: []\nVessel titan title overlaps: []\nVessel aegis title overlaps: []\nVessel performance: {\n  petrel: { spd: 5.779333723247498, w: 1.513144766991022 },\n  titan: { spd: 3.953531897442112, w: 0.8196130831144521 }\n} spdAdvantage= 46.2% turnAdvantage= 84.6%\nAegis lateral strafe dx= 1.62\nAegis water cannon extinguished fire_box & cleared event banner!\n4. Verifying Ch1 5x restart zero buoy leak...\nBuoys before/after 5 restarts: { total: 22, channel: 16, gate: 6 } { total: 22, channel: 16, gate: 6 }\n5. Verifying Ch2 hot-switch progress preservation & radio proportionality...\nMid-pause EN radio text length: 95\n6. Verifying zero per-frame TubeGeometry GC & critical tension warning...\nRope geometry allocations before/after towing: 3 3\nCh5 single-chapter clear: { dawnBtnVis: true, grade: 'S' }\n7. Verifying Desktop FPS, Daily Storm, Fog Pulse, Twin Drift early dismissal, Settings, & Visibility...\nMeasured Desktop FPS: 60.5\nVisibility pause state: { state: 'paused', drag: false, hudHidden: true, accum: 0 }\n=== PART B: Mobile Portrait 390x844 Verification ===\nMobile 390x844 overlap audit: { checked: 12, overlaps: [] }\nDesktop trackers: {\n  consoleErrors: [],\n  consoleWarnings: [],\n  pageErrors: [],\n  local404s: [],\n  externalRequests: []\n}\nMobile trackers: {\n  consoleErrors: [],\n  consoleWarnings: [],\n  pageErrors: [],\n  local404s: [],\n  externalRequests: []\n}\nALL V3 VERIFICATION GATES PASSED!\n",
+    "stderr": ""
+  },
+  {
+    "slug": "tianshi-yaoren",
+    "script": "stress-test.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 87426,
+    "stdout": "机制单测全部通过 (镇宅狮零空吼 / 天师印可召唤觉醒 / 诅咒保底保留 / 1x=3x确定性 / 周种子 / W20血量平滑)\n\n=== NORMAL (200 局, 目标 10 波) ===\n{\n  clearRate: '82.5%',\n  avgClearedWave: 9.01,\n  avgScore: 28708,\n  maxWaveDrop: '5.0%',\n  lionHitRate: '100%'\n}\n波次存活: W1:100% | W2:99% | W3:95% | W4:90% | W5:89% | W6:88% | W7:88% | W8:84.5% | W9:84.5% | W10:82.5%\nDPS分布: 天师印:18.1% | 雷公符:14.4% | 镇宅狮:12.8% | 桃木剑:10.2% | 朱砂笔:10% | 八卦镜:9.8% | 钟馗:9.6% | 镇魂铃:9% | 糯米炮:5.4% | 招财猫:0.6%\n\n=== TIANJIE (200 局, 目标 10 波) ===\n{\n  clearRate: '53.5%',\n  avgClearedWave: 8.07,\n  avgScore: 23398,\n  maxWaveDrop: '12.5%',\n  lionHitRate: '100%'\n}\n波次存活: W1:100% | W2:99% | W3:91.5% | W4:86% | W5:81% | W6:79.5% | W7:78% | W8:72.5% | W9:66% | W10:53.5%\nDPS分布: 镇宅狮:16.2% | 天师印:15.9% | 雷公符:12.3% | 朱砂笔:11% | 八卦镜:10.3% | 镇魂铃:9.7% | 钟馗:9.6% | 桃木剑:8.5% | 糯米炮:5.8% | 招财猫:0.6%\n\n=== ENDLESS (200 局, 目标 25 波) ===\n{\n  clearRate: '10.5%',\n  avgClearedWave: 19.14,\n  avgScore: 90656,\n  maxWaveDrop: '24.5%',\n  lionHitRate: '100%'\n}\n波次存活: W1:100% | W2:100% | W3:96% | W4:92% | W5:89.5% | W6:88% | W7:87.5% | W8:86% | W9:86% | W10:80.5% | W11:80.5% | W12:80.5% | W13:80% | W14:80% | W15:79.5% | W16:78.5% | W17:78.5% | W18:77.5% | W19:77.5% | W20:76% | W21:75.5% | W22:57% | W23:42.5% | W24:35% | W25:10.5%\nDPS分布: 钟馗:26.4% | 镇宅狮:17% | 朱砂笔:12.5% | 天师印:9.8% | 雷公符:9% | 镇魂铃:8.8% | 八卦镜:6.4% | 糯米炮:5.3% | 桃木剑:4.5% | 招财猫:0.3%\n\n总耗时: 87.28s\n\n所有 200 局红线断言全部 PASS!\n",
+    "stderr": ""
+  },
+  {
+    "slug": "hamster-colony",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 70,
+    "stdout": "ALL VERIFY.MJS ASSERTIONS PASSED (7/7 SUITES)\n",
+    "stderr": ""
+  },
+  {
+    "slug": "ushiro-no-haniwa",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 2185,
+    "stdout": "1) All 14 floors (f1-f9, ex1-ex5) + ending + bestPath + memory cleanup: PASS\n1b) Per-pedestal settledMask multi-mark test: PASS\n2) UTF-8 code-point safe truncation for 20-char ZH/JA names: PASS\n3) Invalid map rejection (0/2 S, 0/2 X, uneven, unknown): PASS\n4) Analyzer cap memory release: PASS\n5) Trilingual i18n 100% key parity: PASS\n",
+    "stderr": ""
+  },
+  {
+    "slug": "hitotsubu-teien",
+    "script": "test/verify.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "ms": 170,
+    "stdout": "PASS ①: 4/4 odd/even blossom center detection + 8-tick empty-scan throttle\nPASS ②: 0 fireflies tunneled upward through rock slab over 200 ticks\nPASS ③: DEW + EMBER obeys !onIce guard and symmetric boiling/life cost\nPASS ④: Share code & ASCII validation, zero-shift rows, budget/goal caps, and Verified round-trip\nPASS ⑤: STAGES[0..8] V1 zero-regression & 100% trilingual key parity\nALL NODE VERIFICATION SUITES PASSED!\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "slug": "francis-turbine-explorer",
+  "title": "Francis Turbine Explorer",
+  "categories": ["world3d", "explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "React", "React Three Fiber", "GSAP", "WebGL2"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "博物馆级 3D 混流式水轮机交互展台，剖切、爆炸视图、水流粒子与物理发电计算器打磨极精良。",
+  "codeReview": {
+    "architecture": "单文件 Vite 产物（index.html 约 1.18 MB、4096 行），集成 React、React Three Fiber（R3F）、Drei、Zustand 与 GSAP。核心场景（v9/d9）启用了 localClippingEnabled 与 2048px 阴影贴图；水流系统（a9）使用自定义着色器 Points 与环形历史缓冲区 LineSegments 轨迹线，首帧预热 260 步；发电计算器（EE）精确建模 P = ρ × g × Q × H_net × η（ρ=1000, g=9.81, η=0.90），支持英法双语字典切换。",
+    "strengths": [
+      "三维交互细节极佳：U2 射线拾取会跳过半透明/被剖切区域（x<0 且 z>0），避免选中不可见外壳；相机焦点切换采用 GSAP 1.7s 四元数球面插值（SLERP）。",
+      "性能与资源管理扎实：Canvas 限制 dpr={[1, 1.75]}，d9/a9 内部分别做了 0.25s 与 0.05s 的帧间隔钳制，支持 prefers-reduced-motion 与键盘 Escape/方向键导航。"
+    ],
+    "issues": [
+      "虽静态扫描命中 Web Audio API，但源码核查确认仅来自 Three.js 内置 AudioContext/AudioListener 类，应用层并未编写水声或机组运转音效。",
+      "HTML 头部仍引用外部 Google Fonts（Instrument Serif / Inter），且代码内残留 Drei CDN HDRI 常量字符串（所幸实际 <Environment> 使用了本地程序化 Lightformer，离线未报错）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测稳定 61 FPS，pixelDiffPct 达 47.99%，nonBlankPct 100%，零 Console/Page Error 与零本地 404，核心展台开箱即用。",
+    "visualAndHud": "01_initial.png 展示深炭灰（#111315）工业美学界面，左侧衬线大标题“The Power of Water”搭配右侧全 3D 水轮机与青色发光流线粒子；02_active.png 切换至 Explore 模式后，左侧浮动面板清晰呈现视角预设、Cutaway/X-ray/Exploded/Water flow/Labels 开关及选中部件“Tailrace”的科普卡片，信息层级克制且可读性极强。",
+    "gameplayAndFeel": "具备“Guided tour（分步导览+4题交互测验）— Explore（自由剖切拆解与部件拾取）— Control the power（导叶开度与净水头双滑块实时演算功率与损耗条）”完整三段式体验，镜头阻尼跟手、水流流速随导叶开度实时响应，完成度极高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Google Fonts 字体文件本地化或提供完整系统衬线降级栈，消除离线环境下 manifest 的外部资产告警。",
+      "在 Exploded 爆炸视图开启时保留更柔和的水流参考线或标注提示，避免水粒子淡出后略显空旷。"
+    ],
+    "midTermP1": [
+      "基于 Web Audio API 补充随导叶开度与流量变化的水流湍动声与发电机低频嗡鸣，并提供静音开关。",
+      "在 Control 模式中增加典型水电站工况预设（如满发、低水头、空载同步）及效率曲线图。"
+    ],
+    "longTermP2": [
+      "扩展为水电工程系列展台，对比混流式（Francis）、轴流式（Kaplan）与冲击式（Pelton）水轮机的适用水头与结构差异。",
+      "支持 URL 参数直达特定教学章节或部件视角，便于课堂教学与科普嵌入。"
+    ]
+  }
+}

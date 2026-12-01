@@ -1,0 +1,58 @@
+{
+  "slug": "flight-simulator-nfljgw",
+  "title": "Open Skies",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "工程体量惊人的单文件六自由度全球飞行模拟器，教培完备但本地缺少高清资源与细腻地景。",
+  "codeReview": {
+    "architecture": "体量高达 5.37 MB（12,276 行）的未压缩单文件工程，内聚了完整气动物理仿真（stepSim）、13 款机型数据（AIRCRAFT）、15 课飞行学院（LESSONS）、嵌入式纽约公开地理数据（NYC_DATA 掩码与建筑高度栅格）、RealWorld（Cesium 3D Tiles 接口与自动降级机制）、2D 航图与 Web Audio 引擎音效，并支持多模式操控输入。",
+    "strengths": [
+      "硬核空气动力学建模：stepSim() 实现了 ISA 标准大气密度（isaRho）、迎角/侧滑角升阻力、失速与螺旋自转（s.spin）、地面效应（gef）、长周期俯仰阻尼（phDamp）、襟翼/起落架气动变化及前三点/后三点地面滑跑摩擦。",
+      "完善的渐进式教学架构与输入兼容：内置 15 课教学与全球机场航线规划，同时无缝兼容键盘、鼠标操纵杆、触控、设备陀螺仪倾斜及标准手柄。",
+      "工程健壮性高：具备 dtClamp、DPR 限制、resize 自适应、visibilitychange 后台暂停以及 56 处显式资源 dispose 清理。"
+    ],
+    "issues": [
+      "代码结构严重单体化（5.37 MB 单 HTML 内嵌数据、Three.js、Cesium Token 及全部系统），首屏解析与维护负担较重。",
+      "本地沙盒环境请求 hd/meta.json（HD_BASE = 'hd/'）触发 404 控制台报错，且在无外网或未启用 RealWorld 实景瓦片时回退为单调的纯色程序化地面。",
+      "存在 24 处 innerHTML 界面渲染操作，且缺乏固定物理步长累加器（fixedStep=false），高变帧环境下极端机动精度受限。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，平均运行帧率达 50 FPS，pixelDiffPct 为 20.12%（因左侧教培侧栏静止，右侧天空视野变化占比较小）。无 Page Error 与外链错误，唯一异常为本地请求 /games/flight-simulator-nfljgw/hd/meta.json 返回 404，导致 1 条 Console Error。",
+    "visualAndHud": "01_initial.png 与 02_active.png 展现了极为清爽的航空手册风格左侧边栏（浅灰蓝底色、清晰的飞行员进阶进度条与教案卡片），字体排版克制易读。但右侧 3D 视口在离线回退模式下仅有蓝色渐变天空、远处绿地边线与袖珍塞斯纳 172 模型，缺少云层立体感与地面参照物，视觉冲击力远逊于其物理深度。",
+    "gameplayAndFeel": "从 Lesson 1「俯仰控制空速」起步的教学曲线极其友好，配有明确的目标空速（65 kt）与渐进辅助开关。键盘俯仰/滚转经过指数曲线平滑（keyCurve），油门、配平（T）、襟翼（F/V）、视角（C）与自动驾驶（U）齐全，飞行手感扎实沉稳；但纯离线状态下远景空旷，视觉速度感偏弱。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在加载 hd/meta.json 前增加显式配置开关或本地回退捕获，彻底消除本地/离线环境下的 404 控制台红错。",
+      "在离线回退渲染模式下补充程序化低空云层、机场周边地标与跑道灯光粒子，改善巡航教学时的速度感与地景单调问题。",
+      "将物理积分封装进固定步长累加器（如 1/60s 或 1/120s），保证跨设备大攻角失速与着陆碰撞表现一致。"
+    ],
+    "midTermP1": [
+      "拆分 5.37 MB 单体文件为模块化构建（按需懒加载机场数据库、NYC 栅格与各机型 glTF 模型），显著缩短冷启动耗时。",
+      "优化第一人称座舱仪表视图与 HUD 指引叠层，使新手在不看左侧长篇文本时也能直接盯住关键空速/姿态目标。"
+    ],
+    "longTermP2": [
+      "扩展特情处置挑战（如侧风盲降、单发失效迫降）与每日全球机场天气挑战排行榜。",
+      "探索共享空域多人联机飞越模式或航迹回放导出功能，强化核心飞友社区粘性。"
+    ]
+  }
+}

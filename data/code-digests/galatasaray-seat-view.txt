@@ -1,0 +1,49 @@
+=== CODE DIGEST: galatasaray-seat-view ===
+Files: 9 | Total Bytes: 511966 (500.0 KB) | Lines: 557 | Minified: true
+Engines: SVG
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (120.4KB), favicon.svg (0.3KB), gorsel/koltuk-onizleme.jpg (118.3KB), gorsel/koltuk-onizleme.webp (96.6KB), img/teams/1007.png (19.6KB), img/teams/3588.png (12.5KB), img/teams/549.png (53.6KB), img/teams/575.png (9.1KB), img/teams/645.png (69.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: function L(ms){if(ms<=0)return U[0];var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,x=Math.floor(ms/1e3)%60;r
+5: function tick(){var c=s.querySelector('.cd');if(c)c.textContent=L(+c.dataset.ts-Date.now())}
+16: function featTab(){var w=s.querySelector('.feat');if(!w)return;var bs=w.querySelectorAll('.ftabs button');if(!bs.length)return;var t=win
+18: function hashTab(){var t={'#fikstur':'fx','#sonuclar':'rs','#puan':'tb'}[location.hash];var b=t&&s.querySelector('.mtabs button[data-t='
+
+--- CODE SLICES ---
+[Slice lines 0..35 of 35 readable lines]
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"SportsEvent","name":"Beşiktaş - Galatasaray","description":"Süper Lig, 13. hafta, Tüpraş Stadium","inLanguage":"tr-TR","sport":"Futbol","startDate":"2026-11-30T18:00:00.000Z","endDate":"2026-11-30T20:00:00.000Z","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","homeTeam":{"@type":"SportsTeam","name":"Beşiktaş","logo":"https://gsplan.org/img/teams/549.png"},"awayTeam":{"@type":"SportsTeam","name":"Galatasaray","logo":"https://gsplan.org/img/teams/645.png"},"performer":[{"@type":"SportsTeam","name":"Beşiktaş","logo":"https://gsplan.org/img/teams/549.png"},{"@type":"SportsTeam","name":"Galatasaray","logo":"https://gsplan.org/img/teams/645.png"}],"organizer":{"@type":"SportsOrganization","name":"Türkiye Futbol Federasyonu","url":"https://www.tff.org"},"image":["https://gsplan.org/img/teams/549.png","https://gsplan.org/img/teams/645.png"],"location":{"@type":"Place","name":"Tüpraş Stadium","address":{"@type":"PostalAddress","addressLocality":"İstanbul","addressCountry":"TR"}},"url":"https://gsplan.org/#mac"}
+--- [index.html <script #3>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: (function(){var p=document.querySelector('.plan'),bs=document.querySelectorAll('.legend button'),cur=null;
+3: bs.forEach(function(b){b.addEventListener('click',function(){var c=b.dataset.cat;cur=cur===c?null:c;
+4: bs.forEach(function(x){x.classList.toggle('on',x.dataset.cat===cur)});p.classList.toggle('filter',cur!==null);
+5: p.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.cat===cur)})})})})();
+6: 
+--- [index.html <script #4>] (23 lines, skipped 0 minified lines) ---
+1: 
+2: (function(){var s=document.getElementById('mac');if(!s)return;
+3: var lg=(document.documentElement.lang||'tr').slice(0,2),U={tr:['başlamak üzere','gün','sa','dk','sn'],en:['about to start','d','h','min','s'],de:['gleich geht es los','T.','Std.','Min.','Sek.'],fr:['coup d’envoi imminent','j','h','min','s']}[lg]||['','d','h','m','s'];
+4: function L(ms){if(ms<=0)return U[0];var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,x=Math.floor(ms/1e3)%60;return d?d+' '+U[1]+' '+h+' '+U[2]:h?h+' '+U[2]+' '+m+' '+U[3]:m+' '+U[3]+' '+x+' '+U[4]}
+5: function tick(){var c=s.querySelector('.cd');if(c)c.textContent=L(+c.dataset.ts-Date.now())}
+6: setInterval(tick,1000);tick();
+7: s.addEventListener('click',function(e){var b=e.target.closest('.mtabs button');if(b){
+8:   s.querySelectorAll('.mtabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+9:   s.querySelectorAll('.mpan').forEach(function(p){p.hidden=p.dataset.p!==b.dataset.t});
+10:   var f=s.querySelector('.mfil');if(f)f.style.display=b.dataset.t==='tb'?'none':'';return}
+11:   var ft=e.target.closest('.ftabs button');if(ft){window.__ft=ft.dataset.ft;featTab();return}
+12:   var c=e.target.closest('.mfil button');if(c){var l=c.dataset.l;
+13:   s.querySelectorAll('.mfil button').forEach(function(x){x.classList.toggle('on',x===c)});
+14:   s.querySelectorAll('.fx').forEach(function(r){r.classList.toggle('off',l!=='all'&&r.dataset.l!==l)});
+15:   s.querySelectorAll('.fxl').forEach(function(u){var v=u.querySelector('.fx:not(.off)');u.hidden=!v;var h=u.previousElementSibling;if(h&&h.classList.contains('mo'))h.hidden=!v})}});
+16: function featTab(){var w=s.querySelector('.feat');if(!w)return;var bs=w.querySelectorAll('.ftabs button');if(!bs.length)return;var t=window.__ft;if(!w.querySelector('.ftabs button[data-ft="'+t+'"]'))t=bs[0].dataset.ft;
+17:   bs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.ft===t?'true':'false')});w.querySelectorAll('.fpan').forEach(function(p){p.hidden=p.dataset.fp!==t})}
+18: function hashTab(){var t={'#fikstur':'fx','#sonuclar':'rs','#puan':'tb'}[location.hash];var b=t&&s.querySelector('.mtabs button[data-t='+t+']');if(b){b.click();document.getElementById('fikstur').scrollIntoView()}}
+19: window.addEventListener('hashchange',hashTab);hashTab();
+20: setInterval(function(){var w=s.querySelector('.feat'),c=s.querySelector('.cd');
+21: if(document.hidden||!w||!(w.dataset.poll||(c&&+c.dataset.ts-Date.now()<6e6)))return;
+22: fetch('/api/mac?f=feat&l='+lg).then(function(r){return r.ok?r.text():''}).then(function(h){if(h){w.outerHTML=h;tick();featTab()}}).catch(function(){})},60000)})();
+23: 
+--- [index.html <script #5>] (1 lines, skipped 0 minified lines) ---
+1: (function(){if(navigator.webdriver)return;function s(t){try{navigator.sendBeacon('/api/hit',JSON.stringify({t:t,p:location.pathname,q:location.search,r:t==='v'?document.referrer:''}))}catch(e){}}s('v');setInterval(function(){if(!document.hidden)s('p')},90000)})();

@@ -1,0 +1,181 @@
+{
+  "slug": "tianshi-yaoren",
+  "title": "天师摇人 V2",
+  "category": "Strategy & Sim",
+  "subgenre": "民俗老虎机 + 合成塔防",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.7,
+    "visualsAudio": 8.9,
+    "polishFeel": 8.0,
+    "codeQuality": 8.4,
+    "overall": 8.5
+  },
+  "scoreDelta": 0.0,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "补齐 visibilitychange 自动暂停游戏计时与 music() 五声音阶调度",
+      "status": "partial",
+      "evidence": "核心暂停机制已落地：game.js:2824-2834 监听 visibilitychange 触发 pauseAudio() 与 setPaused(true)，game.js:2876-2892 在 hidden/paused 时停更逻辑，audio.js:44-56 挂起/恢复 AudioContext，audio.js:311-338 为 music() 加入 hidden/paused 检查与 guard<4 循环上限（stress-test.mjs 实测 pauseVisible: true）。但存在三处边界缺陷：(1) game.js:2826 执行 clearTimeout(banT) 未同步隐藏 #banner，实测切后台 >3s 后返回继续，横幅永久卡在 opacity:1；(2) setPaused()（game.js:1177-1193）未重置 S.drag/hoverSlot 拖拽状态；(3) 暂停后静音再恢复并取消静音时，audio.js:35-42 未调用 ac.resume() 导致音频死锁挂起。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "2×/3× 倍速下的弹道与激光命中引入固定步长子步更新（maxStep = 1/60）",
+      "status": "pass",
+      "evidence": "data.js:13-14 定义 FIXED_DT = MAX_STEP = 1/60；game.js:2860-2880 通过 stepSim(rawReal * S.speed, rawReal) 按 Math.ceil(totalDt / MAX_STEP) 拆分子步，配合 frame() 中 rawReal<=0.05 封顶（3× 最多 9 子步防 spiral-of-death）；game.js:168-175 实现 distPointToSegment，在飞行物（game.js:1008-1038）与八卦镜主激光/折射（game.js:859-888）中采用连续线段判定消除穿模，且支持 1×/2×/3× 切换（game.js:2797-2800，实测 speedTxt='3×'）。仅存非核心瑕疵：粒子阻尼 game.js:1162 未按 dt 归一化。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "缺失 voice/*.mp3 以 Web Audio 民俗法器音效优雅回退（零 404）；window.__merit 与 bot() 仅 ?debug=1 暴露",
+      "status": "pass",
+      "evidence": "voice/index.json:1-80 仅将真实存在的 v00.mp3 标为 available:true，v01–v12 标为 available:false 并绑定 motif；audio.js:107-214 实现铜磬/三清铃/法钟/铜锣/木鱼五类 Web Audio 合成原语，audio.js:341-414 预置 DEFAULT_VOICE_MAP 并在 fetch 前拦截缺失语音直接回退 playFolkMotif()，v2-playtest-results.json 与 stress-test.mjs 均验证 local404s 为空。game.js:20, 2896-2923 严格仅在 ?debug=1 时动态 import('./debug.js') 挂载 window.__merit 与 bot()，实测 meritInProd='undefined'、meritInDebug='object'。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "增加法器属性详情弹窗/悬停与实时 DPS 伤害统计面板",
+      "status": "partial",
+      "evidence": "已实现战场点击/悬停 #unitCard、桌面端 9 法器图鉴 #legend（game.js:1426-1632，data.js:274-351）及带本波/累计切换的 #dpsPanel（index.html:102-160）。但存在多项明显瑕疵：(1) 移动端与三词缀波次下 #dpsPanel(top:72px) 严重遮挡 #affixBar(bottom:113px) 并腰斩 #banner(top:68px)；(2) liveDpsValue() 开波不清 samples 致首秒 5× 假峰，600 条上限致无尽后期低报 3–4 倍（game.js:507, 1461-1470）；(3) 每 0.25s 清空重建 DOM 导致滚动条反复回顶且易吞点击（game.js:1482, 2883）；(4) 桃木剑暴伤 2.0×/2.05×、攻速 +38%/+61.3% 等多处文案与公式矛盾（data.js:28, 63, 252, 265, 312），且移动端隐藏图鉴无法预览未上场法器。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "新增无尽镇妖模式与天劫词缀模式（含每 5 波诅咒/双 Boss 黑白无常）",
+      "status": "pass",
+      "evidence": "data.js:119-202 完整落地标准/天劫词缀/无尽镇妖三模式及 5 种词缀（妖雾蔽目、转轴诅咒、黑白双煞、阴风疾行、煞气护体），支持标准 10 波通关后通过 continueEndless()（game.js:1233-1244）无缝续打无尽；art.js:407-427 新增黑无常程序化矢量绘像，game.js:698-709 与 1090-1104 实现黑无常锁魂沉默 3.5s 及黑白双煞同场减伤 20%/先倒其一狂怒加速 +25% 机制，天劫第 5/10 波与无尽每 5 波按期触发。尚存转轴诅咒吞掉保底必中（game.js:258-264）与三模式共用同一最高分键等问题。"
+    },
+    {
+      "id": "P1-3",
+      "tier": "P1",
+      "requirement": "新增至少 3 种道教民俗法器、6 种法宝 RELICS，并附带自动化数值压测脚本验证 10 波与无尽前 25 波胜率",
+      "status": "partial",
+      "evidence": "新增八卦镜/镇魂铃/朱砂笔 3 种法器（data.js:50-64，art.js:328-406，game.js:846-937）与 6 种法宝（data.js:211-217，共 18 件），并附带 Playwright 自动化压测脚本 stress-test.mjs（142 行）。但压测暴露的严重数值与机制缺陷未获修复：镇宅狮因 range(380) > rad(185) 频繁空吼致标准局 DPS 仅 0.5%–0.7%；天师印单位不可召唤 DPS 恒为 0%；标准 10 波因数值膨胀胜率高达 93.3%–100%（W4–W10 几乎零淘汰）；无尽 W19 存活 93.3%–96.7% 却在 W20 因双煞+旱魃+妖雾总血量暴涨 +126.9% 而断崖暴跌至 30%–53.3%；且 stress-test.mjs 缺乏胜率/DPS 红线断言并硬编码 macOS Chrome 路径。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V1 至 V2 的模块化重构方向明确且收益显著：原 513 行单文件被拆分为 data.js（352 行数值/配置）、audio.js（415 行合成音频）、art.js（450 行程序化矢量缓存）、debug.js（206 行按需加载调试器）与 game.js（2,928 行），彻底清除了 V1 的 4 处 innerHTML 隐患并隔离了生产态调试入口，同时兼容读取 V1 存档且写入独立键 echo_merit_best_v2。但拆解并不彻底：game.js 反而膨胀至 2,928 行，同时混杂战斗物理、Canvas 绘制、DOM 弹窗构建与输入状态机，缺乏事件解耦与 UI 布局协调层；且新增大量机制（暴击、易伤、词缀、沉默、结界）后缺少单元测试覆盖，导致镇宅狮射程/半径错配、天师印死代码、诅咒吞保底、切后台横幅卡死等多处隐蔽状态机 Bug 漏网。",
+    "highlights": [
+      "零 404 民俗法器 Web Audio 合成回退（audio.js:107-214, 341-414）：以非谐泛音铜磬 qing()、三清铃 sanqingBell()、法钟 templeBell()、铜锣 gong() 精准替代 12 条缺失语音，并在 fetch 前通过 manifest 与 DEFAULT_VOICE_MAP 拦截，生产态实测零 404。",
+      "全量消除 innerHTML 并按需隔离调试模块（game.js:47-55, 20, 2896-2923；debug.js:1-205）：统一采用安全 dom() 工厂与 textContent 渲染所有弹窗/卡片/结算表，?debug=1 外完全不下载 debug.js、不暴露 window.__merit 与 bot()。",
+      "高质量延续程序化矢量国风美术管线（art.js:328-427）：新增八卦镜、镇魂铃、朱砂笔与黑无常（含“天下太平”高帽、勾魂链与“拿”字令牌），零外部贴图依赖却与 V1 美术风格高度统一。",
+      "连续线段碰撞与子步更新（game.js:168-175, 859-888, 1008-1038, 2860-2880）：以 MAX_STEP = 1/60 子步配合 distPointToSegment 扫掠检测，根治 2×/3× 倍速下高速飞剑与穿透激光穿模。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "data.js:41 / game.js:775, 823-845",
+        "description": "镇宅狮索敌射程（SYM.lion.range = 380）远大于其以自身为圆心的怒吼命中半径（SYM.lion.rad = 185，觉醒 240.5），较 V1（300 vs 170）进一步恶化。实测当妖怪距镇宅狮 293px 时，法器即触发出手、进入 1.3s 冷却并播放震屏/音效，但实际命中 0 目标（hpBefore: 105 -> hpAfter: 105, lionDmg: 0）。",
+        "impact": "镇宅狮反复对着空气“空吼”浪费冷却，妖怪真正贴近防线时反而处于冷却真空期，直接导致其在标准 10 波压测中 DPS 占比惨跌至 0.5%–0.7%。"
+      },
+      {
+        "severity": "High",
+        "location": "game.js:274-279 / game.js:937-947, 997-1000 / data.js:66-69",
+        "description": "「天师印」单位在正常对局中 100% 不可召唤。evaluate() 将 'seal' 过滤为百搭（nw = sy.filter(s => s !== 'seal')），三印必出 zhongkui，含印混连必出 nw[0]，永远无法产出 type='seal'。V2 围绕天师印新增的觉醒破甲（+20% 易伤，game.js:997-1000）与图鉴详情展示的落印属性全为不可达死代码。",
+        "impact": "全模式 90 局压测中天师印输出恒为 0%，玩家在图鉴看到的“天师印三层觉醒破甲”承诺永远无法兑现，浪费玩法深度。"
+      },
+      {
+        "severity": "High",
+        "location": "data.js:103-117, 190-195, 216 / game.js:713-737, 918-935",
+        "description": "全模式数值曲线失衡：标准 1–10 波沿用 V1 HPS 却叠加暴击、3 连空保底、强力新法器与 2 层最高 3.20× 全局 DPS 的「八卦归元」法宝，压测胜率达 93.3%–100%（W4–W10 几乎零淘汰）；天劫固定 1.54× 血量导致 W3–W5 集中阵亡至 70% 而 W6–W10 零淘汰；无尽 W20 在 twins+fog 外硬塞 hanba（100 结界伤秒杀），单波总血量由 W19 的 13.4M 暴涨 +126.9% 至 30.4M（W21 反降至 26.2M），存活率从 93.3%–96.7% 断崖跌至 30%–53.3%；朱砂笔最多 10 个结界同点叠加无衰减，独霸 22.2%–26.6% 总伤害。",
+        "impact": "标准模式缺乏中后期紧迫感，无尽模式第 20 波体验断崖式崩盘，朱砂笔一家独大挤压其他构筑空间。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:45-59, 102-106, 245, 252",
+        "description": "多浮层缺少垂直联动布局导致严重 HUD 遮挡：实测 390×844 竖屏第 5 波天劫下，#affixBar 折行占据 y=48–113px，与固定 top:72px(z-index:12) 的 #dpsPanel 及 top:68px 的 #banner 三者重叠互盖，横幅与第二条词缀被截断混叠；桌面 1280×720 下 #dpsPanel(right:252) 与 #banner(left:248) 水平冲突，W15 三词缀换行后亦会与下方浮层撞车。",
+        "impact": "移动端开启 DPS 面板或触发多词缀天劫时，玩家既看不清天劫警告横幅也读不全词缀效果，核心信息可读性严重退化。"
+      },
+      {
+        "severity": "High",
+        "location": "game.js:255-264",
+        "description": "转轴封印期间「双倍天运（S.lucky）」与「连空 3 次保底（S.miss >= 3）」会被静默消耗却依旧空转：代码先递减 S.lucky 或清零 S.miss，再从 8 条线中盲抽一条线并跳过 S.lock[i]>0 的格子。当转轴诅咒封印 2 格时，50%–75% 概率抽中含异种锁格的线，导致保底失效。",
+        "impact": "玩家花费法宝机会换来的“必中”或连续空转后的“保底必中”在天劫/无尽高压波次频频落空且不返还次数，产生强烈欺骗感。"
+      },
+      {
+        "severity": "Medium",
+        "location": "game.js:2824-2834, 192-199, 1177-1193",
+        "description": "visibilitychange 切后台执行 clearTimeout(banT)（game.js:2826）取消了横幅淡出定时器，但未将 $('banner').style.opacity 重置为 0，也未在恢复后重建定时；实测切后台 >3s 后恢复游戏，#banner 永久停留在 opacity:1。此外 setPaused() 与 visibilitychange 均未清理 S.drag = -1 与 hoverSlot = -1。",
+        "impact": "切屏返回后旧天劫/觉醒横幅永久挡住战场顶部视野，且拖拽中暂停或切窗易造成法器浮空卡态。"
+      },
+      {
+        "severity": "Medium",
+        "location": "audio.js:35-56, 378-389",
+        "description": "音频状态机存在两处死锁/漏音缺陷：(1) 暂停（ac.suspend）→ 按 M 静音 → 恢复游戏（resumeAudio 因 muted=true 跳过 ac.resume）→ 取消静音后，setMuted(false) 未调用 ac.resume()，导致 AudioContext 永久卡在 suspended，BGM 与音效全部无声；(2) say() 第 379 行同步判断 ac.state !== 'running' 直接返回，若 audio() 的异步 resume 尚未完成，首句「开坛摇人」会被静默吞掉。",
+        "impact": "玩家在暂停界面开关静音后出现整局无声假死，Safari/高严格自动播放环境下开坛首句语音易丢失。"
+      },
+      {
+        "severity": "Medium",
+        "location": "game.js:411-428, 506-507, 1461-1470",
+        "description": "实时 DPS 滑动窗口算法失真：startWave() 未清空 S.dps.samples，但 liveDpsValue() 在开波首秒以 Math.max(1, S.waveElapsed)=1 作为除数，将上一波近 5 秒残留伤害除以 1 形成 5× 假峰值；同时 samples 硬上限 600 条在无尽后期高频 AoE/DoT 下仅能覆盖 <1.5 秒，却仍除以 5 秒，导致实时秒伤被低报 3–4 倍。",
+        "impact": "顶部按钮与面板的实时秒伤在开波瞬间暴涨、无尽后期严重偏低，失去数值参考可信度。"
+      },
+      {
+        "severity": "Medium",
+        "location": "game.js:1472-1529, 1531-1632, 2883-2890",
+        "description": "refreshDpsPanel() 每 0.25s 执行 panel.textContent = '' 全量销毁重建 DOM，refreshUnitCard() 每 0.45s 重建并读取 offsetWidth/offsetHeight 触发强制同步回流。",
+        "impact": "当上场超过 5 种法器出现滚动条时，.dpsList 滚动位置每 250ms 被强制弹回顶部导致无法查看底部法器；点击切换页签或关闭按钮时也容易在 DOM 重建瞬间丢点击。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:82-85, 238-256, 281 / game.js:1430",
+        "description": "移动端 360px 窄屏存在布局溢出与信息缺失：实测 360×740 第 1 波 #tip 因 white-space:nowrap 宽达 369px（left:-5, right:365）超出左右屏外；#top 最右按钮右缘已达 355/360px，DPS 或香火升至 3–4 位数即挤出视口；竖屏隐藏 #legend（game.js:1430）使移动端无法预查未上场法器；标题页移动端（03_feature.png）规则说明贴边且出现“中”“看详情”单字孤行折行。",
+        "impact": "小屏手机玩家首局提示条被截断、中后期顶部静音按钮可被挤出屏幕且缺乏法器图鉴查阅入口。"
+      },
+      {
+        "severity": "Medium",
+        "location": "art.js:432-447 / game.js:1712-1716, 2855",
+        "description": "art.js 离屏位图缓存 cache Map 按量化像素尺寸无限累积，缺少 clear()/dispose() 或 LRU 上限，窗口连续缩放或设备旋屏会不断创建新 <canvas> 位图永不释放；同时 window resize 监听未防抖，每帧像素变化均同步重建整屏 DPR 背景画布 bgc。",
+        "impact": "长时间游玩或频繁调整窗口尺寸时引起 Canvas 显存/内存只增不减及缩放卡顿。"
+      },
+      {
+        "severity": "Low",
+        "location": "data.js:28, 33, 53, 63, 252, 265, 312",
+        "description": "法器属性详情文案与实际计算多处不一致：桃木剑 awakeTip 写暴伤 1.75×→2.0× 而 critOf() 实为 2.05×；getUnitDetail() 八卦镜死字段写 35%+/2.1×+ 而实为 32%/2.05×；8 种法器觉醒文案写「攻速+38%」实为冷却×0.62（真实攻速 +61.3%），且朱砂笔 awakeTip 漏写冷却×0.62 增益；dpsEst 对糯米炮/镇宅狮/镇魂铃等 AoE 法器均按单体算。",
+        "impact": "玩家依据弹窗文案做炼化决策时会被误导（尤其容易低估觉醒攻速与 AoE 法器真实输出）。"
+      },
+      {
+        "severity": "Low",
+        "location": "audio.js:204-207, 354 / voice/index.json:74-79 / game.js:670-683, 1162",
+        "description": "「转轴受咒」（v12 / MOTIFS.curse）已完整配置在音频清单与合成器中，但 game.js:670-683 触发转轴诅咒时未调用 say('转轴受咒') 成为死代码；此外 game.js:1162 粒子衰减 p.vx *= 0.96 未做 dt 指数归一化（Math.pow(0.96, dt*60)）。",
+        "impact": "专属诅咒提示音未能播放；3× 倍速（3 子步/帧）下爆炸粒子阻尼变为 3 倍，动效骤停偏生硬。"
+      },
+      {
+        "severity": "Low",
+        "location": "stress-test.mjs:9, 29, 104-136 / serve.mjs:29 / game.js:1257 / index.html:199",
+        "description": "工程外围细节瑕疵：stress-test.mjs:29 与 serve.mjs:29 的路径校验 target.startsWith(ROOT) 未拼 path.sep，存在同前缀目录遍历风险；stress-test.mjs:9 硬编码 macOS Chrome 路径且仅打印压测结果未设胜率/DPS 断言门槛；echo_merit_best_v2 未区分三模式导致无尽分数永久覆盖标准/天劫最佳纪录；相对 V1 移除了标题页 #home 返回游戏厅入口。",
+        "impact": "压测脚本无法直接集成至跨平台 CI 拦截数值回归，多模式榜单激励受损，嵌入游戏厅门户时缺少返回导航。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "帧率与运行时稳定性表现优秀：v2-playtest-results.json 实测首帧 61 FPS、终态 60 FPS，0 控制台报错、0 警告、0 页面异常、0 本地 404 与 0 外部请求，生产态 window.__merit 隐藏、?debug=1 正常暴露。需特别指出：原自动化实测脚本因被 V2 新增的 3 张模式选择按钮拦截（点击了“标准镇妖”而非 #go“开坛”），导致 v2-playtest-results.json 的 gameplayDom、visibilityTest 与 02/03 截图均停留在标题页未进战斗；经独立补跑 stress-test.mjs 及 Playwright 实战探针验证，进入战斗后仍保持零报错、零 404 且 visibilitychange 能正确唤起 #pauseOverlay，但也据此实锤了切后台横幅卡死、镇宅狮空吼（0 伤）、360px 提示溢出及三模式压测数值失衡（标准 10 波 93.3%–100%、天劫 70% 且 W6–W10 零淘汰、无尽 W19 93.3%–96.7% -> W20 30%–53.3% 断崖）。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2 截图及实战画面：标题页新增三张模式卡片后视觉层次依旧鲜明，深紫夜幕、鬼门关牌坊与烫金楷体保持高辨识度，右侧功德机背景中八卦镜、镇魂铃、朱砂笔三件新法器矢量描边与配色与 V1 浑然一体；桌面端实战中 #unitCard 信息分区清晰、#legend 9 法器色点紧凑美观。但 UX 层面较 V1 出现明显退化：移动端标题页（03_feature.png）规则文案缺乏左右边距且断行生硬；移动端进战开启 DPS 面板后，#dpsPanel 与折行的 #affixBar、#banner 严重三重遮挡（实战截图已确认）；360px 窄屏下 #tip 溢出视口、#top 顶部栏逼近溢界；且 V1 的返回游戏厅入口被移除，DPS 列表每 0.25s 重建导致滚动体验受损。",
+    "gameplayAndFeel": "核心「摇人+炼化+三层渡劫觉醒」循环在新增 3 法器、6 法宝、双 Boss 与词缀后策略深度大幅拓宽：八卦镜折射激光、镇魂铃群体晕眩易伤、朱砂笔阵地灼烧+血符爆燃与黑无常沉默形成良好的机制互补，3× 倍速下连续线段判定令战斗反馈干脆利落。然而实际游玩平衡性与细节打磨拖了后腿：朱砂笔叠阵过强而镇宅狮因空吼形同虚设、天师印不可召唤令法器池暗藏空头支票、诅咒波次偶发吞掉保底必中破坏爽感，且标准 10 波偏简单而无尽 W20 突变陡峭，致使整体手感的精致度反不及 V1 的紧绷曲线。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "【修镇宅狮空吼】将 SYM.lion.range 与实际怒吼半径对齐（令索敌半径 <= rad + e.r*0.5，或将怒吼改为冲向目标/扩大有效震波半径），彻底消除空放冷却，使镇宅狮 DPS 回升至 6%–10% 合理区间（data.js:41，game.js:775, 824）。",
+      "【修天师印死代码】调整 evaluate()（game.js:274-279）或新增机制：例如允许“双印+非同类”或通过法宝/特定连线真正召唤天师印单位，否则移除图鉴中的天师印战斗数值与觉醒破甲文案避免误导。",
+      "【重调三模式数值与 W20 断崖】略微上调标准 W4–W10 血量曲线（目标自动 Bot 胜率 65%–80%），将天劫 1.54× 固定倍率改为随波次递增（如 1.22×→1.65×）消除 W3–W5 前期死局与 W6–W10 躺赢；限制朱砂笔同目标叠层伤害衰减并削弱八卦归元叠层上限；将无尽 W20 的 hanba 与 twins 拆波（如 W15 双煞、W20 单旱魃或降低 W20 旱魃倍率并把结界伤害从 100 改为 45–60），同时为 stress-test.mjs 加入自动化胜率/DPS 区间断言。",
+      "【修诅咒吞保底与切后台/音频状态机】spin()（game.js:258-264）保底逻辑优先筛选全格未锁定或锁定符号一致的连线；visibilitychange 隐藏时主动将 #banner 透明归零并清理 S.drag/hoverSlot（game.js:2826, 1177）；audio.js:35-42 在 setMuted(false) 且未暂停时调用 resumeAudio()，say() 在 ac.state==='suspended' 时等待 resume Promise 再播。",
+      "【修移动端 HUD 重叠与 DPS 面板】让 #dpsPanel 与 #banner 根据 #affixBar 实时高度动态下移，移动端强制 #dpsPanel 与 #unitCard 互斥且收折展示；#tip 允许换行并收紧移动端 #top 按钮宽度；将 refreshDpsPanel() 改为增量更新 DOM 保留滚动条，开波清空 S.dps.samples 并改用时间桶聚合替代 600 条数组截断。"
+    ],
+    "nextIterationV3": [
+      "架构深化与资源管理：将 2,928 行的 game.js 拆分为 simulation.js（纯无头状态机，可直接被 Node 压测无需启动整套 Chromium）、renderer.js 与 hud.js；为 art.js 增加 LRU 离屏位图上限与 resize 防抖，消除显存长期增长。",
+      "深度构筑与羁绊图鉴体系：引入 4×3 八卦阵位共鸣（前排镇煞、中排聚雷、后排增幅）与法器流派羁绊（如雷+镜感电、笔+铃灼魂），配套局外功德图鉴解锁与按模式分离的本地纪录/每周固定种子挑战（Seeded Run）。",
+      "可验证的工程质量门禁：重构 stress-test.mjs 脱离 Playwright/macOS 硬编码，基于纯 simulation.js 实现秒级 200 局蒙特卡洛回归测试，覆盖 1× vs 3× 子步一致性校验、全法器 DPS 上下界断言与端到端实测脚本对 #go 按钮的精准定位。"
+    ]
+  },
+  "overallVerdict": "V2 架构拆分、零404民俗音效与新玩法底子出色，但镇宅狮空吼、天师印死代码、移动端HUD遮挡及无尽W20断崖拖累体验。"
+}

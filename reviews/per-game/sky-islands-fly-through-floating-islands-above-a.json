@@ -1,0 +1,54 @@
+{
+  "slug": "sky-islands-fly-through-floating-islands-above-a",
+  "title": "Sky Islands — fly through floating islands above a sea of clouds",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API",
+    "GLSL",
+    "Single File"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "82.5 KB 单文件 WebGL 奇迹：程序化浮空岛、流体瀑布、30 万株草叶与合成风鸟声景流畅交融。",
+  "codeReview": {
+    "architecture": "极致精炼的单文件 HTML（84,512 字节 / 82.5 KB、722 行未压缩源码），基于 Three.js 0.170.0 与 WebGL2/GLSL3 管线打造。程序化内核在启动时生成 64³ 平铺 Perlin-Worley Data3DTexture（tN），构建 8 座带岩层纹理、悬根、随机树冠（LF）、农舍炊烟与 6 道瀑布（WTV/WTF 弹道空气阻力运动学 + 屏幕空间反射 + 岩石泡沫尾流 + SPM 飞沫雾气）的浮空岛（ISL）；近景环绕相机实例化 30 万簇三叶草与野花（NGM，依托 GPU 烘焙的岛屿高度掩码图集 tHt），配合 64 只 Boids 群飞鸟（BD/BRM）、带时域重投影 TAA 的光线步进体积云海（mCloud + mTaa）、6 级降采样泛光 + ACES 色调映射 + 可选景深（mFinal），并基于帧耗时 EMA（ema）实现 4 档画质（QL 0–3）自动降级；音频层 mkAudio 完全通过 Web Audio API 实时合成多频段风声 LFO、瀑布距离立体声声像、ConvolverNode 混响与三类鸟鸣，还内建了离线 WAV 导出接口（SI.wav）。",
+    "strengths": [
+      "不到 85 KB 的单文件体积内完整囊括了体积云海 TAA、瀑布流体与岸边碎石泡沫着色、近景 30 万簇草木、Boids 鸟群及全程序化空间声景，密度与审美均属顶尖",
+      "工程鲁棒性考虑周全，包含 4 档动态性能自适应降级（resize 重新分配半浮点 RenderTarget 并释放旧目标）、带滚转倾斜的第一人称飞行阻尼物理及岛屿平滑地形防穿模"
+    ],
+    "issues": [
+      "缺少静音开关按钮或快捷键（hasMuteToggle=false），且缺少 visibilitychange 切屏暂停机制（hasVisibilityPause=false），标签页后台时鸟鸣 setInterval 仍会持续向 AudioContext 排入音符",
+      "requestPointerLock 未绑定 pointerlockerror 异常处理；静态分析 disposeCount=1，仅在 resize 时释放 RenderTarget，页面销毁时未完整清理全局几何体与纹理资源"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，零 Console Error、零 Page Error 与零 404。实测运行帧率达 49 fps，pixelDiffPct 高达 96.85%、nonBlankPct 为 100%，开场电影运镜与交互切换丝滑稳定。",
+    "visualAndHud": "01_initial.png 呈现出落日金辉穿透悬浮群岛剪影、多道白练瀑布跌入厚重体积云海的电影级构图，下方居中衬线体「SKY ISLANDS / CLICK TO FLY」及操作键位提示（W S 调速、A D 平移、Space/Shift 升降）排版克制通透；02_active.png 中引导 HUD 优雅淡出，上方天空出现盘旋飞鸟群，云雾散射与水面亮部高光表现极佳。",
+    "gameplayAndFeel": "点击屏幕即可由自动巡航无缝切换至第一人称自由飞行，WS 控制推力、AD 侧飞、鼠标环顾附带自然压坡滚转与动态 FOV 拉伸，接近瀑布时立体声水声随之放大，飞跃浮空岛群与云海的沉浸感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充静音切换快捷键（如 M 键）与右上角极简图标，并监听 visibilitychange 在切出标签页时暂停 rAF 循环、AudioContext 挂起及鸟鸣定时器",
+      "为指针锁定添加 pointerlockerror 事件监听并在无法锁定鼠标时自动提示或切入拖拽视角模式"
+    ],
+    "midTermP1": [
+      "在浮空岛群间加入可穿行的上升气流风环或探索打卡标记，为自由飞行提供轻量化探索目标与速度反馈",
+      "增加照片级隐藏 HUD 截图与日照角度（太阳高度）实时调节选项，进一步释放画面表现力"
+    ],
+    "longTermP2": [
+      "开放外置源码拆分工程化构建脚本与 URL 参数预设面板，兼顾教学可读性与跨设备移动端触控虚拟摇杆 HUD 提示"
+    ]
+  }
+}

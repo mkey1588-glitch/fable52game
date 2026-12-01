@@ -1,0 +1,55 @@
+{
+  "slug": "crosstown-open-world-new-york-early-preview",
+  "title": "CROSSTOWN — open-world New York (early preview)",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "WebAssembly",
+    "glTF / KTX2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 8.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "源码架构堪比小型 3A 开放世界引擎（流式切片/KTX2/实时车损），但本地镜像缺失核心资产导致启动失败。",
+  "codeReview": {
+    "architecture": "超大规模模块化 Three.js 开放世界工程（390 个文件，约 42.76 MB，135,613 行，源码未压缩 `isMinified: false`）。核心模块位于 `src-11201856/`：`main.js` 搭建了 Web Worker 并发预取池（`assets/preload.json`，96 MB 内存上限）、`modulepreload` 模块预加载清单（`assets/modules.json`）及 `.bin` 代理路径改写；`tiles.js` 实现了自定义二进制格式 `NYT1`（`parseT` / `parseMesh`，含属性量化与索引差分编码）的两级 LOD 城市瓦片流式加载（`FULL` 高模与 `SHELL` 简化壳结合相机速度 4 秒前瞻）；`game.js` 以 60 Hz 固定步长（`DT = 1/60`）驱动 6 类载具（`SPEC`）、街区交通、行人碰撞（`pedhit.js`）、钩爪降落伞及水域边界保护（`wetMove`）；`crash.js` 还实现了基于接触法线的实时网格凹陷（`crush`）、挡风玻璃碎裂（`shatter`）与飞溅漆片物理。",
+    "strengths": [
+      "极高的浏览器端工业级健壮性：`main.js` 针对移动端、无 WebGL2、软渲染（SwiftShader/llvmpipe）、Safari 内存回收、Shader 编译失败（`onShaderError`）与 `webglcontextlost` 均配备了明确的用户提示与 `memfree.js` 上传后释放内存机制。",
+      "精细的流式加载与物理细节：`Tiles` 类通过 `rin`/`rout` 滞回区间和每帧单块替换避免主线程卡顿，且 `crash.js` 能接管被撞击车辆的 `InstancedMesh` 实例并随 LOD 切换重放凹陷日志（`relod`）。"
+    ],
+    "issues": [
+      "本地镜像资产严重残缺导致无法启动：`manifest` 仅部分抓取，实测触发 30 余条 404 请求，缺失 `assets/city.glb.bin`、`tiles/core/bld_*.t.dz.bin`、`far.glb.dz.bin`、`dressing/*.ktx2.bin`、`bus/XD40-game.glb.bin` 与地面贴图包，直接阻塞启动流程。",
+      "本地 `window.__CFG.bin = true` 强制将 `.glb`/`.ktx2` 等请求改写为 `.bin` 后缀，加上依赖专用后台压缩流解包（`dl.js` 与 `.dz.bin`），在离线静态镜像目录不完整时无法回退渲染降级城区。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态标记为 playable_with_warnings（62 FPS 仅为空白错误页帧率），0 Page Error，但存在 `HttpError: fetch for .../assets/city.glb.bin responded with 404` 控制台报错以及 30 个关键模型/纹理切片 404。页面停留在启动失败重试界面，01_initial.png 与 02_active.png 像素变化率仅 0.57%。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张截图完全一致：纯黑背景居中显示白色粗体「C R O S S T O W N」、黄色提示语「The game could not start on this try.」与橙黄描边「Try again」按钮，左下角标注「build 18:56 Nov 20 public」。未渲染出任何纽约曼哈顿或布鲁克林 3D 城市场景与游戏内 HUD。",
+    "gameplayAndFeel": "尽管源码已完整实现曼哈顿多区驾驶、交通车流、行人互动、直升机视角、抓钩滑翔及车体碰撞凹陷系统，但因本地运行时缺失核心几何瓦片与 KTX2 纹理包而无法进入游玩阶段，本地实测可玩体验受阻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全离线运行所需的 `assets/tiles/` 切片、`assets/city.glb.bin`、`assets/dressing/` 与 KTX2 纹理包，或在资源加载失败时针对非关键装饰（`dressing` / `far.glb`）降级跳过而非中止启动。",
+      "核查本地静态服务器对 `.dz.bin` 与 `.gz` 文件的 MIME/CORS 响应头，避免 `dl.js` 与 `DecompressionStream` 解包链路中断。"
+    ],
+    "midTermP1": [
+      "为初次访问的 200 MB 级首屏加载提供「极速试玩街区模式」（仅加载出生点周边 4 个核心瓦片与低分壳模型），将首帧可操作等待时间压缩至 10 秒内。",
+      "优化 Safari 与中端笔记本显存占用（源码注释已指出需约 1.5 GB 显存），在 `liveScale` 自动降分辨率之外增加纹理分辨率分级选项。"
+    ],
+    "longTermP2": [
+      "在现有开放世界沙盒骨架上扩展任务主线（`mission.js`）、警匪追逐通缉循环与可交互建筑内饰。",
+      "开放多区域无缝拼接加载（`join.js` 打通 Midtown、Downtown、DUMBO 与 Uptown）并支持自定义拍照/录屏模式。"
+    ]
+  }
+}

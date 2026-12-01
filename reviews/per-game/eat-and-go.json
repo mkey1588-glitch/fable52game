@@ -1,0 +1,46 @@
+{
+  "slug": "eat-and-go",
+  "title": "吃啥拉啥",
+  "categories": ["action", "arcade", "3D", "comedy"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL", "EffectComposer", "Web Audio API"],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 3.5,
+    "codeQuality": 7.0,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "源码设计脑洞大开且实例化架构精良，但因相对路径 importmap 失效导致本地黑屏报错。",
+  "codeReview": {
+    "architecture": "源码为未混淆的高可读性结构（48 个文件，总计约 994 KB / 3,258 行），核心逻辑集中在 479 行的 game.js 中：基于 Three.js 渲染与 EffectComposer + UnrealBloomPass 后处理，利用 mergeGeometries 与 InstancedMesh 高效合批渲染小兽“吞吞”、300 只级追兵、食物、7 种特化排泄物弹道及 5,000 粒子环形缓冲池（pPoints）；音频层将 Web Audio 锯齿波+LFO 颤音合成屁声（FARTS）与 33 条预生成中文 MP3 语音（voice/v00~v32.mp3 + voice/index.json）按优先级队列调度。",
+    "strengths": [
+      "极强的游戏性与喜剧表现力：设计了玉米（连发）、辣椒（喷火）、冰淇淋（AOE 冰冻）、豆子（毒气击退）、西瓜（巨型保龄球）、彩虹糖（全屏吸食+翻倍）与石头（触发 2.6 秒便秘积压并“一泻千里”爆发）7 种机制迥异的吃拉联动，配合“三连同款超级加倍”形成极佳策略爽感。",
+      "性能意识出色：所有场景实体、碎块与树林全部采用 InstancedMesh + 顶点色与实例色渲染，无外部模型加载负担，并内置 window.__eat 自动代打调试接口。"
+    ],
+    "issues": [
+      "致命部署路径耦合缺陷：index.html 中的 importmap 使用跨上级相对路径 \"three\": \"../vendor/three/build/three.module.js\"，在作者 GitHub Pages 子目录结构下有效，但独立镜像部署后解析为 /games/vendor/... 触发 6 个核心模块 404，直接导致 game.js 动态导入失败（Failed to fetch dynamically imported module）。",
+      "静态分析及源码显示缺少 visibilitychange 切屏自动暂停保护，且标题/结算切换依赖内联 style 属性选择器控制 #home 返回按钮显隐，略显脆弱。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头实测状态为 playable_with_warnings，虽然页面空帧 FPS 记为 62，但 canvasCount 为 0、pixelDiffPct 为 0%。因为 /games/vendor/three/... 等 6 个 Three.js 核心文件全部返回本地 404，触发 pageErrors 报错中断了 game.js 执行，导致 Three.js 画布未能创建。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全一致，画面仅显示 CSS 径向渐变背景与左上角一枚棕色“‹ 游戏厅”返回链接按钮，标题界面（#screen）与 3D 跑酷舞台完全未渲染出来。从 index.html 样式与 game.js 源码可确认原版具备竖屏限宽舞台、醒目顶栏得分/体力/肚子里三格队列及动画弹字特效，但本地实测均不可见。",
+    "gameplayAndFeel": "本地测试环境因模块加载中断而无法交互试玩；结合 game.js 完整逻辑评估，其核心操控为左右拖拽/指针跟随转向（兼容 A/D 与方向键），5 秒渐进式难度曲线与连吃三连机制上手零门槛且娱乐性极强，但必须先修复路径依赖问题才具备基本可玩性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 index.html 中 importmap 的 \"three\" 与 \"three/addons/\" 映射修正为包内自包含路径（如 ./vendor/three/... 或构建打包进单包），彻底消除跨目录相对路径导致的 404 白屏故障。",
+      "补充 document.visibilitychange 暂停与恢复机制，避免玩家切出微信/浏览器后被后方追兵秒杀。"
+    ],
+    "midTermP1": [
+      "增加主动“憋气/冲刺”或“手动释放存货”按键，让玩家能把“三连”或“便秘积压”精准留到胖怪 Boss 贴脸时爆发，提升操作上限。",
+      "丰富赛道中段视觉变化与阶段性 Boss 追兵形态，缓解 10 关之后单纯数值膨胀（1.33^(stageN-1)）带来的审美疲劳。"
+    ],
+    "longTermP2": [
+      "接入离线资源缓存与轻量化排行榜，记录“最高连击/最高关数/解锁全部屁种图鉴”，强化搞怪社交分享属性。",
+      "拓展双人同屏合作或无尽 Boss Rush 模式，并将语音播报配置扩展为多方言/趣味音色包。"
+    ]
+  }
+}

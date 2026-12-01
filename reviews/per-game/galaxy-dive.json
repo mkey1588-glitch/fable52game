@@ -1,0 +1,50 @@
+{
+  "slug": "galaxy-dive",
+  "title": "Galaxy Dive",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (0.160.0)",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "368 行代码实现 65 万恒星对数螺旋星系与 HDR 多级泛光潜入体验的 WebGL 天体奇观。",
+  "codeReview": {
+    "architecture": "单文件 `index.html`（37,222 字节，仅 368 行非压缩源码），基于 CDN 引入的 `three@0.160.0` 构建。核心通过确定性随机数 `R()`、高斯分布 `G()` 与分形噪声 `fbm()`，结合对数螺旋臂模型（`WIND = 3.27`、`armA()`、`armSig()`）生成总容量逾 74 万顶点/实例的星系缓冲（含老盘面与核球 `oldS`、年轻旋臂蓝星 `youngS`、背景与视差场星 `fieldS`/`skyS`、衍射星 `heroS`，以及柔光 `glowB`、吸收尘埃带 `dustB`、电离氢区 `hiiB` 与远景星系 `bgB`）。渲染管线采用 `HalfFloatType` 浮点离屏缓冲 `rtScene` 与四分之一分辨率 `rtGlow`（降低 9 万个发光精灵的填充率压力），串联 7 级下采样/上采样泛光（`downM`/`upM`）和含 ACES 色调映射与暗角抖动的合成 Pass（`outM`）。",
+    "strengths": [
+      "天文物理与光学建模极为考究：亮星着色器实现高斯核+幂律翼 PSF（`starFS`）及四叉望远镜衍射芒（`heroS`）；尘埃带采用乘法混合（`MUL`）按 RGB 波长差异吸收蓝光呈现真实褐暗尘带；潜入核心时通过 `uExposure` 模拟人眼暗适应，接近核球时触发强光白屏并柔和退回深空。",
+      "交互响应与自适应性能设计优雅：支持指针拖拽旋转、滚轮/双指缩放、双击射线拾取星盘平面坐标（`flyTo()`）飞往任意旋臂局部，支持 `prefers-reduced-motion` 及单向降档画质保护（`quality *= 0.82`）。"
+    ],
+    "issues": [
+      "零音频体验（`hasAudioApi: false`），潜入数万光年深空缺乏环境声景烘托；外部依赖 `cdn.jsdelivr.net` 与 `fonts.googleapis.com` 存在离线或 CDN 波动风险。",
+      "约 65 万颗恒星在 `setTimeout(..., 80)` 内于主线程同步生成，冷启动瞬间会有短暂卡顿；`quality` 降档后不可自动回升，且缺少 `visibilitychange` 后台暂停（`hasVisibilityPause: false`）与退出时的完整 GPU 资源释放（仅 `rtAcc.dispose()` 1 处）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率达 49 FPS，像素变化率 `pixelDiffPct` 为 71.43%，`nonBlankPct` 为 48.45%（深空纯黑背景占比合理），`consoleErrors`、`pageErrors` 与 `local404s` 均为 0。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 可见：初始视角位于 130,000 光年外俯瞰整座螺旋星系，淡黄核球、蓝白年轻旋臂、粉红 H-II 恒星形成区与暗褐尘埃带层次分明；执行潜入操作后 `02_active.png` 推进至距核心 36,000 光年处的星盘边缘斜视角，前景亮星自动绽放锐利十字衍射星芒与柔和辉光。HUD 采用 `IBM Plex Mono` 等宽字体，左下角实时跳变光年距读数与渐隐操作引导，右下角两枚半透明磨砂胶囊按钮（`DIVE INTO THE CORE`、`BACK TO DEEP SPACE`）配色与太空质感完美融为一体。",
+    "gameplayAndFeel": "属于极简交互式宇宙漫游体验：除了点击一键潜入核球（`Space`）与返回深空（`R`/`Esc`）外，双击星盘任一旋臂区域即可平滑调整目标点并飞近端详尘埃与粉红星云团块。缓动曲线（`ease = 1 - exp(-dt * 4.5)`）阻尼极顺滑，但长期停留后缺少星座/星云标注或可调渲染参数面板。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "引入基于 Web Audio API 的程序化深空低频宇宙风声景与星核接近共鸣音，提升潜入过程的沉浸冲击力。",
+      "添加 `visibilitychange` 监听以在页面切后台时暂停 `requestAnimationFrame`，并将 `quality` 降档改为带滞后阈值的双向自适应，避免偶发卡顿后画质永久锁低。"
+    ],
+    "midTermP1": [
+      "将 65 万粒子的初始化生成迁移至 Web Worker 或分帧异步填充，缩短主线程首屏 `Lighting 650,000 stars...` 等待时间；同时本地打包 Three.js 以消除 CDN 断网隐患。",
+      "增加轻量“天体观测预设”或旋臂地标标注（如银心棒旋核球、猎户臂 H-II 区），并开放曝光/泛光强度/星系形态微调小抽屉。"
+    ],
+    "longTermP2": [
+      "探索将星系形态拓展为“宇宙巡礼模式”（旋涡星系、椭圆星系、碰撞星系对与黑洞吸积盘多天体切换），并支持将实时星图导出为高分辨率桌面壁纸。"
+    ]
+  }
+}

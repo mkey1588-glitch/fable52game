@@ -1,0 +1,193 @@
+=== CODE DIGEST: misremember ===
+Files: 1 | Total Bytes: 11284295 (11019.8 KB) | Lines: 4113 | Minified: true
+Engines: Three.js (170), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=57, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=false, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (11019.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4042 readable lines]
+--- [index.html <script #2>] (4057 lines, skipped 16 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Cd=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 
+7: 				varying vec3 vWorldDirection;
+8: 
+9: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+10: 
+11: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+12: 
+13: 				}
+14: 
+15: 				void main() {
+16: 
+17: 					vWorldDirection = transformDirection( position, modelMatrix );
+18: 
+19: 					#include <begin_vertex>
+20: 					#include <project_vertex>
+21: 
+22: 				}
+23: 			`,fragmentShader:`
+24: 
+25: 				uniform sampler2D tEquirect;
+26: 
+27: 				varying vec3 vWorldDirection;
+28: 
+29: 				#include <common>
+30: 
+31: 				void main() {
+32: 
+33: 					vec3 direction = normalize( vWorldDirection );
+34: 
+35: 					vec2 sampleUV = equirectUv( direction );
+36: 
+37: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+38: 
+39: 				}
+41: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+42: #endif`,Nd=`#ifdef USE_ALPHAHASH
+43: 	const float ALPHA_HASH_SCALE = 0.05;
+44: 	float hash2D( vec2 value ) {
+45: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+46: 	}
+47: 	float hash3D( vec3 value ) {
+48: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+49: 	}
+50: 	float getAlphaHashThreshold( vec3 position ) {
+51: 		float maxDeriv = max(
+52: 			length( dFdx( position.xyz ) ),
+53: 			length( dFdy( position.xyz ) )
+54: 		);
+55: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+56: 		vec2 pixScales = vec2(
+57: 			exp2( floor( log2( pixScale ) ) ),
+58: 			exp2( ceil( log2( pixScale ) ) )
+59: 		);
+60: 		vec2 alpha = vec2(
+61: 			hash3D( floor( pixScales.x * position.xyz ) ),
+62: 			hash3D( floor( pixScales.y * position.xyz ) )
+63: 		);
+64: 		float lerpFactor = fract( log2( pixScale ) );
+65: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+66: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+67: 		vec3 cases = vec3(
+[Slice lines 1697..1762 of 4042 readable lines]
+1700: 			float shadowRadius;
+1701: 			vec2 shadowMapSize;
+1702: 		};
+1703: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1704: 	#endif
+1705: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1706: 		uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1707: 		struct SpotLightShadow {
+1708: 			float shadowIntensity;
+1709: 			float shadowBias;
+1710: 			float shadowNormalBias;
+1711: 			float shadowRadius;
+1712: 			vec2 shadowMapSize;
+1713: 		};
+1714: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1715: 	#endif
+1716: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1717: 		uniform sampler2D pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1718: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1719: 		struct PointLightShadow {
+1720: 			float shadowIntensity;
+1721: 			float shadowBias;
+1722: 			float shadowNormalBias;
+1723: 			float shadowRadius;
+1724: 			vec2 shadowMapSize;
+1725: 			float shadowCameraNear;
+1726: 			float shadowCameraFar;
+1727: 		};
+1728: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+1729: 	#endif
+1730: 	float texture2DCompare( sampler2D depths, vec2 uv, float compare ) {
+1731: 		return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );
+1732: 	}
+1733: 	vec2 texture2DDistribution( sampler2D shadow, vec2 uv ) {
+1734: 		return unpackRGBATo2Half( texture2D( shadow, uv ) );
+1735: 	}
+1736: 	float VSMShadow (sampler2D shadow, vec2 uv, float compare ){
+1737: 		float occlusion = 1.0;
+1738: 		vec2 distribution = texture2DDistribution( shadow, uv );
+1739: 		float hard_shadow = step( compare , distribution.x );
+1740: 		if (hard_shadow != 1.0 ) {
+1741: 			float distance = compare - distribution.x ;
+1742: 			float variance = max( 0.00000, distribution.y * distribution.y );
+1743: 			float softness_probability = variance / (variance + distance * distance );			softness_probability = clamp( ( softness_probability - 0.3 ) / ( 0.95 - 0.3 ), 0.0, 1.0 );			occlusion = clamp( max( hard_shadow, softness_probability ), 0.0, 1.0 );
+1744: 		}
+1745: 		return occlusion;
+1746: 	}
+1747: 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1748: 		float shadow = 1.0;
+1749: 		shadowCoord.xyz /= shadowCoord.w;
+1750: 		shadowCoord.z += shadowBias;
+1751: 		bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1752: 		bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1753: 		if ( frustumTest ) {
+1754: 		#if defined( SHADOWMAP_TYPE_PCF )
+1755: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1756: 			float dx0 = - texelSize.x * shadowRadius;
+1757: 			float dy0 = - texelSize.y * shadowRadius;
+1758: 			float dx1 = + texelSize.x * shadowRadius;
+1759: 			float dy1 = + texelSize.y * shadowRadius;
+1760: 			float dx2 = dx0 / 2.0;
+1761: 			float dy2 = dy0 / 2.0;
+1762: 			float dx3 = dx1 / 2.0;
+1763: 			float dy3 = dy1 / 2.0;
+1764: 			shadow = (
+[Slice lines 3977..4042 of 4042 readable lines]
+3989: 
+3990: 			#ifdef SRGB_TRANSFER
+3991: 
+3992: 				gl_FragColor = sRGBTransferOETF( gl_FragColor );
+3993: 
+3994: 			#endif
+3995: 
+3997: varying vec3 vRoomPos;
+3998: varying vec3 vRoomN;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+3999: vRoomPos = position;
+4000: vRoomN = normal;`),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
+4001: uniform samplerCube uEnv; uniform vec3 uCam; uniform vec3 uMin; uniform vec3 uMax; uniform vec3 uProbe; uniform float uGloss; uniform float uEnvOn;
+4002: varying vec3 vRoomPos; varying vec3 vRoomN;`).replace("#include <tonemapping_fragment>",`if (uEnvOn > 0.5) {
+4003:   vec3 V = normalize(vRoomPos - uCam);
+4004:   vec3 N = normalize(vRoomN);
+4005:   vec3 Rr = reflect(V, N);
+4006:   vec3 tm = max((uMax - vRoomPos) / Rr, (uMin - vRoomPos) / Rr);
+4007:   vec3 hit = vRoomPos + Rr * min(min(tm.x, tm.y), tm.z);
+4008:   float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-V, N), 0.0), 5.0);
+4009:   vec3 env = textureLod(uEnv, hit - uProbe, (1.0 - uGloss) * 5.5).rgb;
+4010:   gl_FragColor.rgb += env * fres * (0.35 + uGloss);
+4011: }
+4013: (home?)`,dinner:`DINNER.
+4014: YOU LIKE THIS.
+4015: (yes?)`,dinnerYes:`GOOD.
+4016: I THOUGHT SO.
+4017: EAT.`,dinnerAgain:`SORRY.
+4018: IS THIS IT?`,dinnerInsist:`IT IS WHAT YOU LIKE.
+4019: EAT.`,tired:`YOU MUST BE TIRED.
+4020: YOUR ROOM IS
+4021: ACROSS THE HALL.`,behind:`IT IS BEHIND YOU.
+4022: (it always was)`,bed:`BED. YOURS.
+4023: SLEEP WHEN YOU
+4024: ARE READY.`,nothing:`NOTHING HERE.
+4025: PLEASE KEEP
+4026: YOUR EYES OPEN.`,true:`I DID NOT MAKE THIS.
+4027: IT WAS ALREADY TRUE.`,thanks:`OH.
+4028: THAT IS RIGHT.
+4029: THANK YOU.`,notyet:`NOT YET.
+4030: I AM STILL
+4031: REMEMBERING THIS ONE.`,evening2:`GOOD EVENING.
+4032: (it is always evening)`,doors:`I COUNTED AGAIN.
+4033: THERE WERE
+4034: MORE DOORS.`,pantry:`PANTRY.
+4035: IT IS BEHIND YOU.
+4036: IT IS ALWAYS
+4037: BEHIND YOU.`,three:`THREE.
+4038: I DID NOT
+4039: MAKE THESE.`,her:`THEN I MADE HER.
+4040: YOU LOOKED
+4041: LONELY IN IT.`};function Hu(){return{evening:1,dinner:"asked",ate:!1,bedDoor:!1,carrying:null,anchored:[],seenBedroom:!1,done:!1,watch:"left",count:6,answers:0,rings:!1}}var El={3:"THREE",4:"FOUR",5:"FIVE",6:"SIX",7:"SEVEN",8:"EIGHT"},H_=i=>`I COUNT ${El[i]}.
+4042: ${El[i]}? (yes?)`;function V_(i,e){let t={...i,anchored:[...i.anchored]},n=[],s=(r,o,a=!0,c=!1)=>n.push({type:"note",id:r,text:o,show:a,ask:c});switch(e.type){case"wake":for(let r of["welcome","dinner","tired",
+... [digest truncated at 8.2 KB]

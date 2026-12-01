@@ -1,0 +1,62 @@
+=== CODE DIGEST: origami-helper ===
+Files: 115 | Total Bytes: 8923084 (8713.9 KB) | Lines: 877 | Minified: true
+Engines: SVG
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (92.2KB), __origin__/apple-touch-icon.png (48.5KB), __origin__/favicon.png (4.6KB), __origin__/img/asanoha.svg (8.3KB), __origin__/img/hero/crane-1200.webp (35.2KB), __origin__/img/hero/crane-1800.webp (52.9KB), __origin__/img/hero/crane-600.webp (15.1KB), __origin__/img/hero/hero-9ebbd34bca.webm (245.7KB), __origin__/img/icon-96.webp (4.2KB), __origin__/img/m/balloon-320.webp (7.2KB), __origin__/img/m/balloon-640.webp (15.8KB), __origin__/img/m/balloon-960.webp (24.4KB), __origin__/img/m/boat-with-sail-320.webp (4.7KB), __origin__/img/m/boat-with-sail-640.webp (9.0KB), __origin__/img/m/boat-with-sail-960.webp (13.7KB), __origin__/img/m/butterfly-320.webp (7.2KB), __origin__/img/m/butterfly-640.webp (15.0KB), __origin__/img/m/butterfly-960.webp (25.2KB), __origin__/img/m/car-320.webp (7.8KB), __origin__/img/m/car-640.webp (16.7KB), __origin__/img/m/car-960.webp (25.4KB), __origin__/img/m/cat-face-320.webp (9.4KB), __origin__/img/m/cat-face-640.webp (19.5KB), __origin__/img/m/cat-face-960.webp (29.8KB), __origin__/img/m/cicada-320.webp (10.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..54 of 54 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"WebApplication","name":"Origami Helper","url":"https://origamihelper.com/app/","description":"Fold the Paper Crane, Ninja Star, Dart Paper Airplane and more with 3D paper that folds on screen one step at a time. Turn it to any angle as you fold. Free, no sign-up.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":["ja","en","zh-Hans","zh-Hant","ko","fr","es"],"offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"image":"https://origamihelper.com/og/home-en.jpg","author":{"@type":"Person","name":"Nakajima Ryoma","sameAs":["https://x.com/ryoma_nakajima"]}}
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"WebSite","name":"Origami Helper","url":"https://origamihelper.com/en/","inLanguage":"en"}
+--- [__origin__/js/hero-CR6ctzSM.js] (2 lines, skipped 0 minified lines) ---
+1: const o=document.querySelector("[data-hero-video]"),e=o?.querySelector("video"),c=matchMedia("(prefers-reduced-motion: reduce)").matches,n=navigator.connection?.saveData;if(o&&e&&!c&&!n){const a=()=>{let r=!1;e.addEventListener("playing",()=>o.classList.add("is-playing"),{once:!0}),new IntersectionObserver(s=>{if(!s.some(t=>t.isIntersecting)){e.pause();return}if(!r){r=!0;for(const t of e.querySelectorAll("source"))t.src=t.dataset.src??"";e.load()}e.play().catch(()=>{})}).observe(o)};document.readyState==="complete"?a():addEventListener("load",a,{once:!0})}
+2: 
+--- [__origin__/js/track-c1099065.js] (46 lines, skipped 0 minified lines) ---
+1: // LP の「どこが見られているか」の送り係（小さな素の JS。docs/analytics.md）。lp/events.js が受ける。
+2: // 送るもの: ① data-track の名前の場所が押された（名前と、作品カードなら作品 ID だけ。座標は送らない）
+3: //           ② ページをどこまで読み進めたか（0・25・50・75・100 のうち最大の 1 点を、ページを離れるときに 1 回）
+4: // 送らないもの: 押した位置の座標・マウスやタッチの動き・URL・端末の ID・Cookie。Do Not Track / Global Privacy Control のときは何もしない。
+5: (function () {
+6:   var n = navigator;
+7:   if (n.doNotTrack === '1' || n.msDoNotTrack === '1' || n.globalPrivacyControl === true || !n.sendBeacon) return;
+8:   var m = location.pathname.match(/^\/(?:(?:en|zh|zh-tw|ko|fr|es)\/)?(?:(m)\/([a-z0-9-]+)\/|(privacy)\/)?$/);
+9:   if (!m) return;
+10:   var screen = m[1] ? 'lp-model' : m[3] ? 'lp-privacy' : 'lp-home';
+11:   var model = m[2] || '';
+12:   var lang = document.documentElement.lang || '';
+13:   var sent = 0;
+14:   var send = function (o) {
+15:     if (sent >= 40) return; // 1 ページで送る点の上限（暴走の歯止め）
+16:     sent++;
+17:     o.screen = screen; o.lang = lang;
+18:     if (model && !o.model) o.model = model;
+19:     try { n.sendBeacon('/api/ev', new Blob([JSON.stringify(o)], { type: 'text/plain' })); } catch (e) { /* 黙って捨てる */ }
+20:   };
+21:   document.addEventListener('click', function (e) {
+22:     var t = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
+23:     if (!t) return;
+24:     send({ k: 'click', target: t.getAttribute('data-track'), model: t.getAttribute('data-track-model') || '' });
+25:   }, true);
+26:   // スクロールの深さ: 画面の下端がページのどこまで来たか
+27:   var depth = 0, raf = 0, left = false;
+28:   var measure = function () {
+29:     raf = 0;
+30:     var d = document.documentElement;
+31:     var p = (window.scrollY + window.innerHeight) / Math.max(1, d.scrollHeight);
+32:     var b = p >= 0.98 ? 100 : p >= 0.75 ? 75 : p >= 0.5 ? 50 : p >= 0.25 ? 25 : 0;
+33:     if (b > depth) depth = b;
+34:   };
+35:   measure();
+36:   window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(measure); }, { passive: true });
+37:   var leave = function () {
+38:     if (left) return;
+39:     left = true;
+40:     measure();
+41:     send({ k: 'scroll', depth: depth });
+42:   };
+43:   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
+44:   window.addEventListener('pagehide', leave);
+45: })();
+46: 

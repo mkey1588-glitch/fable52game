@@ -1,0 +1,52 @@
+{
+  "slug": "monster-math",
+  "title": "Monster Math",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 5.5,
+    "codeQuality": 6.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "K–5 宝可梦风数学启蒙外壳可交互，但本地缺失立绘与音频资源导致体验受损。",
+  "codeReview": {
+    "architecture": "本地包包含 24 个文件（约 1.27 MB），为 Vite 构建后的混淆 SPA 产物（index.html 仅挂载 #stage-wrap/#stage，逻辑压缩于 821.9 KB 的 assets/index-BfMpZE1M.js 与 156.5 KB 的 CSS 中，配套 Lexend 全套本地字体与 PWA manifest.webmanifest，isMinified: true）。静态指标显示其集成了 Web Audio API 静音开关、localStorage 存档、visibilitychange 暂停及触控支持，但缺少 deltaClamp、dprClamp、resize 监听及资源 dispose 清理。",
+    "strengths": [
+      "产品定位与容错兜底明确：针对 K–5 学龄儿童设计无计时压力的怪兽收集数学启蒙流程，包含「Players」多档案切换与「Grown-ups (hold)」家长长按锁入口，且在立绘图片加载失败时仍能通过首字母圆形徽章维持选怪交互不中断。",
+      "离线 PWA 基础完备：内置 Lexend 多字符集字体与 manifest.webmanifest，首屏及状态切换响应迅速，无 JS 运行时异常。"
+    ],
+    "issues": [
+      "本地镜像严重缺失美术与音频资产，共触发 30 条 404：art/logo.webp、art/bg/meadow.jpg、art/anim/manifest.json、9+ 只怪兽立绘（art/monsters/puff.webp、pim.webp、bop.webp 等）、背景音乐 music/meadow.m4a 及 14 个交互音效（sound/*.m4a）均未随包落地。",
+      "工程健壮性存在隐患：静态分析检测到缺少 resize 自适应、DPR 钳制、帧间隔 dt 钳制及 GPU/纹理 dispose 清理，长时间游玩或窗口缩放存在排版偏移与内存累积风险。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，运行帧率 34 FPS，pixelDiffPct 为 74%，nonBlankPct 100%，0 个 Page Error，但因资源缺失产生 30 条 404 网络报错。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，界面字体（Lexend）、粗黑描边卡片与高对比度按钮具有鲜明的儿童向绘本 UI 质感，但视觉缺失明显：01_initial.png 顶部「MathMorphs」Logo 呈裂图图标，3 只初始伙伴仅显示青绿色圆圈配字母 P/P/B；02_active.png 进入「Pick your first friend」选怪卡片，选中态（黄色高亮 Pim - spore hare）及底部「44 more monsters are waiting to meet you!」提示排版清晰，但所有怪兽形象依然是字母圆圈。",
+    "gameplayAndFeel": "点击 Start 后可顺利进入三选一初始怪兽及后续关卡链路，触控与按钮反馈灵敏；然而「Everything is spoken」的语音朗读/音效反馈与怪兽进化动画因 m4a 及 anim 资源 404 而完全哑火，大幅削弱了儿童学习陪伴感与成就感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全本地镜像或重新打包 art/monsters/*.webp、art/logo.webp、art/bg/meadow.jpg 与 sound/*.m4a 等全部静态资产，消除 30 条 404 报错。",
+      "补充 window resize 自适应缩放、DPR 上限钳制（≤ 2）及场景切换时的资源 dispose 释放逻辑。"
+    ],
+    "midTermP1": [
+      "针对离线或音频解码失败场景，集成浏览器原生 Web Speech API（speechSynthesis）或合成提示音作为语音题干兜底。",
+      "在家长端「Grown-ups」面板中可视化展示孩子在计数、加减法与分数（fractions）等题型上的掌握曲线与错题记录。"
+    ],
+    "longTermP2": [
+      "增加多语言词库与双语语音播报支持，并开放自定义题目难度区间导出，提升家庭与课堂场景实用性。",
+      "结合已集成的 PWA manifest 完善 Service Worker 资源预缓存，实现无网平板环境下的全怪兽图鉴离线运行。"
+    ]
+  }
+}

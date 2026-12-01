@@ -1,0 +1,127 @@
+=== CODE DIGEST: cayley-flight-simulator ===
+Files: 35 | Total Bytes: 2497075 (2438.5 KB) | Lines: 87196 | Minified: false
+Engines: Three.js (184), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=25, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=7, eval=false
+File Tree (top 25): index.html (3.2KB), js/aircraft.js (26.2KB), js/aircraft/ask21.js (5.4KB), js/aircraft/c152.js (5.9KB), js/aircraft/c172s.js (3.5KB), js/aircraft/c182t.js (5.7KB), js/aircraft/dr400.js (6.2KB), js/aircraft/extra300.js (6.1KB), js/aircraft/index.js (0.6KB), js/aircraft/j3.js (5.7KB), js/aircraft/pa28.js (6.0KB), js/aircraft/sr22.js (5.8KB), js/airports.js (10.1KB), js/atmo.js (7.4KB), js/audio.js (1.0KB), js/clouds.js (14.7KB), js/cockpit.js (39.0KB), js/config.js (2.5KB), js/fdm.js (43.8KB), js/geo.js (1.0KB), js/glass-rain.js (7.2KB), js/input.js (5.1KB), js/main.js (37.5KB), js/mvt.js (6.0KB), js/nav.js (31.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: const D2R = Math.PI / 180;
+10: export const PROP_Y = 0.10;
+12: function catmull(p0, p1, p2, p3, t) {
+21: const STATIONS_172 = [
+26: function glass172(x, y, z) {
+34: function fuselagePlan(def) {
+47:   const row = (x, depth, width) => {
+62:   const glass = (x, y, z) => {
+77: function stationAt(z, S, crispRange) {
+82:   const sm = (k) => catmull(a[k], b[k], c[k], d[k], t);
+83:   const lin = (k) => b[k] + (c[k] - b[k]) * t;
+88: function buildFuselage(plan) {
+119:   const out = {};
+129: function airfoil(t, m, p, cut = 1, n = 12) {
+131:   const yt = (x) => 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1015 * x ** 4);
+132:   const yc = (x) => (m === 0 ? 0 : x < p ? (m / (p * p)) * (2 * p * x - x * x) : (m / ((1 - p) ** 2)) * (1 - 2 * p + 2 * p * x - x * x)
+140: function loft(sections, profile, up = [0, 1, 0]) {
+168: function surface(p0, p1, c0, c1, t0, t1, mat) {
+189: function strut(a, b, r, mat, squash = 1) {
+199: function glowTexture() {
+207: function discTexture() {
+217: const tab = (t, x) => {
+225: const LIVERY = { c172s: 0x18233c, c152: 0x8f1d21, pa28: 0x1f4a3a, c182t: 0x2b2f66, j3: 0x1a1a1a, sr22: 0x3a3f47, extra300: 0xb3261e, as
+227: export function buildAircraft(def = C172S) {
+253:   const wingY = (x) => { let y = -W.z + lift; const ax = Math.abs(x), n = 16; for (let k = 0; k < n; k++) y += Math.tan(tab(W.dihedral,
+254:   const chord = (x) => tab(W.chord, Math.abs(x));
+255:   const leZ = (x) => -W.x - 0.25 * chord(0) + 0.35 * (chord(0) - chord(x));   // taper taken mostly from the trailing edge
+256:   const inc = (x) => tab(W.twist, Math.abs(x)) * D2R;
+257:   const CUT = 0.70;
+272:   const tAt = (x) => (wingProfile[12][1] - wingProfile[13][1]) * chord(x) + 0.012;
+273:   const hinge = (x) => [x, wingY(x) + 0.004 - (CUT - 0.25) * chord(x) * Math.tan(inc(x)), leZ(x) + CUT * chord(x)];
+274:   const cs = (x0, x1, mat = paint) => surface(hinge(x0), hinge(x1), chord(x0) * (1 - CUT), chord(x1) * (1 - CUT), tAt(x0), tAt(x1), mat
+275:   const parts = { flaps: [], ailR: null, ailL: null };
+292:   const hChord = (x) => H.chord[0] + (H.chord[1] - H.chord[0]) * (Math.abs(x) / H.halfSpan);
+293:   const hLe = (x) => -H.xLE + (Math.abs(x) / H.halfSpan) * H.sweep;
+305:     const hT = (x) => 0.09 * hChord(x) * 0.62;
+306:     const hHinge = (x) => [x, hy, hLe(x) + HCUT * hChord(x)];
+313:   const vt = (y) => (y - Fn.h0) / (Fn.h1 - Fn.h0);
+314:   const vChord = (y) => Fn.chord[0] + (Fn.chord[1] - Fn.chord[0]) * vt(y);
+315:   const vLe = (y) => -Fn.xLE + vt(y) * Fn.sweep;
+320:   const vHinge = (y) => [0, y, vLe(y) + VCUT * vChord(y)];
+321:   const vT = (y) => 0.09 * vChord(y) * 0.6;
+376:   const lamp = (color, x, y, z, size) => {
+383:   const lights = {
+433: export function buildGroundShadow() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1012 readable lines]
+--- [index.html] (60 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>Cayley</title>
+7: <meta name="description" content="A flight simulator in a browser tab. Lifting-line wings, blade-element propellers, live weather, the whole planet. Every aircraft flown against its handbook.">
+8: <meta property="og:title" content="Cayley">
+9: <meta property="og:description" content="A flight simulator in a browser tab. Lifting-line wings, blade-element propellers, live weather, the whole planet. Every aircraft flown against its handbook.">
+10: <meta property="og:image" content="https://lauramionel.github.io/cayley-flight-simulator/docs/hero.jpg">
+11: <meta property="og:url" content="https://lauramionel.github.io/cayley-flight-simulator/">
+12: <meta name="twitter:card" content="summary_large_image">
+13: <link rel="stylesheet" href="style.css">
+14: </head>
+15: <body>
+16: <canvas id="view"></canvas>
+17: <div id="load"></div>
+18: 
+19: <section id="menu">
+20:   <h1>Cayley</h1>
+21:   <div class="field">
+22:     <button id="planeBtn" class="place"><span id="planeName">Cessna 172S</span><em id="planeRole">180 hp</em></button>
+23:     <div id="planeList" hidden><div id="planeGrid"></div></div>
+24:   </div>
+25:   <div class="field">
+26:     <button id="airportBtn" class="place"><span id="airportName">Sion</span><em id="airportId">LSGS</em></button>
+27:     <div id="airportList" hidden>
+28:       <div id="airportGrid"></div>
+29:       <input id="icao" maxlength="4" placeholder="ICAO" spellcheck="false" autocomplete="off">
+30:     </div>
+31:   </div>
+32:   <div class="seg" id="timeSeg" data-key="time">
+33:     <button data-v="now" class="on">Now</button><button data-v="dawn">Dawn</button><button data-v="noon">Noon</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button>
+34:   </div>
+35:   <div class="seg" id="wxSeg" data-key="weather">
+36:     <button data-v="live" class="on">Live</button><button data-v="clear">Clear</button><button data-v="fair">Fair</button><button data-v="overcast">Overcast</button><button data-v="storm">Storm</button>
+37:   </div>
+38:   <div class="seg" id="startSeg" data-key="start">
+39:     <button data-v="runway" class="on">Runway</button><button data-v="final">Final</button><button data-v="air">Airborne</button>
+40:   </div>
+41:   <p id="metar"></p>
+42:   <button id="fly">Fly</button>
+43: </section>
+44: 
+45: <div id="hud" hidden>
+46:   <div class="nums">
+47:     <span><b id="hIas">0</b>kt</span><span><b id="hAlt">0</b>ft</span><span><b id="hHdg">000</b>°</span><span><b id="hVs">0</b>fpm</span>
+48:   </div>
+49:   <div class="state" id="hState"></div>
+50: </div>
+51: <div id="toast"></div>
+52: <button id="keysBtn" hidden>Keys</button>
+53: <button id="faultsBtn" hidden>Faults</button>
+54: <div id="keys" hidden></div>
+55: <div id="faults" hidden></div>
+56: <footer id="credit"><span id="imgCredit"></span> · Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain tiles</a> · Buildings, water, woods: <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://open-meteo.com">Weather data by Open-Meteo.com</a> · Airports: <a href="https://ourairports.com">OurAirports</a></footer>
+57: <script type="module" src="js/main.js"></script>
+58: </body>
+59: </html>
+60: 
+--- [js/aircraft.js] (456 lines, skipped 0 minified lines) ---
+1: // The aeroplane, built from code and from the same definition the physics flies: a lofted fuselage with real window cut-outs,
+2: // aerofoil-section wings and tail, working control surfaces, gear, prop.
+3: // One model serves both views: the cockpit is the inside of this same shell.
+[Slice lines 425..490 of 1012 readable lines]
+364:     }
+365:     blades.position.z = -0.06;
+366:     prop.add(blades);
+367:     const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshBasicMaterial({ map: discTexture(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+368:     disc.positi
+... [digest truncated at 8.2 KB]

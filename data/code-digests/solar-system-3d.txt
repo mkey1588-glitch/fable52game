@@ -1,0 +1,125 @@
+=== CODE DIGEST: solar-system-3d ===
+Files: 1 | Total Bytes: 1020268 (996.4 KB) | Lines: 1143 | Minified: true
+Engines: Three.js, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=1, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=9, eval=false
+File Tree (top 25): index.html (996.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: const AU_KM = 149597870.7;
+7: const DEG = Math.PI / 180;
+8: const J2000_MS = Date.UTC(2000, 0, 1, 12);          // J2000 历元
+10: const VIEW_SCALE = {                                 // 观赏模式放大倍率
+16: const DEFS = [
+208: const LAYERS = { labels:true, stars:true, beltMain:true, beltKuiper:true, beltOort:true };
+209: const LAYER_DESCS = {
+218: const SPEEDS = [
+260: function makeTexture(style, color){
+297: function shade(color, amt){
+301: function glowTexture(inner='rgba(255,240,200,1)'){
+309: function markerTexture(){
+319: const TEX_MARKER = markerTexture();
+322: function solveKepler(M, e){
+327: function helioPos(el, jd, out){
+347:   const b = { def:d, children:[] };
+412: const orbitFlags = {};            // id → true/false（单个开关）
+415: function makeOrbitLine(color, points, parent){
+438: const CR = (p0,p1,p2,p3,t) => new THREE.Vector3(
+475: function probePos(b, jd, out){
+486: function makeBelt(count, opt){
+537: const belts = { beltMain, beltKuiper, beltOort };
+539: function updateBelts(jd){
+577: const TAIL_N = 160;
+582: function halleyPos(jd, out){ helioPos(halley.def.el, jd + 5074, out); } // 近日点 1986-02-09 ≈ J2000 前约 5074 天
+586: const TYPE_GROUP = { planet:'planets', dwarf:'dwarfs', asteroid:'dwarfs', comet:'dwarfs', moon:'moons', probe:'probes', star:'star' };
+587: const groupFlags = { planets:true, dwarfs:true, moons:true, probes:true };
+588: const GROUP_NAMES = { planets:'行星轨道', dwarfs:'矮行星 · 小行星 · 彗星轨道', moons:'卫星轨道', probes:'探测器轨迹' };
+590: function displayRadius(b){
+596: function moonOrbitDisplay(b){
+605: function applyMode(){
+622: const GROUP_MEMBERS = { planets:[], dwarfs:[], moons:[], probes:[] };
+625: function setOrbitVisible(id){
+632: function refreshOrbits(){
+635: function buildLayers(){
+679: function syncGroupCheck(g){
+684: function applyLayers(){
+699: const TYPE_NAMES = { star:'恒星', planet:'行星', dwarf:'矮行星', asteroid:'小行星', comet:'彗星', moon:'卫星', probe:'人造探测器' };
+700: const TYPE_COLORS = { star:'#ffc966', planet:'#5aa0ff', dwarf:'#b58aff', asteroid:'#c0a080', comet:'#7fd4ff', moon:'#9fd0b8', probe:'#f
+703: function select(id){
+737: function deselect(){
+751: function updateMarkerStyles(){
+776: function pick(cx, cy){
+816: function tweenCamera(toPos, toTarget, dur=1200, onDone=null){
+820: function focusBody(id, thenFollow=false){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 984 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 1 minified lines) ---
+1: 
+3: 
+--- [index.html <script #2>] (980 lines, skipped 0 minified lines) ---
+1: 
+2: import * as THREE from 'three';
+3: import { OrbitControls } from 'orbit';
+4: 
+5: /* ================= 常量 ================= */
+6: const AU_KM = 149597870.7;
+7: const DEG = Math.PI / 180;
+8: const J2000_MS = Date.UTC(2000, 0, 1, 12);          // J2000 历元
+9: const jdOf = ms => ms / 86400000 - 10957.5;          // 自 J2000 起的天数
+10: const VIEW_SCALE = {                                 // 观赏模式放大倍率
+11:   star: 25, body: 400, moonOrbit: 120
+12: };
+13: 
+14: /* ================= 天体数据库 ================= */
+15: /* el: a(AU) e i Om(deg) w(deg 近日点幅角) M0(deg J2000时刻平近点角) T(周期/天) */
+16: const DEFS = [
+17: { id:'sun', name:'太阳', en:'Sun', type:'star', color:0xffd27d, style:'sun', radiusKm:696340,
+18:   facts:[['类型','G2V 型主序恒星（黄矮星）'],['半径','696,340 km（约 109 个地球）'],['质量','1.989×10³⁰ kg（占太阳系总质量 99.86%）'],['表面温度','约 5,772 K'],['核心温度','约 1,500 万 K'],['自转周期','约 25.4 天（赤道）']],
+19:   desc:'太阳是太阳系的中心恒星，诞生于约 46 亿年前。它核心处每秒将约 6 亿吨氢聚变为氦，释放的能量维持着整个行星系的运转。太阳占太阳系总质量的 99.86%，其引力主宰着从水星轨道到奥尔特云的一切天体的运动。' },
+20: 
+21: { id:'mercury', name:'水星', en:'Mercury', type:'planet', color:0xa8968c, style:'rock', radiusKm:2439.7, tilt:0.03,
+22:   el:{ a:0.38710, e:0.20563, i:7.005, Om:48.331, varpi:77.456, L:252.251, T:87.969 },
+23:   facts:[['类型','类地行星'],['半径','2,439.7 km'],['质量','3.301×10²³ kg'],['距太阳','0.39 AU（约 5,790 万 km）'],['公转周期','88.0 天'],['自转周期','58.6 天'],['轨道偏心率','0.206（八大行星中最大）']],
+24:   desc:'水星是距太阳最近、体积最小的行星，没有大气层保温，昼夜温差超过 600 ℃（-173 ℃ ～ 427 ℃），是太阳系温差最大的天体。其表面布满陨石坑，酷似月球。由于轨道偏心率大，水星还是验证广义相对论近日点进动的关键天体。' },
+25: 
+26: { id:'venus', name:'金星', en:'Venus', type:'planet', color:0xe6c98a, style:'rock', radiusKm:6051.8, tilt:177.4,
+27:   el:{ a:0.72333, e:0.00677, i:3.395, Om:76.680, varpi:131.533, L:181.980, T:224.701 },
+28:   facts:[['类型','类地行星'],['半径','6,051.8 km'],['质量','4.867×10²⁴ kg'],['距太阳','0.72 AU'],['公转周期','224.7 天'],['自转周期','243 天（逆向自转）'],['表面温度','约 464 ℃（太阳系最热行星）']],
+29:   desc:'金星大小与地球接近，却拥有 90 倍地球气压的浓密二氧化碳大气和硫酸云层，强烈的温室效应使其成为太阳系最热的行星。它逆向自转，且一"天"比一"年"还长。金星是夜空中除日月外最亮的天体，常被称为"启明星"或"长庚星"。' },
+30: 
+31: { id:'earth', name:'地球', en:'Earth', type:'planet', color:0x4f83c2, style:'earth', radiusKm:6371, tilt:23.44,
+32:   el:{ a:1.00000, e:0.01671, i:0.0, Om:-11.26064, varpi:102.947, L:100.464, T:365.256 },
+33:   facts:[['类型','类地行星'],['半径','6,371 km'],['质量','5.972×10²⁴ kg'],['距太阳','1 AU（约 1.496 亿 km）'],['公转周期','365.26 天'],['自转周期','23.93 小时'],['卫星','1 颗（月球）']],
+34:   desc:'地球是目前已知唯一存在生命的天体，表面 71% 被海洋覆盖。浓厚的大气层与全球磁场阻挡了太阳风与大部分陨石。唯一的大卫星——月球——稳定了地轴倾角，为生命演化提供了长期稳定的气候环境。' },
+35: 
+36: { id:'mars', name:'火星', en:'Mars', type:'planet', color:0xb3552f, style:'rock', radiusKm:3389.5, tilt:25.19,
+37:   el:{ a:1.52371, e:0.09339, i:1.850, Om:49.559, varpi:336.041, L:355.453, T:686.980 },
+38:   facts:[['类型','类地行星'],['半径','3,389.5 km'],['质量','6.417×10²³ kg'],['距太阳','1.52 AU'],['公转周期','687.0 天'],['自转周期','24.62 小时'],['卫星','2 颗（火卫一、火卫二）']],
+39:   desc:'火星因表面富含氧化铁而呈红色。它拥有太阳系最高的火山——约 22 km 高的奥林帕斯山，以及长达 4,000 km 的水手号峡谷。大量古代河床与湖泊遗迹表明火星曾拥有液态水，是人类行星探测与未来移民设想的首要目标。' },
+40: 
+41: { id:'jupiter', name:'木星', en:'Jupiter', type:'planet', color:0xc9a97a, style:'gas', radiusKm:69911, tilt:3.13,
+42:   el:{ a:5.20288, e:0.04839, i:1.304, Om:100.474, varpi:14.728, L:34.397, T:4332.59 },
+43:   facts:[['类型','气态巨行星'],['半径','69,911 km（约 11 个地球）'],['质量','1.898×10²⁷ kg（为其余行星总和的 2.5 倍）'],['距太阳','5.20 AU'],['公转周期','11.86 年'],['自转周期','9.93 小时（最快）'],['已知卫星','95+ 颗']],
+44:   desc:'木星是太阳系最大的行星。标志性的大红斑是一个持续了至少 350 年的巨型风暴，直径可容纳整个地球。木星强大的引力像"清道夫"一样俘获或弹飞众多彗星小行星，深刻影响着内太阳系的安全。已确认卫星 95 颗以上，四大伽利略卫星最为著名。' },
+45: 
+46: { id:'saturn', name:'土星', en:'Saturn', type:'planet', color:0xdbc38f, style:'gas', radiusKm:58232, tilt:26.73, ring:[1.24, 2.33],
+47:   el:{ a:9.53667, e:0.05386, i:2.486, Om:113.662, varpi:92.599, L:49.954, T:10759.22 },
+48:   facts:[['类型','气态巨行星'],['半径','58,232 km'],['质量','5.683×10²⁶ kg'],['距太阳','9.54 AU'],['公转周期','29.4 年'],['自转周期','10.7 小时'],['平均密度','0.687 g/cm³（比水还低）'],['已知卫星','146+ 颗']],
+49:   desc:'土星以太阳系最壮观的环系闻名——主环直径约 28 万 km，厚度却常常不足 1 km，主要由无数冰粒构成。土星密度低于水。其卫星家族庞大，最大的土卫六（泰坦）拥有浓密大气和液态甲烷湖泊，土卫二则从冰壳下喷出水汽羽流。' },
+50: 
+51: { id:'uranus', name:'天王星', en:'Uranus', type:'planet', color:0x9ad6d8, style:'ice', radiusKm:25362, tilt:97.77, ring:[1.65, 1.78, 0.3],
+52:   el:{ a:19.18916, e:0.04726, i:0.773, Om:74.017, varpi:170.964, L:313.238, T:30688.5 },
+53:   facts:[['类型','冰巨星'],['半径','25,362 km'],['质量','8.681×10²⁵ kg'],['距太阳','19.2 AU'],['公转周期','84.0 年'],['自转周期','17.2 小时（逆向）'],['轴倾角','97.8°（几乎"躺着"公转）']],
+54:   desc:'天王星是 1781 年由赫歇尔用望远镜发现的第一颗行星。它最奇特之处是自转轴倾斜近 98°，像躺在轨道上滚动，导致两极各有长达 42 年的极昼与极夜。大气中的甲烷吸收红光，使其呈现青蓝色。1986 年旅行者 2 号至今仍是唯一造访过它的探测器。' },
+55: 
+56: { id:'neptune', name:'海王星', en:'Neptune', type:'planet', color:0x4a6fd4, style:'ice', radiusKm:24622, tilt:28.32,
+57:   el:{ a:30.06992, e:0.00859, i:1.770, Om:131.784, varpi:44.971, L:304.880, T:60182 },
+58:   facts:[['类型','冰巨星'],['半径','24,622 km'],['质量','1.024×10²⁶ kg'],['距太阳','30.1 AU'],['公转周期','164.8 年'],['自转周期','16.1 小时'],['最大风速','约 2,100 km/h（太阳系最强）']],
+59:   desc:'海王星是"笔尖上发现的行星"——1846 年天文学家根据天王星轨道摄动计算出它的位置，随后即被观测证实。它拥有太阳系最猛烈的风暴，并辐射出超过吸收量的热量。大卫星海卫一沿逆行轨道运行，很可能是被俘获的柯伊伯带天体。' },
+60: 
+61: /* ---- 矮行星 ---- */
+[Slice lines 413..478 of 984 readable lines]
+410: /* ---- 轨道线 ---- */
+411: const orbitGroup = new THREE.Group(); scene.add(orbitGroup);
+412: const orbitFlags = {
+... [digest truncated at 8.2 KB]

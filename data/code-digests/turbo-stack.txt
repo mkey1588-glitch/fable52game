@@ -1,0 +1,165 @@
+=== CODE DIGEST: turbo-stack ===
+Files: 18 | Total Bytes: 218642 (213.5 KB) | Lines: 4908 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.1KB), js/ai.js (9.8KB), js/audio.js (14.7KB), js/font.js (4.4KB), js/game.js (22.8KB), js/hud.js (9.8KB), js/items.js (10.5KB), js/kart.js (17.8KB), js/main.js (3.8KB), js/models.js (34.0KB), js/paint.js (11.1KB), js/particles.js (5.4KB), js/race.js (13.9KB), js/render.js (21.7KB), js/track.js (20.3KB), js/tracks.js (2.6KB), js/util.js (4.2KB), js/vox.js (5.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: const DIFFICULTY = [
+13: class AIDriver {
+5: const SONGS = {
+45: const Sfx = {
+4: const FONT_SRC = `
+64: const FONT_GLYPHS = {};
+70: const Font = {
+4: const STEP = 1 / 120;
+5: const GP_POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
+6: const THEME_SONG = { meadow: 'meadow', desert: 'desert', snow: 'snow', city: 'city' };
+8: const Game = {
+4: const PLACE_COL = ['#fee761', '#c0cbdc', '#e4a672', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'];
+5: const ICON_SCALE = { nitro: 2, oil: 1.5, ball: 2.2, rocket: 2.3, bomb: 2, shield: 2, star: 2.5, bolt: 2.7, meteor: 1.5 };
+7: function uiPanel(ctx, x, y, w, h, fill, edge) {
+19: function drawIcon(ctx, modelName, cx, cy, time, scale) {
+28: const HUD = {
+170:     const o = { squash: 0.42, hs: 1, atlas: tintedAtlas(m, '#181425') };
+4: const ITEMS = {
+16: const ITEM_ORDER = ['nitro', 'triple', 'oil', 'ball', 'rocket', 'bomb', 'shield', 'hyper', 'zap', 'meteor'];
+18: const ITEM_ODDS = [
+29: function rollItem(race, kart) {
+40: function addEnt(race, e) { e.id = race.entId = (race.entId || 0) + 1; e.age = 0; e.dead = false; race.ents.push(e); return e; }
+42: function useItem(race, k) {
+106: function explode(race, x, y, radius, owner, big) {
+124: function updateEnts(race, dt) {
+7: const KART_R = 8.5;
+8: const GRAVITY = 560;
+9: const DRIFT_T = [0.7, 1.7, 2.9];          // charge needed for spark levels 1..3
+10: const TURBO_T = [0, 0.6, 1.05, 1.65];     // mini-turbo length per level
+11: const DRIFT_GRIP = 5.5;                   // how fast travel follows the nose while drifting, 1/s
+12: const DRIFT_SETTLE = 0.25;                // a slide has to settle before it starts charging
+14: function kartStats(cls) {
+31: class Kart {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1929 readable lines]
+--- [index.html] (40 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <title>Turbo Stack</title>
+6: <meta name="viewport" content="width=device-width, initial-scale=1">
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #07080d; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas {
+11:     display: block;
+12:     background: #000;
+13:     image-rendering: pixelated;
+14:     image-rendering: crisp-edges;
+15:     outline: none;
+16:   }
+17: </style>
+18: </head>
+19: <body>
+20: <canvas id="game" width="640" height="360" tabindex="0"></canvas>
+21: <script src="js/util.js"></script>
+22: <script src="js/font.js"></script>
+23: <script src="js/vox.js"></script>
+24: <script src="js/models.js"></script>
+25: <script src="js/track.js"></script>
+26: <script src="js/tracks.js"></script>
+27: <script src="js/paint.js"></script>
+28: <script src="js/particles.js"></script>
+29: <script src="js/audio.js"></script>
+30: <script src="js/kart.js"></script>
+31: <script src="js/ai.js"></script>
+32: <script src="js/items.js"></script>
+33: <script src="js/race.js"></script>
+34: <script src="js/render.js"></script>
+35: <script src="js/hud.js"></script>
+36: <script src="js/game.js"></script>
+37: <script src="js/main.js"></script>
+38: </body>
+39: </html>
+40: 
+--- [js/ai.js] (217 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: // CPU drivers. They produce the same inputs a player does and drive the same
+3: // physics: pure pursuit along the racing line, drift through real corners for
+4: // mini-turbos, dodge hazards, and pick their moment for each item.
+5: 
+6: const DIFFICULTY = [
+7:   { id: 'easy', label: 'EASY', pace: 0.9, drift: 0, iq: 0.25, start: 0, wobble: 0.5, slow: 0.05, fast: 0.07, notice: 0.4 },
+8:   { id: 'normal', label: 'NORMAL', pace: 0.955, drift: 0.6, iq: 0.6, start: 0.35, wobble: 0.3, slow: 0.045, fast: 0.055, notice: 0.7 },
+9:   { id: 'hard', label: 'HARD', pace: 1.0, drift: 1, iq: 0.9, start: 0.8, wobble: 0.14, slow: 0.04, fast: 0.045, notice: 0.92 },
+10:   { id: 'brutal', label: 'BRUTAL', pace: 1.035, drift: 1, iq: 1, start: 1, wobble: 0.06, slow: 0.01, fast: 0.04, notice: 1 },
+11: ];
+12: 
+13: class AIDriver {
+14:   constructor(kart, diff, rng) {
+15:     this.kart = kart; this.diff = diff; this.rng = rng;
+16:     this.bias = 0; this.biasGoal = 0; this.biasT = 0;
+17:     this.avoid = 0;
+18:     this.driftDir = 0; this.driftT = 0; this.driftCd = 0;
+19:     this.itemT = 0; this.itemDelay = 1;
+20:     this.stuckT = 0;
+21:     this.pace = 1 + rng.range(-0.012, 0.012);
+22:     this.lane = rng.range(-1, 1) * 9;
+23:     this.startBoost = rng.chance(diff.start);
+[Slice lines 810..875 of 1929 readable lines]
+170:       case 'setup': this.setup(ctx, dt); break;
+171:       case 'race': this.raceFrame(ctx, dt); break;
+172:       case 'pause': this.pause(ctx, dt); break;
+173:       case 'results': this.resultsFrame(ctx, dt); break;
+174:       case 'podium': this.podium(ctx, dt); break;
+175:     }
+176:     if (Sfx.muted) Font.draw(ctx, 'MUTED', VIEW_W - 8, VIEW_H - 9, { align: 'right', color: '#8b9bb4' });
+177:   },
+178: 
+179:   readPlayer(dt) {
+180:     const p = this.race.player;
+181:     if (!p || p.finished) return;
+182:     const inp = p.input;
+183:     inp.throttle = Input.throttle();
+184:     inp.brake = Input.brake();
+185:     inp.steer = Input.steer;
+186:     inp.drift = Input.down('drift');
+187:     inp.item = Input.down('item');
+188:     inp.back = Input.down('brake') || Input.down('look');
+189:     if (Input.hit('reset') && this.race.state === 'racing' && p.spin <= 0) p.startRescue();
+190:   },
+191: 
+192:   updateCam(dt) {
+193:     const race = this.race, cam = View.cam;
+194:     if (this.demo) {
+195:       this.demoT += dt;
+196:       if (this.demoT > 9) { this.demoT = 0; this.demoFocus = (this.demoFocus + 3) % race.order.length; }
+197:       if (race.state === 'finished' && race.stateT > 4) { this.startDemo(true); return; }
+198:       const k = race.order[Math.min(this.demoFocus, race.order.length - 1)];
+199:       cam.x = damp(cam.x, k.x, 5, dt); cam.y = damp(cam.y, k.y, 5, dt);
+200:       cam.angle = dampAngle(cam.angle, k.ma + Math.sin(this.t * 0.23) * 1.5, 2.2, dt);
+201:       cam.zoom = damp(cam.zoom, 1.12, 2, dt); cam.py = 236;
+202:       return;
+203:     }
+204:     const k = race.player;
+205:     if (!k) return;
+206:     if (race.state === 'intro') {
+207:       const u = smoothstep(0, 1, race.stateT / race.introLen);
+208:       const t = race.track, j = mod(Math.round(lerp(60, 0, u)), t.n);
+209:       cam.x = lerp(t.x[j], k.x, u * u); cam.y = lerp(t.y[j], k.y, u * u);
+210:       cam.angle = k.ma + (1 - u) * 2.6;
+211:       cam.zoom = lerp(0.86, 1.46, u); cam.py = lerp(220, 274, u);
+212:     } else if (race.state === 'finished') {
+213:       cam.x = damp(cam.x, k.x, 8, dt); cam.y = damp(cam.y, k.y, 8, dt);
+214:       cam.angle += dt * 0.5;
+215:       cam.zoom = damp(cam.zoom, 1.45, 1.5, dt); cam.py = damp(cam.py, 220, 2, dt);
+216:     } else {
+217:       const look = Input.down('look') && race.state === 'racing';
+218:       cam.x = k.x; cam.y = k.y;
+219:       if (k.rescue > 0 && !k.rescueDone) return;
+220:       // follow the direction of travel, leaning a little toward where the nose points;
+221:       // loose enough that you see the kart turn before the world does
+222:       if (k.rescue > 0) cam.angle = k.ma;
+223:       else cam.angle = dampAngle(cam.angle, k.ma + k.slip * 0.5 + (look ? Math.PI : 0), look || this.wasLook ? 30 : (k.driftDir ? 5.2 : 4.6), dt);
+224:       thi
+... [digest truncated at 8.2 KB]

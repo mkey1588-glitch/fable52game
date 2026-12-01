@@ -1,0 +1,117 @@
+=== CODE DIGEST: rawza-ring ===
+Files: 33 | Total Bytes: 2475836 (2417.8 KB) | Lines: 3816 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=3, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (9.8KB), data/map.json (490.4KB), icons/icon-180.png (37.5KB), js/ai.js (3.7KB), js/audio.js (6.3KB), js/billboards.js (7.4KB), js/birds.js (6.8KB), js/carmodel.js (3.9KB), js/collision.js (8.7KB), js/effects.js (4.4KB), js/hud.js (10.5KB), js/live-config.js (0.8KB), js/live.js (4.3KB), js/main.js (21.5KB), js/shrine.js (17.0KB), js/touch.js (15.7KB), js/track.js (4.2KB), js/util.js (4.0KB), js/vehicle.js (8.4KB), js/world.js (33.8KB), lib/three.module.min.js (655.0KB), manifest.webmanifest (0.5KB), media/bb_game.jpg (28.1KB), media/bb_game.mp4 (275.2KB), media/bb_presenter.jpg (28.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: export class AIDriver {
+4: export class GameAudio {
+12: const CHANNEL = 'https://www.youtube.com/@HashmatullahZaher-m8i';
+13: const BOARDS = [
+24: const PLAY_DIST = 320;                         // videos play only when the player is this close
+26: function pickSpots(track, count) {
+30:   const free = (i) => used.every((j) => Math.min(Math.abs(i - j), n - Math.abs(i - j)) >= minGap);
+40: function place(track, i) {
+57: function buildBoard(spec, pos, loader) {
+94: function waitForGame() {
+100: async function main() {
+124:   function openAt(ndcX, ndcY) {
+6: export class Birds {
+29:     const addGroup = (cx, cz, spread, count, auto) => {
+30:       const g = { x: cx, z: cz, t: -1, auto, next: 6 + R() * 25, members: [] };
+33:         const b = {
+5: function sharedParts() {
+7:   const prof = (pts) => {
+44: export function buildCar(color) {
+50:   const add = (geo, mat, parent = tilt) => {
+3: const CELL = 16;
+4: const MARGIN = 2.0;      // every collider is filed in all cells within this distance
+5: const MAX_SEG = 14;      // long edges are split so they stay local to a few cells
+9: export class Colliders {
+58:     const visit = (fn) => {
+169: export class Surface {
+184:     const each = (fn) => {
+4: export class Particles {
+68: export class SkidMarks {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1135 readable lines]
+--- [index.html] (159 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6: <!-- Home-screen app mode (full screen on phones): added after the test by Future AI, not written by Claude Fable 5.2 -->
+7: <link rel="manifest" href="manifest.webmanifest">
+8: <meta name="mobile-web-app-capable" content="yes">
+9: <meta name="apple-mobile-web-app-capable" content="yes">
+10: <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+11: <meta name="apple-mobile-web-app-title" content="Rawza Ring">
+12: <link rel="apple-touch-icon" href="icons/icon-180.png">
+13: <meta name="theme-color" content="#1a1420">
+14: <title>Rawza Ring - street race around the Blue Mosque, Mazar-i-Sharif</title>
+15: <style>
+16:   :root { --tq: #35c7e6; --gold: #ffd166; --ink: rgba(16, 20, 32, 0.78); }
+17:   * { box-sizing: border-box; }
+18:   html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1420; color: #fff;
+19:     font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; }
+20:   canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+21:   .hidden { display: none !important; }
+22:   #hud { position: fixed; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
+23:   .panel { background: var(--ink); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; backdrop-filter: blur(4px); }
+24: 
+25:   #tl { position: absolute; left: 18px; top: 18px; width: 250px; padding: 12px 16px 10px; }
+26:   #posWrap { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+27:   #pos { font-size: 68px; font-weight: 800; color: var(--gold); }
+28:   #posSuf { font-size: 26px; font-weight: 700; color: var(--gold); }
+29:   #posOf { margin-left: 6px; font-size: 18px; color: rgba(255, 255, 255, 0.6); }
+30:   .kv { display: flex; justify-content: space-between; font-size: 15px; margin-top: 5px; }
+31:   .kv span:first-child { color: rgba(255, 255, 255, 0.6); letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; align-self: center; }
+32:   .kv .big { font-size: 20px; font-weight: 700; }
+33:   #board { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 8px; }
+34:   #board .row { display: grid; grid-template-columns: 18px 14px 1fr auto; gap: 6px; align-items: center; font-size: 14px; padding: 2px 4px; border-radius: 6px; }
+35:   #board .row.me { background: rgba(255, 209, 102, 0.16); font-weight: 700; }
+36:   #board .p { color: rgba(255, 255, 255, 0.6); }
+37:   .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.7); }
+38:   #board .g { color: rgba(255, 255, 255, 0.7); font-size: 12px; }
+39: 
+40:   #top { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 18px; text-align: center; min-width: 260px; }
+41:   #street { font-size: 16px; font-weight: 600; }
+42:   #streetNative { font-size: 15px; color: var(--tq); direction: rtl; min-height: 1em; }
+43:   #cp { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin-top: 2px; }
+44: 
+45:   #minimap { position: absolute; right: 18px; top: 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); }
+46:   #speedo { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 220px; }
+47: 
+48:   #msg { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(0.8); font-size: 110px; font-weight: 900;
+49:     letter-spacing: 0.02em; opacity: 0; transition: opacity 0.25s, transform 0.25s; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.65); white-space: nowrap; }
+50:   #msg.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+51:   #msg.go { color: #7dff9b; }
+52:   #msg.small { font-size: 54px; color: var(--gold); }
+53:   #msg.count { color: #fff; }
+54:   #warn { position: absolute; left: 50%; top: 46%; transform: translateX(-50%); padding: 8px 20px; border-radius: 10px; background: rgba(200, 40, 30, 0.88);
+55:     font-size: 24px; font-weight: 800; letter-spacing: 0.06em; opacity: 0; transition: opacity 0.2s; }
+56:   #warn.show { opacity: 1; }
+57:   #hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 16px; font-size: 13px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+58:   kbd { display: inline-block; padding: 1px 7px; margin: 0 2px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1);
+59:     font: 600 12px/1.5 "Segoe UI", system-ui, sans-serif; }
+60: 
+61:   #attrib { position: fixed; left: 10px; bottom: 8px; font-size: 12px; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 3px #000, 0 0 6px #000; z-index: 20; }
+62:   #fps { position: fixed; left: 10px; bottom: 28px; font-size: 11px; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 3px #000; z-index: 20; }
+63: 
+64:   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
+[Slice lines 476..541 of 1135 readable lines]
+67:     pole.position.set(px, (LIFT + 0.5) / 2, -0.35);
+68:     g.add(pole);
+69:   }
+70:   // picture boards show their image; video boards show the clip's still picture until the video is really playing
+71:   const still = loader.load(spec.image || spec.poster);
+72:   still.colorSpace = THREE.SRGBColorSpace;
+73:   const mat = new THREE.MeshBasicMaterial({ map: still, toneMapped: false });
+74:   let video = null;
+75:   if (spec.video) {
+76:     video = document.createElement('video');
+77:     Object.assign(video, { src: spec.video, muted: true, loop: true, play
+... [digest truncated at 8.2 KB]

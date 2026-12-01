@@ -1,0 +1,83 @@
+=== CODE DIGEST: vancouver-from-above ===
+Files: 11 | Total Bytes: 11420011 (11152.4 KB) | Lines: 881 | Minified: true
+Engines: Three.js (0.160.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=false, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (74.4KB), _webly/a.js (9.1KB), _webly/api/send (0.0KB), data/buildings.json (1553.9KB), data/detail.webp (2124.6KB), data/far.bin (1128.0KB), data/far.jpg (764.7KB), data/meta.json (0.3KB), data/near.bin (2404.4KB), data/near.jpg (2258.9KB), data/trees.bin (834.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+19: function place(){var r=rootOf.call(d);if(!r)return;
+27: function soon(){var t=now();if(t-last>200){last=t;place()}}
+28: function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)
+29: function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+31: function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(
+7: const failed = () => { if (!window.__ready) document.getElementById('where').textContent = 'Could not load the map · reload to try again'
+9: const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r; });
+10: const EARTH = 63710, EYE = { x: -1, z: 133 };                 // the camera sits 13 km south of downtown
+11: const drop = (x, z) => ((x - EYE.x) ** 2 + (z - EYE.z) ** 2) / (2 * EARTH);   // the Earth curves away
+44: async function terrain(name, m, hole, det) {
+53:   const inHole = (x, n) => hole && x > hole.x[0] && x < hole.x[1] && n > hole.n[0] && n < hole.n[1];
+128: function buildings(list, ground) {
+134:   const put = (p, y, nx, ny, nz, k, t) => { pos.push(p.x, y, p.y); nor.push(nx, ny, nz); col.push(k.r, k.g, k.b); tag.push(...t); };
+233: const FREIGHTER = [2.2, 0.1, 0.32], hulls = new Float32Array((ships.length + routes.length) * 6);
+236: const berth = (i, x, z, r, s, aft, cab) => {
+248: const FOAM = 256, puffAt = new Float32Array(FOAM * 5);
+250: const blot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRa
+256: const foam = (x, z, size, life) => { const p = (puffN++ % FOAM) * 5; puffAt[p] = x; puffAt[p + 1] = z; puffAt[p + 2] = size; puffAt[p +
+257: function froth(dt) {
+267: function sail(t, dt) {            // out and back, with a pause at each end
+286:   const mat = (c, o) => new THREE.MeshLambertMaterial({ color: c, ...o });
+289:   const base = (x, z) => ground(x, z) + drop(x, z);
+290:   const add = (geo, m, x, y, z, sx, sy, sz, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y - drop(x, z), z); o.scal
+291:   const beam = (a, b, t, w, m) => {            // a box from a to b ([x, height, z]), t thick and w wide
+295:   const pier = (x, z, top, w, r, m = grey) => { const g = Math.max(0, base(x, z)) - 0.02; if (top - g > 0.04) add(box, m, x, (top + g) 
+296:   const bridge = (pts, w, m, every = 1.2, hung = 0) => {   // a deck through [x, z, height] points, on piers; the first `hung` spans ha
+304:     const at = (t, h, side = 0) => [-15.9 + 0.516 * t + 0.857 * side, h, -29.81 - 0.857 * t + 0.516 * side], T = [1.87, 6.59];
+310:         const sag = (k) => 0.68 + 0.43 * (2 * k / 10 - 1) ** 2, t0 = T[0] + (T[1] - T[0]) * i / 10, t1 = T[0] + (T[1] - T[0]) * (i + 1)
+360: const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+361: const ALT = 27, PITCH = Math.tan(6.6 * Math.PI / 180);
+363: const view = { x: 0, z: 0, alt: ALT, vx: 0, vz: 0 }, pts = new Map();
+364: const LIM = { x: 45, zMin: -150, zMax: 25, aMin: 8, aMax: 80 };   // further north into the mountains, a little east-west
+365: const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+367: const floorAlt = (z) => clamp(14 + z * 0.24, LIM.aMin, 22);
+368: const limitView = () => {
+374: const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+393: const up = (e) => { pts.delete(e.pointerId); pinch = pts.size === 2 ? spread() : 0; };
+396: function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjection
+401: const HOME = { x: 0.8, z: -7.2, hdg: 1.22 };                  // off the seaplane docks (49.2915°N 123.119°W), facing up the inlet, cle
+402: const fly = { on: false, cockpit: false, snap: true, wet: true, x: 0, z: 0, alt: 0, hdg: 0, pitch: 0, bank: 0, v: 0, sink: 0, thr: 0, d
+408: const land = (x, z) => (x > N.x[0] * 10 && x < N.x[1] * 10 && -z > N.n[0] * 10 && -z < N.n[1] * 10 ? ground(x, z) : groundFar(x, z)) + 
+421: const deck = (x, z, alt) => {                                 // is the plane in a bridge deck? (flying under is fine)
+440:   const near = (x, z) => {                                    // a bridge deck overhead?
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 762 readable lines]
+--- [index.html <script #1>] (44 lines, skipped 1 minified lines) ---
+1: (function(w,d,CSS,HTML,HOST,REPORT,MADE){"use strict";
+2: if(w.__weblyBadge)return;try{Object.defineProperty(w,"__weblyBadge",{value:1})}catch(e){return}
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+4: var N=Node.prototype,E=Element.prototype,H=HTMLElement.prototype,Ev=Event.prototype,C=CSSStyleDeclaration.prototype,R=ShadowRoot.prototype,
+5: append=N.appendChild,parentOf=G(N,"parentNode"),lastOf=G(E,"lastElementChild"),rootOf=G(Document.prototype,"documentElement"),
+6: make=Document.prototype.createElement,all=Document.prototype.querySelectorAll,del=E.remove,names=E.getAttributeNames,unset=E.removeAttribute,
+7: set=E.setAttribute,has=E.hasAttribute,closest=E.closest,attach=E.attachShadow,inner=Object.getOwnPropertyDescriptor(R,"innerHTML").set,
+8: at=R.elementFromPoint,top=Document.prototype.elementFromPoint,box=E.getBoundingClientRect,matches=E.matches,active=G(R,"activeElement"),win=G(HTMLIFrameElement.prototype,"contentWindow"),styleOf=G(H,"style"),prop=C.setProperty,getProp=C.getPropertyValue,cssText=G(C,"cssText"),
+9: show=H.showPopover,hide=H.hidePopover,focus=H.focus,on=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener,
+10: target=G(Ev,"target"),stop=Ev.stopImmediatePropagation,prevent=Ev.preventDefault,
+11: every=w.setInterval,MO=w.MutationObserver,watch=MO&&MO.prototype.observe,open=w.open,now=Date.now,Sheet=w.CSSStyleSheet,
+12: ORIGIN=new URL(REPORT).origin;
+13: var host=make.call(d,"webly-badge"),st=styleOf.call(host),want,sr,overlay=null,frame=null,watched=null,mo,last=0,saved="";
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+15: restyle();if(show)set.call(host,"popover","manual");
+16: sr=attach.call(host,{mode:"closed"});
+17: var sheet=null;try{sheet=new Sheet();sheet.replaceSync(CSS);sr.adoptedStyleSheets=[sheet]}catch(e){sheet=null}
+18: inner.call(sr,(sheet?"":"<style>"+CSS+"</style>")+HTML);
+19: function place(){var r=rootOf.call(d);if(!r)return;
+20: var x=all.call(d,"webly-badge,#webly-badge,#webly-report");for(var i=0;i<x.length;i++)if(x[i]!==host)del.call(x[i]);
+21: if(parentOf.call(host)!==r||lastOf.call(r)!==host)append.call(r,host);
+22: var n=names.call(host);for(i=0;i<n.length;i++)if(n[i]!=="style"&&n[i]!=="popover")unset.call(host,n[i]);
+23: if(cssText.call(st)!==want)restyle();
+24: if(show&&!overlay){if(!has.call(host,"popover"))set.call(host,"popover","manual");var up=false;try{up=matches.call(host,":popover-open")}catch(e){}
+25: var b=box.call(host);if(!up||(b.width&&top.call(d,b.left+b.width/2,b.top+b.height/2)!==host)){try{hide.call(host)}catch(e){}try{show.call(host)}catch(e){}}}
+26: if(mo&&r!==watched){watched=r;watch.call(mo
+... [digest truncated at 8.2 KB]

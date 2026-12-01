@@ -1,0 +1,176 @@
+=== CODE DIGEST: saltline-brawl ===
+Files: 3 | Total Bytes: 34719 (33.9 KB) | Lines: 716 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.1KB), src/ai.js (1.9KB), src/game.js (31.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+33: function chooseEnemyIntent(info) {
+9: const FLOOR_TOP = 350, FLOOR_BOT = 520;   // walkable depth band (screen y)
+10: const GRAV = 1700;
+11: const rand = (a, b) => a + Math.random() * (b - a);
+12: const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+16: const MAP = {
+22: const keys = {}, pressed = {};
+36: function initAudio() {
+45: function tone(freq, to, dur, type, vol) {
+52: function noise(dur, vol, cutoff) {
+58: function sfx(name) {
+74: const ATK = {
+87: const LOOKS = {
+95: const TYPES = {
+104: const WAVES = [
+110: const STAGE_END = 3000 + W;
+111: const BARRELS = [[720, 400, 'gem'], [1560, 480, 'food'], [1800, 380, 'gem'], [2560, 450, 'food'], [3380, 390, 'food']];
+119: function makeFighter(o) {
+127: function reset() {
+137: function spawnEnemy(type, side) {
+151: function startAtk(f, name) {
+156: function tryHit(att, def, targets) {
+171: function applyHit(att, def, tg) {
+207: function spark(x, y, c, n) {
+216: function physics(f, dt) {
+245: function onDownEnd(f) {
+256: function updatePlayer(dt) {
+262:   const targets = () => enemies.concat(barrels);
+278:       const next = { jab: 'cross', cross: 'upper' }[p.atk];
+291: function decide(e) {
+294:   const info = {
+307: function updateEnemy(e, dt) {
+357: function updateStage(dt) {
+381: function update(dt) {
+416: function drawBackground() {
+463: function limb(x, y, ang, len, w, c, extra) {
+470: function pose(f) {
+471:   const P = { rot: 0, lean: 0, armF: -.5, armB: .3, legF: 0, legB: 0, bob: 0, lift: 0 };
+498: function drawFighter(f) {
+539: function drawBarrel(b) {
+547: function drawPickup(k) {
+559: function bar(x, y, w, h, ratio, c) {
+565: function text(str, x, y, size, color, align) {
+572: function drawHUD() {
+590: function overlay(title, sub, color) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 719 readable lines]
+--- [index.html] (22 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>Saltline Brawl — demo</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #0b0d14; color: #c9d1e4; font-family: ui-monospace, Menlo, Consolas, monospace; }
+9:   body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+10:   canvas { width: min(96vw, calc((100vh - 60px) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; border: 2px solid #232a3d; border-radius: 4px; }
+11:   p { margin: 0; font-size: 13px; opacity: .75; text-align: center; }
+12:   kbd { background: #1c2233; border: 1px solid #36405c; border-radius: 3px; padding: 0 5px; }
+13: </style>
+14: </head>
+15: <body>
+16: <canvas id="game" width="960" height="540"></canvas>
+17: <p><kbd>←↑↓→</kbd>/<kbd>WASD</kbd> move · <kbd>J</kbd>/<kbd>Z</kbd> attack · <kbd>K</kbd>/<kbd>X</kbd> jump · <kbd>L</kbd>/<kbd>C</kbd> special · <kbd>P</kbd> pause · <kbd>Enter</kbd> start</p>
+18: <script src="src/ai.js"></script>
+19: <script src="src/game.js"></script>
+20: </body>
+21: </html>
+22: 
+--- [src/ai.js] (44 lines, skipped 0 minified lines) ---
+1: // Enemy decision-making for Saltline Brawl.
+2: //
+3: // The engine calls chooseEnemyIntent() for every enemy a couple of times per
+4: // second and then carries out whatever intent comes back. This one function
+5: // decides how the whole game *feels*: fair or cheap, tense or sleepy.
+6: //
+7: // info = {
+8: //   self: {
+9: //     type,            // 'thug' | 'runner' | 'bruiser' | 'boss'
+10: //     hpRatio,         // 0..1 remaining health
+11: //     distX, distY,    // absolute distance to the player along the street / in depth
+12: //     inRange,         // true if an attack started right now could connect
+13: //     cooldown,        // seconds until this enemy may attack again (0 = ready)
+14: //   },
+15: //   player: {
+16: //     hpRatio,         // 0..1
+17: //     isDown,          // knocked down or getting up (invulnerable - attacks will whiff)
+18: //     isAttacking,     // mid-swing
+19: //     isAirborne,      // jumping
+20: //   },
+21: //   attackersNow,      // how many OTHER enemies are currently pressing the attack
+22: //   alliesAlive,       // how many other enemies are alive
+23: // }
+24: //
+25: // Return one of:
+26: //   'attack'   - close in and swing as soon as in range
+27: //   'circle'   - hover at mid distance, looking for an opening
+28: //   'retreat'  - back away from the player
+29: //   'approach' - walk up next to the player without swinging
+30: 
+31: // TODO(you): this is a deliberately plain baseline. Make it yours — see the
+32: // notes in the chat for the trade-offs worth thinking about.
+33: function chooseEnemyIntent(info) {
+34:   const { self, player, attackersNow } = info;
+35: 
+36:   if (player.isDown) return 'circle';            // don't crowd a downed player
+37:   if (self.type === 'boss') return 'attack';     // the boss never waits its turn
+38:   if (self.cooldown > 0) return 'circle';        // just swung: back off a little
+39:   if (attackersNow >= 2) return 'circle';        // at most two attackers at once
+40:   return 'attack';
+41: }
+[Slice lines 301..366 of 719 readable lines]
+233:     case 'down':
+234:       f.vx *= Math.max(0, 1 - 8 * dt);
+235:       f.t -= dt; if (f.t <= 0) onDownEnd(f);
+236:       return true;
+237:     case 'getup':
+238:       f.vx = 0; f.t -= dt; if (f.t <= 0) f.state = 'idle';
+239:       return true;
+240:   }
+241:   f.landed = landed;
+242:   return false;
+243: }
+244: 
+245: function onDownEnd(f) {
+246:   if (f.hp > 0) { f.state = 'getup'; f.t = .3; if (f.kind === 'player') f.inv = 1.3; return; }
+247:   if (f.kind === 'player') {
+248:     if (f.lives > 0) { f.lives--; f.hp = f.maxHp; f.state = 'getup'; f.t = .4; f.inv = 2.2; }
+249:     else { mode = 'over'; endT = 0; }
+250:   } else {
+251:     f.dead = true; f.fade = .8; player.score += TYPES[f.type].score;
+252:   }
+253: }
+254: 
+255: // ───────────────────────── player ─────────────────────────
+256: function updatePlayer(dt) {
+257:   const p = player;
+258:   const busy = physics(p, dt);
+259:   p.x = clamp(p.x, camX + 26, camX + W - 26);
+260:   if (busy) return;
+261:   const ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+262:   const targets = () => enemies.concat(barrels);
+263: 
+264:   if (p.state === 'idle' || p.state === 'walk') {
+265:     p.vx = ix * 200; p.vy = iy * 135;
+266:     if (ix) p.face = ix;
+267:     p.state = ix || iy ? 'walk' : 'idle';
+268:     if (pressed.special) { startAtk(p, 'spin'); p.inv = .5; p.spinPaid = false; p.vx = p.vy = 0; }
+269:     else if (pressed.attack) { startAtk(p, 'jab'); p.queued = false; p.vx = p.vy = 0; }
+270:     else if (pressed.jump) { p.state = 'jump'; p.vz = 620; p.z = 1; p.kicked = false; p.atk = null; p.vy = 0; sfx('jump'); }
+271:   } else if (p.state === 'atk') {
+272:     const def = ATK[p.atk];
+273:     p.t += dt; p.vx *= Math.max(0, 1 - 10 * dt); p.vy = 0;
+274:     if (p.atk === 'spin') p.face = Math.floor(p.t / .07) % 2 ? 1 : -1;
+275:     else if (pressed.attack) p.queued = true;
+276:     tryHit(p, def, targets());
+277:     if (p.t >= def.dur) {
+278:       const next = { jab: 'cross', cross: 'upper' }[p.atk];
+279:       if (p.queued && next) { if (ix) p.face = ix; startAtk(p, next); p.queued = false; p.vx = p.face * 60; }
+280:       else { p.state = 'idle'; p.atk = null; }
+281:     }
+282:   } else if (p.state === 'jump') {
+283:     p.vx = ix * 200; if (ix && !p.kicked) p.face = ix;
+284:     if (pressed.attack && !p.kicked) { p.kicked = true; p.atk = 'jumpkick'; p.t = 0; p.hitIds = new Set(); sfx('swing'); }
+285:     if (p.kicked) tryHit(p, ATK.jumpkick, targets());
+286:     if (p.landed) { p.state = 'i
+... [digest truncated at 8.2 KB]

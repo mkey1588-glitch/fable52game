@@ -1,0 +1,148 @@
+=== CODE DIGEST: raptor-race ===
+Files: 43 | Total Bytes: 12511055 (12217.8 KB) | Lines: 5220 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=59, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (1.1KB), art/find-baby-bird.webp (77.4KB), art/find-feathered-tail.webp (74.6KB), art/find-spider-web.webp (61.1KB), art/home-background.webp (190.2KB), art/home-title.webp (197.8KB), art/journal-jehol-page.webp (257.3KB), art/journal-jehol-thumb.webp (57.6KB), art/results-amber.webp (13.9KB), art/results-chick.webp (57.0KB), art/results-log.webp (24.4KB), art/results-next-gobi.webp (80.2KB), art/results-page.webp (110.7KB), assets/animals-4QEy-1VX.glb (211.0KB), assets/bebas-neue-latin-400-normal-9mHNbWWO.woff2 (13.4KB), assets/bebas-neue-latin-400-normal-Bi-ndsyu.woff (10.9KB), assets/bebas-neue-latin-ext-400-normal-DWiEslNC.woff2 (8.7KB), assets/bebas-neue-latin-ext-400-normal-HFKRJXnW.woff (7.3KB), assets/caudipteryx-CPV9n8m5.glb (1602.9KB), assets/chick-BB6eYFBM.glb (1879.4KB), assets/flora_small-BbtShXPT.glb (543.6KB), assets/flora_trees-CclK7B5C.glb (2978.2KB), assets/index-awfO8naW.css (23.7KB), assets/index-DrUW3Mim.js (794.2KB), assets/props-sWxRxwLM.glb (454.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5201 readable lines]
+--- [index.html] (27 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta
+6:       name="viewport"
+7:       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+8:     />
+9:     <meta name="apple-mobile-web-app-capable" content="yes" />
+10:     <meta name="mobile-web-app-capable" content="yes" />
+11:     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+12:     <meta name="apple-mobile-web-app-title" content="Raptor Race" />
+13:     <meta name="theme-color" content="#16211f" />
+14:     <link rel="manifest" href="manifest.webmanifest" />
+15:     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+16:     <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
+17:     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+18:     <title>Raptor Race</title>
+19:     <script type="module" crossorigin src="./assets/index-DrUW3Mim.js"></script>
+20:     <link rel="stylesheet" crossorigin href="./assets/index-awfO8naW.css">
+21:   </head>
+22:   <body>
+23:     <div id="stage"></div>
+24:     <div id="ui"></div>
+25:   </body>
+26: </html>
+27: 
+--- [assets/index-DrUW3Mim.js] (5191 lines, skipped 19 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,ga=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+[Slice lines 2184..2249 of 5201 readable lines]
+2158: 			shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias, 0 );
+2159: 			vDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * shadowWorldPosition;
+2160: 		}
+2161: 		#pragma unroll_loop_end
+2162: 	#endif
+2163: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+2164: 		#pragma unroll_loop_start
+2165: 		for ( int i = 0; i < NUM_POINT_LIGHT_SHADOWS; i ++ ) {
+2166: 			shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * pointLightShadows[ i ].shadowNormalBias, 0 );
+2167: 			vPointShadowCoord[ i ] = pointShadowMatrix[ i ] * shadowWorldPosition;
+2168: 		}
+2169: 		#pragma unroll_loop_end
+2170: 	#endif
+2171: #endif
+2172: #if NUM_SPOT_LIGHT_COORDS > 0
+2173: 	#pragma unroll_loop_start
+2174: 	for ( int i = 0; i < NUM_SPOT_LIGHT_COORDS; i ++ ) {
+2175: 		shadowWorldPosition = worldPosition;
+2176: 		#if ( defined( USE_SHADOWMAP ) && UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS )
+2177: 			shadowWorldPosition.xyz += shadowWorldNormal * spotLightShadows[ i ].shadowNormalBias;
+2178: 		#endif
+2179: 		vSpotLightCoord[ i ] = spotLightMatrix[ i ] * shadowWorldPosition;
+2180: 	}
+2181: 	#pragma unroll_loop_end
+2182: #endif`,shadowmask_pars_fragment:`float getShadowMask() {
+2183: 	float shadow = 1.0;
+2184: 	#ifdef USE_SHADOWMAP
+2185: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+2186: 	SunLightShadow sunLight;
+2187: 	#pragma unroll_loop_start
+2188: 	for ( int i = 0; i < NUM_SUN_LIGHT_SHADOWS; i ++ ) {
+2189: 		sunLight = sunLightShadows[ i ];
+2190: 		shadow *= receiveShadow ? getSunShadow( sunShadowMap[ i ], sunLight, UNROLLED_LOOP_INDEX ) : 1.0;
+2191: 	}
+2192: 	#pragma unroll_loop_end
+2193: 	#endif
+2194: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2195: 	DirectionalLightShadow directionalLight;
+2196: 	#pragma unroll_loop_start
+2197: 	for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+2198: 		directionalLight = directionalLightShadows[ i ];
+2199: 		shadow *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLight.shadowMapSize, directionalLight.shadowIntensity, directionalLight.shadowBias, directionalLight.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+2200: 	}
+2201: 	#pragma unroll_loop_end
+2202: 	#endif
+2203: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+2204: 	SpotLightShadow spotLight;
+2205: 	#pragma unroll_loop_start
+2206: 	for ( int i = 0; i < NUM_SPOT_LIGHT_SHADOWS; i ++ ) {
+2207: 		spotLight = spotLightShadows[ i ];
+2208: 		shadow *= receiveShadow ? getShadow( spotShadowMap[ i ], spotLight.shadowMapSize, spotLight.shadowIntensity, spotLight.shadowBias, spotLight.shadowRadius, vSpotLightCoord[ i ] ) : 1.0;
+2209: 	}
+2210: 	#pragma unroll_loop_end
+2211: 	#endif
+2212: 	#if NUM_POINT_LIGHT_SHADOWS > 0 && ( defined( SHADOWMAP_TYPE_PCF ) || defined( SHADOWMAP_TYPE_BASIC ) )
+2213: 	PointLightShadow pointLight;
+2214: 	#pragma unroll_loop_start
+2215: 	for ( int i = 0; i < NUM_POINT_LIGHT_SHADOWS; i ++ ) {
+2216: 		pointLight = pointLightShadows[ i ];
+2217: 		shadow *= receiveShadow ? getPointShadow( pointShadowMap[ i ], pointLight.shadowMapSize, pointLight.shadowIntensity, pointLight.shadowBias, pointLight.shadowRadius, vPointShadowCoord[ i ], pointLight.shadowCameraNear, pointLight.shadowCameraFar ) : 1.0;
+2218: 	}
+2219: 	#pragma unroll_loop_end
+2220: 	#endif
+2221: 	#endif
+2222: 	return shadow;
+[Slice lines 5136..5201 of 5201 readable lines]
+5125:       <div class="chip amber-count"><span class="drop"></span><span class="n">0</span></div>
+5126:       <div class="chip finds" aria-label="Hidden finds"></div>
+5127:       <button class="chip pause" aria-label="Pause" style="margin-left:auto"><span></span><span></span></button>
+5128:     </div>
+5129:     <div class="hint" hidden></div>
+5130:     <div class="fork-label left" hidden><b>&larr;</b><span>Riskier,<br>more amber</span></div>
+5131:     <div class="f
+... [digest truncated at 8.2 KB]

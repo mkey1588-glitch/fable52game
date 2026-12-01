@@ -1,0 +1,57 @@
+{
+  "slug": "black-tide-hdab0j",
+  "title": "Black Tide",
+  "categories": [
+    "shooter",
+    "fps"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r180)",
+    "WebGL2",
+    "GLSL Shaders",
+    "Web Audio API",
+    "LocalStorage"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件 WebGL2 标杆之作：程序化手部 IK、雨水着色器与工业级港口枪战氛围惊人。",
+  "codeReview": {
+    "architecture": "全作以 1.62MB（6450 行）单文件 index.html 交付，内联完整 Three.js r180 引擎及全部 3D 资产生成管线（无外部模型/贴图文件依赖）。在 Saltline 原版工业港口基础上重构为海盗劫案任务（Mission：破解 3 座中继站读取货单、从 6 个集装箱中识别真保险箱并守住舷梯撤离）与波次坚守模式（Holdout），支持 Standard/Hard/Brutal 三档难度。工程上实现了全程序化几何构造（PAC-9 Longshore 突击步枪与 PAC-4 Bosun 手枪均由几何基元拼装并带枪身刻字）、双骨反向运动学与 15 自由度手指关节混合系统（Nd/YL）、基于 onBeforeCompile 注入的自定义手臂织物/皮革与动态雨水聚珠着色器（armSurface/armMicro/armBump），以及纯程序化风雷海浪/枪声/无线电合成音频管线。",
+    "strengths": [
+      "第一人称持枪细节达到 3A 级原型水准：eU/tU 精准求解握把、前护木、弹匣拔插与拉机柄的抓握空间变换（socket/fitGrip），并在冲刺、腰射、开镜（ADS）及战术/空仓换弹间平滑过渡，同时实时响应室内遮雨干湿变化（setWetness）。",
+      "渲染与性能意识优异：全局使用 setAnimationLoop 配合 Math.min(p, 0.05) 钳制帧耗时，dpr 限制与画质四档（low/medium/high/ultra）可调，资源销毁调用 disposeCount 达 98 次，有效规避单页长局内存泄漏。",
+      "端到端交互细节完备：包含 PointerLock 错误捕获回退、visibilitychange 暂停、动态准星扩散与命中反馈标记、无线电对白字幕系统以及专门重排布局的移动端虚拟摇杆与动作按钮（.is-touch）。"
+    ],
+    "issues": [
+      "1.62MB 单文件将 Three.js 库、海量程序化几何函数、着色器与 UI 样式全量打包进单个 HTML，首屏解析编译与着色器首次编译卡顿风险较高。",
+      "armMicro 片元着色器中的双层雨滴（for int o=0; o<2）与屏幕空间导数法线（armBump 的 dFdx/dFdy）、2048 阴影贴图对中低端移动设备 GPU 压力较大，且强依赖外链 Google Fonts（Big Shoulders Display / IBM Plex Mono）。",
+      "UI 构建包含 7 处模板字符串 innerHTML 渲染，且主更新循环采用可变 dt 而未切分固定物理步长，低帧率下弹道或角色碰撞步进精度略有浮动。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测表现优异：主战场帧率达 56 FPS，1280×720 WebGL2 画布 100% 非空渲染，进入战斗前后像素变化率达 97.41%，Console Error、Page Error 与资源 404 均为 0。",
+    "visualAndHud": "01_initial.png 呈现出冷峻的电影片头式加载界面（大字距无衬线“BLACK TIDE”与下方琥珀色细进度条“WAITING FOR FIRST LIGHT”）。02_active.png 展现了极具临场感的雨夜集装箱码头：阴沉天光穿透薄雾与起重机剪影，雨丝斜掠镜头，箱体表面（HOLMGARD、NORDKAP LINE）拥有做旧贴花与金属高光；右侧 PAC-9 步枪枪身质感与半透明全息瞄准镜框极为逼真，左臂雨衣微湿反光；HUD 采用高对比度琥珀/骨白色，顶部罗盘刻度、左上任务栏（TAP THE RELAYS / MANIFEST）、空间菱形路标（A 41m、B 50m、C 71m）、底部 VELL 无线电字幕及右下 14/150 弹药柱状格信息密度高却毫不杂乱。",
+    "gameplayAndFeel": "“潜入破译货单—真假保险箱博弈—守点撤离”的三段式任务结构比单纯刷怪更有节奏感与叙事沉浸感；配装切换（Q 切副武器）与 ADS 开镜后准星/HUD 淡出设计贴近硬核战术 FPS。桌面端键鼠锁指针体验极佳，移动端虽然配备全套触控摇杆与开火/开镜/换弹环键，但高画质默认开销下更建议在平板或桌面端游玩以获得稳帧体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在首帧进场或部署加载阶段（WAITING FOR FIRST LIGHT）增加 renderer.compileAsync 预编译常用着色器变体，消除首次开火或切换室内外雨滴着色器时的微卡顿。",
+      "针对移动设备默认自动降级至 low/medium 渲染档位（缩小 shadowMap 分辨率并跳过雨滴微珠着色循环），确保手机端也能稳定跑在 50+ FPS。"
+    ],
+    "midTermP1": [
+      "扩充任务变体与海盗劫案工具（如烟雾弹、中继干扰器或可破坏锁具），为“真假六个箱子”推理环节增加更多港口线索交互与随机港口布局。",
+      "补充动态音乐层（潜行低音脉冲随警报级别升调为战斗鼓点）与命中/击杀音效的空间混响区分，进一步强化港口纵深感。"
+    ],
+    "longTermP2": [
+      "将 6450 行单体结构拆分为标准模块化构建管线（保留单文件导出脚本用于分发），并引入基于 WebRTC/WebSocket 的 2–4 人合作劫案模式。",
+      "开放自定义 Holdout 挑战参数（如敌兵配比、潮汐能见度、武器限制）与个人战绩/评级榜单持久化。"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "black-tide-hdab0j",
+  "title": "Black Tide",
+  "version": "v2",
+  "p0Completed": [
+    "Removed external Google Fonts links/imports and document.fonts.load calls; replaced with local system condensed, sans, and monospace font stacks (0 external network requests).",
+    "Added document.visibilitychange auto-pause suspending Web Audio and clearing all held inputs via clearHeld(), plus M keybinding and interactive HUD/Settings mute toggle.",
+    "Added Low / Med / High graphics presets scaling shadow map size (1024/1536/2048), arm/weapon raindrop fragment shader loops (uArmBeadLoops/uDropLoops/uArmBumpOn), and clamped fixed physics substeps (dt = Math.min(raw, 0.05), split <= 1/60s).",
+    "Replaced all template innerHTML strings with safe DOM node creation and added full EN / 中文 bilingual switching across briefing, objectives, crate deduction clues, radio, HUD, settings, controls, debrief, and leaderboard."
+  ],
+  "p1Completed": [
+    "Added Tactical EMP / Smoke Decoy Gadget (G key & touch EMP button with difficulty-scaled cooldown) that stuns port patrols within 12m, generates lingering 3D smoke & cyan EMP flash/synth audio, lures non-engaged patrols, and masks infiltration inside 7.5m during relay hacking and crate verification.",
+    "Added Post-Heist Tactical S/A/B/C Debrief & Leaderboard persisted in localStorage ('blacktide.v2.records') tracking time, stealth rating, accuracy, and crates verified with finite-number validation and safe JSON error handling."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

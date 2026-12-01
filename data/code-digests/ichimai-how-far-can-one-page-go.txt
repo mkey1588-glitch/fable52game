@@ -1,0 +1,178 @@
+=== CODE DIGEST: ichimai-how-far-can-one-page-go ===
+Files: 9 | Total Bytes: 4239577 (4140.2 KB) | Lines: 4612 | Minified: true
+Engines: Three.js, Rapier Physics, WebAssembly, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=54, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (19.9KB), assets/butsuri-CFuPv3KO.js (813.0KB), assets/chikyu-Vvxz1xgv.js (83.0KB), assets/index-BG-4JvFn.js (34.0KB), assets/index-DeWmX8nZ.css (15.2KB), assets/rapier_wasm3d_bg-C6GCbKVJ.wasm (3009.9KB), assets/runtime-B9yzv0AW.js (3.2KB), assets/shippori-500-koHc3Lda.woff2 (53.1KB), assets/shippori-600-D25MBPot.woff2 (109.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4545 readable lines]
+--- [index.html] (271 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6: <meta name="color-scheme" content="dark">
+7: <meta name="theme-color" content="#08090b">
+8: <title>一枚 ― 1ページで、どこまでやれるか</title>
+9: <meta name="description" content="流体・文字・布・音・探索・模様は、ライブラリを使わず素手で。物理・地球・組版は、世界中の道具を借りて。1ページでどこまでやれるかを試した展示です。">
+10: <meta property="og:type" content="website">
+11: <meta property="og:title" content="一枚 ― 1ページで、どこまでやれるか">
+12: <meta property="og:description" content="前半の6つは素手で、後半の3つは世界中の道具を借りて。1ページの中で、流体も物理も音も、その場で計算しています。">
+13: <meta name="twitter:card" content="summary">
+14: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090b'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23ff4d2e'/%3E%3C/svg%3E">
+15: <link rel="preload" href="/ichimai/assets/shippori-600-D25MBPot.woff2" as="font" type="font/woff2" crossorigin>
+16: <noscript><style>.rv,.kumi-text>*{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
+17:   <script type="module" crossorigin src="/ichimai/assets/index-BG-4JvFn.js"></script>
+18:   <link rel="modulepreload" crossorigin href="/ichimai/assets/runtime-B9yzv0AW.js">
+19:   <link rel="stylesheet" crossorigin href="/ichimai/assets/index-DeWmX8nZ.css">
+20: </head>
+21: <body>
+22: <a class="skip" href="#ex1">展示へ移動</a>
+23: <noscript><p>このページの展示は JavaScript で動きます。有効にしてからご覧ください。</p></noscript>
+24: 
+25: <header class="nav" id="nav">
+26:   <a class="brand" href="#top" aria-label="一枚 先頭へ戻る"><i></i>一枚</a>
+27:   <nav aria-label="展示の目次">
+28:     <ol>
+29:       <li><a href="#ex1">流体</a></li>
+30:       <li><a href="#ex2">文字</a></li>
+31:       <li><a href="#ex3">布</a></li>
+32:       <li><a href="#ex4">音</a></li>
+33:       <li><a href="#ex5">探索</a></li>
+34:       <li><a href="#ex6">模様</a></li>
+35:       <li><a href="#ex7">物理</a></li>
+36:       <li><a href="#ex8">地球</a></li>
+37:       <li><a href="#ex9">組版</a></li>
+38:       <li><a href="#fin">内訳</a></li>
+39:     </ol>
+40:   </nav>
+41:   <div class="hud">
+42:     <span aria-hidden="true"><b id="fps">–</b> fps</span>
+43:     <button class="btn sm" id="pause" type="button" aria-pressed="false">動きを止める</button>
+44:   </div>
+45:   <div class="bar" id="bar"></div>
+46: </header>
+47: 
+48: <section class="hero" id="top">
+49:   <canvas id="c-hero" aria-hidden="true"></canvas>
+50:   <p class="tate" aria-hidden="true">素手で六つ ・ 道具で三つ ・ 一枚で全部</p>
+51:   <div>
+52:     <p class="eyebrow">1ページ完結の展示</p>
+53:     <h1 id="h1">この一枚に、<br><em>全部</em>入れた。</h1>
+54:     <p class="lead">流体、文字、布、音、探索、模様。ここまでは、ライブラリを使わず素手で書きました。物理、地球、組版。ここからは、世界中の道具を借りました。すべて、いまこの瞬間に、あなたのブラウザが計算しています。</p>
+55:     <ul class="chips">
+56:       <li>ページ<b>1</b></li>
+57:       <li>実演<b data-k="all">–</b></li>
+58:       <li>自作のコード<b data-k="own">–</b></li>
+59:       <li>読み込んだ量<b data-k="bytes">–</b></li>
+60:     </ul>
+61:   </div>
+62:   <p class="cap"><b>零　光</b>この立体に形のデータはありません。画素ごとに光線を飛ばし、距離の式だけで描いています。ポインターを動かすと、小さな滴がついてきます。</p>
+63: </section>
+64: 
+[Slice lines 1908..1973 of 4545 readable lines]
+1638: 		tbn[1] *= faceDirection;
+1639: 	#endif
+1640: #endif
+1641: #ifdef USE_CLEARCOAT_NORMALMAP
+1642: 	#ifdef USE_TANGENT
+1643: 		mat3 tbn2 = mat3( normalize( vTangent ), normalize( vBitangent ), normal );
+1644: 	#else
+1645: 		mat3 tbn2 = getTangentFrame( - vViewPosition, normal, vClearcoatNormalMapUv );
+1646: 	#endif
+1647: 	#ifdef DOUBLE_SIDED
+1648: 		tbn2[0] *= faceDirection;
+1649: 		tbn2[1] *= faceDirection;
+1650: 	#endif
+1651: #endif
+1652: vec3 nonPerturbedNormal = normal;`,normal_fragment_maps:`#ifdef USE_NORMALMAP_OBJECTSPACE
+1653: 	normal = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+1654: 	#ifdef FLIP_SIDED
+1655: 		normal = - normal;
+1656: 	#endif
+1657: 	#ifdef DOUBLE_SIDED
+1658: 		normal = normal * faceDirection;
+1659: 	#endif
+1660: 	normal = normalize( normalMatrix * normal );
+1661: #elif defined( USE_NORMALMAP_TANGENTSPACE )
+1662: 	vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+1663: 	#if defined( USE_PACKED_NORMALMAP )
+1664: 		mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
+1665: 	#endif
+1666: 	mapN.xy *= normalScale;
+1667: 	normal = normalize( tbn * mapN );
+1668: #elif defined( USE_BUMPMAP )
+1669: 	normal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );
+1670: #endif`,normal_pars_fragment:`#ifndef FLAT_SHADED
+1671: 	varying vec3 vNormal;
+1672: 	#ifdef USE_TANGENT
+1673: 		varying vec3 vTangent;
+1674: 		varying vec3 vBitangent;
+1675: 	#endif
+1676: #endif`,normal_pars_vertex:`#ifndef FLAT_SHADED
+1677: 	varying vec3 vNormal;
+1678: 	#ifdef USE_TANGENT
+1679: 		varying vec3 vTangent;
+1680: 		varying vec3 vBitangent;
+1681: 	#endif
+1682: #endif`,normal_vertex:`#ifndef FLAT_SHADED
+1683: 	vNormal = normalize( transformedNormal );
+1684: 	#ifdef USE_TANGENT
+1685: 		vTangent = normalize( transformedTangent );
+1686: 		vBitangent = normalize( cross( vNormal, vTangent ) * tangent.w );
+1687: 		#ifdef FLIP_SIDED
+1688: 			vBitangent = - vBitangent;
+1689: 		#endif
+1690: 	#endif
+1691: #endif`,normalmap_pars_fragment:`#ifdef USE_NORMALMAP
+1692: 	uniform sampler2D normalMap;
+1693: 	uniform vec2 normalScale;
+1694: #endif
+1695: #ifdef USE_NORMALMAP_OBJECTSPACE
+1696: 	uniform mat3 normalMatrix;
+1697: #endif
+1698: #if ! defined ( USE_TANGENT ) && ( defined ( USE_NORMALMAP_TANGENTSPACE ) || defined ( USE_CLEARCOAT_NORMALMAP ) || defined( USE_ANISOTROPY ) )
+1699: 	mat3 getTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
+1700: 		vec3 q0 = dFdx( eye_pos.xyz );
+1701: 		vec3 q1 = dFdy( eye_pos.xyz );
+1702: 		vec2 st0 = dFdx( uv.st );
+[Slice lines 4480..4545 of 4545 readable lines]
+4218: 
+4219: 	} else {
+4220: 
+4221: 		gl_FragDepth = texture( depthColor, vec3( coord.x, coord.y, 0 ) ).r;
+4222: 
+4223: 	}
+4224: 
+--- [assets/index-BG-4JvFn.js] (59 lines, skipped 2 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/butsuri-CFuPv3KO.js","assets/runtime-B9yzv0AW.js","assets/chikyu-Vvxz1xgv.js"])))=>i.map(i=>d[i]);
+3: #ifdef GL_FRAGMENT_PRECISION_HIGH
+4: precision highp float;
+5: #else
+6: precision mediump float;
+7: #endif
+8: uniform vec2 uRes,uMouse,uOff; uniform float uTime;
+9: mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+10: float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+11: float map(vec3 p){
+12:   float t=uTime*.32;
+13:   vec3 q=p; q.xz*=rot(t*.5); q.xy*=rot(t*.31);
+14:   float d=length(q)-.8;
+15:   for(int i=0;i<5;i++){
+16:     float f=float(i);
+17:     vec3 c=1.12*vec3(sin(t*1.3+f*2.1),cos(t*1.1+f*1.7),sin(t*.9+f*2.9));
+18:     d=smin(d,length(q-c)-(.33+.07*sin(f*3.+t*1.5)),.7);
+19:   }
+20:   d=smin(d,length(p-vec3(uMouse*2.09,.6))-.2,.75);
+21:   d+=.028*sin(5.*q.x+t*3.)*sin(5.*q.y+t*2.3)*sin(5.*q.z+t*1.9);
+22:   return d*.86;
+23: }
+24: vec3 nrm(vec3 p){
+25:   vec2 k=vec2(1.,-1.); const float h=.002;
+26:   return normalize(k.xyy*map(p+k.xyy*h)+k.yyx*map(p+k.yyx*h)+k.yxy*map(p+k.yxy*h)+k.xxx*map(p+k.xxx*h));
+27: }
+28: vec3 env(vec3 r){
+29:   float key=pow(max(dot(r,normalize(vec3(-.55,.65,.5))),0.),7.);
+30:   float fill=pow(max(dot(
+... [digest truncated at 8.2 KB]

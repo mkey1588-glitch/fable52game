@@ -1,0 +1,52 @@
+{
+  "slug": "tilt-labyrinth",
+  "title": "Tilt Labyrinth",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "博物馆级胡桃木与黄铜 PBR 物理质感，结合浅景深与水平仪打造出极具沉浸感的桌面滚珠迷宫。",
+  "codeReview": {
+    "architecture": "归档共 2 个文件：可读的 index.html（13.3 KB、177 行）与打包后的 dist/game.js（11533.8 KB，内联 Three.js r187、环境贴图与物理/音效逻辑，isMinified 为 true）。index.html 负责全套响应式分层 UI（loading/title/play/won）、中英双语切换（#language）、三关选择芯片（.chip[data-level]）、机械水平仪气泡（.vial/#bubble）以及移动设备体感控制（#motion-controls/#calibrate）。核心束流中检出 55 处 disposeCount 调用、visibilitychange 失焦暂停及静音切换支持。",
+    "strengths": [
+      "极致的视觉包装与结构分层：利用内联 Poly Haven CC0 环境贴图与 PBR 材质渲染胡桃木盒、橡木盘面、钢珠高光与同步联动的双侧黄铜旋钮，配合 55 处资源显式释放（disposeCount: 55）与失焦暂停保证长时间运行稳定。",
+      "贴心的多端与无障碍细节：支持键盘方向键/鼠标偏移/触屏拖拽/手机陀螺仪体感校准四套操控方式，且提供中英双语切换、画质档位（Q 键）及 prefers-reduced-motion 降动效兼容。"
+    ],
+    "issues": [
+      "单文件 bundle 体积高达 11.5 MB（dist/game.js），将大型贴图/环境光资源直接内联进 JS 导致首屏解码与内存驻留偏重。",
+      "静态分析显示 hasDeltaClamp、hasFixedTimestep、hasResizeHandler、hasDprClamp 与 hasLocalStorage 均为 false：缺乏本地持久化会导致「最佳记录」（#r-best）刷新页面后丢失，未钳制物理步长在切帧时可能引发钢珠穿墙或跳变；另外 index.html 第 118 行残留了一条无用的镜像 /cdn-cgi/content 隐藏锚点。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，59 FPS 丝滑运行，pixelDiffPct 高达 92.76%，nonBlankPct 为 97.34%，0 Console Error、0 Page Error 与 0 404，从标题切入实玩阶段流畅无卡顿。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，标题屏构图宛如精工摄影棚静物：大号衬线体「木盘迷宫」、微距浅景深下的木纹挡墙与高光钢珠质感惊艳。进入 02_active.png「第一局 · 初试」后，俯视视角清晰呈现迷宫蚀刻引导线、陷阱洞口、金属铭牌及右下两枚黄铜旋钮，顶部半透明衬线计时器「00:03.1」与掉洞计数简洁克制；唯独左下角「移动鼠标倾斜木盘…」半透明提示字叠在浅色木盒边缘阴影处时，可读性略有下降。",
+    "gameplayAndFeel": "玩法遵循经典木盘滚珠规则，通过双轴倾角控制钢珠惯性绕开洞口抵达终点黄铜环。桌面端鼠标微调倾角响应细腻，左下角水平仪气泡能直观反馈当前盘面零位基准，使微小角度修正更有把握；三关体量精致耐玩，若能补充掉洞瞬间震动与本地最佳战绩留存会更臻完美。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 dist/game.js 物理步进中引入固定时间步长（如 120 Hz 子步进）与 dt 上限夹紧，并用 localStorage 持久化三关最佳通关时间与掉洞数；清理 index.html 第 118 行的镜像残留锚点。",
+      "为左下角水平仪提示文案增加微弱暗色文字阴影或半透明底衬，提升其在高亮木框边缘之上的可读性，并补充 resize 与 DPR 上限控制。"
+    ],
+    "midTermP1": [
+      "将内联于 11.5 MB dist/game.js 中的 Poly Haven 贴图与环境图拆分为按需异步加载的 WebP/KTX2 资产，大幅缩短首屏加载与脚本解析耗时。",
+      "在现有 3 局基础上扩充更多机关关卡（如单向门、活动挡板、磁铁干扰区）以及每局独立的 3 星计时挑战目标。"
+    ],
+    "longTermP2": [
+      "借助已有的蚀刻路径与箱体几何管线，开发可视化桌面迷宫关卡编辑器并支持 JSON/URL 分享玩家自制木盘。",
+      "完善移动端浏览器 DeviceOrientation 权限引导与触觉震动反馈，冲击跨平台精选休闲益智作品标准。"
+    ]
+  }
+}

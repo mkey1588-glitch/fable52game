@@ -1,0 +1,165 @@
+=== CODE DIGEST: omw-a-castle-valley-in-oil-brush-strokes ===
+Files: 5 | Total Bytes: 3583130 (3499.2 KB) | Lines: 4682 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=57, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.9KB), assets/index-BmsftrYX.js (806.1KB), models/knight.glb (2665.1KB), sprites/sword.png (13.6KB), sprites/torch.png (9.5KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4640 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: 
+2:       document.getElementById('name-input').value = localStorage.getItem('castle-valley:name') || ''
+3:     
+--- [assets/index-BmsftrYX.js] (4650 lines, skipped 15 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Wo=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,alphamap_fragment:`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,alphamap_pars_fragment:`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,alphatest_fragment:`#ifdef USE_ALPHATEST
+47: 	#ifdef ALPHA_TO_COVERAGE
+48: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+49: 	if ( diffuseColor.a == 0.0 ) discard;
+50: 	#else
+51: 	if ( diffuseColor.a < alphaTest ) discard;
+52: 	#endif
+53: #endif`,alphatest_pars_fragment:`#ifdef USE_ALPHATEST
+54: 	uniform float alphaTest;
+55: #endif`,aomap_fragment:`#ifdef USE_AOMAP
+56: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+57: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+58: 	#if defined( USE_CLEARCOAT ) 
+59: 		clearcoatSpecularIndirect *= ambientOcclusion;
+60: 	#endif
+61: 	#if defined( USE_SHEEN ) 
+62: 		sheenSpecularIndirect *= ambientOcclusion;
+[Slice lines 1948..2013 of 4640 readable lines]
+1946: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +
+1947: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +
+1948: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 5, phi ) * radius, shadowCoord.z ) ) +
+1949: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 5, phi ) * radius, shadowCoord.z ) ) +
+1950: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )
+1951: 				) * 0.2;
+1952: 			}
+1953: 			return mix( 1.0, shadow, shadowIntensity );
+1954: 		}
+1955: 	#elif defined( SHADOWMAP_TYPE_VSM )
+1956: 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1957: 			float shadow = 1.0;
+1958: 			shadowCoord.xyz /= shadowCoord.w;
+1959: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+1960: 				shadowCoord.z -= shadowBias;
+1961: 			#else
+1962: 				shadowCoord.z += shadowBias;
+1963: 			#endif
+1964: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1965: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1966: 			if ( frustumTest ) {
+1967: 				vec2 distribution = texture2D( shadowMap, shadowCoord.xy ).rg;
+1968: 				float mean = distribution.x;
+1969: 				float variance = distribution.y * distribution.y;
+1970: 				#ifdef USE_REVERSED_DEPTH_BUFFER
+1971: 					float hard_shadow = step( mean, shadowCoord.z );
+1972: 				#else
+1973: 					float hard_shadow = step( shadowCoord.z, mean );
+1974: 				#endif
+1975: 				
+1976: 				if ( hard_shadow == 1.0 ) {
+1977: 					shadow = 1.0;
+1978: 				} else {
+1979: 					variance = max( variance, 0.0000001 );
+1980: 					float d = shadowCoord.z - mean;
+1981: 					float p_max = variance / ( variance + d * d );
+1982: 					p_max = clamp( ( p_max - 0.3 ) / 0.65, 0.0, 1.0 );
+1983: 					shadow = max( hard_shadow, p_max );
+1984: 				}
+1985: 			}
+1986: 			return mix( 1.0, shadow, shadowIntensity );
+1987: 		}
+1988: 	#else
+1989: 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1990: 			float shadow = 1.0;
+1991: 			shadowCoord.xyz /= shadowCoord.w;
+1992: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+1993: 				shadowCoord.z -= shadowBias;
+1994: 			#else
+1995: 				shadowCoord.z += shadowBias;
+1996: 			#endif
+1997: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1998: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1999: 			if ( frustumTest ) {
+2000: 				float depth = texture2D( shadowMap, shadowCoord.xy ).r;
+2001: 				#ifdef USE_REVERSED_DEPTH_BUFFER
+2002: 					shadow = step( depth, shadowCoord.z );
+2003: 				#else
+2004: 					shadow = step( shadowCoord.z, depth );
+2005: 				#endif
+2006: 			}
+2007: 			return mix( 1.0, shadow, shadowIntensity );
+2008: 		}
+2009: 	#endif
+2010: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+[Slice lines 4575..4640 of 4640 readable lines]
+4585:   float n = smoothNoise(p / 40.0);
+4586:   return sin(q.x * 3.14159) * sin(q.y * 3.14159 + floor(q.x) * 3.14159) * (0.3 + 1.4 * n * n);
+4587: }
+4588: 
+4589: const vec3 LUMA = vec3(0.3, 0.59, 0.11);
+4590: 
+4591: // FXAA, after Timothy Lottes: where the picture has a hard edge, it is blurred along that edge and nowhere else.
+4592: // It reaches only two pixels along an edge, not the usual eight: the picture is all small strokes, every one an
+4593: // edge, and a long reach would smear them into each other.
+4594: const float FXAA_SPAN = 2.0;
+4595: vec3 antialiased(vec2 uv) {
+4596:   vec3 m = texture2D(tColor, uv).rgb;
+4597:   float nw = dot(texture2D(tColor, uv + vec2(-1.0, -1.0) * uTexel).rgb, LUMA);
+4598:   float ne = dot(texture2D(tColor, uv + vec2(1.0, -1.0) * uTexel).rgb, LUMA);
+4599:   float sw = dot(texture2D(tColor, uv + vec2(-1.0, 1.0) * uTexel).rgb, LUMA);
+4600:   float se = dot(texture2D(tColor, uv + vec2(1.0, 1.0) * uTexel).rgb, LUMA);
+4601:   float mid = dot(m, LUMA);
+4602:   float low = min(mid, min(min(nw, ne), min(sw, se)));
+4603:   float high = max(mid, max(max(nw, ne), max(sw, se)));
+4604:   vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
+4605:   float reduce = max((nw + ne + sw + se) * 0.03125, 0.0078125);
+4606:   dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + reduce), -FXAA_SPAN, FXAA_SPAN) * uTexel;
+4607:   vec3 near = 0.5 * (texture2D(tColor, uv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tColor, uv + dir * (2.0 / 3.0 - 0.5)).rgb);
+4608:   vec3 wide = near * 0.5 + 0.25 * (texture2D(tColor, uv -
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,43 @@
+{
+  "slug": "vowlorn",
+  "title": "VOWLORN",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["SVG"],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "镜像仅抓取到外部平台博客壳层与404页面，RPG游戏本体在本地完全不可玩。",
+  "codeReview": {
+    "architecture": "目录包含 38 个文件（约 22.6 MB，242 行可读片段且主体高度混淆压缩），但经核查其 externalUrl 指向的是 Higgsfield 博客文章页（higgsfield.ai/@higgsfield.studio/blogs/fable-5-2-built-this-rpg-from-pure-code-here-s-every-step）而非独立游戏打包产物。本地镜像实际抓取了 TanStack/React 平台壳层（index.html 约 210 KB）、Clerk 认证脚本（@clerk/clerk-js）、多语言大体积 i18n JSON（de/en/es/ja/ko/zh 各约 3 MB）以及 Cloudflare 质询脚本，未包含可独立运行的 VOWLORN 游戏逻辑。",
+    "strengths": [
+      "平台壳层本身保留了可见性暂停检测与本地主题防注入校验（index.html 内的 hf:quanta:runtime-themes 正则检查），具备现代前端应用基础安全意识。"
+    ],
+    "issues": [
+      "核心交付物缺失：镜像对象为宿主平台文章 SPA 而非游戏本体，且运行时强依赖 Higgsfield 远端接口与多语言路由清单。",
+      "本地沙盒运行爆发大量异常：l10n.higgsfield.ai 与 fnf-api-gw.higgsfield.ai 触发 10 余次 CORS 跨域拦截及 HTTP 400/404，/cdn-cgi/challenge-platform/scripts/jsd/main.js 报 404，且无 WebGL/Canvas 游戏循环与音频模块（hasRafLoop=false、hasAudioApi=false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态虽标注为 playable_with_warnings（壳层页刷新维持 61 FPS，pixelDiffPct 50.26%，nonBlankPct 14.31%），但实际上未加载出任何游戏内容，控制台充斥 CORS 拦截与 404 错误。",
+    "visualAndHud": "01_initial.png 显示的并非游戏画面，而是 Higgsfield 网站的黑色「404 Page not found / Back to home」站点错误页；02_active.png 则变为背景全黑、中央弹出一个永远转圈加载的空白模态框，以及右下角遮挡视线的 GDPR「Cookie Notice」弹窗（Reject / Accept All Cookies），完全无游戏 HUD。",
+    "gameplayAndFeel": "由于博客试玩页路由在本地镜像失效且后端接口跨域被拒，VOWLORN 的暗黑 RPG 战斗、界面交互与代码生成配音在本次本地评测中均无法触发与体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "重新定位并抓取嵌入在 Higgsfield 博客内的真实独立游戏入口（iframe 或纯前端游戏打包地址），不要镜像宿主营销平台外壳。",
+      "剥离对 Clerk 登录态、Cloudflare challenge 与 l10n.higgsfield.ai 远端接口的耦合依赖，确保游戏静态资源可离线运行。"
+    ],
+    "midTermP1": [
+      "清理约 18 MB 冗余的平台多语言包与第三方认证脚本，把交付体积收敛至游戏本体所需的轻量化资产。"
+    ],
+    "longTermP2": [
+      "为纯代码生成配音与 SVG/Canvas 渲染的暗黑 RPG 搭建独立的开源/静态托管发布页（如 GitHub Pages），避免因宿主平台改版导致链接失效。"
+    ]
+  }
+}

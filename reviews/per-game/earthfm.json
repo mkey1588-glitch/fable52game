@@ -1,0 +1,45 @@
+{
+  "slug": "earthfm",
+  "title": "EarthFM · Listening Game",
+  "categories": ["puzzle", "music", "数据可视化"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Next.js", "React", "Turbopack", "Canvas 2D"],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.0,
+    "codeQuality": 5.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "NASA 地球数据听觉化立意新颖，但本地镜像缺失 JS 分片与音频资源导致无法进入正戏。",
+  "codeReview": {
+    "architecture": "基于 Next.js + React + Turbopack 构建的 Web 应用（镜像包共 47 个文件 3.95MB，其中 figma/map.png 占 2.37MB，另包含 20 张 1885–2023 年 NASA 地球热力/海平面/夜间灯光/山火观测照片）。JS 分片代码（isMinified=true）中可见其依赖外部 .wav/.ogg 音频文件及可选的 SpeechRecognition 语音指令接口（麦克风按钮），但本工程未包含 Web Audio 合成逻辑（hasAudioApi=false）。",
+    "strengths": [
+      "题材跨界具有公益科普价值：将 NASA 地球信息中心的夜间灯光（Lights On）、海平面上升（Rising Seas）、山火季（Fire Season）与北极变暖（Arctic Heat）四组观测数据转化为听音配对谜题。",
+      "界面与无障碍结构规范：SSR HTML 保留了完整的语义化进度条（ol.ht4rga_progress）、aria-live 实时字幕播报（DzN5-W_caption）与键盘快捷键设计（1–4 答题、Space 重播）。"
+    ],
+    "issues": [
+      "静态镜像存在严重路径与资源断裂：manifest 显示 status=\"partial_assets\"，5 个核心 Turbopack JS 分片返回 404（包括缺失 /_next/ 前缀的 static/immutable/chunks/*.js 与双重前缀路径 /_next/static/immutable/chunks/static/immutable/chunks/42-edrzopazl3.js），且实际游戏所需的 .wav/.ogg 数据声化音频文件未被镜像到本地。",
+      "视口缩放适配存在硬伤：index.html 内写死 1440×900 固定容器尺寸（ht4rga_scaler，style=\"transform:scale(1);width:1440px;height:900px\"），在常规 1280 宽屏或未水合状态下导致右上角「Score 0/4 · 0 pts」与左侧返回按钮被严重裁切。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测虽然运行状态记录为 playable（62 FPS，0 Console/Page Error），但受限于 5 个 Turbopack JS 分片在抓取阶段 404（partial_assets）导致 React 客户端水合未能完整激活：试玩触发 Start 按钮点击后画面仍停留在初始引导卡片（29.75% 的 pixelDiffPct 仅来自页面局部偏移与背景地图微移），未能真正进入四轮听音关卡。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均呈现世界卫星地图底图叠加米白色圆角问答卡片的杂志级极简美学，顶部 4 个胶囊形关卡进度标签清晰；但两张截图均可见 1440px 固定缩放容器超出屏幕边界——01_initial.png 右上角 Score 仅露出「S」，02_active.png 右上角也仅能勉强看到「Score」字样，构图在非 1440×900 视口下溢出明显。",
+    "gameplayAndFeel": "从引导文案、快捷键（1–4 选择、Space 重听）及语音交互提示来看，核心体验强调「先听参考数据集音色/节奏变化，再辨识神秘音频对应年份或数值」；但由于本地版本既无法通过 Start 跳转且缺少离线音频素材，完整试玩手感在本地环境下无法验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 Next.js/Turbopack 静态导出或资源基路径问题（消除 /static/ 与 /_next/static/ 前缀错位），并将全部 .ogg/.wav 声化音频打包随静态资源一起分发。",
+      "将 1440×900 写死尺寸的 .ht4rga_scaler 改为响应窗口尺寸的动态 CSS transform 缩放或流式 Flexbox 布局，解决不同分辨率下右上角分数栏被裁切的问题。"
+    ],
+    "midTermP1": [
+      "在音频播放阶段于界面中央加入实时频谱/波形可视化反馈，帮助没有佩戴高端耳机的用户通过视觉辅助分辨音高与节奏差异。",
+      "在每一轮猜词揭晓答案时，利用已加载的 20 张 NASA 历史对比图制作滑动对比（Before/After Slider）与简短科普卡片。"
+    ],
+    "longTermP2": [
+      "接入可编程的 Web Audio API 实时数据声化引擎，直接读取开源气候 CSV/JSON 时序数据即时合成声音，摆脱对预渲染静态音频文件的强依赖，并支持更多地球观测主题。"
+    ]
+  }
+}

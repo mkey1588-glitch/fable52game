@@ -1,0 +1,55 @@
+{
+  "slug": "vippi",
+  "title": "Vippi",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "雨夜港口氛围拉满的程序化 Three.js 战术 FPS，兼具专业枪械手感与全流程电影级预告导演系统。",
+  "codeReview": {
+    "architecture": "项目仅由 index.html（13.7KB）与 dist/vippi.js（3,597.7KB、4,465 行）构成，内嵌 Three.js r170、SMAA LUT 纹理与完整 FPS 引擎。渲染端 u0 合成器串联世界场景通道（E.scene/E.camera）、清深度的第一人称武器视图通道（E.wScene/E.wCam）、UnrealBloomPass（pa）、SMAAPass（l0）及自定义后处理着色器 vA（色差 uCA、锐化、冷暖暗部/高光调色、低血量去饱和与暗角噪点）。",
+    "strengths": [
+      "武器与战斗反馈极度扎实：aa 与 qo 模块使用倒角方块（jo）程序化组装 KESTREL-7 步枪、HALBERD-12 霰弹枪（支持逐发装弹）与 P9 VIPER 手枪，配合弹簧阻尼后坐力、开镜 FOV 插值与 Fo 实例化粒子池（1,400 烟雾 + 1,600 发光粒子）、弹壳弹跳及手雷碰撞（Cp）。",
+      "Ho 音频系统结合 E.sfx3d 实现 3D 距离衰减、声像定位、低通滚降与音速延迟（Math.min(.25, i/340)），并能根据血量与存活敌人数切换 4 档动态配乐。",
+      "工程测试意识极强：内置 AI 战斗机器人（as）与完整的多镜头慢动作预告片导演器（h0），支持时间缩放慢放（timeScale）与离线 WAV 渲染，且主循环 Tp 具备 dt 限幅（Math.min(.05, ...)）与 1.5x DPR 封顶。"
+    ],
+    "issues": [
+      "dist/vippi.js 将三方库与混淆后的业务代码混编在 3.6MB 单文件中，缺少源码映射与模块拆分，后期迭代与排错成本较高。",
+      "缺少 pointerlockerror 事件处理、visibilitychange 自动暂停与移动端触控适配（hasTouchSupport 为 false），且 E.onPlayerDeath 直接使用 innerHTML 拼装结算面板。",
+      "静态分析误报检测到 External Public Data / Map API 特征，且局内 HUD 缺少一键静音按钮（仅能在主菜单拖动音量滑块）；雨夜湿滑地面叠加 vA 锐化后存在轻微高光噪点闪烁。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测跑满 63 FPS，pixelDiffPct 达 75.83%，nonBlankPct 为 80.83%，全程零控制台报错、零 pageError、零本地 404，Pointer Lock 与实时 3D 渲染运行流畅。",
+    "visualAndHud": "01_initial.png 呈现极具现代军事射击品相的雨夜港口主菜单：斜斜落下的雨丝、路灯体积光锥、水面泊油路倒影与集装箱明暗对比鲜明，左侧「VIPPI / OWN THE NIGHT」与 DEPLOY/DIFFICULTY/灵敏度/音量/键位提示排布清晰。02_active.png 实战画面中，第一人称持握 KESTREL-7（红点瞄具清晰可见），左上角圆形雷达、顶部罗盘（N NE E）、目标提示「Hold the port. Eliminate all hostiles.」、左下角「100 VITALS」与右下角「28 / 180」弹药及武器栏「1 KESTREL-7 / 2 HALBERD-12 / 3 P9 VIPER」专业且易读。",
+    "gameplayAndFeel": "波次生存循环（OA/PA）搭配轻/重甲/冲锋三类敌人与可引爆油桶、破片手雷，交火节奏紧凑；开镜（RMB）、后坐力回弹、击杀连杀提示（streak）与命中反馈（hitm）形成强烈的 COD 式爽快射击手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 pointerlockerror 容错提示与 visibilitychange 切屏自动暂停，并在局内 HUD 或暂停菜单增加快捷静音键。",
+      "调优 vA 后处理着色器中的 unsharp mask 锐化强度与粗糙水面高光阈值，抑制潮湿地面远景的高光噪点闪烁。"
+    ],
+    "midTermP1": [
+      "将 dist/vippi.js 拆分为独立的渲染、武器、AI、音频源码模块并启用按需打包与 Source Map；用安全 DOM 节点替换结算面板 innerHTML。",
+      "扩充港口地图的可交互掩体与弹药/治疗补给站，增加波次间的武器配件或技能升级选项。"
+    ],
+    "longTermP2": [
+      "基于现有成熟的 AI Bot（as）与多武器框架，向多张夜战地图、战役任务关卡或 WebRTC/WebSocket 局域网联机对战演进。"
+    ]
+  }
+}

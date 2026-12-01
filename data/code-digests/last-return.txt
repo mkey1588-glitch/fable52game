@@ -1,0 +1,197 @@
+=== CODE DIGEST: last-return ===
+Files: 1 | Total Bytes: 3998311 (3904.6 KB) | Lines: 32443 | Minified: false
+Engines: Three.js, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=true, dprClamp=true, disposeCount=0, resize=false, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=true, innerHTML=1, eval=false
+File Tree (top 25): index.html (3904.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const BUILD_STAMP = {"version":"1.39.0","number":"176","commit":"7ad78d9","isDevBuild":false};
+7: const EMBEDDED_VOICE_LINES = {
+25: const DESIGNED_ROOMS = {
+1785: const DESIGNED_OBJECTS = {
+2640: const DESIGNED_CREATURES = {
+2989: const DIFFICULTY_PRESETS = {
+3063: const CUSTOM_DIFFICULTY_OPTIONS = [
+3081: const QUALITY_PRESETS = {
+3093: const TUNING = {
+3615: const CLASSIC_ZONE_NAMES = [
+3638: const ZONE_NAMES = CLASSIC_ZONE_NAMES.slice();
+3641: const INTRO_LINES = [
+3649: const RADIO_MESSAGES = {
+3715: const DISPATCH_CUES = [
+3754: const CAPTIONS = {
+3850: const LOG_ENTRIES = {
+3928: const OBJECTIVE_TEXT = {
+3951: const DEATH_TEXT = {
+3981: const DEGREES_TO_RADIANS = Math.PI / 180;
+3982: const TWO_PI = Math.PI * 2;
+3984: function clampNumber(value, minimum, maximum) {
+3988: function interpolateLinear(from, to, amount) {
+3992: function smoothStep(edgeLow, edgeHigh, value) {
+3997: function wrapAngleToPi(angle) {
+4003: function approachValue(current, target, maximumStep) {
+4008: function distanceBetweenPoints(firstX, firstZ, secondX, secondZ) {
+4014: function createSeededRandomGenerator(seed) {
+4030: function createNamedRandomGenerator(seed, name) {
+4036: function randomBetween(minimum, maximum) {
+4040: function writeIdentityMatrix(out) {
+4046: function writePerspectiveMatrix(out, verticalFieldOfViewRadians, aspectRatio, nearPlane, farPlane) {
+4060: function writeViewMatrix(out, eyeX, eyeY, eyeZ, yaw, pitch) {
+4076: function multiplyMatrices(out, left, right) {
+4089: function writeSegmentMatrix(out, startX, startY, startZ, endX, endY, endZ, radius) {
+4111: function writeTranslationScaleMatrix(out, x, y, z, scaleX, scaleY, scaleZ) {
+4118: function formatClockTime(totalSeconds) {
+4125: function formatWithThousandsSeparators(value) {
+4137: const GRID_WIDTH = 512;
+4138: const GRID_DEPTH = 512;
+4139: const TILE_COUNT = GRID_WIDTH * GRID_DEPTH;
+4153: const LOOK_PANEL = 0;   // wall panels with seams and a skirting, a floor of slabs, a ceiling grid: something built
+4154: const LOOK_ROCK = 1;    // bare rock as it was cut: no seams, nothing level, nothing flat
+4155: const LOOK_MASONRY = 2; // brick, in courses
+4156: const LOOK_KEYS = { panel: LOOK_PANEL, rock: LOOK_ROCK, masonry: LOOK_MASONRY };
+4158: const TILE_FLAG_WATER = 1;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 31589 readable lines]
+--- [index.html <script #1>] (31603 lines, skipped 15 minified lines) ---
+1: 
+2: (function () {
+3: 'use strict';
+4: // ===== what this build is (written by build.js) =====
+5: const BUILD_STAMP = {"version":"1.39.0","number":"176","commit":"7ad78d9","isDevBuild":false};
+6: // ===== voice recordings from assets/voice (packed by build.js) =====
+7: const EMBEDDED_VOICE_LINES = {
+23: };
+24: // ===== rooms from src/rooms, objects from src/objects and creatures from src/creatures (packed by build.js) =====
+25: const DESIGNED_ROOMS = {
+26:  "longzigzag": {
+27:   "name": "BIG STORAGE D",
+28:   "width": 8,
+29:   "depth": 24,
+30:   "ceiling": 3.1,
+31:   "tiers": [
+32:    0,
+33:    1,
+34:    2
+35:   ],
+36:   "isFlooded": false,
+37:   "useInStations": true,
+38:   "doors": [
+39:    {
+40:     "wall": "south",
+41:     "at": 3
+42:    },
+43:    {
+44:     "wall": "north",
+45:     "at": 0
+46:    },
+47:    {
+48:     "wall": "east",
+49:     "at": 4
+50:    },
+51:    {
+52:     "wall": "west",
+53:     "at": 16
+54:    },
+55:    {
+56:     "wall": "east",
+57:     "at": 14
+58:    },
+59:    {
+60:     "wall": "west",
+61:     "at": 1
+62:    },
+63:    {
+64:     "wall": "west",
+65:     "at": 22
+66:    }
+67:   ],
+68:   "itemSpot": {
+69:    "x": 4.5,
+70:    "y": 0.68,
+71:    "z": 11.55
+72:   },
+73:   "items": [
+74:    {
+75:     "type": "ceilingLamp",
+76:     "x": 4,
+77:     "z": 3.5,
+78:     "angle": 0
+79:    },
+[Slice lines 13267..13332 of 31589 readable lines]
+13282:   }
+13283:   const generatorRattle = context.createBufferSource();
+13284:   generatorRattle.buffer = audio.brownNoiseBuffer;
+13285:   generatorRattle.loop = true;
+13286:   const generatorRattleFilter = context.createBiquadFilter();
+13287:   generatorRattleFilter.type = 'lowpass';
+13288:   generatorRattleFilter.frequency.value = 420;
+13289:   const generatorRattleGain = context.createGain();
+13290:   generatorRattleGain.gain.value = 0.7;
+13291:   const generatorChug = context.createOscillator();
+13292:   generatorChug.frequency.value = 12.5; // firing strokes per second
+13293:   const generatorChugDepth = context.createGain();
+13294:   generatorChugDepth.gain.value = 0.45;
+13295:   generatorChug.connect(generatorChugDepth); generatorChugDepth.connect(generatorRattleGain.gain);
+13296:   generatorChug.start();
+13297:   generatorRattle.connect(generatorRattleFilter); generatorRattleFilter.connect(generatorRattleGain);
+13298:   generatorRattleGain.connect(audio.generatorGain);
+13299:   generatorRattle.start();
+13300: 
+13301:   // The small generators a station may have besides Generator 2. They share one engine sound: a higher hum
+13302:   // and a quicker, lighter chug. Each has a place and a volume of its own, silent until it is started.
+13303:   const smallEngine = context.createGain();
+13304:   smallEngine.gain.value = 1;
+13305:   for (const partial of [[86, 0.4], [172.7, 0.22], [259.1, 0.1]]) {
+13306:     const hum = context.createOscillator();
+13307:     hum.type = 'triangle';
+13308:     hum.frequency.value = partial[0];
+13309:     const humGain = context.createGain();
+13310:     humGain.gain.value = partial[1];
+13311:     hum.connect(humGain); humGain.connect(smallEngine);
+13312:     hum.start();
+13313:   }
+13314:   const smallRattle = context.createBufferSource();
+13315:   smallRattle.buffer = audio.brownNoiseBuffer;
+13316:   smallRattle.loop = true;
+13317:   const smallRattleFilter = context.createBiquadFilter();
+13318:   smallRattleFilter.type = 'bandpass';
+13319:   smallRattleFilter.frequency.value = 520;
+13320:   smallRattleFilter.Q.value = 0.8;
+13321:   const smallRattleGain = context.createGain();
+13322:   smallRattleGain.gain.value = 1.6;
+13323:   const smallChug = context.createOscillator();
+13324:   smallChug.frequency.value = 21.5; // firing strokes per second
+13325:   const smallChugDepth = context.createGain();
+13326:   smallChugDepth.gain.value = 1.0;
+13327:   smallChug.connect(smallChugDepth); smallChugDepth.connect(smallRattleGain.gain);
+13328:   smallChug.start();
+13329:   smallRattle.connect(smallRattleFilter); smallRattleFilter.connect(smallRattleGain);
+13330:   smallRattleGain.connect(smallEngine);
+13331:   smallRattle.start();
+13332:   audio.extraGeneratorPanners = []; audio.extraGeneratorGains = [];
+13333:   for (let slot = 0; slot < MAXIMUM_EXTRA_GENERATORS; slot++) {
+13334:     const panner = createPannerNode(0, 0.6, 0, 3, 1.1);
+13335:     const gain = context.createGain();
+13336:     gain.gain.value = 0;
+13337:     smallEngine.connect(gain); gain.connect(panner);
+13338:     audio.extraGeneratorPanners.push(panner); audio.extraGeneratorGains.push(gain);
+13339:   }
+13340: 
+13341:   audio.liftPanner = createPannerNode(LIFT_POSITION.x, 2.5, LIFT_POSITION.z, 5, 0.8);
+13342:   audio.liftGain = context.createGain();
+13343:   audio.liftGain.gain.value = 0;
+13344:   audio.liftGain.connect(audio.liftPanner);
+13345:   for (const partial of [[64, 0.5], [128.6, 0.22], [191, 0.1]]) {
+13346:     const liftMotor = context.createOscillator();
+[Slice lines 31524..31589 of 31589 readable lines]
+31539: function takeKeyForWatching(code) {
+31540:   if (!watching.isOn) return false;
+31541:   if (code === 'KeyA' || code === 'ArrowLeft') watchNext(-1);
+31542:   else if (code === 'KeyD' || code === 'ArrowRight' || code === 'Space') watchNext(1);
+31543:   else return false;
+31544:   return true;
+31545: }
+31546: 
+31547: function initializeWatching(
+... [digest truncated at 8.2 KB]

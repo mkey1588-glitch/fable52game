@@ -1,0 +1,94 @@
+=== CODE DIGEST: matchmaking-corner ===
+Files: 11 | Total Bytes: 766505 (748.5 KB) | Lines: 307 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (7.9KB), __origin__/everyday-game/vendor/three/build/three.module.js (675.4KB), game.js (23.4KB), voice/index.json (0.4KB), voice/v00.mp3 (7.5KB), voice/v01.mp3 (5.3KB), voice/v02.mp3 (5.2KB), voice/v03.mp3 (6.1KB), voice/v04.mp3 (6.1KB), voice/v05.mp3 (4.0KB), voice/v06.mp3 (7.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+6: const ri = (a, b) => Math.floor(rand(a, b + 1));
+7: const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+8: const pick = (a) => a[Math.floor(rand(a.length))];
+9: const PER_AUNT = 8;                                                 // 每位委托人看几张卡
+17: const L = (c) => new THREE.MeshLambertMaterial({ color: c });
+18: function mk(parent, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.se
+29: function resize() { H = innerHeight; W = Math.round(Math.min(innerWidth, H * 0.62)); stage.style.width = W + 'px'; renderer.setSize(W, H
+30: function layout() { const w = $('want'); $('deck').style.top = (w.offsetTop + w.offsetHeight + 12) + 'px'; $('card').style.top = '18px';
+33: const ZODIAC = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'], STAR = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手
+34: const JOBS = ['程序员', '老师', '医生', '厨师', '主播', '公务员', '外卖骑手', '小老板', '健身教练', '会计'], HAIR = ['光头', '头发稀疏', '头发茂密'];
+35: const NAMES = ['小王', '小李', '小张', '小刘', '小陈', '小杨', '小赵', '小黄', '小周', '小吴', '小林', '小徐', '小孙', '小马', '小朱', '小胡', '小郭', '小何', '小高', '小罗'];
+36: const SKIN = ['#f2c9a4', '#e8b88c', '#d9a273', '#f6d6b8'], SHIRT = ['#3f7fe0', '#e0703f', '#55aa77', '#9a6fd8', '#d8b23f', '#d84a8a', '#
+37: function person() {
+43: const SHOW = {
+49: function reqPool(lv) {
+66: const AUNTS = ['张阿姨', '李大妈', '王婶', '刘姨', '陈阿姨', '赵大爷', '周叔', '吴奶奶', '黄姨', '林阿姨'];
+67: const WHO = ['给闺女找', '给儿子找', '给侄女找', '给外甥找', '给邻居家孩子找', '给自己找'];
+73: const drag = { on: false, sx: 0, dx: 0 };
+77: function initAudio() { if (ac) { if (ac.state !== 'running') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkit
+78: function tone(type, f0, f1, dur, vol, delay = 0) { if (!ac || muted) return; const t = ac.currentTime + delay, o = ac.createOscillator()
+79: const sfx = {
+87: const clips = {}, saidLog = [], sayLast = {}; let sayTok = 0, clipSrc = null, sayUntil = 0, sayPri = 0;
+89: function say(text, pri = 1, gap = 0) {
+97: function bubble(text) { const el = $('bubble'); el.textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add(
+98: function banner(text, sec = 1.2) { $('banner').textContent = text; bannerT = sec; }
+101: function showScreen() {
+109: function drawFace(c) {
+123: function showCard() {
+131: function hud() {
+138: function newAunt() {
+145: function nextCard() {
+151: function decide(yes, timeout) {
+165: function endGame() { state = 'over'; sfx.over(); if (score > best) { best = score; try { localStorage.setItem('echo_match_best', '' + b
+166: function newGame() {
+171: function update(dt) {
+182: function draw() {
+192: const dropCard = () => { if (!drag.on) return; drag.on = false; if (Math.abs(drag.dx) > Math.min(90, W * 0.22)) decide(drag.dx > 0); el
+200: function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (held) return; updat
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 220 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "../vendor/three/build/three.module.js",
+4:   "three/addons/": "../vendor/three/examples/jsm/"
+5: } }
+6: 
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: import("./game.js?t=" + Date.now());
+--- [game.js] (210 lines, skipped 0 minified lines) ---
+1: // 《回声：相亲角速配》—— 竖屏：大妈报出择偶条件，候选人卡片一张张出来。全都符合往右划（合适），有一条不符合就往左划（不合适）。
+2: import * as THREE from 'three';
+3: 
+4: const $ = (id) => document.getElementById(id);
+5: const rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+6: const ri = (a, b) => Math.floor(rand(a, b + 1));
+7: const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+8: const pick = (a) => a[Math.floor(rand(a.length))];
+9: const PER_AUNT = 8;                                                 // 每位委托人看几张卡
+10: 
+11: // ---------- 背景：公园相亲角（一排挂着征婚启事的伞） ----------
+12: const stage = $('stage');
+13: const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.domElement.className = 'bg'; stage.insertBefore(renderer.domElement, stage.firstChild);
+14: const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd8b0); scene.fog = new THREE.Fog(0x9fd8b0, 26, 60);
+15: const camera = new THREE.PerspectiveCamera(50, 0.6, 1, 100); camera.position.set(0, 9, 16); camera.lookAt(0, 3, -4);
+16: scene.add(new THREE.HemisphereLight(0xffffff, 0x6a9a6a, 1.1)); { const d = new THREE.DirectionalLight(0xfff2d8, 1.2); d.position.set(-6, 14, 8); scene.add(d); }
+17: const L = (c) => new THREE.MeshLambertMaterial({ color: c });
+18: function mk(parent, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; }
+19: { const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), L(0x6fb87a)); g.rotation.x = -Math.PI / 2; scene.add(g); const p = new THREE.Mesh(new THREE.PlaneGeometry(9, 80), L(0xd9c8a8)); p.rotation.x = -Math.PI / 2; p.position.y = 0.02; scene.add(p); }
+20: const umbrellas = [];
+21: for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, z = 6 - Math.floor(i / 2) * 5.5, g = new THREE.Group(); g.position.set(s * (6.2 + (i % 3) * 0.6), 0, z); mk(g, new THREE.ConeGeometry(2.2, 1.1, 10), L([0xff6a8a, 0x5ab8ff, 0xffd23a, 0x9a7bff, 0x4fd0a0, 0xff9a4a][i % 6]), 0, 1.3, 0).rotation.z = s * 1.2; mk(g, new THREE.PlaneGeometry(1.1, 1.5), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), -s * 0.6, 1.3, 0.3).rotation.y = s * 0.5; scene.add(g); umbrellas.push(g); }
+22: for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1, g = new THREE.Group(); g.position.set(s * rand(11, 17), 0, 4 - i * 4); mk(g, new THREE.CylinderGeometry(0.35, 0.45, 2.4, 6), L(0x7a5a3a), 0, 1.2, 0); mk(g, new THREE.IcosahedronGeometry(2.3, 1), L(0x3f9a55), 0, 3.8, 0); scene.add(g); }
+23: // 大妈：站在路中间，说话时会晃
+24: const aunt = new THREE.Group(); aunt.position.set(0, 0, -7); scene.add(aunt);
+25: const auntBody = mk(aunt, new THREE.CapsuleGeometry(1, 1, 6, 12), L(0xd84a8a), 0, 2.2, 0, 1.25, 1.0, 0.95); const auntHead = new THREE.Group(); auntHead.position.y = 4.6; aunt.add(auntHead);
+26: mk(auntHead, new THREE.SphereGeometry(1, 18, 12), L(0xf2c9a4), 0, 0, 0, 0.95, 1.0, 0.95); const auntHair = mk(auntHead, new THREE.SphereGeometry(1, 18, 12), L(0x3a2414), 0, 0.45, -0.15, 1.15, 0.8, 1.1);
+27: for (const x of [-0.34, 0.34]) { mk(auntHead, new THREE.SphereGeometry(1, 10, 8), L(0xffffff), x, 0.05, 0.84, 0.2, 0.22, 0.1); mk(auntHead, new THREE.SphereGeometry(1, 10, 8), L(0x111111), x, 0.05, 0.92, 0.1, 0.11, 0.06); }
+28: let W = 0, H = 0;
+29: function resize() { H = innerHeight; W = Math.round(Math.min(innerWidth, H * 0.62)); stage.style.width = W + 'px'; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); layout(); }
+30: function layout() { const w = $('want'); $('deck').style.top = (w.offsetTop + w.offsetHeight + 12) + 'px'; $('card').style.top = '18px'; }
+31: 
+32: // ---------- 候选人 ----------
+33: const ZODIAC = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'], STAR = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
+34: const JOBS = ['程序员', '老师', '医生', '厨师', '主播', '公务员', '外卖骑手', '小老板', '健身教练', '会计'], HAIR = ['光头',
+... [digest truncated at 8.2 KB]

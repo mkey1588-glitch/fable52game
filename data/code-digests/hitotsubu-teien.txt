@@ -1,0 +1,130 @@
+=== CODE DIGEST: hitotsubu-teien ===
+Files: 5 | Total Bytes: 80021 (78.1 KB) | Lines: 1323 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.6KB), js/audio.js (5.5KB), js/main.js (34.2KB), js/sim.js (20.8KB), js/stages.js (17.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const Sound = (() => {
+5:   const pours = {}; const last = {};
+6:   const PENT = [0, 2, 4, 7, 9];
+7:   const note = (i, base = 261.63) => base * Math.pow(2, (PENT[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+9:   function init() {
+17:     const mk = (type, f, q) => {
+28:   function ok(key, gap) { if (!ac) return false; const t = ac.currentTime; if (key && last[key] && t - last[key] < gap) return false; if
+29:   function tone(f, dur, vol, type = 'sine', when = 0, attack = 0.006, f2 = 0) {
+35:   function burst(f, q, dur, vol, type = 'bandpass', when = 0) {
+41:   function bell(f, vol, when = 0, dur = 1.6) { tone(f, dur, vol, 'sine', when); tone(f * 2.01, dur * 0.6, vol * 0.3, 'sine', when); tone
+42:   function ambient() {
+43:     const loop = () => {
+5:   const FONT = '"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif';
+7:   function resize() {
+15:   const KEY = 'hitotsubu-teien.v1';
+18:   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
+22:   const C = (r, g, b, a = 255) => (a << 24 | b << 16 | g << 8 | r) >>> 0;
+23:   const SANDC = [C(232, 205, 146), C(222, 192, 130), C(240, 216, 160), C(210, 180, 120)];
+24:   const PLANTC = [C(64, 150, 78), C(78, 170, 88), C(54, 128, 70), C(92, 184, 96)];
+25:   const RICHC = [C(120, 180, 70), C(140, 196, 80), C(104, 160, 60), C(156, 206, 90)];
+26:   const BRAMC = [C(116, 82, 56), C(92, 62, 44), C(138, 100, 64), C(74, 50, 38)];
+27:   const ASHC = [C(150, 150, 158), C(128, 128, 138), C(170, 170, 176), C(110, 110, 122)];
+28:   const WATC = [C(58, 140, 214, 205), C(64, 150, 222, 205), C(52, 130, 206, 205), C(70, 158, 226, 205)];
+34:   function renderCells(sim, fr) {
+84:   const TOOLINFO = {
+88:   const TOOLORDER = ['sand', 'water', 'seed', 'ember'];
+89:   const stageTools = () => TOOLORDER.filter(k => k in sim.stage.tools);
+90:   const unlocked = (i) => i === 0 || (i === 9 ? !!save.done[8] : !!save.done[i - 1]);
+92:   function makeThumb(i) {
+100:   function startStage(i) {
+105:   function leaveStage() {
+115:   function toast(title, sub) { toasts.push({ title, sub, t: 0 }); }
+116:   const sx = (x) => JX + (x + 0.5) * S, sy = (y) => JY + (y + 0.5) * S;
+117:   function spark(x, y, n, col, sp = 2.2, life = 60) {
+120:   function handleEvents() {
+133:   function tickSim() {
+148:   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, 
+149:   function text(s, x, y, size, col, align = 'left', weight = 600) { ctx.font = `${weight} ${size}px ${FONT}`; ctx.fillStyle = col; ctx.
+150:   function wrap(s, x, y, maxW, size, col, lh, align = 'left') {
+156:   function button(x, y, w, h, label, fn, o = {}) {
+165:   function drawBG(moonX, moonY, moonR) {
+175:   function wood(x, y, w, h) {
+179:   function drawParts() {
+193:   function glow(x, y, r, col, al) {
+197:   function drawBud(b) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1328 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+6: <title>ひとつぶ庭園</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #070917; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="c"></canvas>
+15: <script src="js/sim.js"></script>
+16: <script src="js/stages.js"></script>
+17: <script src="js/audio.js"></script>
+18: <script src="js/main.js"></script>
+19: </body>
+20: </html>
+21: 
+--- [js/audio.js] (80 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: // 効果音と環境音はすべて WebAudio で合成（外部素材なし）
+3: const Sound = (() => {
+4:   let ac = null, master = null, noiseBuf = null, muted = false;
+5:   const pours = {}; const last = {};
+6:   const PENT = [0, 2, 4, 7, 9];
+7:   const note = (i, base = 261.63) => base * Math.pow(2, (PENT[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+8: 
+9:   function init() {
+10:     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+11:     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+12:     ac = new AC();
+13:     master = ac.createGain(); master.gain.value = muted ? 0 : 0.7;
+14:     const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+15:     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+16:     const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+17:     const mk = (type, f, q) => {
+18:       const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+19:       const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+20:       const gn = ac.createGain(); gn.gain.value = 0; src.connect(fl); fl.connect(gn); gn.connect(master); src.start();
+21:       return { fl, gn };
+22:     };
+23:     pours.sand = mk('highpass', 3200, 0.5); pours.water = mk('bandpass', 1100, 1.2);
+24:     pours.seed = mk('bandpass', 2400, 4); pours.ember = mk('bandpass', 700, 0.8);
+25:     pours.fire = mk('lowpass', 520, 0.4);
+26:     ambient();
+27:   }
+28:   function ok(key, gap) { if (!ac) return false; const t = ac.currentTime; if (key && last[key] && t - last[key] < gap) return false; if (key) last[key] = t; return true; }
+29:   function tone(f, dur, vol, type = 'sine', when = 0, attack = 0.006, f2 = 0) {
+30:     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+31:     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+32:     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+33:     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+34:   }
+35:   function burst(f, q, dur, vol, type = 'bandpass', when = 0) {
+36:     const t = ac.currentTime + when, src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+37:     const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+38:     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+39:     src.connect(fl); fl.connect(g); g.connect(master); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+40:   }
+41:   function bell(f, vol, when = 0, dur = 1.6) { tone(f, dur, vol, 'sine', when); tone(f * 2.01, dur * 0.6, vol * 0.3, 'sine', when); tone(f * 3.02, dur * 0.3, vol * 0.12, 'sine', when); }
+42:   function ambient() {
+[Slice lines 557..622 of 1328 readable lines]
+454:   cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+455:   cv.addEventListener('pointerleave', () => { if (!pouring) cursorIn = false; });
+456:   cv.addEventListener('contextmenu', (e) => e.preventDefault());
+457:   cv.addEventListener('wheel', (e) => { if (mode !== 'play') return; e.preventDefault(); const ts = stageTools(); const i = (ts.indexOf(tool) + (e.deltaY > 0 ? 1 : ts.length - 1)) % ts.length; tool = ts[i]; Sound.select(i); }, { passive: false });
+458:   addEventListener('keydown', (e) => {
+459:     const k = e.key.toLowerCase();
+460:     if (k === 'm') { save.muted = !save.muted; Sound.setMuted(save.muted); persist(); return; }
+461:     if (journalOpen) { if (k === 'escap
+... [digest truncated at 8.2 KB]

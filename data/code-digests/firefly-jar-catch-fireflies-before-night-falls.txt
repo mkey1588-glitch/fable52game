@@ -1,0 +1,109 @@
+=== CODE DIGEST: firefly-jar-catch-fireflies-before-night-falls ===
+Files: 38 | Total Bytes: 7179257 (7011.0 KB) | Lines: 676 | Minified: true
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=60, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (9.5KB), assets/director-BzoizG8h.js (7.4KB), assets/fraunces-latin-ext-wght-normal-Ca2vKHc0.woff2 (32.8KB), assets/fraunces-latin-wght-normal-ukD16Tqj.woff2 (35.8KB), assets/fraunces-vietnamese-wght-normal-CnvboYUG.woff2 (11.3KB), assets/index-CgwI5Jht.js (1036.9KB), assets/index-wgvlQHCZ.css (10.4KB), assets/models/hands/left.glb (92.4KB), assets/models/hands/right.glb (91.8KB), assets/models/old_tyre/old_tyre.bin (82.2KB), assets/models/old_tyre/old_tyre.gltf (2.7KB), assets/models/old_tyre/textures/old_tyre_arm_1k.jpg (123.3KB), assets/models/old_tyre/textures/old_tyre_diff_1k.jpg (98.4KB), assets/models/old_tyre/textures/old_tyre_nor_gl_1k.jpg (234.8KB), assets/models/Rockingchair_01/Rockingchair_01.bin (382.6KB), assets/models/Rockingchair_01/Rockingchair_01.gltf (2.6KB), assets/models/Rockingchair_01/textures/Rockingchair_01_arm_1k.jpg (60.2KB), assets/models/Rockingchair_01/textures/Rockingchair_01_diff_1k.jpg (68.9KB), assets/models/Rockingchair_01/textures/Rockingchair_01_nor_gl_1k.jpg (143.5KB), assets/tex/jolcham_oak_bark_01/diffuse.jpg (383.0KB), assets/tex/jolcham_oak_bark_01/nor_gl.jpg (1343.0KB), assets/tex/jolcham_oak_bark_01/rough.jpg (45.7KB), assets/tex/leafy_grass/diffuse.jpg (269.6KB), assets/tex/leafy_grass/nor_gl.jpg (761.2KB), assets/tex/leafy_grass/rough.jpg (31.4KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 564 readable lines]
+--- [index.html <script #1>] (40 lines, skipped 0 minified lines) ---
+1: 
+2:     // One firefly lights in the jar for each step of loading (twenty in all, like the game).
+3:     // No bar, no number: the jar is the progress. main.js reports steps through window.__load.
+4:     (function () {
+5:       var L = document.getElementById('loader');
+6:       // Captures, the trailer and the automated runs draw the game directly.
+7:       if (/[?&](det|noui|trailer|autostart)(=|&|$)/.test(location.search)) { L.remove(); return; }
+8:       var box = L.querySelector('.lj-flies'), dots = [];
+9:       // Places inside the jar, bottom first, in the drawing's own 120 x 160 units.
+10:       var P = [[44, 136], [70, 138], [58, 128], [84, 130], [36, 124], [72, 120], [50, 114], [88, 116], [62, 106], [38, 104],
+11:         [80, 102], [52, 96], [70, 92], [34, 90], [86, 88], [58, 82], [44, 76], [76, 76], [64, 68], [50, 62]];
+12:       P.forEach(function (p, i) {
+13:         var d = document.createElement('i');
+14:         d.style.left = (p[0] / 1.2) + '%'; d.style.top = (p[1] / 1.6) + '%';
+15:         d.style.setProperty('--t', (2.6 + (i * 7 % 5) * 0.45) + 's');
+16:         d.style.setProperty('--o', (-(i * 13 % 10) * 0.37) + 's');
+17:         d.appendChild(document.createElement('b'));
+18:         box.appendChild(d); dots.push(d);
+19:       });
+20:       var target = 1, shown = 0, finished = false, after = null;
+21:       // They arrive one at a time however fast the steps come in, so the jar is seen to fill.
+22:       var timer = setInterval(function () {
+23:         if (shown < target) { dots[shown++].className = 'on'; L.style.setProperty('--p', (shown / 20).toFixed(2)); }
+24:         else if (finished && shown >= 20) {
+25:           clearInterval(timer);
+26:           setTimeout(function () { L.classList.add('out'); if (after) after(); setTimeout(function () { L.remove(); }, 1800); }, 550);
+27:         }
+28:       }, 85);
+29:       window.__load = {
+30:         set: function (n) { if (n > target) target = Math.min(20, Math.round(n)); },
+31:         done: function (f) { after = f; target = 20; finished = true; },
+32:         fail: function () { clearInterval(timer); L.remove(); },
+33:       };
+34:       var show = function () { L.classList.add('type'); };
+35:       if (document.fonts && document.fonts.load) {
+36:         Promise.all([document.fonts.load("600 40px Caveat"), document.fonts.load("italic 16px 'Fraunces Variable'")]).then(show, show);
+37:         setTimeout(show, 1500);
+38:       } else show();
+39:     })();
+40:   
+--- [assets/index-CgwI5Jht.js] (542 lines, skipped 20 minified lines) ---
+2: `).map(e=>{let n=e.match(t);if(!n)return null;let r=n[1]||n[2]||``,i=n[3].split(`?`)[0],a=parseInt(n[4],10),o=parseInt(n[5],10);return{fn:r,file:i.split(`/`).pop(),line:a,column:o}}).filter(e=>e&&!rl.some(t=>t.test(e.file)))}var al=class{constructor(e=null){this.isStackTrace=!0,this.stack=il(e||Error().stack)}getLocation(){if(this.stack.length===0)return`[Unknown location]`;let e=this.stack[0],t=e.fn;return`${t?`"${t}()" at `:``}"${e.file}:${e.line}"`}getError(e){return this.stack.length===0?e:`${e}\n${this.stack.map(e=>{let t=`${e.file}:${e.line}:${e.column}`;return e.fn?`    at ${e.fn} (${t})`:`    at ${t}`}).join(`
+4: 
+5: `+e.tab+`}`),o!==null){e.addFlowCode(` else {
+6: 
+7: `).addFlowTab(),e.flowBlock={parent:m,guard:p===void 0?void 0:`!`+p};let t=o.build(e,n);e.flowBlock=m,t&&(c?t=l+` = `+t+`;`:(t=`return `+t+`;`,s===null&&(O(`TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values.`,this.stackTrace),t=`// `+t))),e.removeFlowTab().addFlowCode(e.tab+`	`+t+`
+8: 
+9: `+e.tab+`}
+10: 
+11: `)}else e.addFlowCode(`
+12: 
+14: `,i+=e.flow.code.replace(/^\t/gm,``)+`
+15: `,i+=`/* ... */ `+n+` /* ... */
+16: `,i+=`// #`+r+`#
+18: `:``)+e.tab+f+` {
+19: 
+20: `).addFlowTab()}let i=e.flowBlock;e.flowBlock={parent:i};let a=r.build(e,`void`);t.returnsNode.build(e,`void`),e.flowBlock=i,e.removeFlowTab().addFlowCode(`
+21: `+e.tab+a);for(let t=0,r=n.length-1;t<r;t++)e.addFlowCode((t===0?``:e.tab)+`}
+22: 
+26: `:`
+27: 	`)}getUniforms(){O(`Abstract function.`)}getCodes(e){let t=this.codes[e],n=``;if(t!==void 0)for(let e of t)n+=e.code+`
+30: vec4 tsl_textureGather( const int comp, sampler2D map, vec2 coord, ivec2 offset, bool flipY ) {
+31: 	if ( flipY ) offset.y = - offset.y;
+32: 	vec2 size = vec2( textureSize( map, 0 ) );
+[Slice lines 236..301 of 564 readable lines]
+208: `)}_getShaderErrors(e,t,n){let r=e.getShaderParameter(t,e.COMPILE_STATUS),i=(e.getShaderInfoLog(t)||``).trim();if(r&&i===``)return``;let a=/ERROR: 0:(\d+)/.exec(i);if(a){let r=parseInt(a[1]);return n.toUpperCase()+`
+209: 
+210: `+i+`
+211: 
+212: `+this._handleSource(e.getShaderSource(t),r)}return i}_logProgramError(e,t,n){if(this.renderer.debug.checkShaderErrors){let r=this.gl,i=(r.getProgramInfoLog(e)||``).trim();if(r.getProgramParameter(e,r.LINK_STATUS)===!1){if(typeof this.renderer.debug.onShaderError==`function`)this.renderer.debug.onShaderError(r,e,n,t);else{let a=this._getShaderErrors(r,n,`vertex`),o=this._getShaderErrors(r,t,`fragment`);k(`WebGLProgram: Shader Error `+r.getError()+` - VALIDATE_STATUS `+r.getProgramParameter(e,r.VALIDATE_STATUS)+`
+213: 
+214: Program Info Log: `+i+`
+215: `+a+`
+216: `+o)}}else i!==``&&O(`WebGLProgram: Program Info Log:`,i)}}_completeCompile(e,t){let{state:n,gl:r}=this,{programGPU:i,fragmentShader:a,vertexShader:o}=this.get(t);r.getProgramParameter(i,r.LINK_STATUS)===!1&&this._logProgramError(i,a,o),n.useProgram(i);let s=e.getBindings();this._setupBindings(s,i),this.set(t,{programGPU:i,pipeline:i})}createComputePipeline(e,t,n=null){let{gl:r}=this,i={stage:`fragment`,code:`#version 300 es
+217: precision highp float;
+219: struct VarysStruct {
+220: 	@builtin( position ) Position: vec4f,
+221: 	@location( 0 ) vTex : vec2f,
+222: 	@location( 1 ) @interpolate(flat, either) vBaseArrayLayer: u32,
+223: };
+224: 
+225: @group( 0 ) @binding ( 2 )
+226: var<uniform> flipY: u32;
+227: 
+228: @vertex
+229: fn mainVS(
+230: 		@builtin( vertex_index ) vertexIndex : u32,
+231: 		@builtin( instance_index ) instanceIndex : u32 ) -> VarysStruct {
+232: 
+233: 	var Varys : VarysStruct;
+234: 
+235: 	var pos = array(
+236: 		vec2f( -1, -1 ),
+237: 		vec2f( -1,  3 ),
+238: 		vec2f(  3, -1 ),
+239: 	);
+240: 
+241: 	let p = pos[ vertexIndex ];
+242: 	let mult = select
+... [digest truncated at 8.2 KB]

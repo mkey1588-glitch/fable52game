@@ -1,0 +1,133 @@
+=== CODE DIGEST: spillway-run ===
+Files: 2 | Total Bytes: 311362 (304.1 KB) | Lines: 906 | Minified: false
+Engines: SVG, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=true, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (286.2KB), my-hole.svg (17.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:   const geometry = {"land":[[62,321],[146,237],[179,237],[179,174],[277,76],[547,76],[587,116],[753,116],[839,202],[839,237],[890,237],[9
+27: const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+28: const speed = () => Math.hypot(ball.vx,ball.vy);
+29: const position = () => ({x:ball.x,y:ball.y});
+34: function pointInLand(x,y) {
+43: function onBelt() {
+47: function bridgeSurface(x,y) {
+53: function setPhase(next) {
+57:   const labels={ready:'Ready to putt',aim:'Lining up',moving:'Ball rolling',splash:'Water hazard · +1',sinking:'In the cup',won:'Hole co
+68: function updateScores() {
+72: function notify(message,duration=1.35) {
+77: function tone(frequency,duration,type='sine',volume=.07,end=frequency,delay=0) {
+91: function newEffect(name,attrs) {
+97: function splash() {
+115: function ripple(x,y,color) {
+118: function animateEffects(dt) {
+133: function resetRound() {
+149: function setOverlay(on) {
+158: function finish() {
+166:   const titles={1:'Hole in one!',2:'Eagle!',3:'Birdie!',4:'On par!',5:'Bogey',6:'Double bogey'};
+175: function updateBridge() {
+212: function bank() {
+234: function springs() {
+250: function physics(dt) {
+304: function projectedY() {
+312: function paint() {
+333: function frame(now) {
+349: function localPoint(event) {
+354: function drawAim() {
+368: function measureAim(e) {
+373: function cancelAim(returnReady=true) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 732 readable lines]
+--- [index.html <script #1>] (289 lines, skipped 0 minified lines) ---
+1: 
+2: Barlow Condensed
+3: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLight.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Light.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-LightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Regular.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Italic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Medium.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-MediumItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Bold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Black.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BlackItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+4: 
+5: This Font Software is licensed under the SIL Open Font License, Version 1.1.
+6: This license is copied below, and is also available with a FAQ at:
+7: http://scripts.sil.org/OFL
+8: 
+9: 
+10: -----------------------------------------------------------
+11: SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+12: -----------------------------------------------------------
+13: 
+14: PREAMBLE
+15: The goals of the Open Font License (OFL) are to stimulate worldwide
+16: development of collaborative font projects, to support the font creation
+17: efforts of academic and linguistic communities, and to provide a free and
+18: open framework in which fonts may be shared and improved in partnership
+19: with others.
+20: 
+21: The OFL allows the licensed fonts to be used, studied, modified and
+22: redistributed freely as long as they are not sold by themselves. The
+23: fonts, including any derivative works, can be bundled, embedded,
+24: redistributed and/or sold with any software provided that any reserved
+25: names are not used by derivative works. The fonts and derivatives,
+26: however, cannot be released under any other type of license. The
+27: requirement for fonts to remain under this license does not apply
+28: to any document created using the fonts or their derivatives.
+29: 
+30: DEFINITIONS
+31: "Font Software" refers to the set of files released by the Copyright
+32: Holder(s) under this license and clearly marked as such. This may
+33: include source files, build scripts and documentation.
+34: 
+35: "Reserved Font Name" refers to any names specified as such after the
+36: copyright statement(s).
+37: 
+38: "Original Version" refers to the collection of Font Software components as
+39: distributed by the Copyright Holder(s).
+40: 
+41: "Modified Version" refers to any derivative made by adding to, deleting,
+42: or substituting -- in part or in whole -- any of the components of the
+43: Original Version, by changing formats or by porting the Font Software to a
+44: new environment.
+45: 
+46: "Author" refers to any designer, engineer, programmer, technical
+47: writer or other person who contributed to the Font Software.
+48: 
+49: PERMISSION & CONDITIONS
+50: Permission is hereby granted, free of charge, to any person obtaining
+51: a copy of the Font Software, to use, study, copy, merge, embed, modify,
+52: redistribute, and sell modified and unmodified copies of the Font
+53: Software, subject to the following conditions:
+54: 
+55: 1) Neither the Font Software nor any of its individual components,
+56: in Original or Modified Versions, may be sold by itself.
+57: 
+58: 2) Original or Modified Versions of the Font Software may be bundled,
+59: redistributed and/or sold with any software, provided that each copy
+60: contains the above copyright notice and this license. These can be
+61: included either as stand-alone text files, human-readable headers or
+62: in the appropriate machine-readable metadata fields within text or
+63: binary files as long as those fields can be easily viewed by the user.
+64: 
+[Slice lines 307..372 of 732 readable lines]
+17:   const saved = Number(localStorage.getItem(bestKey));
+18:   if (Number.isSafeInteger(saved) && saved > 0) best = saved;
+19: } catch {}
+20: let sound = false, audioContext = null;
+21: let strokes, ball, shotOrigin, dryLie, phase, time, phaseTime, accumulator;
+22: let aim = null, overlay = false, visited = new Set(), beltContact = false;
+23: let bridgeAngle = 0, bridgeLabel = '', statusLabel = '', lastFrame = 0;
+24: let messageUntil = 0, particles = [], contactTime = -1, lastVisual = {};
+25: const trail = [];
+26: const format = n => n == null ? '--' : String(n).padStart(2, '0');
+27: const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+28: const speed = () => Math.hypot(ball.vx,ball.vy);
+29: const position = () => ({x:ball.x,y:ball.y});
+30: const rawSegments = geometry.walls.map(([a,b]) => {
+31:   const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
+32:   return {x:a[0], y:a[1], dx,dy,len2:len*len,nx:-dy/len,ny:dx/len};
+33: });
+34: function pointInLand(x,y) {
+35:   const path = geometry.land;
+36:   let inside = false;
+37:   for(let i=0,j=path.length-1;i<path.length;j=i++) {
+38:     const [ax,ay]=path[i], [bx,by]=path[j];
+39:     if ((ay>y)!==(by>y) && x < (bx-ax)*(y-ay)/(by-ay)+ax) inside=!inside;
+40:   }
+41:   retu
+... [digest truncated at 8.2 KB]

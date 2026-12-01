@@ -1,0 +1,134 @@
+=== CODE DIGEST: hitofude ===
+Files: 12 | Total Bytes: 238201 (232.6 KB) | Lines: 6692 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (9.5KB), __origin__/hitdude/src/actors.js (26.6KB), __origin__/hitdude/src/core.js (20.8KB), __origin__/hitdude/src/shots.js (7.7KB), __origin__/hitdude/src/shots2.js (25.1KB), __origin__/hitdude/src/shots3.js (22.6KB), __origin__/hitdude/src/world.js (13.0KB), js/audio.js (6.4KB), js/bot.js (7.9KB), js/fighter.js (31.1KB), js/main.js (56.2KB), js/paint.js (5.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+28:     const o = {};
+48:     const leg = (p) => [10 + 54 * Math.sin(p), 16 + 78 * Math.pow(0.5 + 0.5 * Math.cos(p - 0.7), 2)];
+63:   function limb(g, x0, y0, x1, y1, w0, w1) {
+79:   const dir = (a) => [Math.sin(a * D), Math.cos(a * D)];
+136:     const toW = (lx, ly) => {
+144:     const along = (d, k = 0) => [hip[0] + td[0] * d + tn[0] * k, hip[1] + td[1] * d + tn[1] * k];
+150:     const hp = (a, b) => [head[0] + hn[0] * a + hd[0] * -b, head[1] + hn[1] * a + hd[1] * -b]; // a: forward, b: down
+151:     const arm = (a) => {
+157:     const leg = (a) => {
+195:     const piece = (pts, front) => {
+208:     const add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k];
+209:     const hakama = (L, front) => {
+221:     const sleeve = (A, front) => {
+240:     const drawBrush = () => {
+286:   const blankHead = (g, x, y, ang, S, o) => {
+295:     const horn = (bx, by, tx, ty, w) => {
+431:     const hw = (i) => 0.5 * w * prof(i / (P.n - 1));
+511:   const inkHead = (g, x, y, ang, S, o) => {
+635:     const hw = (i) => 0.5 * w * prof(i / (P.n - 1));
+18:   const clamp = (K.clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x));
+19:   const lerp = (K.lerp = (a, b, t) => a + (b - a) * t);
+20:   const inv = (K.inv = (a, b, x) => clamp((x - a) / (b - a)));
+21:   const smooth = (K.smooth = (x) => x * x * (3 - 2 * x));
+40:   function h32(a) {
+47:   const hash = (K.hash = (i, j = 0, k = 0) =>
+58:   const n1 = (K.n1 = (x, seed = 0) => {
+64:   const n2 = (K.n2 = (x, y, seed = 0) => {
+106:   const pool = {};
+10:   const shot = (id, t0, t1, fn) => K.SHOTS.push({ id, t0, t1, fn });
+12:   const shake = (dt, amp, f) => {
+23:     const cam = { x: lerp(-36, 30, lt / 3.5), y: 0, z: lerp(1.0, 1.06, lt / 3.5) };
+38:   const CLIFF = [
+52:   const cliffSet = (g, cam, t, o = {}) => {
+74:   const FLOCK = [
+83:   const drawFlock = (g, cam, t, erased) => {
+105:     const cam = { x: lerp(40, -10, lt / 3), y: lerp(-16, -40, lt / 3), z: lerp(1.0, 1.13, E.out2(lt / 3)) };
+123:     const cam = { x: lerp(120, 190, E.out2(lt / 3)), y: -70, z: 1.0 };
+156:   const blankRise = (tau) => {
+161:     const cam = { x: lerp(-30, 10, lt / 4), y: 0, z: lerp(1.0, 1.05, lt / 4) };
+9:   const shot = (id, t0, t1, fn) => K.SHOTS.push({ id, t0, t1, fn });
+12:   const blankGround = (K.blankGround = (g, a = 0.78) => {
+20:   const flecks = (K.flecks = (g, t, n, vx, vy, seed, o = {}) => {
+64:     const bang = (x0, w, tx, ty) => {
+143:     const top = (x) => 688 - (x - 400) * 0.1 + 16 * Math.sin(x * 0.009 - t2 * 6) + (x > 1300 ? (x - 1300) * 0.55 : 0);
+175:   const groundY = (X) => 822 + 64 * (K.fbm1(X / 520, 7, 3) - 0.5);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3406 readable lines]
+--- [index.html <script #1>] (4 lines, skipped 0 minified lines) ---
+1: 
+2:       window.addEventListener("error", (e) => (document.getElementById("err").textContent += e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno + "\n"));
+3:       window.addEventListener("unhandledrejection", (e) => (document.getElementById("err").textContent += String(e.reason) + "\n"));
+4:     
+--- [__origin__/hitdude/src/actors.js] (705 lines, skipped 0 minified lines) ---
+1: /* HITOFUDE — actors: Sumi (the swordswoman), her brush, THE BLANK (paper dragon), the one-stroke ink dragon. */
+2: (function () {
+3:   "use strict";
+4:   const K = window.K;
+5:   const { clamp, lerp, hash, n1, ss } = K;
+6:   const D = Math.PI / 180;
+7: 
+8:   // ---------- Sumi
+9:   /* angles in degrees. 0 = straight down, + = toward where she faces.
+10:      lean/head: torso and head tilt. aF/aB: [shoulder, elbow]. lF/lB: [hip, knee bend]. br: brush angle (0 = forward, - = up) */
+11:   K.POSE = {
+12:     stand: { lean: 3, head: -2, aF: [12, 16], aB: [-10, 10], lF: [15, 6], lB: [-13, 4], hipY: 1, rot: 0, br: -118, hold: 0 },
+13:     alert: { lean: 10, head: -6, aF: [-150, -70], aB: [-20, 30], lF: [24, 20], lB: [-20, 10], hipY: 2, rot: 0, br: -118, hold: 0 },
+14:     ready: { lean: 22, head: -14, aF: [35, 45], aB: [-30, 60], lF: [40, 45], lB: [-30, 18], hipY: 5, rot: 0, br: 160, hold: 1 },
+15:     leapUp: { lean: 24, head: -24, aF: [-150, -20], aB: [72, 28], lF: [80, 100], lB: [-46, 18], hipY: 0, rot: -16, br: -140, hold: 1 },
+16:     coil: { lean: -8, head: 8, aF: [-165, -40], aB: [-150, -45], lF: [60, 95], lB: [-10, 70], hipY: 0, rot: -24, br: -165, hold: 1 },
+17:     cut: { lean: 34, head: -24, aF: [70, 8], aB: [48, 20], lF: [58, 34], lB: [-50, 14], hipY: 0, rot: 6, br: 36, hold: 1 },
+18:     fall: { lean: -24, head: 16, aF: [-118, -30], aB: [-64, -24], lF: [48, 40], lB: [6, 70], hipY: 0, rot: -60, br: -40, hold: 1 },
+19:     land: { lean: 30, head: -22, aF: [38, 12], aB: [-70, -30], lF: [84, 86], lB: [-34, 26], hipY: 19, rot: 0, br: 196, hold: 1 },
+20:     ride: { lean: 18, head: -12, aF: [-52, -28], aB: [50, 30], lF: [50, 64], lB: [-36, 16], hipY: 10, rot: 0, br: 205, hold: 1 },
+21:     raise: { lean: -5, head: 6, aF: [-168, -12], aB: [-174, -10], lF: [14, 10], lB: [-14, 6], hipY: 0, rot: 0, br: -86, hold: 1 },
+22:     wind: { lean: -16, head: 10, aF: [-190, -40], aB: [-200, -44], lF: [26, 22], lB: [-22, 12], hipY: 3, rot: 0, br: -178, hold: 1 },
+23:     through: { lean: 40, head: -22, aF: [70, 6], aB: [58, 12], lF: [58, 62], lB: [-48, 14], hipY: 8, rot: 0, br: 12, hold: 1 },
+24:     spring: { lean: 28, head: -18, aF: [-158, -10], aB: [-146, -14], lF: [14, 5], lB: [-30, 8], hipY: 0, rot: -12, br: -150, hold: 1 },
+25:     rest: { lean: 4, head: 0, aF: [14, 10], aB: [-10, 8], lF: [8, 6], lB: [-8, 4], hipY: 0, rot: 0, br: 84, hold: 1 },
+26:   };
+27:   K.mix = (a, b, t) => {
+28:     const o = {};
+29:     for (const k in a) {
+30:       const va = a[k],
+31:         vb = b[k] == null ? va : b[k];
+32:       o[k] = Array.isArray(va) ? [lerp(va[0], vb[0], t), lerp(va[1], vb[1], t)] : k === "hold" ? (t < 0.5 ? va : vb) : lerp(va, vb, t);
+33:     }
+34:     return o;
+35:   };
+36:   /* keys: [[time, pose, ease?], ...] — eases INTO each key */
+37:   K.poseAt = (keys, t) => {
+38:     if (t <= keys[0][0]) return keys[0][1];
+39:     for (let i = 1; i < keys.length; i++) {
+40:       if (t < keys[i][0]) {
+41:         const e = keys[i][2] || K.ease.out3;
+42:         return K.mix(keys[i - 1][1], keys[i][1], e(K.inv(keys[i - 1][0], keys[i][0], t)));
+43:       }
+44:     }
+45:     return keys[keys.length - 1][1];
+46:   };
+47:   K.runPose = (ph) => {
+48:     const leg = (p) => [10 + 54 * Math.sin(p), 16 + 78 * Math.pow(0.5 + 0.5 * Math.cos(p - 0.7), 2)];
+49:     return {
+50:       lean: 40 + 3 * Math.sin(ph * 2),
+51:       head: -30,
+52:       aF: [-64 + 8 * Math.sin(ph), -18],
+53:       aB: [-84 - 8 * Math.sin(ph), -12],
+54:       lF: leg(ph),
+55:       lB: leg(ph + Math.PI),
+56:       hipY: -3.5 * Math.abs(Math.cos(ph)),
+57:       rot: 0,
+58:       br: 166 + 4 * Math.sin(ph * 2),
+59:       hold: 1,
+[Slice lines 1430..1495 of 3406 readable lines]
+85:     g.save();
+86:     K.cam(g, cam, 0.3);
+87:     for (let i = 0; i < FLOCK.length; i++) {
+88:       const b = FLOCK[i];
+89:       const x = 1010 + b[0] + (t - 3.5) * 46,
+90:         y = 250 + b[1] - (t - 3.5) * 9 + Math.sin(t2 * 2 + i) * 5;
+91:       const e = erased ? erased[i] : null;
+92:       if (e != null && t >= e) {
+93:         // wiped: a clean streak where the bird was
+94:         const k = E.out3(inv(e, e + 0.14, t));
+95:         const bx = 1010 + b[0] + (e - 3.5) * 46,
+96:           by = 250 + b[1] - (e 
+... [digest truncated at 8.2 KB]

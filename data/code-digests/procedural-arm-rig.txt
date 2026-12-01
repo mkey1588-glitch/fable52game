@@ -1,0 +1,125 @@
+=== CODE DIGEST: procedural-arm-rig ===
+Files: 1 | Total Bytes: 65949 (64.4 KB) | Lines: 983 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (64.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10: const smooth = (a,b,x) => { const t = clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+11: const gauss = (x,c,s) => Math.exp(-(((x-c)/s)**2));
+12: const DEG = 180/Math.PI;
+21: function mkBone(name, parent, pos, quat, len) {
+36: const B = { root:0, upper:1, half:2, fore:3, tw1:4, tw2:5, tw3:6, hand:7 };
+38: const thumbQuat = (() => {
+46: const FINGERS = [
+79: function key(T, x) {            // cubic Hermite through a small table of [x, value]
+90: function stations(x0, x1, n, { capStart=0, capEnd=0, capN=6 } = {}) {
+97: const G = { pos:[], idx:[], si:[], sw:[], m0:[], m1:[], col:[] };
+99: function addTube({ st, radial, section, frame, weights, morph }) {
+126: const BUMPS = [
+137: function armSection(s, th) {
+149: function armWeights(x, th) {
+180: function fingerWeights(F, x) {
+183:   const hat = (c, w) => { const up = 1 - smooth(c-w, c, x), af = smooth(c, c+w, x); return [af, 1-up-af]; };
+188:   const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a-b), 0)/k; return Math.min(a, b) - h*h*k*0.25; };
+192:   function fingerSDF(f, x, y, z) {
+202:   function palmSDF(x, y, z) {
+214:   function handSDF(x, y, z) {
+225:   const EDGES = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]], cvv = new Float32Array(8), col = new THREE.C
+249:   const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (flip) G.idx.push(a,c,b, a,d,c); else G.idx.pus
+250:   const C = (i, j, k) => cell[i + cx*(j + cy*k)];
+318: const FLOOR = -0.82;
+323: function woodTexture(seed, base, planks) {
+350:   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = tr
+364: const floorAlpha = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.
+404: const ALL = [];
+405: const sp = (x, w, z=1) => { const s = { x, v:0, t:x, w, z }; ALL.push(s); return s; };
+406: class VS {
+411: function stepSprings(h) { for (const s of ALL) { s.v += (-2*s.z*s.w*s.v - s.w*s.w*(s.x-s.t))*h; s.x += s.v*h; } }
+421: const P = { tgt:new V3(), pole:new V3(), palm:new V3(), tgtW:9, wflex:0, wdev:0, tense:0,
+424: const OPEN  = [null,[-0.10,0.04,0.02],[-0.10,0.04,0.02],[-0.08,0.05,0.03],[-0.06,0.06,0.03]];   // flat and fanned, knuckles bent back 
+425: const SPLAY = [0, 0.20, 0.04, 0.12, 0.16];                                                       // open fingers fan out, pinky most
+426: const RELAX = [null,[0.30,0.38,0.22],[0.42,0.50,0.30],[0.52,0.58,0.34],[0.60,0.62,0.36]];        // hanging loose: the curl deepens tow
+427: const BEAK  = [null,[1.15,0.80,0.35],[1.20,0.85,0.38],[1.20,0.85,0.38],[1.15,0.85,0.40]];        // half-way to a fist: knuckles bent, 
+428: const GRAB  = [null,[0.95,1.05,0.80],[0.95,1.05,0.80],[0.95,1.05,0.80],[0.95,1.05,0.80]];        // over-closed: contact stops each joi
+429: const FIST  = [null,[1.55,1.85,1.40],[1.57,1.85,1.40],[1.57,1.85,1.40],[1.57,1.85,1.40]];        // over-closed: the palm stops them
+431: const THUMB = {
+440: const noise = (t, s) => Math.sin(t*1.3+s)*0.5 + Math.sin(t*2.17+s*1.7)*0.3 + Math.sin(t*0.71+s*2.3)*0.2;
+441: const blendCurl = (f, A, Bp, k) => { for (let j = 0; j < 3; j++) P.curl[f][j] = lerp(A[f][j], Bp[f][j], k); };
+442: const setThumb = (A, Bp, k) => { for (let j = 0; j < 3; j++) P.curl[0][j] = lerp(A[j], Bp[j], k); P.spread[0] = lerp(A[3], Bp[3], k); P
+445: const fistBlend = (f, c) => c < 0.5 ? blendCurl(f, OPEN, BEAK, smooth(0, 0.5, c)) : blendCurl(f, BEAK, FIST, smooth(0.5, 1, c));
+450: function pickOrbGoal() {
+457: const MODES = {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 913 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+4:   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+5: } }
+6: 
+--- [index.html <script #2>] (905 lines, skipped 0 minified lines) ---
+1: 
+2: import * as THREE from 'three';
+3: import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+4: import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+5: import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+6: 
+7: const V3 = THREE.Vector3, Quat = THREE.Quaternion;
+8: const AX = new V3(1,0,0), AY = new V3(0,1,0), AZ = new V3(0,0,1);
+9: const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+10: const smooth = (a,b,x) => { const t = clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+11: const gauss = (x,c,s) => Math.exp(-(((x-c)/s)**2));
+12: const DEG = 180/Math.PI;
+13: 
+14: /* ───────────────────────── proportions (metres) ─────────────────────────
+15:    Bind pose: left arm in T-pose along +X, palm down (-Y), thumb forward (+Z).
+16:    Elbow hinge axis = local Y, flexion swings the forearm toward +Z.        */
+17: const L1 = 0.30, L2 = 0.26, WX = L1 + L2, PE = WX + 0.083;
+18: 
+19: /* ───────────────────────── skeleton ───────────────────────── */
+20: const bones = [];
+21: function mkBone(name, parent, pos, quat, len) {
+22:   const b = new THREE.Bone(); b.name = name; b.position.fromArray(pos);
+23:   if (quat) b.quaternion.copy(quat);
+24:   if (parent) parent.add(b);
+25:   b.userData = { rest: b.quaternion.clone(), len, index: bones.length };
+26:   bones.push(b); return b;
+27: }
+28: const root  = mkBone('shoulder', null,  [0,0,0], null, 0);
+29: const upper = mkBone('upperArm', root,  [0,0,0], null, L1);
+30: const half  = mkBone('elbowHalf', upper,[L1,0,0], null, 0);       // rotates half the elbow angle: keeps volume
+31: const fore  = mkBone('forearm',  upper, [L1,0,0], null, L2/3);
+32: const tw1   = mkBone('twist1',   fore,  [L2/3,0,0], null, L2/3);  // pronation is spread over three bones
+33: const tw2   = mkBone('twist2',   tw1,   [L2/3,0,0], null, L2/3);
+34: const tw3   = mkBone('twist3',   tw2,   [L2/3,0,0], null, 0);
+35: const hand  = mkBone('hand',     tw3,   [0,0,0], null, 0.086);
+36: const B = { root:0, upper:1, half:2, fore:3, tw1:4, tw2:5, tw3:6, hand:7 };
+37: 
+38: const thumbQuat = (() => {
+39:   const x = new V3(0.80,-0.06,0.60).normalize();
+40:   const c = new V3(0.10,-0.25,-0.95);                  // direction the thumb tip travels when it flexes
+41:   const y = c.addScaledVector(x, -c.dot(x)).normalize().negate();
+42:   const z = new V3().crossVectors(x, y);
+43:   return new Quat().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+44: })();
+45: const yaw = a => new Quat().setFromAxisAngle(AY, -a);
+46: const FINGERS = [
+47:   { name:'thumb',  base:[0.018,-0.016,0.022], quat:thumbQuat, fanFix:0, len:[0.046,0.033,0.025], r:0.0105, thumb:true },
+48:   { name:'index',  base:[0.086,0, 0.0300], quat:yaw( 0.15), fanFix: 0.08, len:[0.040,0.024,0.021], r:0.0092 },
+49:   { name:'middle', base:[0.089,0, 0.0095], quat:yaw( 0.04), fanFix: 0.04, len:[0.044,0.027,0.022], r:0.0095 },
+50:   { name:'ring',   base:[0.084,0,-0.0105], quat:yaw(-0.07), fanFix: 0.00, len:[0.040,0.025,0.021], r:0.0089 },
+51:   { name:'pinky',  base:[0.075,0,-0.0295], quat:yaw(-0.21), fanFix:-0.05, len:[0.031,0.019,0.018], r:0.0079 },
+52: ];
+53: for (const F of FINGERS) {
+54:   const b0 = mkBone(F.name+'1', hand, F.base, F.quat, F.len[0]);
+55:   const b1 = mkBone(F.name+'2', b0, [F.len[0],0,0], null, F.len[1]);
+56:   const b2 = mkBone(F.name+'3', b1, [F.len[1],0,0], null, F.len[2]);
+57:   F.bones = [b0,b1,b2];
+[Slice lines 383..448 of 913 readable lines]
+376:   const eg = new THREE.EdgesGeometry(bg), jg = new THREE.SphereGeometry(1, 16, 12);
+377:   const bm = new THREE.MeshStandardMaterial({ color:0xf3f6fb, roughness:0.55, flatShading:true });
+378:   const em = new THREE.LineBasicMaterial({ color:0x11141b 
+... [digest truncated at 8.2 KB]

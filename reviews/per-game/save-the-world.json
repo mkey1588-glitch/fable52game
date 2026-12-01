@@ -1,0 +1,46 @@
+{
+  "slug": "save-the-world",
+  "title": "Save the World",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebAssembly", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "安全屋与街头无缝衔接的Three.js硬核枪战，后处理与程序化音效成色扎实。",
+  "codeReview": {
+    "architecture": "全项目共239个文件（约23.5 MB，68,402行未压缩源码），基于 Three.js r170 与 MeshoptDecoder 构建了模块化 ES 架构（src/main.js、assets.js、physics.js、audio.js、room.js、world.js 等）。渲染采用双 EffectComposer 管线：roomComposer 在安全屋阶段执行 RenderPass + BokehPass 景深与 OutputPass，并将 1600×900 的 screenRT 实时投射到桌面笔记本屏幕；街头阶段切换至 RenderPass + 半分辨率 GTAOPass + UnrealBloomPass + OutputPass，并统一使用 Blender 同款 AgXToneMapping。物理层（src/physics.js）实现了 cell=8 的空间哈希网格 AABB、射线检测与 0.42m 台阶攀爬步进。",
+    "strengths": [
+      "过渡演出与资产管线工程化程度高：安全屋加载时异步预构街头，借助 screenRT 实现从桌面屏幕推进到街头第一人称视角的无缝转场。",
+      "程序化音频与容错设计完善：src/audio.js 内的 Sound 类完全通过 Web Audio API 合成枪声、碎玻璃、金属碰撞、车辆鸣笛与城市底噪；4 个安全屋拟音 WAV 仅作可选增强，catch() 静默降级不阻断主流程。",
+      "具备完善的自适应渲染降级：安全屋 PR_ROOM 上限为 2，街头 PR_GAME 上限为 1.25，触屏设备帧耗时过高时 adapt(dt) 会分档下调像素比、道具剔除距离 cullD 与太阳阴影，并带有 34 处资源销毁与 PointerLock 错误监听。"
+    ],
+    "issues": [
+      "本地镜像缺少 assets/sfx/keys.wav、hop.wav、send.wav、done.wav 四个拟音资源，触发 4 次 404 控制台报错。",
+      "街头开启 GTAOPass、UnrealBloomPass 与 PCFSoftShadowMap 后本地试玩帧率为 35 FPS，中低端核显仍有明显渲染压力；同时缺少 visibilitychange 切屏自动暂停（hasVisibilityPause=false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测 35 FPS，pixelDiffPct 达 90.49%，nonBlankPct 为 80.24%，无 pageErrors，仅存在 4 个安全屋拟音 WAV 的 404 资源告警，不影响进入核心街区战斗。",
+    "visualAndHud": "01_initial.png 呈现昏暗砖墙安全屋桌面构图：墙上贴着标有 THE BAG、ROOF、BRIDGE、BUS STOP、18 MEN 与 BOSS 红圈连线的手绘战术地图和宝丽来照片，桌上摆有 AK 步枪、钞票、像素小人与笔记本电脑，画面中央 CLICK TO START 与底部 CREDITS 字样清晰；02_active.png 镜头平滑推进至笔记本屏幕特写（Good. Who am I sending in? / Type your name 输入框与屏幕边框上的小人模型），构图沉浸感强、可读性极佳。",
+    "gameplayAndFeel": "从安全屋接单、输入代号并听取简报，到推进进入街头突破 18 名敌人、过桥取包并撤回公交站的闭环完整；搭配击中/爆头反馈、慢动作击杀演出与动态车辆交通，街区动作手感稳健，但 35 FPS 下快速转身略显吃重。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 assets/sfx/ 下缺失的 4 个 WAV 拟音文件，或在 fetch 失败时回退至 Sound 类内建的 Web Audio 合成短音。",
+      "为 desktop 端补充 visibilitychange 页面失焦暂停逻辑，避免切出标签页后敌人继续行动或计时器（M.limit）空耗。"
+    ],
+    "midTermP1": [
+      "为桌面端增加渲染质量档位开关（允许单独关闭或降低 GTAOPass 采样数），将主流核显帧率从 35 FPS 提升至稳定 60 FPS。",
+      "丰富安全屋任务简报板的交互细节与关卡间装备/武器微调选项，强化重复游玩动机。"
+    ],
+    "longTermP2": [
+      "引入更丰富的街区任务类型（护送、限时拆弹、载具拦截）与多街区流式加载，拓展为完整章节制低多边形战术射击作品。"
+    ]
+  }
+}

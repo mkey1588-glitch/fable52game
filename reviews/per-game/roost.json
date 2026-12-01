@@ -1,0 +1,47 @@
+{
+  "slug": "roost",
+  "title": "Roost",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受 Claude Artifact 反爬与鉴权门控阻断，离线镜像无源码且本地试玩完全白屏失活。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/ 沙盒框架，离线抓取阶段即被 Cloudflare 人机验证与 SPA 身份鉴权拦截（manifest.status 为 blocked_antibot）。静态代码分析确认本地无可运行源码（staticAnalysis.fileCount 为 0、totalBytes 为 0），code-digests/roost.txt 亦记录无本地可审计代码。",
+    "strengths": [
+      "从目录元信息可见原创意聚焦于短时多轮提示词（5 条提示词 15 分钟）生成的 3D 越野摩托竞速概念（3 条赛道、AI 对手、氮气与车把视角）。"
+    ],
+    "issues": [
+      "严重依赖闭源平台鉴权与反爬保护：离线镜像缺少核心 HTML/JS 游戏产物，触发 /api/frame/、/api/account、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 等 6 处本地 404 请求。",
+      "本地沙盒下完全不可运行，无法对物理碰撞、渲染管线或音频合成开展任何有效代码评审。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 为 0，isBlank 判定为 true，pixelDiffPct 仅为 2.39%，并伴随控制台 404 错误与 6 条本地路径缺失记录。",
+    "visualAndHud": "观察 01_initial.png 与 02_active.png，首帧仅呈现 Claude 平台默认的「Page not found」404 居中提示页面与「Go back home」按钮；交互后 02_active.png 退化为纯白背景左上角孤零零一行「Not found」文本，未渲染任何 3D 赛车场景或 HUD 界面。",
+    "gameplayAndFeel": "由于反爬门控与外部框架失效，试玩过程中未能进入游戏主界面，无法体验或评估其所宣称的 3 条越野赛道、AI 竞争、氮气加速及车把第一人称视角手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Claude Artifact 内的单文件/构建源码导出并托管至无鉴权壁垒的公开静态站点（如 GitHub Pages 或独立仓库），解除反爬与登录拦截。",
+      "在公开构建产物后补齐本地离线自包含校验，确保核心资源零 404。"
+    ],
+    "midTermP1": [
+      "基于公开可运行版本补齐本地试玩遥测（FPS、dtClamp、触控/键盘响应）与 Web Audio 引擎/沙石飞溅音效。"
+    ],
+    "longTermP2": [
+      "建立标准化的 Artifact 导出与静态打包发布流，避免优秀 AI 创意原型因宿主平台权限策略变动而长期失效。"
+    ]
+  }
+}

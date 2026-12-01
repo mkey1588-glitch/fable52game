@@ -1,0 +1,55 @@
+{
+  "slug": "cozy-bakery",
+  "title": "Cozy Bakery",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Web Audio API",
+    "WebRTC",
+    "WebSocket"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "葡萄牙风情十足的 3D 手绘描边合作厨房佳作，13 个特色关卡与丝滑本地双厨玩法离线即可畅玩。",
+  "codeReview": {
+    "architecture": "全作共 23 个文件（24.0MB），核心逻辑位于可读性良好的 Vite 构建脚本 assets/index-0LSZw5V0.js（1.0MB，4749行），并按需懒加载 PeerJS/WebRTC 封装模块 assets/bundler-H-oXtcb1.js（84.7KB）。关卡配置 _v 数组完整定义了 13 座葡萄牙地标厨房（圣乔治城堡、贝伦塔、卡帕里卡海滩、辛特拉、塞图巴尔、埃里塞拉、大耶稣像、卡斯凯什、商业广场、粉红街、圣胡斯塔升降机、LX Factory、波尔图里贝拉），并内嵌 11 首风格各异的 MP3 原声配乐（bossa.mp3、cider.mp3 等）与 Caprasimo/Shantell Sans 定制字体。",
+    "strengths": [
+      "线上联机模块采用动态按需导入（import('./bundler-H-oXtcb1.js')），不会阻塞本地单人双控与同屏多人流程启动。",
+      "资源释放管理严谨（disposeCount=99），在 Three.js 场景中实现了明快统一的卡通着色、硬朗黑色外轮廓描边与葡萄牙蓝白瓷砖（Azulejo）美术风格。",
+      "单人游玩创新性地支持 Tab 键切换两位厨师分工协作，同时兼容本地同屏 4 人（双键盘+手柄）与 5 字母房间码零账号在线联机。"
+    ],
+    "issues": [
+      "因捆绑 PeerJS 信令/WebRTC 联机逻辑，被运行状态标记为 needs_backend_or_media，离线环境下“Play together”远程房间无法建立连接。",
+      "静态分析显示 hasLocalStorage=false，且 11 首 MP3 音频累计体积超 21MB，对首次加载带宽和无持久化本地进度存档造成一定负担。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管本地运行状态标注为 needs_backend_or_media，但本地 Chrome 实测单人故事模式已顺利进入首关，全程稳定 60 FPS，像素变化率 pixelDiffPct 高达 99.91%，非空白率 100%，0 控制台报错、0 页面异常、0 本地 404。",
+    "visualAndHud": "01_initial.png 极具美术辨识度：暖橘暮色下的里斯本四月二十五日大桥与远景大耶稣像作为动态 3D 背景，蓝白瓷砖纹样填充的“Cozy Bakery”主标题、手绘感气泡卡片按钮与右下角音乐音量滑块层次分明；02_active.png 成功切入第一关“Castelo de São Jorge — Pão quente”微缩城堡厨房，石砌城垛、红瓦柴火烤炉、蓝白地砖与两位戴高帽的小厨师轮廓清晰锐利，舞台可读性极佳。",
+    "gameplayAndFeel": "从驾驶玩具小飞机掠过微缩里斯本降落关卡，到进入厨房执行拿取、揉面、烘焙、上菜与洗碗循环，且后期关卡融合了涨潮、电车穿行、海鸥偷吃与双层传送带等机制，单人与本地多人皆具备极高的趣味密度与节奏张力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为音频曲库实行按关卡动态流式加载或压缩转码（如 Ogg/AAC 小体积格式），将首屏静态资源体量从 24MB 大幅瘦身。",
+      "增加 localStorage 本地存档支持，确保离线环境下关卡星级（pastéis de nata 评价）与解锁进度可跨刷新保留。"
+    ],
+    "midTermP1": [
+      "在“Play together”界面明确检测离线/信令不可达状态并给出友好提示，同时引导使用本地双键盘/手柄同屏合作。",
+      "增加厨房内小厨师操作动作与食材状态的图标悬浮提示，降低首次接触复杂复合菜品（如 francesinha）的记忆门槛。"
+    ],
+    "longTermP2": [
+      "开放自定义厨房布局编辑器或无尽营业挑战模式，进一步放大 13 套厨具与菜谱系统的组合价值。",
+      "补全移动端竖/横屏自适应虚拟摇杆与抛投辅助线，兑现全平台便携派对体验。"
+    ]
+  }
+}

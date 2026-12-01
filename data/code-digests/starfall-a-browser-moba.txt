@@ -1,0 +1,187 @@
+=== CODE DIGEST: starfall-a-browser-moba ===
+Files: 2 | Total Bytes: 2064826 (2016.4 KB) | Lines: 10437 | Minified: false
+Engines: Three.js, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=166, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=37, eval=false
+File Tree (top 25): index.html (2006.8KB), __origin__/api/comments (9.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:         function say(text, isError) {
+26:         function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+27:         function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+28:         function playUi(kind) {
+31:         function fmtNum(n) {
+34:         function esc(s) {
+39:         function avatarColor(name) {
+57:         function notifyStats() {
+62:         function initAnalyticsAndCounter() {
+120:         function extractMatchTag(resultEl) {
+145:         function openGuestbook(rootEl, matchTag) {
+225:           function updateHeadMeta() {
+235:           function setStatus(msg, tone) {
+254:           function officialBadge(item) {
+258:           function renderReply(r, mainId, byId) {
+281:           function renderCard(c) {
+324:           function renderList(items, total) {
+342:           function loadComments() {
+363:           function submitMainComment() {
+526:           function renderAdminBar() {
+559:           function closeDialog() {
+570:           function onKeyCapture(ev) {
+594:         function createMenuButton(onClick) {
+603:           function syncPill() {
+613:         function enhanceHome(homeEl) {
+633:           function syncStatsBar() {
+655:         function enhanceResult(resultEl) {
+669:         function scanScreens() {
+678:         function bootPlugin() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 10128 readable lines]
+--- [index.html <script #1>] (4 lines, skipped 0 minified lines) ---
+1: 
+2:       // 以 /moba（无尾斜杠）访问时补上斜杠，保证相对资源路径正确
+3:       if (/\/moba$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+4:     
+--- [index.html <script #2>] (9446 lines, skipped 50 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,H7=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 
+7: 				varying vec3 vWorldDirection;
+8: 
+9: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+10: 
+11: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+12: 
+13: 				}
+14: 
+15: 				void main() {
+16: 
+17: 					vWorldDirection = transformDirection( position, modelMatrix );
+18: 
+19: 					#include <begin_vertex>
+20: 					#include <project_vertex>
+21: 
+22: 				}
+23: 			`,fragmentShader:`
+24: 
+25: 				uniform sampler2D tEquirect;
+26: 
+27: 				varying vec3 vWorldDirection;
+28: 
+29: 				#include <common>
+30: 
+31: 				void main() {
+32: 
+33: 					vec3 direction = normalize( vWorldDirection );
+34: 
+35: 					vec2 sampleUV = equirectUv( direction );
+36: 
+37: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+38: 
+39: 				}
+41: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+42: #endif`,TE=`#ifdef USE_ALPHAHASH
+43: 	const float ALPHA_HASH_SCALE = 0.05;
+44: 	float hash2D( vec2 value ) {
+45: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+46: 	}
+47: 	float hash3D( vec3 value ) {
+48: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+49: 	}
+50: 	float getAlphaHashThreshold( vec3 position ) {
+51: 		float maxDeriv = max(
+52: 			length( dFdx( position.xyz ) ),
+53: 			length( dFdy( position.xyz ) )
+54: 		);
+55: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+56: 		vec2 pixScales = vec2(
+57: 			exp2( floor( log2( pixScale ) ) ),
+58: 			exp2( ceil( log2( pixScale ) ) )
+59: 		);
+60: 		vec2 alpha = vec2(
+61: 			hash3D( floor( pixScales.x * position.xyz ) ),
+62: 			hash3D( floor( pixScales.y * position.xyz ) )
+[Slice lines 4253..4318 of 10128 readable lines]
+4260:   vec3 objectNormal = skinnedNormal;
+4261:   vec4 worldPosition = vec4(skinnedPos, 1.0);
+4262:   // 环境染色在顶点采一次就够(贴图 1 米一个 texel)；vObj.w = 离地高度(冷边在脚底渐隐)
+4263:   vLt = kitLightTint(skinnedPos.xz);
+4264:   vObj = vec4(position, skinnedPos.y);
+4265:   vObjN = normal;
+4266:   ${Df}
+4267:   vNormal = normalize(transformedNormal);
+4268: }
+4269: `,gL=`
+4270: void unitPattern(int id, vec2 q, float t, out float tone, out float edge, out float glowMul) {
+4271:   tone = 1.0;
+4272:   edge = 0.0;
+4273:   glowMul = 1.0;
+4274:   if (id == 1) {
+4275:     // 鳞 / 甲片：错排的圆弧鳞。根部被上一排压住(暗)，下缘翘起(亮边)，逐片明暗略有不同
+4276:     float row = floor(q.y);
+4277:     float x = q.x + 0.5 * mod(row, 2.0);
+4278:     vec2 f = vec2(fract(x) - 0.5, q.y - row);
+4279:     float d = length(vec2(f.x, (f.y - 0.62) * 0.86)) / 0.6;
+4280:     float inside = 1.0 - smoothstep(0.84, 1.0, d);
+4281:     tone = (0.86 + 0.24 * hash12(vec2(floor(x), row))) * mix(0.78, 1.08, 1.0 - f.y);
+4282:     tone = mix(0.58, tone, inside);
+4283:     edge = smoothstep(0.55, 0.84, d) * inside * step(f.y, 0.62);
+4284:   } else if (id == 2) {
+4285:     // 岩层：被低频噪声扭曲的水平层理，层间一道暗缝，层的上沿受光
+4286:     float y = q.y + (vnoise(q * 0.35) - 0.5) * 1.3;
+4287:     float fy = fract(y);
+4288:     tone = (0.84 + 0.3 * hash12(vec2(floor(y), 3.0))) * (0.94 + 0.12 * vnoise(q * 2.3));
+4289:     tone *= 1.0 - 0.32 * (1.0 - smoothstep(0.0, 0.1, fy));
+4290:     edge = smoothstep(0.8, 0.98, fy) * 0.5;
+4291:   } else if (id == 3) {
+4292:     // 毛笔触：顺着毛向(物体空间的竖直方向)拉长的明暗条
+4293:     float n = vnoise(vec2(q.x * 3.2, q.y * 0.55));
+4294:     float n2 = vnoise(vec2(q.x * 7.0 + 3.7, q.y * 1.1 + 1.3));
+4295:     tone = 0.8 + 0.3 * n + 0.16 * (n2 - 0.5);
+4296:     edge = smoothstep(0.62, 0.9, n) * 0.25;
+4297:   } else if (id == 4) {
+4298:     // 织纹：经纬交替的方格，每格一根鼓起的线
+4299:     vec2 c = floor(q);
+4300:     vec2 f = fract(q);
+4301:     float odd = mod(c.x + c.y, 2.0);
+4302:     float u = mix(f.y, f.x, odd);
+4303:     float v = mix(f.x, f.y, odd);
+4304:     tone = (0.9 + 0.16 * sin(u * 3.14159)) * (0.9 + 0.1 * smoothstep(0.0, 0.14, v) * smoothstep(1.0, 0.86, v));
+4305:   } else if (id == 5) {
+4306:     // 树皮：竖向的沟槽，被噪声扭弯
+4307:     float w = vnoise(q * vec2(0.6, 0.25)) * 2.2;
+4308:     float r = abs(fract(q.x + w) - 0.5) * 2.0;
+4309:     tone = (0.9 + 0.22 * vnoise(q * vec2(2.0, 0.7))) * (1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.32, r)));
+4310:     edge = smoothstep(0.7, 1.0, r) * 0.3;
+4311:   } else if (id == 6) {
+4312:     // 熔纹：暗壳 + 缓慢流动、明灭的发光裂纹
+4313:     vec2 fl = vec2(t * 0.05, t * 0.08);
+4314:     float n = vnoise(q * 0.9 + fl);
+4315:     float n2 = vnoise(q * 1.9 - fl * 1.7 + 5.2);
+4316:     float r = abs(n - 0.5) * 2.0 + abs(n2 - 0.5) * 0.6;
+4317:     float crack = 1.0 - smoothstep(0.04, 0.26, r);
+4318:     float pulse = 0.72 + 0.28 * sin(t * 1.7 + n2 * 9.0);
+4319:     tone = mix(0.14, 1.0, crack);
+4320:     glowMul = crack * pulse;
+4321:   } else if (id == 7) {
+4322:     // 翼脉 / 叶脉：主脉 + 斜向细支脉
+4323:     float v1 = 1.0 - smoothstep(0.0, 0.1, abs(fract(q.x) - 0.5));
+4324:     float v2 = 1.0 - smoothstep(0.0, 0.07, abs(fract(q.y * 2.0 + abs(fract(q.x) - 0.5) * 2.4) - 0.5));
+[Slice lines 10063..10128 of 10128 readable lines]
+636:             var pvTxt = state.pv != null ? fmtNum(state.pv) : '…';
+637:             var cmtPart = state.totalComments != null
+638:               ? '<span class="sf-home__stats-dot"></span><span class="sf-home__stats-item">玩家留言 <b>' + fmtNum(state.totalComments) + '</b> 条</span>'
+639:               : '';
+640:             statsBar.innerHTML = STAR_ICON +
+641:               '<span class="sf-home__stats-item">已有 <b>' + uvTxt + '</b> 位召唤师来战</span>' +
+642:               '<span class="sf-home__stats-dot"></span>' +
+643:               '<span class="sf-home__stats-item">累计访问 <b>' + pvTxt + '</b> 次</span>' +
+644:               cmtPart;
+645:           }
+646:           syncStatsBar();
+647:           statsSubscribers.add(syncStatsBar);
+648:           statsBar.addEventListener('click', function () { openGuestbook(rootEl, ''); });
+649: 
+650:           var footEl = homeEl.querySelector('.sf-home__fo
+... [digest truncated at 8.2 KB]

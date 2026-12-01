@@ -1,0 +1,92 @@
+=== CODE DIGEST: save-the-world ===
+Files: 239 | Total Bytes: 24067496 (23503.4 KB) | Lines: 68402 | Minified: false
+Engines: Three.js (170), WebAssembly, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=false, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=34, resize=true, visibilityPause=false, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (9.8KB), __origin__/https:/save-the-world-fable.vercel.app/2d63cd36-277c-436b-9ea0-e0b496bd4032 (357.2KB), __origin__/https:/save-the-world-fable.vercel.app/b3b04b7a-02c9-476a-b272-50fe47a0320f (289.8KB), assets/acg/Door001/Door001_1K-JPG_Color.jpg (33.1KB), assets/acg/Door001/Door001_1K-JPG_NormalGL.jpg (27.3KB), assets/acg/Door001/Door001_1K-JPG_Opacity.jpg (17.0KB), assets/acg/Door001/Door001_1K-JPG_Roughness.jpg (46.4KB), assets/acg/Facade001/Facade001_1K-JPG_Color.jpg (29.5KB), assets/acg/Facade001/Facade001_1K-JPG_Metalness.jpg (31.0KB), assets/acg/Facade001/Facade001_1K-JPG_NormalGL.jpg (25.1KB), assets/acg/Facade001/Facade001_1K-JPG_Roughness.jpg (23.3KB), assets/acg/Facade006/Facade006_1K-JPG_Color.jpg (30.9KB), assets/acg/Facade006/Facade006_1K-JPG_Metalness.jpg (25.3KB), assets/acg/Facade006/Facade006_1K-JPG_NormalGL.jpg (23.5KB), assets/acg/Facade006/Facade006_1K-JPG_Roughness.jpg (20.0KB), assets/acg/Facade018A/Facade018A_1K-JPG_Color.jpg (45.2KB), assets/acg/Facade018A/Facade018A_1K-JPG_NormalGL.jpg (66.4KB), assets/acg/Facade018A/Facade018A_1K-JPG_Roughness.jpg (51.6KB), assets/acg/ManholeCover007/ManholeCover007_1K-JPG_Color.jpg (27.2KB), assets/acg/ManholeCover007/ManholeCover007_1K-JPG_NormalGL.jpg (16.2KB), assets/acg/ManholeCover007/ManholeCover007_1K-JPG_Opacity.jpg (3.8KB), assets/acg/ManholeCover007/ManholeCover007_1K-JPG_Roughness.jpg (20.3KB), assets/models/barrel_03/barrel_03.bin (15.8KB), assets/models/barrel_03/barrel_03.gltf (4.4KB), assets/models/barrel_03/textures/barrel_03_arm_1k.jpg (49.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: export const A = { tex: {}, models: {}, acg: {}, veh: {}, ak: null, sky: null, soldier: null, skySun: new THREE.Vector3(0, 0.4, 1) };
+9: const TEX = ['asphalt_02', 'red_laterite_soil_stones', 'interlocking_concrete_pavers', 'concrete_block_wall', 'concrete_wall_008', 'concr
+13: const MODELS = ['plastic_monobloc_chair_01', 'portable_generator', 'plastic_jerrycan', 'old_tyre', 'concrete_road_barrier', 'plastic_cra
+16: const ACG = { Door001: ['Color', 'Opacity', 'NormalGL', 'Roughness'], ManholeCover007: ['Color', 'Opacity', 'NormalGL', 'Roughness'],
+20: const VEH = ['danfo', 'keke', 'camry', 'townbus'];
+24: function findSun(t) {
+38: const ROOM = { tex: ['concrete_block_wall', 'concrete_wall_008', 'concrete_floor_worn_001'],
+44: const gltf = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+46: export async function loadAssets(onProgress, part) {
+51:   const tick = () => onProgress && onProgress(++done / total);
+57:   const loadT = (url, srgb) => tl.loadAsync(url).then(t => {
+93: export function pbr(name, rx = 1, ry = 1, extra = {}) {
+101: export function pbrWorld(name, size, extra = {}) {
+2: export class Sound {
+7: export function M(color, rough = 0.85) {
+14: const GEO = {
+25: function mesh(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
+34: function kit() {
+40:   const R = (a, b, d, r) => new RoundedBoxGeometry(a, b, d, 3, r);
+41:   const cyl = (r, len) => { const g = new THREE.CylinderGeometry(r, r, len, 14); g.rotateX(Math.PI / 2); return g; };
+48: export function makeGun() {
+72: export function makeHuman(o = {}) {
+105:   const h = { root, hips, torso, head, armL, elL, armR, elR, legL, knL, legR, knR, phase: Math.random() * 6, gun: null, aim: null };
+114: export function animHuman(h, dt, speed, pitch = 0) {
+5: const TINTS = [0x7c818c, 0x6f7c92, 0x8b7d6c, 0x77777a, 0x808c80]; // dark clothes, but you can still see the men
+8: class Enemy {
+110: export class Enemies {
+5: export class FX {
+34: const game = { scene, camera, renderer, props: [], physics: new Physics(), sound: new Sound(), state: 'room', time: 0, clock: 0, charact
+38: function buildStreet() {
+48:   const std = (c, r = 0.7) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+50:   function prop(parts, glowColor) {
+86: const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v);
+88: function setMission(i) {
+101: function resize() {
+110: const PR_ROOM = Math.min(devicePixelRatio, 2), PR_GAME = Math.min(devicePixelRatio, 1.25);
+111: function setPR(v) { if (renderer.getPixelRatio() === v) return; renderer.setPixelRatio(v); composer.setPixelRatio(v); roomComposer.setP
+115: function adapt(dt) {
+127: function toast(text, dur = 2.4) { $('toast').textContent = text; $('toast').style.opacity = 1; toastT = dur; }
+163: const OBJ = [
+167: const BACK = ['Bring the bag back to the bus stop', 'Back over the bridge. They will not let it go.'];
+169: function objective() {
+176: const bossOf = () => game.enemies.list.find(e => e.boss);
+178: function target() {
+191: function updateHud(dt) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1140 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+--- [src/assets.js] (126 lines, skipped 0 minified lines) ---
+1: import * as THREE from 'three';
+2: import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+3: import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+4: import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+5: 
+6: // Scanned textures and sky from Poly Haven (CC0), character from the three.js examples.
+7: export const A = { tex: {}, models: {}, acg: {}, veh: {}, ak: null, sky: null, soldier: null, skySun: new THREE.Vector3(0, 0.4, 1) };
+8: 
+9: const TEX = ['asphalt_02', 'red_laterite_soil_stones', 'interlocking_concrete_pavers', 'concrete_block_wall', 'concrete_wall_008', 'concrete_floor_worn_001', 'rusty_corrugated_iron', 'wood_table_001',
+10:   'peeling_painted_wall', 'painted_plaster_wall', 'yellow_plaster', 'blue_plaster_weathered', 'red_plaster_weathered', 'beige_wall_001', 'worn_mossy_plasterwall', 'white_plaster_rough_01', 'damaged_plaster',
+11:   'painted_metal_shutter', 'rusty_metal_shutter', 'worn_shutter', 'rusted_shutter', 'container_side', 'box_profile_metal_sheet', 'dirty_concrete'];
+12: // realistic props (Poly Haven, CC0)
+13: const MODELS = ['plastic_monobloc_chair_01', 'portable_generator', 'plastic_jerrycan', 'old_tyre', 'concrete_road_barrier', 'plastic_crate_01', 'plastic_crate_02', 'trashbag', 'barrel_03', 'metal_trash_can',
+14:   'cardboard_box_01', 'covered_car', 'utility_box_01', 'power_box_01', 'wooden_crate_02', 'plastic_bottle_gallon'];
+15: // decals and tower fronts (ambientCG, CC0): name -> maps to load
+16: const ACG = { Door001: ['Color', 'Opacity', 'NormalGL', 'Roughness'], ManholeCover007: ['Color', 'Opacity', 'NormalGL', 'Roughness'],
+17:   Facade006: ['Color', 'NormalGL', 'Roughness', 'Metalness'], Facade001: ['Color', 'NormalGL', 'Roughness', 'Metalness'], Facade018A: ['Color', 'NormalGL', 'Roughness'] };
+18: 
+19: // vehicles (Sketchfab, CC-BY, credits in CREDITS.md)
+20: const VEH = ['danfo', 'keke', 'camry', 'townbus'];
+21: const vehGlass = new THREE.MeshPhysicalMaterial({ color: 0x0b0f12, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.84, envMapIntensity: 1.6 });
+22: 
+23: // Direction of the brightest spot in the sky image.
+24: function findSun(t) {
+25:   const { data, width: w, height: h } = t.image;
+26:   let best = -1, bu = 0.5, bv = 0.7;
+27:   for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+28:     const i = (y * w + x) * 4;
+29:     const l = THREE.DataUtils.fromHalfFloat(data[i]) + THREE.DataUtils.fromHalfFloat(data[i + 1]) + THREE.DataUtils.fromHalfFloat(data[i + 2]);
+30:     if (l > best) { best = l; bu = (x + 0.5) / w; bv = 1 - (y + 0.5) / h; }
+31:   }
+32:   const phi = (bu - 0.5) * Math.PI * 2, th = (bv - 0.5) * Math.PI;
+33:   return new THREE.V
+... [digest truncated at 8.2 KB]

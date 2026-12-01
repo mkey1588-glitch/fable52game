@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Play Game — fable52.games Local Mirror</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/public/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+        <span>fable52<span class="brand-accent">.games</span></span>
+        <span class="brand-pill">LOCAL MIRROR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/#games" class="nav-link">← All Games</a>
+        <a href="/reviews" class="nav-link">评测总览 (112)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="play-shell">
+    <div id="loading" class="panel-card">Loading game details...</div>
+    <div id="content" class="hidden">
+      <header>
+        <p class="mono" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-amber);margin:0 0 0.4rem;" id="g-model">Claude Fable 5.2</p>
+        <h1 style="margin:0;font-size:clamp(1.75rem,3vw,2.4rem);letter-spacing:-0.02em;" id="g-title">Title</h1>
+        <p style="margin:0.5rem 0 0;color:var(--color-mute);max-width:52rem;line-height:1.55;" id="g-tagline"></p>
+        <div class="meta-pills" id="g-meta"></div>
+      </header>
+
+      <div class="play-tabs" id="play-tabs">
+        <button class="play-tab active" data-tab="play">Play Game</button>
+        <button class="play-tab" data-tab="made">How It's Made</button>
+        <button class="play-tab" data-tab="source">Inspect Source Code</button>
+        <button class="play-tab" data-tab="review">代码评审与迭代 (Review &amp; Roadmap)</button>
+      </div>
+
+      <!-- Tab 1: Play -->
+      <section id="tab-play">
+        <div class="viewport-frame" id="viewport-frame">
+          <iframe id="game-iframe" class="hidden" allow="fullscreen; autoplay; gamepad; camera; microphone" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals"></iframe>
+          <div class="launch-overlay" id="launch-overlay">
+            <div class="launch-inner">
+              <h2 style="margin:0 0 0.5rem;" id="overlay-title"></h2>
+              <p style="margin:0 0 1.25rem;color:var(--color-mute);font-size:0.9rem;" id="overlay-controls"></p>
+              <button type="button" class="btn-primary" id="btn-launch">Click to Launch Local Game</button>
+              <button type="button" class="btn-primary hidden" id="btn-launch-v2" style="margin-left:0.6rem;background:linear-gradient(135deg,#10b981,#059669);color:#04130d;">Launch Iterated V2 ⚡</button>
+              <p class="mono" style="margin:0.9rem 0 0;font-size:0.72rem;color:var(--color-mute);" id="overlay-note"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar" id="action-bar">
+          <button type="button" class="action-btn" id="btn-fullscreen">Fullscreen</button>
+          <button type="button" class="action-btn" id="btn-restart">Restart Game</button>
+          <button type="button" class="action-btn hidden" id="btn-play-v2">Play Iterated V2 ⚡</button>
+          <a class="action-btn" id="btn-download-html" href="#">Download .html</a>
+          <a class="action-btn" id="btn-standalone" href="#" target="_blank">Open Standalone</a>
+          <a class="action-btn hidden" id="btn-standalone-v2" href="#" target="_blank">Open V2 Standalone</a>
+          <a class="action-btn hidden" id="btn-open-original" href="#" target="_blank" rel="noopener noreferrer">Open Original</a>
+          <button type="button" class="action-btn" id="btn-like">Like <span id="like-count">0</span></button>
+          <a class="action-btn" id="btn-next-game" href="#">Next Game →</a>
+          <span class="mono" style="margin-left:auto;font-size:0.75rem;color:var(--color-mute);" id="author-credit"></span>
+        </div>
+
+        <div class="panel-card prose-block" id="about-section"></div>
+        <div class="panel-card prose-block hidden" id="guide-section"></div>
+      </section>
+
+      <!-- Tab 2: How It's Made -->
+      <section id="tab-made" class="hidden">
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <span class="mono" style="font-size:0.8rem;color:var(--color-amber);" id="prompt-header">prompt.md</span>
+            <button type="button" class="action-btn" id="btn-copy-prompt">Copy Prompt</button>
+          </div>
+          <pre class="code-viewer" id="prompt-body" style="white-space:pre-wrap;"></pre>
+        </div>
+        <div class="panel-card prose-block" id="faq-section"></div>
+      </section>
+
+      <!-- Tab 3: Source Code -->
+      <section id="tab-source" class="hidden">
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span class="mono" style="font-size:0.82rem;color:var(--color-amber);">Mirrored Files:</span>
+              <select id="source-file-select" class="select-dark"></select>
+              <span class="mono" style="font-size:0.75rem;color:var(--color-mute);" id="source-file-meta"></span>
+            </div>
+            <a class="action-btn" id="btn-download-raw" href="#">Download Selected</a>
+          </div>
+          <pre class="code-viewer" id="source-code-pre">Loading source...</pre>
+        </div>
+      </section>
+
+      <!-- Tab 4: Code Review, Playtest & Iteration Roadmap -->
+      <section id="tab-review" class="hidden">
+        <div id="review-container" class="panel-card">Loading review data...</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>fable52.games Local Mirror — Offline-ready game archive, playtest telemetry &amp; source audit.</p>
+  </footer>
+
+  <script src="/public/play.js" type="module"></script>
+</body>
+</html>

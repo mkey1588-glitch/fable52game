@@ -1,0 +1,59 @@
+{
+  "slug": "last-return",
+  "title": "Last Return",
+  "categories": [
+    "explore",
+    "horror",
+    "procedural"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "GLSL ES 3.00",
+    "Canvas 2D",
+    "Web Audio API",
+    "WebSocket",
+    "WebRTC"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "原生WebGL2激光点云与盲眼声学猎手精密咬合的硬核恐怖工程标杆之作。",
+  "codeReview": {
+    "architecture": "尽管单文件 index.html 体积达 3,904.6 KB（32,443 行未混淆源码，构建版本 1.39.0），其内部由 build.js 按严格模块化结构打包了 00-config.js 至 13-start.js 共 36 个以上清晰注释的源文件及设计的房间、物件与生物定义（静态分析误判含 Three.js，实查 06-renderer.js 为手写原生 WebGL2 渲染管线）。核心渲染中所有实体仅以纯黑深度缓冲遮挡背景，可见世界全由 20 字节步长环形缓冲区（POINT_STRIDE_BYTES = 20）与 GLSL ES 3.00 着色器（POINT_VERTEX_SHADER 支持 4 套色板、距离衰减、受干扰坐标抖动 uInterference 与点寿命淡出）驱动；03-levelgen.js 在 512x512 网格构建固定站 Kessel-9 及种子随机地下设施；08-hollow.js 与 08-director.js 实现盲眼声学猎手五态 AI（钻通风管、顶棚活板门、砸门、被激光束激怒与减速）；07-audio.js 纯程序化合成柴油发电机、升降机电机、脚步声与 3D 空间音效；11-together.js 与 11-voice.js 更内置了 30Hz/10Hz WebSocket 联机同步与语音通信系统。",
+    "strengths": [
+      "工程规范堪称网页端硬核独立游戏典范：固定时间步长、dt 钳位、DPR 上限限制、Pointer Lock 异常容错、失焦保护、横屏触屏双摇杆与多档画质/难度预设一应俱全。",
+      "点云视觉、声学机制与恐怖玩法完美统一：“激光扫描照亮环境的同时也会吸引并激怒怪物”迫使玩家在黑暗中权衡每一次扫描、冲刺、下蹲与开关门时机，极具系统深度。",
+      "几乎零外部资产依赖，连发电机轰鸣、多材质地面脚步声与 3D 空间方位反馈均通过 Web Audio API 节点网络实时合成。"
+    ],
+    "issues": [
+      "页面静态引入了外部 Google Fonts（https://fonts.googleapis.com），在离线或网络受限地区会导致字体请求阻塞或退化为系统默认字体。",
+      "静态分析未检测到常规全局 resize 监听器与 WebGL 资源 disposeCount，需注意长时间多局重开时的缓冲区管理及 webglcontextlost 恢复机制。",
+      "在 02_active.png 刚进入电梯、点云数量尚不多（974 个点）时桌面端实测帧率为 56 FPS（未跑满 60），后续深入复杂多室区域积累上万个点云后存在一定 GPU 点精灵填充率压力。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩稳定运行，存在 3 个 Canvas（主画布 1280x720），帧率 56 FPS，非空白像素占比 47.68%，点击“BEGIN DESCENT”进入游戏后像素变化率 diffPct 为 48.72%；全程零 Console Error、零 Page Error 与本地 404。",
+    "visualAndHud": "01_initial.png 的主界面极具冷战地下勘探工业档案质感：左侧粗犷白字“LAST RETURN”配实时背景激光点云扫描动画、4 档威胁等级与“Kessel-9 / Uncharted annex”地图选择，右侧“FIELD CARD”键位速查表与画质滑块排版如军工技术手册般清晰。点击开始后 02_active.png 置身于漆黑的地下电梯井内，唯有手持扫描仪发射的圆形点云（蓝白距离梯度与橙色门框高光）勾勒出空间轮廓，右下角低多边形扫描仪带橙色发光透镜，左上角“WORK ORDER 4471-B”工单目标（SPOOLS 0/3、MAINS OFF、NO KEYCARD）清晰易读且毫不破坏黑暗压迫感。",
+    "gameplayAndFeel": "氛围极度窒息且机制自洽：左键持续喷涂点云、中键/F 发出强力但高噪音的广域全向扫描（Full Sweep）、1/2/3 或滚轮调节光束宽度、C 潜行降噪、Tab 查看地图、V 切换点云色板。配合精准的音频提示与非线性可重玩种子地牢，紧张节奏与探索回报俱佳；高密度点云下稍显吃性能，建议在低端设备调低 Quality 档位。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Google Fonts 字体文件本地内嵌（或替换为系统等宽/无衬线字体栈），实现彻底的 100% 离线可玩，消除外部 CDN 请求隐患。",
+      "补充标准 window resize 与 webglcontextlost 恢复事件处理，并在高点云密度时增加根据帧率动态调节点云上限或点径的自适应开关。"
+    ],
+    "midTermP1": [
+      "部署公开可用的 WebSocket 中继服务器，并在标题页面向普通玩家开放“一键创建/搜索联机大厅”，充分发挥内置 11-together.js 与语音联机的巨大潜力。",
+      "新增教学靶场或“安全探测模式（Survey only）”下的阶段引导，降低新手初次面对纯黑点云迷向与潜行机制的上手门槛。"
+    ],
+    "longTermP2": [
+      "将源码内置的工坊系统（03-workshop-rooms.js、04-workshop-creatures.js）包装为可视化的浏览器端关卡/怪物编辑器，支持导出分享 JSON 模组。",
+      "拓展更多随机设施主题（如淹水反应堆、深井矿道）与差异化声学怪物变体，丰富长线重玩体验。"
+    ]
+  }
+}

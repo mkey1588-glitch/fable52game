@@ -1,0 +1,51 @@
+{
+  "slug": "sugar-vs-ants-a-picnic-tower-defense",
+  "title": "Sugar vs. Ants — a picnic tower defense",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "手绘蜡笔美术与采样级 Web Audio 编曲双双惊艳的野餐垫 2D 塔防标杆。",
+  "codeReview": {
+    "architecture": "项目采用纯净原生 ES Module 结构，共 80 个文件（总计约 11.18 MB，包含 6 张 WebP 图集 `atlas-0..5.webp` + `atlas.json`、6 张棋盘背景、50 余个 `.m4a` 乐器采样及自研 `KevinSans` 字体）。核心代码拆分为 `js/data.js`（60 行关卡与数值配置）、`js/audio.js`（210 行音频引擎）与 `js/main.js`（741 行渲染与模拟主循环），总代码仅约千行却实现了极高密度的玩法与视听表现。",
+    "strengths": [
+      "极具匠心的 Web Audio 交互音乐与音效台：`js/audio.js` 的 `desk()` 构建了动态压缩器、音乐低通滤波、程序化卷积混响与立体声声像链路；内置分场景步进音序器（`title`/`play`/`boss`/`trailer`），拾取糖块触发五声音阶连击音效（`PENTA`），甚至自带 `OfflineAudioContext` WAV 离线渲染器。",
+      "关卡设计丰富且工程严谨：`js/data.js` 包含 20 个递进主线关卡与 `ENDLESS` 无尽模式、8 种特性迥异的糖果防御塔（`SWEETS`）和 13 种蚂蚁敌人（`ANTS`，含盾牌、自爆、偷糖果、飞行、催眠女巫、治疗护士及蚁后 Boss）以及 3 种法术（`SPELLS`）；`js/main.js` 对 `dt` 做了 `0..0.05` 夹断与 2 倍速子步进计算，兼顾 DPR 限制（上限 2）、竖屏自动旋转（`V.rot`）、`visibilitychange` 暂停及 `localStorage` 存档（`sva.save`）。"
+    ],
+    "issues": [
+      "立即模式 Canvas UI 耦合较深：`button()` 等控件的碰撞检测与绘制直接混写在 `drawTitle()`、`drawLevels()`、`drawPlay()` 渲染函数内部，无法响应浏览器无障碍焦点导航或常规 DOM 点击自动化。",
+      "本地镜像抓取曾有 5 个非关键资产引用返回非 200（`audio.load` 已做 `try/catch` 静默容错未影响启动），且物理与碰撞逻辑绑定在可变 `dt` 主循环中而未使用固定步长。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测运行帧率 56 FPS，状态为 `playable`，`nonBlankPct` 100%，`pixelDiffPct` 为 10.7%（背景萤火虫与手绘沸腾线动画持续运动），控制台 0 错误、0 Page Error、0 个 404。",
+    "visualAndHud": "截图 `01_initial.png` 与 `02_active.png` 呈现出高度统一且温暖治愈的手绘蜡笔剪纸画风：草地上铺开缝线紫白方格野餐布，左侧守着糖罐、提灯与 5 罐除虫喷雾（对应《植物大战僵尸》小推车防线），棋盘上陈列口香糖机、纸杯蛋糕、方糖、薄荷糖、软糖熊与各色持械蚂蚁和戴皇冠的紫蚁后，中央 `Play` 按钮及右下角音乐/音效开关辨识度极佳；自动化测试因未点击 Canvas 内按钮而停留在标题画面。",
+    "gameplayAndFeel": "从源码数值与反馈机制看，玩法在致敬经典 5×9 格线塔防的同时加入了可主动释放的“Sugar Rush”三系法术（酸雷电、汽水喷泉、流星硬糖雨）与偷糖果小偷追回机制，配合 `boil()` 逐帧手绘抖动与立体声打击反馈，节奏紧凑且操作直观（支持键鼠快捷键 `1-8`/`qwe`/`s` 与全触屏拖拽）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为标题页 `Play` 按钮补充回车/空格键快捷响应及可选隐藏 DOM 按钮覆盖层，提升键盘无障碍访问性与自动化试玩兼容性。",
+      "核查并补全抓取日志中提及的 5 个非关键缺失资源引用，确保全部音频样本与图层完整加载。"
+    ],
+    "midTermP1": [
+      "将 `update(dt)` 拆分出固定时间步长累加器（例如 60Hz 固定步长），彻底消除高刷屏或偶发卡顿下的攻速与子弹穿透误差。",
+      "增加图鉴百科界面（展示 8 种糖果与 13 种蚂蚁属性与克制提示）与关卡内一键倍速/波次提前召唤按钮。"
+    ],
+    "longTermP2": [
+      "基于其成熟的确定性随机种子（`mulberry`）与轻量千行核心，开放自定义关卡 JSON 分享与每日挑战榜。",
+      "引入塔防局外糖果天赋树或双人合作/蚂蚁反攻模式，进一步放大重玩价值。"
+    ]
+  }
+}

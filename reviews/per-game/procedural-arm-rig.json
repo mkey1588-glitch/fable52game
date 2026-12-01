@@ -1,0 +1,47 @@
+{
+  "slug": "procedural-arm-rig",
+  "title": "Procedural Arm Rig",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件 982 行实现 38 骨肌肉变形、Surface Nets 网格化与手部碰撞求解，程序化绑定标杆。",
+  "codeReview": {
+    "architecture": "整套系统收敛于单个 982 行 `index.html`（64.4 KB），通过 importmap 引入 `three@0.160.0`、`OrbitControls`、`RGBELoader` 与 `RoundedBoxGeometry`。核心包含三层技术管线：1）38 根骨骼层次（含 `elbowHalf` 等分斜接修正骨与 `half.scale.z` 防塌陷拉伸、`tw1..tw3` 三段前臂旋前分配以及指节半角辅骨 `F.helpers`）；2）`addTube()` 108 段超椭圆手臂管状网格（叠加 `BUMPS` 高斯肌群隆起与肱二头肌/前臂发力相对变形目标 `morphTargetInfluences`）无缝衔接基于 `202×78×122` 网格的 `handSDF` Surface Nets 等值面网格生成；3）解析双骨 IK + 极向量约束 + 6ms 子步二阶阻尼弹簧（`stepSprings`）+ 肌腱联动 + 胶囊/线段接触求解器（`resolveFinger`/`hits`），还内置了 `direct()` 双画幅同步录制管线。",
+    "strengths": [
+      "手掌与五指采用距离场平滑并集（`smin`）+ Surface Nets 抽取网格并按指数衰减混合骨骼权重，彻底消除了手指根部与虎口的接缝与蒙皮穿帮",
+      "手指闭合采用关节逐节接触检测（`hits()` 同时检测手掌、桌面、蓝球以及拇指对其他四指胶囊碰撞），抓取球体与敲击桌面时手指能自然停靠包裹而非穿模",
+      "代码结构极度紧凑清晰，配以详尽的解剖学与物理注释，桌面木纹 `woodTexture()` 与凹凸贴图也完全由 Canvas 2D 程序化生成"
+    ],
+    "issues": [
+      "Three.js 模块与环境贴图 `royal_esplanade_1k.hdr` 依赖外部 `cdn.jsdelivr.net` 与 GitHub CDN，完全离线环境会导致环境光缺失",
+      "静态检查显示 `disposeCount=0` 且缺少 `visibilitychange` 后台暂停（切出标签页后 `dt` 虽被钳制在 `0.05` 秒，但仍持续空转渲染），且全项目无 Web Audio 音效"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行极度稳定，实测状态 `playable`，帧率稳定满帧 `60 fps`，`pixelDiffPct` 达 `96.12%`，控制台零报错、零页面异常、零本地 404。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 画面质感出众：`MeshPhysicalMaterial` 皮肤带有柔和清漆与 `sheen` 次表面光泽感，木桌纹理细腻且带软阴影，发亮蓝球在近景握持时反馈直观。UI 采用毛玻璃胶囊控件：左上角标题、右上角 `Skin / X-ray / Weights` 视图切换、左下角实时关节角度遥测（`Elbow flex`、`Forearm twist`、`Wrist flex`、`Wrist deviation`）以及底部 7 种动作模式切换条，层次分明且不遮挡主体。",
+    "gameplayAndFeel": "互动与观赏体验俱佳：在 `Reach & grab` 模式下可用鼠标直接拖拽蓝球触发手部追逐与指节逐段包络抓取，还可随时切换 `Pick & place`、`Finger wave`、`Wave`、`Clench`、`Finger roll` 与 `Rest`（支持数字键 1–7、空格暂停、`X` 键透视骨骼），弹簧惯性与前臂速度拖尾带来的重叠动作手感非常自然。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 `three@0.160.0` 与 `royal_esplanade_1k.hdr` 本地化打包，或在 HDRI 加载失败时用程序化 `PMREMGenerator` 摄影棚灯箱替代外链依赖",
+      "补充 `visibilitychange` 暂停机制与窗口卸载时的几何体/纹理 `dispose()` 清理，降低后台功耗"
+    ],
+    "midTermP1": [
+      "增加 Web Audio 轻度物理反馈音（球体落桌轻叩、手指敲桌律动、肌肉/界面切换微音效），进一步强化触觉联想",
+      "在界面中开放手部动力学参数滑块（弹簧刚度 `w`、阻尼比 `zeta`、肌肉发力倍率）与自定义球体大小/多物体抓放切换"
+    ],
+    "longTermP2": [
+      "支持接入 MediaPipe / WebXR 手势追踪作为 IK 与手指目标输入源，将该绑定器升级为浏览器端实时动捕与虚拟手交互组件",
+      "提供 glTF/GLB 导出或动作关键帧序列导出能力，方便动画师直接复用这套程序化骨骼与权重配置"
+    ]
+  }
+}

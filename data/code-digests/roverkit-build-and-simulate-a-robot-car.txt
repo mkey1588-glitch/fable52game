@@ -1,0 +1,41 @@
+=== CODE DIGEST: roverkit-build-and-simulate-a-robot-car ===
+Files: 33 | Total Bytes: 2772191 (2707.2 KB) | Lines: 5249 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=104, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (119.3KB), apple-touch-icon.png (7.5KB), assets/ar-DuM1phpl.js (72.9KB), assets/de-Bb9wOFOa.js (57.0KB), assets/el-BXt2VYpR.js (93.3KB), assets/es-DY5DbM0f.js (56.9KB), assets/fr-Cdfi6_UH.js (59.4KB), assets/he-BXQFTqWB.js (68.8KB), assets/hi-BYX-CIXW.js (104.4KB), assets/id-Bo1ZASbi.js (52.6KB), assets/index-BWV9VIZ5.js (291.6KB), assets/it-D_8ClRbn.js (56.3KB), assets/ja-DeSKxR7W.js (66.5KB), assets/jetbrains-mono-latin-qRETfSAv.woff2 (28.7KB), assets/ko-DlA3ecCC.js (59.2KB), assets/nl-BPtVZK_y.js (55.6KB), assets/oswald-cyrillic-D9cwEi-p.woff2 (10.7KB), assets/oswald-latin-BPdA_ThI.woff2 (22.0KB), assets/oswald-vietnamese-DpZtzUl3.woff2 (5.6KB), assets/pl-Lsu3OxIh.js (55.6KB), assets/pt-eiV_CZ9g.js (54.9KB), assets/roboto-condensed-cyrillic-BCvAEqiE.woff2 (22.2KB), assets/roboto-condensed-greek-s8qqOdeS.woff2 (16.3KB), assets/roboto-condensed-latin-DgZwrLW3.woff2 (40.8KB), assets/roboto-condensed-vietnamese-B1cfxd2Y.woff2 (11.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..33 of 33 readable lines]
+--- [index.html] (33 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2320406b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f2443%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2212%22%20fill%3D%22url(%23t)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2345c7b6%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M33.6%2012.6a17%2017%200%200%201%204.8%208.6%22%2F%3E%3Cpath%20d%3D%22M36.9%208.4a22%2022%200%200%201%206%2011%22%20opacity%3D%22.55%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2227%22%20r%3D%2212.4%22%20fill%3D%22none%22%20stroke%3D%22%23fdc94f%22%20stroke-width%3D%224.4%22%2F%3E%3Cg%20stroke%3D%22%23fdc94f%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M21%2023.2V16.6%22%2F%3E%3Cpath%20d%3D%22M24.6%2025.8l6.3-2%22%2F%3E%3Cpath%20d%3D%22M23.2%2030l3.9%205.3%22%2F%3E%3Cpath%20d%3D%22M18.8%2030l-3.9%205.3%22%2F%3E%3Cpath%20d%3D%22M17.4%2025.8l-6.3-2%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2227%22%20r%3D%223.4%22%20fill%3D%22%23fdc94f%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2227%22%20r%3D%221.3%22%20fill%3D%22%230f2443%22%2F%3E%3C%2Fsvg%3E" />
+7:     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+8:     <!-- The fonts the first screen needs, fetched alongside the script rather than after it: Oswald (the
+9:          loading screen, and the boards' printing, drawn before the car is built: see start() in main.js)
+10:          and Roboto Condensed (all the interface's text). Barlow Condensed, the boards' other printing, is
+11:          inside the stylesheet (src/fonts.css). -->
+12:     <link rel="preload" href="/assets/oswald-latin-BPdA_ThI.woff2" as="font" type="font/woff2" crossorigin />
+13:     <link rel="preload" href="/assets/roboto-condensed-latin-DgZwrLW3.woff2" as="font" type="font/woff2" crossorigin />
+14:     <title>RoverKit — build &amp; simulate a robot car</title>
+15:     <meta name="description" content="Build a four-wheel robot car with an Arduino UNO or ESP32, step by step in 3D, then drive it in the built-in simulator." />
+16:     <meta name="theme-color" content="#f6f3e8" />
+17:     <!-- link previews (scripts/og-image.cjs makes the picture). The build makes the picture's address
+18:          absolute, and adds og:url and the canonical link, once it knows the site's address (vite.config.js) -->
+19:     <meta property="og:type" content="website" />
+20:     <meta property="og:site_name" content="RoverKit" />
+21:     <meta property="og:title" content="RoverKit — build &amp; simulate a robot car" />
+22:     <meta property="og:description" content="Build a four-wheel robot car with an Arduino UNO or ESP32, step by step in 3D, then drive it in the built-in simulator." />
+23:     <meta property="og:image" content="https://roverkit.vercel.app/og.jpg" />
+24:     <meta property="og:image:width" content="1200" />
+25:     <meta property="og:image:height" content="630" />
+26:     <meta property="og:image:alt" content="The finished RoverKit robot car beside the words: Build &amp; simulate a robot car" />
+27:     <meta name="twitter:card" content="summary_large_image" />
+28:     <meta name="twitter:creator" content="@DilumSanjaya" />
+29:     <meta name="twitter:image" content="https://roverkit.vercel.app/og.jpg" />
+30:     <style>.loader{z-index:1000;color:#0e1932;background:#f6f3e8;place-items:center;transition:opacity .4s,visibility 0s linear .4s;display:grid;position:fixed;inset:0}.loader.is-done{opacity:0;visibility:hidden;pointer-events:none}.loader__box{flex-direction:column;align-items:center;width:min(320px,76vw);display:flex}.loader__mark{width:76px;height:76px}.loader__wheel{transform-origin:21px 27px;animation:1.8s linear infinite loader-turn}@keyframes loader-turn{to{transform:rotate(360deg)}}.loader__name{letter-spacing:1.5px;margin-top:16px;font:600 30px/1 Oswald,Barlow Condensed,Arial Narrow,Arial,sans-serif}.loader__name b{color:#1f9a78;font-weight:600}.loader__bar{background:#e1dfd8;border-radius:5px;width:100%;height:8px;margin-top:24px;overflow:hidden}.loader__bar span{border-radius:inherit;background:linear-gradient(90deg,#1e3a5c,#284a70);width:4%;height:100%;transition:width .3s;display:block}.loader__text{letter-spacing:.3px;color:#5d6272;text-align:center;min-height:20px;margin-top:12px;font:500 15px/1.3 Barlow Condensed,Arial Narrow,Arial,sans-serif}.loader.is-failed .loader__wheel{animation:none}.loader.is-failed .loader__bar{visibility:hidden}@media (prefers-reduced-motion:reduce){.loader__wheel{animation:none}.loader,.loader__bar span{transition:none}}</style>
+31:     <script type="module" crossorigin src="/assets/index-BWV9VIZ5.js"></script>
+32:     <link rel="modulepreload" crossorigin href="/assets/three-B7_1PfeK.js">

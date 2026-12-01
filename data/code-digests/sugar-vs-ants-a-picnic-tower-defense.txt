@@ -1,0 +1,106 @@
+=== CODE DIGEST: sugar-vs-ants-a-picnic-tower-defense ===
+Files: 80 | Total Bytes: 11184759 (10922.6 KB) | Lines: 1041 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.6KB), assets/atlas-0.webp (503.9KB), assets/atlas-1.webp (541.2KB), assets/atlas-2.webp (911.8KB), assets/atlas-3.webp (914.0KB), assets/atlas-4.webp (916.0KB), assets/atlas-5.webp (396.5KB), assets/atlas.json (24.1KB), assets/ground-candy.webp (850.6KB), assets/ground-court.webp (903.0KB), assets/ground-dusk.webp (885.5KB), assets/ground-ember.webp (959.1KB), assets/ground-fern.webp (825.2KB), assets/ground-moon.webp (841.6KB), assets/logo.webp (153.5KB), assets/paper.webp (8.7KB), audio/bass_28.m4a (18.8KB), audio/bass_33.m4a (19.0KB), audio/bass_37.m4a (19.0KB), audio/bass_40.m4a (20.0KB), audio/bass_44.m4a (19.6KB), audio/boom.m4a (13.7KB), audio/cello_48.m4a (17.1KB), audio/cello_55.m4a (16.2KB), audio/cello_62.m4a (10.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2: const MUSIC = 0.24, SFX = 0.5;
+3: const S = { ctx: null, g: null, buf: {}, inst: {}, ready: false, musicOn: true, sfxOn: true, scene: 'none', intensity: 0, step: 0, nextT:
+6: function desk(c, musicGain, sfxGain, seed = 7) {
+18: function play(c, g, e) {
+29: export const audio = {
+61:     const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+68: function hit(name, when, vel = 1, rate = 1, bus = 's', pan = 0, wet = 0.25, dur = 0) {
+69:   const e = { name, when, vel, rate, bus, pan, wet, dur };
+73: function note(inst, midi, when, vel = 1, bus = 'm', pan = 0, wet = 0.3, dur = 0) {
+78: const rnd = (a, b) => a + Math.random() * (b - a);
+79: const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
+81: function sfx(name, o = {}) {
+122: const CH = {
+125: const SCORES = {
+151: function tick() {
+159: const TR_CHORDS = ['Am', 'Am', 'Am', 'Am', 'Dm', 'E', 'Am', 'F', 'Dm', 'E', 'Am', 'F', 'Dm', 'E', 'Am', 'E', 'Am', 'Am'];
+160: const TR_TUNE = { 2: [[0, 76], [6, 69], [8, 72], [12, 76]], 3: [[0, 77], [4, 76], [8, 72], [12, 69]], 4: [[0, 74], [3, 77], [6, 81], [8
+164: function trailerStep(step, t) {
+167:   const bigHit = () => { hit('boom', t, 1, 0.8, M, 0, 0.5); hit('drum', t, 0.8, 0.8, M, 0, 0.4); hit('cymb', t, 0.5, 0.7, M, 0, 0.6); n
+168:   const roll = (from) => { if (s >= from) hit('drumMute', t, 0.16 + (s - from) * 0.07, 1 + (s - from) * 0.03, M, 0, 0.2); };
+190: function playStep(sc, step, t) {
+1: export const PACE = { time: 1.25, fast: 2.2, first: 7, gap: [15, 9], bigGap: 18, sky: 0.75, cube: 17, swarm: 1.45, rush: 1.4 };
+2: export const L = { W: 1280, H: 720, X0: 196, Y0: 118, CW: 106, CH: 114, COLS: 9, ROWS: 5, GX: -240, GY: -140, GW: 1760, GH: 1000 };
+4: export const SWEETS = {
+14: export const SWEET_ORDER = ['gumball', 'sugarcube', 'jawbreaker', 'poprocks', 'peppermint', 'sprinkles', 'gummy', 'caramel'];
+16: export const ANTS = {
+32: export const LEVELS = [
+54: export const ENDLESS = { name: 'Endless Picnic', hard: 1.1, spells: 3, board: 'court', sweets: 8, start: 150, sky: 9, first: 20, waves: 
+55: export const SPELLS = {
+60: export const SPELL_ORDER = ['bolt', 'geyser', 'meteor'];
+5: const A = { imgs: [], frames: {}, counts: {}, grounds: {}, paper: null, pats: {} };
+6: const V = { w: 0, h: 0, dpr: 1, s: 1, ox: 0, oy: 0, rot: false, x0: 0, x1: L.W, y0: 0, y1: L.H };
+7: const P = { x: -999, y: -999, down: false, pressed: false, released: false, touch: false, moved: 0 };
+8: const PAPER = '#efe6cf', INKC = '#3a2f4e', NIGHT = '#27303f';
+9: const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+10: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+11: const lerp = (a, b, t) => a + (b - a) * t;
+12: const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+13: const back = (t) => { t = clamp(t, 0, 1); const c = 2.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+14: const cellX = (c) => L.X0 + (c + 0.5) * L.CW, footY = (r) => L.Y0 + (r + 1) * L.CH - 16;
+17: const save = { unlocked: 1, stars: [], best: 0, seenTut: false };
+19: const store = () => { try { localStorage.setItem('sva.save', JSON.stringify(save)); } catch (e) {  } };
+21: const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+22: async function boot() {
+46: function resize() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1045 readable lines]
+--- [index.html] (28 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+6:   <title>Sugar vs. Ants: Picnic under siege</title>
+7:   <meta name="description" content="Picnic under siege. Sweets hold the cloth; the ants want the sugar jar." />
+8:   <meta name="theme-color" content="#27303f" />
+9:   <link rel="icon" type="image/png" href="favicon.png" />
+10:   <link rel="apple-touch-icon" href="favicon.png" />
+11:   <meta name="apple-mobile-web-app-capable" content="yes" />
+12:   <meta property="og:title" content="Sugar vs. Ants" />
+13:   <meta property="og:description" content="Picnic under siege. Sweets hold the cloth; the ants want the sugar jar." />
+14:   <meta name="twitter:card" content="summary_large_image" />
+15:   <link rel="preload" href="fonts/KevinSans-Bold.woff2" as="font" type="font/woff2" crossorigin />
+16:   <style>
+17:     @font-face { font-family: KevinSans; src: url(fonts/KevinSans-Regular.woff2) format('woff2'); font-weight: 400; font-display: block; }
+18:     @font-face { font-family: KevinSans; src: url(fonts/KevinSans-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
+19:     html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #27303f; }
+20:     #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+21:   </style>
+22: </head>
+23: <body>
+24:   <canvas id="game"></canvas>
+25:   <script type="module" src="js/main.js"></script>
+26: </body>
+27: </html>
+28: 
+--- [js/audio.js] (211 lines, skipped 0 minified lines) ---
+1: const AC = window.AudioContext || window.webkitAudioContext;
+2: const MUSIC = 0.24, SFX = 0.5;
+3: const S = { ctx: null, g: null, buf: {}, inst: {}, ready: false, musicOn: true, sfxOn: true, scene: 'none', intensity: 0, step: 0, nextT: 0, timer: null, last: {}, combo: 0, comboT: 0,
+4:   rec: null, vt: 0, clock: () => (S.ctx ? S.ctx.currentTime : 0) };
+5: 
+6: function desk(c, musicGain, sfxGain, seed = 7) {
+7:   const master = c.createGain(); master.gain.value = 0.9;
+8:   const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+9:   master.connect(comp); comp.connect(c.destination);
+10:   const m = c.createGain(); m.gain.value = musicGain; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.4; m.connect(lp); lp.connect(master);
+11:   const s = c.createGain(); s.gain.value = sfxGain; s.connect(master);
+12:   let a = seed; const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+13:   const len = Math.floor(c.sampleRate * 1.3), ir = c.createBuffer(2, len, c.sampleRate);
+14:   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+15:   const conv = c.createConvolver(); conv.buffer = ir; const wet = c.createGain(); wet.gain.value = 0.22; wet.connect(conv); conv.connect(master);
+16:   return { m, s, wet };
+17: }
+18: function play(c, g, e) {
+19:   const b = S.buf[e.name]; if (!b) return;
+20:   const src = c.createBufferSource(), g
+... [digest truncated at 8.2 KB]

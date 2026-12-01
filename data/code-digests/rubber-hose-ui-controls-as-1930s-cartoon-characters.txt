@@ -1,0 +1,110 @@
+=== CODE DIGEST: rubber-hose-ui-controls-as-1930s-cartoon-characters ===
+Files: 14 | Total Bytes: 1962837 (1916.8 KB) | Lines: 3456 | Minified: false
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=11, eval=false
+File Tree (top 25): index.html (0.2KB), button/button.js (207.6KB), checkbox/checkbox.js (133.0KB), gallery/paper.jpg (126.6KB), gallery/title.jpg (255.5KB), input/input.js (95.1KB), progress/progress.js (145.8KB), radio/radio.js (116.4KB), rating/rating.js (112.6KB), slider/slider.js (140.3KB), tabs/tabs.js (119.7KB), toast/toast.js (174.1KB), toggle/toggle.js (160.1KB), tooltip/tooltip.js (129.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+8: function component(fx) {
+11: const LINES = ['Confirmed. He’ll feel that tomorrow.', 'Confirmed again. He is starting to take it personally.', 'Confirmed. This is, he
+13: class HoseButton extends fx.Base {
+24:     const A = { idle: art('bop-0'), sq: art('bop-1'), dz: art('bop-2'), b0: art('bird-0'), b1: art('bird-1'), spark: art('spark'), sfx: 
+26:     const down = () => { if (held || btn.disabled) return; held = true; tDown = fx.now; tUp = Infinity; };
+27:     const up = () => { if (!held) return; held = false; tUp = Math.max(fx.now, tDown + 0.2); };
+83: const ART = {
+102: const TAU = Math.PI * 2, INK = '#251d16';
+103: const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+104: const lerp = (a, b, t) => a + (b - a) * t;
+105: const ease = {
+110: const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+111: const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+114: const FPS = 24;
+116: const BPS = 2.1;
+117: const beat = (t, ph = 0) => Math.abs(Math.sin(Math.PI * (t * BPS + ph)));
+119: const ring = (k, life = 14, w = 0.95, d = 3.4) => (k < 0 || k > life ? 0 : Math.exp(-k / d) * Math.cos(k * w));
+127: const run = (dt) => { for (const f of [...frames]) f(now, dt); };
+128: function tick(ms) {
+133: const start = () => { if (!raf) raf = requestAnimationFrame(tick); };
+134: const advance = (dt) => { now += dt; run(dt); };
+137: const ART = {}, imgs = new Map();
+138: function art(name) { let i = imgs.get(name); if (!i && ART[name]) { i = new Image(); i.src = ART[name]; imgs.set(name, i); } return i; 
+140: const addArt = (o) => { for (const k in o) { ART[k] ||= o[k]; art(k); } };
+141: const ready = (i) => !!i && i.complete && i.naturalWidth > 0;
+152: const FACE = '"Hose Hand", "Patrick Hand", "Comic Sans MS", "Chalkboard SE", cursive';
+159: function place(g, i, x, y, w, { rot = 0, sx = 1, sy = 1, ax = 0.5, ay = 0.5, flip = false } = {}) {
+166: function hose(g, x0, y0, x1, y1, sag = 0, w = 7, to) {
+179: const GLOVES = { palm: [0.42, 0.9, true], glove: [0.42, 0.9, false], fist: [0.47, 0.9, true], knuckle: [0.42, 0.9, false] };
+180: function hand(g, kind, x, y, ang, w = 30, inward = 1) {
+185: function arm(g, kind, x0, y0, x1, y1, sag = 0, o = {}) {
+190: function reach(g, x0, y0, x1, y1, sag = 0, { w = 30, turn = 0, to, lw } = {}) {
+198: const HOLE = { ax: 0.269, ay: 0.122, rx: 0.132, ry: 0.034 };
+199: function leg(g, x0, y0, x1, y1, sag = 0, { w = 36, dir = 1, rot = 0, lw } = {}) {
+210: function ticks(g, x, y, n, r0, r1, a0 = 0, a1 = TAU, lw = 2.4, seed = 0) {
+219: function burst(g, i, x, y, k, n, { r0 = 14, r1 = 70, size = 24, a0 = -Math.PI, a1 = 0, seed = 0, spin = 1, drop = 0 } = {}) {
+227: function sfx(g, i, cx, cy, w, fr, hold, still, rot = 0) {
+234: function write(g, s, x, y, size, { align = 'center', rot = 0, col = INK } = {}) {
+239: const widthOf = (s, size) => { ruler.font = `${size}px ${FACE}`; return ruler.measureText(s).width; };
+241: const fitSize = (lines, w, max, min = 9) => { let s = max; while (s > min && lines.some((l) => widthOf(l, s) > w)) s -= 0.5; return s; 
+244: function setType(text, w, big, max = 2, small = 9) {
+254: const BASE_CSS = `
+269: class Base extends HTMLElement {
+309: const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
+8: function component(fx) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2168 readable lines]
+--- [index.html] (6 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <meta charset="utf-8">
+3: <title>Rubber Hose UI</title>
+4: <meta http-equiv="refresh" content="0; url=gallery/">
+5: <a href="gallery/">Open the gallery</a>
+6: 
+--- [button/button.js] (322 lines, skipped 13 minified lines) ---
+1: // Hose Button: a button who gets bopped. He is a red dome with a grin. Press him and a gloved fist comes down out of the
+2: // top of the frame and flattens him, with stars and BOP!. He stays flat while you hold. Let go and he springs back taller
+3: // than he started, black-eyed and bandaged, with birds going round his head for three seconds before he is himself again.
+4: //
+5: // One file, no dependencies. Load it with a script tag and use <hose-button>Confirm</hose-button>.
+6: // It fires an ordinary click. With type="submit" inside a form, it submits the form.
+7: (() => {
+8: function component(fx) {
+9: const { TAU, FPS, clamp, lerp, ring, beat, art, place, arm, ticks, burst, sfx } = fx;
+10: const W = 300, H = 210, G = 190, CX = 150, BW = 150, IDLE_H = BW * 362 / 420, SQ_W = BW * 1.07, SQ_H = SQ_W * 197 / 420, DAZE = 3.2;
+11: const LINES = ['Confirmed. He’ll feel that tomorrow.', 'Confirmed again. He is starting to take it personally.', 'Confirmed. This is, he says, the job.'];
+12: 
+13: class HoseButton extends fx.Base {
+14:   static delegates = true;
+15:   static observedAttributes = ['disabled'];
+16:   get disabled() { return this.hasAttribute('disabled'); }
+17:   set disabled(v) { this.toggleAttribute('disabled', !!v); }
+18:   attributeChangedCallback() { if (this.b) this.b.disabled = this.disabled; }
+19:   // the text inside is the button's name; the drawing is the button, so the text itself is not shown
+20:   render() { return `<button class="hit" type="button" part="button"${this.disabled ? ' disabled' : ''}><slot>Confirm</slot></button>`; }
+21: 
+22:   setup() {
+23:     const btn = this.b = this.$('button'), g = this.g, say = (s) => this.say(s);
+24:     const A = { idle: art('bop-0'), sq: art('bop-1'), dz: art('bop-2'), b0: art('bird-0'), b1: art('bird-1'), spark: art('spark'), sfx: art('sfx-bop') };
+25:     let tDown = -9, tUp = -8, held = false, n = 0;
+26:     const down = () => { if (held || btn.disabled) return; held = true; tDown = fx.now; tUp = Infinity; };
+27:     const up = () => { if (!held) return; held = false; tUp = Math.max(fx.now, tDown + 0.2); };
+28:     btn.addEventListener('pointerdown', down);
+29:     for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) btn.addEventListener(e, up);
+30:     btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(); });
+31:     btn.addEventListener('keyup', up);
+32:     btn.addEventListener('click', () => {
+33:       if (!held && fx.now - tDown > 0.5) { tDown = fx.now; tUp = fx.now + 0.2; }   // a click that came from nowhere still gets the fist
+34:       say(LINES[n++ % LINES.length]);
+35:       if (this.getAttribute('type') === 'submit') this.closest('form')?.requestSubmit();
+36:     });
+37:     // the bop: what a click does. You can call it yourself. hold is how long the fist stays down, in seconds.
+38:     this.impact = (hold = 0.3) => { held = false; tDown = fx.now; tUp = fx.now + hold; say(LINES[n++ % LINES.length]); };
+39:     say('Go on. Press him.');
+40: 
+41:     // Each arm is a spring: 0 is resting on the floor, 1 is flung up. Sprung, it overshoots and settles by itself, and the
+42:     // two arms are tuned a little differently so they never move as a pair.
+43:     const arms = [{ p: 0, v: 0, k: 210, c: 11, ph: 0 }, { p: 0, v: 0, k: 170, c: 9.5, ph: 0.5 }];
+44:     this.frame = (t, dt) => {
+45:       const a = (t - tDown) * FPS, b = (t - tUp) * FPS, calm = fx.calm, hit = a >= 2 && b < 1, top = G - SQ_H + 8;
+46:       const dazed = !hit && b >= 1 && b < DAZE * FP
+... [digest truncated at 8.2 KB]

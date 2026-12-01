@@ -1,0 +1,53 @@
+{
+  "slug": "vancouver-from-above",
+  "title": "Vancouver From Above",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单页内嵌高密度城市地理引擎与程序化水上飞机飞行体验，表现极佳。",
+  "codeReview": {
+    "architecture": "项目共 11 个文件（约 11.4MB），核心逻辑精炼地内联于 index.html（74.4KB，878 行）的 ES Module 中，加载 Three.js 0.160.0 及本地二进制地形/植被数据（near.bin、far.bin、trees.bin、buildings.json、meta.json）。代码以极低包体实现了地球曲率下沉算法 drop(x, z)（EARTH=63710）、近远景双级地形、按 2km 网格分块的 InstancedMesh 森林（sq），以及手工校准 OSM 坐标的温哥华地标群。",
+    "strengths": [
+      "极致的几何与性能工程：利用 Canvas 2D 径向渐变贴图 blot 驱动 256 槽位船尾泡沫环形缓冲区 froth(dt) 与往返航线 sail(t, dt)；通过 TOPS 屋顶栅格与桥面线段检测 deck(x, z, alt) 为飞行模式提供轻量精准的立体碰撞。",
+      "全程序化 Web Audio 音景：audio() 函数在首次点击 Fly 时构建包含双锯齿波+方波引擎、低频震颤 LFO、风噪/水花滤波器及动态压缩器的完整音频图，支持舱内外低通滤波切换（1600Hz/9000Hz）及 localStorage 静音记忆（fly-mute）。"
+    ],
+    "issues": [
+      "GPU 资源生命周期缺失：静态分析显示 disposeCount 为 0，且核心动画与状态强耦合在单文件脚本中，未做模块化拆分。",
+      "外部依赖与浮标注入：Three.js 通过 cdn.jsdelivr.net 实时加载，离线环境存在风险；页面额外挂载了 _webly/a.js 封闭 Shadow DOM 浮标脚本。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为完全可玩（playable），实测 54 FPS，像素变化率 68.16%，无任何 Console Error、Page Error 或 404 资源缺失。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展现出壮阔的北岸雪山、斯坦利公园针叶林、市中心建筑天际线及布勒内湾往来货轮与尾迹。城市建筑虽为素色 Lambert 材质但层次与阴影通透，狮门大桥主缆、五帆广场与科学世界圆顶辨识度高。底部显示 VANCOUVER · 49.28°N 123.12°W、FLY 按钮及右下角 Made with Webly 浮标，唯独底部居中 FLY 胶囊与 © OpenStreetMap · Credits 文字位置略显拥挤重合。",
+    "gameplayAndFeel": "兼顾高空鸟瞰拖拽/捏合缩放漫游与 Coal Harbour 起飞的水上飞机模式（含失速速度 VS=26、起落水花音效、追尾/座舱双视角切换及碰撞反馈），探索自由度与趣味性兼备，交互完成度在同赛道作品中名列前茅。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整底部居中 FLY 按钮与 © OpenStreetMap · Credits 的水平间距或分层布局，消除文字贴靠/遮挡。",
+      "将 cdn.jsdelivr.net 的 Three.js 依赖本地化打包，确保纯离线环境稳定启动。"
+    ],
+    "midTermP1": [
+      "为市中心核心建筑增加程序化立面窗格纹理与傍晚/夜景照明切换模式，进一步提升低空飞掠观感。",
+      "在飞行模式加入航线打卡点或地标语音/文字导览气泡，增强探索目的性。"
+    ],
+    "longTermP2": [
+      "将 878 行单文件脚本拆分为地形、城市建筑、船舶模拟与飞行物理四个独立 ES 模块，并补充材质/几何体 dispose 清理流程。"
+    ]
+  }
+}

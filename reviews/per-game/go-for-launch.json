@@ -1,0 +1,51 @@
+{
+  "slug": "go-for-launch",
+  "title": "Go for Launch",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5 Canvas 2D",
+    "Web Audio API",
+    "Web Speech API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件纯代码铸就的硬核阿波罗登月驾驶舱杰作，多总线合成音与十类仪表玩法俱臻上乘。",
+  "codeReview": {
+    "architecture": "全作浓缩于单个非压缩 index.html（210.0 KB、2656 行）。需纠正标签误判：源码全文未使用 Three.js/WebGL，而是纯粹依靠 HTML5 Canvas 2D、DOM 菜单与 Web Audio/Speech API 构建。工程分层极度清晰：核心状态 newShip() 与 Script 生成器协程驱动 8 个飞行阶段（stBoard 至月面降落）；Input 总线统一收敛键盘（1-8 开关、QWEASD 制导计算机、方向键姿态等）、触摸热区 ZONES 与内置自动试玩代理（?auto=good）；Cockpit.build(k) 按逻辑分辨率 1600×900 预烘焙静态金属底板 body 与夜光图例 glowCv；View 负责舷窗外蓝天、发射塔架、星场、地月缩放与月表着陆视效；Snd 模块构建了带 DynamicsCompressorNode 的五路混音总线（eng/amb/sfx/alarm/radio）及全程序化音频。",
+    "strengths": [
+      "纯代码合成音频工业级水准：无需任何外部音频文件，实时合成褐/白噪声火箭轰鸣（真空度 S.vac 动态滤波）、座舱电流嗡鸣、漏气高频嘶声、Quindar 通信提示音、7 种故障警报，甚至按台词元音序列动态调制的无线电人声（Snd.voice），并可选切换浏览器 SpeechSynthesis。",
+      "游戏循环与工程规范无可挑剔：主循环具备 dt 夹逼（Math.min(0.05, dt)）、设备像素比限制（Math.min(dpr, 2)）、失焦与 visibilitychange 自动暂停、Store 持久化最佳战绩，且内置 window.GFL 调试与自动化通关钩子。"
+    ],
+    "issues": [
+      "单文件 2656 行随着任务种类（TK 中 10 种交互模型）与阶段剧本扩充已略显臃肿，未拆分独立 ES 模块不利于大型团队协作维护。",
+      "静态分析显示 disposeCount 为 0：窗口尺寸频繁变化时 Cockpit.build(k) 会重绘两张高分屏离屏 Canvas 却未显式释放旧位图引用；此外全套 Web Audio 常驻循环振荡器在会话期间持续挂载。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，61 FPS 流畅满帧运行，pixelDiffPct 达 92.82%，0 Console Error、0 Page Error 与 0 404，单文件零外部依赖开箱即玩。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，首屏以半透明深空蒙层呈现 CADET / PILOT / COMMANDER 三档难度卡与清晰快捷键提示，背景透出发射台架；点击开始后 02_active.png 完整展现高密度拟真 Kestrel 航天器座舱——左上角 MASTER ALARM 与四项生命/燃料条（HULL/O2/FUEL/CRSE）及气压电压表，中央舷窗展示发射塔架与「STAGE 1 OF 8 · Pre-launch checks」字幕，右上角为 MET 倒计时、实时心电波形与地月轨迹图，下半区密布拨动开关、手压泵、姿态球、S-Band 信号屏、DSKY 风格 QWEASD 键盘与红色防护圈 ENGINE 按钮，色彩层次、辉光与金属质感极佳。",
+    "gameplayAndFeel": "玩法将「地面指挥中心无线电呼号」与「多仪表限时响应」深度融合：从发射前逐项拨动 8 路系统开关、输入制导程序、手压增压泵、卡准绿区停止扫频指针，到失重飘浮钢笔/纸鹤与最终节流降落、触地即刻关机（CUT ENGINE）。三档难度动态调节窗口时长与并发双任务（both()），配合急促警报与心跳 BPM 上升曲线，紧张感与代入感拉满；结算报告提供反应耗时、各仪器命中率与飞行日志复盘。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 Cockpit.build(k) 重建离屏 Canvas 前将旧 body/glowCv 宽高置零以加速 GC 回收，避免极端缩放场景内存堆积。",
+      "为首次接触复杂座舱的新手在 CADET 难度加入可选「暂停指引导览」，缓解首局面对 10 余个仪表区域的认知负荷。"
+    ],
+    "midTermP1": [
+      "将单一 index.html 源码拆分为 state/audio/cockpit/stages 等清晰模块再通过轻量打包脚本输出单文件发行版，兼顾开发可维护性与单文件便携性。",
+      "扩充突发故障分支池（如再入大气层或月面二次悬停避障事件），提升多次重玩指挥官难度时的不可预测性。"
+    ],
+    "longTermP2": [
+      "增加「无尽故障训练模式」与可导出分享的飞行黑匣子遥测回放图谱，并开放自定义剧本 JSON 接口供航天迷共创任务。"
+    ]
+  }
+}

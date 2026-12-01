@@ -1,0 +1,180 @@
+{
+  "slug": "sublevel-07-fps-repro",
+  "title": "SUBLEVEL 07 V2",
+  "category": "Shooter",
+  "subgenre": "3D 战术 FPS",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.2,
+    "visualsAudio": 8.6,
+    "polishFeel": 8.0,
+    "codeQuality": 7.8,
+    "overall": 8.2
+  },
+  "scoreDelta": -0.3,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "增加 document.visibilitychange 切后台自动暂停与 pointerlockerror 友好引导提示",
+      "status": "partial",
+      "evidence": "index.html:1750-1763 与 1671-1676 已监听 visibilitychange（切后台清空键鼠、触发 AUTO-PAUSED 并 suspend AudioContext）与 pointerlockerror（弹出 #plerr 引导条并切换 plBlocked 降级瞄准），自动化测试 visibilityTest.dispatched=true 且 03_feature.png 出现 AUTO-PAUSED 文案；但存在三处明显缺陷：① pause() 未冻结 tick() 的 TIME 累加导致暂停 5 秒即可绕过 4.5s 脱战冷却白嫖回血（index.html:1624,1968,1992,2101）；② 暂停态未隐藏 #banner 造成 03_feature.png 严重叠字；③ plBlocked 状态下每次点击开火仍反复调用 lock() 死循环触发报错条（index.html:1744,1775）。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "暂停/标题菜单增加鼠标灵敏度滑块、主音量滑块及画质档位实时显示",
+      "status": "pass",
+      "evidence": "index.html:144-148、976-983、1071-1075、1737-1741 在标题与暂停共用的 #cfg 面板中完整落地鼠标灵敏度滑块（slSens: 0.30~2.50x）、主音量滑块（slVol: 0~100%）与画质档位按钮（btnGfx 实时显示 ULTRA/HIGH/PERFORMANCE 与动态分辨率百分比），并持久化至 sublevel07_v2_cfg；01_initial.png、03_feature.png 与遥测 rangeInputsCount=2 均已实证生效（仅存按 M 键静音未同步滑块位置及 localStorage 缺类型校验的次要瑕疵）。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "保留 pbr() 程序化纹理、reflRT 湿地面反射与后处理链，保持零外部美术/音频资源",
+      "status": "pass",
+      "evidence": "index.html:231-339 完整保留 pbr() 1024/512 程序化反照率/法线/ORM 纹理生成；index.html:746-773、951-961 保留并扩展至 52m 连续地面的 reflRT 平面水洼反射；index.html:913-947 保留 SceneMSAAPass→半分辨率 GTAOPass→UnrealBloomPass→OutputPass→Film 后处理链；index.html:1012-1096 保持全 Web Audio 合成音效。v2-playtest-results.json 遥测 16 条 externalRequests 全部为 cdn.jsdelivr.net Three.js 0.170.0 核心模块，零外部图片/模型/音频/字体资源。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "新增至少 1 种地面冲锋/自爆型机械敌人，与悬停无人机形成立体压迫",
+      "status": "partial",
+      "evidence": "index.html:1311-1334、1357-1405、1463-1523 新增四轮装甲地面自爆车 KR-4 Breacher（空降/维护舱部署、蛇形潜行→8.3m/s 冲锋→2.25m 读条自爆、核心弱点链式殉爆），与空中哨兵无人机形成立体压迫；但存在明显缺陷：① prime 自爆读条跳过掩体/墙体碰撞且直接篡改 pos.y 易穿模滑入掩体（index.html:1473-1481）；② Zone 2 刷怪竖井与承重柱完全重叠导致空降砸进柱体（index.html:422,443,1938）；③ 静音状态刷出后取消静音永久无 hum 引擎音（index.html:1370）。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "新增 1 把副武器（如霰弹枪或电磁脉冲手雷，支持 1/2 或滚轮切换）与波次速通评分结算（localStorage 最佳纪录）",
+      "status": "partial",
+      "evidence": "index.html:1215-1240、1630-1637、1780-1787、1822-1905 新增 SG-12 电磁泵动霰弹枪（8 弹丸散布、EMP 减速、独立全息镜与合成音效，支持 1/2/Q/滚轮切换）；index.html:963-973、1600-1621、1695-1729 落地单波速通卡片 #wcard（分段最佳记录 REC.splits）与终局评分并持久化至 sublevel07_v2_rec。但 SG-12 命中闪光与物理音效错误写死仅在 p===0 触发导致大量漏播（index.html:1855,1867,1872），且终局 rankFor 参数硬编码与 bestScore/bestRank 更新存在逻辑错误（index.html:1699-1710）。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "打通大厅尽头防爆门串联至少 2 个地下设施区域，支持通关/无尽波次双模式",
+      "status": "partial",
+      "evidence": "index.html:404-615、878-900、1548-1554、1907-1922 将场地扩建为 52×18m 双区（Zone 1 变电站 + 电动滑门气闸 + Zone 2 冷却泵走廊），支持 Breach Campaign（5 波破门推进）与 Endless Sweep（全区开放无尽波次）双模式切换；但 Zone 2 两座刷怪竖井 HOLES_Z2 与承重柱 P1/P4 发生 0.68×0.96m 及 0.96×0.96m（100% 贯穿）严重重叠（index.html:422,443,448），泵机两对竖管凭空悬浮（index.html:589-590），防爆门开启穿插门框立柱（index.html:460,479,898），且无尽模式存在 noAO 数组持续内存泄漏（index.html:1349,1377）。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 在 V1 极为精炼的 1252 行（130.8 KB）单文件基础上直接原地叠加功能，膨胀至 2123 行（182.3 KB）仍未拆分为 ES Modules（渲染管线、关卡几何、AI 实体、双武器状态机、音频合成与存档 UI 全部平铺在同一闭包并共享大量可变全局状态）。尽管延续了 Kit 几何合批、确定性程序纹理、固定池粒子与全合成音频等优良底座，但随着双区域、双敌人、双武器与双模式复杂度翻倍，缺乏数据驱动的关卡配置与严格生命周期/状态隔离已明显暴露弊端：坐标手工硬编码导致 Zone 2 柱体贯穿刷怪井和管道悬空；暂停态与主循环时钟耦合不严引发回血作弊漏洞；动态实体退出未成对清理全局辅助数组（noAO）在无尽模式下放大为长局泄漏。整体从 V1 的“精悍图形 Demo”滑向“亟需模块化重构的单体巨石”。",
+    "highlights": [
+      "延续并扩展零外链程序化工业管线：52m×18m 连续湿地板通过 floorMat.onBeforeCompile 与 reflRT 实现双区无缝水洼反射与标线磨损（index.html:699-773），启动预热覆盖双武器、双敌人与双区域着色器，实测稳定 61 FPS 零卡顿（index.html:2090-2099）。",
+      "副武器与地面敌人具备清晰战术协同：SG-12 电磁霰弹命中可施加短暂 EMP 减速并抑制敌人冲锋/充能（index.html:1426,1465,1853,1865），击破 KR-4 Breacher 背部核心触发 4m 范围 55 伤害连环 EMP 殉爆（index.html:1401-1404），配齐 pump/shellLoad/emp/bcharge/bprime/door 等 10 种新增 Web Audio 合成音效（index.html:1033-1056）。",
+      "防爆门破门推进流程具备视听闭环：门体滑动同步更新 doorColL/doorColR 碰撞盒、动态 Canvas 门牌（LOCKDOWN→BREACH OPEN）、门顶警示灯光色切换与泄压蒸汽粒子（index.html:796-803,878-900），并给予限时推进奖励分（index.html:1994-2000）。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "index.html:422,443-448,1929,1938",
+        "description": "Zone 2 两座刷怪竖井 HOLES_Z2（[20.5,-4.8,1.2] 与 [33.5,4.8,1.2]）与承重柱 P1（[21.5,-4.4]）及 P4（[32.8,4.4]）空间严重重叠，分别重合 0.68m×0.96m 与 0.96m×0.96m（P4 整柱完全贯穿 2 号竖井内部），spawnNextHostile() 空降敌人直接垂直落入柱体碰撞盒。",
+        "impact": "Wave 3~5 及无尽模式出怪时无人机与自爆车穿模卡在承重柱内部或落地瞬间被剧烈弹飞，破坏战斗体验并有卡死波次风险。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:1624,1677-1685,1968,1992,2101",
+        "description": "pause() 仅让 updateGame() 提前返回，tick(dt) 在暂停期间仍继续执行 TIME += dt 及前三个 updaters（防爆门插值、粒子与弹壳物理落地发声、屏幕重绘）。因回血条件为 TIME - P.lastHurt > 4.5，玩家受伤后暂停 5 秒即可跳过脱战冷却直接回血；且 pause() 未清空 mdx/mdy 也未调用 exitPointerLock()。",
+        "impact": "构成严重玩法作弊漏洞（可随时暂停白嫖回血），破坏速通与无尽榜单公平性，且暂停期间防爆门仍移动、弹壳仍发声、恢复时镜头易突跳。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:927,1004-1008,1349,1377,1642",
+        "description": "spawnDrone() 每次向全局 noAO 数组压入 2 个旋翼圆盘 Mesh，但 removeDrone() 从未移除它们；resetGame() 清理 bolts 时同样漏清 noAO。每帧 GTAOPass.overrideVisibility() 都会全量遍历 noAO。此外 bakeEnv() 创建的 256×256 HalfFloat WebGLCubeRenderTarget 从未调用 rt.dispose()。",
+        "impact": "无尽模式与多局重开后死亡对象无法 GC 回收且每帧 GTAO 遍历开销持续增长，叠加初始 CubeMap 显存泄漏，长局存在性能退化风险。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:51-53,74-75,1677-1685 (03_feature.png, 02_gameplay.png)",
+        "description": "pause() 打开中心仅 0.42 不透明度的 #menu 时未隐藏 #hud 或 #banner/#wcard/#hint。实测截图 03_feature.png 中 PAUSED 与 AUTO-PAUSED 直接覆盖在 SUBLEVEL 07 与 CLEAR SUBSTATION... 横幅之上形成严重叠字；且 02_gameplay.png 中 #banner p 缺少 text-shadow，横穿高亮灯管时字迹发白难辨。",
+        "impact": "暂停与开局核心引导界面视觉混乱、可读性骤降，显露半成品观感。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:1855,1867,1872",
+        "description": "SG-12 霰弹枪 8 颗弹丸循环内，命中敌人的闪光 flash() 与 emp/clang 物理打击音、以及命中墙体的 impact 音效均错误地写死在 if (p === 0) 分支中，未使用独立标志位去重。",
+        "impact": "只要随机散布的第 0 颗弹丸未命中目标，即便其余 7 颗全数糊脸也会丢失受击闪光与 EMP/金属撞击音效，大幅削弱副武器打击感。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:1473-1481,1504-1509,1860",
+        "description": "KR-4 Breacher 进入 prime 自爆读条后仍按原速度滑行（b.pos.addScaledVector），却跳过 L1504-1509 的障碍物碰撞与墙体边界钳位，高速 dash 后触发自爆易穿模滑进掩体或墙内；且 L1479 直接改写 b.g.position.y 致车轮陷地。同时暴击条件 _hp.y - b.pos.y > 0.40 覆盖近半个受击球体，过于宽松；地面追踪缺乏绕障转向易被大箱子/水泵卡死。",
+        "impact": "自爆车穿墙爆炸、位置穿帮且过于容易触发范围殉爆清场，削弱地面压迫感与数值严谨性。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:1744,1750-1753,1767-1775",
+        "description": "Pointer Lock 失败进入 plBlocked=true 降级模式后，mousedown（L1775）与 canvas.click（L1744）仍在每次点击开火时重复调用 lock()；且未在 mouseleave 时重置 lastMX/lastMY。",
+        "impact": "在受限环境下玩家每开一枪都反复触发 pointerlockerror 与报错提示条干扰视线，鼠标划出再进入视口首帧会导致视角剧烈乱甩。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:1699-1718",
+        "description": "endScreen() 调用 rankFor() 时将所有通关局伤害固定传入 0、且无尽模式时间基准也硬编码为 125s；战役败局允许改写 bestScore（L1710）而通关局按 G.score > r.bestScore || r.bestRank === '—' 覆写 bestRank（L1705），导致败局高分与通关评级错配或高分低评级倒退覆盖旧高评级。",
+        "impact": "速通评级失真，无尽模式打越久评级越低，本地最佳纪录可能被逻辑污染。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:970-971,1737-1740,1791",
+        "description": "读取 localStorage 后直接 Object.assign(CFG, sc) 与 REC 合并，缺少类型与范围校验；若存储中 CFG.sens 非数值，初始化 L1737 执行 CFG.sens.toFixed(2) 将抛未捕获异常阻塞整个启动流程。另按 M 键静音（L1791）仅变更文本为 MUTE 而不同步 #slVol 滑块位置。",
+        "impact": "异常/损坏存档可致游戏永久卡死在加载遮罩；音量滑块与静音状态视觉割裂。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:1352,1370",
+        "description": "spawnDrone() 与 spawnBreacher() 仅在 !muted && CFG.vol > 0 条件下才创建敌人持续引擎振荡器 hum，静音期间生成的敌人在玩家取消静音或调大音量后永远没有引擎声。",
+        "impact": "玩家临时静音后切回有声状态时，场上现存无人机与自爆车变为静默幽灵单位，丧失听声辨位提示。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:460,479,589-590,840-845,898",
+        "description": "Zone 2 双冷却泵机组的两对垂直管段坐标计算失误（L589 位于 y=2.675~3.225m、L590 位于 y=1.30~4.20m），上下均未连接泵体或顶管而凭空悬浮；防爆门打开滑行 2.52m 后门叶（x=12.66~12.98）直接穿插进门框立柱（x=12.455~13.005）；且 Zone 2 仅配置 4 盏无阴影 PointLight，第二座涡轮风扇缺少投影 SpotLight。",
+        "impact": "Zone 2 出现明显工业结构穿帮，且因缺失实时阴影与动态扇叶投影，整体视觉层次较 Zone 1 落差明显。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:976-983,2107",
+        "description": "主循环动态分辨率降档（ftAvg > 24）时调用 applyQuality()，即使画质档位 Q.level 未改变也会强制 flood.shadow.map.dispose() 重建 2048 阴影贴图并写入 localStorage；且 Q.scale 降档后缺乏自动回升机制，手动按 G 切画质也无法将其恢复回 100%。",
+        "impact": "偶发卡顿会诱发二次阴影重建掉帧并令画面永久锁死在低分辨率比例。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:90,1639-1661,1886,2054-2055",
+        "description": "CSS 第 90 行存在无效选择器拼写 #menu . acts；resetGame() 遗漏重置 puffs、sparks、tracers、dynLights、hud.feed 与 wcardTO 定时器；SG-12 开火后拉泵动画仅移动 sgPumpGrp 而共享左手静态网格静止造成视觉穿模，且 setTimeout 140ms 泵动音与切枪/换弹存在竞态。",
+        "impact": "重开局残留前局烟雾/击杀播报，霰弹拉泵第一人称细节出戏且偶发音效错位。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:8-112,112,2005,2102-2105",
+        "description": "全站无 @media 响应式样式及移动端触控交互（窄屏下 96px 标题与固定边距 HUD 溢出撞车）；文案全英文硬编码无 i18n；核心库仍强依赖外部 cdn.jsdelivr.net 无本地/离线回退；SG-12 无类似 VK-9 的低备弹保底回复（L2005）；主循环沿用变时间步长（Math.min(0.05, raw)）未改固定步长累加器。",
+        "impact": "移动端与离线环境完全不可用，低帧率设备射速与跳跃物理存在轻微帧率漂移。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "基于自动化实测遥测，V2 在无头浏览器中表现稳定：加载耗时 3065ms，首尾实测帧率稳定在 61 FPS（优于 V1 的 58 FPS）；全程零 Console Error、零 Console Warning、零 Page Error、零本地 404、零阻塞弹窗；16 条外部请求全部为 jsdelivr Three.js 0.170.0 模块（全 200），严格保持零外部美术/音频资源；visibilitychange 事件派发成功并正确切换至自动暂停。但代码审计揭示长局无尽模式下存在 noAO 泄漏与动态降档误毁阴影贴图，短时自动化压测未能暴露该长期性能隐患。",
+    "visualAndUx": "对比 V1（01_initial/02_active）与 V2（01_initial/02_gameplay/03_feature）实测截图：标题页（01_initial.png）视觉与信息层级演进非常出色，双模式高亮按钮、青色纪录行与深色磨砂设置卡片自然融入工业体积光与湿地面反射背景；战斗态（02_gameplay.png）完整保留高水准光影、枪身数字屏与左腕心电图，新增右上 SCORE、区域副标与双武器槽位清晰克制，但中央横幅副标题缺少阴影横穿灯管发白；暂停态（03_feature.png）暴露致命 UX 瑕疵——PAUSED/AUTO-PAUSED 与底下的 SUBLEVEL 07 横幅严重叠字污染视野。全站无移动端响应式布局与多语言切换。",
+    "gameplayAndFeel": "从 V1 单厅 3 波纯无人机扩充为“VK-9 步枪 + SG-12 电磁霰弹双武器”“悬停哨兵 + KR-4 冲锋自爆车”“2 区域防爆门破门战役 + 无尽模式 + 波次速通结算”，核心循环与立体压迫感实现质的飞跃，EMP 减速与核心链式殉爆带来极佳战术反馈。但实机手感与数值被三类缺陷拖累：SG-12 弹丸 p===0 限制导致物理命中音/闪光频繁丢失、SG-12 整匣换弹无法中途打断、暂停不冻 TIME 引发回血作弊漏洞，加之 Zone 2 竖井撞柱与 Breacher 自爆穿模，距离上线级打磨尚差临门一脚。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "立即修正 Zone 2 刷怪竖井 HOLES_Z2 坐标（index.html:422）避开承重柱 P1/P4（如移至 [19.2, 0] 与 [35.2, 0] 或走廊中轴），并修正水泵悬浮竖管高度（index.html:589-590）及防爆门滑槽退让距离（index.html:460,479）。",
+      "在 tick(dt)（index.html:2101）中于 state === 'paused' 时彻底冻结 TIME 累加与世界/粒子更新，堵死暂停白嫖回血漏洞；同步在 pause() 中隐藏 #banner/#wcard/#hint 或给 #menu 增加高不透明度背板/blur，彻底消除 03_feature.png 叠字问题，并重置 mdx/mdy 与退出 pointer lock。",
+      "修复 noAO 内存泄漏（index.html:1349,1377,1642）：在 drone 对象记录 discMeshes 并在 removeDrone() 及 resetGame() 清 bolts 时同步从 noAO 移除；同时在 bakeEnv() 结束时调用 rt.dispose()（index.html:1008）。",
+      "修复 SG-12 弹丸循环音效漏播（index.html:1855,1867,1872）：改用 per-shot 布尔标记 playedHitSfx/playedWallSfx 替代 p === 0 判断；并为 Breacher 的 prime 状态补齐碰撞与边界钳位且改用子网格震动而非直接修改 b.pos.y（index.html:1473-1481）。",
+      "加固基础健壮性：修复 plBlocked 模式下点击开火重复调用 lock() 与缺失 mouseleave 重置（index.html:1744,1767-1775）；为 CFG/REC 读取增加数值 clamp 与类型校验（index.html:970-971）；修复 endScreen 评级参数与 bestRank 倒退覆盖（index.html:1699-1710）；取消生成 hum 时的静音判断（index.html:1352,1370）；拆分动态分辨率更新与阴影贴图销毁（index.html:976-983,2107）。"
+    ],
+    "nextIterationV3": [
+      "架构模块化与离线化重构：将 2123 行单文件拆分为 engine/（渲染、后处理、固定时间步长累加器）、world/（数据驱动房间与碰撞/刷怪井自动防重叠校验）、entities/（AI 网格导航与寻路）、weapons/、audio/ 与 ui/（含中英 i18n 与响应式断点），内置本地 Three.js vendor 打包彻底消除 jsdelivr 外网依赖。",
+      "深度视觉与关卡体验升级：为 Zone 2 涡轮机新增带阴影 SpotLight 与独立环境立方体探针混合，打通东侧 Sector 08 升降梯作为第 3 区域或 Boss 战（重型机甲/护盾发生器），加入可引爆红色冷却剂桶与维护舱闸门开启演出，并实现 SG-12 单发泵动装填及随时开火打断机制。",
+      "留存、移动端与竞技化扩展：引入触控双摇杆+自动吸附开火适配移动端；扩展“每日固定种子挑战（基于 mulberry 种子）”与带分段对比幽灵差值（+/- Split Delta）的速通 HUD，以及武器模组/局内波次三选一战术强化（如过载电弧、穿甲弹、滑铲冲刺），大幅拉长无尽模式重玩寿命。"
+    ]
+  },
+  "overallVerdict": "V2凭双区破门、电磁霰弹与自爆车显著拓宽玩法且稳跑61FPS，但二区竖井撞柱、暂停回血、叠字与内存泄漏须先修复。"
+}

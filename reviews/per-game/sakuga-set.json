@@ -1,0 +1,54 @@
+{
+  "slug": "sakuga-set",
+  "title": "Sakuga Set",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Web Components",
+    "Canvas 2D",
+    "Shadow DOM"
+  ],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.0,
+    "codeQuality": 8.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码精致的日漫作画风 UI 控件集，因本地缺失 gallery 入口页导致实测 404。",
+  "codeReview": {
+    "architecture": "镜像共 12 个文件（946.1KB、3568 行未压缩源码），包含重定向首页 index.html 以及 button、checkbox、input、progress、radio、rating、slider、tabs、toast、toggle、tooltip 共 11 个独立 Web Component 脚本。每个脚本均将共享特效内核 SakugaFX（Spring 二阶弹簧、全屏叠加画布 canvas.sakuga-fx、组件背层 backLayer 与十余种日漫图形函数）打包进单文件自洽运行。",
+    "strengths": [
+      "SakugaFX 动画管线设计精良，包含 blob 赛璐璐双色阴影云团、burst 冲击星芒、shards 飞溅碎片、slash 刀光弧线及 sfx 日文拟声词矢量渲染，并响应 prefers-reduced-motion 降级为 calm 静态模式",
+      "toggle/toggle.js（494.3KB）直接内嵌 43 帧、30 FPS、300×325 分辨率的开关水花精灵表，button/button.js 支持主按钮反色冲击帧与 form 表单关联提交，工程封装度高",
+      "progress.js 与 slider.js 将原生 <input type=\"range\"> 与进度条状态同步至弹簧物理和粒子轨迹，兼顾表单语义化与无障碍属性"
+    ],
+    "issues": [
+      "本地镜像严重残缺：index.html 仅有 <meta http-equiv=\"refresh\" content=\"0; url=gallery/\">，而 gallery/ 目录未被抓取，导致直接打开页面必然 404 无法展示任何控件",
+      "11 个组件文件各自内联一份完整的 SakugaFX 运行时代码，若同一项目同时引入多个组件会造成显著的代码体积冗余（总计近 1MB）",
+      "未接入 Web Audio API 声效，且全局 requestAnimationFrame 循环缺少 visibilitychange 暂停控制"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "实测帧率 62 FPS 但 pixelDiffPct 为 0%，页面触发 /games/sakuga-set/gallery/ 的 404 资源错误并停留在报错文本界面，本地默认入口无法进行交互试玩。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，两张实测截图均为纯白背景左上角显示黑字 File not found in game 'sakuga-set': gallery/，未能渲染任何控件外观与动效；仅能通过阅读 button.js、progress.js、slider.js 与 toggle.js 的 CSS 变量与绘制代码确认其紫粉撞色与日漫描边视觉风格。",
+    "gameplayAndFeel": "由于缺失 gallery 展示页，实测交互体验处于不可用状态；但从源码逻辑可见，按钮压缩回弹、滑块拖尾烟尘与开关水花逐帧演绎在原站应具备极佳触感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即补全或重建本地 gallery/index.html 展示页，将全部 11 个 Web Component 控件集中挂载并修复首页跳转 404",
+      "抽离共享 sakuga-core.js 作为可选公共运行时，减少多组件同时引入时的重复体积开销"
+    ],
+    "midTermP1": [
+      "为 toggle.js 的 494KB 内嵌位图精灵表提供按需懒加载或 WebP/AVIF 压缩版本，显著降低首屏解析成本",
+      "在 SakugaFX 中补充页面不可见暂停逻辑与轻量可开关的冲击/水花合成音效"
+    ],
+    "longTermP2": [
+      "补充第 12 个缺失控件并打包为标准 ESM/NPM UI 组件库，确保每个控件都支持按需 Tree-shaking 引入",
+      "构建在线主题配色器、物理参数调节面板与 JSX/HTML 代码片段一键复制工作台"
+    ]
+  }
+}

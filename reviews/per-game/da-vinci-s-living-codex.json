@@ -1,0 +1,51 @@
+{
+  "slug": "da-vinci-s-living-codex",
+  "title": "Da Vinci's Living Codex",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "零外部素材纯代码打造达·芬奇手稿活态机械工坊，美术与声学工艺双绝。",
+  "codeReview": {
+    "architecture": "单文件 index.html（150.0 KB，打包压缩态，基于 Three.js 0.170.0 与 LineSegments2）做到零外部 3D 模型、零图片纹理、零音频文件全程序化生成。渲染层通过全屏自定义 GLSL 片段着色器实时生成木质桌面与手工羊皮纸纹理（含 fbm 纤维、水渍晕圈、墨滴飞溅 spatter、折痕与纸背透字），并通过 uSplitX 分界线实时将 3D 机械装置剖分为左侧「羽毛笔实时手绘墨线与交叉排线 uHatch」与右侧「胡桃木、亚麻布与黄铜实体材质」。交互层涵盖扑翼机（I Ornithopter）、自动车（II Self-Propelled Cart）、空气螺旋桨（III Aerial Screw）等多件机械，支持黄铜曲柄摇动传动、刻度尺滑块零件爆炸拆解（Explode）及悬停考据气泡、黄铜放大镜（mirror）实时翻转解码达·芬奇镜像反写笔记。音频层内置 Paul Kellet 粉红噪声发生器与 DynamicsCompressor，纯 Web Audio API 实时合成羽毛笔沙沙声 quill、木块碰撞 thud/clack、棘轮 ratchet、齿轮咬合 tooth、木纹吱呀 creak、黄铜共鸣 brass 与翻页声 page。",
+    "strengths": [
+      "创意工程与历史考据的巅峰融合：墨线草图/木制实体动态分界与反向意大利语镜像放大镜机制，将交互机制本身做成了叙事隐喻",
+      "纯代码过程式声学与材质系统极度克制而逼真，150 KB 单文件即实现媲美博物馆交互展项的视听质感"
+    ],
+    "issues": [
+      "实测运行帧率偏低（26 FPS），全屏多倍 fbm 纸张/桌面片元着色器每帧实时重算叠加 LineSegments2 宽线渲染带来了较高的 GPU 填充率开销",
+      "静态分析显示缺少 delta time 上限钳制（hasDeltaClamp: false）与后台失焦暂停（hasVisibilityPause: false）；且 Three.js 与字体强依赖外部 CDN（jsDelivr/Google Fonts），离线弱网会触发 9 秒加载超时提示"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable，实测帧率 26 FPS、像素变化率 diffPct 为 27.85%，Console Error、Page Error 与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 与 02_active.png 视觉完成度堪称标杆：顶部 4 枚古典书签（I ORNITHOPTER 至 IV WHAT NEXT?）、中央波浪状墨线/实木分割手柄（← ink | timber →）、右上角正在将反写手稿实时还原为清晰英文 \"by mathematics\" 的黄铜放大镜、左下角手摇曲柄与右下角黄铜拆解标尺浑然一体。02_active.png 中滑开拆解标尺并悬停零部件后，精确弹出「FOOT TREADLE」脚踏板高清墨线剖析与考据文字，排版犹如实体珍本画册。",
+    "gameplayAndFeel": "把玩感极强：摇动曲柄时机械连杆严格遵循运动学传动（同时触发棘轮与木结构声效），拖拽拆解标尺可逐层拉出数十个构件并点击查看达·芬奇原典设计原理，拖动放大镜阅读镜像手写笔记更是充满探索发现的惊喜。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将静态的羊皮纸肌理、水渍与木桌背景着色器烘焙为按视口尺寸缓存的离屏纹理（仅 resize 或翻页时更新），有望将实测帧率从 26 FPS 提升至 60 FPS",
+      "补充帧间隔 dt 上限钳制与 visibilitychange 后台渲染暂停，并在主界面提供更显眼的声音开启引导（当前右上角 Sound: off 默认静音）"
+    ],
+    "midTermP1": [
+      "优化移动端单指旋转、双指缩放与底部黄铜曲柄/拆解尺的触控命中热区，避免窄屏下 UI 元素的挤压"
+    ],
+    "longTermP2": [
+      "在「IV What Next?」之后继续扩展投石机、装甲车、水车等更多《大西洋古抄本》机械装置，并提供开源可读的模块源码与离线打包版"
+    ]
+  }
+}

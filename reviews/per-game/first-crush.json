@@ -1,0 +1,51 @@
+{
+  "slug": "first-crush",
+  "title": "First Crush",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Inertia.js",
+    "Vite",
+    "Three.js"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "本地仅抓取到 Every Frontier 文章展示页，本体需外链登录，当前镜像不可玩。",
+  "codeReview": {
+    "architecture": "镜像目录 `games/first-crush/`（125 个文件，总计 4.85 MB）实际是外部博客平台 `frontier.every.to/experiments/first-crush` 的 Rails + Inertia.js + React + Vite 前端页面外壳（包含 `experiments-C6pA7KKw.js`、`show-Cg1PU9EA.js`、`app_shell-BipckBSn.js` 等平台组件），并非“First Crush”酿酒模拟游戏本体的运行时源码。页面 HTML 中 `Try it` 段落明确写明需访问外站 `firstcrush.town` 并使用 Every 账号登录后方可体验。",
+    "strengths": [
+      "博客实验展示页自身前端工程规范，排版网格、字体层级与响应式样式（`application-Xq-X-ZHe.css`）清晰，并配有完整的作者开发随笔、图文说明与试玩录像嵌入。"
+    ],
+    "issues": [
+      "游戏本体完全缺失且受登录门控：核心酿酒玩法（刷桶、压榨葡萄、测糖度计、选酵母等）并未打包在此 URL 下，而是托管于需账号认证的 `firstcrush.town`，本地镜像无法脱离外站认证运行任何游戏逻辑。",
+      "本地镜像存在多处资源失效与构建污染：页面引用的实验截图 `/experiments/first-crush/screenshots/63` 与 `64` 返回 404；且 `__origin__/vite/assets/` 构建输出中竟意外包含了 `briefs.test-BKCMKfXA.js`、`consent.test-Cc3esM2t.js` 与 `show.test-UI2rbCZ3.js` 等单元测试文件，属于典型的打包过滤配置疏漏。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽然记录到 63 FPS 与 70.72% 像素变化率（源于自动化脚本向下滚动网页），但控制台报出 2 条 404 资源加载错误（`/experiments/first-crush/screenshots/63` 与 `64`），实际运行的是静态博客介绍页而非游戏本体。",
+    "visualAndHud": "截图 `01_initial.png` 显示 Every Frontier 的白底衬线字体实验文章页头，正文首图位置因 404 仅显示裂图图标与替代文本；`02_active.png` 为页面向下滚动后的视图，可见作者开发感言及底部内嵌的 YouTube 视频封面（`I Had Fable 5.2 Build a Game That Teaches Me to Make Wine`），全页面不存在游戏画布或 HUD。",
+    "gameplayAndFeel": "在本地镜像环境下无法进入“First Crush”酿酒教学玩法，仅能通过静态图文与外链视频了解其“每天早上七点谷仓掀顶、250 公斤水果压榨与酵母发酵”的概念设计，交互体验为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在收录清单或展示页中直接指向游戏真实部署入口，或为本地评测环境提供免登录的游客试玩沙盒镜像（去除对 Every 账号体系的强制依赖）。",
+      "修复文章展示页中 `/experiments/first-crush/screenshots/*` 的 404 失效图片路径，并在 Vite 生产构建配置中排除 `*.test.js` 测试文件。"
+    ],
+    "midTermP1": [
+      "将“First Crush”独立导出为自包含的静态 WebGL/Canvas2D 构建包，解除与主站 Rails/Inertia 框架的耦合。",
+      "在展示页首屏直接内嵌可交互的试玩 Demo 窗口，而非仅放置文字外链与视频。"
+    ],
+    "longTermP2": [
+      "若面向教学游戏产品化，将酿酒化学原理（糖度 Brix/比重计读数、不同酵母菌株风味曲线）做成独立的公开开源交互课件模块。"
+    ]
+  }
+}

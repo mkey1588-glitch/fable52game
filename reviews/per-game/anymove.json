@@ -1,0 +1,52 @@
+{
+  "slug": "anymove",
+  "title": "anymove",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Rapier Physics",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅抓取到 patch.gg 外壳页，核心视频转骨骼 3D 演示 iframe 被 CSP 拦截无法连接。",
+  "codeReview": {
+    "architecture": "本地镜像共 38 个文件、约 2,291,919 字节（2238.2 KB），均为压缩混淆后的 Next.js/Turbopack 构建产物（isMinified=true）。games/anymove/index.html 实际只包含 patch.gg 平台外层框架，通过 <iframe src=\"https://01a1aeea7fa276a4887ea9a9688d9289-production.patchusercontent.com/\"> 嵌入真正的 anymove 交互演示，并引用 patchusercontent.com 下的远端缩略图（如 thumbs/trex-roar.webp、trex-bite.webp、trex-run.webp、centaur-rear.webp 等）；manifest 记录另有 6 个资源返回非 200 状态。",
+    "strengths": [
+      "patch.gg 外层宿主框架保留了清晰的暗色导航侧栏、remix/clone/share 操作栏及预设动作缩略图列表结构",
+      "静态分析检测到平台壳代码包含 17 处 dispose 清理调用、visibilityPause 切后台暂停以及本地存储和触控事件适配"
+    ],
+    "issues": [
+      "核心功能完全依赖跨源 iframe（01a1aeea7fa276a4887ea9a9688d9289-production.patchusercontent.com），该域名设置了 Content-Security-Policy: frame-ancestors https://patch.gg，导致本地镜像环境无法嵌入运行",
+      "manifest 存在 6 个非 200 缺失资源，且源码完全混淆压缩，未抓取到实际的视频姿态解算与 3D 骨骼重定向模块，也没有 dt 钳制或 DPR 限制"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "实测虽然壳页面跑在 61 FPS、pixelDiffPct 为 53.75%、nonBlankPct 为 58.11%，但 Chrome 控制台报错明确显示 framing patchusercontent.com 违反 CSP frame-ancestors https://patch.gg 指令被拦截，核心 3D 工具内容实际无法加载。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，左侧 PLAY/BUILD 导航栏与顶部搜索框、右侧 5/remix/clone/share 按钮渲染正常，但占据主视觉的演示视口全程呈现浅灰底与浏览器崩溃/断连占位图标，02_active.png 中明确显示“01a1aeea7fa276a4887ea9a9688d9289-production.patchusercontent.com refused to connect.”。",
+    "gameplayAndFeel": "由于内嵌演示被 CSP 彻底阻断，用户无法在本地测试将 AI 视频动作解算到 3D 武士/恐龙/半人马骨架上的核心流程，也无法切换预设动作或旋转查看骨骼拟合效果，实际可用度接近不可用。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像抓取流程中直接追踪并下载 iframe 指向的 patchusercontent.com 独立构建包，或本地代理剥离 frame-ancestors CSP 限制",
+      "将 trex-roar.webp 等远端缩略图及默认示例 3D 模型/动作数据本地化打包，消除 6 处资源缺失"
+    ],
+    "midTermP1": [
+      "将视频姿态提取与 3D 骨骼重定向核心引擎从 patch.gg 平台外壳解耦，提供独立全屏 WebGL 沙盒入口",
+      "内置多组离线示例短视频与骨骼绑定模板，支持无网络环境下直接预览拟合误差与关节曲线"
+    ],
+    "longTermP2": [
+      "增加标准 glTF/FBX 动作序列导出及 Blender 插件联动，打通 AI 视频动作捕捉到游戏引擎的完整生产管线"
+    ]
+  }
+}

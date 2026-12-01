@@ -1,0 +1,49 @@
+{
+  "slug": "ashen-vigil",
+  "title": "ASHEN VIGIL",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 2.5,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受 Cloudflare 与 Claude 鉴权门控阻断，本地无源码且仅见 404 页。",
+  "codeReview": {
+    "architecture": "作品原始链接指向 `https://claude.ai/artifact/3o9NKKmpezAFEan5SeVaxn`。由于受到 Cloudflare 反爬质询与 Claude SPA 鉴权框架门控，抓取清单标记为 `blocked_antibot`（仅存 10 个平台框架残片），代码摘要明确记录无本地可运行源码（`staticAnalysis.fileCount` 为 0、`totalBytes` 为 0），无法对其宣称的约 6,900 行代码与程序化音画生成逻辑进行代码级核验。",
+    "strengths": [
+      "产品创意定位明确（据公开简介为雨夜修道院废墟 5 分钟 3D 类吸血鬼幸存者，纯代码生成 5 种武器与 Boss）。"
+    ],
+    "issues": [
+      "受外部平台强门控阻断：依赖 `/api/frame/...`、`/api/account?parts=identity` 及 `/cdn-cgi/challenge-platform/scripts/jsd/main.js` 等 Claude/Cloudflare 运行时接口，脱离原站会话即彻底失效。",
+      "本地无任何核心游戏脚本或 WebGL/Audio 源码可供审计与离线复现。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `blocked_antibot`（`fps: 0`、`isBlank: true`、`pixelDiffPct: 2.39%`），触发控制台 404 错误及 6 条 `local404s`（包含 `/api/frame/...`、`/api/account`、Cloudflare challenge 脚本与 `/new` 跳转）。",
+    "visualAndHud": "实测截图 `01_initial.png` 显示 Claude 平台的白底“Page not found / Go back home”错误页；点击后 `02_active.png` 因 `/new` 路由 404 变为左上角纯文本“Not found”，全程未出现任何游戏画面或 HUD。",
+    "gameplayAndFeel": "受反爬与鉴权门控阻断，本地无法启动游戏进程，雨夜修道院幸存者战斗循环、武器升级与 Boss 体验均处于不可用状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Claude Artifacts 环境中直接导出完整的单文件 HTML/JS 源码，迁移至无鉴权静态托管（如 GitHub Pages、Cloudflare Pages 或独立域名）。",
+      "剥离所有对 `claude.ai/api/*` 与平台沙箱 iframe 的隐式依赖，确保纯静态 HTTP 服务器即可直接启动。"
+    ],
+    "midTermP1": [
+      "在独立部署后补齐离线浏览器自动化冒烟测试，核查 WebGL 着色器编译、Web Audio 首次交互解锁及 5 分钟高密度刷怪帧率。",
+      "若源码确为约 6,900 行单文件结构，建议拆分渲染、敌潮 AI、武器弹道与音频合成模块以利于后续迭代。"
+    ],
+    "longTermP2": [
+      "开源源码仓库并补充移动端触控摇杆与多档画质选项，扩大可玩设备覆盖面。",
+      "扩展多地图关卡、局外永久成长与自定义波次挑战模式。"
+    ]
+  }
+}

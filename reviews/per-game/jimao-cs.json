@@ -1,0 +1,53 @@
+{
+  "slug": "jimao-cs",
+  "title": "几猫3A大作",
+  "categories": [
+    "shooter",
+    "第一人称射击"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r180)",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "基于 Saltline 的完整中文化改版，全本地化可玩但帧率略低且原创度有限。",
+  "codeReview": {
+    "architecture": "项目为 1392.3 KB（6215 行）单文件 HTML，经与 saltline-fable-5-2-fps 源码逐段对比，底层同样内嵌 Three.js r180、体积光/平面反射渲染管线、iu 骨骼与 q_ 逆运动学机械犬、Gull 无人机 AI、PAC-9 弹簧阻尼枪械及 Web Audio 合成器。改动主要集中在 UI 文案、罗盘方位、任务标识（A/B/C 改为甲/乙/丙号中继）以及在设置弹窗中新增 data-tab=\"about\" 的「项目介绍」分页，同时剥离了外部 Google Fonts CDN 依赖以实现全自托管。",
+    "strengths": [
+      "完整实现端到端中文汉化并去除外部 CDN 请求（externalCdnDeps 为空），在离线/内网沙箱环境加载无阻塞风险。",
+      "完整保留了原版高规格的 WebGL2 渲染管线、96 处资源 dispose 清理、DPR 钳位、窗口失焦暂停与 PointerLock 错误容错机制。"
+    ],
+    "issues": [
+      "工程本质为字符串与品牌替换二创，未对原版缺失 dtClamp、无固定物理步长及无全局静音开关等底层隐患做任何修复。",
+      "本地试玩默认画质下帧率跌至 31 FPS（较原版 47 FPS 明显偏低），且新增的「项目介绍」页签自称「使用 Fable5.2 自主研发国产 3A FPS 大作」，缺乏对原版作者与开源上游的致谢标注。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测可运行，但帧率仅 31 FPS，主画布 1280x720，nonBlankPct 100%，pixelDiffPct 49.65%，自动化点击未能命中部署按钮（clickedStart 为 null）。全程无 Console Error、Page Error 与 404 错误，稳定性良好但首帧与默认画质性能负载偏重。",
+    "visualAndHud": "01_initial.png 仍停留在黑底「几猫 / 正在准备首帧画面」橙色进度条加载界面，反映着色器与场景初始化耗时略长；02_active.png 已进入「几猫港区」首帧淡入画面，保留了雨夜集装箱、湿滑地面倒影与 PAC-9 枪身质感，但整体曝光处于淡入初期偏暗，左下角「几猫突击小队 · 单兵行动，无人支援」字号偏小且未完整展示顶部罗盘与任务 HUD。",
+    "gameplayAndFeel": "核心玩法、敌人数值与关卡路线与 Saltline 完全一致（切断甲乙丙三座中继后前往码头南端乘几猫撤离艇逃生），中文化后的罗盘（西/西北/北/东北等）与指挥中心无线电提示降低了国内玩家理解门槛；但 31 FPS 在无头或中低端设备上会使高速瞄准与扫射跟手度下降，同样支持桌面键鼠与移动端触控。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "默认根据显卡性能或首帧耗时自动将画质从 ultra 降级至 medium/high（关闭默认 4x MSAA 或降低体积光步数），确保主流设备稳定 50–60 FPS。",
+      "在「项目介绍」分页补充明确的开源上游致谢与本地化说明，并修复 dtClamp 与增加全局静音开关。"
+    ],
+    "midTermP1": [
+      "围绕「几猫港区」主题加入差异化美术与玩法要素（如中式集装箱涂装、本土化武器名称、中文语音合成/配音无线电）。",
+      "优化首帧淡入与加载进度提示，避免首屏加载停滞过久导致自动化或玩家误判卡死。"
+    ],
+    "longTermP2": [
+      "重构为独立中文战术关卡编辑器或合作模式，脱离单纯换皮定位，建立差异化关卡与敌人变体。"
+    ]
+  }
+}

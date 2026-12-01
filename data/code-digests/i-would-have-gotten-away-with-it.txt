@@ -1,0 +1,44 @@
+=== CODE DIGEST: i-would-have-gotten-away-with-it ===
+Files: 108 | Total Bytes: 4285993 (4185.5 KB) | Lines: 8078 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=269, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=83, eval=true
+File Tree (top 25): index.html (5.5KB), assets/alert_tick-CB0wn054.mp3 (7.0KB), assets/armor_clank-Bz-2Fg5H.mp3 (10.2KB), assets/armor_enter-PQHQGl0l.mp3 (11.0KB), assets/armor-Cruq8hzS.js (7.6KB), assets/armory-uWoqXnBO.js (24.5KB), assets/audio-BRDiuic0.js (149.2KB), assets/ballroom-CJuY6GOD.js (21.6KB), assets/bangers-latin-400-normal-BAEm-Pv0.woff (20.3KB), assets/bangers-latin-400-normal-DeHY8Ncq.woff2 (23.0KB), assets/banner_whoosh-CWK20yQH.mp3 (10.1KB), assets/body_thud_2-vRZ1sdZK.mp3 (9.9KB), assets/body_thud-Byi04lWm.mp3 (9.6KB), assets/bogpuddle-50UCbxF4.js (5.6KB), assets/bonk-5H15nWFe.mp3 (8.0KB), assets/boo_astro-C2PVds05.mp3 (14.6KB), assets/boo_bog_2-RE27dhdh.mp3 (22.9KB), assets/boo_bog-Bhqv-W8q.mp3 (18.1KB), assets/boo_butler_2-D5h3CjqV.mp3 (21.3KB), assets/boo_butler_3-D93TRcqz.mp3 (22.4KB), assets/boo_butler-aP7BunnB.mp3 (18.1KB), assets/boo_feeble_2-ChaMY9wN.mp3 (12.6KB), assets/boo_feeble-CB5FxUEE.mp3 (19.1KB), assets/build-BvI80QF9.js (110.3KB), assets/candelabra-CZ2S9PKa.js (3.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 232 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: window.__GAME_PAGE__ = true;
+--- [index.html <script #2>] (11 lines, skipped 0 minified lines) ---
+1: 
+2:     try { new Function('class A { static { } }'); } catch (e) {
+3:       if (e instanceof SyntaxError && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+4:         var card = document.getElementById('boot'), line = card.querySelector('small');
+5:         card.className = 'fail';
+6:         card.querySelector('p').textContent = 'The manor is locked';
+7:         line.textContent = 'This game needs iOS 16.4 or newer (or an up-to-date browser). Update your phone or tablet in Settings, then come back.';
+8:         line.style.fontSize = 'max(15px, min(2.2vh, 3.4vw))';
+9:       }
+10:     }
+11:   
+--- [assets/audio-BRDiuic0.js] (15 lines, skipped 3 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./engine-D1i-tYXT.js","./zip_exit_3-uKA1EUHH.js","./vendor-urls-CwTB_tcr.js","./render-BjXBrv_M.js","./names-D6UnEPVg.js","./pack-DwFBuQfG.js","./wiring-FXQDO_YH.js","./index-C_8V-4tu.js","./index-CunomVLk.css"])))=>i.map(i=>d[i]);
+3:   A5:1 G5:1 E5:1 | C#5:2 E5:1 | F5:1 E5:1 D5:1 | E5:2 A4:1 |
+4:   A5:1 D6:1 F6:1 | F6:2 D6:1 | D6:1 Bb5:1 G5:1 | Bb5:2 G5:1 |
+5:   A5:0.5 Bb5:0.5 A5:1 F5:1 | E5:1 C#5:1 E5:1 | D5:0.125 E5:0.125 D5:0.125 E5:0.125 D5:0.125 E5:0.125 D5:0.125 E5:0.125 D5:2 | D5:1 A4:1 C#5:1`,L={Dm:[`D4`,`F4`,`A4`],Gm:[`D4`,`G4`,`Bb4`],A7:[`C#4`,`E4`,`G4`],Bb:[`D4`,`F4`,`Bb4`],Edim:[`E4`,`G4`,`Bb4`]},R=[`Dm`,`Dm`,`Gm`,`Gm`,`A7`,`A7`,`Dm`,`A7`,`Dm`,`Bb`,`Gm`,`Edim`,`Dm`,`A7`,`Dm`,`Dm`].map(e=>L[e]),z=[`D2`,`A2`,`G2`,`D3`,`A2`,`E2`,`D2`,`A2`,`D2`,`Bb1`,`G2`,`E2`,`A2`,`A2`,`D2`,`D2`],ee=[`D3`,`D3`,`G3`,`G3`,`A3`,`A3`,`D3`,`A3`,`D3`,`Bb2`,`G3`,`E3`,`D3`,`A3`,`D3`,`A3`],B=(()=>{let e=M(3,R,[1,2],.4,1,e=>e!==15);for(let t of L.Dm)e.push(P(46,t,.4));for(let t of L.A7)e.push(P(47,t,.4));return e})(),V=e=>+(e.pass%2==1),H={name:`title`,bpm:138,bpb:3,bars:16,tracks:[{id:`melody`,patch:`harpsi`,gain:.9,ev:j(I),level:e=>e.pass%2?.55:1},{id:`theremin`,patch:`theremin`,gain:.55,ev:j(I,{oct:-1,gate:1}).filter(e=>e.b>=24),level:e=>+(e.pass%2==0)},{id:`la`,patch:`vox_la`,gain:.5,ev:j(I,{gate:.85}).filter(e=>e.d>.2),level:V},{id:`twang`,patch:`twang`,gain:.7,ev:F(16,e=>[P(e*3,ee[e],.9),P(e*3+2,ee[e],.4,.8),P(e*3+2.5,ee[(e+1)%16],.4,.8,{bendUp:!0})]),level:V},{id:`kick`,patch:`kick`,gain:.55,ev:F(16,e=>[P(e*3,null,.2)]),level:V},{id:`snare`,patch:`snare`,gain:.3,ev:F(16,e=>[P(e*3+1,null,.2,.8),P(e*3+2,null,.2)]),level:V},{id:`bass`,patch:`harpsi`,gain:.8,ev:z.map((e,t)=>P(t*3,e,1))},{id:`oompah`,patch:`harpsi`,gain:.42,ev:B},{id:`pad`,patch:`organ_pad`,gain:.25,ev:M(3,R,[0],3)},{id:`bell`,patch:`bell`,gain:.8,ev:[P(0,`D4`,3),P(24,`D4`,3),P(45,`A3`,3)]},{id:`tamb`,patch:`tamb`,gain:.5,ev:F(16,e=>e>=8?[P(e*3+1,null,.2),P(e*3+2,null,.2)]:null)}]},te=`A2 C3 E3 C3 | A2 C3 E3 D#3 | D3 F3 A3 F3 | A2 C3 E3 E2 | F2 A2 C3 Eb3 | E2 G#2 B2 D3 | A2 E3 A3 E3 | E2 r E2 G#2`,U=`r:1 E4:0.5 E4:0.5 F4:0.5 E4:0.5 r:1 | r:1 E4:0.5 E4:0.5 F4:0.5 E4:0.5 D#4:0.5 E4:0.5 |
+6:   r:1 F4:0.5 F4:0.5 G4:0.5 F4:0.5 r:1 | r:1 E4:0.5 C4:0.5 A3:1 r:1 |
+7:   A4:0.5 r:0.5 A4:0.5 r:0.5 G#4:0.5 A4:0.5 C5:1 | B4:0.5 r:0.5 B4:0.5 r:0.5 A4:0.5 G#4:0.5 E4:1 |
+9:   G5:0.5 G5:0.5 B5:0.5 G5:0.5 D5:1 r:1 | G5:0.5 G5:0.5 B5:0.5 G5:0.5 E5:1 D5:1 |
+10:   F#5:0.5 F#5:0.5 A5:0.5 F#5:0.5 D5:1 r:1 | A5:0.5 A5:0.5 D6:0.5 A5:0.5 F#5:1 D5:1 |
+11:   E5:1 C#5:1 E5:1 A5:1 | A5:0.5 G5:0.5 F#5:0.5 E5:0.5 C#5:0.5 E5:0.5 A5:1 |
+12:   G5:1.5 E5:0.5 G5:1 C6:1 | B5:1.5 G5:0.5 B5:1 D6:1 |
+13:   A5:0.5 A5:0.5 F#5:0.5 A5:0.5 D6:2 | r:0.5 D6:0.5 C#6:0.5 B5:0.5 A5:1 F#5:1 |
+14:   D5:0.5 F#5:0.5 B5:1 D5:0.5 F#5:0.5 B5:1 | E5:0.5 G#5:0.5 B5:1 D6:1 B5:1 |
+--- [assets/bogpuddle-50UCbxF4.js] (2 lines, skipped 1 minified lines) ---
+2: SWIMMING`,{w:.46,h:.2,bg:`#efe3c2`,font:`Chewy`,color:`#b0302a`,border:!1,x:-.76,y:.66,z:-.655,rz:.1})),n.add(t.badge(`bogbeast`,.07,{x:-.5,y:.83,z:-.65})),n},onPlace(e,t){let n=e.state,{G:r}=t;n.lastTick=-1,n.splashAt=-99,n.seed=Math.floor((e.x*7+e.z*11)%13),t.hazard(e,{kind:`puddle`,r:.95,slip:i.bogbeast.slime.slip}),n.lamp=t.light(e,{y:.6,color:s,intensity:3,kind:`lamp`}),n.lamp.halo=2.4,t.poi(e,{kind:`odd`,label:`A puddle. Indoors.`,dist:1.7}),t.interact.add(e,{kind:`lurk`,y:.15,radius:1.9,needs:`bogbeast`,gesture:`reach`,priority:2,prompt:`Lurk in the bog`,why:`Only the Bog Beast fits in a puddle`,enabled:()=>r.player.hiding?.item!==e,onUse:()=>{let i=r.player.pos;n.splashAt=r.time,r.player.enterHide({kind:`water`,x:e.x,z:e.z,exitX:i.x,exitZ:i.z,item:e,onExit:i=>{n.splashAt=r.time,i&&t.clue(e)}})}})},canRemove(e,t){return t.G.player.hiding?.item!==e||`You are IN it!`},onRemove(e,t){t.G.player.hiding?.item===e&&t.G.player.exitHide(!1)},frame(e,t,{G:n}){let r=t.state,i=Math.floor(n.time*12)+r.seed;if(i===r.lastTick)return;r.lastTick=i;let a=n.player.hiding?.item===t;for(let e=0;e<2;e++){let o=a?14:26+e*12,s=i+e*17,c=Math.floor(s/o),l=s-c*o,u=r.bubs[e],d=l>>1;if(d>=x.length+1){u.visible=!1;continue}let f=k(c*3.1+e*7)*6.283,p=.12+k(c*1.7+e)*.42,m=.7+k(c+e*5)*.8;u.visible=!0,u.position.set(Math.cos(f)*p,.016,Math.sin(f)*p),d<x.length?u.scale.setScalar(x[d]*m):(u.scale.set(m*1.7,m*.25,m*1.7),l%2==0&&m>1.1&&t.pd<7&&n.mode!==`build`&&n.audio.play(`lurk_bubble`,{x:t.x,z:t.z,vol:.5}))}let o=Math.floor((n.time-r.splashAt)*12),s=o<0||o>5?1:b[o];r.water.scale.set(s,1,s),r.glow.material.opacity=a?i%4<2?.34:.26:Math.floor(i/6)%2?.2:.16,r.lamp&&(r.lamp.intensity=a?5:3)}};function j(e){return e>.7?p:f}export{A as default};
+--- [assets/build-BvI80QF9.js] (208 lines, skipped 6 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./armor-Cruq8hzS.js","./index-C_8V-4tu.js","./index-CunomVLk.css","./bogpuddle-50UCbxF4.js","./candelabra-CZ2S9PKa.js","./canvaswall-DATPpn_i.js","./paint-DJD7Zeh9.js","./cloche-CAF0xy9K.js","./cobwebs-Dagxr1YY.js","./coffin-DmaCICwS.js","./dustsheets-X8WJA-NS.js","./fixtures-Bjy1Lmiv.js","./fog-D3MjigzF.js","./gramophone-D4MKSE_p.js","./meteorlamp-CZ6pGQfi.js","./portrait-B4W7Zv-T.js","./script-COwc4Tgl.js","./raven-DaWtpOg8.js","./saucerbeam-BKaSrHH2.js","./secretdoor-CtynO-fz.js","./servicebell-DlrPo3hn.js","./silverservice-CiCbuVRA.js","./trapdoor-C-Y3u-cz.js","./vinesnare-CLVaFDTY.js","./wireghost-B8JyhS_5.js"])))=>i.map(i=>d[i]);
+5: #sb{position:absolute;inset:0;pointer-events:none;z-index:50;overflow:hidden;
+6:   --u:max(0.3px,min(100vh/1080,100vw/1920));
+7:   --ink:#0d0822;--plum:#5b2a6e;--magenta:#d43f8d;--teal:#1f6f78;--seafoam:#4fb8a8;--moon:#bfe9ff;--white:#fff8ea;--paper:#efe3c2;
+8:   --yellow:#ffe14a;--orange:#ff8a3d;--red:#e8372c;--good:#9dff6a;--gold
+... [digest truncated at 8.2 KB]

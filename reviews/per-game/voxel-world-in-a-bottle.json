@@ -1,0 +1,49 @@
+{
+  "slug": "voxel-world-in-a-bottle",
+  "title": "Voxel World in a Bottle",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "原作为 claude.ai 受鉴权与 Cloudflare 门控作品，本地无有效源码镜像且试玩仅显示 404 页面。",
+  "codeReview": {
+    "architecture": "作品托管于 claude.ai/artifact/9EgZpErM17kH2a9Q3WXW6f，抓取阶段因受 Cloudflare 人机挑战与 Claude Artifact SPA 鉴权框架拦截，本地未获得可运行的体素渲染源码（静态分析 fileCount=0、totalBytes=0、engines 为空）。",
+    "strengths": [
+      "「瓶中体素微缩世界」概念鲜明，在社交平台获得 162 次 X 点赞，适合微缩景观类 3D 展示",
+      "镜像与评测遥测准确识别出受限状态（blocked_antibot），防止对无法访问的作品作出虚假技术判断"
+    ],
+    "issues": [
+      "强依赖 claude.ai 认证会话且未提供独立 GitHub 仓库或公共静态托管地址，导致跨环境复用与源码审计完全不可行",
+      "本地沙盒访问触发 /api/frame/...、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 等 6 条 404/中止请求"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot：fps 为 0，isBlank 为 true，pixelDiffPct 为 2.39%，伴随控制台资源 404 报错。玻璃瓶微缩体素场景未能加载。",
+    "visualAndHud": "实测截图 01_initial.png 仅呈现 Claude 官方 SPA 兜底的「Page not found / Go back home」错误提示界面，未见到任何体素方格、玻璃材质折射或操作界面。",
+    "gameplayAndFeel": "由于页面被外部鉴权阻断停留在 404 画面，无法评估微缩世界的环绕视角控制、光影表现及体素交互体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将瓶中体素世界的完整 Three.js/WebGL 代码导出为单页 HTML 并部署至 GitHub Pages 等无鉴权静态托管平台",
+      "剥离对 Claude Artifact 容器 API 的任何运行时依赖，保证本地直接打开即可渲染"
+    ],
+    "midTermP1": [
+      "增加玻璃瓶剖面透视切换、昼夜光照旋转以及微缩体素块点击增删或天气粒子开关",
+      "补充触屏双指缩放与阻尼 OrbitControls 手感调优"
+    ],
+    "longTermP2": [
+      "引入贪心网格合并（Greedy Meshing）与实例化工件批处理，提升高密度体素微缩场景在移动端的渲染帧率"
+    ]
+  }
+}

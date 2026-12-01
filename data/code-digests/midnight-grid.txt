@@ -1,0 +1,117 @@
+=== CODE DIGEST: midnight-grid ===
+Files: 1 | Total Bytes: 676149 (660.3 KB) | Lines: 978 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=38, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (660.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+18: const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+20: const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+21: function rng32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)
+23: const rr=(a,b)=>a+R()*(b-a), pick=a=>a[Math.floor(R()*a.length)];
+24: const mr=(a,b)=>a+Math.random()*(b-a), mpick=a=>a[Math.floor(Math.random()*a.length)];
+29: const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];            // +x, +z, -x, -z
+30: const DIRH=[PI/2,0,-PI/2,PI];                      // heading: forward=(sin h, cos h)
+32: const PARK=[[3,5],[4,5]];
+33: const isPark=(i,j)=>PARK.some(p=>p[0]===i&&p[1]===j);
+35: function groundH(x,z){ if(Math.abs(x)>HALF+RW/2||Math.abs(z)>HALF+RW/2) return SLAB; return (roadAxis(x)||roadAxis(z))?0:SLAB; }
+38: function Buf(){return {p:[],n:[],c:[],u:[]};}
+39: function quad(b,A,B,C,D,col,uv){
+46: function addBox(b,x,y,z,sx,sy,sz,col,o){
+65: function toMesh(b,mat){
+79: const ANISO=renderer.capabilities.getMaxAnisotropy();
+80: function tex(w,h,draw,repeat){
+84: function speckle(g,w,h,n,a){for(let i=0;i<n;i++){const v=Math.floor(R()*255);g.fillStyle='rgba('+v+','+v+','+v+','+a+')';g.fillRect(R()*
+112: const WSTYLE=[{bg:'#93a6b6',r:[3,4,58,56],glass:['#1f3a55','#4a7ea6']},{bg:'#cfc9bb',r:[18,14,28,36],glass:['#222b36','#3b4a5c']},{bg:'
+135: function glowTex(inner,outer){return tex(128,128,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,inner
+145: const skyU={top:{value:new THREE.Color(0x3a7bd5)},bottom:{value:new THREE.Color(0xa8d4ff)}};
+165: const M=(o)=>new THREE.MeshPhongMaterial(Object.assign({shininess:8,specular:0x111111},o));
+196:   function building(bi,bj,x,z,w,d,h){
+229:     const hgt=()=>Math.max(9,lerp(105,13,Math.pow(dist,.7))*rr(.45,1.2));
+252:   function inst(geo,mat,items,fn,shadow){const im=new THREE.InstancedMesh(geo,mat,items.length);items.forEach((it,i)=>{dm.position.set(
+266: const TL={G:11,Y:2,AR:1};const TLC=2*(TL.G+TL.Y+TL.AR);
+269: const SIG_ON=[0xff2a1a,0xffc21a,0x2aff5a].map(h=>new THREE.Color(h)), SIG_OFF=[0x3a0a08,0x3a2f08,0x083a12].map(h=>new THREE.Color(h));
+286: function sigPhase(i,j){const t=(simTime+(i*5+j*7))%TLC;return t<TL.G?0:t<TL.G+TL.Y?1:t<TLC/2?2:t<TLC/2+TL.G?3:t<TLC/2+TL.G+TL.Y?4:5;}
+288: function lightState(i,j,axis){const p=sigPhase(i,j);return axis===0?(p===0?0:p===1?1:2):(p===3?0:p===4?1:2);}
+289: function updateSignals(){let dirty=false;
+296: function lightsMesh(z,y,w,mat,h){const b=Buf();addBox(b,-w,y,z,.42,h||.16,.08,[1,1,1]);addBox(b,w,y,z,.42,h||.16,.08,[1,1,1]);return to
+297: function makeCar(kind,hex){
+322: const START={x:cx(3)+34,z:cx(5)+LANE,h:PI/2};
+323: const player={x:START.x,z:START.z,h:START.h,vx:0,vz:0,av:0,y:0,steer:0,r:1.05,L:1.2,m:1300,vf:0,vl:0,slip:0,throttle:0,brake:false,roll
+331: const keys={};
+332: const MAXV=46, GRIP=17;
+333: function updatePlayer(dt){
+369: function testList(e,list,cxp,czp,res){
+383: const _res={hit:0,touch:false,x:0,z:0};
+384: function cellList(x,z){const i=Math.floor((x-C0)/P),j=Math.floor((z-C0)/P);return(i>=0&&j>=0&&i<N&&j<N)?colliders[i][j]:null;}
+385: function collideWorld(e,two){
+392: function pointBlocked(x,z,pad){const l=cellList(x,z);pad=pad||0;if(l)for(const b of l)if(x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad
+394: function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/5);for(let i=1;i<n;i++){const t=i/n;if(pointBlocked(lerp(x0,x1,
+396: function collideCars(a,b){
+413: const CARCOLS=[0x2f5fa8,0xe6e6e6,0x1b1d22,0x8a8f96,0x7a1f1f,0x2f7d57,0xc9a227,0x5a3b8c,0x1f6f8b,0xb5562b];
+414: function newAI(kind,hex){return {kind:kind,police:kind==='police',mesh:makeCar(kind,hex),x:0,z:0,h:0,y:0,sp:0,kx:0,kz:0,av:0,vx:0,vz:0,
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 886 readable lines]
+--- [index.html <script #2>] (885 lines, skipped 0 minified lines) ---
+1: 
+2: 'use strict';
+3: (function(){
+4: if(typeof THREE==='undefined'){document.getElementById('err').textContent='Three.js did not load. Check the connection and reload the page.';return;}
+5: 
+6: /* =====================================================================
+7:    ARCHITECTURE
+8:    1 utils + constants     6 player car physics     11 audio: sfx + radio
+9:    2 geometry builder      7 collisions             12 HUD: minimap, gauge
+10:    3 procedural textures   8 traffic + lights AI    13 camera
+11:    4 scene, sky, lights    9 police + wanted        14 main loop
+12:    5 city generation      10 pedestrians
+13:    Simulation state is plain numbers (x, z, heading); Three.js only draws.
+14:    ===================================================================== */
+15: 
+16: // ---------- 1. utils + constants
+17: const PI=Math.PI, TAU=PI*2;
+18: const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+19: const wrap=a=>{a=(a+PI)%TAU; if(a<0)a+=TAU; return a-PI;};
+20: const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+21: function rng32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+22: const R=rng32(20261114);
+23: const rr=(a,b)=>a+R()*(b-a), pick=a=>a[Math.floor(R()*a.length)];
+24: const mr=(a,b)=>a+Math.random()*(b-a), mpick=a=>a[Math.floor(Math.random()*a.length)];
+25: const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+26: 
+27: const N=8, P=76, RW=16, HALF=N*P/2, C0=-HALF, LANE=4, SLAB=0.22, BLOCK=P-RW;
+28: const cx=i=>C0+i*P;
+29: const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];            // +x, +z, -x, -z
+30: const DIRH=[PI/2,0,-PI/2,PI];                      // heading: forward=(sin h, cos h)
+31: const rightOf=d=>[-DIRS[d][1],DIRS[d][0]];
+32: const PARK=[[3,5],[4,5]];
+33: const isPark=(i,j)=>PARK.some(p=>p[0]===i&&p[1]===j);
+34: const roadAxis=v=>{const f=((v-C0)%P+P)%P;return f<RW/2||f>P-RW/2;};
+35: function groundH(x,z){ if(Math.abs(x)>HALF+RW/2||Math.abs(z)>HALF+RW/2) return SLAB; return (roadAxis(x)||roadAxis(z))?0:SLAB; }
+36: 
+37: // ---------- 2. geometry builder (merged boxes with vertex colours)
+38: function Buf(){return {p:[],n:[],c:[],u:[]};}
+39: function quad(b,A,B,C,D,col,uv){
+40:   const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=D[0]-A[0],vy=D[1]-A[1],vz=D[2]-A[2];
+41:   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+42:   const vs=[A,B,C,A,C,D], us=uv?[uv[0],uv[1],uv[2],uv[0],uv[2],uv[3]]:null;
+43:   for(let k=0;k<6;k++){b.p.push(vs[k][0],vs[k][1],vs[k][2]);b.n.push(nx,ny,nz);b.c.push(col[0],col[1],col[2]);if(us)b.u.push(us[k][0],us[k][1]);else b.u.push(0,0);}
+44: }
+45: // x,z = centre, y = bottom. opts: tx,tz top taper, toz top z shift, faces 'all'|'sides'|'nobottom'|'top', win/floor for facade uvs, topUV, topCol
+46: function addBox(b,x,y,z,sx,sy,sz,col,o){
+47:   o=o||{};const hx=sx/2,hz=sz/2,tx=o.tx===undefined?1:o.tx,tz=o.tz===undefined?1:o.tz,toz=o.toz||0,f=o.faces||'all';
+48:   const v=[[x-hx,y,z-hz],[x+hx,y,z-hz],[x+hx,y,z+hz],[x-hx,y,z+hz],
+49:     [x-hx*tx,y+sy,z-hz*tz+toz],[x+hx*tx,y+sy,z-hz*tz+toz],[x+hx*tx,y+sy,z+hz*tz+toz],[x-hx*tx,y+sy,z+hz*tz+toz]];
+50:   if(f!=='top'){
+51:     const sides=[[3,2,6,7,sx],[1,0,4,5,sx],[2,1,5,6,sz],[0,3,7,4,sz]];
+52:     for(const s of sides){
+53:       let uv=null;
+54:       if(o.win){const u0=o.uo||0,v0=o.vo||0,u1=u0+Math.max(1,Math.round(s[4]/o.win))/8,v1=v0+Math.max(1,Math.round(sy/o.floor))/8;uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];}
+55:       quad(b,v[s[0]],v[s[1]],v[s[2]],v[s[3]],col,uv);
+56:     }
+57:   }
+58:   if(f!=='sides'){
+59:     const tc=o.topCol||col;let uv=null;
+60:     if(o.topUV){const k=o.topUV;uv=[[v[7][0]*k,v[7][2]*k],[v[6][0]*k,v[6][2]*k],[v[5][0]*k,v[5][2]*k],[v[4][0]*k,v[4][2]
+... [digest truncated at 8.2 KB]

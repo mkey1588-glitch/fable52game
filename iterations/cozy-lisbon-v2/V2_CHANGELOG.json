@@ -1,0 +1,30 @@
+{
+  "slug": "cozy-lisbon",
+  "title": "Cozy Lisbon",
+  "version": "v2",
+  "p0Completed": [
+    "Removed all external CDN/analytics/social URLs (GTM, vercel og/video, x.com, schema.org) and dead trailer link; updated manifest.webmanifest and assets/index-Do1JnShh.css font paths to relative ./ URLs for 100% offline subpath compatibility.",
+    "Added high-contrast warm ivory paper backing cards and dark ink typography under the loading and title overlays (#ui .loading .card, #ui .title) in v2/style.css so buttons and instructions read crisply over the azulejo backdrop.",
+    "Created modular ES companion layer (v2/companion.js, v2/scaler.js, v2/i18n.js, v2/state.js) with 60FPS adaptive DPR/render-scale scaler (capping Retina DPR to 1.25x in Auto and 1.0x in Eco60), document.visibilitychange background GPU hibernation + Web Audio suspend guard, and full EN / 中文 bilingual HUD overlay."
+  ],
+  "p1Completed": [
+    "Added Lisbon Landmark Passport & Sightseeing Checklist (v2/landmarks.js + v2/companion.js) covering 44 landmarks including 25 de Abril Bridge, Belém Tower, Alfama / Castelo de São Jorge, Cristo Rei, Jerónimos Monastery, Cabo da Roca, and Pena Palace, with category/visited filters, Guided Bearing Compass HUD, 4 camera/approach presets, Quick-Teleport, and safe cozylisbon.v2.* persistence.",
+    "Added 1-Click Lisbon Postcard PNG Export (v2/postcard.js) capturing the live WebGL frame synchronously via a zero-overhead post-render hook with selectable Vintage Stamp, Minimal Border, or Raw Canvas framing."
+  ],
+  "filesChanged": [
+    "index.html",
+    "manifest.webmanifest",
+    "assets/index-Do1JnShh.css",
+    "assets/index-BYpiA--F.js",
+    "v2/i18n.js",
+    "v2/landmarks.js",
+    "v2/state.js",
+    "v2/scaler.js",
+    "v2/postcard.js",
+    "v2/companion.js",
+    "v2/style.css",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

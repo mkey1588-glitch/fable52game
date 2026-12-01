@@ -1,0 +1,97 @@
+=== CODE DIGEST: market-order ===
+Files: 9 | Total Bytes: 875826 (855.3 KB) | Lines: 4281 | Minified: false
+Engines: Three.js (170), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=55, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (19.5KB), api/tape (15.1KB), fonts/archivo-black-latin-400-normal.woff2 (18.2KB), fonts/archivo-latin-500-normal.woff2 (14.3KB), fonts/archivo-latin-800-normal.woff2 (14.1KB), fonts/bodoni-moda-latin-900-italic.woff2 (16.1KB), fonts/jetbrains-mono-latin-500-normal.woff2 (21.3KB), fonts/jetbrains-mono-latin-700-normal.woff2 (21.4KB), game.js (715.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4160 readable lines]
+--- [index.html] (117 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+6: <title>Market Order</title>
+7: <meta name="description" content="An open-world driving game set in a city that runs on a real stock ticker. The tape sets the heat, the weather and the skyline.">
+8: <meta property="og:title" content="Market Order">
+9: <meta property="og:description" content="An open-world city that runs on a real stock ticker. The tape sets the police heat, the mood of the crowd, the weather, the traffic and the skyline.">
+10: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1220'/%3E%3Cpath d='M10 44 L22 30 L32 38 L54 14' stroke='%232bff8a' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+11: <style>
+12: @font-face{font-family:"Archivo";font-weight:500;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");font-display:swap}
+13: @font-face{font-family:"Archivo";font-weight:800;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2");font-display:swap}
+14: @font-face{font-family:"Archivo Black";font-weight:400;src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");font-display:swap}
+15: @font-face{font-family:"JetBrains Mono";font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-display:swap}
+16: @font-face{font-family:"JetBrains Mono";font-weight:700;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");font-display:swap}
+17: @font-face{font-family:"Bodoni Moda";font-weight:900;font-style:italic;src:url(fonts/bodoni-moda-latin-900-italic.woff2) format("woff2");font-display:swap}
+18: :root{--ink:#0b1220;--paper:#f3ead8;--up:#2bff8a;--dn:#ff4d5e;--amber:#ffb347;--line:rgba(243,234,216,.16);--glass:rgba(9,14,24,.62)}
+19: *{box-sizing:border-box}
+20: html,body{margin:0;height:100%;background:#05080f;color:var(--paper);font-family:"Archivo",system-ui,sans-serif;font-weight:500;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+21: canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+22: .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+23: #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+24: #hud.on{opacity:1}
+25: .card{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+26: /* tape card */
+27: #tape{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:292px;padding:12px 14px 10px}
+28: #tape .row{display:flex;align-items:baseline;gap:8px}
+29: #sym{font-family:"Archivo Black";font-size:22px;letter-spacing:.02em}
+30: #coname{font-size:11px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+31: #mode{font-size:10px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:99px;background:rgba(243,234,216,.12)}
+32: #mode.live{background:var(--dn);color:#fff}
+33: #price{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+34: #chg{font-size:14px;font-weight:700}
+35: .up{color:var(--up)}.dn{color:var(--dn)}
+36: #when{font-size:11px;opacity:.65;margin-left:auto}
+37: #chart{width:264px;height:64px;display:block;margin:6px 0 8px}
+38: #chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+39: .chip{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;border-radius:8px;padding:5px 8px;background:rgba(243,234,216,.07);border:1px solid var(--line)}
+40: .chip b{font-size:9px;letter-spacing:.14em;opacity:.55;font-weight:800}
+41: .chip span{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+42: #why{margin-top:7px;font-size:11.5px;line-height:1.35;font-weight:500;opacity:.92;min-height:30px}#why b{font-weight:800}#why .up{color:var(--up)}#why .dn{color:var(--dn)}
+43: #pulse{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;box-shadow:inset 0 0 140px 30px var(--dn)}#pulse.up{box-shadow:inset 0 0 140px 30px var(--up)}#pulse.go{animation:pulse 1.6s ease-out}
+44: @keyframes pulse{0%{opacity:.75}100%{opacity:0}}
+45: #brief .panel{max-width:660px}#brief h2{margin:0 0 4px}#brief .lede{opacity:.8;margin:0 0 14px;font-size:14px}
+46: #brieflist{display:grid;gap:8px;margin:0 0 18px}#brieflist div{display:grid;grid-template-columns:92px 104px 1fr;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(243,234,216,.06);border:1px solid var(--line);font-size:13px;line-height:1.35}
+47: #brieflist b{font-size:10px;letter-spacing:.14em;opacity:.6}#brieflist em{font-style:normal;font-weight:800;font-size:14px}#brieflist em.up{color:var(--up)}#brieflist em.dn{color:var(--dn)}
+48: @media (max-width:700px){#brieflist div{grid-template-columns:70px 84px 1fr;font-size:12px}}
+49: /* wallet + heat */
+50: #right{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));text-align:right}
+51: #wallet{padding:10px 14px;display:inline-block;min-width:200px}
+52: #cash{font-size:26px;font-weight:700;letter-spacing:-.02em}
+53: #shares{font-size:11px;opacity:.7}
+54: #heat{margin-top:8px;display:flex;gap:6px;justify-content:flex-end}
+55: .pip{width:26px;height:26px;border-radius:7px;border:2px solid rgba(243,234,216,.3);background:rgba(9,14,24,.5);position:relative;transform:skewX(-10deg)}
+56: .pip.on{background:var(--dn);border-color:#fff;box-shadow:0 0 16px rgba(255,77,94,.9)}
+57: .pip.on.cool{animation:blink .5s steps(2) infinite}
+58: @keyframes blink{50%{opacity:.25}}
+59: #heatlabel{font-size:10px;font-weight:800;letter-spacing:.16em;opacity:.7;margin-top:5px;min-height:12px}
+60: #radio{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.08em;opacity:0;transition:opacity .4s}
+61: #radio.on{opacity:.95}
+62: /* objective */
+63: #objective{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);padding:9px 18px;text-align:center;max-width:min(520px,calc(100vw - 660px));min-width:240px;display:none}
+64: #objtext{font-size:15px;font-weight:800}
+[Slice lines 1747..1812 of 4160 readable lines]
+1632: 	return vec2( vuf * Inv255, gf );
+1633: }
+1634: float unpackRGBAToDepth( const in vec4 v ) {
+1635: 	return dot( v, UnpackFactors4 );
+1636: }
+1637: float unpackRGBToDepth( const in vec3 v ) {
+1638: 	return dot( v, UnpackFactors3 );
+1639: }
+1640: float unpackRGToDepth( const in vec2 v ) {
+1641: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1642: }
+1643: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1644: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1645: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1646: }
+1647: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1648: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1649: }
+1650: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1651: 	return ( viewZ + near ) / ( near - far );
+1652: }
+1653: float orthographicDepthToViewZ( const in float depth, const in float near, const in 
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,163 @@
+=== CODE DIGEST: cozy-lisbon ===
+Files: 12 | Total Bytes: 1125078 (1098.7 KB) | Lines: 5174 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=47, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (6.5KB), assets/caprasimo-latin-400-normal-CPOhBPz8.woff (24.0KB), assets/caprasimo-latin-400-normal-u3avbpQ7.woff2 (20.4KB), assets/index-BYpiA--F.js (807.8KB), assets/index-Do1JnShh.css (26.8KB), assets/shantell-sans-cyrillic-ext-wght-normal-C5IA4B3w.woff2 (30.0KB), assets/shantell-sans-cyrillic-wght-normal-C3g4RRlc.woff2 (57.3KB), assets/shantell-sans-latin-ext-wght-normal-CkCuiz5d.woff2 (36.3KB), assets/shantell-sans-latin-wght-normal-B8jqu5lV.woff2 (77.4KB), assets/shantell-sans-vietnamese-wght-normal-0TYE14Fi.woff2 (11.2KB), favicon.svg (0.4KB), manifest.webmanifest (0.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3:       function gtag(){dataLayer.push(arguments);}
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5087 readable lines]
+--- [index.html <script #1>] (5 lines, skipped 0 minified lines) ---
+1: 
+2:       window.dataLayer = window.dataLayer || [];
+3:       function gtag(){dataLayer.push(arguments);}
+4:       gtag('js', new Date());
+5:     
+--- [index.html <script #2>] (27 lines, skipped 0 minified lines) ---
+1: 
+2:       {
+3:         "@context": "https://schema.org",
+4:         "@type": "VideoGame",
+5:         "name": "Cozy Lisbon",
+6:         "url": "https://cozylisbon.vercel.app/",
+7:         "description": "A free, peaceful flying game for the browser. Fly a little yellow biplane over an ink-drawn Lisbon: the 25 de Abril bridge, Cristo Rei, Belém, Praça do Comércio, Cascais, Cabo da Roca and Sintra's Pena Palace. Land at the airport, tune the radio, collect postcards and pastéis de nata.",
+8:         "image": "https://cozylisbon.vercel.app/cozy-lisbon-og.jpg",
+9:         "genre": ["Flight simulation", "Cozy game", "Exploration"],
+10:         "gamePlatform": ["Web browser", "Desktop", "Mobile"],
+11:         "applicationCategory": "Game",
+12:         "operatingSystem": "Any",
+13:         "playMode": "SinglePlayer",
+14:         "inLanguage": "en",
+15:         "isAccessibleForFree": true,
+16:         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+17:         "author": { "@type": "Person", "name": "goncalo_canhoto", "url": "https://x.com/goncalo_canhoto" },
+18:         "trailer": {
+19:           "@type": "VideoObject",
+20:           "name": "Cozy Lisbon trailer",
+21:           "description": "Thirty seconds of flying over Lisbon in Cozy Lisbon.",
+22:           "thumbnailUrl": "https://cozylisbon.vercel.app/cozy-lisbon-og.jpg",
+23:           "contentUrl": "https://cozylisbon.vercel.app/cozy-lisbon-trailer.mp4",
+24:           "uploadDate": "2026-11-09"
+25:         }
+26:       }
+27:     
+--- [assets/index-BYpiA--F.js] (5076 lines, skipped 24 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Ua=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+[Slice lines 2136..2201 of 5087 readable lines]
+2104: 		varying vec3 vSunShadowWorldNormal;
+2105: 	#endif
+2106: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2107: 		uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];
+2108: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+2109: 		struct DirectionalLightShadow {
+2110: 			float shadowIntensity;
+2111: 			float shadowBias;
+2112: 			float shadowNormalBias;
+2113: 			float shadowRadius;
+2114: 			vec2 shadowMapSize;
+2115: 		};
+2116: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+2117: 	#endif
+2118: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+2119: 		struct SpotLightShadow {
+2120: 			float shadowIntensity;
+2121: 			float shadowBias;
+2122: 			float shadowNormalBias;
+2123: 			float shadowRadius;
+2124: 			vec2 shadowMapSize;
+2125: 		};
+2126: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+2127: 	#endif
+2128: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+2129: 		uniform mat4 pointShadowMatrix[ NUM_POINT_LIGHT_SHADOWS ];
+2130: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+2131: 		struct PointLightShadow {
+2132: 			float shadowIntensity;
+2133: 			float shadowBias;
+2134: 			float shadowNormalBias;
+2135: 			float shadowRadius;
+2136: 			vec2 shadowMapSize;
+2137: 			float shadowCameraNear;
+2138: 			float shadowCameraFar;
+2139: 		};
+2140: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+2141: 	#endif
+2142: #endif`,shadowmap_vertex:`#if ( defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 0 || NUM_SUN_LIGHT_SHADOWS > 0 || NUM_POINT_LIGHT_SHADOWS > 0 ) ) || ( NUM_SPOT_LIGHT_COORDS > 0 )
+2143: 	#ifdef HAS_NORMAL
+2144: 		vec3 shadowWorldNormal = transformNormalByInverseViewMatrix( transformedNormal, viewMatrix );
+2145: 	#else
+2146: 		vec3 shadowWorldNormal = vec3( 0.0 );
+2147: 	#endif
+2148: 	vec4 shadowWorldPosition;
+2149: #endif
+2150: #if defined( USE_SHADOWMAP )
+2151: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+2152: 		vSunShadowWorldPosition = vec4( worldPosition.xyz, - mvPosition.z );
+2153: 		vSunShadowWorldNormal = shadowWorldNormal;
+2154: 	#endif
+2155: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2156: 		#pragma unroll_loop_start
+2157: 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+2158: 			shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias, 0 );
+2159: 			vDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * shadowWorldPosition;
+2160: 		}
+2161: 		#pragma unroll_loop_end
+2162: 	#endif
+2163: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+2164: 		#pragma unroll_loop_start
+2165: 		for ( int i = 0; i < NUM_POINT_LIGHT_SHADOWS; i ++ ) {
+2166: 			shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * pointLightShadows[ i ].shadowNormalBias, 0 );
+2167: 			vPointShadowCoord[ i ] = pointShadowMatrix[ i ] * shadowWorldPosition;
+2168: 		}
+[Slice lines 5022..5087 of 5087 readable lines]
+5006:     albedo = mix(albedo, vec3(1.0, 0.985, 0.95), disc);
+5007:     albedo = mix(albedo, red, disc * cross);
+5008:     line += smoothstep(0.035, 0.012, abs(r - 0.56)) * up * upper;
+5009:     albedo = mix(albedo, inkc, clamp(line + rib, 0.0, 1.0) * 0.8);
+5010:   } else if (flag > 0.25 && flag < 0.35) {
+5011:     // rudder: green and red fin flash
+5012:     float z = vObj.z, y = vObj.y;
+5013:     float f = step(3.62, z) * step(0.45, y);
+5014:     albedo = mix(albedo, green, f * step(z, 3.92));
+5015:     albedo = mix(albedo, red, f * step(3.92, z));
+5016:     float line = (smoothstep(0.03, 0.012, abs(z - 3.62)) + smoothstep(0.03, 0.012, abs(z - 3.92))) * step(0.45, y);
+5017:     albedo = mix(albedo, inkc, clamp(line, 0.0, 1.0) * 0.8);
+5018:   } else if (flag > 0.9) {
+5019:     glow = 1.0;
+5020:   } else if (flag > 0.35 && flag < 0.45) {
+5021:     // nav lights wake up at dusk
+5022:     glow = max(0.25, uNight);
+5023:   }
+5025:       vec2 q = vUv - 0.5; float r = l
+... [digest truncated at 8.2 KB]

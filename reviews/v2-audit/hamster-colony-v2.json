@@ -1,0 +1,174 @@
+{
+  "slug": "hamster-colony",
+  "title": "Hamster Colony V2",
+  "category": "Strategy & Sim",
+  "subgenre": "3D 低多边形 AI 生态模拟",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.6,
+    "polishFeel": 7.9,
+    "codeQuality": 8.1,
+    "overall": 8.3
+  },
+  "scoreDelta": -0.2,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "将 Three.js r160 升级为 ES Modules（Import Map + 本地离线模块），消除 UMD 弃用警告",
+      "status": "pass",
+      "evidence": "index.html:14-21 配置 <script type=\"importmap\"> 映射 \"three\" 至本地 ./vendor/three.module.min.js（r160 官方 ESM，670.7 KB）并保留 three/cdn 兜底；js/main.js:800-806 优先 import('three')；自动化实测 consoleErrors=0、consoleWarnings=0、local404s=0、externalRequests=0，彻底消除 V1 的 UMD 弃用警告且支持纯离线运行。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "补齐 window.resize 自适应与 DPR <= 2 钳制，以及仓鼠生老病死对象池/显式 geometry & material dispose()",
+      "status": "partial",
+      "evidence": "js/world.js:1576-1585 实现 Math.min(window.devicePixelRatio || 1, 2) 与 setSize 重算并同时挂载 window.resize 与 ResizeObserver（js/world.js:2060-2065），实测画布从 886x395 正常缩放至 640x357；对象池 hamsterPool 与 disposeObject3D() 已落地于 js/world.js:51-52, 129-151, 1257-1289。但存在明显工程瑕疵：cloneHamsterInstance（js/world.js:1202-1211）每只仓鼠强制克隆模板几何体与材质，使 GPU 资源占用反较 V1 共享模板放大约 6 倍；resize() 调用 alignCamera(1) 会在拖拽窗口时每次触发 direct(1) 快进导演镜头（js/world.js:1584, 1606）；disposeWorld()（js/world.js:2148-2161）未接入卸载生命周期且漏清缓存与事件监听。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "使用独立 localStorage 键（如 burrow.sunflower.v2）避免污染 V1 存档",
+      "status": "pass",
+      "evidence": "js/state.js:5 定义 SAVE_KEY = 'burrow.sunflower.v2'，js/i18n.js:1 定义 LANG_KEY = 'burrow.sunflower.lang'；自动化实测 storageKeys 为 [\"burrow.sunflower.lang\", \"burrow.sunflower.v2\"]，完全隔离 V1 的 burrow.sunflower.v1，且 parseAndMigrateSnapshot（js/state.js:483-503）支持无损迁移导入旧版 V1 快照。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "增加玩家互动工具栏（投放葵花籽/草莓零食触发仓鼠寻路抢食、清理垫料、切换跑轮配色、新增透明管道玩具）",
+      "status": "partial",
+      "evidence": "5 项交互在 index.html:178-203、js/main.js:584-630、js/sim.js:947-1041 与 js/world.js 均已实现，02_gameplay.png 实测验证投喂葵花籽触发 Maple 'Dashing for treat!' 冲刺抢食与透明管道呈现。但落地存在多项硬伤：透明管道 3D 渲染用 CatmullRomCurve3（js/world.js:700-704）而逻辑路径/碰撞/底座用二次贝塞尔（js/sim.js:34-61, 108-111；js/world.js:739），中点存在 0.19 Y / 0.25 Z 偏移导致仓鼠穿模；spawnTreat（js/sim.js:970-982）未排除正在跑轮中的仓鼠，抢食时直接将其留在跑轮障碍区内穿墙跑出；垫料清洁度工具栏与补给栏分别用 Math.round 与 Math.ceil 导致同屏显示 81% vs 82% 矛盾（02_gameplay.png）；清理垫料无冷却可无限刷 +5 愉悦度与日志；英文与移动端下工具栏换行挤压 3D 视口。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "在居民/日志界面新增可视化「家族谱系树」弹窗，展示多代父母关系、毛色与性格遗传",
+      "status": "pass",
+      "evidence": "在居民栏（index.html:213）、居民档案卡（js/main.js:228）与观察日志页（index.html:284）均提供入口；js/pedigree.js:1-318 完整渲染按代分层卡片、在世/已故徽章、双等位毛色与隐性携带点、性格遗传来源、SVG 贝塞尔亲缘高亮曲线及底部检视栏与“在生态箱中追踪”跳转，03_feature.png 视觉完成度出色。存在两项非阻塞边缘缺陷（重置/导入后未清空 selectedLineageId、state.lineage 无限增长），已计入缺陷清单。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "支持简体中文 / English 切换，及殖民地 JSON 快照导出/导入",
+      "status": "partial",
+      "evidence": "js/i18n.js 实现完整中英双语字典（zh/en 键位 100% 对齐）与结构化日志事件实时重渲染，js/state.js:351-507 与 js/main.js:459-497, 637-714 实现 JSON 快照导出/复制/文件导入/文本导入与二次确认重置。但存在严重缺陷：导入快照未校验 event.icon 白名单即拼入 innerHTML（js/state.js:401-404；js/main.js:258）构成 DOM XSS 漏洞；畸形 events/hist 字段可在导入或渲染主循环抛出未捕获 TypeError 崩溃；导入/重置未清理同名 ID 的 3D 零食/污渍网格（js/world.js:2101-2115）；#snapReset 改写 textContent 销毁内置图标与 data-i18n 节点（js/main.js:493）；12+ 按钮的 title/aria-label 未随语言切换更新（遥测显示中文态残留 'Pause (Space)'，英文态残留 '关闭谱系树'/'导出 / 导入存档快照'）。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V1 到 V2 完成了彻底的架构拆解：将 4,904 行内嵌 Base64 压缩包单文件重构成 12 个职责清晰的 ES Modules（state/sim/world/pedigree/i18n/audio/icons/main + 独立 CSS 与本地 Three.js r160 ESM），数据模型引入双等位毛色基因、结构化事件键与 V2 状态归一化，可维护性较 V1 显著跃升。但模块化拆分并未同步补齐生产级防线：一是安全与鲁棒性缺口（快照导入未对 events/icon/hist 做严格 Schema 与白名单校验，引入 DOM XSS 与主循环崩溃面）；二是跨模块契约不一致（sim.js 与 world.js 各自使用二次贝塞尔与 CatmullRom 描述同一管道、main.js 两处对 cleanliness 舍入方式不一致）；三是图形资源策略走偏（为刷显式 dispose 计数而克隆不可变模板几何体/材质，反而放大 GPU 显存）；四是 CSS 增量追加破坏原有响应式级联与移动端视口预算。",
+    "highlights": [
+      "彻底离线化 ESM 架构：index.html:14-21 与 js/main.js:800-806 采用 Import Map + vendor/three.module.min.js（r160）本地优先加载，搭配内联 woff2 的 css/fonts.css，实测零外部请求、零 404、零控制台告警。",
+      "结构化事件与双等位遗传系统：js/sim.js:672-719 实现父母双等位毛色（含隐性携带与 12% 柔和突变）及性格遗传，日志统一记录 {key, params} 结构（js/sim.js:221-230；js/i18n.js:483-491），切换中英文时历史观测日志可即时全量重译。",
+      "高信息密度的可视化谱系树组件：js/pedigree.js:43-176 通过 BFS 追溯祖先/后代血缘链、动态计算 SVG 三次贝塞尔继承曲线并支持从谱系卡片直跳 3D 生态箱追踪视角，交互闭环精致。",
+      "网格寻路与障碍动态重算：js/sim.js:129-150 在开关透明管道时动态重建 28x16 可通行邻接图并为行进中仓鼠重算路径（js/sim.js:1016-1030），避免开关道具后长期卡死。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "js/state.js:401-404, 446, 498; js/main.js:254-262, 383",
+        "description": "快照导入存在 DOM XSS 与未捕获崩溃：normalizeAndValidateState 直接透传 raw.events / raw.milestones / raw.hist 而未逐项校验结构与 icon 白名单。renderJournal（js/main.js:258）将 e.icon 经 icon() 直接拼入 <use href=\"#ic-${n}\"/> 并写入 innerHTML，导入恶意构造快照后切换观察日志即可执行任意脚本；且 parseAndMigrateSnapshot（js/state.js:498）未包裹 normalizeAndValidateState 的异常，若 events 含 null 或 hist 含非数组项，会分别在 state.js:404 与主循环 main.js:383 抛出 TypeError 导致导入无提示报错或整页 RAF 渲染循环终止。",
+        "impact": "玩家导入第三方分享的殖民地 JSON 快照时面临跨站脚本注入安全风险，或因轻微损坏的快照文件直接卡死整个模拟画面。"
+      },
+      {
+        "severity": "High",
+        "location": "js/world.js:700-706, 738-745; js/sim.js:34-61, 108-111",
+        "description": "透明爬行管道 3D 网格与仿真路径几何曲线不匹配：world.js:700-704 使用过控制点的 THREE.CatmullRomCurve3 生成管体（u=0.5 经过 TUNNEL_P1 y=1.12, z=-0.26），而 sim.js:34-61 的 tunnelPoint/tunnelPath、sim.js:108-111 的障碍碰撞检测及 world.js:739 的管道支架底座均采用二次贝塞尔公式（u=0.5 仅达 y=0.93, z=-0.01），中段偏差高达 0.19 Y 与 0.25 Z。",
+        "impact": "仓鼠钻管道时身体严重穿透透明管体前下壁，两处支撑底座与管道实体错位悬浮，削弱新增 3D 玩具的观感可信度。"
+      },
+      {
+        "severity": "High",
+        "location": "js/sim.js:970-982",
+        "description": "投喂零食中断 AI 遗漏正在跑轮中的仓鼠：spawnTreat 过滤候选抢食仓鼠时排除了 sleep/slide/tunnel 的 active 状态，但遗漏了 wheel 的 active 状态。跑轮中仓鼠位于障碍盒 blocks[0] 内部（x=-4.38, z=-1.24，见 sim.js:91, 495-496），未调用 finish() 复位至跑轮外出口（z=-0.34）即直接 startAction('treat')。",
+        "impact": "在跑轮附近投喂零食时，正在奔跑的仓鼠会瞬间跌落到跑轮底座内部并直接穿透跑轮立柱冲向零食。"
+      },
+      {
+        "severity": "High",
+        "location": "css/style.css:1004-1007, 1128-1138, 1433-1435, 1487-1503, 1603-1607, 1997-2006",
+        "description": "多端与双语响应式布局回归：1) 英文模式下 1280px 宽度内 .carebar 因标签更长触发 flex-wrap 折为两行（02_gameplay.png），导致 3D 画布高度从 395px 骤缩至 357px（实测遥测 afterLangDom 证实）且与右侧栏底部失齐；2) .workbench 最小高度由 459px 提至 505px，将底部 4 张核心 KPI 卡片挤出 1280x720 首屏；3) <=850px 移动端 .viewer 仍沿用 V1 固定高度 clamp(335px, 73vw, 545px) 却塞入可折 3 行的 .carebar，375px 手机上 .scene 可视高度被压扁至约 164px；4) style.css:2001-2005 在 <=850px 将 .resourcegrid 覆盖为 3 列网格，在 491-850px 平板双栏窄侧边栏（150-240px）中严重挤压文字；5) 末尾未加媒体查询的规则（1433/1603/1615 行）覆写了前方 980px/960px/850px 断点规则。",
+        "impact": "英文玩家桌面视口缩水与错位、首屏信息密度不如 V1，手机及平板竖屏下 3D 观察窗被工具栏压扁、HUD 气泡重叠与补给文字拥挤截断。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:758-775, 865-868; js/state.js:448; js/audio.js:12-41; js/world.js:1830-1954",
+        "description": "时间步长防死亡螺旋缺失与切后台清理不完整：advance() 虽将单次补算截断为 60s/600s，但未对 pendingSeconds 累加器本身设上限，且在 state.js:448 持久化至 localStorage；4x 倍速切后台或休眠数小时后，pendingSeconds 积压上万秒，返回前台后每帧将同步执行 60/0.14≈429 次 step() 持续数百帧造成页面假死。同时 visibilitychange（main.js:865-868）仅补算存档，未调用 AudioContext.suspend()（audio.js 亦未导出挂起接口，静音时也仅降增益不挂起音频线程），且未清理 world.js 的 pointers/drag 状态，拖拽中切窗易留存卡死拖拽态并强制每帧重绘阴影贴图（world.js:2088）。",
+        "impact": "长时间挂机或合盖恢复后引发严重卡顿甚至跨刷新持续卡顿；切到其他标签页时背景白噪声持续播放耗电；偶发鼠标拖拽粘连与 GPU 阴影过载。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/world.js:1118, 1202-1211, 1446-1489, 2101-2115, 2148-2161",
+        "description": "GPU 内存过度克隆与快照切换残留：1) cloneHamsterInstance（world.js:1206-1211）为每只仓鼠深度克隆本可共享的模板几何体与材质并新建独立阴影网格，10 只在世 + 最多 16 只池化仓鼠最高占用 156 份 BufferGeometry 与 Material（远高于 V1 共享 8 套模板的显存占用）；2) syncAfterSnapshot（world.js:2101-2115）未先销毁并清空 treatMeshes 与 spotMeshes，若导入/重置后的快照包含与当前场景同 ID（如 1/2/3）的零食或污渍，syncTreats/syncSoiledSpots 会跳过重建，使旧坐标/旧品类的 3D 道具残留场上；3) disposeWorld()（world.js:2148-2161）从未被调用且漏清 hamTemplates、geos、materials、treatMeshes、spotMeshes 与画布事件监听；4) hamsterTemplate（world.js:1118）调用 toNonIndexed() 后丢弃了原始索引 SphereGeometry。",
+        "impact": "显存与 WebGL 状态切换开销反较 V1 上升；重置生态箱或导入快照后出现“幽灵零食/错位污渍”视觉错乱。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:916-938",
+        "description": "仓鼠自然离世时未解绑社交伴侣与零食认领：死亡循环 splice 移除居民前未调用 endPair(state, h) 也未调用 releaseTreatClaim(state, h)。因 step() 仅在 travel/active 阶段校验伴侣存活而未在 waiting 阶段校验（sim.js:829-835, 866-876），正在原地等待亡故伙伴的仓鼠会被冻在 'waiting' 状态长达 21 秒；亡故仓鼠认领的零食在 spawnTreat 淘汰队列（sim.js:954）与 startAction（sim.js:391）中仍被视为已认领。",
+        "impact": "高倍速多代更替期间，偶发仓鼠长时间发呆等待已故伙伴，或满额零食淘汰策略误删有效零食。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:266, 342; js/sim.js:996-1006",
+        "description": "垫料数值舍入冲突与清理刷分漏洞：updateCareToolbar（main.js:266）用 Math.round(state.cleanliness) 显示清理按钮徽标，而 updateUI（main.js:342）用 Math.ceil(s.cleanliness) 显示补给面板数值，02_gameplay.png 同屏出现 'Clean Bedding 81%' 与 'Bedding 82%' 的自相矛盾；且 cleanBedding（sim.js:996-1006）在 100% 满清洁度下无防连点或冷却限制，每次点击均给全员 +5 愉悦度并向日志写入一条清洁记录。",
+        "impact": "玩家同屏看到不一致的百分比显得粗糙，且可无成本连点清理按钮瞬间拉满全体愉悦度并刷爆观察日志。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:28, 72-88, 124-126, 149-167, 220-221, 308, 319, 337; js/main.js:323-325, 493, 689-698; js/sim.js:564; js/world.js:1983-1986",
+        "description": "多语言切换遗漏与重置按钮 DOM 破坏：1) applyStaticTranslations（js/i18n.js:493-516）未同步翻译 12+ 按钮的 title/aria-label 及画布 aria-label，且 main.js:323 将暂停按钮提示硬编码为英文 'Pause (Space)'/'Resume (Space)'（实测遥测证实中文态出现 'Pause (Space)'，英文态残留 '导出 / 导入存档快照'、'关闭谱系树' 等）；2) sim.js:564 社交事件缺省伙伴名硬编码为英文 'a neighbor'；3) main.js:493, 689, 693, 698 直接对 $('snapReset').textContent 赋值，销毁了按钮内部的 <svg class=\"ico\"> 图标与 <span data-i18n=\"snap.reset\">，导致首次打开快照弹窗即丢失重置图标且后续切语言不再翻译该按钮。",
+        "impact": "双语用户悬停提示与读屏标签中英混杂，快照弹窗重置按钮缺图标且切语言失效。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/pedigree.js:8, 222-226, 276-287; js/sim.js:718",
+        "description": "谱系树选中态悬空与历史记录无限增长：模块变量 selectedLineageId 在导入快照或重置殖民地后从不重置，若旧 ID 在新谱系中不存在，openPedigreeModal（pedigree.js:276-287）不会回退默认选中，导致全部卡片被标为 dimmed 变灰（pedigree.js:225）且检视栏空白；此外 state.lineage 在每次出生时持续 push（sim.js:718）且永不裁剪或归档，长期 4x 挂机后不仅每 5 秒全量 JSON.stringify 阻塞主线程并逼近 localStorage 配额，打开谱系弹窗时还会一次性挂载海量带 Base64 头像的 DOM 与 SVG 路径。",
+        "impact": "导入/重置后首次打开谱系树整屏暗淡像故障；长时间挂机多代（几十至上百代）后存档变慢、可能写入失败并引发谱系弹窗严重掉帧。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/world.js:1576-1585, 1604-1607",
+        "description": "窗口缩放加速导演运镜：resize() 末尾固定调用 alignCamera(1)，而 alignCamera() 无条件调用 direct(dt)，导致连续拖拽调整浏览器窗口大小时，每一次 resize 回调都将 directorElapsed 推进 1 秒，触发镜头瞬切与插值跳变。",
+        "impact": "开启导演镜头状态下调整窗口尺寸或切换全屏时，镜头异常快进、频繁切换特写目标。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:876-889",
+        "description": "生产环境暴露不安全的测试钩子：window.__BURROW__.triggerBirthForTest() 直接调用 birth() 而未校验 state.residents.length < CAPACITY（10），连续触发会使居民数超过上限并自动存档，下次刷新页面时因不满足 normalizeAndValidateState 的 residents.length <= CAPACITY 校验（js/state.js:353）导致整份存档被静默丢弃重置。",
+        "impact": "调试接口缺乏环境隔离与上限保护，误调用可直接损毁本地存档。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/world.js:1424-1444; js/main.js:658-668",
+        "description": "粒子物理步长硬编码与剪贴板降级误报：updateSparkles（world.js:1435）忽略真实帧间隔而写死 dt = 0.022，低帧率设备上粒子扩散速度变慢但仍按 620ms 真实时间消亡；snapCopy（main.js:664-667）在 navigator.clipboard.writeText 失败的 catch 分支中仅执行了 textarea.select() 并未实际复制，却仍提示“已复制 JSON 快照到剪贴板”。",
+        "impact": "低性能设备特效发涩；非 HTTPS 或受限环境下点击复制按钮给出虚假成功反馈。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "自动化实测表现稳健：首屏加载 2,730 ms，初始 60 FPS / 终态 61 FPS，零 Console Error、零 Console Warning、零 Page Error、零本地 404、零外部网络请求（完全离线运行），成功验证窗口缩放（画布 886x395 -> 640x357）与独立存储键（burrow.sunflower.v2 + burrow.sunflower.lang）。但自动化套件未覆盖 visibilitychange 切后台音频挂起、长时间 4x 补算压测与移动端 375px DOM 实测，代码审查补足检出了 pendingSeconds 积压死亡螺旋、AudioContext 后台常驻与 cloneHamsterInstance 显存放大等隐患。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2（01_initial.png / 02_gameplay.png / 03_feature.png）：V2 完整延续了 V1 高级暗墨绿科研观测站质感，新增 3D 透明管道、互动工具栏配色与家族谱系树弹窗（03_feature.png）的层次感、遗传标签与发光贝塞尔连线极具精品独立模拟气质。但 UX 出现明显退化：1) 桌面 1280x720 首屏底部 4 张 KPI 统计卡被新工具栏顶出折线以下；2) 切换英文后 CARE & TOYS 工具栏折成两行（02_gameplay.png），压扁 3D 画布 38px（395px -> 357px）且破坏左右分栏底边对齐；3) 同屏出现 'Clean Bedding 81%' 与 'Bedding 82%' 冲突；4) 按钮悬停/无障碍标签中英混杂；5) CSS 媒体查询被后置规则覆写，移动端与平板布局存在严重视口压缩风险。",
+    "gameplayAndFeel": "玩法层面较 V1 实现质的飞跃：从纯挂机旁观升级为“可干预、可装扮、可追血脉”的轻养成生态箱。投喂葵花籽/草莓后仓鼠立刻以 1.38x 加速奔袭抢食并伴随粒子与啁啾反馈，垫料衰减接入愉悦度舒适目标，跑轮 4 配色与可收纳管道提升了笼舍个性化，双等位隐性毛色 + 性格遗传让多代繁育具备真实观察乐趣。但跑轮中仓鼠被零食抢断穿模、钻管道穿壁错位、清理垫料无限刷愉悦度漏洞以及死后伴侣僵直问题，拉低了深度体验时的精致感。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "【安全与稳定 P0】加固快照校验：在 js/state.js:401-446 对 events/milestones（校验 icon 必须属于 icons.js 的 paths 白名单键集合、t 为有限数、key/text 为纯字符串）及 hist（校验长度 3 的有限数数组）做严格清洗，并在 parseAndMigrateSnapshot（js/state.js:498）用 try/catch 兜底所有校验异常；移除或仅在开发环境启用 window.__BURROW__.triggerBirthForTest（js/main.js:883-888）并补齐 CAPACITY 检查。",
+      "【3D 几何与 AI 修复 P0】将 js/world.js:700-704 的 CatmullRomCurve3 替换为 THREE.QuadraticBezierCurve3 与 js/sim.js:34-44 数学完全对齐；在 js/sim.js:970-977 排除 wheel active 仓鼠（或先执行 wheel 退出定位至 z=-0.34）；在 js/sim.js:916-938 死亡循环中调用 endPair(state, h) 与 releaseTreatClaim(state, h)。",
+      "【响应式与多语言修复 P1】收紧 .carebar 英文文案与按钮内边距（或在大屏保持单行 nowrap 横滚、小屏增加 .viewer 高度至 clamp(410px, 95vw, 580px)），修正 css/style.css:1433/1603/1615/2001 级联覆写恢复平板竖排 .resourcegrid 与 720p 首屏 KPI 可见性；统一 cleanliness 展示为 Math.round（js/main.js:266, 342），为 cleanBedding 增加清洁度 >= 99% 防刷拦截；补齐 data-i18n-title/data-i18n-aria 机制与 #snapReset 子 span 更新（保留 SVG 图标），中文化 'a neighbor' 缺省文案。",
+      "【资源与生命周期修复 P1】重构 js/world.js:1202-1234 使仓鼠实例复用 hamTemplates 共享几何体与材质、仅池化 Object3D 容器与共享阴影；在 syncAfterSnapshot（world.js:2101-2115）先 dispose 并清空 treatMeshes/spotMeshes/sparkles 及重置 pedigree.js 的 selectedLineageId；为 advance()（main.js:766）对 pendingSeconds 设 600s 上限并在 visibilitychange 中联动 audio.js 挂起 AudioContext 及重置 world.js 指针拖拽态；resize() 调用不推进导演计时器的专用 updateProjection()。"
+    ],
+    "nextIterationV3": [
+      "【遗传与繁育深度】在现有双等位毛色基因基础上引入显隐性表型图鉴（如收集全部 8 种毛色 + 稀有双色花斑/长毛突变）、定向“相亲/配对窝”互动与谱系树虚拟化/世代折叠归档（支持导出谱系 PNG 纪念海报），把家族谱系从“查看面板”升级为核心收集长线目标。",
+      "【多生态箱与可摆件沙盒】允许玩家解锁并切换 2-3 个不同主题生态箱（向日葵木屑箱、樱花苔藓箱、冬日暖绒箱），支持自由拖拽摆放管道、跷跷板、沙浴盆等模块化玩具并自动重烘焙导航网格与局部 AO 阴影。",
+      "【后台低功耗推演与桌面陪伴增强】将 sim.js 核心步进迁移至 Web Worker 或按需离线快进引擎（带帧时间预算与进度摘要弹窗：“你离开的 3 小时内诞生了 2 只宝宝”），同时新增纯画布极简桌搭挂件模式与拍照滤镜截图导出。"
+    ]
+  },
+  "overallVerdict": "V2 模块化重构、互动照料与基因谱系树成色亮眼，但快照 XSS、管道曲线错位及英文/移动端排版回退使其暂未达标上线。"
+}

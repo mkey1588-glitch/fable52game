@@ -1,0 +1,86 @@
+=== CODE DIGEST: the-pelican-tired-of-the-road ===
+Files: 33 | Total Bytes: 10143187 (9905.5 KB) | Lines: 6100 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (309.6KB), .gitignore (0.0KB), build.js (1.6KB), contact_sheet.png (8176.4KB), cues.json (54.5KB), film.html (309.6KB), listen_mel.png (657.2KB), package.json (0.4KB), README.md (2.6KB), src/acting.js (12.0KB), src/audio.js (49.0KB), src/bench.js (9.3KB), src/cams.js (1.9KB), src/core.js (4.4KB), src/hero.js (30.2KB), src/paint.js (31.6KB), src/player.js (3.9KB), src/set_hill.js (64.2KB), src/set_road.js (28.8KB), src/set_sun.js (46.1KB), src/shots.js (15.7KB), src/story.js (11.0KB), sync_report.md (22.8KB), tools/audio_test.js (14.0KB), tools/cover.js (1.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: const FPS = 24, NF = 1440, W = 1920, H = 1080, BAR = 24, BEAT = 8;
+5: const TAU = Math.PI * 2, PI = Math.PI;
+6: const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+7: const lerp = (a, b, t) => a + (b - a) * t;
+8: const unlerp = (a, b, x) => clamp((x - a) / (b - a));
+14: const ss = (a, b, x) => smooth(unlerp(a, b, x));
+15: const sso = (a, b, x) => smoother(unlerp(a, b, x));
+16: const bump = (x, a, pk, b) => x <= a || x >= b ? 0 : x < pk ? smooth((x - a) / (pk - a)) : 1 - smooth((x - pk) / (b - pk));
+18: function hash(n) { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); n ^= n >>> 15; return (n >>> 0)
+19: const hash2 = (a, b) => hash((a * 73856093) ^ (b * 19349663) ^ 0x5bd1e995);
+20: function RNG(seed) { let s = seed >>> 0 || 1; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); 
+24: function vnoise(x, seed = 0) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash2(i, seed), hash2(i + 1, see
+25: function vnoise2(x, y, seed = 0) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), 
+28: function fbm(x, seed = 0, oct = 4) { let s = 0, a = .5, f = 1; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, seed + i * 17); a 
+29: function fbm2(x, y, seed = 0, oct = 4) { let s = 0, a = .5, f = 1; for (let i = 0; i < oct; i++) { s += a * vnoise2(x * f, y * f, seed +
+31: const EASES = { lin: t => t, io: smoother, s: smooth, out: easeOut, in: easeIn, hold: t => t < 1 ? 0 : 1 };
+32: function kf(f, K, def = 'io') { if (f <= K[0][0]) return K[0][1]; const n = K.length; if (f >= K[n - 1][0]) return K[n - 1][1];
+36: function hex(h) { h = h.replace('#', ''); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; const n = parseInt(h, 16); re
+38: function cmix(a, b, t) { a = _C(a); b = _C(b); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+39: function css(c, a = 1) { c = _C(c); return a >= 1 ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 
+40: function cjit(c, r, amt = 10, warm = 0) { c = _C(c); const v = (r() - .5) * 2 * amt, h = (r() - .5) * amt * .6; return [clamp(c[0] + v +
+41: function cramp(stops, t) { t = clamp(t); const n = stops.length - 1, x = t * n, i = Math.min(n - 1, Math.floor(x)); return cmix(stops[i]
+43: function mk(w, h) { w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); let c;
+50: const CUTS = [0, 168, 360, 648, 864, 1056, 1248, 1440];
+51: const SUBS = [
+59: const DISSOLVE = [648, 660];            // shot 3 keeps running under shot 4 for 12 frames
+60: const FADE = [1416, 1440];
+62: const T = {
+79: const GUSTS = [[30, .6], [118, .5], [205, .45], [330, .4], [420, .35], [505, .4], [590, .4], [672, .55], [776, .6], [838, .35], [905, .3
+80: function windAt(f) { let w = .16 + .05 * Math.sin(f * .021) + .03 * Math.sin(f * .057 + 1); for (const [g, s] of GUSTS) w += s * bump(f,
+82: function windAtX(f, x) { return windAt(f - x * .012) * (.8 + .2 * Math.sin(x * .004 + f * .13)); }
+83: const EMO = [[0, .25], [168, .3], [360, .45], [600, .62], [648, .5], [672, .12], [864, .1], [960, .18], [1056, .42], [1128, .5], [1176, 
+87: const BK = { R: 62, wb: 190, gear: 1.54 };
+92: const GROUND = { road: roadY, hill: hillY, sun: sunY };
+93: const slopeOf = (g, x) => (g(x + 30) - g(x - 30)) / 60;
+99: const CLX = f => kf(f, [[648, 2080], [708, 2760, 'out'], [720, 2760]]);
+100: const CLCR = new Float64Array(80); (function () { let a = .4; for (let i = 0; i < 80; i++) { CLCR[i] = a; a += (CLX(648 + i + 1) - CLX(
+101: const SUNV = 11;
+102: function heroRoad(f) { const i = clamp(f, 0, 699) | 0, off = f >= 360 ? -3200 : 0; return { x: HX[i] + off, crank: HCR[2 * (i >> 1)], s
+103: function heroHill(f) { // returns pose descriptor for the hill set
+108: function heroSun(f) { const x = 1500 + SUNV * (f - 1248), f2 = 2 * (f >> 1); return { x, crank: 1.2 + (f2 - 1248) * PI / 48, speed: SUN
+112: const SLOT = [370, 670, 950, 1210];
+114: function dropY(f4, land) { const d = f4 - land; return d <= -16 ? null : d === -12 ? -720 : d === -8 ? -400 : d === -4 ? -130 : d === 4
+115: function benchRoad(i, f) { const L = T.launches[i], f4 = q4(f), dy = dropY(f4, L.land); if (dy === null) return null;
+118: const SWX = [[648, 1700], [716, 1880], [720, 1900], [776, 2140], [780, 2140], [792, 2085], [812, 2085], [836, 2160], [840, 2160], [852,
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2670 readable lines]
+--- [index.html <script #1>] (1894 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: // ════ core.js ════
+3: // ───────────────────────── core: constants, math, rng, colour, canvas ─────────────────────────
+4: const FPS = 24, NF = 1440, W = 1920, H = 1080, BAR = 24, BEAT = 8;
+5: const TAU = Math.PI * 2, PI = Math.PI;
+6: const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+7: const lerp = (a, b, t) => a + (b - a) * t;
+8: const unlerp = (a, b, x) => clamp((x - a) / (b - a));
+9: const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+10: const smoother = t => { t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10); };
+11: const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+12: const easeIn = t => Math.pow(clamp(t), 3);
+13: const easeIO = smoother;
+14: const ss = (a, b, x) => smooth(unlerp(a, b, x));
+15: const sso = (a, b, x) => smoother(unlerp(a, b, x));
+16: const bump = (x, a, pk, b) => x <= a || x >= b ? 0 : x < pk ? smooth((x - a) / (pk - a)) : 1 - smooth((x - pk) / (b - pk));
+17: const mix = lerp;
+18: function hash(n) { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
+19: const hash2 = (a, b) => hash((a * 73856093) ^ (b * 19349663) ^ 0x5bd1e995);
+20: function RNG(seed) { let s = seed >>> 0 || 1; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+21:   r.range = (a, b) => a + (b - a) * r(); r.int = (a, b) => Math.floor(a + (b - a + 1) * r()); r.pick = a => a[Math.floor(r() * a.length)];
+22:   r.gauss = () => (r() + r() + r() + r() - 2) / 1.0; r.sign = () => r() < .5 ? -1 : 1; return r; }
+23: // value noise (1D / 2D), smooth, deterministic
+24: function vnoise(x, seed = 0) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash2(i, seed), hash2(i + 1, seed), u) * 2 - 1; }
+25: function vnoise2(x, y, seed = 0) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+26:   const a = hash2(ix + seed * 131, iy), b = hash2(ix + 1 + seed * 131, iy), c = hash2(ix + seed * 131, iy + 1), d = hash2(ix + 1 + seed * 131, iy + 1);
+27:   return lerp(lerp(a, b, ux), lerp(c, d, ux), uy) * 2 - 1; }
+28: function fbm(x, seed = 0, oct = 4) { let s = 0, a = .5, f = 1; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, seed + i * 17); a *= .5; f *= 2.03; } return s; }
+29: function fbm2(x, y, seed = 0, oct = 4) { let s = 0, a = .5, f = 1; for (let i = 0; i < oct; i++) { s
+... [digest truncated at 8.2 KB]

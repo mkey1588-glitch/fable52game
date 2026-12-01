@@ -1,0 +1,48 @@
+{
+  "slug": "what-the-water-keeps",
+  "title": "What the Water Keeps",
+  "categories": ["explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "水彩水粉着色与纯合成音景交融的八重夜航诗意小品，移动端单通道优化极具标杆意义。",
+  "codeReview": {
+    "architecture": "多文件 ES 模块化架构，共 302 个文件（约 37.0 MB），包含 `src/main.js`、`src/engine/`（`engine.js`、`post.js`、`gouache.js`、`water-final.js`、`audio.js`、`boat.js`、`wayfinder.js`）以及 8 个独立生态区域目录（`src/realms/landing`、`reach`、`orchard`、`town`、`theatre`、`sea`、`snow`、`sky`）。`Engine` 内置性能调节器 `govern()` 与移动端单次渲染通道 `QUALITY.phone.light`（通过 `post.js` 中的 `LatePass` 复写 `e.pre` 颜色与 `gl_FragDepth` 后仅绘制 `LAYER_LATE` 水面与半透明物），`audio.js`（1467 行）实现零采样全程序化 Web Audio 混音与卷积混响。",
+    "strengths": [
+      "`gouache.js` 通过 `gouacheShared` 构建三阶水粉渐变着色模型，结合程序化焦散纹理 `causticTexture()`、三平面干笔触贴图 `drybrush.webp`、8 盏局部光源 `uLights` 与船头提灯交互，统一全场景手绘质感。",
+      "`post.js` 的 `FinalShader` 实现了保色相与分通道混合的电影级曲线 `curve()` / `tonemap()`，并在 `#ifdef LIGHT` 移动端分支内嵌 9 邻域 FXAA 与锐化补偿 `clean()`，兼顾画质与性能。",
+      "工程规范完善：支持 `disposeCount=153` 资源释放、`dtClamp`、`dprClamp`、`visibilitychange` 暂停及 `index.html` 内联首屏并行预取队列 `window.__first`。"
+    ],
+    "issues": [
+      "完整资产包体量达 37.0 MB（302 个文件），其中 `assets/audio/music_a.m4a` 单文件约 3.8 MB，弱网环境下首包与跨区预加载压力较大。",
+      "本地镜像抓取日志显示 `failedAssets` 记录了 415 处静态引用（多为示例/占位路径或 `src/art/` 相对回退路径），虽运行时补救 15 项且本地测试 0 个 `local404s`，仍建议清理无效占位引用。",
+      "物理模拟采用变步长 `dtClamp` 而非固定时间步长（`fixedStep=false`），极低帧率下船体碰撞回弹可能出现轻微步长抖动。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测表现稳健：1280×720 分辨率下稳定运行在 49 FPS，像素变化率 `pixelDiffPct` 为 69.92%，非空白率 100%，全程 0 Console Error、0 Page Error、0 本地 404，资源加载与场景切换均正常。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`，黄昏金橙色水彩天际线、木质栈桥、水上莲花灯与吊灯桥洞在带有水面波纹反射的河道中呈现出极高的美术完成度。`01_initial.png` 标题采用 Cormorant Garamond 衬线体并在下方做出水面倒影与细线进度条；进入试玩后 `02_active.png` 仅保留右上角音乐/暂停两个半透明圆形按钮及底部轻量级 `WASD` 与拖拽视角提示，视觉沉浸感几乎零遮挡。",
+    "gameplayAndFeel": "主打无胜负压力的慢节奏第一人称乘船漂流体验：既可任由水流穿过八个昼夜交替、风格迥异的境界，也可使用 `WASD`/方向键划桨转向或拖拽环顾四周，并配备浮灯引路 `wayfinder.js` 防止迷航，支持桌面与移动端触屏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "清理代码中未使用的 `vendor/three/` 与 `src/art/` 无效路径引用，减少无效探测请求；为船体碰撞引入固定子步长积分以消除低帧率偶发抖动。",
+      "在 HUD 增加极简境界进度指示（如当前所处流域名称淡入提示与八盏灯笼点亮状态），提升长途航行的空间锚点感。"
+    ],
+    "midTermP1": [
+      "为每个流域增加可选的轻度交互彩蛋（如提灯靠近岸边遗留器物触发简短诗意字幕或声景共鸣），丰富重复游玩价值。",
+      "提供画质与水面反射独立开关及照片模式隐藏 UI 快捷键，方便不同配置设备与截图党玩家。"
+    ],
+    "longTermP2": [
+      "基于 `src/cine.js` 现有电影机位系统拓展可分享的“航行明信片/轨迹回放”功能，并结合异步流式音频分片降低 `music_a.m4a` 首屏阻塞。",
+      "开放流域参数 JSON 规范，支持社区创作者基于 `gouacheShared` 与 `kit.js` 拼装自定义河道与生态章节。"
+    ]
+  }
+}

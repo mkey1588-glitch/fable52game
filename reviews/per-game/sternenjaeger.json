@@ -1,0 +1,56 @@
+{
+  "slug": "sternenjaeger",
+  "title": "Sternenjäger",
+  "categories": [
+    "shooter",
+    "arcade"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "Gamepad API",
+    "LocalStorage"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "紧凑精致的 40KB 单文件竖版科幻弹幕，确定性波次与纯合成音效完成度极高。",
+  "codeReview": {
+    "architecture": "全作收敛于 40.5KB / 652 行的单个 index.html（未混淆），采用 IIFE 隔离全局作用域。渲染基于 480×800 逻辑坐标 Canvas 2D（动态高度 H 适配 640–980，dpr 钳制至 2），主循环通过 Math.min(0.034, ...) 限制最大帧间隔，配合 mulberry 伪随机种子生成器（buildWaves/makeWave）实现 12 星区确定性波次与 3 场 Boss 战（木星站、天王星门、母舰）；音频完全依赖 Web Audio API 的 tone/noise 实时振荡器与白噪声缓冲合成，并内置 #test 与 #shotN 无头自测脚本。",
+    "strengths": [
+      "输入体系完备，在 650 行内同时支持键盘 WASD/方向键、鼠标跟随与右键 EMP、相对触控拖拽（1.3x 位移倍率）以及 pollPad 手柄摇杆与按键映射。",
+      "敌人行为状态机与 Boss 阶段设计清晰：包含 8 种敌机/陨石类型（drone、weaver、fighter、kami、heavy、mine、rock、rockS），3 位 Boss 具备 aim/ring/spiral/fan/minion 五类弹幕组合与 40% 血量以下的狂暴提速机制（sp=1.35）。",
+      "工程鲁棒性良好：具备 visibilitychange 自动切后台暂停、Web Audio 节流（lastShot<0.14）、同屏敌弹（eb<=260）与粒子（parts<=400）上限保护及 localStorage 进度持久化。"
+    ],
+    "issues": [
+      "弹幕数组 pb/eb 与粒子数组 parts 在高频射击和爆炸时频繁创建并 splice 销毁对象，缺乏对象池复用，长局后期易触发 GC 抖动；且缺少独立固定物理步长。",
+      "showOv 与 hideOv 通过拼接 HTML 字符串写回 ov.innerHTML（共 2 处），且全界面仅支持德语并强依赖外链 Google Fonts（Orbitron），离线/弱网下字体会回退。",
+      "音频仅有合成音效而缺少背景音乐（BGM）循环层，且触控相对拖拽系数 1.3 硬编码，无法在设置中调节移动灵敏度。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测表现非常稳定，运行帧率稳定在 60 FPS，单画布（540×720）完整渲染无空白，点击 Start 后像素变化率达 27.19%，Console Error、Page Error、本地 404 及外部资源失败数均为 0。",
+    "visualAndHud": "01_initial.png 展示深空暗蓝霓虹风卡片菜单，12 个星区以 4×3 网格排布（第 1 关解锁、其余 11 关带锁图标），下方附带清晰的手机/PC/手柄操作及道具说明。02_active.png 进入“SEKTOR 1 Lunar-Orbit”后，背景有视差滚动星点与行星阴影，玩家矢量战机中心带有亮色护盾圈；左上角绿色船体血条、5 格 WAFFE 武器等级指示及星区编号清晰易读，顶部中央显示分数与倍率倒计时，右上角放置静音/暂停键，右下角醒目的圆形黄边“EMP 1”按钮兼顾了拇指盲操。",
+    "gameplayAndFeel": "自动开火 + W 升级火力（最高 5 级）+ EMP 全屏消弹清场构成了直觉清晰的街机闭环，连杀乘区（最高 ×8）鼓励主动清怪而非单纯躲避。桌面端鼠标跟随和键盘均顺滑，竖屏触控逻辑专为手机优化，但在 PC 宽屏下两侧留黑较多，且无手动切换相对/绝对触控模式。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为玩家子弹 pb、敌弹 eb 与粒子 parts 引入预分配定长对象池，消除高频发射/爆炸时的数组增删与垃圾回收卡顿。",
+      "增加简中/英文多语言字典切换，并将 Google Fonts 字体声明降级为可选渐进增强，同时用 DOM 节点更新替代 showOv 的 innerHTML 拼接。"
+    ],
+    "midTermP1": [
+      "利用现有 Web Audio 振荡器模块补充自适应程序化电音 BGM（按星区色相/Boss 狂暴状态切换鼓点与低音律动），强化听觉张力。",
+      "开放设置面板中的触控拖拽灵敏度调节（1.0x–2.0x）与可选的自动/手动切换模式，补充无尽挑战模式与星区评分星级。"
+    ],
+    "longTermP2": [
+      "引入多架差异化战机（如激光穿透型、浮游炮追踪型）及局外芯片强化树，延长 12 星区通关后的重玩价值。",
+      "增加本地/在线排行榜与每日固定种子星区挑战（复用已有 mulberry PRNG），提升玩家社区竞技粘性。"
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+=== CODE DIGEST: transport-ship-3d ===
+Files: 1 | Total Bytes: 861782 (841.6 KB) | Lines: 5123 | Minified: false
+Engines: Three.js (186), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=73, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=9, eval=false
+File Tree (top 25): index.html (841.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4902 readable lines]
+--- [index.html <script #1>] (4917 lines, skipped 16 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,xp=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,Fp=`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,Bp=`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,Op=`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,zp=`#ifdef USE_ALPHATEST
+47: 	#ifdef ALPHA_TO_COVERAGE
+48: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+49: 	if ( diffuseColor.a == 0.0 ) discard;
+50: 	#else
+51: 	if ( diffuseColor.a < alphaTest ) discard;
+52: 	#endif
+53: #endif`,kp=`#ifdef USE_ALPHATEST
+54: 	uniform float alphaTest;
+55: #endif`,Hp=`#ifdef USE_AOMAP
+56: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+57: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+58: 	#if defined( USE_CLEARCOAT ) 
+59: 		clearcoatSpecularIndirect *= ambientOcclusion;
+60: 	#endif
+61: 	#if defined( USE_SHEEN ) 
+62: 		sheenSpecularIndirect *= ambientOcclusion;
+63: 	#endif
+64: 	#if defined( USE_ENVMAP ) && defined( STANDARD )
+65: 		float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
+66: 		reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
+[Slice lines 2058..2123 of 4902 readable lines]
+2060: 				dp += shadowBias;
+2061: 			#endif
+2062: 			float texelSize = shadowRadius / shadowMapSize.x;
+2063: 			vec3 absDir = abs( bd3D );
+2064: 			vec3 tangent = absDir.x > absDir.z ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
+2065: 			tangent = normalize( cross( bd3D, tangent ) );
+2066: 			vec3 bitangent = cross( bd3D, tangent );
+2067: 			float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+2068: 			vec2 sample0 = vogelDiskSample( 0, 5, phi );
+2069: 			vec2 sample1 = vogelDiskSample( 1, 5, phi );
+2070: 			vec2 sample2 = vogelDiskSample( 2, 5, phi );
+2071: 			vec2 sample3 = vogelDiskSample( 3, 5, phi );
+2072: 			vec2 sample4 = vogelDiskSample( 4, 5, phi );
+2073: 			shadow = (
+2074: 				texture( shadowMap, vec4( bd3D + ( tangent * sample0.x + bitangent * sample0.y ) * texelSize, dp ) ) +
+2075: 				texture( shadowMap, vec4( bd3D + ( tangent * sample1.x + bitangent * sample1.y ) * texelSize, dp ) ) +
+2076: 				texture( shadowMap, vec4( bd3D + ( tangent * sample2.x + bitangent * sample2.y ) * texelSize, dp ) ) +
+2077: 				texture( shadowMap, vec4( bd3D + ( tangent * sample3.x + bitangent * sample3.y ) * texelSize, dp ) ) +
+2078: 				texture( shadowMap, vec4( bd3D + ( tangent * sample4.x + bitangent * sample4.y ) * texelSize, dp ) )
+2079: 			) * 0.2;
+2080: 		}
+2081: 		return mix( 1.0, shadow, shadowIntensity );
+2082: 	}
+2083: 	#elif defined( SHADOWMAP_TYPE_BASIC )
+2084: 	float getPointShadow( samplerCube shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+2085: 		float shadow = 1.0;
+2086: 		vec3 lightToPosition = shadowCoord.xyz;
+2087: 		vec3 absVec = abs( lightToPosition );
+2088: 		float viewSpaceZ = max( max( absVec.x, absVec.y ), absVec.z );
+2089: 		if ( viewSpaceZ - shadowCameraFar <= 0.0 && viewSpaceZ - shadowCameraNear >= 0.0 ) {
+2090: 			float dp = ( shadowCameraFar * ( viewSpaceZ - shadowCameraNear ) ) / ( viewSpaceZ * ( shadowCameraFar - shadowCameraNear ) );
+2091: 			dp += shadowBias;
+2092: 			vec3 bd3D = normalize( lightToPosition );
+2093: 			float depth = textureCube( shadowMap, bd3D ).r;
+2094: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+2095: 				depth = 1.0 - depth;
+2096: 			#endif
+2097: 			shadow = step( dp, depth );
+2098: 		}
+2099: 		return mix( 1.0, shadow, shadowIntensity );
+2100: 	}
+2101: 	#endif
+2102: 	#endif
+2103: #endif`,_g=`#if NUM_SPOT_LIGHT_COORDS > 0
+2104: 	uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
+2105: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+2106: #endif
+2107: #ifdef USE_SHADOWMAP
+2108: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+2109: 		varying vec4 vSunShadowWorldPosition;
+2110: 		varying vec3 vSunShadowWorldNormal;
+2111: 	#endif
+2112: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2113: 		uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];
+2114: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+2115: 		struct DirectionalLightShadow {
+2116: 			float shadowIntensity;
+2117: 			float shadowBias;
+2118: 			float shadowNormalBias;
+2119: 			float shadowRadius;
+2120: 			vec2 shadowMapSize;
+2121: 		};
+2122: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+2123: 	#endif
+2124: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+[Slice lines 4837..4902 of 4902 readable lines]
+4852:   <div id="board" class="hidden tbl"><h3><span>\u8FD0\u8F93\u8239 \xB7 \u56E2\u961F\u7ADE\u6280</span><span>Tab</span></h3><div id="boardBody"></div></div>
+4853:   <div id="touch" class="hidden"></div>
+4854: </div>
+4855: 
+4856: <div id="loading" class="screen"><div class="t">\u8FD0 \u8F93 \u8239</div><div class="s" id="loadTxt">LOADING</div><div class="bar"><i id="loadBar"></i></div><div class="tip">\u5C0F\u63D0\u793A\uFF1A\u8E72\u4E0B\u518D\u8DF3\uFF08\u8E72\u8DF3\uFF09\u53EF\u4EE5\u8DF3\u5F97\u66F4\u9AD8\uFF0C\u8E29\u7740\u6728\u7BB1\u5C31\u80FD\u722C\u4E0A\u5BF9\u9762\u96C6\u88C5\u7BB1\u7684\u4E8C\u697C\u3002</div></div>
+4857: 
+4858: <div id="menu" class="screen hidden">
+4859:   <div class="menuBox">
+4860:     <div class="title">
+4861:       <div class="logo">CROSSFIRE \xB7 \u56E2\u961F\u7ADE\u6280</div>
+4862:       <h1>\u8FD0\u8F93\u8239</h1>
+4863:       <div class="en">TRANSPORT SHIP</div>
+4864:       <p>\u8054\u5408\u56FD\u7EF4\u548C\u884C\u52A8\u5728\u76D1\u89C6\u975E\u6CD5\u519B\u706B\u51FA\u53E3\u65F6\uFF0C\u53D1\u73B0\u4E00\u8258\u4ECE\u4FC4\u7F57\u65AF\u9A76\u5F80\u5C3C\u65E5\u5229\u4E9A\u7684\u53EF\u7591\u8D27\u8F6E\u3002\u4FDD\u536B\u8005\uFF08Global Risk\uFF09\u5949\u547D\u767B\u8239\u7A81\u51FB\u68C0\u67E5\uFF0C\u5374\u906D\u5230\u6F5C\u4F0F\u8005\uFF08Black List\uFF09\u4F0F\u51FB\u3002<br>\u8239\u5934\u8239\u5C3E\u4E24\u4E2A\u8239\u8231\u51FA\u751F\uFF0C\u4E2D\u8DEF V \u5F62\u659C\u653E\u96C6\u88C5\u7BB1\u3001\u4E24\u4FA7 L \u5F62\u7BB1\u5806\uFF0C\u5DE6\u53F3\u5404\u6709\u4E00\u6761\u53EA\u8
+... [digest truncated at 8.2 KB]

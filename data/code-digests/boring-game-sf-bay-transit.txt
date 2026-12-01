@@ -1,0 +1,145 @@
+=== CODE DIGEST: boring-game-sf-bay-transit ===
+Files: 27 | Total Bytes: 4397896 (4294.8 KB) | Lines: 6003 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=41, resize=false, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (1.7KB), assets/hud-B31TT-xc.js (30.8KB), assets/index-CvIRN1Gy.js (1224.5KB), assets/mesher.worker-Ggw2HBnT.js (8.7KB), data/far/terrain.d440ec672442.bin (1753.1KB), data/manifest.json (13.4KB), data/net/far.a9a8fc576b4d.bin (121.6KB), data/net/rail.b7941ae68faf.bin (223.7KB), data/sites/portal/10_30.vectors.da3ad026f59c.bin (61.0KB), data/sites/portal/10_31.vectors.94e0ab4ef2d3.bin (49.4KB), data/sites/portal/10_32.vectors.dd15e7c364e2.bin (39.2KB), data/sites/portal/11_30.vectors.976d2e5b0644.bin (0.3KB), data/sites/portal/11_31.vectors.30054707b4a4.bin (0.2KB), data/sites/portal/11_32.vectors.ab30bed9ed73.bin (0.4KB), data/sites/portal/9_30.vectors.df8a50bc9dcb.bin (203.5KB), data/sites/portal/9_31.vectors.2163266cc30b.bin (126.7KB), data/sites/portal/9_32.vectors.1f1676b4ad02.bin (215.0KB), data/sites/portal/dem_10_30.5328325f7c14.bin (29.1KB), data/sites/portal/dem_10_31.79ca918140ce.bin (26.3KB), data/sites/portal/dem_10_32.b01ff0068b9d.bin (28.2KB), data/sites/portal/dem_11_30.4bb5e0368767.bin (14.8KB), data/sites/portal/dem_11_31.73f87503d696.bin (14.6KB), data/sites/portal/dem_11_32.e7798ce59ba3.bin (20.0KB), data/sites/portal/dem_9_30.9a3f66997cd6.bin (29.1KB), data/sites/portal/dem_9_31.14e6f294b1b2.bin (27.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5990 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1" />
+6:     <title>Polishing SF Bay Area transit: a Fable 5.2 game from a few prompts</title>
+7:     <meta name="description" content="A voxel San Francisco Bay Area on real map data. Plan the line, pick the boring machine, cut the red tape: can you build it within 2x of what Poland pays?" />
+8:     <meta property="og:title" content="Polishing SF Bay Area transit: a Fable 5.2 game from a few prompts" />
+9:     <meta property="og:description" content="A voxel San Francisco Bay Area on real map data. Plan the line, pick the boring machine, cut the red tape: can you build it within 2x of what Poland pays?" />
+10:     <meta property="og:type" content="website" />
+11:     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+12:     <style>html,body{background:#10141a;height:100%;margin:0;overflow:hidden}#game{touch-action:none;width:100vw;height:100vh;display:block}#ui{pointer-events:none;position:fixed;inset:0}#credit{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none;font:11px/1.4 system-ui,sans-serif;position:fixed;bottom:6px;right:8px}#fatal{color:#fff;white-space:pre-wrap;background:#7a1010;margin:0;padding:24px;font:14px/1.5 ui-monospace,monospace;position:fixed;inset:0}body.has-ui #credit{display:none}@media (width<=900px){#credit{display:none}}</style>
+13:     <script type="module" crossorigin src="./assets/index-CvIRN1Gy.js"></script>
+14:   </head>
+15:   <body>
+16:     <canvas id="game"></canvas>
+17:     <div id="ui"></div>
+18:     <div id="credit">Map data (c) OpenStreetMap contributors, Overture Maps Foundation. Terrain: USGS 3DEP, NOAA</div>
+19:   </body>
+20: </html>
+21: 
+--- [assets/hud-B31TT-xc.js] (426 lines, skipped 2 minified lines) ---
+2:   font-family: var(--font-family);
+3:   font-size: var(--font-size);
+4:   line-height: 1;
+5:   font-weight: normal;
+6:   font-style: normal;
+7:   text-align: left;
+8:   color: var(--text-color);
+9:   user-select: none;
+10:   -webkit-user-select: none;
+11:   touch-action: manipulation;
+12:   --background-color: #1f1f1f;
+13:   --text-color: #ebebeb;
+14:   --title-background-color: #111111;
+15:   --title-text-color: #ebebeb;
+16:   --widget-color: #424242;
+17:   --hover-color: #4f4f4f;
+18:   --focus-color: #595959;
+19:   --number-color: #2cc9ff;
+20:   --string-color: #a2db3c;
+21:   --font-size: 11px;
+22:   --input-font-size: 11px;
+23:   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+24:   --font-family-mono: Menlo, Monaco, Consolas, "Droid Sans Mono", monospace;
+25:   --padding: 4px;
+26:   --spacing: 4px;
+27:   --widget-height: 20px;
+28:   --title-height: calc(var(--widget-height) + var(--spacing) * 1.25);
+29:   --name-width: 45%;
+30:   --slider-knob-width: 2px;
+31:   --slider-input-width: 27%;
+32:   --color-input-width: 27%;
+33:   --slider-input-min-width: 45px;
+34:   --color-input-min-width: 45px;
+35:   --folder-indent: 7px;
+36:   --widget-padding: 0 0 0 3px;
+37:   --widget-border-radius: 2px;
+38:   --checkbox-size: calc(0.75 * var(--widget-height));
+39:   --scrollbar-width: 5px;
+40: }
+41: .lil-gui, .lil-gui * {
+42:   box-sizing: border-box;
+43:   margin: 0;
+[Slice lines 2515..2580 of 5990 readable lines]
+2070: 				float dp = depthA + depthB / max( max( absDirection.x, absDirection.y ), absDirection.z );
+2071: 				shadow += texture( shadowMap, vec4( direction, dp ) );
+2072: 			}
+2073: 			shadow *= 0.2;
+2074: 		}
+2075: 		return mix( 1.0, shadow, shadowIntensity );
+2076: 	}
+2077: 	#elif defined( SHADOWMAP_TYPE_BASIC )
+2078: 	float getPointShadow( samplerCube shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+2079: 		float shadow = 1.0;
+2080: 		vec3 lightToPosition = shadowCoord.xyz;
+2081: 		vec3 absVec = abs( lightToPosition );
+2082: 		float viewSpaceZ = max( max( absVec.x, absVec.y ), absVec.z );
+2083: 		if ( viewSpaceZ - shadowCameraFar <= 0.0 && viewSpaceZ - shadowCameraNear >= 0.0 ) {
+2084: 			float dp = ( shadowCameraFar * ( viewSpaceZ - shadowCameraNear ) ) / ( viewSpaceZ * ( shadowCameraFar - shadowCameraNear ) );
+2085: 			dp += shadowBias;
+2086: 			vec3 bd3D = normalize( lightToPosition );
+2087: 			float depth = textureCube( shadowMap, bd3D ).r;
+2088: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+2089: 				depth = 1.0 - depth;
+2090: 			#endif
+2091: 			shadow = step( dp, depth );
+2092: 		}
+2093: 		return mix( 1.0, shadow, shadowIntensity );
+2094: 	}
+2095: 	#endif
+2096: 	#endif
+2097: #endif`,shadowmap_pars_vertex:`#if NUM_SPOT_LIGHT_COORDS > 0
+2098: 	uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
+2099: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+2100: #endif
+2101: #ifdef USE_SHADOWMAP
+2102: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+2103: 		varying vec4 vSunShadowWorldPosition;
+2104: 		varying vec3 vSunShadowWorldNormal;
+2105: 	#endif
+2106: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2107: 		uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];
+2108: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+2109: 		struct DirectionalLightShadow {
+2110: 			float shadowIntensity;
+2111: 			float shadowBias;
+2112: 			float shadowNormalBias;
+2113: 			float shadowRadius;
+2114: 			vec2 shadowMapSize;
+2115: 		};
+2116: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+2117: 	#endif
+2118: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+2119: 		struct SpotLightShadow {
+2120: 			float shadowIntensity;
+2121: 			float shadowBias;
+2122: 			float shadowNormalBias;
+2123: 			float shadowRadius;
+2124: 			vec2 shadowMapSize;
+2125: 		};
+2126: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+2127: 	#endif
+2128: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+2129: 		uniform mat4 pointShadowMatrix[ NUM_POINT_LIGHT_SHADOWS ];
+2130: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+2131: 		struct PointLightShadow {
+2132: 			float shadowIntensity;
+2133: 			float shadowBias;
+2134: 			float shadowNormalBias;
+[Slice lines 5925..5990 of 5990 readable lines]
+5491: 
+5492: /* ---------------------------------------------------------------- menu, help, credits */
+5493: .bv-menu-list { display: flex; flex-direction: column; gap: 6px; }
+5494: .bv .bv-menu-list .bv-btn { justify-
+... [digest truncated at 8.2 KB]

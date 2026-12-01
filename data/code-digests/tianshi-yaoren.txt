@@ -1,0 +1,92 @@
+=== CODE DIGEST: tianshi-yaoren ===
+Files: 5 | Total Bytes: 117828 (115.1 KB) | Lines: 939 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (8.5KB), art.js (35.5KB), game.js (63.9KB), voice/index.json (0.5KB), voice/v00.mp3 (6.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2: const TAU = Math.PI * 2, OUT = '#160c1a';
+3: export const KAI = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
+4: export const HEI = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+5: const lg = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach((s, i) => g.addColorStop(i / (st.len
+6: const rg = (c, x, y, r, st, fx = x, fy = y) => { const g = c.createRadialGradient(fx, fy, 0, x, y, r); st.forEach((s, i) => g.addColorSto
+7: const poly = (c, p, close = true) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]
+8: const ell = (c, x, y, rx, ry, rot = 0, a0 = 0, a1 = TAU) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, a0, a1); };
+9: const fs = (c, fill, stroke = OUT, lw = .045) => { if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.li
+10: const line = (c, p, col, lw) => { poly(c, p, false); c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke()
+12: const txt = (c, s, x, y, size, col, font = KAI, stroke = null) => { c.save(); c.translate(x, y); c.scale(.01, .01); c.font = `bold ${siz
+13: const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ 
+14: const shine = (c, x, y, r, a = .8) => { c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { 
+15: const GOLD = (c, y0, y1) => lg(c, 0, y0, 0, y1, ['#fff3b0', '#ffd24a', '#e39a17', '#a5600c']);
+18: function sword(c) {
+38: function rice(c) {
+59: function thunder(c) {
+76: function lion(c) {
+77:   const stone = (x, y, r) => rg(c, x, y, r, ['#cfe0d6', '#93aaa0', '#55695f'], x - r * .3, y - r * .4);
+102: function cat(c) {
+103:   const fur = (x, y, r) => rg(c, x, y, r, ['#ffffff', '#fdf6ee', '#e6d3c4'], x - r * .3, y - r * .4);
+127: function seal(c) {
+142: function zhongkui(c) {
+165: function coin(c) { ell(c, 0, 0, .9, .9); fs(c, rg(c, 0, 0, .95, ['#fff4b0', '#ffc933', '#b06c08'], -.3, -.35), OUT, .1); ell(c, 0, 0, .
+166: function grain(c) { c.shadowColor = '#bf8'; c.shadowBlur = 8; for (const [x, y, a] of [[-.35, -.2, .4], [.3, -.3, -.6], [0, .3, 1.3], [
+167: function stamp(c) { poly(c, [-.8, -.8, .8, -.8, .8, .8, -.8, .8]); c.strokeStyle = '#ff3b3b'; c.lineWidth = .14; c.lineJoin = 'miter'; 
+168: function talisman(c) { poly(c, [-.4, -.95, .4, -.95, .4, .95, -.4, .95]); fs(c, lg(c, 0, -1, 0, 1, ['#ffe98a', '#f5b423']), OUT, .07); 
+171: function ghost(c) {
+185: function paper(c) {
+208: function jiangshi(c, v = {}) {
+210:   const sk = (x, y, r) => rg(c, x, y, r, skin, x - r * .3, y - r * .4);
+251: const maojiang = (c) => jiangshi(c, { robe: ['#5a3a86', '#2a1648'], skin: ['#eef7e0', '#b9cf9a', '#6f8a52'], hair: '#e6f2d8', eye: '#ff
+252: const hanba = (c) => jiangshi(c, { king: true, robe: ['#4a1014', '#1c0608'], skin: ['#d2623a', '#8a2c18', '#4a120a'], eye: '#ffb020', t
+253: function flyer(c) {
+270: function coffin(c) {
+288: function wuchang(c) {
+305: function bride(c) {
+328: export const DRAW = { sword, rice, thunder, lion, cat, seal, zhongkui, coin, grain, stamp, talisman, ghost, paper, jiangshi, maojiang, 
+329: export const AURA = { sword: '#00e5ff', rice: '#7dff3a', thunder: '#ffd400', lion: '#ff3b5c', cat: '#ff8ad0', seal: '#c05cff', zhongkui
+333: export function sprite(name, px, aura = false) {
+343: export function white(name, px) {
+348: export function put(c, cv, x, y, px, rot = 0, sx = 1, sy = 1) { const h = cv.u * px; if (rot || sx !== 1 || sy !== 1) { c.save(); c.tra
+8: const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+9: const SYM = {
+18: const KEYS = ['sword', 'rice', 'thunder', 'lion', 'cat', 'seal'];
+20: const ENEMY = {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 866 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: import("./game.js?t=" + Date.now());
+--- [art.js] (349 lines, skipped 0 minified lines) ---
+1: // 天师摇人 · 素材：所有符号、单位、敌人都在这里用路径画出来，再缓存成位图
+2: const TAU = Math.PI * 2, OUT = '#160c1a';
+3: export const KAI = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
+4: export const HEI = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+5: const lg = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach((s, i) => g.addColorStop(i / (st.length - 1), s)); return g; };
+6: const rg = (c, x, y, r, st, fx = x, fy = y) => { const g = c.createRadialGradient(fx, fy, 0, x, y, r); st.forEach((s, i) => g.addColorStop(i / (st.length - 1), s)); return g; };
+7: const poly = (c, p, close = true) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); if (close) c.closePath(); };
+8: const ell = (c, x, y, rx, ry, rot = 0, a0 = 0, a1 = TAU) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, a0, a1); };
+9: const fs = (c, fill, stroke = OUT, lw = .045) => { if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
+10: const line = (c, p, col, lw) => { poly(c, p, false); c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke(); };
+11: // 字号在单位坐标里太小，放大 100 倍再写
+12: const txt = (c, s, x, y, size, col, font = KAI, stroke = null) => { c.save(); c.translate(x, y); c.scale(.01, .01); c.font = `bold ${size * 100}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (stroke) { c.strokeStyle = stroke; c.lineWidth = size * 14; c.lineJoin = 'round'; c.strokeText(s, 0, 0); } c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); };
+13: const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+14: const shine = (c, x, y, r, a = .8) => { c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { const an = i / 8 * TAU, rr = i % 2 ? r * .22 : r; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.fill(); c.restore(); };
+15: const GOLD = (c, y0, y1) => lg(c, 0, y0, 0, y1, ['#fff3b0', '#ffd24a', '#e39a17', '#a5600c']);
+16: 
+17: /* ---------------- 符号 / 单位 ---------------- */
+18: function sword(c) {
+19:   c.rotate(.62); c.scale(1.12, 1.12); c.translate(0, .02);
+20:   // 剑穗
+21:   line(c, [0, .8, .1, .92, .04, 1.04], '#c0162c', .05); line(c, [0, .8, -.08, .95, -.14, 1.06], '#e0283c', .05); line(c, [0, .8, .0, .98, -.03, 1.1], '#a01024', .04);
+22:   // 剑身
+23:   poly(c, [0, -1.0, .135, -.76, .115, .26, -.115, .26, -.135, -.76]); fs(c, lg(c, -.14, 0, .14, 0, ['#6d2f14', '#b9692f', '#f0b673', '#c57a3a', '#6a2c12']), OUT, .05);
+24:   line(c, [0, -.9, 0, .22], 'rgba(255,230,180,.75)', .022);
+25:   line(c, [-.07, -.7, -.06, .2], 'rgba(80,30,10,.35)', .015); line(c, [.07, -.7, .06, .2], 'rgba(80,30,10,.35)', .015);
+26:   // 七星
+27:   const st = [[0, -.7], [.04, -.54], [-.04, -.4], [.03, -.26], [-.03, -.12], [.04, .02], [0, .15]];
+28:   c.save(); c.shadowColor = '#5ff'; c.shadowBlur = 8; line(c, st.flat(), 'rgba(120,255,255,.8)', .014); for (const [x, y] of st) { ell(c, x, y, .034, .034); fs(c, '#d8ffff', null); } c.restore();
+29:   // 护手（元宝形）
+30:   c.beginPath(); c.moveTo(-.36, .25); c.quadraticCurveTo(-.2, .34, 0, .3); c.quadraticCurveTo(.2, .34, .36, .25); c.lineTo(.27, .43); c.lineTo(-.27, .43); c.closePath(); fs(c, GOLD(c, .24, .44), OUT, .045);
+31:   ell(c, 0, .35, .075, .075); fs(c, '#fff', OUT, .02); ell(c, 0, .35, .075, .075, 0, -Math.PI / 2, Math.PI / 2); fs(c, '#151515', null);
+32:   // 剑柄
+33:   poly(c, [-.07, .43, .07, .
+... [digest truncated at 8.2 KB]

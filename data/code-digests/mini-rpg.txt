@@ -1,0 +1,124 @@
+=== CODE DIGEST: mini-rpg ===
+Files: 21 | Total Bytes: 59923988 (58519.5 KB) | Lines: 5970 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.3KB), js/audio.js (12.3KB), js/battle.js (42.3KB), js/data.js (65.5KB), js/main.js (79.9KB), js/maps.js (30.3KB), js/reef.js (11.8KB), js/save.js (5.9KB), js/sprites.js (59.6KB), js/tower.js (17.7KB), js/ui.js (7.2KB), MiniRPG.html (2.3KB), Music/Battle1.mp3 (4024.2KB), Music/Boss1.mp3 (4093.7KB), Music/Dungeon1.mp3 (4427.3KB), Music/Reef1.mp3 (7012.4KB), Music/ReefBoss1.mp3 (11695.9KB), Music/Tower1.mp3 (7410.3KB), Music/TowerBoss1.mp3 (8051.5KB), Music/Town1.mp3 (5154.2KB), Music/World1.mp3 (6312.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+17: const Music = {
+152: const Sfx = {
+203: const N = { C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, B4: 494,
+207: const SOUNDS = {
+231: function toggleMute() {
+16: const BATTLE_ROWS = 7;             // lines shown at once in the Spells / Abilities / Item lists (longer lists scroll)
+17: const STATUS_TAGS = { poison: ['Psn', '#9be36a'], sleep: ['Slp', '#b8c4ff'], silence: ['Sil', '#c8c8c8'], regen: ['Rgn', '#7dff9a'], ref
+21: const Battle = {
+162:     const side = { poison: ' (may poison)', silence: ' (may silence)', sleep: ' (may cause sleep)' }[s.inflict] || '';
+682:     const add = (text, color) => { if (text) for (const l of wrapText(text, W - 16)) lines.push([l, color]); };
+697: const BACKDROPS = {
+715: function drawBackdrop(zone) {
+718:   const HORIZON = 112;
+726:   const mound = (cx, h, slope, c, cap) => { for (let i = 0; i < h; i++) R(ctx, cap && i < 5 ? cap : c, cx - (i + 1) * slope, HORIZON - 
+7: const rnd = (a, b) => a + Math.random() * (b - a);            // random number between a and b
+9: const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+21: const HERO_DEFS = {
+61: const SPELLS = {
+154: const POISON_DAMAGE = 0.08;        // share of max HP lost per round (bosses: a third of that)
+155: const SLEEP_ROUNDS = 2, SILENCE_ROUNDS = 3, REGEN_ROUNDS = 4, REGEN_AMOUNT = 0.12, DEBUFF_AMOUNT = 0.7;
+156: const ELEMENT_WEAK = 1.5, ELEMENT_RESIST = 0.5;
+160: const BUFF_STEP = 0.5, BUFF_MAX = 3;
+168: const WEAPONS = {
+198: const ARMORS = [
+217: const ITEMS = {
+239: const ENEMY_BASE = { hp: 14, mp: 10, str: 12, def: 4, int: 4, mag: 8 };
+240: const ENEMY_MAX  = { hp: 255, mp: 120, str: 230, def: 200, int: 200, mag: 220 };
+241: const ENEMIES = {
+346: const ENEMY_TRAITS = {
+378: const ZONES = {
+401: const ZONE_LEVEL_BONUS = { dungeon: 2, grass2: 1, forest2: 1, desert: 2, crypt: 3, grass3: 3, forest3: 3,
+407: const TOWER_FLOORS = 10;
+416: const BOSSES = {
+433: const ENDLESS_BOOST = 0.02;      // Endless Tower: monsters get this much stronger per floor (on top of gaining levels)
+434: const NG_PLUS_BOOST = 0.0;
+437: const NG_PLUS_ITEM_PRICE = 10;
+445: const NG_PLUS_CHEST_GOLD = 10;         // gold in a chest is multiplied by this
+446: const NG_PLUS_CHEST_ITEMS = 2;         // ...and so is the number of items
+447: const NG_PLUS_CHEST_UPGRADE = {        // ...and the item itself becomes a better one
+453: const NG_PLUS_CHEST_GEAR = { 5: 11, 6: 11, 7: 12, 8: 12, 9: 13, 10: 14 };
+455: function chestLoot(loot) {
+468: const ELEMENTS = ['fire', 'ice', 'bolt', 'wind'];
+469: const TOWER_STAT_POINTS = floor => floor / 10;     // beating the boss of floor 10, 20, 30... adds this to EVERY stat of every hero, fo
+470: const TOWER_START_BOONS = start => Math.floor(start / 3.333);   // boons handed out when a run starts higher up (floor 11 -> 2, floor 2
+471: const TOWER_TWIST_CHANCE = 0.3;        // how often an ordinary floor has a twist (a special rule)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4363 readable lines]
+--- [index.html] (38 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <title>Mini RPG</title>
+6: <link rel="icon" href="MiniRPG.ico">   <!-- the little picture on the browser tab -->
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #0b0d1a; color: #9aa3c7; font-family: "Courier New", monospace; }
+9:   body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+10:   /* main.js sets the canvas size so that one game pixel is always a whole number of screen pixels (stays sharp) */
+11:   canvas { aspect-ratio: 4 / 3; image-rendering: pixelated; border: 2px solid #2a3166; }
+12:   p { margin: 0; font-size: 14px; text-align: center; line-height: 1.5; }
+13:   /* full screen: the game fills the monitor and the help text is hidden */
+14:   :fullscreen canvas { border: none; }
+15:   :fullscreen p { display: none; }
+16: </style>
+17: </head>
+18: <body>
+19:   <!-- the game is 320x240 pixels inside; main.js enlarges it 2x, 3x, 4x... to suit the screen -->
+20:   <canvas id="game" width="960" height="720"></canvas>
+21:   <p>Arrows / WASD: move &nbsp;|&nbsp; Z / Enter: talk, confirm &nbsp;|&nbsp; X / Esc: menu, cancel &nbsp;|&nbsp; Tab: world map &nbsp;|&nbsp; Mouse: left click walk / choose, right click menu<br>
+22:      Ctrl+S: quick save &nbsp;|&nbsp; F: full screen (in battle: favorite) &nbsp;|&nbsp; V: screen size &nbsp;|&nbsp; C: scan lines &nbsp;|&nbsp; M: mute</p>
+23: 
+24:   <!-- Order matters: each file uses things from the ones above it.
+25:        (?v=40 only makes sure the browser loads the newest copy of each file.) -->
+26:   <script src="js/data.js?v=40"></script>     <!-- stats, spells, gear, enemies, formulas -->
+27:   <script src="js/sprites.js?v=40"></script>  <!-- pixel art and drawing helpers -->
+28:   <script src="js/maps.js?v=40"></script>     <!-- town and world map -->
+29:   <script src="js/ui.js?v=40"></script>       <!-- menus and message boxes -->
+30:   <script src="js/audio.js?v=40"></script>    <!-- music and sound effects -->
+31:   <script src="js/save.js?v=40"></script>     <!-- save and load -->
+32:   <script src="js/battle.js?v=40"></script>   <!-- turn-based battles -->
+33:   <script src="js/tower.js?v=40"></script>    <!-- the Endless Tower (New Game+) -->
+34:   <script src="js/main.js?v=40"></script>     <!-- keyboard, walking, shops, game loop -->
+35:   <script src="js/reef.js?v=40"></script>     <!-- the Coral Deep (New Game+ dungeon) -->
+36: </body>
+37: </html>
+38: 
+--- [js/audio.js] (235 lines, skipped 0 minified lines) ---
+1: // =====================================================================
+2: // audio.js  -  Music and sound effects.
+3: //
+4: // MUSIC: plays the .wav files from the Music folder. Each place (Town,
+5: //        World, Battle, Dungeon, Boss) can have ANY number of tracks:
+6: //        Town1.wav, Town2.wav, Town3.wav... Number them from 1 with no
+7: //        gaps. One is picked at random; when it ends, another is picked.
+8: //        With a single track, that one simply repeats.
+9: // SOUND: retro "beeps" made on the fly by the browser's sound chip
+10: //        (square / triangle waves and noise, like the NES), so no
+11: //        sound files are needed.
+12: //
+13: // Browsers only allow sound after the player presses a key, which is
+14: // why main.js calls unlock() on every key press.
+15: // =====================================================================
+16: 
+17: const Music = {
+18:   folder: 'Music/',
+19:   maxTracks: 20,        // the most tracks it will look for per place
+20:   volume: 1,
+21:   muted: false,
+22:   place: null,          // 'Town', 'World', 'Battle', 'Dungeon', 'Boss', 'Title' or null (silence)
+23:   places: ['Town', 'World', 'Battle', 'Dungeon', 'Boss', 'Tower', 'TowerBoss', 'Reef', 'ReefBoss'],     // the names the music files start with
+24:   // What plays on the TITLE SCREEN (chosen under Options > Title music):
+25:   //   'Random'   any track of the whole game
+[Slice lines 1832..1897 of 4363 readable lines]
+790:   G.slot = null;         // which save slot this game was last saved to or loaded from
+791:   G.seen = null;         // which world-map tiles we have laid eyes on (
+... [digest truncated at 8.2 KB]

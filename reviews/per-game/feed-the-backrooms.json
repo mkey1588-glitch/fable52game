@@ -1,0 +1,52 @@
+{
+  "slug": "feed-the-backrooms",
+  "title": "Feed the Backrooms",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "反串后室怪物的Three.js第一人称狩猎恐怖作，热成像嗅觉滤镜与50段真实音效氛围拉满。",
+  "codeReview": {
+    "architecture": "共 58 个文件（约 10.01 MB），主体代码打包为 `assets/index-DSUyeUO8.js`（643.5 KB，已压缩），并附带 `index.html`、`assets/sfx/manifest.json` 与 50 个独立 MP3 音频文件。基于 Three.js + WebGL 构建第一人称可破坏/巡逻后室迷宫，在后处理片元着色器中同时集成径向镜头畸变 `uDistort`、色差偏移 `uCA`、核心玩法机制“嗅觉热成像” `uSense`（将环境压低为冷灰蓝色调，仅保留 `col.r - col.b` 较高的猎物体温与血迹为暖红色）以及随时间脉动的饥饿/血腥暗角 `uBlood`/`uStarve`；前端通过 `localStorage` 记录状态，内置 `visibilitychange` 切屏暂停且含 `51` 处资源释放（`disposeCount=51`）。",
+    "strengths": [
+      "极佳的视听协同与机制耦合：通过自定义后处理着色器 `uSense` 精准表达怪物“循味猎杀”的感官体验，并配合 `amb_drone`、`amb_hum`、`heartbeat`、`monster_roar`、`prey_scream`、`prey_whimper` 等 50 个多变体 MP3 音效构建压迫感十足的声场。",
+      "资源释放意识良好（`disposeCount=51`），具备完善的标题页、暂停页（`IT WAITS`）与结算重试流程，PWA manifest 与多尺寸图标配置完整。"
+    ],
+    "issues": [
+      "静态扫描与实测均显示缺少 `dt` 夹断、固定物理步长、DPR 上限限制（`hasDprClamp=false`）及窗口 `resize` 监听器（`hasResizeHandler=false`），同时未实现静音开关与桌面端 PointerLock 鼠标锁定及错误兜底（`hasPointerLock=false`）。",
+      "实测平均帧率为 41 FPS，略低于 60 FPS 流畅线，高强度后处理通道与 PCF 软阴影在无 DPR 限制的屏幕下存在一定 GPU 开销。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率 41 FPS，像素变化率 `pixelDiffPct` 达 98.74%，有效画面占比 59.25%（受深重暗角与暗调墙体影响），全程零 Console Error、零 Page Error 且零本地 404。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 风格统一且颇具质感：初始页在昏暗潮湿的后室墙角前方悬浮鲜红衬线大字 `FEED` 与副标题 `they wandered in. you were already here.`，底部双爪微光勾勒出操控主体并清晰列出 `WASD`、`Shift`、`Click`、右键嗅觉、`R` 咆哮与 `1/2` 升级键位；进入实局 `02_active.png` 后，HUD 极简而克制，仅保留左下角象征猎物数量的竖线计数（`||||||||`）、底部细长红色饥饿/耐力条与居中斜体氛围提示 `you can smell them.`，泛黄霉斑壁纸与吊顶格栅的胶片噪点与色差表现极具代入感。",
+    "gameplayAndFeel": "将经典的“逃离后室”叙事反转为“化身怪物猎杀闯入者”，玩法循环清晰：潜行追踪、右键开启热成像嗅觉锁定猎物方位、咆哮威慑并用利爪撕裂补给饥饿值，同时支持 `1 / 2` 消耗资源强化速度或敏锐度；整体概念新颖、压迫感强，但缺乏静音按钮、鼠标锁定提示及触屏兼容（尽管 DOM 中预留了 `#touch` 容器，静态逻辑未启用有效触控流）限制了不同设备下的上手舒适度。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在渲染管线补充 `window.resize` 监听、`Math.min(window.devicePixelRatio, 1.5)` DPR 封顶与 `dt` 帧间隔夹断，修复缩屏/切屏时的画面变形与性能掉帧，将桌面端帧率推升至 60 FPS。",
+      "接入标准 `requestPointerLock()` 与 `pointerlockerror` 异常处理，并增加右上角静音切换按钮与敏感度调节滑块。"
+    ],
+    "midTermP1": [
+      "丰富人类猎物的 AI 行为差异（如结伴手电筒照射反抗、设置路障或躲入柜体），迫使怪物玩家灵活利用绕后与咆哮破局。",
+      "拓展不同楼层的后室生态变体（泳池层、停车场、闪烁办公区）及对应的声学混响参数。"
+    ],
+    "longTermP2": [
+      "引入异步非对称多人或幽灵回放模式，让其他玩家扮演逃生者挑战你布置或巡逻的后室领地。",
+      "补充完整移动端双摇杆触控适配，激活已预留的 `#touch` 界面层以覆盖手机端恐怖游戏受众。"
+    ]
+  }
+}

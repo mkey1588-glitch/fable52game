@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>全库作品代码评审、试玩评测与迭代总览 — fable52.games × FableList</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/public/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+        <span>fable52<span class="brand-accent">.games</span></span>
+        <span class="brand-pill">CODE &amp; PLAYTEST AUDIT</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">← Showcase Home</a>
+        <a href="/reviews" class="nav-link active" id="nav-reviews-link">评测总览</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="play-shell">
+    <header style="margin-bottom:1.5rem;">
+      <p class="mono" style="font-size:0.75rem;color:var(--color-amber);text-transform:uppercase;letter-spacing:0.12em;">Portfolio Audit &amp; Iteration Roadmap</p>
+      <h1 style="margin:0.25rem 0 0;font-size:2rem;" id="reviews-heading">全库作品代码评审与试玩总览</h1>
+      <p style="color:var(--color-mute);margin:0.5rem 0 0;">汇总 aiarcade.games 与 fablelist.000ooo.ooo 本地镜像完整性、无头浏览器实测帧率、静态代码质量、四维评分与后续迭代方向。</p>
+    </header>
+
+    <section class="score-grid" id="summary-cards"></section>
+
+    <section class="controls-bar" style="margin-top:1rem;">
+      <select id="filter-cat" class="select-dark">
+        <option value="all">全部分类</option>
+        <option value="shooter">Shooter 射击</option>
+        <option value="action">Action &amp; Adventure 动作冒险</option>
+        <option value="racing">Racing &amp; Flying 竞速飞行</option>
+        <option value="strategy">Strategy &amp; Sim 策略模拟</option>
+        <option value="puzzle">Puzzle &amp; Casual 益智休闲</option>
+        <option value="explore">Explore &amp; Sandbox 探索沙盒</option>
+        <option value="world3d">3D Worlds 3D场景与漫游</option>
+        <option value="tools">Web &amp; Tools 创意工具网页</option>
+        <option value="animation">Animation 程序化动画短片</option>
+      </select>
+      <select id="filter-source" class="select-dark">
+        <option value="all">全部来源</option>
+        <option value="fablelist">FableList 本次新增</option>
+        <option value="both">双站重合标杆</option>
+        <option value="aiarcade">AI Arcade 原库独有</option>
+      </select>
+      <select id="filter-status" class="select-dark">
+        <option value="all">全部运行状态</option>
+        <option value="playable">仅本地完全可玩 (playable)</option>
+        <option value="playable_with_warnings">含告警可运行</option>
+        <option value="needs_backend_or_media">依赖联机/摄像头外设</option>
+        <option value="source_only_unbuilt">仅源码/未构建</option>
+        <option value="blocked_antibot">外部反爬/登录门控</option>
+        <option value="broken">故障/不可达</option>
+      </select>
+      <div class="search-box">
+        <input type="search" id="filter-q" class="input-dark" placeholder="搜索标题、作者、技术栈、总评关键词...">
+        <select id="sort-by" class="select-dark">
+          <option value="overall">按综合评分排序</option>
+          <option value="xlikes">按 X 点赞热度排序</option>
+          <option value="codeQuality">按代码质量排序</option>
+          <option value="gameplay">按玩法/体验排序</option>
+          <option value="visualsAudio">按视听评分排序</option>
+          <option value="plays">按热度指标排序</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="table-wrap">
+      <table class="reviews-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>游戏</th>
+            <th>托管 / 运行状态</th>
+            <th>技术栈</th>
+            <th>综合 / 玩法 / 视听 / 手感 / 代码</th>
+            <th>一句话总评 &amp; 首要 P0 迭代</th>
+          </tr>
+        </thead>
+        <tbody id="reviews-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/public/reviews.js" type="module"></script>
+</body>
+</html>

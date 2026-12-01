@@ -1,0 +1,48 @@
+=== CODE DIGEST: seats-movie ===
+Files: 136 | Total Bytes: 4010372 (3916.4 KB) | Lines: 4684 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=45, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=10, eval=false
+File Tree (top 25): index.html (32.9KB), _nuxt/_city_.DRn47wmH.css (0.3KB), _nuxt/_session_.DvPw53EQ.css (1.6KB), _nuxt/_slug_.DHIWAOKK.css (0.7KB), _nuxt/06CoOUfO.js (1.4KB), _nuxt/7rauQrO3.js (1.9KB), _nuxt/AL-CV0T1.js (529.4KB), _nuxt/B-FXYA_N.js (0.3KB), _nuxt/B-RN9nn4.js (1.0KB), _nuxt/B02W5TNj.js (10.1KB), _nuxt/B37Ac3t7.js (4.9KB), _nuxt/B3fh8cwk.js (0.7KB), _nuxt/B5y_H6a_.js (4.6KB), _nuxt/B9FJGyke.js (29.6KB), _nuxt/BAeDW7OX.js (0.8KB), _nuxt/BdIyF0p8.js (0.1KB), _nuxt/Be7oINLG.js (5.4KB), _nuxt/Bf3WlHj6.js (26.6KB), _nuxt/Bi6fUSVx.js (9.6KB), _nuxt/Bkug_ppr.js (5.3KB), _nuxt/Blt_Xw6W.js (1.6KB), _nuxt/BmOpqmOG.js (4.4KB), _nuxt/BOeVdT6u.js (4.2KB), _nuxt/BOhTItRr.js (4.7KB), _nuxt/Br7qVByd.js (2.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..40 of 40 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"#entry":"/_nuxt/CiXMV-MA.js"}}
+--- [index.html <script #2>] (20 lines, skipped 0 minified lines) ---
+1: (function(){
+2: var d='desktop',v='store',ua=navigator.userAgent||'',q=location.search||'';
+3: if(/iPhone|iPad|iPod/.test(ua))d='ios';else if(/Android/.test(ua))d='android';
+4: try{
+5: if(!/^(www\.)?seats\.movie$/.test(location.hostname)){
+6: var t=/[?&]app_device=(ios|android)(?:&|$)/.exec(q);
+7: if(t)sessionStorage.setItem('sm:app_device',t[1]);
+8: var s=sessionStorage.getItem('sm:app_device');
+9: if(s==='ios'||s==='android')d=s;
+10: }
+11: }catch(e){}
+12: try{
+13: var f=/[?&]ab_app_banner=(store|film|dark)(?:&|$)/.exec(q),k=/(?:^|;\s*)ab_app_banner=(store|film|dark)(?:;|$)/.exec(document.cookie);
+14: v=f?f[1]:k?k[1]:['store','film','dark'][Math.floor(Math.random()*3)%3];
+15: if(f||!k)document.cookie='ab_app_banner='+v+'; Max-Age=7776000; Path=/; SameSite=Lax';
+16: }catch(e){}
+17: document.documentElement.dataset.appDevice=d;
+18: document.documentElement.dataset.appBanner=v;
+19: return {device:d,version:v};
+20: })()
+--- [index.html <script #3>] (5 lines, skipped 0 minified lines) ---
+1: (function(){
+2: try{var p=localStorage.getItem('sm-theme')}catch(e){}
+3: var d=p==='dark'||(p!=='light'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
+4: document.documentElement.setAttribute('data-theme',d?'dark':'light');
+5: })()
+--- [index.html <script #4>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"WebSite","@id":"https://seats.movie/#website","name":"seats.movie","url":"https://seats.movie","description":"Find the best cinema seats — every show in your city ranked by view, with a 3D view from your seat."}
+--- [index.html <script #5>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"Organization","@id":"https://seats.movie/#org","name":"seats.movie","url":"https://seats.movie","logo":"https://seats.movie/icon-512.png","description":"Independent guide to the best cinema seats in India, built on live BookMyShow seat maps.","founder":{"@type":"Person","name":"Sunith V S","url":"https://sunithvs.com","sameAs":["https://linkedin.com/in/sunithvs","https://x.com/sunithvs_","https://github.com/sunithvs"]},"sameAs":["https://chromewebstore.google.com/detail/flckkbgpbfplbiljniohphhmaogainnl","https://youtube.com/@truevibecoder","https://x.com/sunithvs_","https://github.com/sunithvs"]}
+--- [index.html <script #6>] (1 lines, skipped 0 minified lines) ---
+1: window.__NUXT__={};window.__NUXT__.config={public:{siteUrl:"https://seats.movie",indexableHosts:"seats.movie",mixpanelToken:"8e888f1bf2a2d33625eba0611b044362",mixpanelHost:"",mixpanelSample:1,clerkPublishableKey:"pk_live_Y2xlcmsuc2VhdHMubW92aWUk",googleOneTapClientId:"148372554577-0ubibqo4dvrmuo7qe8b4mm9mpknlb4vh.apps.googleusercontent.com"},app:{baseURL:"/",buildId:"c61d9ef1-574d-43c4-9c30-4ad05b4ee7c0",buildAssetsDir:"/_nuxt/",cdnURL:""}}
+--- [index.html <script #7>] (1 lines, skipped 0 minified lines) ---
+1: [["ShallowReactive",1],{"data":2,"state":55,"once":62,"_errors":63,"serverRendered":10,"path":65},["ShallowReactive",3],{"/api/cities?top=1":4},[5,11,16,21,26,31,36,40,45,50],{"code":6,"slug":7,"name":8,"state":9,"is_top_city":10},"MUMBAI","mumbai","Mumbai","Maharashtra",true,{"code":12,"slug":13,"name":14,"state":15,"is_top_city":10},"NCR","national-capital-region-ncr","Delhi-NCR","Delhi",{"code":17,"slug":18,"name":19,"state":20,"is_top_city":10},"BANG","bengaluru","Bengaluru","Karnataka",{"code":22,"slug":23,"name":24,"state":25,"is_top_city":10},"HYD","hyderabad","Hyderabad","Telangana",{"code":27,"slug":28,"name":29,"state":30,"is_top_city":10},"CHD","chandigarh","Chandigarh","Punjab",{"code":32,"slug":33,"name":34,"state":35,"is_top_city":10},"AHD","ahmedabad","Ahmedabad","Gujarat",{"code":37,"slug":38,"name":39,"state":9,"is_top_city":10},"PUNE","pune","Pune",{"code":41,"slug":42,"name":43,"state":44,"is_top_city":10},"CHEN","chennai","Chennai","Tamil Nadu",{"code":46,"slug":47,"name":48,"state":49,"is_top_city":10},"KOLK","kolkata","Kolkata","West Bengal",{"code":51,"slug":52,"name":53,"state":54,"is_top_city":10},"KOCH","kochi","Kochi","Kerala",["Reactive",56],{"$ssm_city":57,"$srecentCities":58,"$scityPickerOpen":59,"$sapp-prompt":57,"$sapp-prompt-subject":57,"$sfeedbackSheet":57,"$sapp-prompt-poster":57,"$sgeo-here":-1,"$scardOffer":57,"$scardOfferStatus":60,"$saccount-status":61,"$saccount-user":57,"$saccount-sheet":59,"$stoast":57,"$scontactSheet":57,"$sextCtaShow":59,"$sextCtaReady":59},null,[],false,"unknown","idle",["Set"],["ShallowReactive",64],{"cities":-1,"/api/cities?top=1":-1},"/"]
+--- [_nuxt/06CoOUfO.js] (2 lines, skipped 0 minified lines) ---
+1: import{f as h,aD as k,C as x,s as g,k as v,L as b,n,o as i,c as l,a as p,R as u,d as f,p as y}from"#entry";const O=["href"],_={key:1,class:"mt-4 flex items-center gap-3 rounded-[16px] bg-sunk px-3.5 py-3","data-testid":"app-line"},w=["href"],C=h({__name:"AppOffer",props:{surface:{},placement:{},kind:{default:"chip"}},setup(c){const r=c,s=k(),t=x(""),d=g();function o(){if(!s.quietOffer()){t.value="";return}t.value=s.link(r.surface,r.placement).href}return v(()=>{o(),t.value&&s.markShown(r.surface,r.placement,s.variant.value,!1)}),b(()=>d.fullPath,o),(a,e)=>n(t)&&a.kind==="chip"?(i(),l("a",{key:0,href:n(t),class:"chip !h-9 !pl-1.5 !pr-3.5 gap-2 !text-[13px] font-semibold","data-testid":"app-chip",onClick:e[0]||(e[0]=m=>n(s).clicked(a.surface,a.placement))},[...e[2]||(e[2]=[p("img",{src:u,alt:"",width:"24",height:"24",class:"size-6 rounded-[7px]"},null,-1),f("Open in app ",-1)])],8,O)):n(t)?(i(),l("div",_,[e[3]||(e[3]=p("img",{src:u,alt:"",width:"36",height:"36",class:"size-9 shrink-0 rounded-[10px]"},null,-1)),e[4]||(e[4]=p("p",{class:"min-w-0 flex-1 text-[13px] leading-snug text-ink-2"},[p("strong",{class:"block text-ink text-[13.5px]"},"On your phone too"),f("The app keeps your city and cinemas ready.")],-1)),p("a",{href:n(t),class:"btn btn-ink btn-sm !h-9 shrink-0",onClick:e[1]||(e[1]=m=>n(s).clicked(a.surface,a.placement))},"Get the app",8,w)])):y("",!0)}}),B=Object.assign(C,{__name:"AppOffer"});export{B as _};
+2: 

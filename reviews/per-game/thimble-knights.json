@@ -1,0 +1,52 @@
+{
+  "slug": "thimble-knights",
+  "title": "Thimble Knights",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "React",
+    "Astro"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "宿主壳仅能显示封面说明，Astro 播放器模块 404 导致游戏未启动。",
+  "codeReview": {
+    "architecture": "本地镜像包含 56 个归档文件（静态分析统计 113 个文件、12584677 字节、isMinified 为 true），核心为 AIGameShare 的 Astro 外壳页面 index.html（246.0 KB）及部分缩略图与 CSS 资源。该外壳通过 <astro-island> 懒加载 React 播放器组件（GamePlayer.DoKUiT0V.js）及评论/点赞/排行榜等外围组件，实际游戏渲染引擎标注为 Three.js 与 React。",
+    "strengths": [
+      "宿主网页具备完善的暗色/亮色主题预解析脚本、设备形态检测（syncPlayDevice）与侧栏折叠自适应样式。",
+      "Schema.org 与 FAQ 元数据完整记录了双线三塔、3 分钟常规加 1 分钟猝死决胜（Dusk）及蜂蜜费用机制，说明原作品玩法设定较完整。"
+    ],
+    "issues": [
+      "关键运行时脚本大面积缺失：/_astro/GamePlayer.DoKUiT0V.js、client.DJtQcm5i.js、jsx-runtime.DXco-PnT.js、LeaderboardPanel.s12sOVcI.js 等 14 个以上模块全部 404，导致 Astro 水合失败，游戏根本无法加载。",
+      "静态分析显示 hasAudioApi 为 false、disposeCount 为 0，且缺少 deltaTime 夹紧、固定步长与 DPR 限制，镜像内也未捕获到可独立执行的 Three.js 游戏源码。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，FPS 61、pixelDiffPct 49.82%（主要源于页面滚动交互），但控制台出现 5 条以上 Astro island 水合报错与 pageError，以及十余条 /_astro/*.js 404 请求，游戏本体未能启动。",
+    "visualAndHud": "01_initial.png 仅呈现 AIGameShare 左侧栏与中央黑色框内的竖版游戏封面卡（带黄色播放键与右上角被遮挡的 LOAD 字样）；02_active.png 页面向下滚动展示了完整英文玩法说明与处于「Loading scores...」的排行榜面板，始终未见 Three.js 庭院战场或卡牌手牌 HUD。",
+    "gameplayAndFeel": "根据页面说明，本作定位为类似《皇室战争》的双路小动物实时卡牌对战（松鼠、老鼠、仓鼠、野猪、狐狸等），支持拖拽或点击出牌与快捷键 1–4。但由于播放器组件水合崩溃，本地实测完全无法触达出牌、蜂蜜回复或塔防交战流程，实际游玩体验无法评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离 AIGameShare 的 Astro 平台外壳与评论/排行榜等外部组件依赖，导出纯静态独立的 index.html 游戏包。",
+      "重新核查并补齐动态 import chunk（尤其是 GamePlayer 与 Three.js 主包），消除本地及离线镜像下的 404 水合中断。"
+    ],
+    "midTermP1": [
+      "基于 Web Audio API 补齐卡牌部署、兵器碰撞、法术释放与加时赛倒计时音效（当前 hasAudioApi 为 false）。",
+      "为 Three.js 场景补充几何体/材质 dispose 清理流程及 deltaTime 夹紧，避免多局连续对战引发显存泄漏。"
+    ],
+    "longTermP2": [
+      "将内置 AI 对手卡组与天梯进度封装为本地 IndexedDB/localStorage 存档，实现离线可完整通关六座花园的战役模式。",
+      "在独立版中优化桌面端横屏与移动端竖屏的双布局适配，保留并强化手势拖拽手牌的物理回弹手感。"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+=== CODE DIGEST: robotics-lab ===
+Files: 44 | Total Bytes: 2283098 (2229.6 KB) | Lines: 70481 | Minified: false
+Engines: Three.js (164), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=66, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=35, eval=false
+File Tree (top 25): index.html (16.8KB), css/assembly.css (12.1KB), css/lab.css (14.5KB), css/style.css (43.3KB), js/app.js (57.7KB), js/boards/bluepill.js (27.1KB), js/boards/esp32.js (23.5KB), js/boards/index.js (0.4KB), js/boards/mega.js (29.9KB), js/boards/nano.js (21.1KB), js/boards/nodemcu.js (25.1KB), js/boards/pico.js (27.5KB), js/boards/rpi4.js (39.6KB), js/boards/uno.js (25.3KB), js/core/assembly.js (70.7KB), js/core/board.js (14.5KB), js/core/builder.js (11.6KB), js/core/labscene.js (70.2KB), js/core/parts-conn.js (52.0KB), js/core/parts-ic.js (46.9KB), js/core/viewer.js (17.9KB), js/follow.js (6.6KB), js/lab/lab.js (67.5KB), js/lab/missions.js (50.6KB), js/lab/modules/battery.js (9.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const BOARDS = (Array.isArray(RAW_BOARDS) ? RAW_BOARDS : []).filter((d) => d && d.id);
+6: const SITE = 'Robotics Lab';
+11: const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+12: const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+13: const icon = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+14: const list = (v) => (Array.isArray(v) ? v.filter((x) => x != null && x !== '') : []);
+15: const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+17: function track(detail) { try { window.dispatchEvent(new CustomEvent('site:track', { detail })); } catch { /* never let analytics break t
+18: const boardId = () => (state.def && state.def.id) || '';
+21: const motion = () => !mqReduce.matches;          // may camera moves be animated?
+23: const flag = (name) => { const v = params.get(name); return v == null ? null : !/^(0|false|off|no)$/i.test(v); };
+25: const PAPER = [241, 234, 220];
+26: function parseHex(hex) {
+32: const relLum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2
+33: const contrast = (a, b) => { const la = relLum(a), lb = relLum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+34: const rgbStr = (rgb, a) => (a == null ? `rgb(${rgb.map(Math.round).join(',')})` : `rgba(${rgb.map(Math.round).join(',')},${a})`);
+35: const safeColor = (hex) => { const c = parseHex(hex); return c ? rgbStr(c) : '#0d7d8a'; };
+37: function accentInk(rgb) { let c = rgb.slice(), n = 0; while (contrast(c, PAPER) < 4.6 && n++ < 24) c = c.map((v) => v * 0.9); return c; 
+39: const KIND = {
+42: const KIND_LEGEND = [
+46: const LEVELS = { beginner: 1, intermediate: 2, advanced: 3 };
+47: const COMPARE_COLS = [
+51: const KEY_NUMBERS = [
+54: const VIEW_NAMES = ['iso', 'top', 'bottom', 'front', 'back', 'left', 'right'];
+57: const el = {
+74: const state = {
+88: const readStore = (key) => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; } };
+89: const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode — fine */ } };
+94: function partOrder(def) {
+101: const partName = (def, id) => (def && def.parts && def.parts[id] && def.parts[id].name) || String(id);
+102: const quizTargets = (q) => [].concat(q && q.part != null ? q.part : []).map(String);
+103: const quizIndex = (def, q) => list(def && def.quiz).indexOf(q);   // position in the board's own question list, not in the shuffled run
+104: function quizQuestions(def) {
+108: const metaLine = (def) => [def.maker, def.year].filter((v) => v != null && v !== '').join(' · ');
+111: function applyAccent(def) {
+119: const pad2 = (n) => String(n).padStart(2, '0');
+120: function renderHead(def) {
+136: function renderRail() {
+147: function paintThumb(id, url) {
+154: function updateRail(scrollBehavior = 'smooth') {
+169: const block = (title, note, body, cls = '') => `
+175: function renderLesson(def) {
+243: const words = (s) => new Set(s.trim().split(/\s+/));
+244: const KW_CPP = words(`void int long short char bool boolean byte word float double unsigned signed const static volatile extern inline
+248: const KW_PY = words(`def class import from as if elif else for while in not and or return pass break continue True False None
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2913 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+--- [js/app.js] (1107 lines, skipped 0 minified lines) ---
+1: // Robotics Lab — site UI: 3D board stage, lab mount point, lesson, "find the part" quiz, comparison table.
+2: import { Viewer } from './core/viewer.js';
+3: import { BOARDS as RAW_BOARDS } from './boards/index.js';
+4: 
+5: const BOARDS = (Array.isArray(RAW_BOARDS) ? RAW_BOARDS : []).filter((d) => d && d.id);
+6: const SITE = 'Robotics Lab';
+7: 
+8: // ───────────────────────── utilities ─────────────────────────
+9: const $ = (sel, root = document) => root.querySelector(sel);
+10: const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+11: const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+12: const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+13: const icon = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+14: const list = (v) => (Array.isArray(v) ? v.filter((x) => x != null && x !== '') : []);
+15: const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+16: /** Announces what the visitor does. A separate module (js/track.js) may listen; nothing here talks to the network. */
+17: function track(detail) { try { window.dispatchEvent(new CustomEvent('site:track', { detail })); } catch { /* never let analytics break the UI */ } }
+18: const boardId = () => (state.def && state.def.id) || '';
+19: const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+20: const mqNarrow = window.matchMedia('(max-width: 860px)');
+21: const motion = () => !mqReduce.matches;          // may camera moves be animated?
+22: const params = new URLSearchParams(location.search);
+23: const flag = (name) => { const v = params.get(name); return v == null ? null : !/^(0|false|off|no)$/i.test(v); };
+24: 
+25: const PAPER = [241, 234, 220];
+26: function parseHex(hex) {
+27:   let h = String(hex || '').trim().replace(/^#/, '');
+28:   if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, '$&$&');
+29:   if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+30:   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+31: }
+32: const relLum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+33: const contrast = (a, b) => { const la = relLum(a), lb = relLum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+34: const rgbStr = (rgb, a) => (a == null ? `rgb(${rgb.map(Math.round).join(',')})` : `rgba(${rgb.map(Math.round).join(',')},${a})`);
+35: const safeColor = (hex) => { const c = parseHex(hex); return c ? rgbStr(c) : '#0d7d8a'; };
+36: /** Accent for text and hairlines: darken the board colour until it reads well on the cream background. */
+37: function accentInk(rgb) { let c = rgb.slice(), n = 0; while (contrast(c, PAPER) < 4.6 && n++ < 24) c = c.map((v) => v * 0.9); return c; }
+38: 
+39: const KIND = {
+40:   pwr: 'power', gnd: 'ground', dig: 'digital', ana: 'analog', com: 'bus', ctl: 'control', nc: 'not connected',
+41: };
+42: const KIND_LEGEND = [
+43:   ['pwr', 'Power'], ['gnd', 'Ground'], ['dig', 'Digital'], ['ana', 'Analog'],
+44:   ['com', 'Buses: UART, I²C, SPI'], ['ctl', 'Control: RESET, EN, BOOT'], ['nc', 'Not connected'],
+45: ];
+46: const LEVELS = { beginner: 1, intermediate: 2, advanced: 3 };
+47: const COMPARE_COLS = [
+48:   ['mcu', 'MCU'], ['cloc
+... [digest truncated at 8.2 KB]

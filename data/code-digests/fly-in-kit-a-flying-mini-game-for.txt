@@ -1,0 +1,93 @@
+=== CODE DIGEST: fly-in-kit-a-flying-mini-game-for ===
+Files: 28 | Total Bytes: 24386792 (23815.2 KB) | Lines: 2672 | Minified: false
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (17.5KB), .gitattributes (0.1KB), .gitignore (0.2KB), AGENTS.md (12.2KB), CLAUDE.md (0.0KB), config.json (1.6KB), docs/cockpit.jpg (103.6KB), docs/demo.mp4 (20732.2KB), docs/flight.jpg (111.3KB), docs/map-view.jpg (108.8KB), docs/real-map.jpg (307.9KB), docs/reward.jpg (71.0KB), docs/start.jpg (86.1KB), fonts/GeistPixel-Circle.woff2 (27.4KB), fonts/GeistPixel-Square.woff2 (27.9KB), fonts/OFL-GeistPixel.txt (4.3KB), game.js (80.4KB), GEMINI.md (0.0KB), kit.py (15.7KB), LICENSE (11.1KB), maps/dumbo/color.png (1437.5KB), maps/dumbo/height.png (612.8KB), maps/dumbo/meta.json (2.8KB), NOTICE (0.8KB), README.md (5.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: const clamp = (v, a = -1, b = 1) => v < a ? a : v > b ? b : v;
+8: const rgba = (r, g, b, a = 255) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+11: const mix = (a, b, t) => rgba((cr(a) + (cr(b) - cr(a)) * t) | 0, (cg(a) + (cg(b) - cg(a)) * t) | 0, (cb(a) + (cb(b) - cb(a)) * t) | 0);
+14: const angd = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return 
+17: const CFG = await (await fetch('config.json')).json();
+28:   const mixHex = (x, y, t) => '#' + rgbOf(x).map((v, i) => Math.round(v + (rgbOf(y)[i] - v) * t).toString(16).padStart(2, '0')).join('')
+29:   const set = (k, v) => rootStyle.setProperty(k, v);
+34: const BRAND = hex(B.color), STRIPE = hex(B.stripe), PAPER = hex(B.paper);
+35: const WHITE = rgba(255, 255, 255), INK = rgba(23, 27, 51), CREAM = PAPER;
+36: const BRAND_L = mix(BRAND, rgba(255, 150, 130), 0.36), BRAND_D = mix(BRAND, rgba(40, 10, 50), 0.42);
+37: const STRIPE_D = mix(STRIPE, rgba(70, 96, 140), 0.45);
+39: const RAMP = [
+47: const RAMP_TOW = [RAMP[1], [mix(STRIPE, WHITE, 0.35), STRIPE, STRIPE_D], RAMP[2], RAMP[3], RAMP[4], [mix(PAPER, rgba(226, 214, 190), 0.5
+48: const CUP_RAMP = [RAMP[0], RAMP[1], [mix(STRIPE, WHITE, 0.3), STRIPE, STRIPE_D], [WHITE, rgba(234, 231, 226), rgba(178, 174, 178)], [rgb
+49: const HERO_RAMP = [RAMP[0], [WHITE, rgba(240, 235, 226), rgba(196, 186, 178)], [STRIPE, mix(STRIPE, STRIPE_D, 0.55), STRIPE_D], CUP_RAMP
+50: const WINE_D = mix(BRAND, rgba(0, 0, 0), 0.35), CSS =c => `rgb(${cr(c)},${cg(c)},${cb(c)})`;
+53: const PXF = '"Geist Pixel"', DOTF = '"Geist Pixel Circle"', GP = 26.316;
+58: function gtext(str, size = GP) {
+77: function offsetPoly(v, r) {
+87: function sdPoly(px, py, v) {                     // signed distance, negative inside
+98: function badgeSprite(pw, ph, o = {}) {
+109: function paintBadge(el, u, slope) {            // a DOM block gets the badge as its pixel background; slope = depth of the pointed ends
+121: function makeCloud(seed) {
+124:   const inside = (x, y) => { if (y > 31) return false; for (const c of cs) { const dx = x - c[0], dy = y - c[1]; if (dx * dx + dy * dy 
+129: const CLOUDS = [1, 2, 3, 4, 5].map(i => makeCloud(i * 977));
+130: function makeBean(wf) {                       // a roasted coffee bean, turning: wf is how much of its face we see
+133:   const inside = (x, y) => { const dx = (x - cx) / (5.4 * wf + 0.5), dy = (y - cy) / 7.6; return dx * dx + dy * dy <= 1; };
+144: const COIN = [1, 0.72, 0.36, 0.72].map(makeBean);
+145: function sblit(T, sp, cx, cy, sc) {            // a sprite into any buffer, nearest neighbour
+153: const HERO_E = 0.36, HERO_B = [[1, 0, 0], [0, Math.sin(HERO_E), Math.cos(HERO_E)], [0, Math.cos(HERO_E), -Math.sin(HERO_E)]], HK = 3;
+155: const CUP_LABEL = (w => w.length <= 4 ? w : w.slice(0, 3))(String(B.cupLabel || B.short || 'CAFE').replace(/[^A-Za-z0-9&]/g, '').toUppe
+158: function drawHeroCup(T, cx, baseY, sc, t, yaw, minY = 0) {
+178: const CONTROLS = isTouch
+183: const MARK = B.mark || B.short;
+189: const PLAY_ICON = '<svg viewBox="0 0 7 8" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>';
+194: const AT = { fb: null, s: 0, x0: 0, x1: 0, y0: 0, y1: 0, zb: null }, LL = { ok: false };
+195: function layoutLand() {
+216: function measureLand() {
+221: const LAND_E = 0.5, LAND_B = [[1, 0, 0], [0, Math.sin(LAND_E), Math.cos(LAND_E)], [0, Math.cos(LAND_E), -Math.sin(LAND_E)]];
+223: function spline(P, per = 16) {
+236: function drawLand(dt) {
+273: function landLoop(now) {
+288: const WATER = 0, BUILDING = 3, TREE = 4, BRIDGE = 5, PARK = 2;
+310: const hAt = (x, y) => H0[((((y * INV + BIAS) | 0) & MASK) << SH) | (((x * INV + BIAS) | 0) & MASK)];
+314: const SKY = ['#F3F1EA', '#E9EEEE', '#DFE9EF', '#D3E2EC', '#C8DBE9', '#BED4E5', '#B4CDE1', '#AAC6DC', '#A0BFD7'].map(hex);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2563 readable lines]
+--- [index.html] (145 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+6: <title>Fly-in</title>
+7: <link rel="preload" href="fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin>
+8: <link rel="preload" href="fonts/GeistPixel-Circle.woff2" as="font" type="font/woff2" crossorigin>
+9: <style>
+10:   /* one family for everything: Geist Pixel (SIL OFL, fonts/OFL-GeistPixel.txt). Square sets the text, Circle the accents, like bulbs on a marquee */
+11:   @font-face { font-family: "Geist Pixel"; src: url(fonts/GeistPixel-Square.woff2) format("woff2"); font-display: block; }
+12:   @font-face { font-family: "Geist Pixel Circle"; src: url(fonts/GeistPixel-Circle.woff2) format("woff2"); font-display: block; }
+13:   /* sizes are multiples of the font's own pixel grid (1em = 26.316 font pixels), so the letters stay crisp */
+14:   :root { --wine: #8A1B2D; --wine-d: #5A0F1C; --wine-h: #9A2236; --blue: #BBD1E3; --cream: #F8F4EC;
+15:           --wine-rgb: 138, 27, 45; --cream-rgb: 248, 244, 236; --blue-rgb: 187, 209, 227; --key: #E3ECF3; --key-edge: #9FB6CE;   /* game.js derives all of these from the brand colours */
+16:           --soft: rgba(var(--wine-rgb), .66);
+17:           --sw: 48px; --pl: var(--cream); --pr: var(--blue); --u: 4px; --h1: 105.26px;
+18:           --px: "Geist Pixel", ui-monospace, monospace; --dot: "Geist Pixel Circle", "Geist Pixel", ui-monospace, monospace;
+19:           --s: 13.158px; --m: 15.789px; --l: 19.737px; --xl: 26.316px; }
+20:   * { box-sizing: border-box; }
+21:   html, body { margin: 0; height: 100%; background: var(--blue); overflow: hidden; overscroll-behavior: none; }
+22:   body { font-family: var(--px); font-weight: 400; font-size: var(--m); line-height: 1.32; color: var(--wine);
+23:          -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: none; }
+24:   button { font: inherit; color: inherit; cursor: pointer; }
+25:   i { font-style: normal; font-family: var(--dot); }
+26:   #game, #hud { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+27:   #game { image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: crosshair; }
+28:   #hud { z-index: 4; pointer-events: none; }
+29: 
+30:   /* shared pieces: a tracked label, the wordmark plate, the pixel badge, square buttons */
+31:   .kick { margin: 0; font-size: var(--s); line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: rgba(var(--wine-rgb), .8); }
+32:   /* the wordmark plate: cream, a double wine rule like the badges, a hard pixel shadow. the same plate in the HUD and on the awning */
+33:   .plate { display: flex; align-items: center; justify-content: center; padding: .5em 1em .46em;
+34:            background: var(--cream); box-shadow: inset 0 0 0 2px var(--wine), inset 0 0 0 5px var(--cream), inset 0 0 0 6px var(--wine), 0 var(--u) 0 var(--wine-d);
+35:            font-size: var(--xl); line-height: 1; white-space: nowrap; }
+36:   @media (max-width
+... [digest truncated at 8.2 KB]

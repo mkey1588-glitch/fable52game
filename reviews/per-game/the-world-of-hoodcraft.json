@@ -1,0 +1,53 @@
+{
+  "slug": "the-world-of-hoodcraft",
+  "title": "The World of Hoodcraft",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "被 Spawn.co 平台框架与 CSP 拦截且缺失关键构建块，本地运行呈黑屏无法进入游戏。",
+  "codeReview": {
+    "architecture": "本地镜像包含 102 个文件（约 8.7 MB，压缩后的 Next.js + Spawn.co 平台宿主工程）。入口 index.html（576.9 KB）内嵌了 Spawn 早期引导脚本（early-plate.js、early-plate-wisp.js）、字体回退监测器及平台会话握手逻辑（spawn:site-road:answer、/api/session/grant）。静态指标显示其集成了 WebGPU、Canvas 2D、WebSocket、WebRTC、PointerLock 与 dtClamp 等技术，但 4 个核心不可变静态 JS 分块未能成功下载。",
+    "strengths": [
+      "宿主框架具备完善的设备内存探测、移动端 UA 识别、页面可见性暂停与 DPR 限制机制。",
+      "采用 Next.js 代码分包与自定义像素字体预加载（GeistPixel-Square、SpawnBounce）。"
+    ],
+    "issues": [
+      "内容安全策略（CSP）frame-src 仅允许 *.spawnfile.io 与 *.spawn.co，在本地 127.0.0.1:3452 环境下直接阻断游戏内嵌框架加载。",
+      "/api/session/grant 接口与 4 个 Next.js 静态分块（7pplkvrnlm.js、l0ft7s8hm2.js、g50meyn10r.js、qbo4uckbde.js 及 spawnReask 重试请求）全部返回 404/ERR_ABORTED。",
+      "重度依赖 Spawn 后端鉴权与 WebSocket/WebRTC 联机服务，缺乏离线单机兜底。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管空壳页面轮询帧率显示 62 FPS，但像素变化率 pixelDiffPct 为 0%，非空白像素仅占 0.67%；控制台存在明确的 CSP frame-src 阻断报错以及超过 25 条 404/ERR_ABORTED 记录，客户端实质未能启动。",
+    "visualAndHud": "01_initial.png 与 02_active.png 两张实测截图完全一致，画面 99.3% 为纯黑，仅最右侧保留了一个 3 图标的 Spawn.co 悬浮工具栏，未渲染出任何 3D/2D 游戏画面或 HUD。",
+    "gameplayAndFeel": "由于平台 CSP 拦截、会话接口 404 与核心分块缺失，本地完全无法进入试玩，其宣传的“6000 联网 NPC 与开放 PvP 通缉”玩法在当前镜像中不可体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离 Spawn.co 外层门户与 CSP frame-src 限制，直接提取并镜像内层独立游戏构建产物与缺失的 4 个 JS 分块。",
+      "在本地静态服务或客户端启动阶段对 /api/session/grant 提供 Mock 访客会话兜底。"
+    ],
+    "midTermP1": [
+      "在 WebSocket/WebRTC 联机不可达时自动降级为本地单机 NPC 沙盒模式，保证基础动作与通缉循环可玩。"
+    ],
+    "longTermP2": [
+      "将前端渲染器与联机协议解耦为平台无关的标准静态包，避免绑定单一托管站点的会话链路。"
+    ]
+  }
+}

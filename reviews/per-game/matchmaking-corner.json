@@ -1,0 +1,55 @@
+{
+  "slug": "matchmaking-corner",
+  "title": "相亲角速配",
+  "categories": [
+    "puzzle",
+    "arcade",
+    "casual"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 4.5,
+    "codeQuality": 6.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "题材接地气且卡片逻辑清晰，但镜像 importmap 路径断链导致本地直接无法启动。",
+  "codeReview": {
+    "architecture": "项目包含 11 个文件（总计 766,505 字节、307 行可读代码）：`index.html`（89 行）负责竖屏卡片 DOM 结构与 importmap 定义；`game.js`（209 行，23.4 KB）整合 Three.js 公园相亲角 3D 背景、条件池生成器 `reqPool(lv)`、Canvas 2D 头像绘制 `drawFace()`、左右划卡状态机 `decide()` 与 Web Audio/MP3 语音播报 `say()`；另有 7 段 MP3 语音（`voice/v00.mp3`–`v06.mp3`）及镜像至 `__origin__/everyday-game/vendor/three/build/three.module.js` 的依赖文件。",
+    "strengths": [
+      "筛选题面生成有针对性：`nextCard()` 最多进行 400 次采样，刻意保证不合适候选人仅违背 1 条要求（`fails === 1`），且条件随委托人轮次从单条属性逐步升级到“有房或月薪 2 万以上”等复合逻辑。",
+      "轻量化视听结合巧妙：用 3D 胶囊体与球体搭建会随语音摇晃的“大妈”和公园彩伞背景，配合 Canvas 2D 动态绘制秃顶/眼镜/叼烟/养猫等人物特征头像与合成音效，整体资源体量不足 800 KB。"
+    ],
+    "issues": [
+      "致命本地路径断裂：`index.html` 中 `<script type=\"importmap\">` 仍指向 `../vendor/three/build/three.module.js`，在独立目录部署时解析为 `/games/vendor/three/build/three.module.js` 返回 404，导致 `import(\"./game.js\")` 抛出模块加载错误，主游戏循环与开始页完全无法挂载。",
+      "工程健壮性细节欠缺：`disposeCount=0` 且无 `visibilitychange` 暂停机制；存在 5 处 `innerHTML` 字符串拼接；生产代码末端暴露调试全局变量 `window.__match`。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩定性为 `playable_with_warnings`：由于 `/games/vendor/three/build/three.module.js` 404 与 `Failed to fetch dynamically imported module: .../game.js` 报错，游戏主逻辑未执行，`pixelDiffPct` 为 `0%`，检测到的 `primaryCanvas` 仅为隐藏卡片内默认尺寸 152×152（CSS 宽高 `0×0`）的 `#face` 画布，控制台与页面均存在报错。",
+    "visualAndHud": "实测 `01_initial.png` 与 `02_active.png` 完全一致，画面仅显示深酒红色径向渐变背景及左上角 `< 游戏厅` 返回按钮，无法呈现标题页与游戏内卡片。由源码 `index.html` 样式推断，原版采用竖屏居中的 `#stage`（最大宽 `H * 0.62`）、暖黄条件便签 `#want` 与红绿划卡盖章动画，若修复依赖路径后可读性尚可。",
+    "gameplayAndFeel": "受本地模块加载失败阻断，本次未能在实机环境下触发划卡与倒计时流程。从 `game.js` 逻辑审阅，玩法融合“记忆累积/多条件逻辑核对”与快节奏左右划卡（支持触摸拖拽、按钮点击与 `A/D`/方向键），单卡限时由 `6.2 - auntN * 0.32 + reqs.length * 0.7` 秒动态收紧，三次失误即结束，适合移动端碎片时间游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 `index.html` 的 importmap 路径为当前镜像相对路径（`./__origin__/everyday-game/vendor/three/build/three.module.js`）或打包内联 Three.js，彻底消除本地 404 与白屏阻断。",
+      "移除 `index.html` 中无效的外跳返回链接依赖与 `game.js` 调试对象 `window.__match`，并增加模块加载失败的友好降级提示。"
+    ],
+    "midTermP1": [
+      "加入 `visibilitychange` 自动暂停倒计时，并将 `innerHTML` 渲染候选人属性与连击提示改为 `textContent` / DOM 节点复用。",
+      "拓展更多相亲角趣味事件卡（如亲戚临时加码条件、伪造条件需要仔细对比头像细节的“照骗”候选人）以拉长中后期新鲜感。"
+    ],
+    "longTermP2": [
+      "支持用户自定义择偶条件清单生成挑战房，结合排行榜与微信/社交分享战绩卡片提升传播度。",
+      "将语音片段扩充至支持 Web Speech / 更丰富的方言配音包，并加入无语音纯字幕静音模式。"
+    ]
+  }
+}

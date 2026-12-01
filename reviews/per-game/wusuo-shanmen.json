@@ -1,0 +1,46 @@
+{
+  "slug": "wusuo-shanmen",
+  "title": "雾锁山门",
+  "categories": ["动作", "仙侠武侠", "俯视角"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js r170", "GLSL", "glTF / GLB", "Canvas 2D"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "国风山门夜景美术与自定义着色器惊艳，但默认 22 万株草与体积雾在核显/软件渲染下帧率跌至 19 FPS 且音频全 404。",
+  "codeReview": {
+    "architecture": "采用精简 HTML 壳（`index.html` 169 行）搭配 Vite/esbuild 打包的模块化脚本（`game.cdb73b9b.js` 4,043 行，内联 Three.js r170 与全部渲染/战斗/触控/设置逻辑）。渲染端手写了一整套延迟/HDR 后处理管线：屏幕空间环境光遮蔽（`mAO` + 双边滤波 `mAOBlur`）、带阴影贴图采样与 10 个动态点光源的 Raymarch 体积雾（`mVol`）、6 级降/升采样泛光（`mDown`/`mUp`）、ACES 色调映射（`mGrade`）及 FXAA 抗锯齿与胶片噪点（`mFinal`）。场景通过程序化 1024×1024 掩码纹理（`f_()`）驱动岩石/青苔/积雪/积水 PBR 混合，并用 220,000 实例（`m_()`）绘制随风摇曳且支持角色踩踏推开（`uPush[8]`）的草丛；预警圈、扇形斩击、水墨飞溅（`inkSplat`）与阵法符文全部由自定义 GLSL 片段着色器实现。",
+    "strengths": [
+      "视觉着色器工程力突出：地形积水涟漪、草叶风场/角色物理推开、程序化太极符文与剑气拖尾刀光均用纯数学 GLSL 生成，国风冷夜与暖灯对比极其出彩。",
+      "交互配置完善：虽被静态分析误判为无触控，实则源码在尾部完整实现了虚拟摇杆 `#stick`、移动端右侧技能轮盘布局、全屏切换 `#fs`、画质/粒子/高清贴图设置面板 `#set` 及全键位自定义重映射（`Ku()`）。"
+    ],
+    "issues": [
+      "本地镜像中缺失全部 17 个音频文件（`assets/sfx/chit2.mp3`、`fire2~5.mp3`、`assets/music/combat.mp3`、`boss.mp3`、`assets/voice/n_intro.mp3` 等全部 404），导致试玩全程处于静音状态且触发控制台报错。",
+      "默认画质开销过大：开局即渲染 22 万株草实例与多步体积雾光追步进，在无头浏览器/核显环境下实测仅 19 FPS；且未观察到显式 `dt` 上限钳制与页面不可见暂停（`visibilitychange` 仅重置了触控状态）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率仅 19 FPS（存在明显性能压力），Canvas 非空白率 100%，进入开场剧情后像素变化率 92.63%；无 Page Error，但因 `assets/sfx`、`assets/music`、`assets/voice` 下 17 个 MP3 资源 404 产生控制台报错。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 展现极具感染力的东方仙侠夜色——大号毛笔书法标题“雾锁山门”悬于石灯笼照亮的暮雪山道之上，紫蓝色苇草随飘雪微光起伏，下方剑客背影与细金线“阵成 100%”进度条意境极佳；`02_active.png` 切换为上下黑边（`.lb`）电影过场视角，镜头沿石阶推向远方亮灯山门，底部居中宋体字幕“师父交代的最后一件事：把撤防令送上镇岳台。”清晰易读，光影层次感极强。",
+    "gameplayAndFeel": "核心玩法围绕俯视角拼刀弹反（右键 0.25s 精准格挡攒架势与回耐力）、普攻连招、剑诀（`F`）、万剑归宗大招（`Q`）、御剑（`Shift`）与石像归位/香炉回血展开，最终迎战二阶段镇岳台守将厉苍。机制循环紧凑，但 19 FPS 的本地帧率会直接拖累 0.25 秒弹反窗口的输入判定手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全并正确部署 `assets/sfx/`、`assets/music/` 与 `assets/voice/` 下的全部 17 个 MP3 音频文件，消除 404 报错并恢复音画同步打击感。",
+      "优化默认画质档位与自适应降级阈值：将桌面默认草丛实例从 22 万株下调至 6~8 万株或依据首帧耗时动态缩减 `mVol` 步数，确保中低端显卡/核显稳定 60 FPS 以保障弹反手感。"
+    ],
+    "midTermP1": [
+      "在游戏主循环中补充 `dt` 上限钳制与 `visibilitychange` 自动暂停，防止切屏恢复后角色瞬移或被 Boss 秒杀。",
+      "优化“设置”弹窗在战斗中的快捷呼出（支持 `Esc` 键直接开关）并增加简明弹反时机视觉闪烁提示。"
+    ],
+    "longTermP2": [
+      "利用现有场景与战斗框架扩展更多山门关卡路段、小怪兵种及多结局支线。",
+      "引入本地成绩存档（`localStorage` 记录通关时长、弹反次数与无伤成就）与 Boss 挑战模式。"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "hanford-reach",
+  "title": "Hanford Reach",
+  "categories": [
+    "策略",
+    "探索"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 8.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "哥伦比亚河废墟漫步光影极佳，但目前仅完成可探索场景，缺乏建造循环与音频。",
+  "codeReview": {
+    "architecture": "项目由 3 个核心文件构成，总计 737,442 字节、5,624 行（index.html、assets/index-D2bNE8ls.css 与 assets/index-DRhHGW_I.js）。基于 Three.js 构建了完整的户外 3D 管线：包括三级级联阴影映射（CSM 管理器 md/gd 支持平滑渐变过渡）、自定义 GLSL 天空穹顶着色器（含 FBM 卷云与地平线沙尘雾，并通过 PMREMGenerator 烘焙为场景 IBL 环境光照）、哥伦比亚河自定义水面着色器（交叉涌浪、价值噪声法线波纹、菲涅耳反射、太阳高光及手写指数平方雾）。城镇由 ef 构建器按材质分组合并几何体以压低 Draw Call 并同步生成 AABB 碰撞盒，植被与岩石采用 InstancedMesh 配合 onBeforeCompile 顶点风吹着色器（Mf），角色由 tp 类实现第一/三人称切换与水平/垂直碰撞求解。",
+    "strengths": [
+      "3D 渲染工程扎实：通过 ef.build() 按 concrete、rust、wood、asphalt、paint* 等材质自动合并静态建筑与电线杆悬链线几何体，结合 InstancedMesh 植被摆动与 70 处显式资源 dispose，在复杂废墟小镇场景中保持了良好的渲染管线整洁度。",
+      "工程细节与遥测工具完善：主循环内部已实现 dt 截断（Math.min(n, .05)）、window resize 自适应与 visibilitychange 暂停，并内置 F3 实时性能监视器（统计平均 FPS、1% Low、最差帧耗时、Draw Calls 与三角面数）及 F4 一键复制诊断报告，第一/三人称视角（V 键）与鼠标灵敏度支持 localStorage 持久化。"
+    ],
+    "issues": [
+      "核心玩法尚处于第一阶段（仅世界漫游）：虽标注 Simulation 与 Builder 标签，但当前源码完全未实装资源采集、建筑放置或进度存档机制，探索完小镇后缺乏明确交互目标。",
+      "完全缺失音频系统与移动端适配：静态分析确认 hasAudioApi 为 false、hasTouchSupport 为 false；缺乏环境风声、河水声、脚步反馈与触控虚拟摇杆。",
+      "画质切换与锁鼠健壮性不足：按 Q 键切换画质预设直接触发 window.location.reload() 整页重载而非热更新材质/阴影参数，且 Pointer Lock 缺少 pointerlockerror 异常兜底处理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测状态为 playable，Canvas 尺寸 1280×720，平均帧率 36 FPS，nonBlankPct 达 96.04%，交互后像素变化率 pixelDiffPct 高达 86.39%，全程零 Console 报错、零 Page Error 且无任何本地 404 资源缺失。",
+    "visualAndHud": "01_initial.png 展示了柔焦模糊的小镇街道背景与居中衬线体 READY / Click to look around 提示，地面投射出清晰的第一人称角色剪影；02_active.png 进入清晰锐利的黄昏暖光主街，青蓝/砖红木质商铺、电线杆下垂电缆、废弃车辆、远端教堂尖塔与山脊大气透视层次极佳，左下角以半透明按键胶囊列明全部快捷键（WASD、Shift、Space、V、Q、F3 等），可读性良好但初看略显平铺。",
+    "gameplayAndFeel": "WASD 移动、Shift 奔跑、Space 跳跃及第一/三人称切换响应平滑，建筑物与柱体的碰撞阻挡自然。但目前无任务引导、无交互提示点、无收集或建造操作，几分钟逛完主街与河岸后便无后续反馈，更接近高质量 3D 环境原型而非完整可玩策略建造游戏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "接入 Web Audio API 合成或加载环境音景（哥伦比亚河流水、荒漠微风、碎石/木板脚步声与 UI 提示音）并提供静音开关，打破当前纯静音漫游的空洞感。",
+      "将 Q 键切换画质从 window.location.reload() 改为动态调整渲染分辨率、阴影分辨率与植被密度，并补充 pointerlockerror 提示及指针解锁时的暂停菜单。"
+    ],
+    "midTermP1": [
+      "落地公开路线图中的第一批据点建造循环：在废墟中投放可拾取木材/废铁/混凝土节点，实装射线拾取高亮、建筑修复/蓝图预览放置与 localStorage 城镇状态存档。",
+      "完善 HUD 信息架构，按 H 隐藏后保留精简罗盘或当前交互提示（如靠近可修复建筑时显示 E 键交互），减少左下角常驻键位列表的文字密度。"
+    ],
+    "longTermP2": [
+      "构建跨季度生态与非战斗模拟系统（如引水灌溉、风能/太阳能恢复供电、城镇建筑风貌阶段性演进），呼应其温馨废墟重建的原始设计立意。",
+      "探索增加虚拟摇杆与触控视角适配，并在画质高配档位加入 DPR 钳位与移动端降级策略以稳定 60 FPS。"
+    ]
+  }
+}

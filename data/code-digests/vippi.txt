@@ -1,0 +1,96 @@
+=== CODE DIGEST: vippi ===
+Files: 2 | Total Bytes: 3698048 (3611.4 KB) | Lines: 4623 | Minified: false
+Engines: Three.js (170), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=38, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (13.7KB), dist/vippi.js (3597.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4576 readable lines]
+--- [index.html] (125 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>VIPPI</title>
+7: <style>
+8:   :root { --acc: #ffb22e; --acc2: #ff5a2e; --ink: #f2f5f7; --dim: rgba(242,245,247,.62); --panel: rgba(8,12,16,.55); --u: 1vh; }
+9:   * { box-sizing: border-box; margin: 0; padding: 0; }
+10:   html, body { height: 100%; background: #000; overflow: hidden; color: var(--ink); font-family: "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
+11:   #app { position: fixed; inset: 0; }
+12:   canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+13:   .hidden { display: none !important; }
+14:   .layer { position: absolute; inset: 0; pointer-events: none; }
+15: 
+16:   /* ---------- HUD ---------- */
+17:   #hud { text-shadow: 0 0 .6vh rgba(0,0,0,.75); font-weight: 600; letter-spacing: .08em; }
+18:   #xhair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+19:   #xhair i { position: absolute; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.9); }
+20:   #xhair .t, #xhair .b { width: 2px; height: 1.1vh; left: -1px; }
+21:   #xhair .l, #xhair .r { height: 2px; width: 1.1vh; top: -1px; }
+22:   #xhair .d { width: 2px; height: 2px; left: -1px; top: -1px; }
+23:   #hitm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+24:   #hitm i { position: absolute; width: 1.5vh; height: 2.5px; background: #fff; left: -.75vh; top: -1px; box-shadow: 0 0 3px #000; }
+25:   #hitm.kill i { background: #ff3d2e; }
+26:   #compass { position: absolute; left: 50%; top: 2.2vh; transform: translateX(-50%); height: 4.4vh; width: 64vh; }
+27:   #mini { position: absolute; left: 3vh; top: 3vh; width: 21vh; }
+28:   #minimap { width: 21vh; height: 21vh; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: rgba(6,10,14,.55); box-shadow: 0 0 2vh rgba(0,0,0,.5); }
+29:   #obj { margin-top: 1.4vh; font-size: 1.55vh; line-height: 1.5; border-left: 3px solid var(--acc); padding-left: 1vh; }
+30:   #obj b { display: block; color: var(--acc); font-size: 1.25vh; letter-spacing: .22em; }
+31:   #tr { position: absolute; right: 3vh; top: 3vh; text-align: right; }
+32:   #score { font-size: 3.4vh; font-weight: 700; font-style: italic; }
+33:   #score small { display: block; font-size: 1.25vh; color: var(--acc); letter-spacing: .25em; font-style: normal; }
+34:   #wave { font-size: 1.5vh; color: var(--dim); margin-top: .3vh; }
+35:   #feed { margin-top: 1.6vh; font-size: 1.5vh; }
+36:   #feed div { margin-bottom: .5vh; padding: .35vh 1vh; background: linear-gradient(270deg, rgba(8,12,16,.7), rgba(8,12,16,0)); display: block; }
+37:   #feed em { font-style: normal; color: var(--acc); } #feed u { text-decoration: none; color: #ff6a55; } #feed s { text-decoration: none; color: var(--dim); margin: 0 .6vh; }
+38:   #popups { position: absolute; left: 56%; top: 46%; font-size: 1.9vh; font-style: italic; font-weight: 700; }
+39:   #popups div { white-space: nowrap; } #popups b { color: var(--acc); margin-right: .8vh; }
+40:   #streak { position: absolute; left: 0; right: 0; top: 23%; text-align: center; font-size: 4vh; font-weight: 800; font-style: italic; letter-spacing: .2em; color: #fff; opacity: 0; }
+41:   #streak small { display: block; font-size: 1.5vh; color: var(--acc); letter-spacing: .4em; }
+42:   #banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; opacity: 0; }
+43:   #banner .t { font-size: 7.5vh; font-weight: 800; font-style: italic; letter-spacing: .16em; }
+44:   #banner .s { font-size: 1.9vh; letter-spacing: .5em; color: var(--acc); margin-top: .4vh; }
+45:   #banner .ln { height: 2px; width: 46vh; margin: .8vh auto; background: linear-gradient(90deg, transparent, #fff, transparent); }
+46:   #vitals { position: absolute; left: 3vh; bottom: 3.2vh; width: 30vh; }
+47:   #vitals .cs { font-size: 1.35vh; color: var(--dim); letter-spacing: .25em; margin-bottom: .6vh; } #vitals .cs b { color: var(--acc); }
+48:   #hpbar { height: 1.1vh; background: rgba(255,255,255,.16); transform: skewX(-18deg); overflow: hidden; }
+49:   #hpfill { height: 100%; width: 100%; background: #fff; transform-origin: left; }
+50:   #hpnum { font-size: 3vh; font-weight: 700; font-style: italic; margin-bottom: .2vh; }
+51:   #hpnum small { font-size: 1.3vh; color: var(--dim); margin-left: .6vh; letter-spacing: .2em; font-style: normal; }
+52:   #ammo { position: absolute; right: 3vh; bottom: 3.2vh; text-align: right; }
+53:   #wname { font-size: 1.6vh; letter-spacing: .25em; } #wname small { color: var(--acc); margin-right: 1vh; font-size: 1.25vh; }
+54:   #acount { font-size: 7vh; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: .02em; }
+55:   #acount small { font-size: 2.6vh; color: var(--dim); margin-left: .8vh; font-style: normal; font-weight: 600; }
+56:   #acount.low { color: #ff5340; }
+57:   #abar { height: .5vh; margin: .7vh 0 1vh auto; width: 24vh; background: rgba(255,255,255,.16); transform: skewX(-18deg); } #afill { height: 100%; background: var(--acc); float: right; width: 100%; }
+58:   #slots { font-size: 1.3vh; color: var(--dim); } #slots span { margin-left: 1.4vh; padding: .2vh .7vh; border: 1px solid rgba(255,255,255,.25); } #slots span.on { color: #0a0d10; background: var(--ink); border-color: var(--ink); text-shadow: none; }
+59:   #nades { font-size: 1.4vh; margin-bottom: .8vh; letter-spacing: .2em; } #nades i { display: inline-block; width: 1vh; height: 1.3vh; border-radius: 40% 40% 50% 50%; background: var(--ink); margin-left: .5vh; vertical-align: -0.15vh; } #nades i.off { background: rgba(255,255,255,.2); }
+60:   #hint { position: absolute; left: 0; right: 0; top: 62%; text-align: center; font-size: 1.9vh; letter-spacing: .3em; opacity: 0; }
+61:   #hint b { color: #0a0d10; background: var(--acc); padding: .1vh .9vh; margin-right: 1vh; text-shadow: none; }
+62:   #dmg { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+63:   #dmg i { position: absolute; left: -9vh; top: -22vh; width: 18vh; height: 5vh; border-top: .9vh solid #ff2a1a; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 9vh 22vh; filter: blur(1.5px); }
+64: 
+[Slice lines 1921..1986 of 4576 readable lines]
+1798: 				mix( texture2DCompare( shadowMap, uv + vec2( -dx, dy ), shadowCoord.z ),
+1799: 					 texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, dy ), shadowCoord.z ),
+1800: 					 f.x ) +
+1801: 				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, -dy ), shadowCoord.z ),
+1802: 					 texture2DCompare( shadowMap, uv + vec2( 0.0, 2.0 * dy ), shadowCoord.z ),
+1803: 					 f.y ) +
+1804: 				mix( texture2DCompare( shadowMap, uv + vec2( dx, -dy ), shadowCoord.z ),
+1805: 					 texture2DCompare( shadowMap, uv + vec2( dx, 2.0 * dy ), shadowCoord.z ),
+1806: 					 f.y ) +
+1807: 				mix( mix( texture2DCompare( shadowMap, uv + vec2( -dx, -dy ), shadowCoord.z ),
+1808: 						  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, -dy ), shadowCoord.z ),
+1809: 						  f.x ),
+1810: 					 mix( texture2DCompare( shadowMap, uv + vec2( -dx, 2.0 * dy ), shadowCoord.z ),
+1811: 						  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 2.0 * dy ), shadowCoord.z ),
+1812: 						  f.x ),
+1813: 					 f.y )
+1814: 			) * ( 1.0 / 9.0 );
+1815: 		#elif defined( SHADOWMAP_TYPE_VSM )
+1816: 			shadow = VSMShadow( shadowMap, shadowCoord.xy, shadowCoord.z );
+1817: 		#else
+1818: 			shadow = texture2DCompare( shadowMap, shadowCoord.xy, sha
+... [digest truncated at 8.2 KB]

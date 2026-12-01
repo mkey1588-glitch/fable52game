@@ -1,0 +1,90 @@
+=== CODE DIGEST: auden-s-lost-1941-poetry-class-reconstructed ===
+Files: 32 | Total Bytes: 1036257 (1012.0 KB) | Lines: 5771 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (3.6KB), css/atlas.css (95.4KB), data/class.json (90.1KB), data/front.json (128.3KB), fonts/cormorant-garamond-latin-ext-wght-italic.woff2 (33.6KB), fonts/cormorant-garamond-latin-ext-wght-normal.woff2 (32.9KB), fonts/cormorant-garamond-latin-wght-italic.woff2 (38.3KB), fonts/cormorant-garamond-latin-wght-normal.woff2 (36.8KB), fonts/eb-garamond-latin-ext-wght-italic.woff2 (86.5KB), fonts/eb-garamond-latin-ext-wght-normal.woff2 (111.3KB), fonts/eb-garamond-latin-wght-italic.woff2 (46.8KB), fonts/eb-garamond-latin-wght-normal.woff2 (43.3KB), js/about.js (1.3KB), js/class-figures.js (18.2KB), js/class.js (16.9KB), js/home.js (10.8KB), js/kit/draw.js (12.3KB), js/kit/lens-beat.js (16.6KB), js/kit/lens-compare.js (4.6KB), js/kit/lens-figure.js (22.6KB), js/kit/lens-rhyme.js (18.7KB), js/kit/lens-sentence.js (3.4KB), js/kit/lens-shape.js (3.2KB), js/kit/lens-word.js (7.8KB), js/kit/plate.js (69.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: export async function renderAbout(main, site = {}) {
+10: const num = (n) => Number(n).toLocaleString('en-US');
+15: function writeOn(root, lines) {
+30: function table(p) {
+55: const nameOf = (n) => (typeof n === 'string' ? n : n.name);
+56: const namesOf = (g) => (g.lines ? g.lines.flat(2) : g.names || []);
+57: function schemes(p) {
+59:   const nm = (n) => {
+65:   const run = (names) => names.flatMap((n, i) => (i ? [', ', nm(n)] : [nm(n)]));
+66:   const row = (line) => el('span', { class: 'sch-line' }, (line.some(Array.isArray) ? line : [line]).map((r) => el('span', { class: 'sch
+67:   const group = (g, cls = '') => el('div', { class: `sch-g ${cls}${g.lines ? ' has-lines' : ''}`.trim() }, [
+71:   const apart = (names) => el('div', { class: 'sch-g sch-apart' }, [el('p', { class: 'sch-names' }, names.map(nm))]);
+72:   const one = (sc) => {
+81:   const plain = (g) => g.full || String(g.label || '').replace(/:$/, '');
+82:   const placeIn = (sc, name) => {
+101:   const where = (name) => p.schemes.map((sc) => [sc.n, placeIn(sc, name)]).filter(([, w]) => w);
+116:   const pick = (f, btn) => {
+149:   const followed = (name) => (p.follow || []).findIndex((f) => f.name === name);
+161: function lines(p) {
+172: function tiers(p) {
+179:   const fit = () => {
+198: function load(p) {
+200:   const named = (w) => [el('b', { text: w.author ? `${w.author}, ` : '' }), el('i', { text: w.title }), w.pages ? `, ${num(w.pages)} pa
+201:   const ways = (w) => ((w.pieces || []).length ? [el('span', { class: 'load-open' }, w.pieces.flatMap((pc, i) => [i ? '\u00a0· ' : '', 
+203:   const show = (i) => {
+209:   const hold = (i) => {
+227:     const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: bars.length - 1 }[e.key];
+234:   const barAt = (x) => {
+255:   const step = (d) => hold(held < 0 ? (d > 0 ? 0 : bars.length - 1) : (held + d + bars.length) % bars.length);
+256:   const arrow = (d) => {
+266:   const tag = () => {
+290: function cantos(p) {
+292:   const one = (c) => {
+307: export const figures = { table, schemes, lines, tiers, load, cantos };
+17: const words = (list) => (list || []).join(' ').split(/\s+/).length;
+20: const REF = /\((?:[A-Z][\p{L}’. ]{1,40}, )?pp?\.[ \u00a0][\d–,\u00a0\u2060 and]+\)/gu;
+21: function refs(node) {
+33: const said = (t, attrs) => refs(para(t, attrs));
+35: const prose = (paras, cls = '') => el('div', { class: `prose${(paras || []).length >= 2 || words(paras) >= 150 ? ' flow2' : ''} ${cls}`.
+38: const bind = (t) => String(t || '').split('; ').map((part) => (part.length <= 34 && !/[[\]]/.test(part)
+42: const whole = (t) => String(t || '').replace(/\*([^*]{1,26})\*/g, (m, x) => `*${x.replace(/ /g, NB)}*`);
+43: const srcOf = (p, cls = 'part-src') => (p.src ? el('span', { class: cls }, rich(bind(p.src))) : null);
+44: const label = (p) => el('p', { class: 'part-hd' }, [el('span', { class: 'lab', text: p.label }), srcOf(p)]);
+47: const whenLine = (t) => el('p', { class: 'scene-when' }, [el('span', { class: 'when-in' }, String(t || '').split(' · ').map((part) => el
+49: function folds(list) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1421 readable lines]
+--- [index.html] (37 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8">
+5:   <meta name="viewport" content="width=device-width, initial-scale=1">
+6:   <title>Fate and the Individual</title>
+7:   <meta name="description" content="W. H. Auden’s course at the University of Michigan in the fall of 1941: the afternoons as his students wrote them down, and passages from the works on his reading list, with the beat, the rhymes and the figures of speech drawn on the lines.">
+8:   <meta property="og:type" content="website">
+9:   <meta property="og:url" content="https://auden-english-135.netlify.app/">
+10:   <meta property="og:title" content="Fate and the Individual: Auden’s course of 1941">
+11:   <meta property="og:description" content="W. H. Auden’s course at the University of Michigan in the fall of 1941: the afternoons as his students wrote them down, and passages from the works on his reading list, with the beat, the rhymes and the figures of speech drawn on the lines.">
+12:   <meta property="og:image" content="https://auden-english-135.netlify.app/card-1.png">
+13:   <meta property="og:image:type" content="image/png">
+14:   <meta property="og:image:width" content="1200">
+15:   <meta property="og:image:height" content="630">
+16:   <meta property="og:image:alt" content="Fate and the Individual. W. H. Auden’s course at the University of Michigan, fall 1941. Two lines of Ariel’s song from Shakespeare’s The Tempest: “Full fathom five thy father lies. Of his bones are coral made.” Under each line is its measure: a rule with a long stroke at each beat, and dots at the stresses of the speaking voice. The first line begins with a red dot, a stress off the beat. The second begins with a red ring, a beat the voice passes over.">
+17:   <meta name="twitter:card" content="summary_large_image">
+18:   <meta name="twitter:image" content="https://auden-english-135.netlify.app/card-x-1.png">
+19:   <meta name="twitter:image:alt" content="Fate and the Individual. W. H. Auden’s course at the University of Michigan, fall 1941. Two lines of Ariel’s song from Shakespeare’s The Tempest: “Full fathom five thy father lies. Of his bones are coral made.” Under each line is its measure: a rule with a long stroke at each beat, and dots at the stresses of the speaking voice. A red dot is a stress off the beat, and a red ring a beat the voice passes over.">
+20:   <meta name="color-scheme" content="light">
+21:   <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+22:   <link rel="preload" href="fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+23:   <link rel="stylesheet" href="css/atlas.css">
+24:   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f6f1e6'/%3E%3Cpath d='M6 12H26M8 12v8M14 12v4M20 12v8M26 12v4' stroke='%231d1b18' fill='none'/%3E%3Ccircle cx='8' cy='25' r='2' fill='%231d1b18'/%3E%3Ccircle cx='17' cy='25' r='2' fill='%23b3381e'/%3E%3C/svg%3E">
+25: </head>
+26: <body>
+27:   <header class="top">
+28:     <a class="name" href="#/">Fate and the Individual <i>Auden’s course of 1941</i></a>
+29:     <nav aria-label="The site"><a href="#/class">The class</a><a href="#/">The works</a><a href="#/shelf">The shelf</a><a href="#/about">About</a></nav>
+30:   </header>
+31:   <main id="main" tabindex="-1"></main>
+32:   <footer class="foot" id="foot"></footer>
+33:   <noscript><p style="max-width:38rem;margin:3rem auto;padding:0 1.25rem">This site draws on the lines of each passage, and it needs Java
+... [digest truncated at 8.2 KB]

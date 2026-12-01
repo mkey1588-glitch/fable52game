@@ -1,0 +1,55 @@
+{
+  "slug": "bubble-wrap",
+  "title": "捏泡泡纸",
+  "categories": [
+    "puzzle",
+    "arcade",
+    "casual"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 4.5,
+    "codeQuality": 6.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "三维实例化泡泡与连环爆破手感设计扎实，但与同作者另一作品一样因 importmap 404 本地瘫痪。",
+  "codeReview": {
+    "architecture": "包含 23 个文件（总计 799,526 字节、1,641 行代码）：`index.html`（74 行）声明竖屏 DOM HUD 与 Three.js importmap；`game.js`（236 行，25.3 KB）构建带 `EffectComposer` + `UnrealBloomPass` + `OutputPass` 后处理的 Three.js 场景，利用 `InstancedMesh`（上限 `NMAX=140`）渲染泡泡本体 `bubM` 与高光点 `glintM`，配合自定义 GLSL `Points` 粒子系统（`PMAX=2400` 循环缓冲区）与 Web Audio 压限器音轨；另含 9 条语音（`voice/v00.mp3`–`v08.mp3`）与镜像在 `__origin__/everyday-game/vendor/three/` 的 Three.js 及后处理依赖。",
+    "strengths": [
+      "划动防漏与打击感工程细节到位：`stroke(x0, z0, x1, z1)` 按步长 `0.3` 连续插值射线落点，确保快速滑屏不漏泡；`sfx.pop()` 用五声音阶随连击升高音高并叠加带通噪声清脆声，搭配动态压缩器 `DynamicsCompressorNode` 防止狂热连爆破音。",
+      "可视化层次合理：以程序化木纹桌面和 `2048×2048` 软阴影衬托半透明塑料膜，用 `SHAPES` 数学隐式函数裁切整张、圆饼、菱形、甜甜圈、爱心与十字 6 种泡泡纸轮廓，破损后泡泡压扁变暗模拟皱皮质感。"
+    ],
+    "issues": [
+      "致命本地路径断裂：`index.html` 的 `<script type=\"importmap\">` 使用 `../vendor/three/...`，在独立镜像路径 `/games/bubble-wrap/` 下逃逸为 `/games/vendor/three/...`，引发 8 条 404 请求（含 `three.module.js`、`EffectComposer.js`、`RenderPass.js`、`UnrealBloomPass.js`、`OutputPass.js`）与 `Failed to fetch dynamically imported module`，导致游戏完全未能启动。",
+      "移动端性能与逻辑瑕疵：`2048×2048` 阴影贴图叠加全屏 Bloom 后处理对低端机负荷偏高且无画质降级开关；缺少 `visibilitychange` 后台暂停；外链简介宣称臭屁泡“ends your run”，而 `game.js` 第 146 行实际逻辑为扣除 3 秒时间与清零连击（`timeLeft -= 3; combo = 0`），文案与代码行为不一致。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩判为 `playable_with_warnings`：虽然无头页面外壳帧率显示 62 FPS，但 `canvasCount` 为 `0`，`pixelDiffPct` 为 `0%`，存在 8 个本地 404 错误与 1 个致命模块加载 Page Error，WebGL 场景与开始界面均未生成。",
+    "visualAndHud": "实测 `01_initial.png` 与 `02_active.png` 画面完全静止一致，仅显示深青蓝色渐变背景与左上角 `< 游戏厅` 按钮。从 `index.html` 与 `game.js` 源码验证，原设计采用顶部三格分数/张数/连捏牌、双进度条（剩余时间与狂热门槛 `FEVER_AT=40`）以及手指落点金环光标，配色与层次清晰。",
+    "gameplayAndFeel": "本次实机未能体验可玩状态。基于 `game.js` 代码分析，核心手感依赖“按住划屏 -> 连续捏爆清纸 -> 金泡续命、连环泡扩散波爆破、避开臭屁泡、满 40 连击进 6 秒狂热放大判定半径（`0.78 -> 1.35`）”，属于直觉极强的高巴胺解压街机玩法。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正 `index.html` 的 importmap 路径指向本地镜像依赖目录（或采用单文件打包产物），解决 `/games/vendor/...` 404 导致本地完全无法渲染的阻断问题。",
+      "统一“臭屁泡”机制与文案描述（决定是直接结束回合还是维持扣 3 秒惩罚），并添加 `visibilitychange` 自动暂停倒计时。"
+    ],
+    "midTermP1": [
+      "在移动端或低帧率时自动关闭 `UnrealBloomPass` 后处理并将 `sun.shadow.mapSize` 降至 1024×1024，平衡画质与发热量。",
+      "增加全局静音开关按钮（不仅依赖代码层 `muted` 变量）及更明确的厚泡两下裂纹/凹陷视觉提示。"
+    ],
+    "longTermP2": [
+      "引入“无尽禅意解压模式”（无计时、自由切换造型与音色）与“双人同屏/限时排位赛”拓展长尾留存。",
+      "开放多材质泡泡纸主题（如气泡膜、霓虹硅胶灭鼠先锋、机械轴按键）与连击自定义音效包。"
+    ]
+  }
+}

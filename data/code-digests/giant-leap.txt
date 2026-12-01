@@ -1,0 +1,129 @@
+=== CODE DIGEST: giant-leap ===
+Files: 2 | Total Bytes: 802455 (783.6 KB) | Lines: 2160 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (129.5KB), three.min.js (654.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9:   const T = {
+28:   const BODIES = [
+34:   const V = {
+52:   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+56:   const gOut = { ax: 0, ay: 0, az: 0, dom: 0, pull: new Float64Array(N), r: new Float64Array(N) };
+57:   function gravity(px, py, pz) {
+76:   function density(b, alt) {
+82:   const tank = (s) => T.burn[Math.min(s.cells, T.burn.length - 1)];
+85:   function spawn(bi, up, hint) {
+97:   function turnFrame(s, target, maxAng) {
+112:   function step(s, inp, dt, ev) {
+197:   function recall(s) {
+207:   function predict(s, mode, out, burnFor) {
+249:   function steer(s, target) {
+257:   const api = { T, BODIES, V, smooth, gravity, density, tank, spawn, step, recall, predict, steer, NP };
+263: const GLSL = {};
+722:   const v3 = (a, o) => (o || new THREE.Vector3()).set(a[0], a[1], a[2]);
+723:   const arr = (v) => [v.x, v.y, v.z];
+724:   const SUN = V.norm([-0.22, 0.42, 0.88]);
+725:   const GOLD = [1.0, 0.70, 0.20];
+727:   function rng(seed) {
+739:   const moonAt = (ang, az) => V.norm(V.mad(V.mul(E, Math.cos(ang)), V.rot(tS, E, az), Math.sin(ang)));
+740:   const START = moonAt(103 * deg, 70 * deg);        // Earthrise: half of the Earth stands over the horizon here
+741:   const LAUNCH = moonAt(40 * deg, 8 * deg);         // sunlit, Earth high in the sky: a good place to leap
+745:   const level = { sun: SUN, start: START, launch: LAUNCH };
+749:     const near = (fwd, side) => V.norm(V.add(V.mul(START, B[0].R), V.add(V.mul(level.heading, fwd), V.mul(right, side))));
+766:   const U = {                                       // uniforms shared by every material that wants them
+770:   const shared = () => ({ uNoise: U.uNoise, uSun: U.uSun, uLamp: U.uLamp });
+771:   const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+774:   const out = { level, U, SUN, GOLD, v3, arr, rng };
+777:   function noiseTexture() {
+780:     const at = (x, y, z) => lat[((z % L) * L + (y % L)) * L + (x % L)];
+781:     const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10), dfade = (t) => 30 * t * t * (t * (t - 2) + 1);
+810:   function canvasTex(w, h, draw) {
+818:   function basisQuat(up, fwd, q) {
+822:   function place(obj, bi, dir, fwdHint, lift) {
+830:   function makeSky() {
+876:   function makeMoon() {
+885:   function makeEarth() {
+887:     const un = () => ({ ...shared(), uCenter: { value: v3(b.pos) }, uRadius: { value: b.R }, uTop: { value: b.R + 10 }, uAtmoH: { value
+902:   function strut(a, b, r, mat) {
+908:   function makeLander() {
+914:     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+944:   function makeFlag() {
+956:   function makeRocks() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1986 readable lines]
+--- [index.html <script #1>] (1985 lines, skipped 0 minified lines) ---
+1: 
+2: // Giant Leap: physics core. Pure JS, no three.js, so the same file runs in the browser and in the Node test.
+3: // World: static round bodies, each pulling towards its own centre (inverse square). The astronaut walks on a
+4: // sphere ("down" is the centre), hops with the same legs everywhere (so height depends on the body), and has a
+5: // leap drive that burns along the body's up axis. Vectors are plain [x, y, z] arrays.
+6: (function (root) {
+7:   'use strict';
+8: 
+9:   const T = {
+10:     D: 240,                       // Moon to Earth, centre to centre
+11:     hop: 6.0,                     // jump impulse, u/s
+12:     boost: 1.8,                   // leap-drive thrust as a multiple of the local pull of the body you are near:
+13:                                   // it pushes against the field, so it is strong at the ground (11 u/s^2 on the
+14:                                   // Moon, 43 above the Earth) and fades to almost nothing in open space
+15:     // Seconds of thrust by number of cells in the drive. Tuned with test/physics.test.js: 0.5 s still falls
+16:     // back to the Moon, anything from 1.2 s up reaches the Earth from the whole near side, and because the
+17:     // thrust fades with height, holding too long cannot throw you out of the system.
+18:     burn: [0, 0.25, 0.5, 2.0],
+19:     rcs: 2.0,                     // free steering thrust while airborne, u/s^2
+20:     walk: 4.6, back: 0.6, turn: 2.5,
+21:     refillGround: 1 / 0.7, refillSpace: 1 / 4,    // fraction of the tank per second
+22:     lostDist: 600, lostTime: 80,
+23:     dt: 1 / 120,
+24:   };
+25: 
+26:   // zone: inside zone[0] of a body only that body pulls; other bodies fade in by zone[1].
+27:   // ponytail: this mask replaces true n-body tides so hops on the Moon stay clean; drop it if tides are wanted.
+28:   const BODIES = [
+29:     { id: 'moon', name: 'Moon', pos: [0, 0, 0], R: 20, g: 6.0, zone: [31, 51], atmo: null, stride: 1.55 },
+30:     { id: 'earth', name: 'Earth', pos: [T.D, 0, 0], R: 50, g: 24.0, zone: [75, 112], atmo: { top: 20, H: 6, k: 24 / 144 }, stride: 1.15 },   // k: terminal speed 12 u/s at the ground
+31:   ];
+32:   for (const b of BODIES) b.GM = b.g * b.R * b.R;
+33: 
+34:   const V = {
+35:     add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+36:     sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+37:     mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+38:     mad: (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+39:     dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+40:     cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+41:     len: (a) => Math.hypot(a[0], a[1], a[2]),
+42:     norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+43:     // remove the component along unit n and renormalise (tangent-plane projection)
+44:     tan: (a, n) => V.norm(V.mad(a, n, -V.dot(a, n))),
+45:     rot: (v, k, ang) => {         // Rodrigues: rotate v about unit axis k
+46:       const c = Math.cos(ang), s = Math.sin(ang), d = V.dot(k, v) * (1 - c), x = V.cross(k, v);
+47:       return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d];
+48:     },
+49:     perp: (a) => V.norm(V.cross(a, Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+50:   };
+51: 
+52:   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+53: 
+54:   // Gravity at a point. Allocation-free: results land in gOut (ax, ay, az, per-body pull and distance, dominant body).
+55:   const N = BODIES.length;
+56:   const gOut = { ax: 0, ay: 0, az: 0, dom: 0, pull: new Float64Array(N), r: new Float64Array(N) };
+57:   function gravity(px, py, pz) {
+58:     let ax = 0, ay = 0, az = 0, best = -1, bi = 0;
+59:     for (let i = 0; i < N; i++) {
+60:       const c = BODIES[i].pos;
+61:       gOut.r[i] = Math.hypot(c[0] - px, c[1] - py, c[2] - pz);
+62:     }
+63:     for (let i = 0; i < N; i++) {
+64:       const b = BODIES[i], r = gOut.r[i];
+[Slice lines 834..899 of 1986 readable lines]
+834:     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+835:       uniforms: { ...shared(), uPole: { value: new THREE.Vector3(0.52, 0.80, -0.30).normalize() } }, vertexShader: GLSL.bakeVert, fragmentShader: GLSL.milkyFrag }));
+836:     quad.frustumCulled = false;
+837:     const bake = new THREE.Scene(); bake.add(quad);
+838:     renderer.setRenderTarget(rt); renderer.render(bake, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(null);
+839:     quad.geometry.dispose(); quad.material.dispose();
+840:     const mw = new THREE.Mesh(new THREE.SphereGeometry(4500, 48, 24), new THREE.MeshBasicMaterial({ map:
+... [digest truncated at 8.2 KB]

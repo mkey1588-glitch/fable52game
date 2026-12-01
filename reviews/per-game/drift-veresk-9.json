@@ -1,0 +1,55 @@
+{
+  "slug": "drift-veresk-9",
+  "title": "DRIFT: Veresk-9",
+  "categories": [
+    "racing",
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API",
+    "LiveKit"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "Three.js 骨架完备，但本地因 base 路径错位及资源 404 全黑无法运行。",
+  "codeReview": {
+    "architecture": "镜像包共包含 8 个文件（约 3.28 MB、5,834 行，经 Vite 压缩打包），核心入口为 `index.html`（4.6 KB）及 4 个脚本分片：`assets/index-DJAhC-wt.js`（1,822.2 KB）、`assets/operator-CYQLS-fM.js`（587.6 KB）、`assets/netmode-CFB3dlfV.js`（283.4 KB）和 `assets/livekit-client.esm-BRgiASJy.js`（357.6 KB）。静态检索可见主包内含 38 处 `WebGLRenderer`、5 处 `AudioContext`、6 处 `PointerLock` 与 100 处 `beacon` 相关调用，并集成 Telegram Mini App 适配（`index-DJAhC-wt.js` 含 24 处、`netmode-CFB3dlfV.js` 含 8 处 `Telegram` 引用）及安全区样式（`#fps`、`#err`、`#hint` 与 `--sim-t/l/r`）。",
+    "strengths": [
+      "安全与资源释放意识较强：`index.html` 配置了严格的 `Content-Security-Policy`（限定 `self`、`telegram-web-app.js`、`rtc.harma.cc` 与 `net.harma.cc`），且静态分析检测到 `disposeCount` 达 99，同时具备 `dprClamp` 与 `visibilityPause`。",
+      "移动端与小游戏生态适配考虑周全：CSS 为刘海屏与虚拟摇杆预留了 `env(safe-area-inset-*)` 与 `--sim-*` 占位变量，并内建 PWA `manifest.webmanifest` 与触控支持。"
+    ],
+    "issues": [
+      "子路径基址破坏本地运行：`index.html` 第 4 行声明了 `<base href=\"../\">`（适配原站 `/en/` 目录），导致 `./assets/index-DJAhC-wt.js` 与 `./assets/operator-CYQLS-fM.js` 在本地错误解析至 `/games/assets/...` 并触发 404 / `net::ERR_ABORTED`，且抓取清单显示另有 101 项资源请求失败。",
+      "主循环与渲染健壮性指标缺失：静态分析显示缺少 `dtClamp`、`fixedStep` 与 `resize` 事件监听，主包体积达 1.82 MB 未进一步拆分，且存在 `eval`（1 处）及 11 处 `innerHTML` 拼接。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头 Chrome 实测状态为 `broken`，虽空循环刷新率为 62 FPS，但 `isBlank` 为 `true`、`nonBlankPct` 与 `pixelDiffPct` 均为 0；控制台报告资源加载 404，`local404s` 明确指向 `/games/assets/index-DJAhC-wt.js` 与 `/games/assets/operator-CYQLS-fM.js`。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 均为纯黑画布（`#000` 背景），核心脚本未能执行，HTML 中预置的 `#fps`、`#hint` 与 `#err` 节点均保持 `hidden` 未触发渲染。",
+    "gameplayAndFeel": "由于主逻辑脚本与音频/联机分片完全未加载成功，第一人称小行星带采矿站飞行、信标关闭解谜及语音/聊天日志叙事体验在本地无法进入与验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "移除或修正 `index.html` 中的 `<base href=\"../\">`（改为相对当前目录 `./`），并补齐抓取缺失的 101 个静态资源文件。",
+      "补全渲染循环的 `dtClamp`（帧间隔上限钳制）、窗口 `resize` 自适应处理以及 `pointerlockerror` 容错提示。"
+    ],
+    "midTermP1": [
+      "为 `rtc.harma.cc`、`net.harma.cc` 与 `LiveKit` 通信模块增加离线降级路径，确保无远端信令服务时仍可单人完整通关。",
+      "对 `index-DJAhC-wt.js`（1.82 MB）按关卡与 3D 资产懒加载做进一步分包，降低首屏加载白屏/黑屏时间。"
+    ],
+    "longTermP2": [
+      "消除构建产物中的 `eval` 调用并收紧 `innerHTML` DOM 写入，进一步提升 CSP 安全性与可维护性。",
+      "构建独立的离线自包含桌面端/Web 归档版本，脱离外部域名硬依赖。"
+    ]
+  }
+}

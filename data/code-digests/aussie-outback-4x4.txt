@@ -1,0 +1,120 @@
+=== CODE DIGEST: aussie-outback-4x4 ===
+Files: 16 | Total Bytes: 1780495 (1738.8 KB) | Lines: 619 | Minified: true
+Engines: SVG, Web Audio API
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (22.6KB), art/blackwood.jpg (186.2KB), art/damage.jpg (50.4KB), art/granite.jpg (207.0KB), art/hero.jpg (360.8KB), art/mud.jpg (195.2KB), art/night.jpg (77.6KB), art/wombat.jpg (229.9KB), art/yard.jpg (262.2KB), cdn-cgi/challenge-platform/h/g/jsd/oneshot/b9d4778be3d9/0.3618778036159127:1796056235:OLhutdOoEsDpBbS5vUlQPv8koDV5ZNCYLz9HEiPH1WQ/a62ba8c55b19b417 (0.0KB), cdn-cgi/challenge-platform/h/g/scripts/jsd/b9d4778be3d9/main.js (38.1KB), cdn-cgi/challenge-platform/scripts/jsd/main.js (42.6KB), play/game (47.6KB), play/game.js (9.2KB), play/outback.world (4.7KB), play/sound.js (4.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+19: const CARRIED = "aussie-outback-4x4.carried";
+22: function readWorld(text) {
+23:   const world = { hub: "", maps: {} };
+38: const sceneName = (scene) => scene.split("/").pop().replace(/\.solstice$/, "");
+42: export async function prepare(params) {
+53:   const tell = (state) => frame.contentWindow.ui?.receive(state);
+57:   const megabytes = (bytes) => `${(bytes / 1e6).toFixed(0)} MB`;
+58:   const progress = (what, received, total) => frame.contentWindow.ui?.stream?.({
+72: export async function trucks(wasm, params, game, base) {
+98: export function attach(viewer, params, game, file) {
+137:   function go(map, scene, mode, sky) {
+161:   function streaming(now) {
+17: const EASE = 0.05;
+19: export function makeSound(base = "sounds/") {
+27:   async function load() {
+45:   const first = (name) => (name.startsWith("engine") ? 2 : name.startsWith("bush") ? 1 : 0);
+47:   function wake() {
+66:   function begin(name) {
+76:     const loop = { source, gain };
+82:   function tick(asked) {
+107:   function hush() {
+120:   const state = () => ({ running: context?.state ?? "asleep", sounds: buffers.size, loops: loops.size });
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 335 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: (function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62b8e2229529d95',t:'MTc5NjA1OTU2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b8e2229529d95',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+--- [play/game.js] (207 lines, skipped 0 minified lines) ---
+1: // The game round the driving, in a browser (docs/ui.md): `index.html?world=outback.world&play`.
+2: //
+3: // The viewer's page draws the scene on its canvas. This lays the game's own pages over it, in
+4: // a frame the size of the window, and passes between them and the game's shell, which is in
+5: // the viewer: what the shell has to tell the pages, what the pages say back, and what the
+6: // shell asks of the page, which is to go to another map. A browser reads one scene a page, so
+7: // going to a map loads the page again with that map's scene, and the shell takes the game up
+8: // from what the page before wrote down as it left (`ui_carry`, kept for the tab), or, with
+9: // nothing written down, from what the address says: which map, what for, and that it is
+10: // being driven.
+11: //
+12: // A game's trucks are not in its maps. Each is a pack beside them (`trucks/NAME.truck`), put
+13: // together as the map is read: so before the scene is made, the game says which packs it is
+14: // to be read with (`WebGame`), and they are fetched here (`trucks`).
+15: 
+16: import { makeSound } from "./sound.js?v=290e68808f";
+17: 
+18: // What a page wrote down of the game as it left for another map, for that page to take up.
+19: const CARRIED = "aussie-outback-4x4.carried";
+20: 
+21: // The game's maps, as the world file names them: `map NAME SCENE TITLE`, and which is the hub.
+22: function readWorld(text) {
+23:   const world = { hub: "", maps: {} };
+24:   for (const line of text.split("\n")) {
+25:     const words = line.split("#")[0].trim().split(/\s+/);
+26:     if (words[0] === "hub") world.hub = words[1];
+27:     if (words[0] === "map" && words.length >= 3) {
+28:       world.maps[words[1]] = { name: words[1], scene: words[2], title: words.slice(3).join(" ") || words[1] };
+29:     }
+30:     if (["kind", "length"].includes(words[0]) && world.maps[words[1]]) {
+31:       world.maps[words[1]][words[0]] = words.slice(2).join(" ");
+32:     }
+33:   }
+34:   return world;
+35: }
+36: 
+37: // A scene's name, as the viewer's page is given it: `assets/hub.solstice` is `hub`.
+38: const sceneName = (scene) => scene.split("/").pop().replace(/\.solstice$/, "");
+39: 
+40: /// Before anything is downloaded: reads the game's maps, and shows its loading screen over
+41: /// the page. Returns what `attach` needs, and the scene to read if the address named none.
+42: export async function prepare(params) {
+43:   const text = await (await fetch(params.get("world"))).text();
+44:   const world = readWorld(text);
+45:   const map = world.maps[params.get("map") || world.hub] ?? { name: world.hub, title: "" };
+46:   document.body.classList.add("game");
+47:   const frame = document.createElement("iframe");
+48:   frame.id = "ui";
+49:   frame.src = "ui/index.html";
+50:   frame.allow = "fullscreen";
+51:   document.body.append(frame);
+52:   await new Promise((loaded) => frame.addEventListener("load", loaded, { once: true }));
+53:   const tell = (state) => frame.contentWindow.ui?.receive(state);
+54:   tell({ screen: "loading", nav: [], hub: map.name === world.hub, map });
+55:   // What is being downloaded, along the top of the game's pages: what it is, and how much of
+56:   // it has come, in megabytes if that is known.
+57:   const megabytes = (bytes) => `${(bytes / 1e6).toFixed(0)} MB`;
+58:   const progress = (what, received, total) => frame.contentWindow.ui?.stream?.({
+59:     what: what.replace(/…$/, ""),
+60:     much: received === undefined ? "" : total ? `${megabytes(received)} of ${megabytes(total)}` : megabytes(received),
+61:     share: total ? received / total : 0,
+62:     busy: true,
+[Slice lines 140..205 of 335 readable lines]
+138:     const next = new URLSearchParams(params);
+139:     next.set("scene", sceneName(scene));
+140:     next.set("map", map);
+141:     next.set("mode", mode);
+142:     next.set("drive", "");
+143:     // What the game is doing goes with it: the next page takes it up.
+144:     next.set("carried", "");
+145:     for (const name of ["time", "weather", "soaked"]) next.delete(name);
+146:     if (sky.length === 3) {
+147:       const hours = Number(sky[0]);
+148:       next.set("time", `${Math.floor(hours)}:${String(Math.round((hours % 1) * 60)).padStart(2, "0")}`);
+149:       next.set("weather", sky[1]);
+150:       next.set("soaked", sky[2]);
+151:     }
+152:     location.search = next.toString();
+153:   }
+154: 
+155:   // While it is played a map goes on coming, a part at a time, as more of it comes into view.
+156:   // Twice a second: whether anything is being downloaded now, how much has been, and how
+157:   // much of the map is here. Said for as long as something is coming, and once more when it
+158:   // has all come, which lets the line fade
+... [digest truncated at 8.2 KB]

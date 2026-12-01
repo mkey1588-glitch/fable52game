@@ -1,0 +1,54 @@
+{
+  "slug": "little-city-a-hand-drawn-city-builder",
+  "title": "Little City: a hand-drawn city builder",
+  "categories": [
+    "strategy",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API",
+    "Vite"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 7.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "受 Townscaper 启发的手绘水彩风沙盒造城佳作，建筑随邻接逻辑生长且小镇生态鲜活。",
+  "codeReview": {
+    "architecture": "项目基于 Vite 打包（29 个文件、约 4.28 MB、6370 行代码，`isMinified: true`），核心逻辑拆分为主入口 `assets/app-CMY2DBjt.js`（179.3 KB）、交互与 3D 场景核 `assets/pointer-Blbu6EK8.js`（1395.8 KB）、预设场景 `assets/field-basketball.scenario-DFW_ieIG.js`（1083.3 KB）、音频/核心模块 `assets/module-DspGUK3L.js`（346.3 KB）以及探索模块 `assets/discover-Tp9V8i1b.js`（405.9 KB）。`index.html` 内置 `lcWords` 多语言预加载器与 `lcFailed` 错误兜底，支持包括简中、日、韩、西、法、葡、德、土在内的 9 种语言分片包，并通过 Three.js 与 Web Audio API 驱动手绘描边渲染及环境音。",
+    "strengths": [
+      "极致的本地化与产品打磨度：从 HTML 首屏加载文案即开始同步 `src/i18n` 语言选择，配备 8 个独立语言 JS 分片、32 处显式资源释放（`disposeCount=32`）、`visibilityPause` 切后台暂停、`localStorage` 存档、静音控制及触控适配。",
+      "邻接自动演化与生动模拟系统：规则驱动房屋旁高塔化为教堂、海边四层堆叠变身灯塔，随后居民、面包师、渔船与集市自动进驻，形成极具生命力的微缩模型。"
+    ],
+    "issues": [
+      "本地镜像缺少部分背景音乐文件（`/music/little-city-piano-2.mp3` 与 `little-city-piano-3.mp3` 返回 404，静态清单提示 12 处资源引用非 200），削弱了长时间建造的钢琴配乐连贯性。",
+      "打包产物中静态扫描未检出显式 `dtClamp`、`dprClamp` 与窗口 `resize` 自适应标记，高分辨率屏幕或极端窗口缩放下存在性能与构图隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，1280×720 下以 61 FPS 流畅运行，nonBlankPct 100%，pixelDiffPct 达 66.72%，无 JS 运行时错误（0 Page Error），仅存在 2 个钢琴 BGM MP3 文件 404 告警。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 视觉惊艳：`01_initial.png` 展示带有手绘黑线轮廓与温暖纸张底纹的悬浮海岛地形，中央石板广场与河流地貌清晰，左上角提供「Welcome to Little City / Empty island instead」引导卡，顶部居中提示「A river town is growing. [Finish now]」，右上角整合了相机/昼夜/色板/天气/撤销重做按钮以及人口 `0` 与满意度 `70` 指示，底部 5 分类工具栏（`Build`、`Ground`、`Nature`、`Tools`、`Mischief`）图标精致直观。交互推进到 `02_active.png` 后，整座河畔海岛城镇迅速生长成型——左侧海角矗立红白灯塔与尖顶教堂，彩色小屋烟囱冒着白烟，树林、木桥、码头与海上帆船交错，人口涨至 `111`、满意度升至 `72`，可读性与治愈感极佳。",
+    "gameplayAndFeel": "将无压力自由砌块与轻量级人口/生态反馈巧妙结合：既能用 `Auto` 一键观看小镇自动生长，也可随时切换 `House`、`Tower`、`Light`、`Dock`、`Mill` 乃至捣蛋标签 `Mischief` 精细改造地形与建筑；搭配 `F` 键飞行漫游与 `Esc` 全岛俯瞰快捷键，交互直觉且反馈细腻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 `/music/little-city-piano-2.mp3` 与 `little-city-piano-3.mp3` 等缺失音频文件，并在音频加载失败时优雅降级循环已有曲目而不报错。",
+      "显式加入 `devicePixelRatio` 上限夹紧与帧间隔 `dtClamp`，确保视网膜屏与切屏恢复时动画与模拟步进稳定。"
+    ],
+    "midTermP1": [
+      "扩展更多建筑邻接组合彩蛋（如风车群触发农田集市、多码头联动商业航线）及人口幸福度驱动的节日游行事件。",
+      "完善城镇蓝图 JSON/URL 分享与导出高分辨率明信片截图（含隐藏 HUD 一键拍照模式）。"
+    ],
+    "longTermP2": [
+      "引入轻量级资源供需链与季节更替系统（可选沙盒/经营双模式），满足深度造城玩家需求。",
+      "开放自定义调色盘与手绘线稿风格预设，支持社区岛屿作品浏览与一键导入续建。"
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+=== CODE DIGEST: brushwild-a-procedural-open-world-rpg ===
+Files: 38 | Total Bytes: 1901964 (1857.4 KB) | Lines: 3034 | Minified: true
+Engines: WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=1, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (2.9KB), assets/alegreya-cyrillic-700-normal-_o_NBoYw.woff (14.8KB), assets/alegreya-cyrillic-700-normal-Bftrb-m-.woff2 (12.6KB), assets/alegreya-cyrillic-ext-700-normal-A6q6xEOT.woff (13.3KB), assets/alegreya-cyrillic-ext-700-normal-Dx8o6fqX.woff2 (11.3KB), assets/alegreya-greek-700-normal-ByoPpMZf.woff2 (8.4KB), assets/alegreya-greek-700-normal-mWQ2Ne64.woff (10.1KB), assets/alegreya-greek-ext-700-normal-DQPzd-kK.woff (9.3KB), assets/alegreya-greek-ext-700-normal-DzPShcR4.woff2 (7.2KB), assets/alegreya-latin-700-normal-CVJdph97.woff (28.9KB), assets/alegreya-latin-700-normal-DFzgwtIk.woff2 (23.8KB), assets/alegreya-latin-ext-700-normal-DGZMAyhi.woff (27.5KB), assets/alegreya-latin-ext-700-normal-tmer0XtK.woff2 (21.1KB), assets/alegreya-vietnamese-700-normal-CdvEC7Dz.woff (8.6KB), assets/alegreya-vietnamese-700-normal-CvM8am9u.woff2 (6.8KB), assets/atkinson-hyperlegible-latin-400-normal-BbWidj28.woff (13.7KB), assets/atkinson-hyperlegible-latin-400-normal-BrHNak5F.woff2 (16.8KB), assets/atkinson-hyperlegible-latin-700-normal-BK6Glc0m.woff (14.0KB), assets/atkinson-hyperlegible-latin-700-normal-GZI4o3u0.woff2 (17.1KB), assets/atkinson-hyperlegible-latin-ext-400-normal-Bbz-b3yf.woff (7.2KB), assets/atkinson-hyperlegible-latin-ext-400-normal-DRk46D-x.woff2 (9.2KB), assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2 (9.2KB), assets/atkinson-hyperlegible-latin-ext-700-normal-CKkU2Dpt.woff (7.2KB), assets/audio-C38nEeI6.js (22.8KB), assets/index-BZNskCQq.css (47.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3030 readable lines]
+--- [index.html] (44 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="UTF-8" />
+5: <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+6: <title>Brushwild</title>
+7: <meta name="description" content="An open-world action RPG drawn in pen and coloured pencil, entirely by shaders. Three classes, skill trees, loot, towns and dungeons, in your browser on a desktop or a phone." />
+8: <meta name="theme-color" content="#e8e2d4" />
+9: <link rel="canonical" href="https://kevintngo.github.io/procedural-rpg/" />
+10: <link rel="icon" href="./static/favicon-32.png" sizes="32x32" type="image/png" />
+11: <link rel="icon" href="./static/favicon.svg" type="image/svg+xml" />
+12: <link rel="apple-touch-icon" href="./static/apple-touch-icon.png" />
+13: <link rel="manifest" href="./static/manifest.webmanifest" />
+14: <meta name="mobile-web-app-capable" content="yes" />
+15: <meta name="apple-mobile-web-app-capable" content="yes" />
+16: <meta name="apple-mobile-web-app-title" content="Brushwild" />
+17: <meta property="og:type" content="website" />
+18: <meta property="og:site_name" content="Brushwild" />
+19: <meta property="og:title" content="Brushwild" />
+20: <meta property="og:description" content="An open world drawn in pen and coloured pencil, entirely by shaders. Wander, fight and gather in your browser, on a desktop or a phone." />
+21: <meta property="og:url" content="https://kevintngo.github.io/procedural-rpg/" />
+22: <meta property="og:image" content="https://kevintngo.github.io/procedural-rpg/static/og.jpg" />
+23: <meta property="og:image:type" content="image/jpeg" />
+24: <meta property="og:image:width" content="1200" />
+25: <meta property="og:image:height" content="630" />
+26: <meta property="og:image:alt" content="A small hero in a red tunic fights pencil-drawn creatures beside a blue-roofed cottage and a market stall. A paper card reads Brushwild, an open world drawn in pen and pencil." />
+27: <meta name="twitter:card" content="summary_large_image" />
+28: <meta name="twitter:title" content="Brushwild" />
+29: <meta name="twitter:description" content="An open world drawn in pen and coloured pencil, entirely by shaders. Play it in your browser, on a desktop or a phone." />
+30: <meta name="twitter:image" content="https://kevintngo.github.io/procedural-rpg/static/og.jpg" />
+31: <meta name="twitter:image:alt" content="A small hero in a red tunic fights pencil-drawn creatures beside a blue-roofed cottage and a market stall. A paper card reads Brushwild, an open world drawn in pen and pencil." />
+32:   <script type="module" crossorigin src="./assets/index-CIpl0XNi.js"></script>
+33:   <link rel="stylesheet" crossorigin href="./assets/index-BZNskCQq.css">
+34: </head>
+35: <body class="titled">
+36: <canvas id="view" role="img" aria-label="The world of Brushwild, drawn in pen and pencil"></canvas>
+37: <div id="app"></div>
+38: <div id="fatal" hidden>
+39:   <div class="plate"><h2>Brushwild could not start</h2><p></p></div>
+40: </div>
+41: <noscript><p style="padding:2em;font:18px Georgia,serif">Brushwild needs JavaScript and WebGL 2 to draw its world.</p></noscript>
+42: </body>
+43: </html>
+44: 
+--- [assets/audio-C38nEeI6.js] (3 lines, skipped 1 minified lines) ---
+2: //# sourceMappingURL=audio-C38nEeI6.js.map
+3: 
+--- [assets/index-CIpl0XNi.js] (2985 lines, skipped 4 minified lines) ---
+2: precision highp float;
+3: precision highp int;
+4: precision highp sampler2D;
+5: `;function Gc(a={}){const e={WORLD_TEX:ne.TEX.toFixed(1),CELL:ne.CELL.toFixed(1),CELLS:ne.TEX/ne.CELL|0,SEA:ne.SEA.toFixed(2),PROP_HMAX:ne.PROP_HMAX.toFixed(2),VIEW_DIST:ne.VIEW.toFixed(1),MAX_CASTERS:xe.MAX_CASTERS,MAX_LIGHTS:xe.MAX_LIGHTS,MAX_BLIPS:xe.MAX_BLIPS,...a};return Object.entries(e).map(([t,s])=>`#define ${t} ${s}`).join(`
+6: `)+`
+7: `}function kr(a,e){const t=new Set,s=o=>o.replace(/^[ \t]*#include <([\w./-]+)>[ \t]*$/gm,(n,r)=>{if(t.has(r))return"";t.add(r);const i=nl.get(r);if(!i)throw new Error(`Unknown shader chunk <${r}>`);return s(i())});return Kc+Gc(e)+s(a)}const Ra=[],rl=new Map;function te(a){return a.type=Ra.length+1,a.scale=a.scale||[1,1],Ra.push(a),rl.set(a.id,a),a}const ho=a=>rl.get(a);Nt("props",()=>`
+8: struct Prop { int type; vec3 base; float rot; float scale; float seed; float pal; };
+9: ${Ra.map(a=>a.glsl).join(`
+10: `)}
+11: float propSdf(vec3 q, Prop pr, out float mat) {
+12:   mat = 0.0;
+13:   switch (pr.type) {
+14: ${Ra.map(a=>`    case ${a.type}: return sdf_${a.id}(q, pr, mat);`).join(`
+15: `)}
+16:   }
+17:   return 1e3;
+[Slice lines 1272..1337 of 3030 readable lines]
+1227: }
+1228: if (snow > 0.04) {
+1229: float drift = vnoise(vec2(dot(p.xz, vec2(0.8, 0.6)) * 0.22, dot(p.xz, vec2(-0.6, 0.8)) * 1.3));
+1230: col = mix(col, mix(P_SKY, P_SLATE, 0.2), snow);
+1231: s.cover = mix(s.cover, 0.015 + 0.13 * smoothstep(0.5, 0.15, drift * 0.6 + swatch * 0.6), snow);
+1232: }
+1233: s.albedo = col;
+1234: }
+1235: `);const s0=`
+1236: in vec2 vUv;
+1237: layout(location = 0) out vec4 oLay;
+1238: layout(location = 1) out vec4 oGbuf;
+1239: layout(location = 2) out vec4 oMark;
+1240: layout(location = 3) out vec4 oSheet;
+1241: uniform vec3 uRockCol;
+1242: uniform vec3 uLeafPal[12];
+1243: uniform vec4 uCasters[MAX_CASTERS];
+1244: uniform int uCasterCount;
+1245: uniform vec4 uReveal;
+1246: uniform float uPen;
+1247: float gSnow = 0.0;
+1248: #include <common>
+1249: #include <frame>
+1250: #include <pencil>
+1251: #include <lighting>
+1252: #include <props>
+1253: #include <terrain>
+1254: #include <ground>
+1255: #include <sky>
+1256: float casterShadow(vec3 p) {
+1257: float s = 1.0;
+1258: for (int i = 0; i < MAX_CASTERS; i++) {
+1259: if (i >= uCasterCount) break;
+1260: s = min(s, sphereShadow(p, uSunDir, uCasters[i], 4.0));
+1261: }
+1262: return s;
+1263: }
+1264: float casterContact(vec3 p) {
+1265: float o = 0.0;
+1266: for (int i = 0; i < MAX_CASTERS; i++) {
+1267: if (i >= uCasterCount) break;
+1268: vec4 c = uCasters[i];
+1269: float flat_ = 1.0 - smoothstep(0.35 * c.w, 1.15 * c.w, length(p.xz - c.xz));
+1270: o = max(o, flat_ * (1.0 - smoothstep(0.0, 1.3 * c.w, abs(p.y - (c.y - c.w)))));
+1271: }
+1272: return o;
+1273: }
+1274
+... [digest truncated at 8.2 KB]

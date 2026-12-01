@@ -1,0 +1,51 @@
+{
+  "slug": "fighting-game-plays-on-phones",
+  "title": "Fighting game (plays on phones)",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "HTML5",
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受 Claude 鉴权与 Cloudflare 门控拦截，本地无源码且完全无法试玩。",
+  "codeReview": {
+    "architecture": "代码摘要明确记录：No local runnable source mirrored (gated by claude.ai / external auth frame)，staticAnalysis.fileCount 与 totalBytes 均为 0。由于原链接托管于 claude.ai/artifact/QvSjL7Hexf3nKdUP9Zerr7，受外站 SPA 身份鉴权与 Cloudflare 人机挑战隔离，镜像阶段仅抓取到外壳报错片段而未获得任何格斗逻辑、渲染循环或触控输入源码。",
+    "strengths": [
+      "依据简介定位，原作品主打单晚快速迭代成型且面向手机浏览器触控游玩，话题聚焦轻量移动格斗验证。",
+      "受限于反爬与鉴权门控，本地无源码可进一步审计，其实际代码组织与工程亮点需待作者独立托管后再行核验。"
+    ],
+    "issues": [
+      "完全受限于第三方封闭 Artifact 托管与反爬门控（blocked_antibot），无法脱离 claude.ai 沙箱独立访问，可移植性与长期可保存性极差。",
+      "本地归档缺少全部游戏 HTML/JS/CSS 源码与运行资源，致使渲染、音效、触控与碰撞代码均处于不可审计状态。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 为 0、isBlank 为 true、pixelDiffPct 仅 2.4%，控制台报 404 错误且 /api/frame/...、/api/account、/cdn-cgi/challenge-platform/... 与 /new 均返回 404，游戏完全无法运行。",
+    "visualAndHud": "实测截图 01_initial.png 仅呈现 Claude 官方「Page not found」404 引导页（白底居中「Go back home」按钮）；交互后的 02_active.png 进一步退化为左上角纯文本「Not found」白屏，无任何游戏画布、角色立绘或虚拟按键 UI。",
+    "gameplayAndFeel": "因无法突破 Cloudflare 及 Claude SPA 帧鉴权，本地未观察到任何格斗角色、出招判定、血条 HUD 或手机触控响应，游戏玩法循环与打击手感完全不可测。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Claude Artifact 内的 HTML/CSS/JS 代码导出为独立的开源静态网页仓库（如部署至 GitHub Pages 或独立域名），解除平台登录与 Cloudflare iframe 门控。",
+      "补充桌面与移动端双端适配的可见虚拟摇杆/出招按键及清晰的操作指引说明。"
+    ],
+    "midTermP1": [
+      "基于 Web Audio API 增加拳脚命中音效、格挡反馈与 KO 播报，并引入受击顿帧（hitstop）和屏幕震动强化打击感。",
+      "完善格斗基础状态机（前冲、下蹲防、取消技与必杀技输入缓冲），避免纯点击式简陋互殴。"
+    ],
+    "longTermP2": [
+      "引入本地双人同屏/同机对打与基于 WebRTC 的低延迟联机对战模式，真正发挥「手机浏览器即开即打」的社交传播优势。",
+      "建立标准静态构建与自动化回归测试流程，确保作品在多款移动浏览器与归档环境下稳定运行。"
+    ]
+  }
+}

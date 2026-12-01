@@ -1,0 +1,45 @@
+{
+  "slug": "hitofude",
+  "title": "HITOFUDE",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.0,
+    "codeQuality": 7.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "水墨物理骨骼与双画布擦除代码底子惊艳，但相对路径错误导致开屏即崩溃。",
+  "codeReview": {
+    "architecture": "项目共 12 个文件（约 233 KB，6,692 行未压缩源码），分为 index.html、游戏核心模块（js/main.js、paint.js、fighter.js、bot.js、audio.js）与镜像保存在 __origin__/hitdude/src/ 下的 6 个基础画笔/导演脚本（core.js、world.js、actors.js、shots.js、shots2.js、shots3.js）。源码设计极具巧思：js/fighter.js（842行）实现弹簧驱动骨骼姿态插值（POSE、MOVES）、Verlet 衣袂链（Chain）与击倒布娃娃物理；js/paint.js 与 js/main.js（1,691行）维护 world（墨画世界）与 wipe（被 Boss 擦白的宣纸）双 1920×1080 离屏画布，并以 SVG feTurbulence+feDisplacementMap 滤镜（#rgh0/#rgh1）生成真实毛笔毛边与「正」字击中计数（drawTally）。",
+    "strengths": [
+      "核心动作与水墨表现工程度极高：将「Boss 真正擦除背景画布、玩家用笔剑重新涂染世界」的隐喻直接落实到像素级双画布合成与骨骼动作系统上。",
+      "代码可读性与结构划分出色，所有角色关键帧、连招硬直、弹反判定与噪声纹理生成函数均注释清晰且无冗余依赖。"
+    ],
+    "issues": [
+      "致命路径错位 Bug：index.html 第 335–340 行仍引用 ../src/core.js 等上级路径，在镜像目录 /games/hitofude/ 下全部请求 /games/src/*.js 返回 404（这 6 个文件实际位于 __origin__/hitdude/src/），致使全局 window.K 未定义，js/paint.js 第 34 行调用 K.rng(4242) 直接抛出 Uncaught TypeError 并中断初始化。",
+      "工程细节仍有缺口：静态分析显示缺少 DPR 钳制（hasDprClamp=false）、静音开关（hasMuteToggle=false）、切屏暂停（hasVisibilityPause=false）与触屏支持，且依赖外部 Google Fonts（EB Garamond）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，虽然界面维持 63 FPS，但存在 6 个 /games/src/*.js 的 404 报错与致命 pageError（Cannot read properties of undefined (reading 'rng')），pixelDiffPct 为 0%，无法点击 BEGIN 进入战斗。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全静止无变化：温润宣纸底色上居中排布极具和风书道美感的 HITOFUDE / PAINT THE WORLD BACK 标题、朱红 BEGIN 按钮与双栏键位表（A/D、W、S、Space、J、K、L、Enter），但左下角刺眼的红色半透明报错条直接暴露了 @paint.js:34 的运行时崩溃。",
+    "gameplayAndFeel": "从源码可知其设计了轻击三段连招、重击蓄力墨浪、精确弹反、飞踢与 Boss 擦除场地机制，但因启动脚本 404 阻断了 js/main.js 与绘制初始化，本次本地试玩未能实际体验任何战斗手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 __origin__/hitdude/src/ 下的 6 个基础脚本移至本地相对目录（如 ./src/）并更新 index.html 第 335–340 行引用路径，立即消除 K.rng 崩溃并恢复可玩。",
+      "移除或本地化 Google Fonts 字体请求，并隐藏/美化生产环境左下角 #err 调试条。"
+    ],
+    "midTermP1": [
+      "补充设备像素比钳制（hasDprClamp）、音效静音开关（hasMuteToggle）与 visibilitychange 自动暂停机制。",
+      "为手机/平板补充虚拟按键或手势支持，并针对 1920×1080 离屏 SVG 滤镜渲染增加性能兜底。"
+    ],
+    "longTermP2": [
+      "扩展多幕水墨 Boss 战与「一笔绘界」关卡机制，并结合录屏回放功能打造独立的网页动作艺术小品。"
+    ]
+  }
+}

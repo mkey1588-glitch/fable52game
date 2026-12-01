@@ -1,0 +1,52 @@
+{
+  "slug": "chatarunga-a-zero-dependency-rust-chess-engine",
+  "title": "Chatarunga — a zero-dependency Rust chess engine",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Rust",
+    "UCI",
+    "SIMD NNUE"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 5.0,
+    "codeQuality": 7.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "纯Rust零依赖高棋力UCI象棋引擎，内核硬核但未构建Web界面且本地镜像缺核心模块。",
+  "codeReview": {
+    "architecture": "本地仓库共 49 个文件（总计 26,207,216 字节，约 25.0 MB），为 GitHub 仓库 deedy/chess-chatarunga 的源码镜像，并非浏览器运行产物。Cargo.toml 定义了 Rust 2021 edition 包（version = \"2.0.0\"），[dependencies] 完全为空（零外部 crate 依赖），并配置了 lto = \"fat\"、codegen-units = 1、panic = \"abort\" 的极限发布优化。依据 README.md 与可读文件 src/arena.rs（635 行）、src/bin/{analyze,arena,bench,datagen,play}.rs，引擎集成了 Plain Magic Bitboards、深度保护 Lazy SMP、3 子 KPK 精确回溯残局库、内嵌 25.2 MB SIMD SCReLU NNUE 网络（h100_v7_screlu_1024_6b.nnue）及多线程 SPRT/五项分布自动对弈评测框架（PlayerSpec 支持 Classical/Nnue/DualNnue/ExternalUci）；bin/play.rs（84 行）实现了终端交互式 UCI 下棋循环，仓内亦附带 docs/paper.pdf（14 页）、paper.tex、EXPERIMENTS.md 与对阵 Stockfish 18 / Velvet 8.1.1 / Motor 0.9.0 的 PGN 日志。",
+    "strengths": [
+      "极限零依赖工程纪律：Cargo.toml 零第三方库依赖且自带完整测试与基准二进制（bench/analyze/datagen/arena/play），避免供应链膨胀并利于单二进制分发。",
+      "科学严谨的评测体系：src/arena.rs 原生支持色交换双局开局库（BOOK_FENS）、Pentanomial 统计与 SPRT 早停判定，并沉淀了大量可复现对局日志。"
+    ],
+    "issues": [
+      "未构建 Web/WASM 运行时：缺少 index.html、WebAssembly 编译目标及浏览器棋盘前端，无法在本地浏览器环境中直接启动体验。",
+      "本地源码镜像不完整：Cargo.toml 声明的 src/lib.rs 与 src/main.rs 以及 src/arena.rs 引用的 crate::board、search、nnue、book、elo 模块均未包含在当前镜像中，仅凭镜像目录无法直接执行 cargo build。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 source_only_unbuilt。由于项目为 Rust 原生命令行源码仓库且未提供 Web 构建入口，Chrome 实测 FPS 为 0、pixelDiffPct 为 0%、isBlank 为 true，无运行截图与浏览器日志。",
+    "visualAndHud": "无浏览器端可视化界面与截图（source_only_unbuilt）。仅从 src/bin/play.rs 可见命令行界面通过 game.board.pretty() 打印 ASCII 棋盘并输出 SAN 走法、搜索深度、厘兵评分（cp）、节点数与耗时。",
+    "gameplayAndFeel": "作为面向专业象棋引擎研究的工具项目，其 UCI 引擎本体具备极高棋力与可测试性，但在 HTML5/WebGL 创意应用评测维度下缺少可直接上手的图形化对弈交互与即开即玩体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 GitHub 仓库完整源码（恢复 src/lib.rs、src/main.rs 及 board/search/nnue/book 核心模块），确保镜像目录可通过 cargo test --release 验证。",
+      "新增 wasm32-unknown-unknown 编译目标与 Web Worker 通信封装，搭配轻量 HTML5 棋盘前端实现浏览器零安装人机对弈。"
+    ],
+    "midTermP1": [
+      "在 Web 界面中可视化展示搜索引擎的实时评估条、主变线（PV）、搜索深度与 NPS 速率，并支持切换内置 NNUE 与古典 PeSTO 评估（EvalFile）。",
+      "集成 PGN 对局导入与关键局面复盘器，直接复用仓内 logs/ 对阵 Stockfish 18 的经典胜局供用户交互研习。"
+    ],
+    "longTermP2": [
+      "将 src/arena.rs 的自动化对抗评测与 SPRT 统计能力云端/可视化产品化，支持自定义搜索参数调优与多引擎天梯擂台。",
+      "探索 WebGPU/SIMD128 加速浏览器端 NNUE 推理，让 3500+ ELO 级引擎在浏览器中保持高节点吞吐量。"
+    ]
+  }
+}

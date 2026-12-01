@@ -1,0 +1,47 @@
+{
+  "slug": "mall-action-opus",
+  "title": "Mall Action (Claude Opus 5.5)",
+  "categories": ["action", "shooter"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["PixiJS", "WebGL", "WebGPU", "Web Audio API", "Gamepad API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "基于 PixiJS v8 的多场景复古商场动作游戏，玩法完整且 60 帧稳跑，惟引擎包体偏重。",
+  "codeReview": {
+    "architecture": "项目共 11 个文件（约 646.0 KB，1,257 行，含压缩打包 JS），基于 Vite + PixiJS v8 构建（含 WebGLRenderer、CanvasRenderer 与 WebGPURenderer 分片）。入口初始化 256x240 逻辑画布与最近邻缩放（scaleMode: 'nearest', roundPixels: true），通过场景堆栈（b.scenes）调度开屏、标题、主商场、俯视角店铺、地图、暂停、续关与结算场景，配合固定步长累加器 U1() 与过程生成像素图集 mg 及 Web Audio 合成器 u2()。",
+    "strengths": [
+      "渲染与状态管理成熟：全局应用自适应 CRT 滤镜（N1，支持 C 键切换并存至 mallAction.crt），通过 visibilitychange 重置步长累加器与按键释放（o.reset(), i.releaseAll()），有效防止切屏物理穿帮。",
+      "玩法系统覆盖完整：包含屋顶滑索降落、多层电梯/扶梯穿梭、店铺搜寻与强光警报、续关倒计时（continues）、地图导览、Konami 秘籍与完整手柄映射。"
+    ],
+    "issues": [
+      "重度引擎冗余：为 256x240 像素游戏引入完整 PixiJS v8 运行时（甚至包含未启用的 WebGPURenderer 与 webworkerAll 分包），导致包体膨胀至 646 KB（约为同题材 Fable/Astra 版本的 5–6 倍），且触发静态扫描 hasEval=true 告警与 disposeCount=0。",
+      "静态清单存在 1 处未使用的 assets/image.png 404 引用（运行时未触发报错），且缺乏移动端虚拟触控按键。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态 playable，768x720 窗口下稳跑 60 FPS，像素变化率 56.24%，Console Errors、Page Errors 与运行时 Local 404 均为 0。",
+    "visualAndHud": "01_initial.png 为 FLICKERSOFT PRESENTS 开屏，带有显著水平/斜向扫描线与暗角；02_active.png 呈现主角沿屋顶滑索入场，可见点阵星空、FOREVER 12、RADIOSHOCK、KGB TOYS、FOTO、SAM BADDY、SHARPER IMAGINE 与右侧扶梯及 2 楼巡逻特工，顶部 HUD（SCORE 000000 PKG 0/6、x3 生命与 R 指示器）直观，但 PixiJS CRT 滤镜在高亮店铺墙面上产生了较明显的斜纹摩尔纹。",
+    "gameplayAndFeel": "横版跳跃射击与俯视角房间搜寻切换流畅，电梯调度与地图目录（Shift/Tab）信息清晰；键鼠及手柄响应灵敏，但无屏幕触控控件且开屏动画略微延迟上手节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整 CRT 滤镜参数（降低 lineContrast 或在 Resize 时确保扫描线周期与整数缩放倍率对齐），消除亮色店铺背景上的斜纹摩尔纹。",
+      "移除构建配置中未使用的 WebGPURenderer / webworkerAll 模块与死链 assets/image.png，将首包体积裁剪 50% 以上。",
+      "为 FLICKERSOFT 开屏增加按键快进跳过功能，并确保场景切换销毁临时 Container 时调用 destroy({children:true}) 防止显存泄漏。"
+    ],
+    "midTermP1": [
+      "新增移动端响应式虚拟按键布局，适配平板与手机浏览器。",
+      "丰富特工敌人 AI 行为差异（如使用梯子追击、封锁电梯楼层）与更多商场可互动设施。"
+    ],
+    "longTermP2": [
+      "借助已有的 ?seed= 与 ?gallery=1 机制，打造随机楼层结构模式与官方图鉴展示页。",
+      "增加速通分段计时器与无伤通关勋章系统，服务核心动作玩家。"
+    ]
+  }
+}

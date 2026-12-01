@@ -1,0 +1,54 @@
+{
+  "slug": "room-at-dawn",
+  "title": "Room at Dawn",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Vite",
+    "three-mesh-bvh",
+    "n8ao"
+  ],
+  "scores": {
+    "gameplay": 4.0,
+    "visualsAudio": 5.0,
+    "polishFeel": 4.5,
+    "codeQuality": 8.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码含CPU路径追踪烘焙与HDR管线极精致，但未构建Vite源码致本地卡死在加载页。",
+  "codeReview": {
+    "architecture": "本地仓库完整保存了 GitHub 开源项目 Leonxlnx/room-at-dawn 的 48 个未构建源码文件（总计 20,874,167 字节，10,416 行），依赖 three@^0.187.0、n8ao@^2.0.1、three-mesh-bvh@^0.9.18 与 vite@^8.3.8。代码工程水准极高：index.html 加载 /src/main.js，boot() 构建全程序化卧室几何与贴图（无任何外部 3D 模型或图片），读取 12.76 MB 的 public/bake/gi.bin 逐顶点全局光照烘焙数据（或通过 src/bake/baker.js + worker.js 在多核 Worker 上用 BVH 与窗口 MIS 采样实时烘焙）；src/render/pipeline.js 实现了接触环境光遮蔽（AO_FS + AOBLUR_FS）、室内外曝光分离（COMP_FS）、Bloom 与支持实时 8-bit sRGB / 离线 10-bit PQ HDR10 短片渲染（Halton 子像素抖动、薄透镜景深与 180° 快门累积）的双输出管线；src/game/game.js 提供指针锁定 WASD 漫游、自适应分辨率缩放（scale 随帧耗时在 0.5–1.0 间调节）、C 键电影运镜循环及环境鸟鸣/钢琴音频播放。",
+    "strengths": [
+      "图形学与程序化建模造诣极深：纯代码生成被褥高度场、悬链线绿萝藤蔓、带 11.8 万片叶卡的室外摇曳树木，并手写 CPU BVH 路径追踪烘焙器与 HDR 后处理管线，架构清晰且附带详尽的 docs/ARCHITECTURE.md。",
+      "性能自适应与交互细节完备：game.js 内置每秒一次的帧时间统计与动态分辨率缩放（24 ms 降采样、12.5 ms 回升），并结合视线朝向窗外时的自适应曝光渐变，兼顾画质与集显流畅度。"
+    ],
+    "issues": [
+      "未执行生产构建（source_only_unbuilt 实质状态）：本地目录缺少 node_modules 与 vite build 产物 dist/，而 index.html 直接通过原生 ESM 加载 /src/main.js 且源码使用裸模块名 \"three\"，导致静态 HTTP 服务器下浏览器直接抛出未捕获模块解析错误，完全无法进入场景。",
+      "源码层在指针锁定失败时未注册 pointerlockerror 回调，且缺少 visibilitychange 切后台暂停循环与移动端触控漫游支持。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 playable_with_warnings（FPS 62、nonBlankPct 100%），但实测出现致命 pageError：Failed to resolve module specifier \"three\"，pixelDiffPct 为 0%，主脚本未能执行，场景从未启动。",
+    "visualAndHud": "01_initial.png 与 02_active.png 画面完全一致，均永久停留在深色背景（#0b0d10）居中的“6:51 / growing the room...”加载遮罩页；源码设计中原本准备的“CLICK TO ENTER”进入卡片、操作提示条与室内黎明光影画面均未能加载出来。",
+    "gameplayAndFeel": "从源码 src/game/game.js 与 README 可确认原项目规划了第一人称指针锁定步行（WASD/Shift 慢走/Ctrl 下蹲）、电影运镜切换（C 键）及真实录制的黎明鸟鸣与钢琴曲伴奏；但在当前未构建的本地环境下，所有交互与视听体验均不可用。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像打包流程中执行 npm install && npm run build（或通过 importmap 映射本地 vendor/three 与 three-mesh-bvh），将可直接运行的 dist/ 静态产物作为入口，彻底修复裸模块名报错。",
+      "在 src/game/game.js 中补充 pointerlockerror 监听与无指针锁定时的鼠标拖拽兜底视角控制，防止浏览器沙箱拦截锁定后无法环顾房间。"
+    ],
+    "midTermP1": [
+      "为 public/bake/gi.bin（12.76 MB）与音频资源增加分阶段加载进度百分比反馈与半精度/压缩存储优化，缩短首屏等待时间。",
+      "补充 visibilitychange 自动静音与暂停主循环，并适配移动端虚拟摇杆与触控视角。"
+    ],
+    "longTermP2": [
+      "将 CPU BVH 烘焙器与室内光影参数面板（时间、窗帘开合、色温调节）产品化，打造开源 WebGL 建筑光影教学与场景编辑模板。"
+    ]
+  }
+}

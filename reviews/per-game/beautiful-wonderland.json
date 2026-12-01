@@ -1,0 +1,55 @@
+{
+  "slug": "beautiful-wonderland",
+  "title": "Beautiful Wonderland",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Canvas 2D",
+    "Vite"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.0,
+    "codeQuality": 8.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "手绘涂抹风4K短片与管线源码极佳，但未构建直跑报模块错误黑屏。",
+  "codeReview": {
+    "architecture": "源码未压缩，共46个文件、7219行，采用Vite+Three.js(0.180.0)模块化组织：src/core/env.js关闭Three.js色彩管理建立画室sRGB直混四时段调色板(noon/golden/sunset/dusk)；src/core/pipeline.js实现阴影Pass、倒影Pass、MSAA、结构张量与各向异性Kuwahara滤镜(KUWAHARA_FRAG)及天空笔触合成(COMPOSITE_FRAG)，并支持4x4分块4K离线渲染；src/film/timeline.js以纯时间函数t编排8段镜头对齐64.7 BPM节拍；src/world/parts/actors.js构建11骨骼红风筝孩童、飞鸟、蝴蝶与萤火虫。",
+    "strengths": [
+      "后处理链路完成度高，使用Structure Tensor驱动各向异性Kuwahara涂抹并在Premultiplied Alpha下保持天空轮廓锐度",
+      "全场景逻辑完全由时间t与确定性随机makeRng驱动，兼容实时播放与乱序分块4K离线渲染",
+      "具备清晰的paintMaterial材质工厂与自动同步生成的深度阴影twin材质，工程可读性与文档完备"
+    ],
+    "issues": [
+      "未提供构建后的dist产物或importmap，index.html直接加载/src/main.js导致bare specifier \"three\"无法解析而运行中断",
+      "仓库因第三方版权限制未附带public/audio/mix.mp3原始音频文件，实时演示默认静音",
+      "源码未开启DPR上限夹紧(hasDprClamp=false)且缺少页面失焦暂停(visibilityPause=false)"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽遥测标记为playable_with_warnings且录得62 FPS，但因缺少Vite构建或node_modules，页面抛出\"Failed to resolve module specifier three\"错误，pixelDiffPct为0，实际未能启动WebGL渲染循环。",
+    "visualAndHud": "01_initial.png与02_active.png均停留在#0e1420纯深色背景上，左下角#hud未写入任何计时信息；参考docs/stills下的静态成片可见极具动画美术感，但本地静态镜像完全黑屏无法呈现。",
+    "gameplayAndFeel": "源码设计了实时循环播放、Space暂停与左右方向键进度拖拽及?q=live|high|film画质切换，属于偏观赏与时间轴巡检的3D短片体验，但当前本地静态环境中完全不可交互。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "执行vite build生成静态dist产物或补充CDN importmap，解决bare specifier \"three\"解析失败黑屏问题",
+      "补全页面首屏错误兜底提示与无音频时的合成环境音fallback，避免静默黑屏"
+    ],
+    "midTermP1": [
+      "在暂停状态下正式接入自由视角轨道/漫游控制(源码注释已提及但尚未完善交互)，提升场景可探索性",
+      "添加visibilitychange监听暂停rAF与音画同步，并补充devicePixelRatio上限限制保护高分屏GPU"
+    ],
+    "longTermP2": [
+      "将自定义Kuwahara手绘渲染管线与四时段调色板抽离为独立Three.js后处理插件，配合在线片段编排器开源复用",
+      "提供内置Web Audio程序化风声/鸟鸣音景包，使网页版无需外部下载版权音频即可完整体验"
+    ]
+  }
+}

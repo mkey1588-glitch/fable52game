@@ -1,0 +1,31 @@
+{
+  "slug": "promptronic-3000",
+  "title": "Promptronic 3000",
+  "version": "v2",
+  "p0Completed": [
+    "Built modular v2/companion.js with v2/presets.js, v2/i18n.js, v2/storage.js, v2/quality.js, v2/wav.js, and v2/style.css loaded cleanly by index.html",
+    "Added Offline Curated Preset Patch Bank (6 playable synth patches) and Reference DSP Module Library (4 editable starter templates validated against assets/harness-Ch2ztyaQ.js and hot-installable to the rack)",
+    "Added visibilitychange CPU/Audio Eco-Pause toggle suspending/resuming Web Audio context when backgrounded",
+    "Added EN / 中文 bilingual toggle, topbar control tooltips, and bilingual Quick-Start & Control Reference modal",
+    "Added adaptive FPS/DPR visual quality scaler (Auto / High / Balanced / Eco) respecting window.__v2MaxDpr",
+    "Removed external Google Fonts CDN links and remote MCP URL; converted root-relative worklet, worker, font, skin, and modulepreload paths to relative offline paths and eliminated startup 404 /api/modules fetch"
+  ],
+  "p1Completed": [
+    "Added Preset/State JSON Export & Import backed by fault-tolerant localStorage ('promptronic.v2.patches' and 'promptronic.v2.prefs')",
+    "Added Live WebAudio Stereo Loop Recorder tapping hronir.audio.node with L/R VU meters, 4s/8s/16s timed or free-run capture, in-browser loop audition, genuine 16-bit/24-bit PCM .wav export, and rack topology .png snapshot export"
+  ],
+  "filesChanged": [
+    "index.html",
+    "assets/index-HzGtoJ_5.js",
+    "v2/companion.js",
+    "v2/style.css",
+    "v2/i18n.js",
+    "v2/presets.js",
+    "v2/storage.js",
+    "v2/wav.js",
+    "v2/quality.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

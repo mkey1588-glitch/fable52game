@@ -1,0 +1,144 @@
+=== CODE DIGEST: ripcore ===
+Files: 39 | Total Bytes: 8194117 (8002.1 KB) | Lines: 4450 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=55, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.0KB), __origin__/https:/ripcore.netlify.app/42d2a38e-d8b3-4856-8586-c21f0762fd9a (552.4KB), __origin__/https:/ripcore.netlify.app/88a28f18-f470-46e4-88b8-6d0f75116130 (831.7KB), __origin__/https:/ripcore.netlify.app/fc306990-ba37-4d37-b375-88502f8320f0 (472.3KB), assets/emblem.jpg (111.9KB), assets/floor.jpg (228.0KB), assets/index-CN2Y0SSH.js (673.1KB), assets/jumbotron.jpg (101.2KB), assets/logo.png (354.5KB), assets/metal.jpg (279.0KB), audio/burst.mp3 (24.1KB), audio/clash_hard.mp3 (14.7KB), audio/clash.mp3 (11.9KB), audio/countdown_go.mp3 (10.2KB), audio/countdown.mp3 (8.6KB), audio/crowd.mp3 (188.6KB), audio/dash.mp3 (8.6KB), audio/grind.mp3 (8.6KB), audio/ko.mp3 (16.8KB), audio/launch.mp3 (19.6KB), audio/music_battle.mp3 (468.6KB), audio/music_menu.mp3 (468.6KB), audio/music_victory.mp3 (78.8KB), audio/special.mp3 (20.9KB), audio/ui_cancel.mp3 (8.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4435 readable lines]
+--- [index.html] (72 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5: <!-- This site is hosted on Netlify. Anyone can build and deploy a site
+6:      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=62294818-f621-49d0-b439-f38d6a3686b9
+7:      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+8:     <meta
+9:       name="viewport"
+10:       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+11:     />
+12:     <meta name="theme-color" content="#06070e" />
+13:     <meta name="description" content="RIPCORE — physics spinning-top arena battler" />
+14:     <title>RIPCORE — Arena Battler</title>
+15:     <link rel="preconnect" href="https://fonts.googleapis.com" />
+16:     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+17:     <link
+18:       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+19:       rel="stylesheet"
+20:     />
+21:     <style>
+22:       :root {
+23:         color-scheme: dark;
+24:         --safe-t: env(safe-area-inset-top, 0px);
+25:         --safe-b: env(safe-area-inset-bottom, 0px);
+26:         --safe-l: env(safe-area-inset-left, 0px);
+27:         --safe-r: env(safe-area-inset-right, 0px);
+28:       }
+29:       * { box-sizing: border-box; }
+30:       html, body {
+31:         margin: 0; padding: 0; width: 100%; height: 100%;
+32:         overflow: hidden; background: #06070e;
+33:         font-family: "Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif;
+34:         color: #eaf2ff;
+35:         -webkit-tap-highlight-color: transparent;
+36:         -webkit-user-select: none; user-select: none;
+37:         touch-action: none;
+38:       }
+39:       #app { position: fixed; inset: 0; }
+40:       canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+41:       #boot {
+42:         position: fixed; inset: 0; z-index: 9999;
+43:         display: flex; flex-direction: column; align-items: center; justify-content: center;
+44:         gap: 22px;
+45:         background: radial-gradient(circle at 50% 38%, #131a3a 0%, #06070e 72%);
+46:         transition: opacity 0.6s ease;
+47:       }
+48:       #boot.hidden { opacity: 0; pointer-events: none; }
+49:       #boot .logo-img {
+50:         width: clamp(220px, 52vw, 460px); max-height: 32vh; object-fit: contain;
+51:         filter: drop-shadow(0 0 34px rgba(255,140,60,0.4));
+52:       }
+53:       #boot .sub { color: #8fa6c8; letter-spacing: 0.42em; font-size: clamp(10px, 2.4vw, 15px); text-transform: uppercase; }
+54:       #boot .ring {
+55:         width: 54px; height: 54px; border-radius: 50%;
+56:         border: 3px solid rgba(120,170,255,0.18); border-top-color: #ff8a3c;
+57:         animation: spin 0.8s linear infinite;
+58:       }
+59:       @keyframes spin { to { transform: rotate(360deg); } }
+60:     </style>
+61:     <script type="module" crossorigin src="./assets/index-CN2Y0SSH.js"></script>
+62:   </head>
+63:   <body>
+64:     <div id="app"></div>
+[Slice lines 1862..1927 of 4435 readable lines]
+1792: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy3 ), shadowCoord.z ) +
+1793: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy3 ), shadowCoord.z ) +
+1794: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy3 ), shadowCoord.z ) +
+1795: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy1 ), shadowCoord.z ) +
+1796: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy1 ), shadowCoord.z ) +
+1797: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy1 ), shadowCoord.z )
+1798: 			) * ( 1.0 / 17.0 );
+1799: 		#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+1800: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1801: 			float dx = texelSize.x;
+1802: 			float dy = texelSize.y;
+1803: 			vec2 uv = shadowCoord.xy;
+1804: 			vec2 f = fract( uv * shadowMapSize + 0.5 );
+1805: 			uv -= f * texelSize;
+1806: 			shadow = (
+1807: 				texture2DCompare( shadowMap, uv, shadowCoord.z ) +
+1808: 				texture2DCompare( shadowMap, uv + vec2( dx, 0.0 ), shadowCoord.z ) +
+1809: 				texture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ) +
+1810: 				texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ) +
+1811: 				mix( texture2DCompare( shadowMap, uv + vec2( -dx, 0.0 ), shadowCoord.z ),
+1812: 					 texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 0.0 ), shadowCoord.z ),
+1813: 					 f.x ) +
+1814: 				mix( texture2DCompare( shadowMap, uv + vec2( -dx, dy ), shadowCoord.z ),
+1815: 					 texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, dy ), shadowCoord.z ),
+1816: 					 f.x ) +
+1817: 				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, -dy ), shadowCoord.z ),
+1818: 					 texture2DCompare( shadowMap, uv + vec2( 0.0, 2.0 * dy ), shadowCoord.z ),
+1819: 					 f.y ) +
+1820: 				mix( texture2DCompare( shadowMap, uv + vec2( dx, -dy ), shadowCoord.z ),
+1821: 					 texture2DCompare( shadowMap, uv + vec2( dx, 2.0 * dy ), shadowCoord.z ),
+1822: 					 f.y ) +
+1823: 				mix( mix( texture2DCompare( shadowMap, uv + vec2( -dx, -dy ), shadowCoord.z ),
+1824: 						  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, -dy ), shadowCoord.z ),
+1825: 						  f.x ),
+1826: 					 mix( texture2DCompare( shadowMap, uv + vec2( -dx, 2.0 * dy ), shadowCoord.z ),
+1827: 						  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 2.0 * dy ), shadowCoord.z ),
+1828: 						  f.x ),
+1829: 					 f.y )
+1830: 			) * ( 1.0 / 9.0 );
+1831: 		#elif defined( SHADOWMAP_TYPE_VSM )
+1832: 			shadow = VSMShadow( shadowMap, shadowCoord.xy, shadowCoord.z );
+1833: 		#else
+1834: 			shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );
+1835: 		#endif
+1836: 		}
+1837: 		return mix( 1.0, shadow, shadowIntensity );
+1838: 	}
+1839: 	vec2 cubeToUV( vec3 v, float texelSizeY ) {
+1840: 		vec3 absV = abs( v );
+1841: 		float scaleToCube = 1.0 / max( absV.x, max( absV.y, absV.z ) );
+1842: 		absV *= scaleToCube;
+1843: 		v *= scaleToCube * ( 1.0 - 2.0 * texelSizeY );
+1844: 		vec2 planar = v.xy;
+1845: 		float almostATexel = 1.5 * texelSizeY;
+1846: 		float almostOne = 1.0 - almostATexel;
+1847: 		if ( absV.z >= almostOne ) {
+1848: 			if ( v.z > 0.0 )
+1849: 				planar.x = 4.0 - v.x;
+1850: 		} else if ( absV.x >= almostOne ) {
+1851: 			float signX = sign( v.x );
+1852: 			planar.x = v.z * signX + 2.0 * signX;
+1853: 		} else if ( absV.y >= almostOne ) {
+1854: 			float signY = sign( v.y );
+1855: 			planar.x = v.x + 2.0 * signY + 2.0;
+1856: 			planar.y = v.z * signY - 2.0;
+[Slice lines 4370..4435 of 4435 readable lines]
+4311: 
+4312:     <!-- OVERLAYS -->
+4313:     <div class="screen" id="overlay"><div cla
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,54 @@
+{
+  "slug": "graveyard-shift",
+  "title": "Graveyard Shift",
+  "categories": [
+    "shooter",
+    "僵尸生存"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r187)",
+    "WebGL2",
+    "Canvas 2D",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "软阴影着色器与题材底蕴扎实，但 2.45 MB 体积与漫长图形预加载拖累体验。",
+  "codeReview": {
+    "architecture": "由 index.html（2447.7 KB）与 _vercel/insights/script.js 共 2 文件组成，总计 10238 行且经过压缩混淆（isMinified=true）。内部基于 Three.js r187 与 WebGL2 搭建，入口采用分阶段异步引导队列 Cse（逐一初始化各子系统并附带异常桩回退与渲染崩溃页 zse()）。亮点在于注入了精细的自定义软阴影 GLSL 着色器（gsMoonShadow 与 gsSpotShadow，内含半影遮挡体搜索 GS_BLOCKER_TAPS 与双线性 PCF 滤波消除接触阴影噪点）及多材质粒子片元着色器（支持法线凹凸与湿润度计算的木屑/碎片渲染），同时具备 140 处资源 dispose 清理与本地存储支持。",
+    "strengths": [
+      "自定义阴影与材质着色器水平极高：手写 PCSS 风格月光与聚光灯半影采样逻辑（含坡度自适应偏移 gsPlaneGradient 与抗筛网噪点双线性过滤），兼顾近处接触阴影质量与大场景光影表现。",
+      "健壮的引导容错与基础事件保护：具备分步加载进度条、子系统 fail 兜底降级、140 处资源回收、visibilityPause、pointerLockError 捕获以及完整的移动端横竖屏触控支持。"
+    ],
+    "issues": [
+      "单 HTML 体积高达 2.45 MB（2510989 字节）且经过代码混淆，同时启动期需要完成 73 步图形/特效预编译（PREPARING GRAPHICS 66 / 73），造成首屏进入耗时过长。",
+      "静态指标缺少 DPR 钳位（hasDprClamp=false）、主循环步长钳位（hasDeltaClamp=false）以及全局静音按钮（hasMuteToggle=false），高分辨率屏幕下存在显存与帧率压力。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器在加载期测得 62 FPS，无 Console Error、Page Error 与 404 报错，pixelDiffPct 为 16.32%（主要来自加载进度条推进与 Tip 轮播切换）。但由于 73 步图形准备流程耗时超过试玩采样窗口，自动化测试未能进入 3D 主菜单与实际局内战斗。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展示了氛围浓厚的雨夜公路加油站主题插画（霓虹风 GRAVEYARD Shift 标志、雨幕、车灯废墟与聚集丧尸群），构图极具美式恐怖大片感；但 02_active.png 左下方「TIP The ammo crate out front...」暗灰色提示文字直接压在深黑湿滑沥青路面上，无半透明底衬导致对比度极低、难以辨认，右下角也尚未过渡到 PLAY/SETTINGS 主界面。",
+    "gameplayAndFeel": "结合官方简介与按键引导，游戏构建了经典的使命召唤僵尸模式式路边卡车驿站生存循环：包含 10 把可单次强化的枪械、木板封窗防御、点数解锁区域、恢复电力激活工作台/四台增益机器、神秘武器箱以及 Top 100 排行榜，并支持手机横竖屏触控；但实际首玩需先熬过漫长的 73 步图形烘焙等待。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化首屏 73 步图形准备管线：合并重复着色器变体、对非首屏武器/高阶特效采用后台渐进预热，将可交互等待时间压缩至 2–3 秒内。",
+      "为加载页左下角 TIP 区域添加半透明深色渐变底板以提升文字可读性，并补充 DPR 上限钳位（max 1.5–2.0）、dtClamp 及静音按钮。"
+    ],
+    "midTermP1": [
+      "在加载界面增加分阶段跳过/后台编译提示，并为 3D 局内补充更直观的电力开关、封窗交互与墙体买枪引导标记。",
+      "拆分 2.45 MB 单体文件为按需懒加载模块与压缩静态资源，降低移动网络首开白屏/加载门槛。"
+    ],
+    "longTermP2": [
+      "增加多张高速公路服务区/汽车旅馆生存地图与特殊变异僵尸波次，并探索基于房间的 2–4 人联机协作求生。"
+    ]
+  }
+}

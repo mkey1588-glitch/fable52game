@@ -1,0 +1,46 @@
+{
+  "slug": "walking-block-a-walking-soviet-apartment-block",
+  "title": "Walking Block: a walking Soviet apartment block",
+  "categories": ["world3d", "explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL"],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅镜像了 GitHub 仓库的文档、效果图与音频资产，缺失核心源码与入口页导致本地 404 无法运行。",
+  "codeReview": {
+    "architecture": "本条目镜像自 GitHub 仓库 `Leonxlnx/walking-block`，本地目录共 81 个文件（约 81.6 MB），但仅包含 `README.md`、`LICENSE`、`docs/` 下的 4 张渲染效果图（`hero.jpg`、`foot.jpg`、`belly.jpg`、`away.jpg`）以及 `audio/` 下的背景音乐（`the_long_dark.mp3`）与 70 余个环境/机械拟音 `.mp3` 文件及 `CREDITS.md`。仓库原设计中的 `package.json`、`src/`（`main.js`、`post.js`、`gait.js`、`mods/building.js`、`mods/legs.js` 等 Three.js 模块）与 `tools/` 离线渲染脚本均未被拉取，根目录下没有 `index.html`，静态代码行数为 0。",
+    "strengths": [
+      "音频资产整理规范，`audio/CREDITS.md` 完整记录了 CC-BY 4.0 配乐与 CC0 机械/泥泞/环境音效授权，音色资产库丰富完整",
+      "项目文档 `README.md` 对模块化架构（无贴图纯程序化建筑、八足步态逆向运动学、后处理管线与 `/?free`/`/?shot=` 参数）说明清晰，并附有高完成度参考图"
+    ],
+    "issues": [
+      "本地镜像严重残缺：缺少 `index.html`、`package.json` 以及全部 `src/` 与 `tools/` JavaScript 源码，无法执行构建或启动预览",
+      "直接访问 `/games/walking-block-a-walking-soviet-apartment-block/` 触发 HTTP 404，导致前端渲染、物理步态与音频混合逻辑完全不可检验"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 `playable_with_warnings`（`fps: 62`、`nonBlankPct: 100`），但 `local404s` 显示入口请求 `/games/walking-block-a-walking-soviet-apartment-block/` 返回 404，页面直接输出纯文本错误 `File not found in game 'walking-block-a-walking-soviet-apartment-block': index.html`，`pixelDiffPct` 为 0。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 均为纯白底左上角单行等宽字体 404 报错文本，无任何 3D 场景、HUD 或交互界面。仅能从本地 `docs/` 目录中的静态效果图确认原作者成品具备苏联板楼八足行走的写实氛围。",
+    "gameplayAndFeel": "由于核心代码与可执行网页彻底缺失，本地完全无法运行或体验 45 秒时间线播放、自由轨道相机漫游等设计功能，交互可玩性为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充拉取原仓库完整 `src/`、`package.json`、`index.html` 及 `tools/` 目录，或从发布版本构建静态网页包部署至根目录",
+      "若作为源码仓库托管，在集成流程中配置 Vite/Parcel 静态构建流水线以生成可直接在浏览器访问的 `dist/index.html`"
+    ],
+    "midTermP1": [
+      "针对原项目 540 万三角面的高负载特性，在实时模式入口默认启用 `&scale=0.5` 分辨率缩放与 LOD 切换，避免集成显卡卡顿",
+      "为在线浏览增加浏览器端实时 Web Audio 混音播放逻辑，将 `audio/sfx/` 中的脚步泥泞声、液压声与无状态步态周期 `gait.js` 实时同步"
+    ],
+    "longTermP2": [
+      "将 `/?free` 轨道相机模式扩展为可交互控制面板（调节行进速度、步态相位、雾气浓度与昼夜光线），增强在线探索深度",
+      "利用离线渲染工具链导出的视频流作为 WebGL 降级兜底，让低性能设备也能流畅欣赏完整 45 秒影像"
+    ]
+  }
+}

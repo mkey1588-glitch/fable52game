@@ -1,0 +1,53 @@
+{
+  "slug": "lantern-drift-fable",
+  "title": "Lantern Drift · 天燈漂流 (Claude Fable 5.2)",
+  "categories": [
+    "action",
+    "arcade"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "React",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "剪纸美术与多语言配置精良，资源与触控适配完整，玩法偏轻量无尽躲避。",
+  "codeReview": {
+    "architecture": "项目基于 React 与 Vite 打包，共 34 个文件、总体积约 2.85MB。主逻辑编译为混淆压缩的 assets/index-Dy1Y3fsh.js（238.5KB）与 index-svWSO3l8.css，同时以数据驱动方式外部挂载了 config/generalConfiguration.json、config/asset-manifest.json（集中注册 16 张 WebP 剪纸风贴图与 9 条 MP3 音频资源），以及 en、zh-tw、zh-cn、ja 四套独立本地化 JSON 配置。Canvas 渲染结合 DPR 上限钳位、localStorage 纪录存储与 Web Audio / HTML5 音频播放实现完整运行闭环。",
+    "strengths": [
+      "资源清单与多语言解耦架构清晰，asset-manifest.json 将所有贴图（bg_base、deco_lantern、deco_eave、deco_wire、deco_bird 等）与音效统一托管，4 套语言配置完善，本地运行时 31 个资源均被成功接管无一缺失。",
+      "静态指标表明内置了 visibilitychange 自动暂停（visibilityPause 为 true）、DPR 钳位、静音切换与完整的移动端触控交互（hasTouchSupport 为 true）。"
+    ],
+    "issues": [
+      "代码摘要检测显示未对帧间隔做上限钳位（dtClamp 为 false）且未采用固定时间步长（fixedStep 为 false），当浏览器卡顿或从后台恢复时存在时间步突变导致碰撞穿模或火焰快速衰减的风险。",
+      "未注册 window resize 事件监听（resize 为 false），动态拖拽浏览器窗口尺寸时依赖 CSS 拉伸而无法实时重算画布像素密度；同时 disposeCount 为 0，且打包产物未保留 Source Map 限制了深层源码调试。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩稳定在 61 FPS，主画布 1280×720，非空白像素占比 100%，点击「Tap to Start」后像素变化率 diffPct 达 74.1%，成功进入上升局内状态（activeTextSnippet 显示 1 8 m），全程 0 Console Error、0 Console Warning、0 Page Error 且 0 404，运行状态为 playable。",
+    "visualAndHud": "01_initial.png 展现出高度统一的剪纸拼贴美术风格：深靛蓝纹理夜空、叠层远山与暖灯笼翘檐老街极具台湾平溪天灯意境，中央红底金框「Tap to Start」按钮与下方 English/繁體中文/简体中文/日本語 四语切换签条清晰美观。02_active.png 显示天灯升空至 8 m 并收集 1 颗星星，左上角火焰能量条（panel_gauge.webp）、右上角星星与高度计量牌质感精致、数字醒目，底部左右两侧圆形红色方向按钮（icon_arrow.webp）搭配中央「← → or A / D to drift」指引直观易懂。",
+    "gameplayAndFeel": "核心玩法围绕左右漂移躲避屋檐、电线、飞鸟与雨云，同时拾取火星续命（恢复 30% 火焰）和收集星星冲刺更高海拔展开。操控直观零门槛，屏幕两侧大面积触控区与左右按钮天然契合手机竖/横屏单双手游玩；但作为无尽躲避街机小品，70 米后引入雨云与飞鸟后的长期玩法变数与成长深度仍略显单薄。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在主循环 requestAnimationFrame 回调中增加 Math.min(0.05, dt) 时间步长钳位并补充 resize 监听器，消除掉帧瞬移与窗口缩放模糊问题。",
+      "细化高空段雨云与飞鸟生成间距算法，避免随机叠层出现必死封路。"
+    ],
+    "midTermP1": [
+      "增加不同海拔空域的气象与环境机制（如侧向山风气流带、许愿流星加速段、多色孔明灯外观与祈福语解锁）。",
+      "引入连击吸星与擦弹（Grazing）火焰奖励机制，提高中后期操作上限与爽感。"
+    ],
+    "longTermP2": [
+      "梳理并解耦高频 Canvas 物理状态与 React 组件状态更新，减少 HUD 数值变化引发的 DOM 重绘开销。",
+      "接入全球好友升空高度榜与祈福天灯放飞分享卡片生成功能。"
+    ]
+  }
+}

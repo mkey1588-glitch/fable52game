@@ -1,0 +1,53 @@
+{
+  "slug": "v8-four-stroke",
+  "title": "V8 Four-Stroke",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API",
+    "Gamepad API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "124KB 单文件写出机械精度与教学美学兼具的 7.0L V8 交互剖视模型，堪比工程演示标杆。",
+  "codeReview": {
+    "architecture": "全应用仅 1 个 index.html 文件（124,412 字节、273 行，isMinified=false），通过 CDN importmap 引入 Three.js 0.160.0（OrbitControls、RoomEnvironment）。以 1 单位 = 100mm 精确建模 7.0 升 90° 十字曲轴顶置气门 V8 发动机（R=.508、L=1.541、BORE=1.048、DECK=2.347），按 1-8-7-2-6-5-4-3 点火顺序驱动曲轴、凸轮轴（2:1 齿轮）、连杆活塞、16 根推杆摇臂与 CatmullRomCurve3 螺旋气门弹簧；辅以 4 个 Canvas 2D 工程图表（cA 曲柄滑块、cB 曲轴正视、cD 可拖拽气门正时、cE PV 示功图）、Web Audio API 发动机声浪及 Gamepad R2 线性油门与双马达震动。",
+    "strengths": [
+      "运动学与热力学可视化高度自洽：pressure(t) 依据容积比实时计算缸压（bar），排气歧管发光强度（c.hmat.emissiveIntensity）随转速与排气冲程动态变红，且支持 Glass/Section/Solid 三种剖视与 Paper/Sunset 双主题",
+      "交互维度丰富：除了鼠标轨道拖拽，还支持点击底部点火序号追踪任意气缸、直接拖拽 cD 气门正时曲线逐度擦洗（scrub）冲程，甚至接入实体手柄 R2 模拟油门轰鸣"
+    ],
+    "issues": [
+      "静态检查发现缺少 dtClamp（帧间隔未做上限钳制）及 visibilityPause 切后台暂停机制，长期挂机或切屏可能产生曲轴角度突变",
+      "全脚本压缩写在约 185 行紧凑代码中且内含长段 Base64 音频（SMP），可读性与后续多人协作扩展性受限，另存在 1 个远端资源警告"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测帧率稳定在 61 FPS，pixelDiffPct 为 29.23%，nonBlankPct 达 99.56%，零 Console/Page Error、零本地 404，运行状态为 playable。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，暖米色工程图纸风背景配 ACES Filmic 色调金属质感极佳，Glass 透明缸体清楚展示出燃烧橙与进气蓝气体变化及泛红排气管；洋红色（#ff2d7a）大字号转速读数（2150 → 800 RPM）、四枚 Canvas 2D 仪器图、SVG 引线标注（Camshaft/Timing gears/Flywheel/Crankshaft）与底部 1-8-7-2-6-5-4-3 点火追踪圈布局均衡且无遮挡。",
+    "gameplayAndFeel": "点击 Play/Pause、±15° 微调、按住 Hold to rev（或 W/R2）、切换 Cyl 单缸跟踪或 Glass/Section 剖面均有即时且顺滑的机械反馈，兼具汽车工程科普深度与极强的“把玩爽感”。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在动画主循环 frame(dt) 中增加 dt = Math.min(dt, 0.05) 钳制与 visibilitychange 自动暂停，防止切标签页后角度与音效突跳",
+      "为 Sound 按钮补充明确静音图标状态提示及音频资源本地化兜底"
+    ],
+    "midTermP1": [
+      "将紧凑脚本拆分为运动学求解器、Three.js 装配体、Canvas 仪表盘与音频模块，提升代码可维护性",
+      "新增平面曲轴 V8、直列六缸、水平对置四缸等发动机拓扑切换，并加入多转速区间动态合成声浪"
+    ],
+    "longTermP2": [
+      "开放压缩比、凸轮轴升程与点火提前角实时调节面板，输出对应的扭矩/马力功况曲线（Dyno Chart）"
+    ]
+  }
+}

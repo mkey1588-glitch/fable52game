@@ -1,0 +1,121 @@
+=== CODE DIGEST: mechanical-moon ===
+Files: 50 | Total Bytes: 26214304 (25599.9 KB) | Lines: 7346 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.2KB), out/CREDITS.txt (3.1KB), out/mechanical_moon_phone.mp4 (24599.1KB), out/still_core_closeup.jpg (668.8KB), README.md (1.6KB), scripts/_patch_v2.py (7.2KB), scripts/_patch_v3.py (6.0KB), scripts/_patch_v3b.py (4.2KB), scripts/_patch_v3c.py (5.8KB), scripts/_patch_v3d.py (2.4KB), scripts/_patch_v4.py (10.1KB), scripts/anim.py (17.0KB), scripts/apply_core_v4.py (1.4KB), scripts/apply_core_v5.py (2.8KB), scripts/arch_lib.py (11.8KB), scripts/assemble.py (21.6KB), scripts/bake_sky.py (1.4KB), scripts/bench.py (2.3KB), scripts/build_arch.py (49.5KB), scripts/build_crust.py (16.7KB), scripts/build_env.py (36.2KB), scripts/build_mech.py (17.8KB), scripts/common.py (13.5KB), scripts/config.py (3.0KB), scripts/contact.ps1 (1.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1165 readable lines]
+--- [scripts/_patch_v2.py] (147 lines, skipped 0 minified lines) ---
+1: """One-off patcher for the v2 close-up pass (kept for reference)."""
+2: import os
+3: os.chdir(os.path.dirname(os.path.abspath(__file__)))
+4: 
+5: p = 'look.py'; s = open(p, encoding='utf-8').read()
+6: old = '''    L(nt, b1.outputs["Normal"], b2.inputs["Normal"])
+7:     L(nt, b2.outputs["Normal"], bsdf.inputs["Normal"])'''
+8: new = '''    L(nt, b1.outputs["Normal"], b2.inputs["Normal"])
+9:     last_n = b2.outputs["Normal"]
+10:     if P.get("micro_strength", 0.0) > 0:
+11:         # dense field of tiny impact pits (voronoi cells -> bowl + raised rim), only matters in close shots
+12:         vor = N(nt, "ShaderNodeTexVoronoi", (-950, -1000), feature='F1', inputs={"Scale": P.get("micro_scale", 2.4)})
+13:         L(nt, tc.outputs["Object"], vor.inputs["Vector"])
+14:         vs = N(nt, "ShaderNodeSeparateColor", (-750, -1100))
+15:         L(nt, vor.outputs["Color"], vs.inputs["Color"])
+16:         r0 = N(nt, "ShaderNodeMapRange", (-560, -1100), inputs={"From Min": 0.0, "From Max": 1.0, "To Min": 0.14, "To Max": 0.40})
+17:         L(nt, vs.outputs["Red"], r0.inputs["Value"])
+18:         q = N(nt, "ShaderNodeMath", (-380, -1000), operation='DIVIDE')
+19:         L(nt, vor.outputs["Distance"], q.inputs[0])
+20:         L(nt, r0.outputs["Result"], q.inputs[1])
+21:         bowl = N(nt, "ShaderNodeMapRange", (-200, -1000), interpolation_type='SMOOTHERSTEP', inputs={"From Min": 0.0, "From Max": 1.0, "To Min": -1.0, "To Max": 0.0})
+22:         L(nt, q.outputs[0], bowl.inputs["Value"])
+23:         rimd = N(nt, "ShaderNodeMath", (-200, -1200), operation='SUBTRACT')
+24:         rimd.inputs[1].default_value = 1.0
+25:         L(nt, q.outputs[0], rimd.inputs[0])
+26:         rimg = N(nt, "ShaderNodeMath", (-20, -1200), operation='ABSOLUTE')
+27:         L(nt, rimd.outputs[0], rimg.inputs[0])
+28:         rimh = N(nt, "ShaderNodeMapRange", (160, -1200), inputs={"From Min": 0.0, "From Max": 0.22, "To Min": 0.28, "To Max": 0.0})
+29:         L(nt, rimg.outputs[0], rimh.inputs["Value"])
+30:         hsum = N(nt, "ShaderNodeMath", (340, -1050), operation='ADD')
+31:         L(nt, bowl.outputs["Result"], hsum.inputs[0])
+32:         L(nt, rimh.outputs["Result"], hsum.inputs[1])
+33:         gate = N(nt, "ShaderNodeMath", (160, -900), operation='GREATER_THAN')
+34:         gate.inputs[1].default_value = 0.42
+35:         L(nt, vs.outputs["Green"], gate.inputs[0])
+36:         hm = N(nt, "ShaderNodeMath", (520, -1000), operation='MULTIPLY')
+37:         L(nt, hsum.outputs[0], hm.inputs[0])
+38:         L(nt, gate.outputs[0], hm.inputs[1])
+39:         b3 = N(nt, "ShaderNodeBump", (700, -900), inputs={"Strength": P["micro_strength"], "Distance": 0.10})
+40:         L(nt, hm.outputs[0], b3.inputs["Height"])
+41:         L(nt, last_n, b3.inputs["Normal"])
+42:         last_n = b3.outputs["Normal"]
+43:     L(nt, last_n, bsdf.inputs["Normal"])'''
+44: assert old in s; s = s.replace(old, new)
+45: old = '''    nt, bsdf, sep, nz = _ring_common(mat, "ring_windows.png", P)'''
+46: new = '''    nt, bsdf, sep, nz = _ring_common(mat, P.get("ring_win_tex", "ring_windows.png"), P)'''
+47: assert old in s; s = s.replace(old, new)
+48: old = '''    bsdf.inputs["Emission Color"].default_value = (1.0, 0.62, 0.26, 1)
+49:     L(nt, em.outputs[0], bsdf.inputs["Emission Strength"])
+50: 
+51: 
+52: def core_glow(mat, P):'''
+53: new = '''    bsdf.inputs["Emission Color"].default_value = P.get("ring_win_color", (1.0, 0.62, 0.26, 1))
+54:     L(nt, em.outputs[0], bsdf.inputs["Emission Strength"])
+55: 
+56: 
+57: def core_glow(mat, P):'''
+58: assert old in s; s = s.replace(old, new)
+59: open(p, 'w', encoding='utf-8').write(s)
+60: 
+61: p = 'gen_ring_tex.py'; s = open(p, encoding='utf-8').read()
+62: old = '''K.log("RING TEX DONE")'''
+63: new = '''# ------------------------------------------------------------------ v2 window tile: glazed panes with mullions, softer edges
+64: rng2 = np.random.default_rng(8)
+[Slice lines 489..554 of 1165 readable lines]
+13: 
+14: sub('look.py', [
+15:     ('''    pm = N(nt, "ShaderNodeMapRange", (-680, -200), inputs={"From Min": 0.3, "From Max": 0.7, "To Min": 0.45, "To Max": 1.35})
+16:     L(nt, nz.outputs["Fac"], pm.inputs["Value"])
+17:     col = N(nt, "ShaderNodeMixRGB", (-420, 250))''',
+18:      '''    pm = N(nt, "ShaderNodeMapRange", (-680, -200), inputs={"From Min": 0.3, "From Max": 0.7, "To Min": 0.45, "To Max": 1.35})
+19:     pm.name = "CorePlasmaRange"
+20:     L(nt, nz.outputs["Fac"], pm.inputs["Value"])
+21:     col = N(nt, "ShaderNodeMixRGB", (-420, 250))
+22:     col.name = "CoreColor"'''),
+23:     ('''    L(nt, fac.outputs[0], st.inputs["Value"])
+24:     sm = N(nt, "ShaderNodeMath", (-150, 0), operation='MULTIPLY')''',
+25:      '''    st.name = "CoreStrength"
+26:     L(nt, fac.outputs[0], st.inputs["Value"])
+27:     sm = N(nt, "ShaderNodeMath", (-150, 0), operation='MULTIPLY')'''),
+28: ])
+29: 
+30: sub('shots.py', [
+31:     ('''# per-shot grade: exposure (start, end), bloom threshold, bloom strength
+32: GRADE = {
+33:     "01_sea": ((-0.25, -0.25), 2.2, 0.32), "02_reveal": ((-0.4, -0.4), 2.2, 0.32), "03_side": ((-0.4, -0.4), 2.2, 0.30),
+34:     "04_crust": ((-0.4, -0.4), 2.4, 0.30), "05_flyin": ((-0.45, -1.0), 4.5, 0.28), "06_rings": ((-1.25, -1.25), 9.0, 0.24),
+35:     "07_galleries": ((-1.05, -1.05), 8.0, 0.24), "08_below": ((-0.75, -0.75), 4.0, 0.28), "09_ring": ((-0.3, -0.3), 2.4, 0.30),
+36:     "10_aerial": ((-0.2, -0.2), 2.4, 0.30), "11_final": ((-0.4, -0.4), 2.2, 0.32),
+37: }''',
+38:      '''# per-shot grade: exposure (start, end), bloom threshold, bloom strength (scalars or (start, end))
+39: GRADE = {
+40:     "01_sea": ((-0.25, -0.25), 2.2, 0.32), "02_reveal": ((-0.4, -0.4), 2.2, 0.32), "03_side": ((-0.4, -0.4), 2.2, 0.30),
+41:     "04_crust": ((-0.4, -0.4), 2.4, 0.30), "05_flyin": ((-0.45, -0.85), (4.5, 6.0), (0.28, 0.18)), "06_rings": ((-1.10, -1.10), 6.0, 0.18),
+42:     "07_galleries": ((-0.90, -0.90), 8.0, 0.20), "08_below": ((-0.75, -0.75), 4.0, 0.22), "09_ring": ((-0.3, -0.3), 2.4, 0.30),
+43:     "10_aerial": ((-0.2, -0.2), 2.4, 0.30), "11_final": ((-0.4, -0.4), 2.2, 0.32),
+44: }
+45: # per-shot core: (light multiplier, volume-scatter multiplier, centre emission, limb emission) at shot start / end.
+46: # From the sea the core may blaze; seen from inside it is dimmed so the mechanism stays readable (no white veil).
+47: CORE_OUT = (1.0, 1.0, 300.0, 18.0)
+48: CORE_IN = (0.60, 0.29, 45.0, 2.5)
+49: CORE = {
+50:     "05_flyin": ((0.85, 0.60, 120.0, 8.0), CORE_IN),
+51:     "06_rings": (CORE_IN, CORE_IN),
+52:     "07_galleries": (CORE_IN, CORE_IN),
+53:     "08_below": ((0.80, 0.50, 80.0, 10.0), (0.80, 0.50, 80.0, 10.0)),
+54: }
+55: # core surface look: (centre colour, limb colour, plasma noise scale, plasma range)
+56: CORE_LOOK_OUT = ((1.0, 0.86, 0.62), (1.0, 0.36, 0.07), 0.33, (0.45, 1.35))
+57: CORE_LOOK_IN = ((1.0, 0.74, 0.38), (1.0, 0.28, 0.03), 0.90, (0.60, 1.25))
+58: CORE_LOOK_SHOTS = ("05_flyin", 
+... [digest truncated at 8.2 KB]

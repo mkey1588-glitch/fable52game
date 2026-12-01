@@ -1,0 +1,53 @@
+{
+  "slug": "red-wing-private-jet",
+  "title": "Red Wing private jet",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "全程序化建造私人飞机内外舱与透视管线的商业级 3D 工程，受限于缺失视频 404。",
+  "codeReview": {
+    "architecture": "多文件大型展示项目共 43 个文件（10.2 MB），主文件 index.html 长达 6383 行（556 KB，另有 warp-day.js、globe-redwing.html 等模块）。核心基于 Three.js 全程序化构建公务机几何结构：涵盖 fuselageTexture/finTexture 程序化涂装纹理、襟翼/副翼联动 poseSurfaces()、起落架收放 poseGear()、可点击放下的两段式伸缩舷梯与舱门 setDoor()、机舱内景（club seats 实例化座椅、休息区 xLounge、屏幕 xTv、卧室 xState、洗手间 xLav）以及 X-Ray 透视管线着色器（jetShader、ghost、flow）+ UnrealBloomPass 后处理与 captureCabinEnv 室内外环境探针切换，并附带 Web Audio API 合成布朗噪声气流与引擎音 sound()/tickSound()。",
+    "strengths": [
+      "零外部 3D 模型依赖却实现了惊人的机舱内外细节精度：从机翼剖面到舷梯扶手、胡桃木壁板与机舱内部光影探针切换全部由代码精确建模",
+      "工业级动效与交互细节丰富：登机牌锯齿撕裂预加载动画 __rwTear、机舱内平滑过道漫游插值以及实时模拟客舱气压/引擎声效"
+    ],
+    "issues": [
+      "本地镜像缺失 redwing-hero-scrub-1080.mp4（及移动/4K 版视频文件），导致主视觉视频加载触发 404 控制台报错并退化为静态海报",
+      "index.html 单文件膨胀至 6383 行且堆叠了十余个独立补丁式 <script>（含 v16–v37 及 patch_board.py 痕迹），同时常驻 4–5 个并行 requestAnimationFrame 轮询；第 4346 行 wheel 监听首行直接 return; 屏蔽了滚轮缩放，且 EXPLORE 模式在默认着陆页中需滚至停机坪段落方才解锁"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable_with_warnings，实测维持 61 FPS、像素变化率 diffPct 高达 99.97%，无 JS 运行时异常，仅因缺失 /games/red-wing-private-jet/redwing-hero-scrub-1080.mp4 产生 1 条 404 控制台错误。",
+    "visualAndHud": "01_initial.png 呈现出极富创意的 YUL→NCE 登机牌预加载画面，锯齿撕裂边缘与百分比进度极具品牌高级感；02_active.png 进入撕票后的云海正面机头视图，顶部导航栏（「Red Wing / Aircraft / Routes / Cabin / Ownership / Book」）清晰利落，但因缺失滚动视频仅显示静态海报，且左下角白色字幕因裁切或入场位移显示为残缺的 \"ur own jet. / ur own time.\"（首字母 Yo 被截断）。",
+    "gameplayAndFeel": "全站融合了豪华航空品牌官网与 3D 登机漫游体验：用户滚动至停机坪段落后可绕机观察、点击舱门放下舷梯步入机舱逐一穿梭于会客厅、卧室与洗手间，搭配 Web Audio 氛围声场极具代入感；但在未进入探索段落前交互以长页面滚动驱动为主，直达探索的入口略显隐蔽。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 redwing-hero-scrub-1080.mp4 视频资源或增加加载失败时的静态海报优雅降级（避免直接向 <video>.src 赋失效路径触发 404）",
+      "修复 02_active.png 首屏左下角 .hero-caps 标题左侧裁切显示问题，并排查第 4346 行 wheel 监听器的死代码 return;"
+    ],
+    "midTermP1": [
+      "将 6383 行 index.html 拆分为模块化 ES Modules，合并多余的全局 rAF 循环并添加 visibilitychange 后台暂停",
+      "在首屏导航栏或浮动控件中提供“直接步入 3D 停机坪探索”的快捷按钮，缩短核心 3D 漫游触达路径"
+    ],
+    "longTermP2": [
+      "为手机端提供贴图分辨率分级加载与 3D 机舱内部开关门/灯光调节等更深入的互动功能"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+=== CODE DIGEST: windblown-walk-a-girl-through-eight-worlds ===
+Files: 12 | Total Bytes: 13295819 (12984.2 KB) | Lines: 18232 | Minified: true
+Engines: WebAssembly, glTF / 3D Assets, WebGPU
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.4KB), __origin__/https:/windblown.vercel.app/7c3d35bb-3b9a-4e0b-9ae8-8f566b7d5e94 (4.2KB), assets/binary-gsplat-worker-DzgF2txD.js (18.4KB), assets/explore-Bm0e-302.js (1767.7KB), characters/girl_F.vsplat (1273.3KB), motions/standing_idle.glb (818.1KB), motions/standing_idle.track.json (12.4KB), motions/walking.glb (1361.7KB), motions/walking.track.json (14.1KB), scenes/dining.height.json (125.5KB), scenes/dining.obst.json (79.2KB), scenes/dining.sog (7506.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 18195 readable lines]
+--- [index.html] (33 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8">
+5:   <meta name="viewport" content="width=device-width, initial-scale=1">
+6:   <title>Windblown</title>
+7:   <meta name="description" content="Walk through eight worlds made with JST-2 from single images, and step through a portal into the next.">
+8:   <meta property="og:type" content="website">
+9:   <meta property="og:url" content="https://windblown.vercel.app/">
+10:   <meta property="og:title" content="Windblown">
+11:   <meta property="og:description" content="Eight worlds, each made from a single image. Walk in, and step through the portal into the next.">
+12:   <meta property="og:image" content="https://windblown.vercel.app/og.jpg">
+13:   <meta property="og:image:width" content="1200">
+14:   <meta property="og:image:height" content="630">
+15:   <meta name="twitter:card" content="summary_large_image">
+16:   <meta name="twitter:title" content="Windblown">
+17:   <meta name="twitter:description" content="Eight worlds, each made from a single image. Walk in, and step through the portal into the next.">
+18:   <meta name="twitter:image" content="https://windblown.vercel.app/og.jpg">
+19:   <style>html,body{background:#d8cfc2;height:100%;margin:0;overflow:hidden}canvas{touch-action:none;cursor:grab;width:100%;height:100%;display:block}canvas:active{cursor:grabbing}.ui{text-align:center;pointer-events:none;color:#fffaf0e6;text-shadow:0 1px 10px #281c1499;font-family:Iowan Old Style,Georgia,Times New Roman,serif;transition:opacity 1.6s;position:fixed;left:0;right:0}.gone{opacity:0}#veil{pointer-events:none;background:#d8cfc2;transition:opacity 1.6s;position:fixed;inset:0}#load{z-index:2;color:#5a4637d9;text-shadow:none;letter-spacing:.15em;font-size:15px;top:46%}#load:before{content:"Windblown  "}#name{letter-spacing:.12em;font-size:26px;top:16%}#hint{letter-spacing:.1em;font-size:13px;line-height:1.6;bottom:28px}@media (width<=600px){#hint{letter-spacing:.04em;padding:0 12px;font-size:12px}#name{letter-spacing:.08em;font-size:22px}}#act{pointer-events:auto;cursor:pointer;letter-spacing:.1em;backdrop-filter:blur(4px);background:#281c1438;border:1px solid #fffaf099;border-radius:999px;padding:8px 18px;font-size:15px;bottom:64px;left:50%;right:auto;transform:translate(-50%)}#act.gone,#act.off{pointer-events:none}#act.off{opacity:.75;background:0 0;border-color:#0000}#src{cursor:zoom-in;z-index:3;width:220px;margin:0;transition:width .4s,opacity 1.2s;position:fixed;top:16px;right:16px}#src.big{cursor:zoom-out;width:min(60vw,720px)}#src img{border:1px solid #fffaf08c;border-radius:6px;width:100%;display:block;box-shadow:0 4px 18px #140e0a73}#src figcaption{text-align:right;letter-spacing:.08em;color:#fffaf0e6;text-shadow:0 1px 6px #281c14b3;margin-top:6px;font:11px/1.3 -apple-system,Helvetica Neue,sans-serif}@media (width<=600px){#src{width:120px;top:10px;right:10px}}#debug{color:#fff;background:#0006;padding:4px 6px;font:12px ui-monospace,monospace;position:fixed;top:8px;left:8px}</style>
+20:   <script type="module" crossorigin src="/assets/explore-Bm0e-302.js"></script>
+21: </head>
+22: <body>
+23:   <canvas id="c"></canvas>
+24:   <div id="veil"></div>
+25:   <div id="load" class="ui">0%</div>
+26:   <div id="name" class="ui gone"></div>
+27:   <div id="act" class="ui gone"></div>
+28:   <div id="hint" class="ui gone">WASD to walk · Drag to look · Space at a portal</div>
+29:   <figure id="src" class="gone"><img alt="Source image"><figcaption>Made from this image</figcaption></figure>
+30:   <div id="debug" hidden></div>
+31: </body>
+32: </html>
+33: 
+--- [assets/explore-Bm0e-302.js] (18198 lines, skipped 38 minified lines) ---
+3: `,a+=`@group(${t}) @binding(${n}) var<uniform> ub_${r} : ${i};\n\n`,a}static getTextureShaderDeclaration(e,t){let n=``;return e.textureFormats.forEach(e=>{let r=Qr(e.textureDimension,e.sampleType);if(n+=`@group(${t}) @binding(${e.slot}) var ${e.name}: ${r};\n`,e.hasSampler){let r=e.sampleType===2?`sampler_comparison`:`sampler`;n+=`@group(${t}) @binding(${e.slot+1}) var ${e.samplerName}: ${r};\n`}}),e.storageBufferFormats.forEach(e=>{let r=e.readOnly?`read`:`read_write`;n+=`@group(${t}) @binding(${e.slot}) var<storage, ${r}> ${e.name} : ${e.format};\n`}),n}static processVaryings(e,t,n,r){let i=``,a=``,o=``;e.forEach((e,r)=>{let s=e.match(qr);if(s){let c=s[1],l=s[2];n?t.set(c,r):r=t.get(c),i+=`    @location(${r}) ${e},\n`,n||(a+=`    var<private> ${c}: ${l};\n`,o+=`    ${c} = input.${c};\n`)}}),n?i+=`    @builtin(position) position : vec4f,
+4: `:(i+=`    @builtin(position) position : vec4f,
+5: `,i+=`    @builtin(front_facing) frontFacing : bool,
+6: `,i+=`    @builtin(sample_index) sampleIndex : u32,
+7: `,r.supportsPrimitiveIndex&&(i+=`    @builtin(primitive_index) primitiveIndex : u32,
+8: `));let s=r.supportsPrimitiveIndex?`
+9: 						var<private> pcPrimitiveIndex: u32;
+10: 				`:``,c=r.supportsPrimitiveIndex?`
+11: 								pcPrimitiveIndex = input.primitiveIndex;
+12: 				`:``,l=n?``:`
+13: 						var<private> pcPosition: vec4f;
+14: 						var<private> pcFrontFacing: bool;
+15: 						var<private> pcSampleIndex: u32;
+16: 						${s}
+17: 						${a}
+18: 						
+19: 						// function to copy inputs (varyings) to private global variables
+20: 						fn _pcCopyInputs(input: FragmentInput) {
+21: 								${o}
+22: 								pcPosition = input.position;
+23: 								pcFrontFacing = input.frontFacing;
+24: 								pcSampleIndex = input.sampleIndex;
+25: 								${c}
+26: 						}
+27: 				`;return`
+28: 						struct ${n?`VertexOutput`:`FragmentInput`} {
+29: 								${i}
+30: 						};
+31: 						${l}
+32: 				`}static generateFragmentOutputStruct(e,t){let n=`struct FragmentOutput {
+[Slice lines 7641..7706 of 18195 readable lines]
+7626: #endif
+7627: `,w_=`
+7628: #ifdef STD_GLOSS_CONSTANT
+7629: 	uniform material_gloss: f32;
+7630: #endif
+7631: fn getGlossiness() {
+7632: 	dGlossiness = 1.0;
+7633: 	#ifdef STD_GLOSS_CONSTANT
+7634: 	dGlossiness = dGlossiness * uniform.material_gloss;
+7635: 	#endif
+7636: 	#ifdef STD_GLOSS_TEXTURE
+7637: 	dGlossiness = dGlossiness * textureSampleBias({STD_GLOSS_TEXTURE_NAME}, {STD_GLOSS_TEXTURE_NAME}Sampler, {STD_GLOSS_TEXTURE_UV}, uniform.textureBias).{STD_GLOSS_TEXTURE_CHANNEL};
+7638: 	#endif
+7639: 	#ifdef STD_GLOSS_VERTEX
+7640: 	dGlossiness = dGlossiness * saturate(vVertexColor.{STD_GLOSS_VERTEX_CHANNEL});
+7641: 	#endif
+7642: 	#ifdef STD_GLOSS_INVERT
+7643: 	dGlossiness = 1.0 - dGlossiness;
+7644: 	#endif
+7645: 	dGlossiness = dGlossiness + 0.0000001;
+7646: }
+7647: `,T_=`
+7648: 	attribute aPosition: vec2f;
+7649: 	varying uv0: vec2f;
+7650: 	@vertex fn vertexMain(input: VertexInput) -> VertexOutput {
+7651: 		var output: VertexOutput;
+7652: 		output.position = vec4f(input.aPosition, 0.0, 1.0);
+7653: 		output.uv0 = getImageEffectUV((input.aPosition + 1.0) * 0.5);
+7654: 		return output;
+7655: 	}
+7656: `,E_=`
+7657: struct DrawIndexedIndirectArgs {
+7658: 	indexCount: u32,
+7659: 	instanceCount: u32,
+7660: 	firstIndex: u32,
+7661: 	baseVertex: i32,
+7662: 	firstInstance: u32
+7663: };
+7664: struct DrawIndirectArgs {
+7665: 	vertexCount: u32,
+7666: 	instanceCount: u32,
+7667: 	firstVertex: u32,
+7668: 	firstInstance: u32,
+7669:
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,46 @@
+{
+  "slug": "wukong-tiger-vanguard",
+  "title": "黑神话：悟空 · 虎先锋",
+  "categories": ["动作", "3D Boss 战", "同人硬核"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js r186", "three-mesh-bvh", "glTF / GLB", "WebGL", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "工程完成度极高的同人 3D Boss 战，行为树、BVH 碰撞与三棍势体系俱全，唯部分特效贴图缺失。",
+  "codeReview": {
+    "architecture": "采用标准 ES Module 模块化工程（含 `importmap`、Three.js r186、`three-mesh-bvh` 及 24 个职责清晰的 `src/*.js` 模块，总体积约 57.6MB）。`assets.js` 定义了包含 `arena.glb`、自定义二进制 `collision.bin`（`WKC1` 格式）、`wukong.glb`、`tiger.glb`、三棍势/法术/变身/精魄在内的完整 glTF 资源清单，并支持无服务端资源时通过 `useLocalFolder()` 选取本地文件夹加载。`render.js` 使用 `PMREMGenerator` 生成天空渐变环境光（IBL）与 `ACESFilmicToneMapping`，并让太阳阴影视锥体随玩家移动（`followSun`）。`combat.js` 实现骨骼挂点胶囊体扫描（`HitTracker` + `segSegDist2`）与双方胶囊阻塞滑移（`blockMove`）；`boss.js` 还原了带行为树、EQS 走位（`EqsMoveTask`）、连招预算、根运动匹配（`LocoMatcher`）与铜头铁臂（`BUFF_STONE`）的虎先锋 AI。",
+    "strengths": [
+      "战斗判定与摄像机防穿墙严谨：利用 `MeshBVH` + `acceleratedRaycast` 加速 45 米内遮挡检测，并通过 `HitTracker` 对骨骼每帧位置做扫掠线段距离判定，避免高速挥棍漏判。",
+      "系统还原度与性能意识兼顾：`main.js` 对时间步长钳制在 `1/20` 秒内，`Renderer` 对移动端自动降级为 `dpr <= 1` 与 `1024` 阴影贴图；`GameAudio`（`audio.js`）采用 32kHz Opus 解码与 40 声道上限控制并支持局部时停（`worldSlow`）。"
+    ],
+    "issues": [
+      "本地运行时 `assets/vfx/*.webp` 共 24 张粒子与法术特效贴图返回 404（如 `T_ImpactDust_01.webp`、`spells_ding.webp`），引发 `Texture marked for update but no image data found` 警告并削弱受击/定身光效表现。",
+      "Three.js r186 API 出现多处弃用警告（`THREE.Clock`、`PCFSoftShadowMap`、`BVH maxLeafSize`），且 `pointerLock` 缺少 `pointerlockerror` 容错处理；远景山体岩石在未加载高清/平滑法线处呈明显低模棱面。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率稳定 61 FPS，无 Page Error，画面变化率达 97.88%；存在 24 个本地 VFX `.webp` 贴图 404 请求与 4 类 Three.js/BVH API 弃用 Console Warning。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 为极简深褐鎏金开屏（“黑神话：悟空 第二回 · 卧虎寺 · 虎先锋 就绪 点击开始”），字体排版考究；`02_active.png` 展现卧虎寺血池庭院实景，佛像石雕、石板地面与天命人背影光影写实度高，但左右两侧远景岩壁呈低面数几何棱面，与中景精细模型存在割裂。左下角葫芦（6 口）/血蓝棍势条、中下 `虎先锋` Boss 血条与右下角 6 格法术技能栏（定身、聚形、劈/立/戳、赤潮、棍花、广谋）及 4 个棍势豆可读性佳，但右上角常驻按键说明半透明面板面积较大，在默认视角下会遮挡部分枯树与天空。",
+    "gameplayAndFeel": "覆盖轻重棍蓄力、切棍势（`Z/X/C` 识破/风云转/退寸进尺）、完美闪身触发 `worldSlow`、定身术（`1`）、聚形散气假身嘲讽（`2` + `Boss.foe`）、赤潮变身（`4`）与精魄广谋（`F`），操作上限与黑神话原味极强；键位数量较多且缺少新手分段引导，首战学习成本偏高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐或将缺失的 24 张 `assets/vfx/*.webp` 特效贴图（如 `T_ImpactDust_01.webp`、`spells_ding.webp`）内联为兜底程序纹理，消除 404 与 `Texture marked for update` 警告。",
+      "为 `requestPointerLock` 增加 `pointerlockerror` 监听与提示，并将右上角帮助面板默认折叠或缩窄边距，减少战斗视野遮挡。"
+    ],
+    "midTermP1": [
+      "将 `THREE.Clock` 迁移至 Three.js r186 推荐的 `THREE.Timer`、将 `PCFSoftShadowMap` 替换为 `PCFShadowMap`，并把 `BVH` 的 `maxLeafSize` 更新为 `targetLeafSize`。",
+      "为外围低模山岩启用平滑着色与雾效过渡（`FogExp2`），弱化远景多边形棱角感。"
+    ],
+    "longTermP2": [
+      "引入章节 Boss 连战模式（如虎伥、石先锋等）与难度/无伤挑战排行榜（接入 `localStorage` 战绩保存）。",
+      "增加资源分包按需流式加载与 WebGPU 后端（`vendor/three/build/three.webgpu.js` 已预置在依赖中）的实验性渲染切换。"
+    ]
+  }
+}

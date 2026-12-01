@@ -1,0 +1,172 @@
+=== CODE DIGEST: ushiro-no-haniwa ===
+Files: 7 | Total Bytes: 96844 (94.6 KB) | Lines: 2042 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.7KB), js/audio.js (7.4KB), js/game.js (43.0KB), js/levels.js (3.9KB), js/render.js (6.6KB), js/rules.js (14.1KB), js/tex.js (18.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6:   function ensure() {
+15:   function out(pan) {
+22:   function tone(o) {
+38:   function noise(o) {
+114:   function startAmbient() {
+30:   function loadSave() {
+37:   function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 保存できなくても遊べる */ } }
+40:   function startFloor(i, ending) {
+58:   function say(text, dur) { G.caption = { text: text, t0: G.time, dur: dur || 7 }; G.lastHint = text; }
+59:   function tellOnce(key, text, dur) {
+65:   function afterChange() {
+79:   function checkDead() {
+86:   function act(a) {
+107:   function relOf(x, y) {
+116:   function handleEvents(ev, wasSeen) {
+174:   function onWin() {
+187:   function starsFor(steps, par) {
+192:   function undo() {
+203:   function restart() { AU.play('ui'); startFloor(G.floor, G.ending); }
+239:   function nextFloor() {
+246:   function titleItems() {
+253:   function titleKey(c) {
+259:   function titleGo(k) {
+265:   function selectKey(c) {
+277:   function pauseKey(c) {
+283:   function pauseGo(i) {
+292:   function hit(x, y, w, h, fn) { hits.push({ x: x, y: y, w: w, h: h, fn: fn }); }
+303:   function ease(p) { return p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p); }
+304:   function update() {
+325:   function hash(x, y) { var n = (x * 73856093) ^ (y * 19349663); return (n >>> 0) % 6; }
+326:   function poseOf(i) {
+337:   function buildScene() {
+398:   function text(str, x, y, size, col, align, font, weight) {
+403:   function outlined(str, x, y, size, col, align, font) {
+409:   function panel(x, y, w, h, a, r) {
+414:   function rrect(x, y, w, h, r) {
+421:   function eyeIcon(x, y, open, col) {
+428:   function drawStars(x, y, n, size) {
+432:   function draw3D() {
+456:   function drawMap(x0, y0, maxW, maxH, big) {
+526:   function drawHUD() {
+659:   function drawCaught() {
+674:   function drawClear() {
+697:   function drawPause() {
+710:   function drawTitle() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2049 readable lines]
+--- [index.html] (23 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>うしろのハニワ</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #0b0809; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; background: #0b0809; image-rendering: auto; touch-action: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="game" width="1280" height="720"></canvas>
+15: <script src="js/rules.js"></script>
+16: <script src="js/levels.js"></script>
+17: <script src="js/audio.js"></script>
+18: <script src="js/tex.js"></script>
+19: <script src="js/render.js"></script>
+20: <script src="js/game.js"></script>
+21: </body>
+22: </html>
+23: 
+--- [js/audio.js] (158 lines, skipped 0 minified lines) ---
+1: // うしろのハニワ ― 音（すべて WebAudio で合成。外部素材なし）
+2: (function () {
+3:   'use strict';
+4:   var ac = null, master = null, muted = false, ambTimer = 0, started = false;
+5: 
+6:   function ensure() {
+7:     if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+8:     var AC = window.AudioContext || window.webkitAudioContext;
+9:     if (!AC) return false;
+10:     ac = new AC();
+11:     master = ac.createGain(); master.gain.value = muted ? 0 : 0.8;
+12:     master.connect(ac.destination);
+13:     return true;
+14:   }
+15:   function out(pan) {
+16:     if (ac.createStereoPanner) {
+17:       var p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan || 0));
+18:       p.connect(master); return p;
+19:     }
+20:     return master;
+21:   }
+22:   function tone(o) {
+23:     // o: {f, f2, t(開始遅れ), dur, vol, type, pan, lp}
+24:     var t0 = ac.currentTime + (o.t || 0), osc = ac.createOscillator(), g = ac.createGain();
+25:     osc.type = o.type || 'sine';
+26:     osc.frequency.setValueAtTime(o.f, t0);
+27:     if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t0 + o.dur);
+28:     g.gain.setValueAtTime(0.0001, t0);
+29:     g.gain.exponentialRampToValueAtTime(o.vol, t0 + (o.att || 0.008));
+30:     g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+31:     var dest = out(o.pan);
+32:     if (o.lp) { var fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); fl.connect(g); }
+33:     else osc.connect(g);
+34:     g.connect(dest);
+35:     osc.start(t0); osc.stop(t0 + o.dur + 0.05);
+36:   }
+37:   var noiseBuf = null;
+38:   function noise(o) {
+39:     // o: {t, dur, vol, f(帯域の中心), q, pan, type}
+40:     if (!noiseBuf) {
+[Slice lines 860..925 of 2049 readable lines]
+677:     ctx.fillStyle = 'rgba(10,7,8,' + Math.min(0.55, t) + ')'; ctx.fillRect(0, 0, W, H);
+678:     var a = Math.min(1, t / 0.4);
+679:     ctx.globalAlpha = a;
+680:     panel(W / 2 - 300, 150, 600, 400, 0.88, 18);
+681:     text('地下 ' + (G.floor + 1) + ' 階　' + L.def.name, W / 2, 196, 22, '#cdbb96', 'center');
+682:     text('みんな、おやすみ。', W / 2, 252, 46, '#f4ead0', 'center', SERIF, '700');
+683:     drawStars(W / 2 - 55, 322, info.stars, 50);
+684:     text('歩数 ' + info.steps + (info.par ? '　／　めやす ' + info.par + (info.gem && info.hasGem ? '（まが玉あり）' : '') : '') + (info.newBest ? '　自己最少' : ''), W / 2, 388, 22, '#f4ead0', 'center');
+685:     if (info.hasGem) {
+686:       ctx.globalAlpha = a * (info.gem ? 1 : 0.3);
+687:       ctx.drawImage(T.gem().canvas, W / 2 - 150, 404, 64, 64);
+688:       ctx.globalAlpha = a;
+689:       text(info.gem ? 'まが玉を 持ち帰った' : 'まが玉は 見つけていない', W / 2 - 84, 440, 21, info.gem ? '#8ff0cc' : '#8f8068');
+690:     }
+691:     var last = G.floor + 1 >= PARSED.length;
+692:     text(last ? 'Enter：奥へ進む　　R：もう一度' : 'Enter：つぎの階へ　　R：もう一度', W / 2, 508, 23, '#e8c66a', 'center');
+693:     ctx.globalAlpha = 1;
+694:     hit(W / 2 - 300, 150, 600, 400, function () { if (G.time - G.clearT > 0.6) nextFloor(); });
+695:   }
+696: 
+697:   function drawPause() {
+698:     ctx.fillStyle = 'rgba(8,6,8,0.66)'; ctx.fillRect(0, 0, W, H);
+699:     panel(W / 2 - 220, 210, 440, 290, 0.9, 18);
+700:     text('ひとやすみ', W / 2, 256, 30, '#ead7a8', 'center', SERIF, '700');
+701:     PAUSE_ITEMS.forEach(function (s, i) {
+702:       var y = 318 + i * 56, on = i === G.pauseSel;
+703:       if (on) { ctx.fillStyle = 'rgba(232,198,106,0.18)'; rrect(W / 2 - 180, y - 24, 360, 48, 10); ctx.fill(); }
+704:       text(s, W / 2, y, 24, on ? '#fff3d0' : '#b9a98a', 'center');
+705:       hit(W / 2 - 180, y - 24, 360, 48, function () { pauseGo(i); });
+706:     });
+707:   }
+708: 
+709:   // ---- タイトル -------------------------------------------------------
+710:   function drawTitle() {
+711:     // 背景：1階の通路。まばたきのたびにハニワが一歩近づく
+712:     var L = PARSED[0], st = G.titleStep, t = G.time - G.titleT;
+713:     var hy = [1, 2, 3, 3][st], scene, sp = [];
+714:     sp.push({ x: 3.5, y: hy + 0.5 + (st === 3 ? -0.15 : 0), data: T.sprite('r', 0, st === 3 ? 'near' : (st % 2 ? 'b' : 'a')).data, scale: 0.84, z: 0.02,
+715:       sway: t < 0.9 ? Math.sin(t * 40) * 0.03 * Math.max(0, 1 - (t - 0.35) / 0.55) : 0 });
+716:     scene = {
+717:       floor: T.floor, ceil: T.ceil, sprites: sp, light: 1.25 + Math.sin(G.time * 7.3) * 0.03,
+718:       wallAt: function (cx, cy) {
+719:         if (cx < 0 || cy < 0 || cx >= L.w || cy >= L.h) return T.walls[0];
+720:         return L.tile[cy * L.w + cx] === R.T_WALL ? T.walls[hash(cx, cy)] : null;
+721:       }
+722:     };
+723:     REN.draw({ x: 3.5, y: 4.62, ang: Math.sin(G.time * 0.4) * 0.03 }, scene);
+724:     ctx.imageSmoothingEnabled = false;
+725:     ctx.drawImage(REN.canvas, -12, -8, W + 24, H + 16);
+726:     var vg = ctx.createRadialGradient(W / 2, H / 2, 200,
+... [digest truncated at 8.2 KB]

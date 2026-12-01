@@ -1,0 +1,52 @@
+{
+  "slug": "driftwood-fable-vs-opus",
+  "title": "Driftwood (Fable vs Opus)",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "SVG",
+    "Vanilla JS"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "蓝图双栏对比页排版精致且子构建代码扎实，但本地实测双iframe加载中止留白。",
+  "codeReview": {
+    "architecture": "本地完整镜像共下载 7 个文件（静态分析计入 6 个文本文件、总计 111,302 字节、381 行，未压缩混淆）。主入口 index.html（56 行）配合工程蓝图风样式 site.css（125 行）与分析/代理脚本 kit.js（197 行），搭建“Fable 5.2 High vs Opus 5.5 High”同题单次生成对比页，并通过 <iframe src=\"/arena/driftwood/fable\"> 与 <iframe src=\"/arena/driftwood/opus\"> 嵌入两套独立单文件 HTML 作品：driftwood/fable（807 行，44.9 KB）采用深青潮汐主题，实现了 makeBars() 52 柱随机种子声波、playDay()/playNote() 三段录音逐词转写演播、drawTide() 八层实时 SVG 潮汐波浪（经 IntersectionObserver 按视口启停）及 onScroll() 滚动画线进度；driftwood/opus（780 行，41.7 KB）采用浅色编辑纸张风，实现了 run() 循环动画逐步划除口癖词（.cut/.gone/.hide）、updateSteps() 滚动步骤高亮与 placeKnob() 滑动计费切换。",
+    "strengths": [
+      "两套子构建均为零外部图片、零前端框架依赖的纯原生单文件实现，完整支持 prefers-reduced-motion 降级、aria-pressed/aria-expanded 无障碍状态及 IntersectionObserver 视口按需动画，代码结构工整。",
+      "kit.js 封装了无 Cookie 内存级 PostHog 埋点队列与 localhost 本地静默开关，主站 site.css 通过等宽标签、网格线与对比面板营造出清晰的模型评测工作台视觉语言。"
+    ],
+    "issues": [
+      "路径可移植性存在明显缺陷：index.html 中的 iframe 与链接硬编码使用根绝对路径 /arena/driftwood/fable 与 /arena/driftwood/opus，且实体文件缺少 .html 后缀，在本地子目录静态托管环境下触发 local404s 的 net::ERR_ABORTED 错误，导致双栏内嵌页均无法呈现。",
+      "全站虽以“语音日记（voice-journal）”为核心题材且 fable 版本内置段落播放器（#play、pbars）与计时读秒，但未接入任何 Web Audio API 或音频资源，所有声波播放均为纯视觉动画。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable_with_warnings，FPS 63，像素变化率 pixelDiffPct 达 74.43%（页面滚动产生），nonBlankPct 为 100%，无 Console Error 或 Page Error，但 local404s 记录了 /games/driftwood-fable-vs-opus/driftwood/fable 与 /games/driftwood-fable-vs-opus/driftwood/opus 两条 net::ERR_ABORTED。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 观察：01_initial.png 展示深蓝底色（#13307F）搭配白色网格线与“Fable vs Opus / The landing page”醒目排版，四格测试规则卡与提示词框文字清晰、对比度优秀；但滚动到 02_active.png 的“The builds, live”双栏对照区时，左右两侧 iframe 区域均显示为空白纯白矩形，仅能看到标题栏“Open full screen”按钮与底部特性说明列表。",
+    "gameplayAndFeel": "作为面向提示词工程的落地页对比工具，其核心价值在于同屏滚动预览并交互测试 Fable 与 Opus 的成品页面（观看 Hero 动画、点击时间戳与切换定价周期）。由于本地试玩中双 iframe 均因路径中止而白屏，实际可操作交互退化为纯静态规则与文案阅读，未能兑现同屏实时对比体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 index.html、site.css 与 kit.js 中的 /arena/... 根绝对路径统一改为相对路径（如 ./driftwood/fable.html），为无后缀子文件补全 .html 扩展名并修复静态路由。",
+      "为双 iframe 增加加载状态与错误兜底提示，并在加载失败时提供内联降级卡片或可正常跳转的相对路径全屏入口。"
+    ],
+    "midTermP1": [
+      "为 fable 版本的段落音频按钮（#play）与 opus 版本的语音转写演示接入 Web Audio API 轻量合成语音轮廓或真实录音样本，并配静音开关。",
+      "在对比框架顶部增加同步滚动锁定、桌面/移动端视口切换器及两套构建的 DOM 节点数/脚本体积对比指标栏。"
+    ],
+    "longTermP2": [
+      "将当前单一 Test 03 页面扩展为通用多模型落地页评测台，支持上传自定义提示词并自动录制两套构建的首屏交互回放进行盲测投票。"
+    ]
+  }
+}

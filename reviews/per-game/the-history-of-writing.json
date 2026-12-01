@@ -1,0 +1,52 @@
+{
+  "slug": "the-history-of-writing",
+  "title": "The History of Writing",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Rapier Physics",
+    "Convex",
+    "Vite"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 5.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "远端开关404与后端400阻塞启动，页面永久卡死在v2.video加载动画。",
+  "codeReview": {
+    "architecture": "本地镜像自 v2.video/riley/the-history-of-writing/v1，共 259 个文件（总计 4,324,456 字节，6,983 行，JS 经过压缩）。核心入口 index.html（3.3 KB）预先内联了深色背景（oklch(16.9% .003 250)）与金色进度条加载占位层（.boot / .boot-mark），随后加载主包 index-DWu1IHPC.js（908,860 字节）及 Shiki 语法高亮等 200 余个语言块文件。静态源码检索确认主包内嵌了 React、Rapier Physics 物理引擎、Convex 实时同步客户端（WebSocket / HTTP sync）以及 PostHog（/relay/flags/?v=2）与 Sentry 上报逻辑。",
+    "strengths": [
+      "首屏骨架加载动画（index.html 内联 CSS 动画与 prefers-reduced-motion 适配）视觉精致，主题配色与字体预加载配置规范。",
+      "架构选型具备较高上限，原本结合了 React 与 Rapier 物理引擎以驱动交互式叙事短片。"
+    ],
+    "issues": [
+      "强依赖在线后端导致离线/镜像环境完全不可用：启动阶段请求 /relay/flags/?v=2 返回 404，Convex/平台 API 请求返回 400，使应用状态机卡死在初始化阶段，永远无法卸载 .boot 加载蒙层。",
+      "缺少接口失败熔断与超时降级 UI：当远端同步或特性开关接口失败时，画面没有任何错误提示或离线兜底数据，用户只能面对无限循环的黄色进度条。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测 60 FPS、nonBlankPct 100%，但 pixelDiffPct 仅 0.09%，initialTextSnippet 与 activeTextSnippet 均仅包含 \"v2.video\"，伴随 /relay/flags/?v=2（404）及 1 条 400 接口报错，正片内容完全未加载。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均只显示极简暗黑背景中央居中的白色 \"v2.video\" 标志与下方一条细黄色动态下划线（02_active.png 下划线略微展开），既无章节标题也无交互短片画面与任何控制 HUD。",
+    "gameplayAndFeel": "交互短片的镜头调度、Rapier 物理互动与叙事节奏均因启动卡死而完全无法体验，在当前可运行形态下属于不可用的阻塞状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离对远端 /relay/flags 与 Convex 在线后端的强阻塞初始化逻辑，将作品自身的时间轴、分镜脚本与物理配置内联打包为本地静态 JSON。",
+      "为启动器增加 3-5 秒加载超时检测与明确可读的错误/降级状态提示，避免永久停留在无信息的加载动画页。"
+    ],
+    "midTermP1": [
+      "优化构建产物拆分，剔除与互动短片无关的 200+ Shiki 语言语法高亮文件（或改为按需加载），大幅缩减资源文件数与首包体积。",
+      "补充时间轴进度条、章节跳转、暂停/倍速播放与静音开关，提升交互短片的观赏控制体验。"
+    ],
+    "longTermP2": [
+      "为 v2.video 平台沉淀一套自包含（Self-Contained）静态导出规范，使 AI 生成的交互式网页短片能够独立脱离平台 API 永久归档与离线播放。"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "summer-festival-a-seaside-town-at-night",
+  "title": "Summer Festival: a seaside town at night",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "日系夏日祭典氛围与程序化音景出色，惜试玩时角色与摊位模型 404 降级为胶囊替身。",
+  "codeReview": {
+    "architecture": "项目共 18 个文件（约 13.4MB），主打包文件 assets/index-CMGykFEP.js（1.15MB）基于 Three.js WebGPU/TSL 渲染管线构建，集成了 2048x2048 方向光阴影、Bloom 泛光后处理（this.post）、四时段光影系统（this.tod）、风场弹簧系统（$P）、5 项祭典小游戏任务与 localStorage 存档（summer-festival/save/v1）。",
+    "strengths": [
+      "完备的降级容错与隐藏音景：源码在 her.load() 加载 heroine.glb 失败时能优雅回退至 makePlaceholder() 避免崩溃；且包内完整实现了多总线 AudioContext 合成器（music/amb/fx 三通道 + 双级 DynamicsCompressorNode），实时合成风声、海浪、人群嘈杂、烤串滋啦声与猫咪呼噜声（静态分析因单行超长未检出）。",
+      "桌面端渲染调优到位：代码中实际实现了像素比限制（Math.min(devicePixelRatio||1, 1.5)）、帧步长钳位（Math.min(r, 1/20)）以及 resize 自适应。"
+    ],
+    "issues": [
+      "试玩期关键模型 404：playtest 期间 models/heroine.glb、stalls.glb、people.glb 与 cats.glb 均触发 404（各 2 次，共 8 条），导致角色、摊位与 NPC 无法在实测画面中正常现身。",
+      "运行生命周期保护偏弱：确实缺少 visibilitychange 切后台暂停逻辑与 PointerLock 错误监听（hasVisibilityPause 与 hasPointerLockError 均为 false），且未提供触控摇杆适配。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行流畅（62 FPS），像素变化率达 81.3%，画面无空白，但控制台录得 8 条 models/*.glb 404 加载失败告警（注：后续补全资源已落盘但试玩截图处于降级态）。",
+    "visualAndHud": "01_initial.png 标题界面极具动画美术质感，暖黄纸灯笼、手绘黑色描边商店街与衬线标题“夏祭り / Summer Festival”配合得相得益彰；02_active.png 左上角 5 项祭典清单、右上角四时段按钮、中心路径指引（Scoop a goldfish · 35 m）及底部键位栏（WASD/Shift/E/T/G/1-4）排布清晰。受 404 影响，主角在两张截图中均呈现为深蓝色胶囊+棕色球头的降级替身。",
+    "gameplayAndFeel": "探索目标明确（捞金鱼、苹果糖、套圈、选面具、点水灯）并辅以寻猫与烟花成就，表情动作快捷键（1-4）丰富了散步仪式感；但缺少高精度角色与摊位模型加载后，现场互动反馈在当前实测态下打了一定折扣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "确保构建与部署路径下 ./models/heroine.glb、stalls.glb、people.glb、cats.glb 稳定可达并在首屏预加载完成前给出精准进度，消除胶囊替身降级。",
+      "补充 visibilitychange 自动静音/暂停帧更新及 pointerlockerror 事件监听，防止切屏空转与锁鼠异常。"
+    ],
+    "midTermP1": [
+      "为手机端和触控板补充虚拟摇杆与一键交互按钮，改变当前纯键鼠（touch=false）的操作局限。",
+      "在摊位交互中细化捞金鱼纸网耐久度、套圈抛物线力度条等小游戏视觉反馈。"
+    ],
+    "longTermP2": [
+      "将 1.15MB 单体打包产物按场景区块与小游戏逻辑进行动态拆包（Code Splitting），缩短首屏加载并降低 WebGPU 着色器首帧编译卡顿。"
+    ]
+  }
+}

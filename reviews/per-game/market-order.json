@@ -1,0 +1,54 @@
+{
+  "slug": "market-order",
+  "title": "Market Order",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "用真实股票行情实时驱动城市天气、警匪热度与天际线的 GTA 式 3D 开放驾驶佳作。",
+  "codeReview": {
+    "architecture": "项目共 9 个文件（`index.html` 19.5 KB、未混淆核心 `game.js` 715.3 KB / 4,055 行、本地行情快照 `api/tape` 15.1 KB 及 6 个本地字体）。`bh` 类统筹 9×9 网格城市（`go` 类生成 Exchange、Tower、Park、Campus、Docks、Old Town、Midtown 七大风格街区及码头驳船跳台），内置 `buildRibbon()` 3D 股指天际线光带、`buildPylons()` K 线巨柱及 `setThermo()` 股价温度计；玩法由 `rn` 车辆物理、行人/交警系统、以及 `Po`/`zr` 6 关完整剧情任务（从偷跑车 `Borrowed Time` 到装甲车飞跃驳船 `The Big One`）构成，渲染层搭载 `EffectComposer` + `UnrealBloomPass` + 自定义 `Jy` 后处理（暗角、色散、径向模糊与胶片颗粒）。",
+    "strengths": [
+      "极富创意的“金融数据驱动世界”机制：股票实时涨跌与波动率直接映射城市昼夜、降雨量、路面湿滑抓地力（`gripMul`）、交通密度、行人情绪气泡以及警匪通缉增减速度，让行情波动真正成为玩法变量。",
+      "程序化资产与性能优化成熟：利用 Canvas 2D 动态绘制建筑立面/橱窗/霓虹招牌/沥青路面等 PBR 贴图（`Pf`/`If`）与 `InstancedMesh` 树木路灯，配合自适应像素比降采样（`adapt()`）、帧间隔 `dt` 夹断（`.001` 至 `0.05` 秒）及车辆休眠剔除逻辑。"
+    ],
+    "issues": [
+      "静态本地部署下的行情局限：`api/tape` 为固定抓包的 `ANT` 行情快照，当玩家在主页切换 `NVDA`/`TSLA`/`GME`/`KO`/`AAPL` 等代码时若无法访问远端行情接口，将退化为模拟行情（`simulated`）。",
+      "部分代码规范与触控细节待完善：结案弹窗 `finale()` 中使用 `innerHTML` 拼接统计面板，且全局依赖单一大文件 `game.js`；另外 `staticAnalysis` 检测到本地缺少 `localStorage` 持久化存档（刷新页面即重置任务与持股进度）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测稳定运行于 61 FPS，状态为 `playable`，`nonBlankPct` 达 100%，`pixelDiffPct` 为 14.83%，控制台 0 错误、0 Page Error、0 个 404，首屏即流畅渲染完整 3D 城市。",
+    "visualAndHud": "截图 `01_initial.png` 与 `02_active.png` 展现极具辨识度的城市全景：雾气弥漫的摩天楼群背后横亘着一条巨大的发光红绿折线（`ANT` 当日实时走势），前景中央采用复古斜体衬线配荧光绿粗黑体的 `Market ORDER` 标题、股票选择胶囊（`ANT/NVDA/TSLA/GME/KO/AAPL`）、`DRIVE` 按钮、行情说明及底部清晰按键提示（`WASD`、`Space` 手刹、`Shift` 加速、`E` 上下车、`R` 电台等）；自动化试玩停留在选股起跑页，背景 3D 城市环绕镜头持续平稳推进。",
+    "gameplayAndFeel": "从源码与实测表现看，车辆驾驶包含漂移增压、近距离擦车（Near Miss）、撞毁路灯消防栓喷水柱等丰富物理反馈，配合 Wren 的 6 个递进式差事与电台语音，将“街头飞车抢劫”与“股市盯盘”巧妙融合，可玩性与完成度在网页 3D 游戏中处于第一梯队。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "增加 `localStorage` 存档机制，保留玩家已完成任务进度、持有股数与最高净值记录，避免刷新即清零。",
+      "为本地离线/静态环境补充 `NVDA`/`TSLA`/`GME`/`KO`/`AAPL` 等内置预设股票的静态历史盘中快照，保证多标的一键体验的真实感。"
+    ],
+    "midTermP1": [
+      "在选股与加载后允许通过快捷键直接进入驾驶（目前需先点 `DRIVE` 再过简报弹窗），减少试玩链路阻断。",
+      "丰富街区互动建筑内部或车库改装功能，让玩家赚取的股票收益除了结算展示外还能用于升级座驾性能或做空/做多对冲。"
+    ],
+    "longTermP2": [
+      "将 4,055 行的单文件 `game.js` 拆分为独立的渲染、物理、任务与行情适配模块，并接入可插拔的公开财经 WebSocket/SSE 行情源。",
+      "加入多城市/交易所主题地图（如加密夜市或伦敦金融城）及异步竞速榜单。"
+    ]
+  }
+}

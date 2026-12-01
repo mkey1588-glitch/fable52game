@@ -1,0 +1,56 @@
+{
+  "slug": "farewell-light",
+  "title": "Farewell Light",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebGL",
+    "TSL",
+    "WebAssembly",
+    "glTF",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 6.0,
+    "polishFeel": 4.5,
+    "codeQuality": 7.0,
+    "overall": 4.5
+  },
+  "oneLineVerdict": "硬核WebGPU/TSL管线架构，但本地库路径404导致3D引擎卡死加载。",
+  "codeReview": {
+    "architecture": "镜像包共包含 102 个文件（约 15.4 MB），核心逻辑全量内联在单页 `index.html`（约 360.2 KB）中，并附带 `cover.webp`、`mannequin-1.glb` 及 32 个 UUID 资源块。源码构建于 Three.js r187 `WebGPURenderer`（支持 WebGL 2 回退）与 `three/tsl` 节点着色系统，实现了 256×128 半浮点大气散射查找表（Rayleigh/Mie 积分 `ml`/`Uc`）、程序化 Voronoi 湿滑地砖与雨滴涟漪（`gd`/`nd`/`so`）、三级嵌套阴影滤波（`NestShadowNode`/`Xc`）、`SSGINode`/`GTAONode`/`GodraysNode`/`SSRNode`/`BloomNode`/`Lut3DNode`/`TRAANode` 全套后处理链，以及 `#g-boss`（Undertow 三器官机制）、`#g-party` 蓄力条和 `#tune` 实时渲染调参面板，且含 129 处 `dispose()` 资源释放调用。",
+    "strengths": [
+      "图形与着色器工程水准极高：自研 TSL 天空大气散射、三层阴影级联过滤、动态环境光 PMREM 烘焙与多档自适应画质降级策略（`fl` 预设表及 `Auto` 阶梯降级），在单 HTML 架构内达到了接近商业级演示的渲染复杂度。",
+      "界面与调试工具链完备：DOM 层预置了完整的标题菜单、剧情字幕（`#g-story`）、画质与灵敏度设置（`#g-options`）、Boss 战 HUD（`#g-hud`）以及支持快捷键调参和导出 JSON 的 `#tune` 性能监测面板。"
+    ],
+    "issues": [
+      "本地路径解析硬编码导致 3D 模块彻底启动失败：`index.html` 第 35 行使用 `(/\/demo\/[^/]+\/[^/]*$/.test(location.pathname) ? \"../../\" : \"../\") + \"lib/\"` 拼接库路径，在本地 `/games/farewell-light/` 目录下错误指向 `/games/lib/`（而真实文件位于 `__origin__/lib/`），造成 `three-webgpu-0.187.0.js` 及 12 个 TSL/Addon 脚本全部 404，动态生成的 `importmap` 为空，模块脚本抛出 `Failed to resolve module specifier \"three/webgpu\"` 异常并中止执行。",
+      "含外站嵌入拦截且缺少帧时间防护：`index.html` 第 22 行存在仅允许 `sael.net`、`x.com`、`twitter.com` 的 `ancestorOrigins` 白名单逻辑（跨站 iframe 嵌入会被替换为外链引导页）；同时静态分析显示主循环缺少 `dtClamp` 与 `fixedStep`，在极端掉帧时物理与动画步长存在失稳隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态标记为 `playable_with_warnings`（空跑浏览器循环 60 FPS、`nonBlankPct` 为 98.82%），但控制台存在 404 报错与关键 `pageErrors`（`Failed to resolve module specifier \"three/webgpu\"`），累计 13 个 `/games/lib/...` 与字体文件请求失败，3D WebGPU 场景实际并未初始化完成。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 视觉表现惊艳，呈现出紫红暮色天空下的湿滑石板广场、发光蓝色晶簇、暖色路灯、崖顶灯塔与两名角色背影，左侧排版精致的衬线体 `FAREWELL LIGHT` 主标题与 `NEW GAME` / `OPTIONS` 菜单清晰可读；但结合源码核实，该背景实为 `#loading` 层展示的静态 `cover.webp` 预渲染图，且底部琥珀色 `Loading…` 提示始终未能消失（`pixelDiffPct` 为 13.67% 仅来自标题 CSS 入场动画与 `02_active.png` 中鼠标激活 `NEW GAME` 的菱形高亮态）。",
+    "gameplayAndFeel": "因 `three/webgpu` 模块导入失败，`window.__booted` 始终未置位，点击 `NEW GAME` 仅能触发早期点击缓存标记（`window.__early`），无法真正加载 `mannequin-1.glb` 进入可操控的第三人称探索及 `Undertow` 巨兽 Boss 战斗演示，本地处于无法游玩状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 `index.html` 中 `window.__LIB` 的相对路径探测逻辑（支持直接回退至 `./__origin__/lib/` 或由构建器注入可配置的静态资源根路径），打通本地 `three-webgpu-0.187.0.js` 与 `importmap` 加载链路。",
+      "在模块启动失败或 WebGPU/WebGL 初始化异常时，在 `#g-title` 上显式提示错误原因并提供降级提示，避免仅靠静态 `cover.webp` 掩盖引擎未就绪而长期卡在 `Loading…`。"
+    ],
+    "midTermP1": [
+      "为主循环补充 `dt` 上限钳制（如 `Math.min(dt, 0.05)`）和固定步长物理更新，防止低帧率或窗口失焦恢复时角色与 Boss 判定穿模。",
+      "将 360 KB 内联脚本按场景加载、着色器节点、战斗系统与 UI 控制拆分为标准 ES Module，并补充 `pointerlockerror` 事件监听以提升鼠标锁定体验。"
+    ],
+    "longTermP2": [
+      "围绕已具雏形的 Undertow 三器官破坏与小队 Surge 蓄力系统，扩展多阶段 Boss 关卡与更丰富的灯匠协作交互玩法。",
+      "将内置的 TSL 大气散射、雨天积水涟漪与 `#tune` 调试器沉淀为独立的 Three.js WebGPU 渲染模板库，服务后续互动叙事项目。"
+    ]
+  }
+}

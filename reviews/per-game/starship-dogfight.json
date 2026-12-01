@@ -1,0 +1,57 @@
+{
+  "slug": "starship-dogfight",
+  "title": "Starship Dogfight",
+  "categories": [
+    "shooter",
+    "arcade"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Rapier Physics (WASM)",
+    "glTF / GLB",
+    "EffectComposer"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.5,
+    "codeQuality": 6.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "Rapier 物理与后处理炫酷的 3D 太空缠斗，但高面数与巨型贴图拖累帧率。",
+  "codeReview": {
+    "architecture": "基于 Vite 打包的 23 文件工程（总资源体积高达 32.55MB），主逻辑封装于 assets/index-Du9ZjQKi.js（2.8MB），集成 Three.js + Rapier3D WASM 刚体物理引擎（cg.World）与 GLTFLoader（加载 hero.glb、gunship.glb、asteroid.glb 三个约 2.6–2.9MB 的未压缩模型，外加单张 15.3MB 的 nebula-backdrop.png 及 10 个 MP3 音效）。渲染管线（$0）串联 RenderPass、UnrealBloomPass、OutputPass 与自定义 z0 后处理着色器（实现加速径向模糊 uBoost、径向色差、色彩分级、暗角及胶片颗粒），并在主循环中通过 Math.min(this.clock.getDelta(), 0.05) 钳制时间步长且支持命中顿帧（hitStop）。代码还预埋了多人联网入口（startMulti）与 ?sim=N 战斗大逃杀压测工具（benchStress）。",
+    "strengths": [
+      "后处理与视听氛围构建出色：加速时触发径向动态模糊与色差，命中带 hitStop 顿帧反馈，并配合预判提前量圆环（setLead）与屏幕边缘/世界目标锁定框（updateMpMarkers）增强太空缠斗临场感。",
+      "物理与波次结构完整：结合 Rapier WASM 碰撞体进行小行星带规避、护盾受击脉冲（pulseShield）、每波 4+2n 敌机与每 5 波一次的 Dreadnought 巨舰 Boss 战，以及可补充的追踪导弹与雷达扫描。",
+      "内置性能诊断数据面板（diagnostics()），实时统计 FPS、Draw Calls、三角面数、几何体/纹理数量及 Rapier 刚体总数，便于开发阶段定位瓶颈。"
+    ],
+    "issues": [
+      "资源体量严重超标（32.55MB）：nebula-backdrop.png 单张高达 15.3MB 未做压缩或 KTX2/WebP 转换，三大 GLB 模型均未使用 Draco/Meshopt 压缩，静态抓取阶段还出现了 7 次 /assets/assets/ 双前缀路径 404（靠运行时兜底才未报错）。",
+      "渲染性能退化明显：实机 Wave 1 场景中三角面高达 1110k tris 且同时活跃 189 个物理刚体，叠加全分辨率 UnrealBloomPass 与自定义 6 次采样径向模糊着色器，导致帧率从标题页 54–60 FPS 直接跌至 36 FPS。",
+      "工程收尾不够干净：默认界面顶部长期暴露技术调试栏（FPS/draws/tris/bodies），缺乏正式发布开关；静态分析与代码检查未见完整资源 dispose 释放机制、切后台自动暂停及移动端触控适配。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器可正常启动并进入战斗，标题页约 54–61 FPS，但进入第一波实战后帧率明显跌落至 36 FPS（1110k tris、47 draws、189 bodies）；像素变化率 96.7%，Console Error、Page Error 与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示深空紫色星云与巨型环状行星背景，正中半透明太空巡洋战机与粗体科幻“STARSHIP DOGFIGHT / ARENA”标题极具视觉冲击力，按钮下清晰列出键鼠操作提示。02_active.png 进入 Wave 1 后，双引擎亮蓝喷射尾焰搭配屏幕泛光十分拉风，左下角护盾/船体/加速条及 6 发橙色导弹槽、右上角波次与敌机数、左上角分数倍率及右下角立体敌我雷达均布局规整、色彩区分鲜明；但顶部常驻灰色“36 FPS · 47 draws · 1110k tris”调试栏破坏了沉浸感，且部分高模小行星近景出现偏暗的高光噪块。",
+    "gameplayAndFeel": "“激光压制 + 锁定导弹爆破 + Boost 冲刺拉扯 + 每 5 波 Boss”节奏紧凑，小行星带提供了天然掩体与碰撞风险。但实战跌至 36 FPS 后高速转向瞄准的跟手度会受影响，纯键鼠控制亦限制了移动设备游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即压缩并优化资产体积：将 15.3MB nebula-backdrop.png 转换为低分辨率/程序化天空盒或 WebP（<500KB），并对 hero.glb/gunship.glb/asteroid.glb 实施网格减面与 Draco 压缩，将百万三角面压降至 150k–250k 以稳住 60 FPS。",
+      "修复 Vite 构建配置中的双重 /assets/assets/ 引用路径隐患，默认隐藏顶部性能调试栏（改为 ?debug=1 开启），并增加 visibilitychange 失焦自动暂停。"
+    ],
+    "midTermP1": [
+      "为小行星带引入 InstancedMesh 与多级 LOD，在未开启 Boost 时跳过自定义着色器的 6 次径向模糊循环（当前已做分支但可进一步合并后处理 Pass 降低带宽消耗）。",
+      "增加自动锁敌辅助微调、机炮过热/不同主武器切换以及清晰的静音按钮，优化连续缠斗的手感与耐玩度。"
+    ],
+    "longTermP2": [
+      "正式上线代码中已预埋的 startMulti 多人空战与大逃杀缩圈模式（setZoneWarn），接入托管 WebSocket 房间服务并完善战机涂装解锁成长线。",
+      "增加触屏双摇杆 + 自动吸瞄适配，拓宽移动端与平板玩家群体。"
+    ]
+  }
+}

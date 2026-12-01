@@ -1,0 +1,79 @@
+=== CODE DIGEST: dead-summer-an-open-world-zombie-game ===
+Files: 93 | Total Bytes: 10529596 (10282.8 KB) | Lines: 93595 | Minified: false
+Engines: Three.js (187), WebAssembly, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=20, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=16, eval=false
+File Tree (top 25): index.html (17.3KB), __origin__/https:/tetriss22.github.io/188ca061-2148-4d7e-a7b2-2e6636a18668 (12.5KB), __origin__/https:/tetriss22.github.io/1a42d666-1d27-4c0c-bc18-c2bc7067a481 (11.8KB), __origin__/https:/tetriss22.github.io/1b449879-ec82-41cc-9254-f7cb3b95c6fc (18.1KB), __origin__/https:/tetriss22.github.io/1ba8e4ca-bb82-42bc-9db6-ee95f6f973ba (37.4KB), __origin__/https:/tetriss22.github.io/227a0f4c-6e1b-471c-86c7-f190b4b1a5fd (41.0KB), __origin__/https:/tetriss22.github.io/268038a6-b8ec-4005-9dd9-2205a57a51c7 (26.3KB), __origin__/https:/tetriss22.github.io/2aa6b6c9-56b4-45d4-96ee-b82dc8e81e27 (0.6KB), __origin__/https:/tetriss22.github.io/2bb3a807-7153-4788-97f3-5808bed31ea7 (35.2KB), __origin__/https:/tetriss22.github.io/2c699103-c20a-4703-9039-41b15097b245 (13.6KB), __origin__/https:/tetriss22.github.io/2db46a8e-4e59-45aa-9252-db9b5ef76dbf (112.5KB), __origin__/https:/tetriss22.github.io/3140f3bb-b4da-4f7e-a1c6-fb57753f09a1 (21.9KB), __origin__/https:/tetriss22.github.io/328abbff-4347-4a0d-8b18-a59d21d010c2 (6.1KB), __origin__/https:/tetriss22.github.io/4116b1e8-1372-4f9d-9a7e-b05d00fa528c (10.0KB), __origin__/https:/tetriss22.github.io/47fbf458-b5fb-42bc-9ee4-0b118baf3c7d (4.3KB), __origin__/https:/tetriss22.github.io/493b5b85-d6d7-461b-9c1f-fb70f15bd122 (8.9KB), __origin__/https:/tetriss22.github.io/4981389a-bcae-412f-bc17-8e37b15038cc (39.1KB), __origin__/https:/tetriss22.github.io/4d30d714-c065-41a5-bebe-c1eb5dc3d9b8 (5.1KB), __origin__/https:/tetriss22.github.io/55588ca5-baa2-4af0-965b-4d6d26485685 (14.2KB), __origin__/https:/tetriss22.github.io/5e2403f0-436f-43e4-b020-24f79da7d05f (32.2KB), __origin__/https:/tetriss22.github.io/6058c45c-5119-4fde-8ddf-318dedaca89f (4.0KB), __origin__/https:/tetriss22.github.io/65327928-75bd-41ce-814c-d48c01fa7778 (33.7KB), __origin__/https:/tetriss22.github.io/6fb500a0-c8df-48a6-a88c-2561a1873fcd (10.4KB), __origin__/https:/tetriss22.github.io/702a3bfc-4647-4dd9-9921-c333640b083d (25.5KB), __origin__/https:/tetriss22.github.io/755d62da-2fcb-45e8-a1a5-2ee15f175319 (51.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const rr = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.random() * a.length | 0];
+7: const SPACES = { out: { len: 0.7, decay: 5.5, dark: 0.55, wet: 0.1, taps: 0 }, in: { len: 1.0, decay: 4.2, dark: 0.35, wet: 0.24, taps: 4
+8: const DMIN = [587.3, 698.5, 784, 880, 1046.5, 1174.7, 1396.9];
+9: const CHORDS = [[146.8, 174.6, 220], [116.5, 174.6, 233.1], [98, 146.8, 233.1], [110, 138.6, 164.8]]; // Dm, Bb, Gm, A
+11: export class AudioEngine {
+29:     const mk = (sec, f) => { const b = c.createBuffer(1, Math.floor(sr * sec), sr), d = b.getChannelData(0); f(d); return b; };
+38:       const v = { inp: c.createGain(), lp: c.createBiquadFilter(), pan: c.createPanner(), wet: c.createGain(), end: 0, pri: 0, sg: null,
+94:     const loop = (n, ft, f, q, out) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = t
+120:     const PAT = [1, 0.62, 0.88, 0.55, 0.95, 0.7, 0.82, 0.58]; let lp = 0;
+139:       const mkN = (n, ft, f, q) => { const s2 = c.createBufferSource(); s2.buffer = this.buf[n]; s2.loop = true; const fl = c.createBiq
+221: export const RECIPES = {
+291: export const audio = {
+7: const FACES = [
+10: const QUAD = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+13: export class Batch {
+98: export const col = {
+12: export const rimU = { value: 0 };
+13: export function addRim(m, k = 1) {
+18: export const mk = (c, r = 0.85, m = 0, e = 0, ec = c) => { const mt = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness
+19: export const G = {
+23: export function pt(parent, geo, mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+26: const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
+27: export const FLOOR_H = 3.46, UG_Y = -4.76; export const floorY = (f) => f === 2 ? UG_Y : f * FLOOR_H;
+31: const ZDRV = { idle: 'Idle', walk: 'Walk', run: 'Run', attack: 'Punch', hit: 'RecieveHit', death: 'Death' };
+32: const DEFS = {
+40: const SRC = 'chars/Casual2_Male.gltf';
+41: const R = (s) => s.replace('Left', 'Right').replace(/^L(Arm|Leg|Thigh|Calf|Foot)/, 'R$1').replace(/^L_/, 'R_').replace(/L$/, 'R');
+42: const CAN = { Hips: ['Hips', 'Pelvis', 'Hip'], Abdomen: ['Spine', 'Spine01', 'Spine1', 'Abdomen'], Torso: ['Spine2', 'Spine02', 'Torso']
+45: const ORDER = Object.keys(CAN), CHILD = { UpperArmL: 'LowerArmL', LowerArmL: 'FistL', UpperLegL: 'LowerLegL', LowerLegL: 'FootL', UpperA
+46: const AFROM = { FistL: 'LowerArmL', FistR: 'LowerArmR', FootL: 'LowerLegL', FootR: 'LowerLegR' };
+47: const norm = (n) => n.replace(/^mixamorig:?/, '').replace(/^Base_?Human/, '').replace(/^CC_Base_/, '').replace(/_\d+$/, '');
+49: const lib = {}, cache = {};
+50: export async function loadChars() {
+55: function collect(scene) {
+62: function bindPose(meshes, b, all, root) {
+67: function facingYaw(b, root) { root.updateMatrixWorld(true); const l = b.UpperArmL.getWorldPosition(V()).sub(b.UpperArmR.getWorldPosition
+68: function restOf(b, root) {
+72:   const pos = {}; for (const k of ORDER) if (b[k]) pos[k] = b[k].getWorldPosition(V());
+76: function makeDriver() {
+79:   const d = { wrap, bones, mixer: new THREE.AnimationMixer(scene), acts: {} };
+85: export function makeRig(key, opt = {}) {
+102:   const r = { key, def, root, inner, scene, bones, all, mats, meshes, mixer: new THREE.AnimationMixer(scene), acts: {}, act: null, sys:
+115: function retarget(r) {
+125: function lockHips(r) { // remove root motion of the model's own clips
+130: export function play(r, state, { once = false, clamp = false, ts = 1, fade = 0.18 } = {}) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1188 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+3: 
+--- [js/audio.js] (302 lines, skipped 0 minified lines) ---
+1: // DEAD SUMMER audio: everything is synthesized with the Web Audio API (no sample files).
+2: // master -> compressor -> limiter -> soft clip -> out; buses: music / ambience / sfx; one convolver reverb whose
+3: // procedurally generated impulse response is swapped for outdoors / buildings / subway.
+4: // World sounds go through a fixed pool of 24 positional voices (panner + distance low-pass + reverb send).
+5: const rr = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.random() * a.length | 0];
+6: const NV = 24;
+7: const SPACES = { out: { len: 0.7, decay: 5.5, dark: 0.55, wet: 0.1, taps: 0 }, in: { len: 1.0, decay: 4.2, dark: 0.35, wet: 0.24, taps: 4 }, sub: { len: 3.4, decay: 1.5, dark: 0.25, wet: 0.5, taps: 7 } };
+8: const DMIN = [587.3, 698.5, 784, 880, 1046.5, 1174.7, 1396.9];
+9: const CHORDS = [[146.8, 174.6, 220], [116.5, 174.6, 233.1], [98, 146.8, 233.1], [110, 138.6, 164.8]]; // Dm, Bb, Gm, A
+10: 
+11: export class AudioEngine {
+12:   constructor(ctx) {
+13:     const c = this.ctx = ctx, sr = c.sampleRate; this.t0 = 0; this.offline = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext; this.vol = 0.8; this.muted = false;
+14:     this.master = c.createGain(); this.master.gain.value = this.vol;
+15:     // glue compressor with a slow attack (Chrome's compressor crushes fast noisy transients), then a soft-knee clipper as the brick wall:
+16:     // linear up to 0.6, saturates smoothly toward 0.98 for anything hotter (input range ±2) -> the output can never clip
+17:     const comp = c.createDynamicsCompressor(); comp.threshold.value = -6; comp.knee.value = 10; comp.ratio.value = 2.5; comp.attack.value = 0.03; comp.release.value = 0.3;
+18:     const pre = c.createGain(), post = c.createGain()
+... [digest truncated at 8.2 KB]

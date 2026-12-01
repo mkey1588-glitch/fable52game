@@ -1,0 +1,107 @@
+=== CODE DIGEST: arcfall-artillery-ho7odp ===
+Files: 51 | Total Bytes: 995365 (972.0 KB) | Lines: 4704 | Minified: false
+Engines: Cannon.js, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=true, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (26.3KB), icons/apple-touch-icon.png (1.7KB), js/01-core.js (18.9KB), js/02-world.js (21.4KB), js/03-play.js (55.3KB), js/04-meta.js (28.4KB), js/05-online.js (37.9KB), js/06-sim.js (13.9KB), js/07-draw.js (68.8KB), js/08-content.js (32.5KB), js/09-zh.js (49.3KB), js/10-ui.js (32.0KB), js/11-social.js (15.8KB), manifest.webmanifest (0.6KB), sprites/anchor.webp (26.2KB), sprites/bulwark.webp (25.1KB), sprites/cinder.webp (26.0KB), sprites/comet.webp (25.1KB), sprites/delver.webp (25.6KB), sprites/echo.webp (29.2KB), sprites/glacier.webp (20.6KB), sprites/leech.webp (24.6KB), sprites/magnet.webp (29.6KB), sprites/mason.webp (30.0KB), sprites/mirage.webp (27.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: const TEAM=['#ff8a3d','#3db4ff'],OL='#1d2145';
+7: const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+14: const rand=(a,b)=>a+Math.random()*(b-a);
+15: const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+16: const gauss=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*0.87;
+17: const isSolid=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&solid[(y|0)*W+(x|0)]===1;
+18: const FONT=(px,w)=>(w||600)+' '+px+'px "Baloo 2","Trebuchet MS",system-ui,sans-serif';
+20: const VEH={
+100: const ECON={perDmg:1/8,ko:75,base:200,win:75,behind:0}; /* tuned with tools/sim/econ.sh: round winners no longer snowball */
+101: const SHOP=[
+113: const SPARK={cinder:'#ffd93c',tidal:'#8fdcff',comet:'#ffe14a',mirage:'#ff9ab0',zephyr:'#9fefff',volt:'#fff9b0',glacier:'#eafaff',vortex
+114: const TELE={name:'Teleport',tele:true,item:'tele',wind:1,delay:600,dmg:0,crater:0,blast:0};
+115: const held={left:false,right:false,up:false,down:false,fire:false};
+117: const NET={on:false,host:false,me:0,myTeam:0,conn:null,peer:null,code:'',players:[],heldBy:{},heldAtBy:{},remote:false,seeding:false,mu
+122: const heldAt={};
+128: function initAudio(){if(AC)return;try{const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}catch(e){AC=null;}}
+129: function tone(f1,f2,dur,type,vol){if(NET.seeding)return;netSound('tone',[f1,f2,dur,type,vol]);if(!AC||muted)return;try{const o=AC.creat
+130: function noise(dur,vol,cut){if(NET.seeding)return;netSound('noise',[dur,vol,cut]);if(!AC||muted)return;try{const n=Math.floor(AC.sample
+131: const sfx={
+163: const MUS={meadow:{root:261.6,sc:[0,2,4,7,9],bpm:112,wave:'triangle'},frost:{root:220,sc:[0,2,3,7,8],bpm:92,wave:'sine'},dunes:{root:29
+164: function stopMusic(){if(musT){clearInterval(musT);musT=null;}}
+165: function startMusic(key){
+5: const SHAPES={rolling:'Rolling Hills',twin:'Twin Isles',peak:'High Peak',shattered:'Shattered',bridge:'The Bridge',canyon:'The Canyon'};
+6: const THEMES={
+30: function slab(x0,x1,topF,botF,tl,tr,tw){
+38: function buildShape(shape){
+40:   const roll=(x,amp)=>Math.sin(x*.006+a)*62*amp+Math.sin(x*.017+b)*30*amp+Math.sin(x*.043+c)*9;
+41:   const under=(x,t)=>t+120+Math.sin(x*.011+d)*34+Math.sin(x*.05+a)*8;
+77: function decor(g,kind,x,y){
+78:   const out=(w)=>{g.strokeStyle=OL;g.lineWidth=w||1.2;g.lineJoin='round';g.stroke();};
+89:     const body=()=>{g.beginPath();g.moveTo(x,y+1);g.lineTo(x,y-h);g.moveTo(x,y-h*.45);g.lineTo(x+5,y-h*.45);g.lineTo(x+5,y-h*.8);g.moveT
+98: function paintSlab(sl){
+101:   const line=(arr,off)=>{g.beginPath();g.moveTo(x0,arr[x0]+off);for(let x=x0+1;x<x1;x++)g.lineTo(x,arr[x]+off);g.stroke();};
+120: function genTerrain(shape){
+129: function rebuildFace(r){
+133: function rebuildFace0(){
+142: function buildVignette(){
+145: function buildClouds(){
+151: function paintBackground(){
+161:   const hill=(g,base,amp,f,c)=>{g.clearRect(0,0,W,H);const p=rand(0,6.28),Y=x=>base+Math.sin(x*f+p)*amp+Math.sin(x*f*2.3+p*1.7)*amp*.35
+167: const FARCV=mk(W,H),RIDGE=[mk(W,H),mk(W,H),mk(W,H)];
+169: function paintFar(T){
+171:   const grad=(y0,y1)=>{const r=g.createLinearGradient(0,y0,0,y1);r.addColorStop(0,F.c[0]);r.addColorStop(1,F.c[1]);return r;};
+207: function layerXf(g,f){
+212: function initAmbient(){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2816 readable lines]
+--- [index.html] (139 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6: <title>Arcfall Artillery</title>
+7: <link rel="manifest" href="manifest.webmanifest">
+8: <meta name="theme-color" content="#1d2145">
+9: <meta name="mobile-web-app-capable" content="yes">
+10: <meta name="apple-mobile-web-app-capable" content="yes">
+11: <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+12: <meta name="apple-mobile-web-app-title" content="Arcfall">
+13: <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+14: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238fdcff'/%3E%3Cpath d='M8 50 Q32 2 56 38' fill='none' stroke='%231d2145' stroke-width='9' stroke-linecap='round' stroke-dasharray='1 11'/%3E%3Ccircle cx='50' cy='40' r='10' fill='%23ff8a3d' stroke='%231d2145' stroke-width='4'/%3E%3Cpath d='M0 56 Q32 48 64 56 V64 H0Z' fill='%235fe0a0' stroke='%231d2145' stroke-width='3'/%3E%3C/svg%3E">
+15: <link rel="preconnect" href="https://fonts.googleapis.com">
+16: <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+17: <link rel="stylesheet" href="style.css?v=aec99d6051">
+18: </head>
+19: <body>
+20: <canvas id="amb" width="48" height="24" aria-hidden="true"></canvas>
+21: <div id="app">
+22:   <header>
+23:     <h1>ARC<span>FALL</span></h1>
+24:     <button class="ghost" id="btnMenu" type="button">Home</button>
+25:     <button class="ghost" id="btnHelp" type="button">How to play</button>
+26:     <span class="pill coin"><b id="coinN">0</b> coins</span>
+27:     <button class="ghost" id="btnSound" type="button">Sound on</button>
+28:     <button class="ghost" id="btnMusic" type="button">Music on</button>
+29:     <button class="ghost" id="btnGfx" type="button">Effects auto</button>
+30:     <button class="ghost" id="btnLang" type="button" title="中文 / English">中文</button>
+31:     <div id="who"></div>
+32:   </header>
+33:   <p id="rotHint" class="rothint">Turn your phone sideways for a bigger battlefield.</p>
+34:   <div id="stage"><canvas id="c" width="1280" height="640"></canvas><div id="chatFeed" class="chatfeed" data-notr="1"></div><div id="chatBar" class="chatbar hidden"><input id="chatIn" maxlength="100" placeholder="Say something… (Enter to send)" autocomplete="off" aria-label="Chat message"><button class="btn" id="chatSendB" type="button">Send</button></div>
+35:     <div id="coach" class="coach hidden" aria-live="polite">
+36:       <div class="cdots" id="coachDots"></div>
+37:       <b id="coachT"></b><p id="coachP"></p>
+38:       <div class="crow"><button class="btn" id="coachNext" type="button">Next</button><button class="ghost" id="coachSkip" type="button">Skip tutorial</button></div>
+39:     </div>
+40:   </div>
+41:   <!-- touch controls for phones on their side (shown by style.css when body.touch and landscape) -->
+42:   <div id="tui" class="tui" aria-label="Touch controls">
+43:     <div class="tstick" id="tStick"><span class="thint">walk · angle</span><div class="tknob" id="tKnob"></div></div>
+44:     <div class="taim" id="tAim" aria-label="Slide to fine-tune the angle"><b>▲</b><span>ANGLE</span><b>▼</b></div>
+45:     <button class="tshot" id="tS0" type="button"></button>
+46:     <button class="tshot" id="tS1" type="button"></button>
+47:     <button class="tshot" id="tS2" type="button"></button>
+48:     <button class="tfire" id="tFire" type="button"><span id="tFireT">FIRE</span></button>
+49:     <div class="titems" id="tItemsBar" aria-label="Items"></div>
+5
+... [digest truncated at 8.2 KB]

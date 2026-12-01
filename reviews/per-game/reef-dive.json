@@ -1,0 +1,53 @@
+{
+  "slug": "reef-dive",
+  "title": "Reef Dive",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅镜像Wavedash门户外壳且SvelteKit入口404，实测卡在0%黑屏加载。",
+  "codeReview": {
+    "architecture": "镜像共 244 个有效文件（约 3.47 MB，已压缩混淆），实际主体是游戏发行平台 Wavedash 的 SvelteKit 网站外壳（`index.html` 102.9 KB 与 `reef-dive` 131 KB 网页壳），内嵌 `import('/_wvd/immutable/entry/start.B5QVtd9B.js')` 与节点路由系统。虽然元数据标注其底层使用了 Three.js、Rapier 物理、WebGPU 与 Web Audio API，但本地环境中连带平台初始化入口在内未能完成启动。",
+    "strengths": [
+      "抓取到了部分 Wavedash 前端 chunk 与样式表（如 `0.CGd8olpj.css`、`GamePlayer.ovSO4TME.css`）及基础音频/字体资源。",
+      "平台外壳具备较规范的元数据与成就/排行榜页面骨架。"
+    ],
+    "issues": [
+      "入口模块缺失阻断启动：本地试玩直接因 `/_wvd/immutable/entry/start.B5QVtd9B.js` 动态导入失败抛出 `pageError`，同时 `/_wvd/immutable/entry/payload.CTSFDgMl.js` 与 `/_wvd/immutable/chunks/_pTwTsog.js` 返回 404，导致整个游戏加载器完全停摆。",
+      "镜像仅停留在平台外壳层，未能还原出可脱离 Wavedash 登录体系独立运行的潜水游戏包；且静态检测 `dtClamp=false`、`fixedStep=false`、`disposeCount=0`、`dprClamp=false`、`resize=false`。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `playable_with_warnings`（外壳页面 63 FPS、`pixelDiffPct=58.93%`、`nonBlankPct=42.85%`），触发 1 条 404 控制台报错与 1 条致命 `pageError`（SvelteKit `start.B5QVtd9B.js` 加载失败），画面变化仅因脚本自动向下滚动页面，游戏引擎从未启动。",
+    "visualAndHud": "实测截图 `01_initial.png` 清晰显示：Wavedash 白底侧边栏右侧是一块巨大的纯黑画布区域，中央仅显示灰白色文字 `Starting Reef Dive...` 与停在 `0%` 的空进度条；`02_active.png` 显示页面向下滚动露出 `Overview` 文本描述（`One tank of air, one speargun...`），上方游戏窗口仍为黑屏。",
+    "gameplayAndFeel": "因为加载进度条自始至终停留在 0%，本地环境无法进入水下珊瑚礁场景，也无法体验鱼叉捕鱼、潜艇声呐与氧气管理等任何玩法。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "排查并补齐缺失的 SvelteKit 入口模块（`start.B5QVtd9B.js`、`payload.CTSFDgMl.js`、`_pTwTsog.js`）及实际的游戏嵌入帧资源（如 `/embed/games/reef-dive` 背后的真实静态包）。",
+      "修复本地服务器路径映射（将 `__origin__/_wvd` 正确挂载至根路径 `/_wvd`），避免动态 `import()` 404 导致黑屏。"
+    ],
+    "midTermP1": [
+      "剥离 Wavedash 账号存档、成就与排行榜等在线依赖，为离线单机体验提供 `localStorage` 存盘与快速启动通道。",
+      "在加载界面增加失败资源诊断提示与重试机制，避免用户面对 0% 黑屏无从判断。"
+    ],
+    "longTermP2": [
+      "将游戏核心（Three.js + Rapier）与发行平台 SDK 解耦，输出可自托管的单包构建产物。"
+    ]
+  }
+}

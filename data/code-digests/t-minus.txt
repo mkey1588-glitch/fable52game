@@ -1,0 +1,52 @@
+=== CODE DIGEST: t-minus ===
+Files: 16 | Total Bytes: 2380713 (2324.9 KB) | Lines: 131 | Minified: true
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=true, cam=true, innerHTML=2, eval=false
+File Tree (top 25): index.html (1.3KB), assets/FacilityArt-D6esZpfz.js (11.1KB), assets/index-CCeKj8WS.css (169.3KB), assets/index-CdkMn2aD.js (546.4KB), assets/Station-3JdTv02O.js (129.8KB), assets/Station-B-BWN-ke.js (83.0KB), assets/Station-DbRe4BEO.js (17.1KB), assets/Station-DjK7PXIk.js (29.0KB), assets/title-earth-HXz_59q4.webp (102.4KB), favicon.svg (0.5KB), fonts/fonts.css (0.8KB), fonts/google-1.ttf (140.5KB), fonts/google-2.ttf (140.5KB), fonts/google-3.ttf (317.2KB), fonts/google-4.ttf (317.7KB), fonts/google-5.ttf (318.4KB)
+
+--- CODE SLICES ---
+[Slice lines 0..84 of 84 readable lines]
+--- [index.html] (25 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <title>T-Minus</title>
+7:     <meta name="description" content="A cooperative space mission game for four players: plan a spacecraft, research technology, procure parts and negotiate support." />
+8:     <meta name="theme-color" content="#080e19" />
+9:     <meta property="og:title" content="T-Minus" />
+10:     <meta property="og:description" content="Four players. One mission. Coordinate design, research, procurement and partnerships." />
+11:     <meta property="og:type" content="website" />
+12:     <meta property="og:url" content="https://missioncontrol.dractec.com/" />
+13:     <meta property="og:image" content="https://missioncontrol.dractec.com/social-title.webp" />
+14:     <meta property="og:image:alt" content="AI-generated Earth and satellite artwork for T-Minus." />
+15:     <meta name="twitter:card" content="summary_large_image" />
+16:     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+17:     <link rel="stylesheet" href="/fonts/fonts.css" />
+18:     <script type="module" crossorigin src="/assets/index-CdkMn2aD.js"></script>
+19:     <link rel="stylesheet" crossorigin href="/assets/index-CCeKj8WS.css">
+20:   </head>
+21:   <body>
+22:     <div id="app"></div>
+23:   </body>
+24: </html>
+25: 
+--- [assets/FacilityArt-D6esZpfz.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [assets/index-CdkMn2aD.js] (45 lines, skipped 6 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Station-B-BWN-ke.js","assets/FacilityArt-D6esZpfz.js","assets/Station-DbRe4BEO.js"])))=>i.map(i=>d[i]);
+5: `).map(r=>r.trim())},t.splitSections=function(n){return n.split(`
+6: m=`).map((s,a)=>(a>0?"m="+s:s).trim()+`\r
+7: `)},t.getDescription=function(n){const r=t.splitSections(n);return r&&r[0]},t.getMediaSections=function(n){const r=t.splitSections(n);return r.shift(),r},t.matchPrefix=function(n,r){return t.splitLines(n).filter(s=>s.indexOf(r)===0)},t.parseCandidate=function(n){let r;n.indexOf("a=candidate:")===0?r=n.substring(12).split(" "):r=n.substring(10).split(" ");const s={foundation:r[0],component:{1:"rtp",2:"rtcp"}[r[1]]||r[1],protocol:r[2].toLowerCase(),priority:parseInt(r[3],10),ip:r[4],address:r[4],port:parseInt(r[5],10),type:r[7]};for(let a=8;a<r.length;a+=2)switch(r[a]){case"raddr":s.relatedAddress=r[a+1];break;case"rport":s.relatedPort=parseInt(r[a+1],10);break;case"tcptype":s.tcpType=r[a+1];break;case"ufrag":s.ufrag=r[a+1],s.usernameFragment=r[a+1];break;default:s[r[a]]===void 0&&(s[r[a]]=r[a+1]);break}return s},t.writeCandidate=function(n){const r=[];r.push(n.foundation);const s=n.component;s==="rtp"?r.push(1):s==="rtcp"?r.push(2):r.push(s),r.push(n.protocol.toUpperCase()),r.push(n.priority),r.push(n.address||n.ip),r.push(n.port);const a=n.type;return r.push("typ"),r.push(a),a!=="host"&&n.relatedAddress&&n.relatedPort!==void 0&&(r.push("raddr"),r.push(n.relatedAddress),r.push("rport"),r.push(n.relatedPort)),n.tcpType&&n.protocol.toLowerCase()==="tcp"&&(r.push("tcptype"),r.push(n.tcpType)),(n.usernameFragment||n.ufrag)&&(r.push("ufrag"),r.push(n.usernameFragment||n.ufrag)),"candidate:"+r.join(" ")},t.parseIceOptions=function(n){return n.substring(14).split(" ")},t.parseRtpMap=function(n){let r=n.substring(9).split(" ");const s={payloadType:parseInt(r.shift(),10)};return r=r[0].split("/"),s.name=r[0],s.clockRate=parseInt(r[1],10),s.channels=r.length===3?parseInt(r[2],10):1,s.numChannels=s.channels,s},t.writeRtpMap=function(n){let r=n.payloadType;n.preferredPayloadType!==void 0&&(r=n.preferredPayloadType);const s=n.channels||n.numChannels||1;return"a=rtpmap:"+r+" "+n.name+"/"+n.clockRate+(s!==1?"/"+s:"")+`\r
+8: `},t.parseExtmap=function(n){const r=n.substring(9).split(" ");return{id:parseInt(r[0],10),direction:r[0].indexOf("/")>0?r[0].split("/")[1]:"sendrecv",uri:r[1],attributes:r.slice(2).join(" ")}},t.writeExtmap=function(n){return"a=extmap:"+(n.id||n.preferredId)+(n.direction&&n.direction!=="sendrecv"?"/"+n.direction:"")+" "+n.uri+(n.attributes?" "+n.attributes:"")+`\r
+9: `},t.parseFmtp=function(n){const r={},s=n.substring(n.indexOf(" ")+1).split(";");for(let a=0;a<s.length;a++){const[i,...o]=s[a].trim().split("=");r[i.trim()]=o.length?o.join("="):void 0}return r},t.writeFmtp=function(n){let r="",s=n.payloadType;if(n.preferredPayloadType!==void 0&&(s=n.preferredPayloadType),n.parameters&&Object.keys(n.parameters).length){const a=[];Object.keys(n.parameters).forEach(i=>{n.parameters[i]!==void 0?a.push(i+"="+n.parameters[i]):a.push(i)}),r+="a=fmtp:"+s+" "+a.join(";")+`\r
+10: `}return r},t.parseRtcpFb=function(n){const r=n.substring(n.indexOf(" ")+1).split(" ");return{type:r.shift(),parameter:r.join(" ")}},t.writeRtcpFb=function(n){let r="",s=n.payloadType;return n.preferredPayloadType!==void 0&&(s=n.preferredPayloadType),n.rtcpFeedback&&n.rtcpFeedback.length&&n.rtcpFeedback.forEach(a=>{r+="a=rtcp-fb:"+s+" "+a.type+(a.parameter&&a.parameter.length?" "+a.parameter:"")+`\r
+11: `}),r},t.parseSsrcMedia=function(n){const r=n.indexOf(" "),s={ssrc:parseInt(n.substring(7,r),10)},a=n.indexOf(":",r);return a>-1?(s.attribute=n.substring(r+1,a),s.value=n.substring(a+1)):s.attribute=n.substring(r+1),s},t.parseSsrcGroup=function(n){const r=n.substring(13).split(" ");return{semantics:r.shift(),ssrcs:r.map(s=>parseInt(s,10))}},t.getMid=function(n){const r=t.matchPrefix(n,"a=mid:")[0];if(r)return r.substring(6)},t.parseFingerprint=function(n){const r=n.substring(14).split(" ");return{algorithm:r[0].toLowerCase(),value:r[1].toUpperCase()}},t.getDtlsParameters=function(n,r){return{role:"auto",fingerprints:t.matchPrefix(n+r,"a=fingerprint:").map(t.parseFingerprint)}},t.writeDtlsParameters=function(n,r){let s="a=setup:"+r+`\r
+12: `;return n.fingerprints.forEach(a=>{s+="a=fingerprint:"+a.algorithm+" "+a.value+`\r
+13: `}),s},t.parseCryptoLine=function(n){const r=n.substring(9).split(" ");return{tag:parseInt(r[0],10),cryptoSuite:r[1],keyParams:r[2],sessionParams:r.slice(3)}},t.writeCryptoLine=function(n){return"a=crypto:"+n.tag+" "+n.cryptoSuite+" "+(typeof n.keyParams=="object"?t.writeCryptoKeyParams(n.keyParams):n.keyParams)+(n.sessionParams?" "+n.sessionParams.join(" "):"")+`\r
+14: `},t.parseCryptoKeyParams=function(n){if(n.indexOf("inline:")!==0)return null;const r=n.substring(7).split("|");return{keyMethod:"inline",keySalt:r[0],lifeTime:r[1],mkiValue:r[2]?r[2].split(":")[0]:void 0,mkiLength:r[2]?r[2].split(":")[1]:void 0}},t.writeCryptoKeyParams=function(n){return n.keyMethod+":"+n.keySalt+(n.lifeTime?"|"+n.lifeTime:"")+(n.mkiValue&&n.mkiLength?"|"+n.mkiValue+":"+n.mkiLength:"")},t.getCryptoParameters=function(n,r){return t.matchPrefix(n+r,"a=crypto:").map(t.parseCryptoLine)},t.getIceParameters=function(n,r){const s=t.matchPrefix(n+r,"a=ice-ufrag:")[0],a=t.matchPrefix(n+r,"a=ice-pwd:")[0];return s&&a?{usernameFragment:s.substring(12),password:a.substring(10)}:null},t.writeIceParameters=function(n){let r="a=ice-ufrag:"+n.usernameFragment+`\r
+15: a=ice-pwd:`+n.password+`\r
+16: `;return n.iceLite&&(r+=`a=ice-lite\r
+17: `),r},t.
+... [digest truncated at 8.2 KB]

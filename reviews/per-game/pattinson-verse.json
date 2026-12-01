@@ -1,0 +1,55 @@
+{
+  "slug": "pattinson-verse",
+  "title": "Pattinson-Verse",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "以罗伯特·帕丁森六重银幕宇宙串联的 3D 跑酷射击清版街机，Shader 实时换装与场景波纹转场极具巧思。",
+  "codeReview": {
+    "architecture": "全作由 index.html（177.3KB，1820行）与 three.min.js（654.2KB）构成，代码结构紧凑可读。worlds 配置表驱动六个风格迥异的宇宙关卡（皇家赌场/邦德、哥谭/蝙蝠侠、霍格沃茨/塞德里克、福克斯/爱德华、厄拉科斯/斯赛特尔与大沙虫、多重宇宙汇流终局 Boss）。美术完全程序化生成：使用 Canvas 2D 绘制各宇宙天际线（art、city、castle、tower）及砖石/哥特窗花/立面纹理（stonework、gothicWindow、facade），并通过 Three.js onBeforeCompile 注入自定义 GLSL 实现角色服饰渐变切换（morphMaterial、dressWave）与全屏波浪式场景擦除转场（filmMat、sceneWave）。",
+    "strengths": [
+      "无缝跨宇宙转场演出惊艳：dressWave 与 sceneWave 通过着色器裁剪平面与法线扰动在跑动中实时完成人物造型、光影雾效与建筑街道的平滑切换。",
+      "战斗视觉反馈丰富：利用 InstancedMesh 实现冲刺残影（exposures）、速度线（speedLines）、厄拉科斯沙虫破土（wormScene）与六套差异化被动/专属技能（如子弹时间、护甲减伤、追踪魔咒、吸血续航、护盾挡弹）。",
+      "集成基于 Web Audio API 的动态节拍配乐系统（music、tone、hiss）及帧率采样自适应画质（sampleQuality），同时提供触控与键鼠完整操作。"
+    ],
+    "issues": [
+      "静态分析提示 hasResizeHandler=false，实查代码可见其将 dimensions() 尺寸同步置于 frame() 每帧循环内执行，若触发频繁布局查询存在轻微冗余开销。",
+      "缺少 localStorage 本地高分或关卡解锁持久化（hasLocalStorage=false），且多场景几何体与材质常驻内存（disposeCount=1）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，稳定维持 61 FPS，像素变化率 pixelDiffPct 达 86.57%，非空白率 99.58%，全程 0 控制台报错、0 页面异常、0 本地 404。",
+    "visualAndHud": "01_initial.png 的“MI6 ARCADE”任务简报大厅极具谍战街机质感，右侧 3D 低多边形邦德立绘与大本钟剪影搭配底部 6 张风格化宇宙路线卡一目了然；02_active.png 进入第一关“CASINO ROYALE”，低多边形街道、Casino 霓虹标牌、爆炸红桶、碎片收集物与敌人红色激光瞄准线层次分明，四角战术 HUD（血量/碎片/分数、左下方当前身份技能、右下方专精与闪避键位）清晰无遮挡。",
+    "gameplayAndFeel": "WASD 在纵深长廊中走位躲避激光与掩体障碍，鼠标指向即可触发射击与技能释放，配合完美闪避（perfectEvade）与高爆油桶引爆，节奏紧凑且每约 10 秒切换身份机制的设计持续刷新新鲜感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 dimensions() 视口尺寸测量迁移至节流后的 window resize 事件监听器，避免每帧无意义执行 DOM 尺寸检查。",
+      "引入 localStorage 记录最高分数、通关耗时与已解锁宇宙卡片，提升反复刷榜动力。"
+    ],
+    "midTermP1": [
+      "增加独立选关或“无尽汇流模式”，允许玩家在通关后直接重温特定角色宇宙（如哥谭或厄拉科斯沙虫战）。",
+      "为各宇宙专属技能（RMB/E）增加冷却倒计时圆环或充能数字，让技能释放节奏更精准。"
+    ],
+    "longTermP2": [
+      "深化每个宇宙的专属关卡机制与互动机关（如霍格沃茨可破坏魔法屏障、厄拉科斯沙虫吞噬时机博弈）。",
+      "对未激活宇宙的材质缓存与网格资源进行按需生命周期管理，进一步压低长期运行内存占用。"
+    ]
+  }
+}

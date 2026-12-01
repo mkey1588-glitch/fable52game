@@ -1,0 +1,49 @@
+{
+  "slug": "highline",
+  "title": "HIGHLINE — A Rooftop Run at Golden Hour",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "GLSL", "glTF / Draco", "HDRI", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "工程与手感俱佳的第一人称 3D 跑酷标杆，黄金时刻光影与 120Hz 物理表现突出。",
+  "codeReview": {
+    "architecture": "项目共 125 个文件（67,677 行，约 30.7 MB，未混淆 ES 模块架构），基于 Three.js r170 与 Draco WASM 解码器构建，模块划分高度清晰：main.js 负责启动预编译（R.renderer.compile）、config.js 集中管理 PHYS/MOVE/CAM 调参常量、physics.js 实现空间网格宽相碰撞（CELL=8 的 CollisionWorld 与单轴斜坡 addRamp）、player.js 维护 120Hz 固定步长（PHYS.fixedDt=1/120）跑酷状态机、renderer.js 注入自定义高度雾与黄金时刻后处理链、arms.js 使用独立叠加场景与双骨骼 IK 渲染第一人称手臂以彻底避免穿墙、audio.js 全程使用 Web Audio API 合成环境风声与动态配乐。",
+    "strengths": [
+      "移动与物理调校严谨：player.js 实现土狼时间（0.12s）、跳跃输入缓冲（0.12s）、可变按住跳高（jumpHoldTime: 0.2）、蹬墙跑、攀爬、翻越、斜坡滑铲加速与 GhostRunner/GhostRecorder 最佳成绩幽灵回放（持久化于 localStorage 的 highline.v1）。",
+      "渲染管线极具质感：renderer.js 覆写 THREE.ShaderChunk.fog_fragment 实现指数高度雾（hb=0.042, ha=0.02）与太阳方向散射高光，串联 EffectComposer、UnrealBloomPass、OutputPass 与自定义 FinalShader（径向速度模糊+色散、速度线、冷暖调色与暗角），并在首帧前预编译着色器防卡顿。",
+      "全流程程序化音频：AudioEngine 构建 DynamicsCompressor 主控总线、脉冲响应卷积混响（makeImpulse），将白/布朗噪声风声滤波器频率实时绑定玩家速度（this.wind.bp.frequency）。"
+    ],
+    "issues": [
+      "缺少标签页失焦自动暂停（visibilityPause=false）与快捷键静音开关（hasMuteToggle=false），切屏时计时与物理状态依赖 Pointer Lock 退出被动触发。",
+      "桌面端 Pointer Lock 强依赖且完全无触控支持（hasTouchSupport=false）；30.7 MB 资源包（含 2K HDRI belfast_sunset_puresky_2k.hdr 与多套 PBR 贴图及 glTF）配合全屏 Bloom 与 8 采样径向模糊后处理，在无头软渲染下帧率降至 44 FPS。",
+      "静态下载清单存在 11 条 src/assets/... 路径解析 404（实际运行时已被 104 个 rescuedAssets 兜底补齐，本地运行无 404）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态为 playable，1280x720 分辨率下测得 44 FPS，像素变化率 pixelDiffPct 达 97.69%，Console Errors、Page Errors 与运行时 Local 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示居中半透明暗色启动卡与橙色顶边装饰，键位徽章与 CLICK TO PLAY 提示清晰，背景可见夕阳屋顶剪影；02_active.png 中 2K HDRI 黄金时刻天空、PBR 混凝土屋面、外机模型（exterior_aircon_unit.glb）长投影及橙色跑酷引导线与光柱检查点层次分明，顶部居中计时器（0:01.34、CHECKPOINT 0 / 10）、右上角 FALLS 0 与底部 0 km/h 速度条可读性极佳。",
+    "gameplayAndFeel": "从起跑加速、滑铲、蹬墙跑到滑索抓握的节奏衔接紧凑，两条可选捷径与检查点分段计时（bestSplits）极大提升了速通重玩价值；因依赖鼠标锁定与 WASD/Space/Shift/C/E 组合键，仅适合桌面键鼠玩家。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 src/main.js 补充 document visibilitychange 监听，页面隐藏时强制暂停计时器与音乐总线并重置输入状态。",
+      "为 AudioEngine 与 UI 增加 M 键快捷静音切换及 HUD 状态提示，避免每次调音量必须打开暂停菜单。",
+      "在 renderer.js 中增加画质档位开关（如低配设备降级 UnrealBloomPass 分辨率或关闭 8-tap 径向模糊），将中低端核显帧率稳定至 60 FPS。"
+    ],
+    "midTermP1": [
+      "扩充第 2 条夜间霓虹或阴雨屋顶赛道，并引入可破坏玻璃窗、弹跳通风管道等新交互机关。",
+      "优化资源体积，将未合并的 PBR JPG 贴图压缩为 KTX2/BasisU 并合并图集，缩短首屏加载时长。"
+    ],
+    "longTermP2": [
+      "接入云端排行榜与幽灵数据分享（导出/导入 Ghost JSON 或短链挑战码），强化异步竞速社交体验。",
+      "提供轻量级关卡 JSON 编辑器或自定义检查点工具，支持玩家自制屋顶速通路线。"
+    ]
+  }
+}

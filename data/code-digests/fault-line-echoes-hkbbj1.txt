@@ -1,0 +1,166 @@
+=== CODE DIGEST: fault-line-echoes-hkbbj1 ===
+Files: 1 | Total Bytes: 7804164 (7621.3 KB) | Lines: 4519 | Minified: true
+Engines: Three.js, Rapier Physics, WebAssembly, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=170, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=true, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (7621.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4397 readable lines]
+--- [index.html <script #2>] (4416 lines, skipped 20 minified lines) ---
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,fk=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+8: #endif`,KF=`#ifdef USE_ALPHAHASH
+9: 	const float ALPHA_HASH_SCALE = 0.05;
+10: 	float hash2D( vec2 value ) {
+11: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+12: 	}
+13: 	float hash3D( vec3 value ) {
+14: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+15: 	}
+16: 	float getAlphaHashThreshold( vec3 position ) {
+17: 		float maxDeriv = max(
+18: 			length( dFdx( position.xyz ) ),
+19: 			length( dFdy( position.xyz ) )
+20: 		);
+21: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+22: 		vec2 pixScales = vec2(
+23: 			exp2( floor( log2( pixScale ) ) ),
+24: 			exp2( ceil( log2( pixScale ) ) )
+25: 		);
+26: 		vec2 alpha = vec2(
+27: 			hash3D( floor( pixScales.x * position.xyz ) ),
+28: 			hash3D( floor( pixScales.y * position.xyz ) )
+29: 		);
+30: 		float lerpFactor = fract( log2( pixScale ) );
+31: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+32: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+33: 		vec3 cases = vec3(
+34: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+35: 			( x - 0.5 * a ) / ( 1.0 - a ),
+36: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+37: 		);
+38: 		float threshold = ( x < ( 1.0 - a ) )
+39: 			? ( ( x < a ) ? cases.x : cases.y )
+40: 			: cases.z;
+41: 		return clamp( threshold , 1.0e-6, 1.0 );
+42: 	}
+43: #endif`,kF=`#ifdef USE_ALPHAMAP
+44: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+45: #endif`,FF=`#ifdef USE_ALPHAMAP
+46: 	uniform sampler2D alphaMap;
+47: #endif`,rF=`#ifdef USE_ALPHATEST
+48: 	#ifdef ALPHA_TO_COVERAGE
+49: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+50: 	if ( diffuseColor.a == 0.0 ) discard;
+51: 	#else
+52: 	if ( diffuseColor.a < alphaTest ) discard;
+53: 	#endif
+54: #endif`,GF=`#ifdef USE_ALPHATEST
+55: 	uniform float alphaTest;
+56: #endif`,NF=`#ifdef USE_AOMAP
+57: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+58: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+59: 	#if defined( USE_CLEARCOAT ) 
+60: 		clearcoatSpecularIndirect *= ambientOcclusion;
+61: 	#endif
+62: 	#if defined( USE_SHEEN ) 
+63: 		sheenSpecularIndirect *= ambientOcclusion;
+64: 	#endif
+65: 	#if defined( USE_ENVMAP ) && defined( STANDARD )
+66: 		float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
+67: 		reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
+[Slice lines 1846..1911 of 4397 readable lines]
+1849: #endif
+1850: #ifdef USE_SHADOWMAP
+1851: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+1852: 		#define SUN_LIGHT_CASCADES 2
+1853: 		#if defined( SHADOWMAP_TYPE_PCF )
+1854: 			uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1855: 		#else
+1856: 			uniform sampler2D sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1857: 		#endif
+1858: 		uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1859: 		uniform vec4 sunShadowCascade[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1860: 		varying vec4 vSunShadowWorldPosition;
+1861: 		varying vec3 vSunShadowWorldNormal;
+1862: 		struct SunLightShadow {
+1863: 			float shadowIntensity;
+1864: 			float shadowBias;
+1865: 			float shadowNormalBias;
+1866: 			float shadowRadius;
+1867: 			vec2 shadowMapSize;
+1868: 		};
+1869: 		uniform SunLightShadow sunLightShadows[ NUM_SUN_LIGHT_SHADOWS ];
+1870: 	#endif
+1871: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1872: 		#if defined( SHADOWMAP_TYPE_PCF )
+1873: 			uniform sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1874: 		#else
+1875: 			uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1876: 		#endif
+1877: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+1878: 		struct DirectionalLightShadow {
+1879: 			float shadowIntensity;
+1880: 			float shadowBias;
+1881: 			float shadowNormalBias;
+1882: 			float shadowRadius;
+1883: 			vec2 shadowMapSize;
+1884: 		};
+1885: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1886: 	#endif
+1887: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1888: 		#if defined( SHADOWMAP_TYPE_PCF )
+1889: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1890: 		#else
+1891: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1892: 		#endif
+1893: 		struct SpotLightShadow {
+1894: 			float shadowIntensity;
+1895: 			float shadowBias;
+1896: 			float shadowNormalBias;
+1897: 			float shadowRadius;
+1898: 			vec2 shadowMapSize;
+1899: 		};
+1900: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1901: 	#endif
+1902: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1903: 		#if defined( SHADOWMAP_TYPE_PCF )
+1904: 			uniform samplerCubeShadow pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1905: 		#elif defined( SHADOWMAP_TYPE_BASIC )
+1906: 			uniform samplerCube pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1907: 		#endif
+1908: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1909: 		struct PointLightShadow {
+1910: 			float shadowIntensity;
+1911: 			float shadowBias;
+1912: 			float shadowNormalBias;
+1913: 			float shadowRadius;
+[Slice lines 4332..4397 of 4397 readable lines]
+4346:         vec2 root=instanceMatrix[3].xz;
+4347:         float gust=sin(root.x*.13+root.y*.11+breezeTime*1.3)+.5*sin(root.x*.19-root.y*.13+breezeTime*2.15);
+4348:         transformed.x += gust*max(0.,position.y)*${Y.toFixed(4)};
+4350: `+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+4351:       vGroundUv=position.xz/${B*2}.0+0.5;`),s.fragmentShader=`varying vec2 vGroundUv;uniform sampler2D groundOcclusion;
+4352: `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+4354:     void main(){vec4 p=modelViewMatrix*vec4(position,1.);fade=alpha;gl_PointSize=clamp(radius*480./max(.1,-p.z),1.,100.);gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform vec3 tint;varying float fade;void main(){float d=length(gl_PointCoord-.5)*2.;float a=fade*(1.-smoothstep(.10,1.,d));if(a<.005)discard;gl_FragColor=vec4(tint,a);
+4355:     #include <colorspace_fragment>
+4357: `+C.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+4358: hidePosition=position;`),C.fragmentShader=`varying vec3 hidePosition;
+4359: `+C.fragmentShader.replace("#include <color_fragment>",`
+4360:     #include <color_fragment>
+4361:     vec3 p=hidePosition;
+4362:     float mottle=sin(p.z*18.+sin(p.y*19.+p.x*11.)*1.3)*sin(p.x*21.-p.y*12.);
+4363:     float grain=sin(p.y*97.+p.z*56.+sin(p.x*86.));
+4365: uniform mat3 orientation;uniform vec2 viewScale;
+4366: void main(){dir=orientation*vec3(position.xy*viewScale,-1.);gl_Position=vec4(position.xy,.999999,1.);}`,JY=`varying vec3 dir;
+4367: uniform vec3 sun; uniform vec3 tint; uniform float clock; uniform sampler2D panorama; uniform float loaded;
+4368: float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+4369: void main(){vec3 d=normalize(dir);float h=max(d.y,0.);
+4370: float day=smoothstep(-.18,.26,sun.y), dusk=1.-smoothstep(.02,.42,abs(sun.y));
+4371: vec3 horiz=mix(vec3(.055,.082,.14),tint,day);horiz=mix(horiz,vec3(.94,.49,.28),dusk*.65);
+4372: vec3 top=mix(vec3(.009,.021,.056),vec3(.18,.47,.67),day);
+4373: vec3 col=mix(horiz,top,pow(h,.51));float alignment=max(dot(d,sun),0.);
+4374: col+=vec3(1.,.68,.35)*(pow(alignment,24.)*.16+pow(alignment,500.)*.72+smoothste
+... [digest truncated at 8.2 KB]

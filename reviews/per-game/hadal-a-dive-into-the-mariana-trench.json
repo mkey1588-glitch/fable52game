@@ -1,0 +1,51 @@
+{
+  "slug": "hadal-a-dive-into-the-mariana-trench",
+  "title": "HADAL: a dive into the Mariana Trench",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGPU",
+    "WGSL",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "364KB单文件纯手写WebGPU深海探险神作，无外部素材实现程序化海底世界与合成音效。",
+  "codeReview": {
+    "architecture": "单文件 index.html（372,750 字节，364 KB，零外部引擎与贴图/音频素材）。源码核查验证了极高密度的手写 WebGPU + WGSL 管线：利用计算着色器生成体素 SDF 海沟地形（B0.field、fi）、洪泛封堵封闭岩腔（pi）、Surface Nets 等值面网格提取（mi、Vs）、3D 天光与生物发光体积辐射场（di、gi），并通过多核 Blob Worker（Ms）并行生成 40 余种珊瑚、沉船、鲸落、潜艇与深海生物网格；渲染管线涵盖太阳与头灯双阴影图（ho/mo）、G-Buffer（tr）、SSAO 及模糊（nr/or）、GGX PBR+焦散+次表面散射光照（ur）、体积光束（pr/hr）、Halton 抖动 TAA（taa）、辉光金字塔与自动曝光（meter），并内置全程序化 Web Audio 合成器（Lo、Gi、Le、R1）模拟呼吸器、电机、船壳承压异响与声呐脉冲。",
+    "strengths": [
+      "硬核图形与音频工程典范：364 KB 单文件零外部依赖完成从 SDF 体素建场、多 Pass 延迟渲染到程序化声景合成的全栈实现，且运行零 404、零报错。",
+      "探险与资源循环严谨：潜水员出舱徒手采矿（受氧气限制）与驾驶潜艇下潜（受耐压壳深度限制）互补，结合 18 处生态/遗迹扫描、Tab 工作台 5 项升级与深渊巨兽声光躲避机制。"
+    ],
+    "issues": [
+      "冷启动阶段需编译 35 个 WGSL 管线并完成体素建场与 Worker 网格构建（实测截图停留在 shader 22 of 35），在软件渲染或低配 GPU 上首次加载偏慢。",
+      "静态检查显示缺少触控操作支持（touch=false）、未监听 pointerlockerror 异常事件且未显式限制极高屏的 DPR 上限。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，帧率 62 FPS，零控制台报错、零页面报错且零 404；由于首次加载需生成体素世界并编译 35 个 WebGPU 着色器，截图捕获时像素变化率仅 0.65%（nonBlankPct 50.11%）。",
+    "visualAndHud": "01_initial.png（Cutting the walls）与 02_active.png（Compiling shaders: shader 22 of 35）均呈现极具深海科研质感的极简暗调加载界面与青色细进度条；虽然受限于冷启动编译时长未能在截图窗口期进入 3D 水下画面，但 DOM 遥测确认完整的 HUD（0m SUNLIGHT ZONE、HULL、AIR、0PTS、0 / 18 FOUND、工作台与日志）已正确挂载就绪。",
+    "gameplayAndFeel": "从阳光礁区一路下潜至 10,935 米挑战者深渊放置信标的探索节奏极具沉浸感，声呐标记、耐压警戒红线与“关灯避怪”的潜艇操作设计让深海压迫感与发现乐趣并存。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "改用 createRenderPipelineAsync 并行编译 35 个 WebGPU 管线，并在检测到软件/低性能适配器时默认降低初始体素精细度，将冷启动压缩至 3 秒内。",
+      "补充 pointerlockerror 错误捕获与非指针锁定备用拖拽视角控制。"
+    ],
+    "midTermP1": [
+      "为高分屏增加默认 DPR 上限钳制（如 min(devicePixelRatio, 2)）并补充移动端/平板基础虚拟摇杆操控。"
+    ],
+    "longTermP2": [
+      "加入 localStorage 探险存档断点续潜以及通关后的自由拍照/生态图鉴观察模式。"
+    ]
+  }
+}

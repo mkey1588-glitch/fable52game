@@ -1,0 +1,49 @@
+{
+  "slug": "mall-action-fable",
+  "title": "Mall Action (Claude Fable 5.2)",
+  "categories": ["action", "shooter"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["WebGL", "GLSL", "Canvas 2D", "Web Audio API", "Gamepad API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零外部素材的 8 位复古谍战佳作，自研像素引擎与 WebGL CRT 着色器兼顾流畅度与情怀。",
+  "codeReview": {
+    "architecture": "全项目仅 2 个文件（index.html 与 133.0 KB Vite 构建脚本 assets/index-DbwqFbhr.js，1,379 行），零外部图片与音频文件。核心采用 64 色 NES 索引调色板（Uint32Array(64)）与 ASCII 字符像素缓冲器（Ci 类），程序化编译角色（xi）、道具（Q）与 9 套商场店铺主题（Bi）；底层以固定时间步长累加器（o.advance(t)）驱动横版商场与俯视角店铺双模式切换，最终由 WebGL 全屏四边形片元着色器输出。",
+    "strengths": [
+      "WebGL CRT 呈现管线兼顾性能与复古质感：片元着色器实现桶形曲率畸变（q.x *= 1.0 + 0.030 * p.y * p.y）、最近邻采样保锐、扫描线、阴影遮罩、暗角与动态噪点（hash），支持 C 键实时开关并持久化到 localStorage。",
+      "系统完整性与彩蛋丰富：支持 6 层楼、3 条电梯井、自动扶梯、10 个俯视角搜寻店铺、可打落的吊灯与迪斯科球、照相亭自拍（Spygram 卡片）、通关报纸结算、Black Friday 彩蛋模式及键盘/手柄（Gamepad API）双输入。",
+      "生命周期与防抖健壮：监听 visibilitychange 与 blur 自动重置输入与累加器，内置 M 键静音与窗口 Resize 自适应整数缩放。"
+    ],
+    "issues": [
+      "发布产物为单文件打包（assets/index-DbwqFbhr.js）且未附带 SourceMap，后续排查或二次开发需依赖上游源码仓库。",
+      "WebGL 上下文未注册 webglcontextlost/webglcontextrestored 恢复监听（disposeCount=0），且静态检测到的触控支持仅用于 pointerdown 解锁音频，缺乏移动端虚拟按键。",
+      "开屏 FLICKERSOFT PRESENTS 动画耗时约 3 秒且无法直接被跳过，导致首屏有效像素占比（nonBlankPct）仅 3.9%。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态 playable，768x720 画布（256x240 原生 3 倍整数放大）稳定跑满 61 FPS，像素变化率 51.35%，Console Errors、Page Errors 与 Local 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示彩虹色 FLICKERSOFT PRESENTS 开屏与微曲面 CRT 颗粒质感；02_active.png 进入屋顶滑索潜入画面，FOREVER 12、KGB TOYS、SAM BADDY、FOOT LOCKPICKER 等 80 年代商场霓虹橱窗细节生动，顶部黑底 HUD 显示分数 000000、PKG 0/6、生命图标与楼层标识 R，但右侧边缘店铺招牌被视野裁切，且红底楼层框内细字受扫描线叠加后对比度略暗。",
+    "gameplayAndFeel": "集潜行攀爬、横版枪战与俯视角搜刮于一体，打落吊灯砸晕特工与多周目难度递增循环趣味性强；操作响应干脆，惟游戏仅面向桌面键盘与手柄，手机端无法游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "允许玩家按 Enter/Space 或点击屏幕立即跳过 FLICKERSOFT 开屏动画，直接进入标题菜单。",
+      "略微调亮顶部 HUD 右侧楼层指示框内文字亮度，或使 HUD 区域扫描线衰减 50%，提升小字号可读性。",
+      "为 WebGL 画布补充 webglcontextlost 监听与降级提示，避免系统休眠唤醒后黑屏。"
+    ],
+    "midTermP1": [
+      "增加移动端虚拟十字键与 A/B 触控浮层，补齐手机浏览器可玩性。",
+      "增加商场内部随机事件或每日 Seed 挑战模式，利用已有种子参数（?seed=）拓展重玩度。"
+    ],
+    "longTermP2": [
+      "开放店铺布局与谜题房间模板配置，结合内置的 Sprite Gallery 模式打造像素关卡工坊。",
+      "引入本地双人同屏合作或竞速搜包模式，丰富聚会场景体验。"
+    ]
+  }
+}

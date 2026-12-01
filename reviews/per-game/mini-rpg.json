@@ -1,0 +1,55 @@
+{
+  "slug": "mini-rpg",
+  "title": "Mini RPG",
+  "categories": [
+    "action",
+    "rpg"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "HTML5 Audio"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "传统像素回合制内容扎实，意图预告与无尽塔出彩，但音频探测引发较多 404。",
+  "codeReview": {
+    "architecture": "采用非混淆、多文件传统脚本顺序加载架构，共 21 个文件、5970 行代码，总体积约 59.9MB（其中 Music 目录下 9 首 MP3 音频占约 59MB，如 ReefBoss1.mp3 达 11.7MB、TowerBoss1.mp3 达 8.1MB）。index.html 按序引入 data.js、sprites.js、maps.js、ui.js、audio.js、save.js、battle.js、tower.js、main.js 与 reef.js；渲染层以 320×240 为逻辑分辨率，在 main.js 的 draw() 中通过整数倍 SCALE 放大并关闭 imageSmoothingEnabled 保持像素锐利，配合 sprites.js 编程式绘制像素精灵与战区背景。逻辑层以 main.js 驱动探索与双端（键鼠）寻路交互，battle.js 实现前视回合制队列调度，audio.js 结合 HTML5 Audio 流式音乐淡入淡出与 Web Audio 方波/三角波/噪声即时合成音效。",
+    "strengths": [
+      "js/battle.js 的 Battle.planIntent() 会在玩家下达指令前预先决策并标注怪物意图（如蓄力 Charging!、CATACLYSM > ALL、单体治疗、集结与 Prism Golem 每回合切换元素弱点），赋予传统勇者斗恶龙式回合制强策略博弈空间。",
+      "内容与数值系统完整，data.js 与 tower.js、reef.js 构建了城镇、世界地图、迷宫、无尽之塔（包含楼层 TWISTS 规则与属性加成）以及多周目 NG+ 缩放体系，并支持 Ctrl+S 快捷存档与多槽位 localStorage 持久化。",
+      "探索阶段在 main.js 中同时兼顾键盘连走、鼠标点击泛洪寻路（walkTo）及自定义 16×16 宝剑指针 SPRITES.sword 绘制，dt 做了 0.05s 上限钳位防止切屏时间步暴涨。"
+    ],
+    "issues": [
+      "js/audio.js 的 Music.countTracks(place) 采用从 1 开始逐个实例化 Audio('Music/${place}${n}.mp3') 探测元数据直到触发 onerror 的机制来统计曲目数量，导致本地环境产生大量 Battle2.mp3、Dungeon2.mp3、World2.mp3 等 404 与 ERR_ABORTED 请求，加上缺少 MiniRPG.ico 触发了 Console Error。",
+      "9 首背景音乐未做压缩或码率裁剪，整体资源高达 59.9MB；退出菜单调用 window.close() 触发浏览器脚本关闭窗口警告；autoFullScreen() 在首次按键或点击时强制申请全屏体验较突兀。",
+      "缺少 visibilitychange 切后台暂停、devicePixelRatio 上限钳位及触控屏支持（hasTouchSupport 为 false），且未提供统一资源释放计数（disposeCount 为 0）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩帧率稳定在 61 FPS，主画布分辨率 640×480，非空白像素占比 100%，交互前后像素变化率 diffPct 为 54.98%，无 Page Error；但受 MiniRPG.ico 缺失及 Music.countTracks 探测后续音轨影响，出现 1 条 404 Console Error、1 条 window.close 警告及 21 条本地资源 404/ERR_ABORTED 记录，运行状态为 playable_with_warnings。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，游戏采用纯正的复古像素美术风格：月夜紫红渐变晚霞、山峦剪影、高塔与地面草簇层次清晰，左侧三名英雄与右侧蓝龙对比鲜明。经典深蓝白边 RPG 菜单（CONTINUE/NEW GAME/LOAD GAME/OPTIONS/EXIT）与底部黑色说明条排版清晰、字号可读性良好；02_active.png 展现了画布随视口放大后的效果与屏幕中央悬停的宝剑指针，整体像素边缘无模糊。",
+    "gameplayAndFeel": "核心循环围绕城镇补给、大地图遇敌、看穿怪物意图的回合制战斗以及后期无尽塔/珊瑚深渊挑战展开，节奏偏向经典慢热型 JRPG。键鼠双操作（WASD/方向键、Z/Enter 确认、Tab 世界地图、左键寻路/右键菜单）逻辑自洽且响应迅速，但完全未适配手机端触控操作（无虚拟按键或触摸拖拽），更适合桌面浏览器游玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "重构 js/audio.js 中的 Music.countTracks，改用静态曲目清单或 JSON 配置直接映射各场景可用 MP3 数量，彻底消除运行期探测引发的大量 404 与 ERR_ABORTED；同时补齐 MiniRPG.ico 图标文件。",
+      "补充 document.visibilitychange 监听器以在切后台时暂停音频淡出与计时器，并将 autoFullScreen() 改为默认关闭或仅通过菜单开关/F 键手动触发。"
+    ],
+    "midTermP1": [
+      "对 Music/ 下 9 首累计近 59MB 的 MP3 进行降码率/OGG 双格式压缩与按场景懒加载，显著缩短首次与切图带宽开销。",
+      "为探索与战斗菜单加入移动端响应式触控虚拟十字键与大按钮交互，并增加战斗动画倍速切换（1x/2x/瞬间）以提升刷塔流畅度。"
+    ],
+    "longTermP2": [
+      "引入存档字符串导出/导入与版本迁移机制，方便玩家跨设备保留 NG+ 与无尽之塔进度。",
+      "基于 data.js 与 maps.js 的纯数据表结构封装可视化地图/怪物/词缀编辑器，支持玩家自制关卡与规则挑战。"
+    ]
+  }
+}

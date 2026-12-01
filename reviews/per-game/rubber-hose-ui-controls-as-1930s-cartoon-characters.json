@@ -1,0 +1,52 @@
+{
+  "slug": "rubber-hose-ui-controls-as-1930s-cartoon-characters",
+  "title": "Rubber Hose UI: controls as 1930s cartoon characters",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Web Components",
+    "Canvas 2D",
+    "Vanilla JS",
+    "HTML5"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 5.5,
+    "polishFeel": 4.5,
+    "codeQuality": 8.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "零依赖 1930 年代橡皮管风 Canvas 控件源码极佳，但本地缺失演示画廊入口页。",
+  "codeReview": {
+    "architecture": "本地目录共 14 个文件（1,962,837 字节，3,456 行未压缩源码，xLikes 358），完整保留了 11 个独立零依赖 Web Components 脚本（button/button.js、checkbox/checkbox.js、input/input.js、progress/progress.js、radio/radio.js、rating/rating.js、slider/slider.js、tabs/tabs.js、toast/toast.js、toggle/toggle.js、tooltip/tooltip.js）及 gallery/paper.jpg、gallery/title.jpg。每个组件自包含共享运行时 window.RubberHose：采用 24fps 电影节拍时钟（FPS = 24、BPS = 2.1、dt 钳制 <= 0.05s）、弹性阻尼函数 ring()、程序化橡胶管四肢绘制（hose/arm/leg/hand）、内联 Base64 WebP 分层精灵图与内嵌 WOFF2 手写字体“Hose Hand”，并完整实现了 Shadow DOM、ElementInternals 表单集成与 prefers-reduced-motion（calm 模式）降级。",
+    "strengths": [
+      "单文件即插即用的开源组件工程典范：例如 HoseButton（button/button.js）通过双独立弹簧（k=210/170）驱动不对称双臂受击弹回；HoseSlider（slider/slider.js）将长号拉管几何坐标实时绑定到滑块值与滑动速度，高速拖动时自动吹出音符与 TOOT! 特效并支持触摸斜向防误触滚动锁。",
+      "可访问性与原生语义严谨：所有控件底层均挂载真实 <button>/<input> 并同步 aria-label、aria-valuetext 与读屏旁白 this.say()，兼顾奇趣视觉与标准表单/键盘操控。"
+    ],
+    "issues": [
+      "入口 index.html（仅 6 行）使用 <meta http-equiv='refresh' content='0; url=gallery/'> 重定向，但离线镜像未抓回 gallery/index.html（gallery 目录中仅有 paper.jpg 和 title.jpg），直接导致本地打开即报 404。",
+      "11 个组件文件各自重复内联了一份 window.RubberHose 基础运行时与公共手部素材（每文件 95-208 KB），同时运行多控件虽靠全局单例避免重复循环，但包体略重且未集成 Web Audio 卡通拟音（如拳击、长号、烤面包机叮声）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable_with_warnings：尽管浏览器帧率读数 62 FPS，但因 index.html 重定向目标缺失，实测 pixelDiffPct 为 0%，触发 /games/rubber-hose-ui-controls-as-1930s-cartoon-characters/gallery/ 的 404 资源错误，无法直接操作画廊演示。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均显示白底黑字错误提示“File not found in game 'rubber-hose-ui-controls-as-1930s-cartoon-characters': gallery/”，没有任何 UI 控件或卡通角色画面渲染；必须通过直接阅读 button/button.js、slider/slider.js、toast/toast.js 等源码才能确认其精细的 1930 年代墨线与纸张质感设计。",
+    "gameplayAndFeel": "就本地打包现状而言，直接访问无法体验到这组口碑极高的 11 个橡皮管卡通控件（长号滑块、挨揍起包按钮、弹片烤面包机吐司提示框等），交互链路被缺失的 gallery/index.html 阻断；不过 11 个独立组件 JS 源码完整无缺，开发者仍可直接引入测试。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即补齐镜像缺失的 gallery/index.html（或直接在根目录 index.html 内联 11 个 <hose-*> 控件演示面板与表单联动示例），修复本地入口 404 问题。",
+      "为画廊页补充 Gallery 所需的纸纹底图 gallery/paper.jpg 与标题图 gallery/title.jpg 布局样式，确保离线可完整体验全部 11 款控件。"
+    ],
+    "midTermP1": [
+      "为关键交互补充可选 Web Audio 合成器卡通音效（Button 的 BOP 重击声、Slider 的长号滑音、Toast 的 DING 弹片声），并接入全局静音开关。",
+      "抽离共享 core.js 运行时选项，使多控件同页使用时减少重复 Base64 图元与脚本下载体积。"
+    ],
+    "longTermP2": [
+      "发布为标准 npm 包（@rubber-hose/ui），附带 React/Vue 封装类型声明与可定制主题色板（怀旧棕墨/彩色赛璐璐切换）。"
+    ]
+  }
+}

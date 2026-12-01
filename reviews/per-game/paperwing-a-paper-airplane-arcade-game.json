@@ -1,0 +1,54 @@
+{
+  "slug": "paperwing-a-paper-airplane-arcade-game",
+  "title": "Paperwing — a paper airplane arcade game",
+  "categories": [
+    "racing",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "React",
+    "WebGPU",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 5.0,
+    "polishFeel": 4.5,
+    "codeQuality": 6.5,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "纸艺飞行本体模块完整，但SPA路由错配致实测误入Galeward并卡死于80%编译。",
+  "codeReview": {
+    "architecture": "镜像包来自作者的 Chow Arcade 多游戏合集门户（共 386 个文件、约 51.8 MB，已压缩混淆）。入口 `index.html` 加载门户主壳 `assets/index-DCQAiLiF.js`，而 Paperwing 自身逻辑独立打包于 `assets/paperwing-Ni1dtk-8.js`（213 KB）与 `assets/paperwing-XqcJl9aB.css`（14 KB）。代码内部包含纸质选材（`Paper stock` / `newsprint`）、飞行模式（`Ranked` / `Flight mode`）、机翼折痕与形变（`foldProgress`、`bankFlex`、`pullFlex`、`wingCreaseSide`）、上升气流环与建筑地标原型（`thermalRingTemplate`、`cranePrototype`、`pageTurnMaterial`、`sunbeamMaterial`）以及基于 `AudioContext` 的程序化音频链。",
+    "strengths": [
+      "门户工程管线成熟：全站静态指标显示包含 568 处 `dispose()` 资源释放、DPR 上限限制、页面可见性暂停（`visibilityPause=true`）、触控与静音开关支持。",
+      "Paperwing 子模块封装完整，针对折纸材质、风环、纸鹤与翻页特效建立了专门材质原型，并内置独立 Web Audio 音频链路。"
+    ],
+    "issues": [
+      "SPA 路由与镜像路径错配导致本地启动错乱：本地以 `/games/paperwing-a-paper-airplane-arcade-game/` 路径访问时，React/SPA 未能匹配 `/games/paperwing` 路由，回退至 Chow Arcade 首页并默认选中另一款游戏 Galeward。",
+      "本地试玩触发 30 余个 404（包括 `/assets/galeward-BS8Uywix.css`、`/games/galeward/textures/*.webp`、`/games/shared/vfx/thinfilm-lut.webp`、`/api/arcade/galeward/leaderboard` 等），且缺少 `dtClamp`、`fixedStep` 与 `resize` 处理（静态检测 `resize=false`），同时受 Cloudflare Web Analytics CORS 与脚本重定向限制产生控制台报错。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩遥测记录为 `playable_with_warnings`（39 FPS、`pixelDiffPct=72.22%`、无 `pageErrors`），但有 5 条控制台报错及大量 404；实际运行停留在被误触启动的 Galeward 着色器编译阶段，Paperwing 本尊并未真正进入可玩状态。",
+    "visualAndHud": "实测截图 `01_initial.png` 展示的是 Chow Arcade 门户界面：主视觉与按钮均为《Galeward》，Paperwing 仅出现在底部游戏库缩略图栏；`02_active.png` 显示点击 Play 后进入《Galeward》全屏加载遮罩，进度条卡在 `COMPILING GPU SHADERS 80%`（Tuning wind mills to gale force...），未能呈现任何 Paperwing 的纸飞机画面与 HUD。",
+    "gameplayAndFeel": "由于本地路由回退与纹理资源 404，本次实测完全无法体验到 Paperwing 的折纸折叠、滑翔控速或穿越风环玩法，只能停留在错误游戏的加载界面。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 Paperwing 提供独立单游戏入口 HTML 或在门户路由中支持基于 hash/query 参数（如 `?game=paperwing`）的直接挂载，避免镜像到非根路径时回退到默认游戏 Galeward。",
+      "移除或本地化 `/games/manifest.webmanifest`、PWA 图标及 Cloudflare `beacon.min.js` 外链，并为纹理加载失败添加纯色/程序化材质降级，防止着色器编译阶段无限卡在 80%。"
+    ],
+    "midTermP1": [
+      "在飞行物理循环中补充帧间隔夹断（`dtClamp`）与窗口 `resize` 监听，确保不同刷新率设备及窗口缩放下纸飞机气动手感稳定。",
+      "将排行榜 API（`/api/arcade/*/leaderboard`）增加离线 Mock 或 `localStorage` 本地最佳成绩兜底，去掉离线时的 404 噪音。"
+    ],
+    "longTermP2": [
+      "将 Chow Arcade 多游戏合集拆分为独立可部署的微前端子包（per-game bundle），实现单品离线 PWA 与按需缓存。",
+      "结合已有的纸艺（Papercraft）材质原型与昼夜过渡设计，扩展多章节山谷滑翔关卡与自定义折纸机翼参数系统。"
+    ]
+  }
+}

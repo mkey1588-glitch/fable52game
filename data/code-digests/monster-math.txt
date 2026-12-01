@@ -1,0 +1,59 @@
+=== CODE DIGEST: monster-math ===
+Files: 24 | Total Bytes: 1303120 (1272.6 KB) | Lines: 54 | Minified: true
+Engines: Three.js, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (2.1KB), assets/index-BfMpZE1M.js (821.9KB), assets/index-DQsi1F9A.css (156.5KB), assets/lexend-latin-400-normal-CHypAkT3.woff (17.9KB), assets/lexend-latin-400-normal-CwRJVcUA.woff2 (14.1KB), assets/lexend-latin-600-normal-DdvlkEkX.woff2 (14.5KB), assets/lexend-latin-600-normal-DSBzZxpA.woff (18.2KB), assets/lexend-latin-700-normal-DqO8md6r.woff2 (14.5KB), assets/lexend-latin-700-normal-DVyJlN8t.woff (18.1KB), assets/lexend-latin-ext-400-normal-D38JI5AK.woff2 (12.8KB), assets/lexend-latin-ext-400-normal-D9P7pMo-.woff (17.8KB), assets/lexend-latin-ext-600-normal-BXtyp5LP.woff (18.3KB), assets/lexend-latin-ext-600-normal-hDcqLAH9.woff2 (13.4KB), assets/lexend-latin-ext-700-normal-CcWyeg4T.woff2 (13.4KB), assets/lexend-latin-ext-700-normal-iR1cPiNX.woff (18.2KB), assets/lexend-vietnamese-400-normal-DoLa7jNB.woff2 (5.1KB), assets/lexend-vietnamese-400-normal-mPlHoWg5.woff (6.8KB), assets/lexend-vietnamese-600-normal-BxEVPgxw.woff (7.2KB), assets/lexend-vietnamese-600-normal-Cr1ePs6O.woff2 (5.4KB), assets/lexend-vietnamese-700-normal-BrGlFDtO.woff2 (5.5KB), assets/lexend-vietnamese-700-normal-NEp7hM5T.woff (7.2KB), favicon.svg (0.3KB), icons/apple-touch-icon.png (62.6KB), manifest.webmanifest (0.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..51 of 51 readable lines]
+--- [index.html] (35 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+6:     <title>MathMorphs</title>
+7:     <meta name="description" content="A monster-collecting math game for kindergarten to grade 5, at your child's own level. Everything is spoken, nothing is timed." />
+8:     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+9:     <link rel="manifest" href="manifest.webmanifest" />
+10:     <meta name="theme-color" content="#3b2238" />
+11:     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+12:     <meta name="apple-mobile-web-app-capable" content="yes" />
+13:     <meta name="mobile-web-app-capable" content="yes" />
+14:     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+15:     <meta name="apple-mobile-web-app-title" content="MathMorphs" />
+16:     <script type="module" crossorigin src="./assets/index-BfMpZE1M.js"></script>
+17:     <link rel="stylesheet" crossorigin href="./assets/index-DQsi1F9A.css">
+18:     <meta property="og:type" content="website">
+19:     <meta property="og:title" content="MathMorphs">
+20:     <meta property="og:description" content="Befriend monsters and get better at math, from counting to fractions, at your child's own level. Free, no account, nothing collected.">
+21:     <meta property="og:image" content="https://www.mathwisps.com/og.jpg">
+22:     <meta property="og:image:width" content="1200">
+23:     <meta property="og:image:height" content="630">
+24:     <meta property="og:image:alt" content="The MathMorphs logo over a meadow, with six cartoon monsters.">
+25:     <meta property="og:url" content="https://www.mathwisps.com/">
+26:     <meta name="twitter:card" content="summary_large_image">
+27:     <meta name="twitter:title" content="MathMorphs">
+28:     <meta name="twitter:description" content="Befriend monsters and get better at math, from counting to fractions, at your child's own level. Free, no account, nothing collected.">
+29:     <meta name="twitter:image" content="https://www.mathwisps.com/og.jpg">
+30:   </head>
+31:   <body>
+32:     <div id="stage-wrap"><div id="stage"></div></div>
+33:   </body>
+34: </html>
+35: 
+--- [assets/index-BfMpZE1M.js] (17 lines, skipped 3 minified lines) ---
+3: <svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true">
+4:   <path class="turn-arrow" d="M150 46a72 72 0 0 1 22 72" fill="none" stroke="#ee5f8c" stroke-width="9" stroke-linecap="round"/>
+5:   <path class="turn-arrow" d="M160 108l12 14 10-16" fill="none" stroke="#ee5f8c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+6:   <g class="turn-tablet">
+7:     <rect x="62" y="30" width="76" height="132" rx="14" fill="#fff" stroke="#4a2545" stroke-width="7"/>
+8:     <rect x="72" y="44" width="56" height="104" rx="5" fill="#8ec5ff"/>
+9:     <path d="M72 116c14-10 28-10 56 0v27a5 5 0 0 1-5 5H77a5 5 0 0 1-5-5z" fill="#a9e8d4"/>
+10:     <circle cx="112" cy="64" r="9" fill="#ffdf80"/>
+11:     <circle cx="94" cy="112" r="11" fill="#9b6bd6" stroke="#4a2545" stroke-width="3"/>
+12:     <circle cx="90" cy="109" r="2.4" fill="#4a2545"/>
+13:     <circle cx="98" cy="109" r="2.4" fill="#4a2545"/>
+14:     <circle cx="100" cy="155" r="3.5" fill="#4a2545"/>
+15:   </g>
+17: 

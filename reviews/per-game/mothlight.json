@@ -1,0 +1,47 @@
+{
+  "slug": "mothlight",
+  "title": "MOTHLIGHT // Vesper-9",
+  "categories": ["racing"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "GLSL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件内实现雨夜霓虹反射、动态降采样与漂移氮气竞速，视听与工程完成度堪称惊艳。",
+  "codeReview": {
+    "architecture": "全作打包为单个 1.14 MB 的自包含 HTML 文件（4,830 行，isMinified=true，内联 Three.js r170、程序化几何体与多套自定义 GLSL 着色器），零外部 CDN 依赖。内部采用主 WebGL 渲染画布配合 2D 小地图/罗盘辅助画布（共 3 个 Canvas），涵盖 5 大街区、12 道光门路线、交通车辆碰撞、Q 键城市脉冲扫描与地方存储进度持久化。",
+    "strengths": [
+      "自研着色器表现力极强：车辆与雨夜湿滑路面实现基于环境贴图（uEnv）与菲涅尔反射（pow(1.0 - ndv, 4.0)）的清漆高光、刹车尾灯爆发（uBrake）、Q 键扩散光环（pulseRing(vWorld)）、指数雾效（applyFog）及随机雷电闪烁（uFlash）。",
+      "自适应性能与物理鲁棒性出色：帧循环 Uu() 持续监测帧耗时（t > 0.026 连续超 90 帧时自动下调 pixelRatio 最低至 0.75 并重设渲染尺寸），Du() 在帧间隔大于 20ms 时自动开启 2 次物理子步进，且源码内含 51 处显式资源释放（disposeCount=51）。",
+      "漂移充能与声学联动细腻：Space 手刹甩尾蓄积氮气、Shift 喷射加速，Web Audio 引擎（gn.engine）实时映射车速、油门、侧滑角与远景雷声（gn.thunder）。"
+    ],
+    "issues": [
+      "缺失 visibilitychange 自动暂停（hasVisibilityPause=false），切换浏览器标签页后声音与天气计时仍在后台推进。",
+      "单文件 1.14 MB 压缩打包模式不利于团队协作维护，且缺乏移动端触控方向盘/踏板适配（hasTouchSupport=false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态 playable，1280x720 下以 64 FPS 流畅运行，像素变化率 85.70%，Console Errors、Page Errors 与 Local 404 均为 0。",
+    "visualAndHud": "01_initial.png 俯瞰雨夜霓虹线框摩天楼群与发光飞蛾，标题排版与世界观文案极具赛博浪漫感；02_active.png 进入 HALCYON CORE 街区实机视角，湿滑沥青路面倒映霓虹灯牌、车尾红色灯带锐利、前方青色光门与人行道持伞行人营造出极强的电影级雨夜氛围；四周科幻 HUD 布局合理（左上街区卡、顶部罗盘与 GRIP/BOOST 条、右上 ECHOES 0/12 与计时、左下网格路径小地图、右下数字时速表），仅发车瞬间中央大字横幅略微遮挡正前方视野。",
+    "gameplayAndFeel": "手刹漂移积攒氮气接直道冲刺的正反馈极佳，Q 键脉冲扫城与 R 键秒回上一道光门大幅降低了在立交与街区间迷路或卡死车流时的挫败感，C 键支持尾随/机盖双视角切换。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "监听 document visibilitychange 事件，失焦时自动暂停物理计时、引擎音频并清零按键状态。",
+      "缩短起跑时屏幕正中央大字街区横幅的持续时间或上移至顶部罗盘下方，减少对正前方光门与车流的视野遮挡。"
+    ],
+    "midTermP1": [
+      "增加赛道模式选择（如自由巡航模式、与自身幽灵车竞速的 Time Attack 模式）以及更多高架桥与地下隧道立交路段。",
+      "提供移动端虚拟油门/左右转向触控按钮与陀螺仪转向选项。"
+    ],
+    "longTermP2": [
+      "拆分为模块化工程源码并加入车辆涂装/性能调校车库，借助已有街区生态拓展警匪追逐或派送任务玩法。",
+      "接入全局分段排行榜与每日天气/光门随机路线挑战。"
+    ]
+  }
+}

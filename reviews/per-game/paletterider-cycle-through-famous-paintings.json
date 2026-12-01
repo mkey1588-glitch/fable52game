@@ -1,0 +1,53 @@
+{
+  "slug": "paletterider-cycle-through-famous-paintings",
+  "title": "PaletteRider — cycle through famous paintings",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "名画3D化创意出众且61帧零报错运行，含四幅名画与小游戏，MQTT联机依赖外网。",
+  "codeReview": {
+    "architecture": "项目基于 Vite 打包构建，共 8 个文件（约 4.4 MB）：`index.html`（38.2 KB 完整 DOM/CSS 界面）、`assets/BufferGeometryUtils-0BJIkcVP.js`（522.8 KB，内含 Three.js r180 核心与几何工具）、`assets/index-rhEreR-b.js`（208.3 KB 主游戏与小游戏逻辑）、`assets/swiss-DQ3MS07E.js`（23.8 KB 第 4 章瑞士阿尔卑斯关卡）以及 4 张高清名画底图（`castle-and-sun.jpg`、`cafe-terrace-at-night.jpg`、`water-lily-pond.jpg`、`jungfrau-isenfluh.jpg`）。系统内置自研 Web Audio 音乐与音效合成器（`Li()`），并通过公共 MQTT over WebSocket 代理（`wss://broker.emqx.io:8084/mqtt` 与 `wss://broker.hivemq.com:8884/mqtt`）同步在线骑手数量与幽灵位置。",
+    "strengths": [
+      "艺术转译与多模块内容密度高：将克利《城堡与太阳》、梵高《夜晚露天咖啡座》、莫奈《睡莲池》和霍德勒《少女峰》分别转化为可骑行的 3D 城市/花园/山谷世界，并在第 3 章嵌入汉诺塔、滑块拼图、记忆翻牌、调色混合与射箭 5 款独立小游戏。",
+      "工程规范度良好：具备 76 处 `dispose()` 清理、DPR 限制（`dprClamp=true`）、窗口 `resize` 与可见性暂停处理、移动端虚拟摇杆与跳跃按键（`#stick`、`#jumpBtn`）以及 `localStorage` 本地记录保存。"
+    ],
+    "issues": [
+      "对公共第三方基础设施存在耦合：实时联机依赖公共测试 MQTT Broker（`emqx.io` / `hivemq.com`）并加载 Google Fonts 外链，离线或防火墙受限环境下联机脉冲状态将降级失效。",
+      "静态检查未发现显式的帧间隔夹断（`dtClamp=false`）与固定物理步长（`fixedStep=false`），页面切回或卡顿时跳跃物理可能出现步长突跳。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `needs_backend_or_media`（因检测到 WebSocket 联机依赖），但单机主流程可完整流畅运行：帧率达 61 FPS，像素变化率 `pixelDiffPct` 为 98.58%，全程 0 个 Console Error、0 个 Page Error、0 个本地 404。",
+    "visualAndHud": "实测截图 `01_initial.png` 呈现出颇具美术馆策展感的深棕暗调标题页，左侧装裱克利《城堡与太阳》原画，右侧列出章节说明、实时骑行人数（`Guest Crimson Kite`）、金色高亮的 `RIDE INTO THE PAINTING` 按钮及 5 个小游戏入口，底部陈列 4 幅名画章节卡片；`02_active.png` 显示进入第 1 章后的 3D 建筑群忠实还原了克利的色块几何纹理与黄昏渐变天空，不过进入过渡瞬间画框仍居中遮挡了部分视野（HUD 圆形小地图、罗盘与按键提示在过渡后展开）。",
+    "gameplayAndFeel": "核心玩法为“骑单车穿过车流与屋顶收集小太阳/星光/花朵并运回城堡/咖啡馆，落地上坡或跳台失误会掉落半数收集物”，节奏轻快且配合程序化背景音乐富有氛围；额外嵌入的 5 款名画主题小游戏大幅提升了耐玩度与艺术交互感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "加快或优化入画转场动画（缩短 `02_active.png` 中画框居中遮挡 3D 场景的驻留时间），让玩家点击开始后更快获得无遮挡骑行视野。",
+      "在主循环 `requestAnimationFrame` 中添加 `Math.min(dt, 0.05)` 帧间隔夹断，防止高负载或切屏时跳跃与车流碰撞穿模。"
+    ],
+    "midTermP1": [
+      "为 MQTT 联机失败提供优雅的本地 AI 幽灵骑手兜底，确保纯离线状态下街道上依然有生动的动态交互参照。",
+      "将 Google Fonts（Space Grotesk / JetBrains Mono）字体资源本地打包，消除无外网环境下的字体回退与请求延迟。"
+    ],
+    "longTermP2": [
+      "抽象名画风格化材质与建筑生成管线，开放“导入任意画作提取调色板与几何块生成 3D 赛道”的创意工坊模式。",
+      "为多章节收集与莫奈花园 5 款小游戏补充统一的成就勋章与可分享成绩海报系统。"
+    ]
+  }
+}

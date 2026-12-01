@@ -1,0 +1,60 @@
+{
+  "slug": "fault-line-echoes-hkbbj1",
+  "title": "Fault Line Echoes",
+  "categories": [
+    "action",
+    "explore",
+    "rpg"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "WebAssembly",
+    "glTF",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API",
+    "WebRTC"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "集级联阴影与 Rapier 物理的 3D 开放冒险，实测 27 帧且联机依赖后端。",
+  "codeReview": {
+    "architecture": "全作被打包为一个约 7.8MB（4519 行、已压缩混淆）的单文件 index.html，内嵌 Three.js、Rapier WASM 物理引擎、glTF 3D 资源、Web Audio 音频及 WebRTC P2P 联机模块。从代码摘要片段可见其内置大量自研 GLSL 着色器扩展：包括双级联太阳阴影（SUN_LIGHT_CASCADES 2 与 sampler2DShadow）、基于 breezeTime 与 groundOcclusion 的实例化草木随风摇曳/环境光遮蔽着色、程序化岩皮纹理与昼夜大气散射天空盒着色器，并显式包含 170 处 dispose 资源释放调用。",
+    "strengths": [
+      "技术栈深度在单文件网页游戏中罕见：融合 Rapier WASM 刚体物理与 Three.js 自定义级联阴影/程序化大气散射管线，搭建出包含主城白砥城与四大野外风貌区的无缝大世界。",
+      "同时支持桌面键鼠指针锁定与移动端触控操作（虚拟摇杆+技能按键簇），具备完整的 localStorage 存档、静音控制与 170 处显式 GPU 资源回收（disposeCount 达 170）。"
+    ],
+    "issues": [
+      "静态指标显示缺少 dt 上限钳位（dtClamp 为 false）、未启用固定物理步长（fixedStep 为 false）且未实现切后台自动暂停（visibilityPause 为 false），同时缺失 pointerlockerror 容错回调。",
+      "7.6MB 单文件内联体积导致首次解析与 WASM 初始化开销高，且级联阴影与大场景渲染在无头环境下实测帧率跌至 27 FPS，性能优化空间较大。",
+      "联机房间服务依赖作者原托管后端信令服务（detectedBackendDeps 标记为 WebRTC / P2P，本地运行状态判定为 needs_backend_or_media），离线或本地镜像部署环境下无法体验多人联机合作。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器试玩主画布 1280×720，非空白像素占比 100%，点击「进入主城 · 白砥城」后像素变化率 diffPct 达 96.15%，全程 0 Console Error、0 Page Error 且无本地 404；但实测帧率仅 27 FPS（在双级联阴影与大场景负载下明显偏低），且因联机房间依赖外部信令服务，状态判定为 needs_backend_or_media。",
+    "visualAndHud": "01_initial.png 呈现出极具商业网游/RPG 格调的 3D 实景主界面：俯瞰雪白城墙、青绿穹顶宫殿与云雾群山，左上「断层回声 FAULT LINE ECHOES」、右上「世界志 / 行者 / 联机」导航、主 CTA 按钮及底部五大风貌区（白砥城、青雨林、白盐旱漠、古根丛林、断潮峡谷）实景预览卡精致度极高。02_active.png 进入主城广场第一人称视角（09:19 日间），低多边形 NPC 在石板广场巡游，顶部罗盘、左上时间地点、右下操作提示、左下状态栏（叶岚/机动近战、HP 100/100、回响 0%、饱食/水分）及底栏 Q 穿步/E 折返/C 余波掌/V 断线技能组结构清晰可读，唯第一人称双拳骨骼与手部造型略显朴素。",
+    "gameplayAndFeel": "单人部分涵盖白砥城剧情探索、野外四境委托与四套可切换战斗身手，结合生存饱食/水分指标与 4 技能连招具备扎实的可玩深度；端游级 UI 与手机横屏虚拟摇杆兼顾双端，但 27 FPS 的渲染压力及第一人称拳脚反馈仍制约了高速战斗流畅度。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在渲染设置中提供默认性能分级（如关闭或降至单级阴影贴图、动态调整视距与草木实例化密度），并将主循环补充 dt 钳位、固定 Rapier 物理步长与 visibilitychange 自动暂停，优先把帧率拉升至 60 FPS。",
+      "补充 pointerlockerror 监听器，并在离线状态下点击「联机」按钮时给出清晰的本地单人模式提示。"
+    ],
+    "midTermP1": [
+      "升级第一人称武器与手臂动作模型，强化「穿步」「余波掌」等技能的打击顿帧、音效与粒子光效表现。",
+      "在四大野外风貌区加入更多可交互地标、快速驿道传送指引与任务追踪罗盘标记。"
+    ],
+    "longTermP2": [
+      "将 7.6MB 单体包拆分为按区域流式异步加载的分包资源（动态懒加载 Rapier WASM 与各风貌区几何/贴图数据），大幅降低首屏加载时间与内存峰值。",
+      "开源或支持可配置的轻量级 WebSocket/WebRTC 信令服务地址，使自托管部署也能完整开启多人联机合作委托。"
+    ]
+  }
+}

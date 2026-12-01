@@ -1,0 +1,82 @@
+=== CODE DIGEST: hexagonal-earth ===
+Files: 112 | Total Bytes: 6501292 (6348.9 KB) | Lines: 18015 | Minified: false
+Engines: Three.js (0), WebGL2, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=11, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=13, eval=false
+File Tree (top 25): index.html (29.3KB), about-geometry.mjs (8.4KB), about-projections.mjs (10.0KB), about-route.mjs (1.8KB), about-widget.mjs (12.4KB), abstract-home.css (3.4KB), abstract-home.mjs (17.4KB), analytics.mjs (6.1KB), app.mjs (155.1KB), arrangements.mjs (2.8KB), asset-config.mjs (3.8KB), asset-url.mjs (0.4KB), assets/diorama-italy/splat-world-v3/t0/index.json (335.3KB), assets/diorama-italy/splat-world-v3/t0h/index.json (207.0KB), assets/diorama-italy/splat-world-v3/t1/index.json (321.3KB), assets/diorama-italy/splat-world-v3/t1h/index.json (262.3KB), assets/diorama-italy/splat-world-v3/t2/index.json (473.5KB), assets/diorama-italy/splat-world-v3/t2h/index.json (349.0KB), assets/diorama-italy/splat-world-v3/t3/index.json (330.9KB), assets/diorama-italy/splat-world-v3/t3h/index.json (202.4KB), assets/diorama-italy/splat-world-v3/t4/index.json (324.2KB), assets/diorama-italy/splat-world-v3/t4h/index.json (265.8KB), assets/diorama-italy/splat-world-v3/t5/index.json (470.7KB), assets/diorama-italy/splat-world-v3/t5h/index.json (345.5KB), assets/diorama-pixel-world/x4w/heights/index.json (0.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: export const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+7: export const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+8: export const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+9: const near=(a,b)=>Math.hypot(...sub(a,b))<1e-6;
+10: export function rotate(p,axis,angle){return add(add(mul(p,Math.cos(angle)),mul(cross(axis,p),Math.sin(angle))),mul(axis,dot(axis,p)*(1-M
+11: export function construction(){
+35:  function transforms(t){const result=[];result[0]=p=>p;
+52:  const planarTurn=(p,r)=>world(p,{x:0,y:0,r});
+69:   const displayArc={1:[-.65,.15],3:[-.5,-.15],5:[.2,-.25],6:[.7,.6],7:[1.6,1.7]}[destination.index]||[0,0];
+73:  const piecePoint=(piece,xy,t)=>{
+81: export function constructionMesh(model,steps=12){
+83:  const onEdge=(p,a,b)=>{
+99:    const point=(x,y)=>at([1-x-y,x,y]);
+120: export function rearrangementFrame(model){
+8: const near=(a,b)=>Math.hypot(...sub(a,b))<1e-7;
+10: function subdivide(at,steps,list){for(let y=0;y<steps;y++)for(let x=0;x<steps-y;x++){const p=(i,j)=>at([1-(i+j)/steps,i/steps,j/steps]);
+11: const weighted=(p,w)=>p[0].map((_,j)=>w.reduce((s,x,i)=>s+x*p[i][j],0));
+12: export function otherConstruction(method){
+31:  function visit(i){for(const j of [...links[i]].sort((a,b)=>Number(faces[b].tile===faces[i].tile)-Number(faces[a].tile===faces[i].tile))
+98: function circularConstruction(method){
+11: export function initAboutRoute({dialog,show,win=window,doc=document}){
+13:  const sync=()=>{
+18:  const open=()=>{
+8: export function initAboutWidget(){
+16: function start(host,dialog,onProjection){
+21:  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl
+34:  const updateMotion=()=>{motion.disabled=target>=(alternative?.rotationEnd??2);motion.textContent=paused?'Rotate':'Pause';motion.setAttr
+40:   const destinations={ArrowLeft:target-1,ArrowDown:target-1,ArrowRight:target+1,ArrowUp:target+1,PageDown:target-1,PageUp:target+1,Home:
+70:  function draw(now){requestAnimationFrame(draw);if(!dialog.open||document.hidden){last=now;return;}if(now-last<32)return;const dt=Math.m
+14: const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')e.classNa
+20: const SECTIONS=[
+33: const NICE=n=>{if(!(n>0))return '0';const e=Math.floor(Math.log10(n)),m=n/10**e;let b=1,bd=9;for(const c of [1,1.5,2,2.5,3,4,5,6,8,10]){
+34: const NUM=n=>{if(!(n>0))return '0';const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(n))-1)),r=Math.round(n/p)*p,dec={maximumFraction
+36: const SVG=(body,w=22,h=14)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`,HEX='M5.5 1h11l4.
+37: const ICON={house:SVG(`<path d="M2 13V6.6L7 1.5l5 5.1V13z" fill="${INK}"/>`,14,14),building:SVG(`<path d="M2.5 13V1h9v12z" fill="${INK}"
+39: const line=(c,w,dash,under)=>SVG((under?`<path d="M1 7h20" stroke="${under[0]}" stroke-width="${under[1]}" stroke-linecap="round"/>`:'')
+40: function legendRows(d){const rows=[],row=(key,sw,name,what,title)=>rows.push({key,sw,name,what,title});
+56: function drawLegend(box,d){const cap=s=>s.replace(/^./,c=>c.toUpperCase());box.replaceChildren();
+63: export async function start(){
+69:  const thumb=(src,srcset)=>el('img',{class:'style-thumb',loading:'lazy',decoding:'async',src:assetURL(src),srcset:srcset.split(', ').map
+105:  const sync=()=>{for(const [inner,mine] of mirrors){if(mine.type==='checkbox')mine.checked=inner.checked;else mine.value=inner.value;}c
+5: export function eventPayload(kind,value){
+6:  const allowed={format:formats,style:styles,download:['pdf','2x-png','10x-png','instagram','poster-pdf','poster-png','poster-instagram']}
+9: export function analyticsAllowed(host,privacy,framed,endpoint){return ['hexagonal.earth','www.hexagonal.earth'].includes(host)&&!privacy&
+11: export function initAnalytics(path){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2164 readable lines]
+--- [index.html <script #1>] (5 lines, skipped 0 minified lines) ---
+1: /* The isometric map's start-up files, asked for at once and before the style sheet (see boot.mjs). The names and versions must match what boot.mjs, diorama-home.mjs and splat-map.mjs ask for: a stale entry costs one wasted download, nothing else. */
+2: if((/^\/isometric\/?$/.test(location.pathname)||location.pathname==='/'&&!location.search&&(!location.hash||location.hash.indexOf('#map=')===0))&&!/[?&]painted/.test(location.search)){var H='/assets/diorama-pixel-world/x4w/heights/',pre=function(rel,href,as){var l=document.createElement('link');l.rel=rel;l.href=href;if(as){l.as=as;if(as==='fetch')l.crossOrigin='anonymous';}document.head.appendChild(l);};
+3: ['diorama-home.mjs?v=187','splat-map.mjs?v=102','panel-sheet.mjs?v=5','diorama-pixel-pieces.mjs'].forEach(function(m){pre('modulepreload','/'+m);});pre('preload','/isometric-home.css?v=iso-15','style');
+4: var D=['/home-cards.json?v=iso-1',H+'north-world.json'];for(var t=0;t<6;t++){D.push('/assets/diorama-italy/splat-world-v3/t'+t+'/index.json','/assets/diorama-italy/splat-world-v3/t'+t+'h/index.json');}D.forEach(function(d){pre('preload',d,'fetch');});}
+5: 
+--- [about-geometry.mjs] (136 lines, skipped 0 minified lines) ---
+1: import {makeGeometry,layouts,world,add,mul,dot,norm} from './geometry.mjs?v=circular-2';
+2: import {makeFelv} from './felv.mjs';
+3: import {layoutOptions} from './map-options.mjs?v=turn-30';
+4: import {followPoint,geographicPoint} from './globe-drag.mjs?v=circular-2';
+5: import {makeArrangement} from './arrangements.mjs?v=gosper-1';
+6: export const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+7: export const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+8: export const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+9: const near=(a,b)=>Math.hypot(...sub(a,b))<1e-6;
+10: export function rotate(p,axis,angle){return add(add(mul(p,Math.cos(angle)),mul(cross(axis,p),Math.sin(angle))),mul(axis,dot(axis,p)*(1-Math.cos(angle))));}
+11: export function construction(){
+12:  const tiles=makeGeometry('rhombic'),net=makeArrangement(tiles,'dymaxion',layouts(tiles)).net,faces=[];
+13:  for(const tile of tiles){
+14:   // A rhombus is the pair of triangles meeting at a degree-three cube vertex.
+15:   for(let j=0;j<6;j++)if(Math.abs(Math.hypot(...tile.ring[j])-Math.sqrt(3))<1e-6){
+16:    const ids=[(j+5)%6,j,(j+1)%6],v=[tile.center,...ids.map(i=>tile.ring[i])],t=net.find(n=>n.id===tile.id);
+17:    const local=[[0,0],...ids.map(i=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3)])];
+18:    const xy=local.map(p=>[...world(p,t),0]);
+19:    let n=norm(cross(sub(v[1],v[0]),sub(v[2],v[0])));if(
+... [digest truncated at 8.2 KB]

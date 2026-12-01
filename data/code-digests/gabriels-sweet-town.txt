@@ -1,0 +1,147 @@
+=== CODE DIGEST: gabriels-sweet-town ===
+Files: 34 | Total Bytes: 425626 (415.7 KB) | Lines: 6312 | Minified: false
+Engines: SVG, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=26, eval=false
+File Tree (top 25): index.html (5.6KB), css/style.css (29.8KB), fonts/fredoka.woff2 (29.0KB), icons/apple-touch-icon.png (7.8KB), icons/favicon.svg (5.7KB), js/audio.js (9.8KB), js/avatar.js (30.5KB), js/editor.js (9.6KB), js/items.js (10.0KB), js/main.js (10.8KB), js/map.js (17.5KB), js/scene.js (38.3KB), js/store.js (7.5KB), js/typer.js (4.2KB), js/world/arcade.js (12.6KB), js/world/bakery.js (12.1KB), js/world/beach.js (10.3KB), js/world/donuts.js (9.6KB), js/world/grandma.js (9.5KB), js/world/home.js (26.7KB), js/world/hospital.js (8.1KB), js/world/index.js (1.0KB), js/world/kit.js (4.3KB), js/world/market.js (8.5KB), js/world/museum.js (13.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: export function unlockAudio() {
+23: function tone({ f = 440, f2, type = 'sine', t = 0.12, v = 0.2, a = 0.006, d = 0, bus, vib }) {
+41: function noise({ t = 0.2, v = 0.2, f = 1200, f2, q = 1, type = 'bandpass', d = 0, a = 0.005 }) {
+56: const NOTE = (n) => 261.63 * Math.pow(2, n / 12); // semitones from middle C
+58: const SFX = {
+108: export function sfx(name) {
+116: export function speak(text) {
+128: export function note(n, type = 'triangle') {
+136: const CHORDS = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14], [0, 4, 7], [5, 9, 12], [2, 5, 9], [7, 11, 14]];
+137: const TUNE = [
+141: const BAR = 1.92; // seconds per bar
+143: function scheduleBar(i, t0) {
+155: function pump() {
+164: export function syncMusic() {
+5: export const SKINS = ['#FFE3CC', '#F9CFA7', '#EBB07F', '#CF8C5E', '#A2653F', '#70432B'];
+6: export const HAIR_COLORS = ['#2A1B14', '#4E3020', '#7B4A2A', '#B8732F', '#E3A93C', '#F6DC83', '#D8472B', '#17171C', '#F58DBB', '#5C8FF0',
+7: export const EYE_COLORS = ['#3B2416', '#6B4423', '#2F6FB5', '#3E9A63', '#7A7F8C', '#8A56C2'];
+8: export const CLOTH_COLORS = ['#FF5D6C', '#FF9F43', '#FFD23F', '#5FD068', '#27B5A5', '#3FA9F5', '#5B6EF5', '#A66BF0', '#FF7EB9', '#FFFFFF'
+10: export const HAIR_STYLES = ['swoop', 'short', 'spiky', 'curly', 'buzz', 'bowl', 'mohawk', 'afro', 'long', 'bob', 'pigtails', 'ponytail',
+11: export const EYE_STYLES = ['big', 'dot', 'lash', 'smile', 'sleepy'];
+12: export const MOUTH_STYLES = ['smile', 'grin', 'cat', 'tongue', 'tiny'];
+13: export const TOP_STYLES = ['tee', 'stripes', 'hoodie', 'overalls', 'jacket', 'dress'];
+14: export const SWIM_TOPS = ['swimsuit', 'swimtop', 'rashguard', 'noshirt'];
+15: export const PRINTS = ['none', 'letter', 'star', 'heart', 'bolt', 'rainbow', 'paw', 'rocket'];
+16: export const BOTTOM_STYLES = ['shorts', 'pants', 'skirt'];
+17: export const SWIM_BOTTOMS = ['trunks', 'swimbottom'];
+18: export const SHOE_STYLES = ['sneakers', 'flipflops', 'barefoot'];
+19: export const GLASSES = ['none', 'round', 'square', 'shades'];
+20: export const SPECIES = ['kid', 'grown', 'dog', 'cat'];
+22: const BODY = {
+26: export const CHAR_SCALE = 0.82;
+28: export function shade(hex, amt) {
+37: function geo(cfg) {
+49: export function armAngle(pose, holding) {
+56: function bodyTf(cfg, pose, dir) {
+70: function applyTf(p, tf) {
+77: export function anchors(cfg, pose = 'stand', dir = 'L', holdL = false, holdR = false) {
+81:     const out = {};
+99: export function charHeight(cfg) {
+106: const HAIR = {
+149: function eyesSvg(cfg, skin) {
+152:   const one = (x) => {
+161:   const closed = (x) => `<path d="M${x - 11},1 Q${x},11 ${x + 11},1" fill="none" stroke="${dark}" stroke-width="5" stroke-linecap="roun
+162:   const happy = (x) => `<path d="M${x - 11},6 Q${x},-10 ${x + 11},6" fill="none" stroke="${dark}" stroke-width="5.5" stroke-linecap="ro
+163:   const wide = (x) => `<circle cx="${x}" cy="1" r="14" fill="#fff"/><circle cx="${x}" cy="1" r="6" fill="#17100c"/>`;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2615 readable lines]
+--- [index.html] (126 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+6: <title>Gabriel's Sweet Town</title>
+7: <meta name="description" content="A cosy, ad-free pretend-play town starring Gabriel. Dress up characters, cook, play and explore. Works offline.">
+8: <meta name="theme-color" content="#ff8fc7">
+9: <meta name="mobile-web-app-capable" content="yes">
+10: <meta name="apple-mobile-web-app-capable" content="yes">
+11: <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+12: <meta name="apple-mobile-web-app-title" content="Sweet Town">
+13: <link rel="manifest" href="manifest.webmanifest">
+14: <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+15: <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+16: <link rel="stylesheet" href="css/style.css">
+17: </head>
+18: <body>
+19: <div id="app">
+20: 
+21:   <!-- Title -->
+22:   <section id="title" class="screen show">
+23:     <div class="title-sky"></div>
+24:     <div id="title-floaters" aria-hidden="true"></div>
+25:     <div class="title-card">
+26:       <div class="logo" aria-label="Gabriel's Sweet Town">
+27:         <span class="logo-top">Gabriel's</span>
+28:         <span class="logo-main">Sweet Town</span>
+29:       </div>
+30:       <button id="btn-play" class="big-btn" aria-label="Play">▶ Play</button>
+31:       <p class="title-note">No ads · Works offline · Saves on this device</p>
+32:     </div>
+33:     <div id="title-hero" aria-hidden="true"></div>
+34:     <button id="btn-install" class="pill-btn install" hidden>⬇️ Install</button>
+35:   </section>
+36: 
+37:   <!-- Town map -->
+38:   <section id="map" class="screen">
+39:     <div id="map-art"></div>
+40:     <div class="hud top-left"><div class="brand"><span>Gabriel's</span> Sweet Town</div></div>
+41:     <div class="hud top-right">
+42:       <button class="hud-btn" id="btn-people" aria-label="Characters">👫</button>
+43:       <button class="hud-btn" id="btn-settings" aria-label="Settings">⚙️</button>
+44:     </div>
+45:     <button class="hud-btn map-arrow left" id="map-left" aria-label="Scroll left" hidden>◀️</button>
+46:     <button class="hud-btn map-arrow right" id="map-right" aria-label="More places">▶️</button>
+47:     <div class="map-hint">Tap a place to play! Swipe for more ➡️</div>
+48:   </section>
+49: 
+50:   <!-- Play scene -->
+51:   <section id="scene" class="screen">
+52:     <div id="viewport"><div id="world"></div></div>
+53:     <div class="hud top-left">
+54:       <button class="hud-btn" id="btn-map" aria-label="Back to town">🗺️</button>
+55:       <div class="scene-name" id="scene-name"></div>
+56:     </div>
+57:     <div class="hud top-right">
+58:       <button class="hud-btn" id="btn-tidy" aria-label="Tidy up">🧹</button>
+59:       <button class="hud-btn" id="btn-pack" aria-label="Backpack">🎒<span class="badge" id="pack-count" hidden></span></button>
+60:     </div>
+61:     <div id="pack-panel" class="panel" hidden></div>
+62:     <div class="hud bottom-left">
+63:       <button class="hud-btn" id="btn-cast" aria-label="Characters">👫</button>
+64:     </div>
+[Slice lines 1098..1163 of 2615 readable lines]
+47:   el.requestFullscreen({ navigationUI: 'hide' })
+48:     .then(() => window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock('landscape'))
+49:     .catch(() => {});
+50: }
+51: 
+52: $('btn-play').addEventListener('click', () => {
+53:   unlockAudio();
+54:   sfx('yay');
+55:   goFullscreen();
+56:   toMap();
+57: });
+58: 
+59: // ------------------------------------------------------------ map
+60: 
+61: function toMap() {
+62:   leaveScene();
+63:   closePanels();
+64:   drawMap($('map-art'), data.chars.gabriel.cfg);
+65:   show('map');
+66:   updateArrows();
+67:   if (data.seen.hint) document.querySelector('.map-hint').hidden = true;
+68: }
+69: 
+70: // The map is wider than the screen: swipe it, drag it with a mouse, or use the arrows.
+71: const mapArt = 
+... [digest truncated at 8.2 KB]

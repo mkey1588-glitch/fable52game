@@ -1,0 +1,132 @@
+=== CODE DIGEST: ebb-a-shapeshifting-water-platformer ===
+Files: 476 | Total Bytes: 16986350 (16588.2 KB) | Lines: 2613 | Minified: false
+Engines: Three.js (180f1b90d66a7c5b2dce43da5266eda3), Rapier Physics, React, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=11, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=true, innerHTML=8, eval=false
+File Tree (top 25): index.html (29.9KB), assets/AboutPage-GHTVUrKm.js (12.3KB), assets/AccountSecurityPage-rYj7FhJI.js (16.5KB), assets/AcquisitionSourceGate-BnI3uoeV.js (3.3KB), assets/activity-DrOf1H1R.js (1.0KB), assets/activityCache-IpzOvHR-.js (2.4KB), assets/ActivityGrid-eNJbs_iW.js (0.9KB), assets/ActivityPage-CO1Zt0As.js (20.2KB), assets/activityRows-CjH--zAe.js (0.5KB), assets/AdminCurationPage-DzOaV2v7.js (36.1KB), assets/AdventurePage-BOE3y3AF.js (3.5KB), assets/aestra-DnPEoxZe.js (10.5KB), assets/AllGamesPage-DvXUBOs5.js (7.6KB), assets/AnimationBakerPage-CQoyXkZb.js (3.7KB), assets/AnyLink-C29ozOib.js (0.8KB), assets/app-store-ios-CMb57qq3.js (0.7KB), assets/AppBarTitle-BQo245ky.js (0.4KB), assets/AppHostPage-Bh4HuWPv.js (11.5KB), assets/appIcons-BQVG977p.js (42.0KB), assets/AppStorePublishingPage-sCGsM-Kv.js (20.7KB), assets/appStores-Dcy-9dpE.js (0.4KB), assets/arrow-up-B4mD266A.js (1.1KB), assets/arrow-up-Dgd1UyA2.js (0.3KB), assets/arrows-rotate-j_NAtfZm.js (0.8KB), assets/ArtworkModal-CFVnNXU-.js (1.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:         function __tesanaScrubOAuthToken(loc, hist, target, store) {
+4:         function __tesanaIsLocalDevHost(hostname) {
+20:         function __tesanaIsStagingHost(hostname) {
+28:         function __tesanaIsFlagOn(value) {
+36:         function __tesanaHasAppToken(userAgent) {
+39:         function __tesanaIsAppHostPath(pathname) {
+4:         function __tesanaIsPixelHost(hostname) {
+8:         function __tesanaIsEuropeTimeZone(timeZone) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 366 readable lines]
+--- [index.html <script #1>] (21 lines, skipped 0 minified lines) ---
+1: 
+2:       (function () {
+3:         /* oauth-scrub:start */
+4:         function __tesanaScrubOAuthToken(loc, hist, target, store) {
+5:           if (!/^\/(?:[a-z]{2}(?:-[A-Za-z]{2})?\/)?oauth-callback\/?$/.test(String(loc.pathname || ''))) return false;
+6:           var params = new URLSearchParams(String(loc.search || ''));
+7:           var token = params.get('token');
+8:           if (!token) return false;
+9:           target.__TESANA_OAUTH_TOKEN = token;
+10:           try { if (store) store.setItem('tesana_oauth_token', token); } catch (e) { /* storage blocked: memory carries it */ }
+11:           params.delete('token');
+12:           var query = params.toString();
+13:           hist.replaceState(hist.state, '', String(loc.pathname) + (query ? '?' + query : '') + String(loc.hash || ''));
+14:           return true;
+15:         }
+16:         /* oauth-scrub:end */
+17:         var store = null;
+18:         try { store = window.sessionStorage; } catch (e) { store = null; }
+19:         try { __tesanaScrubOAuthToken(window.location, window.history, window, store); } catch (e) { /* the page still reads the address */ }
+20:       })();
+21:     
+--- [index.html <script #2>] (15 lines, skipped 0 minified lines) ---
+1: 
+2:       (function () {
+3:         try {
+4:           var t = localStorage.getItem('onetap_theme');
+5:           if (t !== 'light' && t !== 'dark') {
+6:             t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+7:               ? 'light'
+8:               : 'dark';
+9:           }
+10:           document.documentElement.classList.add(t);
+11:         } catch (e) {
+12:           document.documentElement.classList.add('dark');
+13:         }
+14:       })();
+15:     
+--- [index.html <script #3>] (21 lines, skipped 0 minified lines) ---
+1: 
+2:       (function () {
+3:         try {
+4:           var d = document.documentElement;
+5:           if (window.__TAURI_INTERNALS__ || d.hasAttribute('data-vanity-boot')) return;
+6:           if (/[?&]__prerender(?:[=&]|$)/.test(location.search)) return;
+7:           if (!localStorage.getItem('auth_token')) return;
+8:           var lang = '(?:/(ru|zh|ja|ko|pt-BR|en))?';
+9:           var root = new RegExp('^' + lang + '/?$').exec(location.pathname);
+10:           var switching = new RegExp('^' + lang + '/(?:create|help|explore|play|play/(?:charts|tags|search|games-to-play-when-bored|chromebook-games|free-games-no-download|games-without-ads)|play/(?:category|tag|section)/[^/]+|game/[^/]+|u/[^/]+|genres/[^/]+|features(?:/[^/]+)?|compare/[^/]+|about|case-studies(?:/[^/]+)?|game-ads|blog/how-to-[^/]+)/?$').test(location.pathname);
+11:           if (!root && !switching) return;
+12:           if (root) {
+13:             var prefix = root[1] && root[1] !== 'en' ? '/' + root[1] : '';
+14:             history.replaceState(history.state, '', prefix + '/home' + location.search + location.hash);
+15:             try { sessionStorage.setItem('tesana_root_redirect', '1'); } catch (e) {}
+16:           }
+17:           d.setAttribute('data-signed-in-boot', '');
+18:           setTimeout(function () { d.removeAttribute('data-signed-in-boot'); }, 6000);
+19:         } catch (e) {}
+20:       })();
+21:     
+--- [index.html <script #4>] (68 lines, skipped 0 minified lines) ---
+1: 
+2:       (function () {
+3:         /* analytics-gate:start */
+4:         function __tesanaIsLocalDevHost(hostname) {
+[Slice lines 153..218 of 366 readable lines]
+24:         window.__TESANA_PIXEL_OFF =
+25:           !!window.__TESANA_ANALYTICS_OFF ||
+26:           !__tesanaIsPixelHost(window.location && window.location.hostname) ||
+27:           framed ||
+28:           __tesanaIsEuropeTimeZone(tz);
+29:       })();
+30:     
+--- [index.html <script #6>] (62 lines, skipped 0 minified lines) ---
+1: 
+2:       if (window.__TESANA_IS_TAURI) {
+3:         // Tag the document so CSS can target Tauri builds (e.g. to
+4:         // disable WebKit overscroll/rubberband bounce — see the
+5:         // `html.tesana-tauri` block in src/styles/index.css).
+6:         document.documentElement.classList.add('tesana-tauri');
+7:       }
+8:       if (window.__TESANA_ANALYTICS_OFF) {
+9:         // No-op stubs so app code can keep calling mixpanel.* / fbq() / etc.
+10:         // without runtime errors.
+11:         //
+12:         // CRITICAL: the mixpanel stub MUST be recursive. App code calls
+13:         // chained APIs like `mixpanel.people.set({...})`,
+14:         // `mixpanel.register(...)`, `mixpanel.get_group(...).set(...)`.
+15:         // A flat `{ get: () => fn }` proxy returns a plain function for
+16:         // `mixpanel.people` and then `.set` on that function is
+17:         // `undefined` → `TypeError: ...is not a function`. That
+18:         // TypeError gets caught by `AuthContext.initAuth`'s try/catch
+19:         // (which only looks for HTTP 401/403 to mean "auth error"),
+20:         // falls into the generic `else` branch, and triggers the
+21:         // "Unable to reach our servers" overlay even though every API
+22:         // call actually succeeded with 200.
+23:         //
+24:         // The recursive proxy below makes every property access AND
+25:         // every call return another no-op proxy, so any chain depth
+26:         // works. We also nullify `then` so async code that does
+27:         // `await mixpanel.something()` doesn't accidentally treat the
+28:         // proxy as a thenable and hang.
+29:         //
+30:         // The id getters return undefined rather than a stub, so
+31:         // services/mixpanel.ts never stores a fake `$device_id` and sends it
+32:         // to the API as X-MP-Device-Id.
+33:         var __noopProxyHandler = {
+34:           get: function (target, prop) {
+35:             if (prop === 'then') return undefined;
+36:             if (prop === 'get_property' || prop === 'get_distinct_id' || prop === 'get_config') {
+37:               return function () { return undefined; };
+38:             }
+39:             if (prop === Symbol.toPrimitive) return function () { return '[mixpanel-stub]'; }
+... [digest truncated at 8.2 KB]

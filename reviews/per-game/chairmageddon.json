@@ -1,0 +1,53 @@
+{
+  "slug": "chairmageddon",
+  "title": "Chairmageddon",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Astro",
+    "Three.js",
+    "Rapier Physics",
+    "WebAssembly"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.5,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅抓到Astro展示外框与底座库，核心iframe关卡404致白屏报错。",
+  "codeReview": {
+    "architecture": "镜像包共 11 个文件（约 6.05 MB），入口 `index.html`（17.4 KB）实为 Fowl Labs 站点基于 Astro 构建的作品展示包装页，内置导航栏、主题切换、全屏/重启/分享工具条，并通过 `<iframe src=\"/fable-5-2/demos/chairmageddon/\" sandbox=\"allow-scripts allow-pointer-lock\">` 嵌入真正的游戏舞台。`__origin__/fable-5-2/demos/chairmageddon/vendor/` 目录下已抓取 `three.module.js`（1.28 MB）与 `rapier.mjs`（4.24 MB，WASM 刚体物理引擎），但实际执行游戏主循环的 Demo HTML 与主脚本并未被镜像保存。",
+    "strengths": [
+      "外层 Astro 展示框架设计精致：支持深浅色主题持久化（`localStorage`）、移动端缺少键鼠提示（`.needs-keys`）、一键重启 iframe 与全屏沉浸模式。",
+      "选型组合具有潜力：底层依赖明确引入了 Three.js 与基于 WebAssembly 的 Rapier 刚体物理引擎，适合大批量可破坏椅子与土豆炮/漩涡交互。"
+    ],
+    "issues": [
+      "核心游戏入口文件缺失导致彻底无法启动：iframe 请求 `/games/chairmageddon/fable-5-2/demos/chairmageddon/` 返回 404，页面内缺少该目录下的 `index.html` 及实际玩法源码，仅存空壳与 `vendor` 依赖库。",
+      "静态检查存在多处短板：已抓取脚本中未见 `dtClamp`、`fixedStep` 与 `dprClamp` 保护，且 `hasAudioApi=false`（缺少 Web Audio 音效管线），外层 Astro 包装也混入了 `posthog` 线上埋点脚本。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测标记为 `playable_with_warnings`（外层包装页维持 61 FPS、`nonBlankPct` 为 97.04%），但关键路径 `/games/chairmageddon/fable-5-2/demos/chairmageddon/` 报 404 错误，导致游戏内容完全未加载，`pixelDiffPct` 为 0。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全相同：外围是深色主题的 Fowl Labs 顶部导航与 `Chairmageddon` 标题栏（带刷新、分享、全屏图标），而中央圆角舞台区域为刺眼的纯白底，左上角仅打印一行等宽报错文本 `File not found in game 'chairmageddon': fable-5-2/demos/chairmageddon/`。",
+    "gameplayAndFeel": "由于内嵌的 Rapier 物理破坏舞台未能加载，无法操作角色或使用土豆炮/漩涡摧毁蓝椅子小镇，本地无任何有效游玩体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全抓取并直连 `/fable-5-2/demos/chairmageddon/index.html` 及其关联的玩法脚本与资源，或绕过外层 Astro 壳直接将游戏本体作为根入口运行。",
+      "排查相对路径与根目录映射问题，确保 `vendor/three.module.js` 与 `vendor/rapier.mjs` 在脱离 `fowllabs.com` 域名时也能正确解析加载。"
+    ],
+    "midTermP1": [
+      "为 Rapier 物理世界接入固定时间步长（`fixedStep`）与 `dtClamp` 防护，避免大量刚体椅子同时爆破时出现物理穿透或卡顿崩溃。",
+      "补充 Web Audio API 碰撞、发射与碎裂合成音效，并接入 `dprClamp` 控制高分屏像素填充开销。"
+    ],
+    "longTermP2": [
+      "将单场景沙盒拆分为“破坏度评分挑战”“限定弹药谜题”与“无尽蓝椅潮”等多模式玩法，提升长期可玩性。",
+      "优化 Fowl Labs 系列作品的分发形态，提供一键打包的独立单页 HTML 构建流程，方便离线归档与跨平台嵌入。"
+    ]
+  }
+}

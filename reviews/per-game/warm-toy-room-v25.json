@@ -1,0 +1,46 @@
+{
+  "slug": "warm-toy-room-v25",
+  "title": "暖光玩具房 · V25",
+  "categories": ["动作", "平台跳跃", "3D", "合作解谜"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Godot Engine (WebAssembly)", "WebGL2", "Web Audio API", "fflate"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 5.5,
+    "polishFeel": 6.0,
+    "codeQuality": 7.0,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "Godot加载壳与触控编辑器打磨精细，但270MB分片缺失导致本地未能进房。",
+  "codeReview": {
+    "architecture": "项目基于Godot 4单线程WebAssembly导出（boot.js中通过Engine.getMissingFeatures({threads: false})检测特性），外层自建了完整的网页启动器、资源传输层与触控适配层（共34个本地文件）。其中payload.js将index.wasm（3个分片）与index.pck（压缩后约274 MB、解压后约427 MB，拆为00.bin至65.bin共66个分片）纳入清单，由asset-loader.js的ToyroomAssets类负责限流下载、Cache API持久化与fflate-0.8.2.js流式解压，touch.js则独立管理虚拟摇杆与可定制HUD。",
+    "strengths": [
+      "ToyroomAssets传输封装严谨：限制最大并发数（active>=3排队）、提供20秒心跳超时重试、支持Cache API断点缓存复用，并避免单次大Buffer拷贝引发内存峰值。",
+      "移动端适配与异常兜底体验优秀：boot.js针对webglcontextlost与手机横屏全屏作了专门处理，touch.js与#touch-editor允许玩家自由拖拽虚拟按键位置并调节65%–165%尺寸。"
+    ],
+    "issues": [
+      "整包资源极其庞大（首载提示270.7 MiB、解压后index.pck高达407 MiB），本地镜像仅完整拉取了00.bin至19.bin（约80 MB），导致运行时请求20.bin–22.bin触发404报错；manifest同时存在index.wasm、index.pck及nothreads.wasm静态探测404。",
+      "Godot生成的index.js胶水脚本体积达282 KB且包含eval调用，在iOS Safari或低内存移动设备上一次性挂载400+ MB虚拟文件系统极易触发OOM崩溃。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器外壳帧率63 FPS，像素变化率diffPct为10.28%；点击“电脑试玩”后触发asset-loader.js:106请求/payload/index.pck.6068dfe811f0.20.bin至22.bin返回404，Console记录3条错误，无法完成资源挂载而停留在报错重试状态（playable_with_warnings）。",
+    "visualAndHud": "01_initial.png呈现暖棕色渐变磨砂卡片启动页，字体排版舒适，清晰列出“电脑试玩/手机试玩”、270.7 MiB体积预警及WASD/空格/E/L键位说明；02_active.png在报错后切换为“重试载入”与可折叠的JSON错误诊断面板，但3D玩具房本体画面未能渲染。",
+    "gameplayAndFeel": "从外壳代码与说明文案推断核心玩法为3D暖光玩具房内双人协作风格的跑跳与搬运解谜收集五枚星光，桌面键鼠锁视角与手机多键触控均已就绪，但受限于分片404缺损，本地试玩未能实际体验角色操控与关卡物理手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全线上与镜像环境的00.bin–65.bin全量资源分片校验，确保网页端能稳定完成完整.pck挂载并进入房间。",
+      "清理Godot导出的冗余高分辨率贴图与未压缩音频，将首屏必须加载的Web包体压缩至50 MiB以内。"
+    ],
+    "midTermP1": [
+      "利用Godot的ResourceLoader多线程/异步子包拆分机制，改为先加载轻量主厅再按区域流式按需加载道具资源。",
+      "在加载界面增加分阶段可读提示与离线缓存占用管理按钮，降低首次下载270 MiB期间的用户跳出率。"
+    ],
+    "longTermP2": [
+      "针对WebGL2优化阴影与实时光照开销，并引入真正可用的WebRTC在线双人联机房间而非仅本地换人切换。",
+      "增加低画质精简包（Lite Pack）自动识别分支，适配中低端安卓与iOS移动浏览器内存限制。"
+    ]
+  }
+}

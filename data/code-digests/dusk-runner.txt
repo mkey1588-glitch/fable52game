@@ -1,0 +1,190 @@
+=== CODE DIGEST: dusk-runner ===
+Files: 60 | Total Bytes: 22532274 (22004.2 KB) | Lines: 10519 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=19, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (3.2KB), actors.js (6.4KB), assets/asphalt_02_color.jpg (714.6KB), assets/asphalt_02_normal.jpg (1211.1KB), assets/asphalt_02_rough.jpg (531.3KB), assets/brick_wall_003_color.jpg (650.1KB), assets/brick_wall_003_normal.jpg (1213.1KB), assets/brick_wall_003_rough.jpg (337.7KB), assets/concrete_floor_02_color.jpg (757.9KB), assets/concrete_floor_02_normal.jpg (188.2KB), assets/concrete_floor_02_rough.jpg (311.1KB), assets/corrugated_iron_color.jpg (702.7KB), assets/corrugated_iron_normal.jpg (737.5KB), assets/corrugated_iron_rough.jpg (445.0KB), assets/cover.jpg (628.4KB), assets/display.ttf (110.4KB), assets/glass/material.gltf (0.8KB), assets/glass/thickness.png (3.5KB), assets/modular_airduct_rectangular_01/model.gltf (36.3KB), assets/modular_airduct_rectangular_01/modular_airduct_rectangular_01.bin (1753.0KB), assets/modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_arm_1k.jpg (241.9KB), assets/modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_diff_1k.jpg (182.9KB), assets/modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_nor_gl_1k.jpg (62.4KB), assets/modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts02_arm_1k.jpg (184.3KB), assets/modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts02_diff_1k.jpg (155.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: export function createArms(cam) {
+4:   const material = (c) =>
+11:   function mesh(parent, g, m, x, y, z) {
+92: export async function ghostActor(scene) {
+185: export function particles(scene) {
+2: export class Soundscape {
+30: function read(k, d) {
+37: function save(k, v) {
+51: function format(sec) {
+60: function showBest() {
+91: function initialize() {
+118: function resize() {
+130: function message(text, duration = 2) {
+134: function onMove(e) {
+143: function respawn(count) {
+157: function pause() {
+166: function panel(title, body, buttons) {
+179: function options(paused) {
+201: function toggleSound() {
+208: function toggleVision() {
+213: function lock() {
+221: function resume() {
+229: async function start() {
+270: function home() {
+283: function checkpoint() {
+304: function finish() {
+359: function sampleGhost() {
+367: function hud() {
+423: function frame(now) {
+15: const v = (x, y, z) => new T.Vector3(x, y, z);
+17: const rand = () =>
+19: export function buildLevel(scene) {
+29:   const mat = (color, roughness = 0.65, metalness = 0.18) =>
+44:   function pbr(asset, color, rx, ry) {
+69:   function emit(geo, m, pos, scale, quat) {
+84:   function box(x, y, z, w, h, d, m) {
+87:   function beam(a, b, r, m) {
+97:   function solid(x, y, z, w, h, d, m, type = "wall") {
+111:   function facade(theme) {
+148:   function tower(x, top, z, w, d, h, style, playable = false) {
+238:   function crane(x, y, z) {
+239:     const p = (a, b, c) => v(x + a, y + b, z + c);
+504:   function label(x, y, z, text, w, h, color) {
+2: const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+4: export class Runner {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 7251 readable lines]
+--- [index.html] (98 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width,initial-scale=1" />
+6:     <title>Dusk Runner — Rooftop Time Trial</title>
+7:     <link rel="icon" href="data:," />
+8:     <link rel="stylesheet" href="style.css" />
+9:     <script type="importmap">
+10:       {
+11:         "imports": {
+12:           "three": "./vendor/three.module.min.js",
+13:           "three/addons/": "./vendor/addons/"
+14:         }
+15:       }
+16:     </script>
+17:   </head>
+18:   <body>
+19:     <canvas id="world"></canvas>
+20:     <div id="cover"></div>
+21:     <div id="shade"></div>
+22:     <header>
+23:       <div class="brand">
+24:         <svg viewBox="0 0 48 32">
+25:           <path
+26:             d="M2 27 17 4h10L12 27zm15 0L32 4h13L29 27h-7l10-15-9 9z"
+27:             fill="currentColor"
+28:           /></svg
+29:         ><b>DR <span>//</span></b
+30:         ><span>RUNNER NETWORK</span>
+31:       </div>
+32:       <div class="tools">
+33:         <span class="live"><i></i> SYSTEM ONLINE</span
+34:         ><button id="sound" aria-label="Toggle sound" title="Sound">
+35:           <svg viewBox="0 0 24 24">
+36:             <path d="M4 9h4l5-4v14l-5-4H4zM16 8q4 4 0 8m2-11q7 7 0 14" />
+37:           </svg></button
+38:         ><button id="settings" aria-label="Settings" title="Settings">
+39:           <svg viewBox="0 0 24 24">
+40:             <path d="M3 7h7m4 0h7M3 17h11m4 0h3" />
+41:             <circle cx="12" cy="7" r="2.4" />
+42:             <circle cx="16" cy="17" r="2.4" />
+43:           </svg>
+44:         </button>
+45:       </div>
+46:     </header>
+47:     <main>
+48:       <div class="hero">
+49:         <div class="eyebrow">
+50:           <span class="slashes">///</span> FIRST-PERSON PARKOUR
+51:         </div>
+52:         <h1>DUSK<br /><em>RUNNER</em><small>™</small></h1>
+53:         <div class="course"><span>COURSE 01</span><b></b> APEX DISTRICT</div>
+54:         <p>Race the rooftops. Chase your ghost.</p>
+55:         <button id="play" class="primary">
+56:           <span class="triangle"></span> CLICK TO PLAY
+57:           <span class="arrow">↗</span>
+58:         </button>
+59:       </div>
+60:       <div class="info">
+61:         <div class="infohead">
+62:           <span class="tinycross">⌖</span> COURSE INTEL <b>01 / 01</b>
+63:         </div>
+64:         <strong>APEX DISTRICT</strong>
+[Slice lines 3045..3110 of 7251 readable lines]
+975: 		const materialDef = parser.json.materials[ materialIndex ];
+976: 
+977: 		if ( ! materialDef.extensions || ! materialDef.extensions[ this.name ] ) return null;
+978: 
+979: 		return MeshPhysicalMaterial;
+980: 
+981: 	}
+982: 
+983: 	extendMaterialParams( materialIndex, materialParams ) {
+984: 
+985: 		const parser = this.parser;
+986: 		const materialDef = parser.json.materials[ materialIndex ];
+987: 
+988: 		if ( ! materialDef.extensions || ! materialDef.extensions[ this.name ] ) {
+989: 
+990: 			return Promise.resolve();
+991: 
+992: 		}
+993: 
+994: 		const pending = [];
+995: 
+996: 		materialParams.sheenColor = new Color( 0, 0, 0 );
+997: 		materialParams.sheenRoughness = 0;
+998: 		materialParams.sheen = 1;
+999: 
+1000: 		const extension = materialDef.extensions[ this.name ];
+1001: 
+1002: 		if ( extension.sheenColorFactor !== undefined ) {
+1003: 
+1004: 			const colorFactor = extension.sheenColorFactor;
+1005: 			materialParams.sheenColor.setRGB( colorFactor[ 0 ], colorFactor[ 1 ], colorFactor[ 2 ], LinearSRGBColorSpace );
+1006: 
+1007: 		}
+1008: 
+1009: 		if ( extension.sheenRoughnessFactor !== undefined ) {
+1010: 
+1011: 			materialParams.sheenRoughness = extension.sheenRoughnessFactor;
+1012: 
+1013: 		}
+1014: 
+1015: 		if ( extension.sheenColorTexture !== undefined ) {
+1016: 
+1017: 			pending.push( parser.assignTexture( materialParams, 'sheenColorMap', extension.sheenColorTexture, SRGBColorSpace ) );
+1018: 
+1019: 		}
+1020: 
+1021: 		if ( extension.sheenRoughnessTexture !== undefined ) {
+1022: 
+1023: 			pending.push( parser.assignTexture( materialParams, 'sheenRoughnessMap', extension.sheenRoughnessTexture ) );
+1024: 
+1025: 		}
+1026: 
+1027: 		return Promise.all( pending );
+1028: 
+1029: 	}
+1030: 
+1031: }
+1032: 
+1033: /**
+1034:  * Transmission Materials Extension
+1035:  *
+1036:  * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_transmission
+1037:  * Draft: https://github.com/KhronosGroup/glTF/pull/1698
+1038:  */
+1039: class GLTFMaterialsTransmissionExtension {
+[Slice lines 7186..7251 of 7251 readable lines]
+387: 
+388: 					RGBEByteToRGBHalf( image_rgba_data, j * 4,
+... [digest truncated at 8.2 KB]

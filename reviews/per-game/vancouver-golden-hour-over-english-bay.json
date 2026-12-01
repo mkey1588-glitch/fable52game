@@ -1,0 +1,49 @@
+{
+  "slug": "vancouver-golden-hour-over-english-bay",
+  "title": "Vancouver, golden hour over English Bay",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "纯 Canvas 2D 算法模拟水粉、彩铅与炭笔纸面肌理的温哥华黄昏全景画作，艺术完成度高但缺乏动态与交互。",
+  "codeReview": {
+    "architecture": "项目包含 6 个文件、总计 2,065,825 字节，核心架构为渐进式展示：`index.html` 先渲染预生成的快照 `view.webp` / `view.jpg` 保证秒开，随后在桌面端（`innerWidth >= 900` 且非粗指针设备）于 `load` 后延迟 300ms 动态加载 `draw.js`（83.3 KB，1,197 行）在 3600x2400 画布上实时完成绘制并淡入覆盖。`draw.js` 通过 `buildPaper()` 构建共享纸张凹凸高度图 `hmap = new Float32Array(CW * H)`，利用 `makeMask()` 为 `pastel`、`smudge`、`pencil`、`oil`、`char` 五种干画材生成吃色蒙版，配合 `layer()` 合成 `mark()`、`streak()`、`hatch()`、`scribble()`、`sketchLine()` 等拟真笔触绘制出涵盖点灰角至北温的 3600px 三联全景。",
+    "strengths": [
+      "极其细腻的传统媒介算法模拟：通过 2D 值噪声、链纹正弦扰动与五套不同阈值的纸纹遮罩（`destination-in` 与 `multiply` 混合），在纯 Canvas 2D 中还原了蜡笔颗粒、彩铅排线与纸张咬色质感。",
+      "全部场景元素均由确定性随机函数 `R()`（mulberry32）与程序几何生成，包括狮门大桥、斯坦利公园森林、海面金色夕阳倒影、货轮帆船、水上飞机、海堤骑行人物与因纽特石堆（Inukshuk）。"
+    ],
+    "issues": [
+      "全片为一次性静态绘制，不存在 `requestAnimationFrame` 动画循环（`hasRafLoop: false`）及任何交互操作，桌面端 `object-fit: cover` 甚至直接裁掉了 `CW=3600` 三联画左右两翼的大片内容。",
+      "未绑定 `resize` 响应与 DPR 限幅；`draw.js` 启动时在主线程同步计算 864 万像素的 `hmap` 与五张等大蒙版画布存在明显阻塞；且底部导航栏 `<a href=\"panels/panorama.jpg\" download>` 指向的静态资源未包含在本地镜像包中。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率读数 62 FPS，因无持续动态绘制，像素变化率 `pixelDiffPct` 为 0%，`nonBlankPct` 为 100%，`consoleErrors`、`pageErrors` 与 `local404s` 均为 0。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 画面完全一致：全屏呈现粉金晚霞下的温哥华英吉利湾全景，云层柔和、远山带光影层次、水面太阳光柱闪烁感与前景海堤黄叶秋树、骑行者长投影宛如手工色粉插画；界面仅底部正中一枚极小的半透明 `Download full panorama` 链接与右下角 `Made with Webly` 浮标，视觉纯净，但未提示用户该画面为 3600x2400 三联全景的居中裁切版本。",
+    "gameplayAndFeel": "严格来说属于程序化数字插画展示而非游戏或可漫游 3D 场景。缺少平移/缩放浏览全幅三联画的视口控制、缺少画面动态元素（如水上飞机滑过、帆船微晃或水波闪烁），用户打开后除欣赏画面与点击下载外没有进一步交互闭环。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为桌面端增加水平拖拽平移（Pan）与滚轮缩放（Zoom）交互，或提供“中幅/全三联画”视口切换按钮，让用户能完整欣赏被 `object-fit: cover` 裁掉的左右两联风景。",
+      "将底部下载链接改为直接从当前实时渲染的 `<canvas id=\"c\">` 导出 PNG/JPEG（`canvas.toBlob`），彻底修复 `panels/panorama.jpg` 缺失导致的无效下载。"
+    ],
+    "midTermP1": [
+      "将 `buildPaper()` 与分层绘制拆分到分片空闲回调或 OffscreenCanvas Worker 中，并补充绘制进度条或图元逐笔绘制回放（Timelapse）开关，凸显“纯 JS 作画”的工程奇观。",
+      "加入轻量的“微动模式”开关（如水上飞机飞越、海面高光闪烁、海堤行人与帆船缓行），在保留纸本质感的同时提升观感生命力。"
+    ],
+    "longTermP2": [
+      "将 `pastel`/`pencil`/`oil`/`char` 五层干画材管线抽离为独立可复用的 Web 创意绘画引擎，支持用户切换时段调色盘或导入自定义简笔轮廓自动转译为色粉彩铅风景。"
+    ]
+  }
+}

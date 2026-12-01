@@ -1,0 +1,182 @@
+=== CODE DIGEST: liquid-labyrinth ===
+Files: 6 | Total Bytes: 648504 (633.3 KB) | Lines: 4497 | Minified: false
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=53, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (8.5KB), assets/index-DqJ3yy5c.css (11.4KB), assets/index-Sj6uXun5.js (567.2KB), assets/outfit-latin-ext-wght-normal-DdQaqQDo.woff2 (14.5KB), assets/outfit-latin-wght-normal-Bc-8i84L.woff2 (31.5KB), favicon.svg (0.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4484 readable lines]
+--- [index.html] (214 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta
+6:       name="viewport"
+7:       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+8:     />
+9:     <meta name="apple-mobile-web-app-capable" content="yes" />
+10:     <meta name="mobile-web-app-capable" content="yes" />
+11:     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+12:     <meta name="apple-mobile-web-app-title" content="Labyrinth" />
+13:     <meta name="theme-color" content="#36c6ee" />
+14:     <title>Liquid Labyrinth</title>
+15:     <meta name="description" content="Tilt a 3D maze and let gravity guide the drop to the exit. Share a seed to race friends on the same maze." />
+16:     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+17:     <link rel="canonical" href="https://maze.bbbit.cc/" />
+18:     <meta property="og:type" content="website" />
+19:     <meta property="og:title" content="Liquid Labyrinth" />
+20:     <meta property="og:description" content="Tilt a 3D maze and let gravity guide the drop to the exit." />
+21:     <meta property="og:url" content="https://maze.bbbit.cc/" />
+22:     <script type="module" crossorigin src="/assets/index-Sj6uXun5.js"></script>
+23:     <link rel="stylesheet" crossorigin href="/assets/index-DqJ3yy5c.css">
+24:   </head>
+25:   <body>
+26:     <!-- 重なり順: 背景 → 時間・手数の文字 → 迷路。迷路は常に文字より手前に描かれる -->
+27:     <canvas id="bg"></canvas>
+28:     <canvas id="c"></canvas>
+29: 
+30:     <header id="hud">
+31:       <div id="timer" aria-label="Elapsed time"></div>
+32:     </header>
+33: 
+34:     <footer id="replay" class="dock facet" hidden>
+35:       <button id="repPlay" class="word">Pause</button>
+36:       <input id="repSeek" type="range" min="0" max="1" step="1" value="0" />
+37:       <span id="repPos"></span>
+38:       <select id="repSpeed" aria-label="Playback speed">
+39:         <option value="0.5">0.5×</option>
+40:         <option value="1" selected>1×</option>
+41:         <option value="2">2×</option>
+42:         <option value="4">4×</option>
+43:       </select>
+44:       <button id="repBack" class="word">Done</button>
+45:     </footer>
+46: 
+47:     <div id="status">
+48:       <div id="moves">0 moves</div>
+49:       <div id="info"></div>
+50:       <div id="hint">
+51:         <strong>Tilt the maze. The drop falls down the screen.</strong>
+52:         <span id="hintKeys">Drag to rotate · Shift+drag or Q / E to roll · Scroll to zoom</span>
+53:       </div>
+54:     </div>
+55: 
+56:     <div id="side" class="facet">
+57:       <button id="railToggle" aria-controls="toolbar" aria-expanded="true">
+58:         <span class="burger"><i></i><i></i><i></i></span>
+59:         <span id="railLabel">Close</span>
+60:       </button>
+61:       <div id="toolbarWrap">
+62:       <nav id="toolbar">
+63:       <button id="btnRestart" title="Restart (R)">
+64:         <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path d="M4.5 4.5v4.8h4.8" /></svg>
+[Slice lines 1883..1948 of 4484 readable lines]
+1670: #endif`,normal_pars_fragment:`#ifndef FLAT_SHADED
+1671: 	varying vec3 vNormal;
+1672: 	#ifdef USE_TANGENT
+1673: 		varying vec3 vTangent;
+1674: 		varying vec3 vBitangent;
+1675: 	#endif
+1676: #endif`,normal_pars_vertex:`#ifndef FLAT_SHADED
+1677: 	varying vec3 vNormal;
+1678: 	#ifdef USE_TANGENT
+1679: 		varying vec3 vTangent;
+1680: 		varying vec3 vBitangent;
+1681: 	#endif
+1682: #endif`,normal_vertex:`#ifndef FLAT_SHADED
+1683: 	vNormal = normalize( transformedNormal );
+1684: 	#ifdef USE_TANGENT
+1685: 		vTangent = normalize( transformedTangent );
+1686: 		vBitangent = normalize( cross( vNormal, vTangent ) * tangent.w );
+1687: 		#ifdef FLIP_SIDED
+1688: 			vBitangent = - vBitangent;
+1689: 		#endif
+1690: 	#endif
+1691: #endif`,normalmap_pars_fragment:`#ifdef USE_NORMALMAP
+1692: 	uniform sampler2D normalMap;
+1693: 	uniform vec2 normalScale;
+1694: #endif
+1695: #ifdef USE_NORMALMAP_OBJECTSPACE
+1696: 	uniform mat3 normalMatrix;
+1697: #endif
+1698: #if ! defined ( USE_TANGENT ) && ( defined ( USE_NORMALMAP_TANGENTSPACE ) || defined ( USE_CLEARCOAT_NORMALMAP ) || defined( USE_ANISOTROPY ) )
+1699: 	mat3 getTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
+1700: 		vec3 q0 = dFdx( eye_pos.xyz );
+1701: 		vec3 q1 = dFdy( eye_pos.xyz );
+1702: 		vec2 st0 = dFdx( uv.st );
+1703: 		vec2 st1 = dFdy( uv.st );
+1704: 		vec3 N = surf_norm;
+1705: 		vec3 q1perp = cross( q1, N );
+1706: 		vec3 q0perp = cross( N, q0 );
+1707: 		vec3 T = q1perp * st0.x + q0perp * st1.x;
+1708: 		vec3 B = q1perp * st0.y + q0perp * st1.y;
+1709: 		float det = max( dot( T, T ), dot( B, B ) );
+1710: 		float scale = ( det == 0.0 ) ? 0.0 : inversesqrt( det );
+1711: 		return mat3( T * scale, B * scale, N );
+1712: 	}
+1713: #endif`,clearcoat_normal_fragment_begin:`#ifdef USE_CLEARCOAT
+1714: 	vec3 clearcoatNormal = nonPerturbedNormal;
+1715: #endif`,clearcoat_normal_fragment_maps:`#ifdef USE_CLEARCOAT_NORMALMAP
+1716: 	vec3 clearcoatMapN = texture2D( clearcoatNormalMap, vClearcoatNormalMapUv ).xyz * 2.0 - 1.0;
+1717: 	clearcoatMapN.xy *= clearcoatNormalScale;
+1718: 	clearcoatNormal = normalize( tbn2 * clearcoatMapN );
+1719: #endif`,clearcoat_pars_fragment:`#ifdef USE_CLEARCOATMAP
+1720: 	uniform sampler2D clearcoatMap;
+1721: #endif
+1722: #ifdef USE_CLEARCOAT_NORMALMAP
+1723: 	uniform sampler2D clearcoatNormalMap;
+1724: 	uniform vec2 clearcoatNormalScale;
+1725: #endif
+1726: #ifdef USE_CLEARCOAT_ROUGHNESSMAP
+1727: 	uniform sampler2D clearcoatRoughnessMap;
+1728: #endif`,iridescence_pars_fragment:`#ifdef USE_IRIDESCENCEMAP
+1729: 	uniform sampler2D iridescenceMap;
+1730: #endif
+1731: #ifdef USE_IRIDESCENCE_THICKNESSMAP
+1732: 	uniform sampler2D iridescenceThicknessMap;
+1733: #endif`,opaque_fragment:`#ifdef OPAQUE
+1734: diffuseColor.a = 1.0;
+[Slice lines 4419..4484 of 4484 readable lines]
+4214: 
+4215: 	if ( coord.x >= 1.0 ) {
+4216: 
+4217: 		gl_FragDepth = texture( depthColor, vec3( coord.x - 1.0, coord.y, 1 ) ).r;
+4218: 
+4219: 	} else {
+4220: 
+4221: 		gl_FragDepth = texture( depthColor, vec3( coord.x, coord.y, 0 ) ).r;
+4222: 
+4223: 	}
+4224: 
+4226:         uniform float uTime;
+4227:         uniform float uStretch;
+4228:         uniform float uWobble;
+4229:         uniform vec3 uG;
+4230:         uniform vec3 uDir;
+4231:         varying vec3 vView;
+4232:         varying float vH;
+4233:         void main() {
+4234:           vec3 p = position;
+4235:           vec3 nrm = normalize(position);
+4236:           float w = sin(p.x * 9.0 + uTime * 3.1) * sin(p.y * 8.0 + uTime * 2.3)
+4237:                   + 0.6 * sin(p.z * 11.0 - uTime * 4.2 + p.x * 4.0);
+4238:           p += nrm * w * (0.014 + 0.05 * uWobble);
+4239:           float a = dot(p, uG);
+4240:           // 重力方向につぶして横に広げ、マスの底へ寄せる
+4241:           p += -uG * a * 0.24 + (p - uG * a) * 0.12 + uG * 0.07;
+4242:           // 上面のさざ波
+4243:           float top = smoothstep(0.0, -0.35, a);
+4244:           p -= uG * top * 0.03 * sin(dot(p, vec3(7.0, 5.0, 6.0)) + uTime * 5.0);
+4245:           float m = dot(p, uDir);
+4246:           p += uDir * m * uStretch;
+4247:           vH = -a;
+4248:           vec4 mv = modelViewMatrix * vec4(p, 1.0);
+4249:           vView = mv.xyz;
+4250:           gl_Position = projectionMatrix * mv;
+4251:         }`,fragmentShader:`
+4252:         varying vec3 vView;
+4253:         varying float vH;
+4254:         void main() {
+4255:           vec3 n = normalize(cross
+... [digest truncated at 8.2 KB]

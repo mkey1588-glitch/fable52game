@@ -1,0 +1,197 @@
+=== CODE DIGEST: mothlight ===
+Files: 1 | Total Bytes: 1171360 (1143.9 KB) | Lines: 4830 | Minified: true
+Engines: Three.js (170), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=51, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1143.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4700 readable lines]
+--- [index.html <script #1>] (120 lines, skipped 0 minified lines) ---
+1: {
+2:  "car_body": {
+3:   "max": [
+4:    1.06,
+5:    2.57,
+6:    1.3
+7:   ],
+8:   "min": [
+9:    -1.06,
+10:    -2.455,
+11:    0.148
+12:   ],
+13:   "tail": [
+14:    0,
+15:    -2.34,
+16:    0.83
+17:   ],
+18:   "tris": 4788,
+19:   "wheels": [
+20:    [
+21:     0.86,
+22:     1.45,
+23:     0.37
+24:    ],
+25:    [
+26:     -0.86,
+27:     1.45,
+28:     0.37
+29:    ],
+30:    [
+31:     0.86,
+32:     -1.35,
+33:     0.37
+34:    ],
+35:    [
+36:     -0.86,
+37:     -1.35,
+38:     0.37
+39:    ]
+40:   ]
+41:  },
+42:  "car_wheel": {
+43:   "max": [
+44:    0.156,
+45:    0.37,
+46:    0.37
+47:   ],
+48:   "min": [
+49:    -0.15,
+50:    -0.37,
+51:    -0.37
+52:   ],
+53:   "tris": 808
+54:  },
+55:  "gate": {
+56:   "max": [
+57:    8.25,
+58:    0.75,
+59:    8.05
+60:   ],
+61:   "min": [
+62:    -8.25,
+63:    -0.75,
+64:    0.0
+[Slice lines 1974..2039 of 4700 readable lines]
+1856: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.xyy, texelSize.y ), dp ) +
+1857: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.yyy, texelSize.y ), dp ) +
+1858: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.xyx, texelSize.y ), dp ) +
+1859: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.yyx, texelSize.y ), dp ) +
+1860: 					texture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp ) +
+1861: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.xxy, texelSize.y ), dp ) +
+1862: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.yxy, texelSize.y ), dp ) +
+1863: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.xxx, texelSize.y ), dp ) +
+1864: 					texture2DCompare( shadowMap, cubeToUV( bd3D + offset.yxx, texelSize.y ), dp )
+1865: 				) * ( 1.0 / 9.0 );
+1866: 			#else
+1867: 				shadow = texture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp );
+1868: 			#endif
+1869: 		}
+1870: 		return mix( 1.0, shadow, shadowIntensity );
+1871: 	}
+1872: #endif`,Ap=`#if NUM_SPOT_LIGHT_COORDS > 0
+1873: 	uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
+1874: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+1875: #endif
+1876: #ifdef USE_SHADOWMAP
+1877: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1878: 		uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];
+1879: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+1880: 		struct DirectionalLightShadow {
+1881: 			float shadowIntensity;
+1882: 			float shadowBias;
+1883: 			float shadowNormalBias;
+1884: 			float shadowRadius;
+1885: 			vec2 shadowMapSize;
+1886: 		};
+1887: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1888: 	#endif
+1889: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1890: 		struct SpotLightShadow {
+1891: 			float shadowIntensity;
+1892: 			float shadowBias;
+1893: 			float shadowNormalBias;
+1894: 			float shadowRadius;
+1895: 			vec2 shadowMapSize;
+1896: 		};
+1897: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1898: 	#endif
+1899: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1900: 		uniform mat4 pointShadowMatrix[ NUM_POINT_LIGHT_SHADOWS ];
+1901: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1902: 		struct PointLightShadow {
+1903: 			float shadowIntensity;
+1904: 			float shadowBias;
+1905: 			float shadowNormalBias;
+1906: 			float shadowRadius;
+1907: 			vec2 shadowMapSize;
+1908: 			float shadowCameraNear;
+1909: 			float shadowCameraFar;
+1910: 		};
+1911: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+1912: 	#endif
+1913: #endif`,Rp=`#if ( defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 0 || NUM_POINT_LIGHT_SHADOWS > 0 ) ) || ( NUM_SPOT_LIGHT_COORDS > 0 )
+1914: 	vec3 shadowWorldNormal = inverseTransformDirection( transformedNormal, viewMatrix );
+1915: 	vec4 shadowWorldPosition;
+1916: #endif
+1917: #if defined( USE_SHADOWMAP )
+1918: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1919: 		#pragma unroll_loop_start
+1920: 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+[Slice lines 4635..4700 of 4700 readable lines]
+4528:         // clear-coat: the city mirrored in the bodywork
+4529:         vec3 R = reflect(-V, N);
+4530:         vec3 env;
+4531:         if (uEnvOn > 0.5) {
+4532:           env = min(textureCube(uEnv, R, 0.8 - 0.8 * glassy).rgb, vec3(5.0));
+4533:           env = mix(env, street * 0.35, smoothstep(0.0, -0.6, R.y));   // the road itself is not in the cube map
+4534:         } else {
+4535:           float a = atan(R.z, R.x);
+4536:           env = mix(tint, vec3(1.0, 0.18, 0.55), vnoise(vec2(a * 1.3, vWorld.x * 0.05 + vWorld.z * 0.05)))
+4537:               * smoothstep(0.52, 0.9, vnoise(vec2(a * 2.4 + vWorld.x * 0.11, R.y * 5.0 + vWorld.z * 0.11))) * 1.2;
+4538:         }
+4539:         float fres = mix(0.05, 1.0, pow(1.0 - ndv, 4.0));
+4540:         float coat = mix(0.05 * (1.0 - isPaint) * (1.0 - glassy) + 0.13 * isPaint + 0.3 * glassy, 0.85, fres);
+4541:         col += env * coat * uGloss * mix(vec3(1.0), 0.6 + 0.4 * normalize(shift + 1e-3) * 1.7, isPaint * 0.5);
+4542:         // overhead lamps as a tight highlight along the upper surfaces
+4543:         col += vec3(1.0, 0.8, 0.6) * pow(max(R.y, 0.0), 40.0) * 0.5 * uGloss * (isPaint + glassy);
+4544:         // lamps: red ones flare under braking
+4545:         float red = step(vCol.g * 3.0, vCol.r);
+4546:         col = mix(col, vCol.rgb * uLamp * uEmis * (1.0 + red * uBrake * 2.2), vCol.a);
+4547:         col += vec3(0.25, 1.0, 0.9) * pulseRing(vWorld) * 0.3;
+4548:         gl_FragColor = vec4(applyFog(col, vWorld) * uFade, 1.0);
+4549:       }`})}function ui(i,t,e=1){return new kt({transparent:!0,depthWrite:!1,blending:ge,side:me,uniforms:tn({uColor:{value:new rt(...t)},uPower:{value:e},uMode:{value:i}}),vertexShader:`
+4550:       attribute float aAge;
+4551:       varying vec2 vUv; varying vec3 vWorld; varying float vAge;
+4552:       void main() {
+4553:         vUv = uv; vAge = aAge;
+4554:         mat4 m = modelMatrix;
+4555:         #ifdef USE_INSTANCING
+4556:           m = modelMatrix * instanceMatrix;
+4557:         #endif
+4558:         vec4 wp = m * vec4(position, 1.0); vWorld = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp;
+4559:       }`,fragmentShader:mn+`
+4560:       uniform vec3 uColor; uniform float uPower; uniform int uMode;
+4561:       varying vec2 vUv; varying vec3 vWorld; varying float vAge;
+4562:       void main() {
+4563:         float a = 0.0;
+4564:         vec2 q = vUv - 0.5;
+4565:         if (uMode == 0) {
+4566:           float along = vUv.y;                                   // 0 at the car, 1 at the far end
+4567:           float w = abs(q.x) / (0.1 + 0.4 * along);
+4568:           a = smoothstep(1.0, 0.0, w) * smoothstep(0.0, 0.08, along) * (1.0 - along) * (1.0 - along);
+4569:           a *= 0.75 + 0.25 * vnoise(vWorld.xz * 1.7);
+4570:         } else if (uMode == 1) {
+4571:           a = (1.0 - vAge) * (1.0 - vAge) * smoothstep(0.5, 0.0, abs(q.x));
+4572:         } else if (uMode == 3) {
+4573:           a = smoothstep(1.0, 0.0, length(q) * 2.0); a *= a;      // soft round glow (underglow)
+4574:         } else {
+4575:           float side = abs(q.x) * 2.0;
+4576:           float chev = fract(side * 5.0 - uTime * 1.6 + abs(q.y) * 2.2);
+4577:           a = (smoothstep(0.0, 0.15, chev) * smoothstep(0.6, 0.3, chev) * 0.6 + 0.18) * smoothstep(1.0, 0.82, side) * smoothstep(0.5, 0.35, abs(q.y));
+4578:           a += 0.5 * smoothstep(0.02, 0.0, abs(abs(q.y) - 0.46));
+4579:           a *= 0.8 + 0.2 * sin(uTime * 5.0 + vWorld.y * 3.0);
+4580:         }
+4581:         float fog = exp(-uFogDensity * uFogDensity * dot(cameraPosition - vWorld, cameraPosition - vWorld));
+4582:         gl_FragColor = vec4(uColor * a * uPower * fog, 1.0);
+4585: /*! Bundled li
+... [digest truncated at 8.2 KB]

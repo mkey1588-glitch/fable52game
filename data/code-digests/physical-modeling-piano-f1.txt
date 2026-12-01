@@ -1,0 +1,144 @@
+=== CODE DIGEST: physical-modeling-piano-f1 ===
+Files: 6 | Total Bytes: 440836 (430.5 KB) | Lines: 1457 | Minified: false
+Engines: WebAssembly, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (8.4KB), demo-songs.js (119.1KB), main.js (32.1KB), midi-file.js (6.2KB), piano.wasm (257.5KB), style.css (7.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: export const DEMO_SONGS = [
+6: const NOTE_ON = 0, NOTE_OFF = 1, PEDAL = 2, PARAM = 3, ALL_OFF = 4, STATS = 5, SONG = 6, SONG_STOP = 7;
+7: const P_GAIN = 0, P_SYMP = 1, P_ROOM = 3, P_HARDNESS = 4, P_KNOCK = 5, P_LONG = 6, P_LEVELING = 7, P_BASS = 8, P_TUNING = 9;
+11: const MAX_AUTO_RATE = 48000;
+12: const MIDI_LO = 21, MIDI_HI = 108;
+13: const A4_MIN = 400, A4_MAX = 480;
+16: const KEYMAP = {
+22: const KEYCAP = {
+25: const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+26: const noteName = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+29: const state = {
+48: async function loadEngine() {
+59: async function startAudio() {
+65:   const opts = { latencyHint: hint === '0' ? 0 : hint };
+116: async function restartAudio() {
+131: function send(msg) {
+137: function sendGain() {
+142: function pushSettings() {
+156: function pushTuning() {
+167: function noteOn(source, midi, velocity, tEvent) {
+194: function noteOff(source) {
+209: function setPedalSource(source, down) {
+215: function setPedal(down) {
+222: function releaseAll(hard) {
+238: function setBase(base) {
+246: function setVelocity(v) {
+341: const POINTER_MIN_HOLD_MS = 175;
+347: function pointerOn(pointerId, midi, tEvent) {
+353: function pointerOff(pointerId) {
+362: function buildKeyboard() {
+379:   const midiAt = (e) => {
+402:   const up = (e) => pointerOff(e.pointerId);
+408: function labelKeys() {
+427: async function enableMidi() {
+435:     const attach = () => {
+450: function onMidi(e) {
+464: const IS_MAC = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
+465: const song = {
+478: const setText = (el, text) => {
+481: const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+483: function songShow(pos) {
+500: function readSong(buffer) {
+508: async function loadSong(name, read, demo = -1) {
+524: const openSong = (file) => loadSong(file.name, async () => readSong(await file.arrayBuffer()));
+534: function buildDemos() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1237 readable lines]
+--- [index.html] (133 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <meta name="color-scheme" content="light dark">
+7: <title>Physical Modeling Piano F1</title>
+8: <meta name="description" content="A piano instrument that computes and generates its sound in real time, right in your browser.">
+9: <meta property="og:type" content="website">
+10: <meta property="og:site_name" content="Physical Modeling Piano F1">
+11: <meta property="og:title" content="Physical Modeling Piano F1">
+12: <meta property="og:description" content="A piano instrument that computes and generates its sound in real time, right in your browser.">
+13: <meta name="twitter:card" content="summary">
+14: <meta name="twitter:title" content="Physical Modeling Piano F1">
+15: <meta name="twitter:description" content="A piano instrument that computes and generates its sound in real time, right in your browser.">
+16: <link rel="stylesheet" href="style.css">
+17: </head>
+18: <body>
+19: <header>
+20:   <h1>Physical Modeling Piano F1</h1>
+21:   <p class="sub">A piano instrument that computes and generates its sound in real time, right in your browser.</p>
+22: </header>
+23: 
+24: <main>
+25:   <section id="start" class="card start">
+26:     <button id="startBtn" type="button" class="primary" autofocus>Start Playing</button>
+27:     <p id="startMsg" class="hint" role="status"></p>
+28:     <p class="hint"><a href="https://github.com/moutend/physical-modeling-piano-f1" target="_blank" rel="noopener">View on GitHub</a></p>
+29:   </section>
+30: 
+31:   <div id="app" hidden>
+32:   <section class="card" aria-label="Performance">
+33:     <div class="status">
+34:       <div class="octave">
+35:         <span class="label">Octave</span>
+36:         <button id="octaveDown" type="button" aria-label="Octave down" aria-keyshortcuts="ArrowDown"><span class="icon" aria-hidden="true">▼</span> <kbd aria-hidden="true">↓</kbd></button>
+37:         <output id="octaveOut" aria-live="polite">C3</output>
+38:         <button id="octaveUp" type="button" aria-label="Octave up" aria-keyshortcuts="ArrowUp"><span class="icon" aria-hidden="true">▲</span> <kbd aria-hidden="true">↑</kbd></button>
+39:       </div>
+40:       <div class="velocity">
+41:         <label class="label" for="velocity">Velocity</label>
+42:         <kbd aria-hidden="true">←</kbd>
+43:         <input id="velocity" type="range" min="0.05" max="1" step="0.01" value="0.6" aria-keyshortcuts="ArrowLeft ArrowRight">
+44:         <kbd aria-hidden="true">→</kbd>
+45:         <output id="velocityOut" for="velocity"></output>
+46:       </div>
+47:       <button id="pedalBtn" type="button" aria-pressed="false" aria-keyshortcuts="Shift">Sustain Pedal <kbd aria-hidden="true">Shift</kbd></button>
+48:       <button id="allOff" type="button" aria-keyshortcuts="Escape">All Notes Off <kbd aria-hidden="true">Esc</kbd></button>
+49:     </div>
+50:     <!-- Plain spans, not <output>: these change on every key press and must not be announced. -->
+51:     <div class="status meters">
+52:       <div><span class="label">Sounding</span><span id="voicesOut" class="value">0 keys / 0 strings</span></div>
+53:       <div><span class="label">Output level</span><meter id="level" min="0" max="1" low="0.5" high="0.85" optimum="0.3" value="0" aria-hidden="true"></meter></div>
+54:       <div id="loadBox" hidden><span class="label">DSP load</span><span id="loadOut" class="value">–</span></div>
+55:     </div>
+56:     <p id="dropoutMsg" class="hint warn" role="status" hidden>Audio dropouts detected: this device is having trouble keeping up. In Advanced Settings, try the buffer setting “balanced” or “playback”.</p>
+57:     <div id="keyboard" class="keyboard" role="group" aria-label="88-key keyboard"></div>
+58:     <div class="player" role="group" aria-label="MIDI file playback">
+59:       <button id="songOpen" type="button">Open MIDI File <kbd id="songKey" aria-hidden="true">⌘U</kbd></button>
+60:       <button id="songPlay" type="button" aria-keyshortcuts="Space" disabled><span class="icon" aria-hidden="true">▶</span> Play <kbd aria-hidden="true">Space</kbd></button>
+61:       <button id="songStop" type="button" disabled><span class="icon" aria-hidden="true">■</span> Stop</button>
+62:       <button id="songRepeat" type="button" aria-pressed="false"><span class="icon" aria-hidden="true">🔁</span> Repeat</button>
+63:       <span class="bpm"><span class="label">BPM</span> <span id="songBpm">–</span></span>
+64:       <output id="songInfo" aria-live="polite">No MIDI file selected</output>
+[Slice lines 519..584 of 1237 readable lines]
+342: // pointerId -> { source, t0 }. Every press gets a source of its own, so that a
+343: // release that is still waiting cannot cut off the next note of that pointer.
+344: const pointers = new Map();
+345: let pointerSeq = 0;
+346: 
+347: function pointerOn(pointerId, midi, tEvent) {
+348:   const source = `p${pointerId}:${pointerSeq++}`;
+349:   pointers.set(pointerId, { source, t0: tEvent });
+350:   noteOn(source, midi, state.velocity, tEvent);
+351: }
+352: 
+353: function pointerOff(pointerId) {
+354:   const press = pointers.get(pointerId);
+355:   if (!press) return;
+356:   pointers.delete(pointerId);
+357:   const rest = POINTER_MIN_HOLD_MS - (performance.now() - press.t0);
+358:   if (rest > 0) setTimeout(noteOff, rest, press.source);
+359:   else noteOff(press.source);
+360: }
+361: 
+362: function buildKeyboard() {
+363:   const kb =
+... [digest truncated at 8.2 KB]

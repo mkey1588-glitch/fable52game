@@ -1,0 +1,116 @@
+=== CODE DIGEST: hadal-a-dive-into-the-mariana-trench ===
+Files: 1 | Total Bytes: 372750 (364.0 KB) | Lines: 190 | Minified: false
+Engines: WebGPU, SVG, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (364.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 184 readable lines]
+--- [index.html <script #1>] (189 lines, skipped 6 minified lines) ---
+1: 
+3:   return .25 * (textureSampleCompareLevel(tShadow, sCmp, uv + vec2f(e, e * .4), zref) + textureSampleCompareLevel(tShadow, sCmp, uv + vec2f(-e * .4, e), zref)
+4:               + textureSampleCompareLevel(tShadow, sCmp, uv + vec2f(-e, -e * .4), zref) + textureSampleCompareLevel(tShadow, sCmp, uv + vec2f(e * .4, -e), zref));`}
+5: }
+6: // How much of the head lamps reaches p. The map is drawn from between the lamps every frame; outside it nothing is hidden.
+7: fn lampShadow(p: vec3f, n: vec3f) -> f32 {
+8:   ${q1?`let q = p + n * (.05 + .012 * distance(p, F.spotPos[0].xyz));
+9:   let s = F.lampProj * vec4f(q, 1.);
+10:   if (F.lampSet.x < .5 || s.w < .3) { return 1.; }
+11:   let c = s.xyz / s.w; let uv = vec2f(c.x * .5 + .5, .5 - c.y * .5); let e = ${1.6/q1};
+12:   let lit = .25 * (textureSampleCompareLevel(tLamp, sCmp, uv + vec2f(e, e * .4), c.z) + textureSampleCompareLevel(tLamp, sCmp, uv + vec2f(-e * .4, e), c.z)
+13:                  + textureSampleCompareLevel(tLamp, sCmp, uv + vec2f(-e, -e * .4), c.z) + textureSampleCompareLevel(tLamp, sCmp, uv + vec2f(e * .4, -e), c.z));
+14:   return mix(1., lit, step(max(abs(c.x), abs(c.y)), .995));`:"return 1.;"}
+15: }
+16: fn caustic(p: vec3f) -> f32 {
+17:   let uv = p.xz - F.sun.xz * (p.y / F.sun.y); let soft = clamp(-p.y * .075, 0., 5.);
+18:   // the dancing net is sharp in the shallows and washes out to its average with depth
+19:   return mix(.45, textureSampleLevel(tCaus, sRep, uv / 3.1, soft).r * (.5 + .8 * textureSampleLevel(tCaus, sRep, uv.yx / 11. + .37, soft + 1.).r), exp(p.y / 24.));
+20: }
+21: fn skyAt(p: vec3f) -> vec2f { return textureSampleLevel(tSky, sEdge, (p - BOX_LO) * BOX_INV, 0.).rg; }       // x: open sky above, y: open water around
+22: fn glowAt(p: vec3f) -> vec3f { let g = textureSampleLevel(tGlow, sEdge, (p - BOX_LO) * BOX_INV, 0.).rgb; return g * g * 5.; }
+23: // mirror-like light off a rough surface (GGX), already multiplied by the cosine. Light here is measured so that a white
+24: // matte surface facing a lamp returns exactly what arrives, hence no 1/pi.
+25: fn ggx(n: vec3f, v: vec3f, l: vec3f, rough: f32, f0: vec3f) -> vec3f {
+26:   let h = normalize(v + l); let ndl = max(dot(n, l), 0.); let ndv = max(dot(n, v), .001); let ndh = max(dot(n, h), 0.); let vdh = max(dot(v, h), 0.);
+27:   let a = max(rough * rough, .015); let a2 = a * a; let d = ndh * ndh * (a2 - 1.) + 1.;
+28:   let k = a * .5; let vis = .25 / ((ndl * (1. - k) + k) * (ndv * (1. - k) + k));
+29:   return (f0 + (1. - f0) * pow(1. - vdh, 5.)) * min(a2 / (d * d) * vis * ndl, 24.);
+30: }
+31: fn pinged(p: vec3f) -> vec3f {
+32:   let r = distance(p, F.sonar.xyz); let k = r - F.fx.x;
+33:   let wake = step(k, 0.) * ramp(-28., 0., k) * (ramp(.88, .97, abs(fract(p.y * .4) * 2. - 1.)) + .3 * ramp(.9, .98, abs(fract(r * .25) * 2. - 1.)));
+34:   return PING * (exp(-k * k * 1.5) * 1.2 + wake * .3) * F.fx.y;
+35: }
+36: fn fogged(c: vec3f, p: vec3f) -> vec3f {
+37:   let v = p - F.eye.xyz; let d = length(v); let rd = v / max(d, 1e-4);
+38:   let open = .3 + .7 * skyAt(F.eye.xyz + rd * min(d, 45.)).x;
+39:   return c * exp(-ABSORB * d) + veil(F.eye.xyz, rd, d, F.sun.xyz, F.sonar.w * open);
+40: }
+41: // what the screen knows about a point: how buried it is, whether something close stands between it and the lamps or the
+42: // sun, and what a traced reflection found (rgb, how far to trust it)
+43: struct Vis { ao: f32, lamp: f32, sun: f32, mirror: vec4f };
+44: fn shade(s: Surf, p: vec3f, k: Vis) -> vec3f {
+45:   let toEye = F.eye.xyz - p; let v = normalize(toEye); let ndv = max(dot(s.n, v), 0.);
+46:   let f0 = mix(vec3f(s.f0), s.base, s.metal); let alb = s.base * (1. - s.metal);
+47:   let sv = skyAt(p + s.n * 1.2); let hemi = .5 + .5 * s.n.y;
+48:   let day = SUNLIGHT * exp(DOWN * min(p.y, 0.)) * F.sonar.w;
+49:   let cover = s.occ * k.ao;
+50:   var diff = day * (vec3f(.09, .2, .265) * sv.x * (.2 + .8 * hemi * hemi) + vec3f(.026, .07, .105) * sv.y * (1. - .6 * abs(s.n.y))) + ABYSS * (2. + 2. * hemi);
+51:   diff += glowAt(p + s.n * 1.6);
+52:   diff *= cover * mix(.35, 1., sv.y);
+53:   // what the surroundings give back: brighter water above, darker below, more at a glancing angle, less from rough or buried surfaces
+54:   let r = reflect(-v, s.n); let gloss = 1. - s.rough;
+55:   let fres = f0 + (max(vec3f(gloss), f0) - f0) * pow(1. - ndv, 5.);
+56:   var env = day * (vec3f(.05, .13, .18) * sv.y + vec3f(.2, .45, .55) * ramp(-.2, 1., r.y) * sv.x) + ABYSS * 2. + glowAt(p + r * 2.);
+57:   env = mix(env * sat(cover * 1.7), k.mirror.rgb, k.mirror.a);
+58:   var spec = env * fres * (.12 + .88 * gloss * gloss);
+59:   let crease = mix(1., k.ao, .5);                    // direct light also loses a little in tight creases
+60:   if (F.eye.y > -190.) {
+61:     let cc = caustic(p);
+62:     let e = SUNLIGHT * exp(DOWN * min(p.y, 0.) / F.sun.y) * F.sonar.w * sunShadow(p + s.n * .3) * (.17 + 1.2 * cc / (1. + .22 * cc)) * k.sun * crease;
+63:     let ndl = dot(s.n, F.sun.xyz);
+64:     diff += e * (max(ndl, 0.) + s.thin * (.22 + .5 * max(-ndl, 0.)));
+65:     spec += e * ggx(s.n, v, F.sun.xyz, s.rough, f0);
+[Slice lines 77..142 of 184 readable lines]
+78:     }
+79:   }
+80:   for (var i = 0; i < 6; i++) {
+81:     let pp = F.ptPos[i];
+82:     if (pp.w > 0.) {
+83:       let to = pp.xyz - p; let d2 = dot(to, to); let fall = max(1. - d2 / (pp.w * pp.w), 0.); let l = to * inverseSqrt(d2 + 1e-5);
+84:       let e = F.ptCol[i].rgb * (fall * fall / (1. + .16 * d2)) * crease;
+85:       diff += e * (.25 + .75 * max(dot(s.n, l), 0.));
+86:       spec += e * ggx(s.n, v, l, s.rough, f0);
+87:     }
+88:   }
+89:   return alb * diff + spec + s.glow + pinged(p) * (.35 + s.base);
+90: }
+91: fn lit(s: Surf, p: vec3f) -> vec3f { var k: Vis; k.ao = 1.; k.lamp = 1.; k.sun = 1.; k.mirror = vec4f(0.); return fogged(shade(s, p, k), p); }
+92: fn result(c: vec3f, p: vec3f) -> vec4f { return vec4f(clamp(c, vec3f(0.), vec3f(60.)), dot(p - F.eye.xyz, F.camZ.xyz)); }
+95:       let ls = F.lampProj * vec4f(p, 1.); let lc = ls.xyz / max(ls.w, .001);
+96:       if (ls.w > .3 && max(abs(lc.x), abs(lc.y)) < .995) { seen = textureSampleCompareLevel(tLamp, sCmp, vec2f(lc.x * .5 + .5, .5 - lc.y * .5), lc.z); }
+97:     }`:""}
+98:     for (var k = 0; k < 4; k++) {
+99:       let sp = F.spotPos[k];
+100:       if (sp.w > 0.) {
+101:         let to = p - sp.xyz; let d2 = dot(to, to); let sd = F.spotDir[k];
+102:         let l = to * inverseSqrt(d2 + 1e-5); let cone = ramp(sd.w, mix(sd.w, 1., .55), dot(l, sd.xyz));
+103:         // water throws little light straight back: a beam seen from behind its lamp is faint, seen from the side it shows
+104:         let back = max(dot(l, rd), 0.); let raw = sp.w * cone / (1. + .03 * d2);
+105:         lampSum += through * exp(-ABSORB * sqrt(d2)) * (raw / (1. + .1 * raw)) * (1. - .8 * back * back) * select(1., seen, f32(k) < F.lampSet.x);
+106:       }
+107:     }
+108:     let g = textureSampleLevel(tGlow, sEdge, (p - BOX_LO) * BOX_INV, 0.).rgb;
+109:     glowSum += through * g * g;
+110:   }
+111:   let toSun = max(dot(rd, F.sun.xyz), 0.);
+112:   var col = sunSum * dt * WATER * SUNLIGHT * (.6 + 5. * toSun * toSun * toSun) * F.sonar.w;
+113:   col += lampSum * dt * LAMP * .0017;
+114:   col += glowSum * dt * .016;
+115:   // halo around each moving glow: the light a point source scatters into a straight ray, integrated exactly
+116:   for (var k = 0; k < 6; k++) {
+117:     let pp = F.ptPos[k];
+118:     if (pp.w > 0.) {
+119:       let to = pp.xyz - eye; let along = dot(to, rd); let off = sqrt(max(dot(to, to) - along * along, .05));
+120:       let sum = (atan((hit - along) / off) + atan(along / off))
+... [digest truncated at 8.2 KB]

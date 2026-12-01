@@ -1,0 +1,53 @@
+{
+  "slug": "cinderwatch-a-tower-defense-in-a-single-html",
+  "title": "Cinderwatch: a tower defense in a single HTML file",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件 5634 行源码打造的 3D 霜雪塔防，合批渲染、后处理与 AI 指挥官兼备。",
+  "codeReview": {
+    "architecture": "整部作品以单一未压缩 `index.html`（1084.7 KB、5,634 行）自洽交付，基于 Three.js `WebGLRenderer` 与 `OrthographicCamera` 构建 3D 等距棋盘。核心采用高度工程化的自定义合批架构（`Soup` 顶点批处理、`SpriteBatch`、`SegBatch`、`DecalBatch`）和程序化 11 层细节纹理图集（`makeDetailTextures()`）；渲染管线包含 `PCFShadowMap` 实时阴影与两段全屏后处理（`M.atmo` 实现 10 采样深度屏幕空间环境光遮蔽、动态高度雾与点光源散射，`M.dof` 实现 40 采样散景景深）。玩法逻辑涵盖 `buildBoard()` 地形与路线生成、4 类防御塔（`archer`、`bombard`、`spire`、`guard`）、`shatter()` 物理碎裂粒子、Web Audio 合成音效与 `aiThink()` 自动布防指挥官。",
+    "strengths": [
+      "极高的单文件工程密度与性能意识：内置帧时间自适应动态分辨率缩放（`frame()` 中依据毫秒耗时在 0.55–1.0 间调节 `R.quality` 并降级阴影贴图）、主循环 `rdt = Math.min(.05, Math.max(.001, raw))` 帧差夹断，以及 85 处显式 `dispose()` 资源清理。",
+      "兼具战略深度与自动化体验：`aiThink()` 会综合漏怪类型（空军、重甲、集群）、塔位覆盖率（`padCoverage()`）、防御塔协同关系与防线纵深自动建造或升级，玩家随时点击塔位即可无缝接管。"
+    ],
+    "issues": [
+      "40 采样 `M.dof` 景深、10 采样 `M.atmo` AO 加上实时阴影在无硬件加速或软件渲染环境下 GPU 负担较重，实测帧率降至 33 FPS；且 `step(rdt)` 在倍速模式下仅循环执行可变步长而非严格固定步长累加器，高倍速时物理/弹道步进精度会随帧率波动。",
+      "全量逻辑与着色器耦合在 5,634 行单一 IIFE 闭包中（虽源码可读），后期若扩展更多地形生态与联机排行榜会受限于单文件可维护性。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率 33 FPS，像素变化率 `pixelDiffPct` 为 89.76%，有效画面占比 100%，零 Console Error、零 Page Error、零本地 404，首屏即直接展开战斗且运行稳定。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 展现出极佳的暗调冬日魔幻氛围：右侧燃起炽热暖光的巨大烽火塔与冷冽蓝灰雪原形成强烈冷暖对比，暴风雪粒子、石桥道路与破碎地形细节丰富。HUD 采用极简黑金边框设计，左上角生命/金币/击杀数、顶部中央波次进度与场上敌人数、右上角 `AI commander` / `You command` 接管状态提示、左下角暂停/倍速/静音与右下角 `Follow the fight` 缩放按钮一目了然，毫无遮挡核心战场。",
+    "gameplayAndFeel": "开局即有 AI 指挥官自动建造弓箭塔、哨塔与兵营并迎战第 1 波骷髅军团，玩家既可“挂机观战”欣赏防线崩塌与碎裂特效，也可随时点击空塔基接管建造与升级。四类防御塔分工清晰（对空、重甲溅射、辅助/法术塔、步兵拦截），配合波次提前召唤奖励金币（`callWaveEarly()`）与棋盘崩塌/升起转场（`startCrumble()`/`startRise()`），节奏紧凑、正反馈强烈。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在设置或快捷栏新增后处理质量开关（允许单独关闭 `M.dof` 40 采样景深或降低 `M.atmo` AO 采样数），让中低端设备或浏览器软渲染轻松突破 50–60 FPS。",
+      "将倍速循环从直接重复调用 `step(rdt)` 改为固定步长累加器（如 `FIXED_DT = 1/60`），保证 1x/2x/3x 倍速下弹道命中与兵营 AI 行为完全一致。"
+    ],
+    "midTermP1": [
+      "为 `You command` 手动模式补充塔基建造范围预览、防御塔伤害统计面板与一键切换优先目标策略（最前/残血/重甲/对空）。",
+      "扩展无尽模式之外的预设战役挑战关与特殊词缀（如极寒减攻速、熔岩地形持续灼烧），提升塔防策略复玩价值。"
+    ],
+    "longTermP2": [
+      "开源单文件之外拆出模块化构建脚本与自定义地图种子分享码，方便社区玩家设计并分享等距棋盘地形。",
+      "引入每日挑战排行榜与 AI 指挥官性格配置（如“稳健防空流”“前压近战流”），打造可比拼布防评分的异步竞技体验。"
+    ]
+  }
+}

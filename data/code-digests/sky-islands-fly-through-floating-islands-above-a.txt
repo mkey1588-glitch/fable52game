@@ -1,0 +1,75 @@
+=== CODE DIGEST: sky-islands-fly-through-floating-islands-above-a ===
+Files: 1 | Total Bytes: 84512 (82.5 KB) | Lines: 722 | Minified: false
+Engines: Three.js (0.170.0), WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=1, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (82.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+24: const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+25: const hsh=(x,y,z)=>{let h=Math.imul(x,0x27d4eb2d)^Math.imul(y,0x165667b1)^Math.imul(z,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h=Mat
+26: const gn=(x,y,z,P=0)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;
+30: const fbm=(x,y,z,o=4,P=0)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*gn(x,y,z,P);x*=2;y*=2;z*=2;P*=2;a*=.5}return s};
+34:  const wor=(x,y,z,F)=>{const a=wp[F],X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let m=9;
+44: const TND=tN.image.data,TN=(x,y,z)=>{const f=v=>{v=v*64+.5;const i=Math.floor(v),t=v-i;return[i-1&63,i&63,t*t*(3-2*t)]},[x0,x1,fx]=f(x),
+47: const WIND=[1.6,.5],CLY=-112,SM=Q.has('lo')?2048:4096,HW=470,ZR=1300;
+48: const U={uT:{value:0},uSun:{value:SUN},uSunC:{value:new V3()},uAC:{value:[0,0,0,0,0,0].map(()=>new V3())},uImp:{value:[0,0,0,0,0].map(()
+77: const CHD=`vec2 chd(vec2 p,vec4 a,vec4 b){vec2 pa=p-a.xy,ba=a.zw-a.xy;float L=length(ba);ba/=L;float q=dot(pa,ba),t=clamp(q,0.,L*1.1),l=
+97: const VFS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+98: const fsMat=(fs,u={},o={})=>new THREE.ShaderMaterial({vertexShader:VFS,fragmentShader:fs,uniforms:{...U,...u},depthTest:false,depthWrite
+99: const pass=(m,rt)=>{fsM.material=m;R.setRenderTarget(rt);R.render(fsS,fsC)};
+
+--- CODE SLICES ---
+[Slice lines 0..117 of 117 readable lines]
+--- [index.html] (116 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+3: <title>Sky Islands</title><meta name="description" content="Floating islands above a sea of clouds at sunset, in one HTML file."><meta property="og:title" content="Sky Islands"><meta property="og:description" content="Floating islands above a sea of clouds at sunset. One HTML file, everything generated in code."><meta property="og:image" content="https://starknightt.github.io/sky-islands/og.jpg"><meta property="og:url" content="https://starknightt.github.io/sky-islands/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+4: <style>
+5: html,body{margin:0;height:100%;background:#07080c;overflow:hidden}
+6: canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+7: #o{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8vh;color:#fff1de;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-align:center;pointer-events:none;transition:opacity 1.8s;text-shadow:0 1px 22px rgba(60,15,0,.6)}
+8: #o h1{font-weight:400;font-size:clamp(20px,3.2vw,52px);letter-spacing:.44em;margin:0 0 .45em .44em}
+9: #o p{font-size:clamp(10px,.95vw,14px);letter-spacing:.32em;text-transform:uppercase;margin:.3em 0;opacity:.82}
+10: #o.h{opacity:0}
+11: #o.p h1{display:none}
+12: </style></head><body><canvas id="c"></canvas>
+13: <div id="o" class="h"><h1>SKY ISLANDS</h1><p>click to fly</p><p style="opacity:.5">mouse look &middot; W S speed &middot; A D strafe &middot; Space Shift rise / fall &middot; Esc release</p></div>
+14: <script type="module">
+15: import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+16: const {Vector3:V3,Vector4:V4,Matrix4:M4,Quaternion:Qt}=THREE,HF=THREE.HalfFloatType;
+17: const Q=new URLSearchParams(location.search),HARN=Q.has('h'),cv=document.getElementById('c');
+18: const R=new THREE.WebGLRenderer({canvas:cv,powerPreference:'high-performance',depth:false,stencil:false,antialias:false});
+19: R.autoClear=false;
+20: const gl=R.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info'),GPU=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'unknown';
+21: if(Q.has('debug'))console.log('[gpu]',GPU);
+22: // ---------- math / noise ----------
+23: let sd=11;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+24: const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+25: const hsh=(x,y,z)=>{let h=Math.imul(x,0x27d4eb2d)^Math.imul(y,0x165667b1)^Math.imul(z,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return(h^h>>>16)>>>0};
+26: const gn=(x,y,z,P=0)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;
+27:  const f=t=>t*t*t*(t*(t*6-15)+10),u=f(x),v=f(y),w=f(z),m=P?a=>((a%P)+P)%P:a=>a;let r=0;
+28:  for(let i=0;i<8;i++){const a=i&1,b=i>>1&1,c=i>>2,h=hsh(m(X+a),m(Y+b),m(Z+c))&15,dx=x-a,dy=y-b,dz=z-c,p=h<8?dx:dy,q=h<4?dy:h==12||h==14?dx:dz;
+29:   r+=((h&1?-p:p)+(h&2?-q:q))*(a?u:1-u)*(b?v:1-v)*(c?w:1-w)}return r};
+30: const fbm=(x,y,z,o=4,P=0)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*gn(x,y,z,P);x*=2;y*=2;z*=2;P*=2;a*=.5}return s};
+31: // ---------- tiling 3D noise: R perlin-worley, G worley detail, B/A perlin fbm ----------
+32: const NS=64,tN=(()=>{const d=new Uint8Array(NS**3*4),wp={};
+33:  for(const F of[4,6,8,12,24]){const a=wp[F]=new Float32Array(F**3*3);for(let i=0;i<a.length;i++)a[i]=hsh(i,F,77)/4294967296}
+34:  const wor=(x,y,z,F)=>{const a=wp[F],X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let m=9;
+35:   for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const cx=X+i,cy=Y+j,cz=Z+k,q=((((cz%F)+F)%F*F+((cy%F)+F)%F)*F+((cx%F)+F)%F)*3,
+36:    dx=cx+a[q]-x,dy=cy+a[q+1]-y,dz=cz+a[q+2]-z,e=dx*dx+dy*dy+dz*dz;if(e<m)m=e}return 1-Math.min(1,Math.sqrt(m)*1.15)};
+37:  let i=0;for(let z=0;z<NS;z++)for(let y=0;y<NS;y++)for(let x=0;x<NS;x++){const u=x/NS,v=y/NS,w=z/NS,
+38:   pf=fbm(u*4,v*4,w*4,3,4)*1.5+.5,wo=wor(u*4,v*4,w*4,4)*.65+wor(u*8,v*8,w*8,8)*.35,
+39:   wd=wor(u*6,v*6,w*6,6)*.55+wor(u*12,v*12,w*12,12)*.3+wor(u*24,v*24,w*24,24)*.15;
+40:   d[i++]=clamp(pf*.62+wo*.75-.08,0,1)*255;d[i++]=wd*255;d[i++]=clamp(pf,0,1)*255;d[i++]=clamp(fbm(u*4+.5,v*4+.5,w*4+.5,4,4)*1.5+.5,0,1)*255}
+41:  const t=new THREE.Data3DTexture(d,NS,NS,NS);t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
+42: // ---------- sun / shared uniforms ----------
+43: const EL=4.6*Math.PI/180,SUN=new V3(-.35,0,-.94).normalize().multiplyScalar(Math.cos(EL));SUN.y=Math.sin(EL);
+44: const TND=tN.image.data,TN=(x,y,z)=>{const f=v=>{v=v*64+.5;const i=Math.floor(v),t=v-i;return[i-1&63,i&63,t*t*(3-2*t)]},[x0,x1,fx]=f(x),[y0,y1,fy]=f(y),[z0,z1,fz]=f(z),o=[];
+45:  for(let c=2;c<4;c++){const g=(a,b,e)=>TND[((e*64+b)*64+a)*4+c]/255;o.push(lerp(lerp(lerp(g(x0,y0,z0),g(x1,y0,z0),fx),lerp(g(x0,y1,z0),g(x1,y1,z0),fx),fy),lerp(lerp(g(x0,y0,z1),g(x1,y0,z1),fx),lerp(g(x0,y1,z1),g(x1,y1,z1),fx),fy),fz))}return o},
+46:  gfd=(x,z)=>{const a=TN(x*.0045,z*.0045,.21),b=TN(x*.021,z*.021,.63);return[sst(.56,.8,a[0]),sst(.35,.7,a[1]),sst(.67,.8,b[0]*.75+a[1]*.25+(TN(x*.9,z*.9,.4)[0]-.5)*.14)]};
+47: const WIND=[1.6,.5],CLY=-112,SM=Q.has('lo')?2048:4096,HW=470,ZR=1300;
+48: const U={uT:{value:0},uSun:{value:SUN},uSunC:{value:new V3()},uAC:{value:[0,0,0,0,0,0].map(()=>new V3())},uImp:{value:[0,0,0,0,0].map(()=>new V3(0,0,1e6))},tN:{value:tN},tSky:{value:null},tSh:{value:null},uShM:{value:new M4()},
+49:  tD:{value:null},tCl:{value:null},tCl2:{value:null},uRes:{value:new THREE.Vector2()},uNF:{value:new THREE.Vector2(.5,20000)},uCam:{value:new V3()},uIPV:{value:new M4()},tSc:{value:null},uVP:{value:new M4()}};
+50: const G=`precision highp float;precision highp sampler3D;
+51: uniform float uT;uniform vec3 uSun,uSunC,uAC[6],uImp[5];uniform sampler3D tN;uniform sampler2D tSky,tSh;unif
+... [digest truncated at 8.2 KB]

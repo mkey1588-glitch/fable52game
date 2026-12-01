@@ -1,0 +1,58 @@
+{
+  "slug": "qingchao",
+  "title": "清潮",
+  "categories": [
+    "shooter",
+    "survival",
+    "arcade"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "EffectComposer",
+    "Web Audio API",
+    "LocalStorage"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 5.0,
+    "polishFeel": 5.0,
+    "codeQuality": 7.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "双线割草源码机制扎实，但本地因相对 importmap 路径 404 导致全黑无法进局。",
+  "codeReview": {
+    "architecture": "全作共 77 个文件（3.83MB / 3525 行），核心玩法逻辑集中于 751 行的 game.js（未混淆），搭配 index.html、13 张角色/怪物贴图、13 张武器/奖励图标及 36 条预录中文配音 MP3（voice/v00.mp3–v35.mp3 + voice/index.json）。game.js 设计了左右分道竖屏构图（x<0 为冰块强化道、x>0 为蚀潮怪海道，HALF=8、LINE_Z=1.6），渲染管线采用 Three.js EffectComposer + UnrealBloomPass + OutputPass；大规模同屏渲染使用 InstancedMesh（士兵、最高 1600 只小怪、巨兽、子弹、能量球、碎块、投影共 7 组实例网格）与 6000 粒子环形缓冲自定义 ShaderMaterial；音频由 Web Audio API（含 DynamicsCompressor）实时合成武器/连击音阶与优先级语音播报队列（say()）。",
+    "strengths": [
+      "性能优化与容错意识很强：贴图加载失败时（SPR/ICON 404），角色会无缝回退至程序化合并顶点色 3D 模型（soldierGeo、foeGeo、bruteGeo、golemGeo），确保纯代码也能跑通全套视觉逻辑。",
+      "玩法内容丰富：包含 10 把机制迥异的武器（晶弩、连弩、散射铳、回旋刃、雷光炮、冰晶长枪、追踪飞弹、连锁闪电、烈焰喷射、棱光射线）、6 种可召唤巨型帮手（晶石巨像、炎翼飞龙、雷鼓巨龟、星弓巨灵、冰潮巨鲸、晶盾卫士）、Fever 狂热槽及连锁自爆怪机制。",
+      "工程测试友好：内置 window.__tide 调试接口与自动代打函数 autoPlay()，便于快速验证不同阶段武器 DPS 与巨兽推进。"
+    ],
+    "issues": [
+      "致命路径耦合缺陷：index.html 第 42–46 行的 importmap 将 \"three\" 映射为 \"../vendor/three/build/three.module.js\"（父级目录相对路径），一旦部署路径层级变动或离线镜像归档（文件实际落盘于 __origin__/everyday-game/vendor/...），立即触发 12 次 404 并导致 game.js 模块加载异常崩溃。",
+      "index.html 第 67 行使用 import(\"./game.js?t=\" + Date.now()) 强制绕过浏览器缓存，不仅影响线上二次加载速度，也容易在弱网环境造成重复拉取失败。",
+      "原站点静态抓取时有 13 张贴图出现 404/503（主要为部分怪物与帮手原画，虽代码已做 3D 模型兜底但美术统一性受损），且缺少 visibilitychange 切后台自动暂停机制。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测状态为 playable_with_warnings，但实际完全无法进入游戏：由于 /games/vendor/three/build/three.module.js 及 postprocessing 模块返回 12 条本地 404（ERR_ABORTED），触发 Page Error（Failed to fetch dynamically imported module: game.js），导致 canvasCount=0、nonBlankPct 仅 10.28%、pixelDiffPct=0%（虽空转计时器读数 63 FPS 但无任何 WebGL 渲染输出）。",
+    "visualAndHud": "实测截图 01_initial.png 与 02_active.png 均呈全黑空白，仅有左上角一条孤立的“‹ 游戏厅”HTML 返回按钮（#home）。因 game.js 未能成功导入执行，Three.js 画布、主标题界面（#screen）与局内 HUD（#top 击杀/阶段/防线计数、#fbar 狂热条、底部武器/小队人数栏）均未能渲染呈现。",
+    "gameplayAndFeel": "由于本地运行阻断未能实际操控游玩，无法验证真实帧率与拖拽手感；从 game.js 源码逻辑分析，其左右横向拖动切换“打冰块拿成长 vs 清右侧怪潮保防线”的决策张力明确，且 stage/pointermove 均已考虑移动端竖屏触控，但因缺省相对父目录依赖导致可移植性受损。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即修复 index.html 的 importmap 与脚本路径：将 Three.js 与 addons 收敛至当前游戏目录内部（如 ./vendor/three/...）或打包为自包含单包构建产物，彻底消除跨级相对路径 ../vendor 导致的 404 白屏/黑屏风险。",
+      "移除生产环境 index.html 中 ./game.js?t=Date.now() 的时间戳强刷写法，改用构建哈希文件名实现稳定缓存与正常离线加载。"
+    ],
+    "midTermP1": [
+      "补全静态缺失的 13 张角色/盟友立绘（如 small.png、soldier.png、ally_turtle.png 等），或对缺失贴图统一升级程序化 3D 模型的骨骼/分段动画，避免贴图与方块体混杂带来的视觉割裂。",
+      "增加 visibilitychange 自动暂停与局内暂停/静音快捷按钮（当前仅键盘 M 可静音，移动端缺少触控静音与暂停按钮）。"
+    ],
+    "longTermP2": [
+      "丰富“左打增益、右守防线”的双线策略深度，例如加入冰块属性克制（寒冰减速 vs 火焰融冰加成）以及中后期多防线 Boss 战机制。",
+      "接入本地/云端关卡成绩榜与每日随机词缀挑战模式，增强短局竖屏肉鸽割草的长期复玩动力。"
+    ]
+  }
+}

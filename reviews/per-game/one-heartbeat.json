@@ -1,0 +1,52 @@
+{
+  "slug": "one-heartbeat",
+  "title": "One Heartbeat",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API",
+    "GLSL ES 3.0"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.5,
+    "codeQuality": 9.5,
+    "overall": 9.5
+  },
+  "oneLineVerdict": "零第三方库手写 WebGL2 心脏生理模拟器，建模、血流与波形精准合一。",
+  "codeReview": {
+    "architecture": "非压缩全可读源码共 13 个文件（486,743 字节，总计 3,742 行），零第三方引擎与外部模型依赖。js/geometry.js（858 行）基于椭球、蛋形体与胶囊体等有向距离场（SDF）原语配合手写 Surface-Nets 网格化器生成四腔室、四大瓣膜、乳头肌、冠脉及希氏束-浦肯野传导网络；js/physio.js（558 行）以 DT=0.0002 s 固定积分步长求解闭环集中参数循环系统 ODE，基于时间可变弹性模量与伯努利压差自发驱动瓣膜开合（支持正常、房颤 af、完全性房室传导阻滞 chb 与主动脉瓣狭窄 as），并写入 8,192 样本环形缓冲区；js/renderer.js（393 行）为纯 WebGL2（#version 300 es）着色器管线，在顶点着色器 deform() 中按腔室容积实时形变心脏与切面，片元着色器支持瓣膜钙化噪声与电传导荧光脉冲；js/blood.js（135 行）执行体积守恒的血液粒子平流；js/charts.js（248 行）在 Canvas 2D 实时绘制同轴 Wiggers 曲线；js/audio.js（85 行）用 Web Audio API 合成 S1/S2 瓣膜闭合音与主动脉狭窄杂音；js/app.js（480 行）与 js/i18n.js 统筹双语（含阿拉伯语 RTL）与交互状态。",
+    "strengths": [
+      "极罕见的纯代码跨学科工程标杆：几何（SDF+Surface-Nets）、生理学 ODE（无脚本硬编码的真实压差瓣膜动力学）、GLSL 实时形变、粒子流场与物理合成心音实现高度统一时钟同步。",
+      "严谨的稳定性与可读性细节：main loop（app.js:412）配备 dt 钳位（Math.min(0.05, ...)），charts.js 实行 DPR 上限钳位（Math.min(devicePixelRatio, 2)），且支持空格暂停、单步相位推进（stepPhase）、1-4 快捷键切换病症及阿拉伯语 RTL 完整适配。"
+    ],
+    "issues": [
+      "静态分析显示未监听 visibilitychange 后台暂停（hasVisibilityPause=false），切换标签页后 ODE 积分与 WebGL 渲染仍持续空转消耗资源。",
+      "未显式编写 WebGL Buffer/Program 的清理释放逻辑（disposeCount=0），且 js/app.js 与 i18n 渲染存在 29 处 innerHTML 模板拼接。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 61 FPS，pixelDiffPct 达 22.73%，nonBlankPct 为 100%，控制台错误、页面异常与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示默认“Whole”完整 3D 心脏视角与顶部四种临床模式切换栏（Normal / Atrial fibrillation / Heart block / Aortic stenosis），左侧深空背景衬托心肌质感与冠脉走向，底部注明动静脉配色科普说明；右侧面板清晰呈现“Phase 7 / 7 Slow filling”心动周期进度条、四枚瓣膜实时开闭状态胶囊（Mitral/Tricuspid open，Aortic/Pulmonary closed）、黑底高对比 Wiggers 四联示波图（ECG、左心压、左室容积、S1/S2 心音）及心搏输出量等 5 项生命体征卡片。02_active.png 切入“Cut open”剖面视图并出现 Cut depth 滑块，心脏内部红蓝双色血液粒子穿梭于心房心室与主动脉瓣口之间，结构层次与图文可读性俱佳。",
+    "gameplayAndFeel": "支持自由旋转、缩放、平移、半透明透视（See-through）、剖面切深实时调节、血液粒子与电传导图层开关、1× 至 1/10× 慢放、逐相单步（Next phase）、40-220 BPM 心率调节及点击任意解剖部位弹出讲解卡片，教学交互深度与顺滑手感均属同类顶级水准。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 document visibilitychange 监听，在页面进入后台时自动暂停 rAF 渲染与物理音轨（murmurGain 置零），并添加 WebGL 上下文丢失与销毁清理钩子。",
+      "逐步将 app.js 中非必要富文本处的 innerHTML 替换为安全的 DOM 节点构建或 textContent。"
+    ],
+    "midTermP1": [
+      "支持在右侧 Wiggers 示波图上点击或拖拽时间光标，反向定格 3D 心脏对应时刻的瓣膜与血流状态。",
+      "扩充教学病例库（如二尖瓣反流、室间隔缺损），并允许同屏分栏对比“正常 vs 病变”双心脏跳动与波形差异。"
+    ],
+    "longTermP2": [
+      "开放前负荷、外周阻力与心肌收缩力等生理常数调节抽屉，面向医学院校推出可嵌入教案的交互式病例评测模式。"
+    ]
+  }
+}

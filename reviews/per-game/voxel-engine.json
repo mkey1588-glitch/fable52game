@@ -1,0 +1,54 @@
+{
+  "slug": "voxel-engine",
+  "title": "Voxel Engine",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "Spawn 体素引擎因接口与关键分包 404，实测黑屏无法进入世界。",
+  "codeReview": {
+    "architecture": "本地目录共 59 个文件（约 7.42 MB，isMinified 为 true，manifest 标记为 partial_assets），实为 Spawn.co 托管页壳层（index.html 395.7 KB、@mattshumer/voxel-engine、__origin__/_ready/early-plate.js 489.1 KB 及 _next/static/immutable/chunks/）。index.html 内部通过 <iframe title=\"Voxel Engine\" data-earth-src=\"/api/earth/enter?world=f8dda9b9-0e0c-4e11-a0a7-ce4f6c34b2c0\" data-earth-frame=\"\"> 挂载服务端世界运行时；chunk wqv5oqo8jn.js 中出现的 navigator.gpu 仅用于 Spawn 宿主的能力探测，而非本地可独立运行的 WebGPU 体素渲染器。",
+    "strengths": [
+      "宿主与运行时壳层预留了完整的交互能力信号，包括 PointerLock 鼠标锁定、Web Audio API、deltaTime 钳制（hasDeltaClamp）、页面可见性暂停（hasVisibilityPause）以及静音开关。",
+      "包含自适应硬件探测逻辑（检测 navigator.gpu、deviceMemory 与 jsHeapSizeLimit），为 WebGPU 场景分配提供了前置环境判断。"
+    ],
+    "issues": [
+      "核心世界入口 /api/earth/enter?world=f8dda9b9-0e0c-4e11-a0a7-ce4f6c34b2c0 未静态化镜像且返回 404，导致主游戏 iframe 彻底失效。",
+      "4 个核心 Next.js chunk（7pplkvrnlm.js、qbo4uckbde.js、l0ft7s8hm2.js、g50meyn10r.js）在 3 轮重试（含 ?spawnReask=1/2）后均 404 失败；且静态检测显示缺少 DPR 钳制（hasDprClamp: false）与 pointerlockerror 错误处理（hasPointerLockError: false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩记为 playable_with_warnings（62 FPS），但 pixelDiffPct 为 0%、nonBlankPct 仅 0.67%。local404s 记录高达 26 条失败请求（/api/earth/enter 与上述 4 个静态 chunk 连续 404），体素世界未加载。",
+    "visualAndHud": "核验 01_initial.png 与 02_active.png，两帧画面毫无变化且几乎全黑；仅左上角暗色背景上勉强可辨极低对比度报错文本「File not found in game 'voxel-engine': api/earth/enter」，屏幕最右侧保留 3 个 Spawn 平台悬浮工具图标。",
+    "gameplayAndFeel": "因服务端世界加载接口与关键脚本缺失，无法进入 3D 体素世界测试地形生成、破坏/建造或单提示词宣称的「Sound on」音频体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的 4 个 Next.js chunk（7pplkvrnlm.js、qbo4uckbde.js、l0ft7s8hm2.js、g50meyn10r.js），并将 /api/earth/enter 返回的体素世界初始化数据与核心渲染包导出为本地静态资源。",
+      "在错误提示层增加高对比度可点击重试/报错 UI，避免当前黑底暗字几乎不可见的「File not found」静默失败。"
+    ],
+    "midTermP1": [
+      "补充 pointerlockerror 事件监听与非 WebGPU 环境的 WebGL2/提示降级分支，提高浏览器兼容性。",
+      "在渲染管线中加上 DPR 钳制（hasDprClamp）与固定物理步长，控制高分辨率屏幕下的体素光栅/光线步进开销。"
+    ],
+    "longTermP2": [
+      "解耦 Spawn.co 平台网络依赖（WebSocket/WebRTC/服务端世界入口），提供可离线保存局部体素修改（IndexedDB/localStorage）的单机沙盒构建。",
+      "补充帧率/区块加载状态调试面板（Debug HUD），方便评估体素渲染与音频合成表现。"
+    ]
+  }
+}

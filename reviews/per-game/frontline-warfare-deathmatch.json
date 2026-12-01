@@ -1,0 +1,53 @@
+{
+  "slug": "frontline-warfare-deathmatch",
+  "title": "Frontline Warfare Deathmatch",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Spawn 平台 CSP 与缺失 chunk 阻断，本地实测黑屏无法进入实际死斗对局。",
+  "codeReview": {
+    "architecture": "镜像仅保留 25 个文件（约 1589.1 KB，4875 行混淆代码，manifest 状态为 partial_assets 且仅抢救 1 个核心文件）。入口 index.html（493.0 KB）实为 Spawn 平台的 Next.js 包装壳与引导脚本（_ready/early-plate.js、early-plate-wisp.js），配套 GeistPixel-Square 与 SpawnBounce 字体，并非独立离线可运行的 WebGPU 射击本体。",
+    "strengths": [
+      "平台外围工程规范：内置帧时间限幅（dtClamp=true）、resize 监听、visibilitychange 暂停及触控/静音开关标记，且保留了本地缓存（localStorage）检测逻辑。",
+      "字体与视觉加载策略细致：内联了字符集检测脚本与多分辨率 ground 贴图占位，避免平台壳首屏字体闪烁。"
+    ],
+    "issues": [
+      "本地镜像被平台 CSP 严格阻断：控制台明确报错 Framing 'http://127.0.0.1:3452/' 违反 frame-src 'self' data: *.spawnfile.io *.spawn.co 指令，导致游戏嵌套帧无法加载。",
+      "关键构建分包与会话接口大面积 404：/api/session/grant、/mark/spawn-in.9a41e0b0.png 以及 7pplkvrnlm.js、l0ft7s8hm2.js、uiogkyx0wt.js 等 6 组 _next/static/immutable/chunks/*.js 全部缺失，并反复触发 ?spawnReask=1/2 重试失败；此外静态扫描显示 disposeCount=0 且无 DPR 上限夹逼。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态标记为 playable_with_warnings，名义帧率 63 FPS，但画面非空白率（nonBlankPct）仅 0.67%、像素变化率 pixelDiffPct 为 0%。运行期间触发 2 条 Console Error（含 CSP frame-src 拦截与资源 404）及 30 条本地 404 请求，游戏本体未成功启动。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张截图完全一致且几乎全黑，仅屏幕最右侧边缘渲染出 Spawn 平台自带的三枚悬浮工具图标，看不到任何荒漠城市、河流小镇地图或 FPS 武器/准星 HUD。",
+    "gameplayAndFeel": "由于本地环境无法通过 /api/session/grant 授权并被 CSP 阻断 iframe 挂载，COD 式的 CT vs T 机器人/多人死斗玩法、射击手感与音频反馈均无法在本地实测验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Spawn 平台剥离 Next.js 外壳与 /api/session/grant 鉴权依赖，导出独立静态构建产物并补全缺失的 _next/static/immutable/chunks/*.js。",
+      "在本地及自托管版本中移除或放宽 frame-src CSP 限制，确保游戏画布在非 *.spawn.co 域名下可正常挂载。"
+    ],
+    "midTermP1": [
+      "补齐资源销毁机制（当前 disposeCount=0）与 devicePixelRatio 上限限制，并加入 PointerLock 及其异常监听（pointerlockerror）以保障第一人称视角稳定。",
+      "将可变帧步长改造为固定物理子步，防止高延迟或掉帧下的弹道与角色移动穿模。"
+    ],
+    "longTermP2": [
+      "重构为完全无平台耦合的静态 WebGPU/WebGL 包，并配套开源或可离线运行的 AI Bot 死斗房间模式。",
+      "接入本地靶场练习与自定义房间参数配置，降低对中心化会话服务的强依赖。"
+    ]
+  }
+}

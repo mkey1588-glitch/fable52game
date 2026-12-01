@@ -1,0 +1,52 @@
+{
+  "slug": "turbo-stack",
+  "title": "Turbo Stack",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "Voxel Sprite Stacking"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "原生精灵堆叠体素赛车标杆，零依赖实现120Hz漂移物理与芯片配乐。",
+  "codeReview": {
+    "architecture": "项目由 18 个未压缩的原生 JavaScript 文件构成（总计约 218.6 KB、4908 行），零外部依赖且逻辑完全前后端解耦。`js/vox.js` 通过 `Vox` 网格与 `bakeModel()` 离线烘焙逐层体素图集（含方向光照、AO 与 `tintedAtlas` 着色缓存）；`js/render.js` 在 640×360 像素画布上通过 `drawStack()` 与 `View.drawWorld()` 实现伪 3D 精灵堆叠、动态投影阴影、刹车痕贴花与遮挡半透淡出；`js/game.js` 使用 `STEP = 1 / 120` 固定物理步进累加器驱动 `Race` 与 `Kart` 状态，配合 `js/tracks.js`（4 条主题赛道）、`js/items.js`（10 种名次加权道具）、`js/ai.js`（4 档 `DIFFICULTY` 追逐与避障 AI）和 `js/audio.js`（5 首步骤序列芯片音乐与 `Sfx.at()` 空间衰减合成音效），并由 `js/main.js` 结合整数 DPR 倍率 `fit()` 完成像素级自适应缩放。",
+    "strengths": [
+      "图形与性能架构极佳：体素模型与 3D 字体在关卡加载前通过 `loadTrack()` 一次性烘焙进离屏图集，渲染端结合 `sub = step > 1.05 ? Math.ceil(step) : 1` 子层插值与空间网格视野裁剪（`t.cells`），在纯 Canvas 2D 下稳定跑满 61 FPS。",
+      "核心赛车物理与手感调校细腻：`js/kart.js` 定义了三段漂移蓄力阈值 `DRIFT_T = [0.7, 1.7, 2.9]`、对应迷你涡轮时长 `TURBO_T = [0, 0.6, 1.05, 1.65]`、防过早切入锁定的 `DRIFT_SETTLE = 0.25` 与 `driftMid`/`driftIn`/`driftOut` 三向角速度控制，并在 `js/race.js` 中加入了倒计时火箭起步（`revT`）与熄火惩罚，配合 `localStorage` 本地最佳圈速与大奖赛积分持久化，完成度极高。"
+    ],
+    "issues": [
+      "缺少页面可见性自动暂停（`visibilityPause=false`）：浏览器切标签页时仅靠 `Input` 的 `blur` 事件清空按键，游戏计时器与 `Sfx.tickMusic()` 不会自动挂起，返回时 `dt` 虽被钳制在 `0.1` 秒，仍可能打断比赛节奏。",
+      "每帧渲染排序存在 GC 压力，且移动端缺少触控按钮：`View.drawWorld` 中每帧执行 `list.slice(0, n).sort(...)` 会产生临时数组分配；同时 `js/main.js` 的 `Input` 仅绑定了键盘与 `navigator.getGamepads()`，未实现屏幕虚拟触控按键，触屏设备难以直接游玩。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `playable`，稳定运行在 61 FPS，控制台报错、页面未捕获异常与本地 404 均为 0；`nonBlankPct` 达 100%，交互前后像素变化率 `pixelDiffPct` 高达 98.82%，所有资源加载与核心循环完全正常。",
+    "visualAndHud": "实测截图 `01_initial.png` 展示了夜色霓虹城市赛道上的实时 AI Demo 竞速背景，前景叠加体素堆叠生成的橙黄/青蓝渐变 3D 标题 `TURBO STACK` 与底部完整的键位及漂移教学提示；`02_active.png` 则进入昼间草地赛道 `CLOVER CIRCUIT` 起跑发车格，可见红白条纹看台、樱花与绿树体素阴影及 8 辆造型各异的卡丁车，像素描边字体、位置颜色标识与信息层级都非常清晰易读。",
+    "gameplayAndFeel": "具备完整的大奖赛（Grand Prix）与单场计时/竞速流程，包含 `CLOVER CIRCUIT`、`DUNE DASH`、`FROSTBITE PASS`（黑冰滑移）与 `NEON HARBOR` 4 条差异化赛道，支持 8 名车手同场竞技、10 种动态平衡道具（`ITEM_ODDS`）、三段蓄力漂移与立体体素 HUD（小地图、实时排名、速度条与三格漂移能量槽），可玩性与街机爽快感均属本批标杆。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `document.addEventListener('visibilitychange', ...)` 中接入自动暂停与音频静音挂起逻辑，避免玩家切换窗口导致赛道冲出或音乐错拍。",
+      "在 `js/main.js` 与 `index.html` 中为移动端与平板补充可选的透明触控虚拟方向/漂移/道具按键，补齐跨端操控。"
+    ],
+    "midTermP1": [
+      "重构 `View.drawWorld` 的深度排序逻辑，改用原地排序（指定有效长度区间）或双缓冲索引数组以消除每帧 `slice()` 分配；同时将音频引擎与帧率解耦，在 `hud.js` 补充触摸设备提示。",
+      "增加赛道编辑器导出/分享码（基于 `TRACK_DEFS` 的样条控制点 JSON）以及本地幽灵车（Ghost Car）回放录制，提升单人刷圈重玩价值。"
+    ],
+    "longTermP2": [
+      "基于确定性的 `RNG` 种子与 `STEP = 1/120` 物理架构，扩展 WebRTC / WebSocket 联机对战与全球赛道排行榜功能。",
+      "进一步将 `Vox` 体素烘焙管线抽离为独立 Web Worker 或轻量工具库，支持动态天气（雨雪地面反光）与可破坏赛道护栏特效。"
+    ]
+  }
+}

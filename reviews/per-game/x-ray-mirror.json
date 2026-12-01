@@ -1,0 +1,55 @@
+{
+  "slug": "x-ray-mirror",
+  "title": "X-Ray Mirror",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "MediaPipe",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "MediaPipe 与 Three.js 打造的 AR 解剖镜，端侧追踪流畅但依赖摄像头。",
+  "codeReview": {
+    "architecture": "单文件 index.html（2.7MB），内嵌 base64 编码的 BodyParts3D 量化三维解剖网格数据（通过 decodeMeshes 解码 Uint16Array 顶点与索引），核心控制脚本（<script #3> 共 620 行可读代码）整合 Three.js 0.160.0 与 MediaPipe FaceLandmarker/HandLandmarker（@mediapipe/tasks-vision@0.10.14），实现头骨、下颌、大脑、眼部、肌肉与手骨的端侧 AR 叠加渲染。",
+    "strengths": [
+      "自定义 GLSL 顶点与片元着色器 VERT/FRAG 同时支持 AdditiveBlending 边缘菲涅尔发光 X-ray 模式与 NormalBlending 实体光照 Solid 模式，并支持四向剖面裁剪 uClipOn 与平滑羽化 uFeather/uCutSoft",
+      "updateHead() 通过面部关键点投影最小二乘尺度匹配与 SLERP/LERP 平滑校正模型透视贴合度，并读取 jawOpen 驱动下颌关节 jawPivot.rotation.x 随张嘴实时开合",
+      "内置无摄像头测试分支 demoLoop()（#demo 哈希触发）与防重叠双栏解剖标注布局 layoutLabels()，同时利用 drawHandVeil() 在 2D 图层遮罩真实手部轮廓以突出手骨层次"
+    ],
+    "issues": [
+      "默认入口未在 getUserMedia 报 Requested device not found 时自动提供“进入演示模式（#demo）”的一键回退按钮，无摄像头设备直接被阻挡在 Start 界面",
+      "Three.js 模块、MediaPipe WASM 与两个 .task 模型均依赖外部 CDN（cdn.jsdelivr.net 与 storage.googleapis.com），离网或受限网络下无法启动追踪（manifest 提示存在 1 个非 200 资源引用）",
+      "缺少 WebGL 资源的 dispose() 释放、页面不可见时停止检测循环机制以及移动端触摸适配"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测 62 FPS，pixelDiffPct 为 25.62%（面板交互与状态切换导致），非空白率 91.73%，零 Console Error 与 Page Error。在无物理摄像头的测试环境中点击 Start camera 会正确捕获异常并提示设备缺失。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，界面采用深邃暗蓝医学影像风双栏布局：左侧大视口中央聚焦 X-RAY MIRROR 引导与蓝色 Start camera 按钮；右侧控制区按 LAYERS（预设与 6 个解剖复选框）、LOOK（X-ray/Solid 与亮度滑块）、MIXED REALITY（真容透出度、边缘羽化、Reveal 模式）及下方 FIT TO MY HEAD 7 项尺度位移微调滑块分组排布，层级清晰、对比度极佳。",
+    "gameplayAndFeel": "功能设计非常完整，涵盖解剖教学、剖面透视、手势透镜遮罩与实时追踪数据调试面板；但受限于摄像头硬件门槛与未暴露 #demo 按钮，普通访客在无摄像头环境下难以直观体验 3D 骨架跟踪魅力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 Start camera 旁及摄像头获取失败提示中直接增加“体验内置 3D 演示（#demo）”按钮，确保无摄像头用户也能立即浏览骨架与下颌动画",
+      "添加 visibilitychange 监听，在页面切换至后台时暂停 MediaPipe 视频推理与 WebGL 渲染"
+    ],
+    "midTermP1": [
+      "支持上传本地测试视频或图片作为虚拟摄像头输入源，并增加解剖结构点击高亮与中英文科普卡片说明",
+      "将 Three.js 与 MediaPipe 核心运行库做本地化或 Service Worker 缓存，消除外部 CDN 失败风险"
+    ],
+    "longTermP2": [
+      "扩展上半身颈椎、锁骨与胸腔姿态追踪，构建更完整的上肢及躯干 AR 解剖透视镜",
+      "支持高帧率拍照与带标注叠加层的对比短视频一键录制导出，服务科普教学与自媒体创作"
+    ]
+  }
+}

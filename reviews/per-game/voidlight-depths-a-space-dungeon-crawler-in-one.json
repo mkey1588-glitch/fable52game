@@ -1,0 +1,53 @@
+{
+  "slug": "voidlight-depths-a-space-dungeon-crawler-in-one",
+  "title": "Voidlight Depths — a space dungeon crawler in one HTML file",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "SVG",
+    "DecompressionStream",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "塞入 164 KB 单文件却拥有惊艳像素抖动太空地牢视效与自解压缩机制的精品小作。",
+  "codeReview": {
+    "architecture": "全作压缩打包为单个 `index.html`（164,805 字节、单行压缩 `isMinified: true`），零外部贴图、模型与音频资源依赖。引导脚本将 `<script id=\"z\">` 内的文本按 13 位 Base91 变体（字符偏移 35、基数 91）解码为 `Uint8Array(130472)`，再通过浏览器原生 `new DecompressionStream('deflate')` 流式解压出完整 ES Module 源码并注入执行，同时在 `#fatal` 节点提供老旧浏览器兼容报错提示。",
+    "strengths": [
+      "极限体积工程控制优异：仅 164 KB 单 HTML 文件即承载完整的实时 3D/轴测太空地牢渲染、自动巡航与实时音效切换系统，无需任何构建服务器或 CDN 外部请求。",
+      "兼容兜底简洁明确：使用标准 `DecompressionStream('deflate')` 替代手写大型解压库，节省引导体积的同时用 `try/catch` 优雅捕获不支持的旧浏览器环境。"
+    ],
+    "issues": [
+      "单文件内联 Deflate+Base91 压缩导致静态审计与维护完全黑盒化（静态扫描仅识别出 `SVG` 且 `rAF`/`audio`/`storage` 指标均呈假阴性）。",
+      "缺少 `localStorage` 存档与 `resize`/高分屏 DPR 显式自适应检测，长局探索进度在刷新页面后无法保留。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 下以 61 FPS 流畅运行，nonBlankPct 99.95%，pixelDiffPct 为 25.85%，0 Console Error、0 Page Error 与 0 404，单文件离线加载稳定无任何资源缺失。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`，画面采用极具辨识度的复古像素抖动与胶片噪点风格，俯视轴测视角下深邃的金属空间站走廊垂直贯穿中央，两侧是流动的琥珀色星云与右下角带光环的行星，中央金色圆环传送台光影氛围强烈。左上角展示 6 颗橙色菱形能量格、绿色十字标志与双武器槽位「EMBER EDGE / PLASMA LANTERN」，左下角提示「AUTOPILOT / WASD OR ARROWS TO TAKE OVER」，右下角则由初始的「CLICK FOR SOUND」在交互后切换为「SOUND ON · M MUTES」。不足在于入场「DECK 01 / THE CLOCKWORK DEEP」大字横幅略微遮挡角色本体，且右下角静音提示文字在亮色星云背景下对比度偏低。",
+    "gameplayAndFeel": "开场采用自动驾驶巡航（`AUTOPILOT`）自然引导玩家熟悉空间站甲板与氛围，按下方向键或 WASD 即可无缝接管控制并切换武器探索地牢；画面动效与点击激活音效响应干脆，但试玩交互主要停留在入口甲板衔接段，深入战斗与多甲板节奏仍有待更多实机操控验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为右下角音效提示与左上角武器 HUD 增设半透明深色描边或底衬，解决亮色星云背景下文字对比度不足的问题。",
+      "缩短或错位排布「DECK 01」开场标题横幅，避免遮挡中央传送台上的玩家角色视线。"
+    ],
+    "midTermP1": [
+      "接入 `localStorage` 本地存档与最佳通关记录面板，并在浏览器窗口缩放时补齐画布 DPR 与分辨率重算。",
+      "在开源仓库中保留未压缩源码构建脚本，同时为游戏内 HUD 增加简洁的当前甲板小地图与生命/护盾数值反馈。"
+    ],
+    "longTermP2": [
+      "基于现有单文件程序化生成框架扩展多主题太空甲板生态、Boss 战机制与每日随机种子挑战榜。",
+      "增加移动端虚拟双摇杆与触控攻击键位支持，释放单文件零安装跨端传播潜力。"
+    ]
+  }
+}

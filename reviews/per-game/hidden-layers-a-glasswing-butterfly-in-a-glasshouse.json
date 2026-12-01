@@ -1,0 +1,46 @@
+{
+  "slug": "hidden-layers-a-glasswing-butterfly-in-a-glasshouse",
+  "title": "Hidden Layers: a glasswing butterfly in a glasshouse",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纯代码打造透翅蝶与六重数字温室世界，诗意叙事与微距着色的视觉音频巅峰之作。",
+  "codeReview": {
+    "architecture": "项目共 31 个文件（约 2.07 MB、14,736 行），由 Vite 拆分为核心调度 `assets/index-BKHgp9l7.js`（4,680 行）、蝴蝶程序化生成与着色模块 `butterfly-BiMebKa3.js`（1,071 行）、轨道摄影 `shots-CxMNW-ee.js` 及六大世界分包（`conservatory`、`latent`、`corpus`、`descent`、`loom`、`mirror`）。零外部模型与位图贴图：透翅蝶翅膀通过多段样条轮廓、叶脉距离场与离屏图集 `mt()` 烘焙，配合 `bfWingLocal`/`bfPigmentBand` 着色器还原半透明膜、橙黑鳞片边缘与翅脉光学散射，并独创 3-tap 运动模糊射线投影阴影 `bfShadow`；温室植物（龟背竹、蕨类、棕榈、兰花等）与 6,800+ 根胸毛亦全部数学构建。内置自适应分辨率缩放控制器 `_adaptResolution` 与多总线 Web Audio 合成器。",
+    "strengths": [
+      "纯代码程序化艺术表现力达到极致：从蝴蝶翅脉次像素抗锯齿处理（防止远景发黑如烟熏玻璃）到温室玻璃雾气折射与树叶随风投影抖动（`shadowSway`），细节严丝合缝",
+      "资源管理与自适应管线规范：代码内实际实现了 187 处 `dispose()` 清理（`unload()` 切换世界时销毁旧RenderTarget与音频总线）、帧间隔钳制 `Math.min(t/1e3, 1/20)` 与基于帧耗时 EMA 的分辨率自适应"
+    ],
+    "issues": [
+      "镜像状态显示 `partial_assets`（8 个非关键外围/分享卡片资源未拉取），且复杂玻璃雾化与全屏多通道后处理在本地实测下帧率为 38 fps，对集成显卡有一定压力",
+      "静态指标 `touch=false` 与 `resize=false` 提示触屏手势支持相对薄弱（虽核心调度监听了 `resize` 与 `coarse` 指针，但整体飞行操控仍以桌面滚轮与键鼠为核心）"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态 `playable`，实测平均 `38 fps`，`pixelDiffPct` 为 `75.44%`（`nonBlankPct: 64.28%`），全程 0 控制台报错、0 页面异常、0 本地 404，六大世界切换与自适应缩放运行顺畅。",
+    "visualAndHud": "实测截图极具电影质感：`01_initial.png` 展现蝴蝶伏于深色温室框柱上的沉静载入界面（居中极细提示 `Rendering layer`）；`02_active.png` 点亮后透翅蝶橙黑镶边透明双翼在暖雾背光玻璃前剔透通明，细节纤毫毕现。UI 极简克制：左上角 `Hidden Layers` 与 SVG 翅脉收集徽标、右上角 `Watch off | Sound on | Keys`、右侧 `01–06` 垂直层进度条、左下角 `Conservatory 01 / 06 Perception` 与底部居中衬线诗句字幕 `Everything I know about leaves, I learned through glass.` 浑然一体。",
+    "gameplayAndFeel": "体验定位为“可交互数字诗意短片”：玩家通过滚轮控制透翅蝶沿 Catmull-Rom 空间轨道穿过六重象征神经网络隐层的世界，亦可开启 `Watch` 自动巡航模式、按 `1–6` 跳转或点击翼膜单元格点亮收集并发出清脆五声音阶钟鸣（`uiBus.bell`），节奏舒缓、沉浸感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为温室玻璃模糊与多通道后处理增加可手动切换的低/中/高画质档位，帮助笔记本核显稳固达到 60 fps",
+      "补充并完善移动端触控滑屏阻尼调校与竖屏字幕排版测试，让手机端体验与桌面滚轮一致顺滑"
+    ],
+    "midTermP1": [
+      "在 `01–06` 层切换衔接期增加更直观的自由探索提示（如翼膜彩蛋收集位置微光引导），强化互动参与感",
+      "补全本地镜像缺失的 `og.jpg`、`favicon.svg` 等元资源文件，使 `manifest` 达到完整离线状态"
+    ],
+    "longTermP2": [
+      "开放独立“蝴蝶形态与温室光学实验室”调试页，允许技术美术直接调节翅脉密度、缩放倍率与玻璃雾气散射参数",
+      "将这套分包按需加载 + 着色器统一后处理框架（`Uv` 世界槽位与 `Finisher` 混合管线）抽离为开源交互式叙事引擎"
+    ]
+  }
+}

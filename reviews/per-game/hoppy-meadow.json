@@ -1,0 +1,54 @@
+{
+  "slug": "hoppy-meadow",
+  "title": "Hoppy Meadow",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGL2",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "本地仅镜像了 Remix 门户壳并卡在加载界面，核心平台跳跃本体未能运行。",
+  "codeReview": {
+    "architecture": "该项目为自 remix.gg/g/hoppy-meadow 抓取的 Next.js + Turbopack 平台门户页面镜像（manifest 统计 68 文件，静态分析含 136 文件、约 6.96 MB、1120 行，isMinified: true）。index.html 内含 Schema.org 游戏描述、Turbopack chunk 加载器及 Remix 反逆向声明，而真正的游戏运行载体指向外部隔离域名 https://g-951ddaea-a56c-4371-bbf2-c545523c0c58.games.remix.gg 与 https://assets.remix-relay.com。",
+    "strengths": [
+      "平台外壳加载稳定：Remix 门户静态资源（CSS、导航图标、应用图标）完整落地，页面渲染无控制台报错或 404。",
+      "元数据完整：内嵌游戏操作说明（WASD/方向键移动、Space 跳跃、后续 E 键互动与视角控制）及预览图标，符合 Web 平台规范。"
+    ],
+    "issues": [
+      "核心游戏代码未能本地化：本地镜像仅包含 Remix 宿主页与平台 SDK 壳层，跨源游戏沙盒页面未成功嵌入或加载，导致本地完全无法进入实际游戏关卡。",
+      "壳层代码高度压缩（isMinified: true），且静态指标检测出存在 eval 调用（eval: true）与多处 innerHTML 注入，同时缺乏 DPR 钳制与 dt 钳制可见实现。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管批量遥测将外框标记为 playable（60 FPS、0 Console Error、0 Page Error、0 404），但关键指标 pixelDiffPct 为 0，表明在试玩操作窗口期内游戏画面未发生任何实质推进或状态切换。",
+    "visualAndHud": "实测查看 01_initial.png 与 02_active.png，两张截图画面完全一致：左侧为 REMIX 平台深色侧边栏（Play、Create、Search、Events、Social、Pricing、Log In），右侧主视口仅显示兔子图标与「Loading... Hoppy Meadow」卡片及静止的空进度条，未能渲染出任何草地平台跳跃画面或游戏内 HUD。",
+    "gameplayAndFeel": "由于始终停留在 Remix 平台 Loading 遮罩阶段，无法实测「跳跳兔踩怪、集星与抵达旗杆后的玩法反转」核心体验，本地实测可玩性受阻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "脱离 Remix 平台壳层，直接抓取或导出独立部署于 games.remix.gg 子域的纯游戏运行包（含 WebGL2/SVG/音频资源），解除跨源加载阻塞。",
+      "为加载界面增加超时提示与直链跳转兜底，避免本地或离线环境无限卡死在空进度条。"
+    ],
+    "midTermP1": [
+      "消除构建产物中的 eval 用法并补充 DPR 上限控制，提升游戏端运行时安全性与高分屏性能。",
+      "增加本地存档与关卡跳过/选关调试开关，方便验证旗杆后的第二阶段反转体验。"
+    ],
+    "longTermP2": [
+      "面向独立 Web 托管发布纯净单包版本，摆脱第三方游戏门户的 SDK 与域名绑定。",
+      "扩展多章节箱庭关卡与社区关卡编辑器，充分发挥其平台跳跃与意外反转叙事的潜力。"
+    ]
+  }
+}

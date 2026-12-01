@@ -1,0 +1,46 @@
+{
+  "slug": "20-landing-page-redesigns",
+  "title": "20 Landing Page Redesigns",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["HTML5", "CSS3"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 5.5,
+    "codeQuality": 5.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "以丰富视觉隐喻重塑同一产品落地页的 20 版灵感画廊，创意排版出彩但 20 个子页面均未本地镜像。",
+  "codeReview": {
+    "architecture": "本地镜像包含 21 个文件（总计约 11.1 MB），由一个极其精简的 15 行 index.html（8.1 KB）与 designs/thumbs/ 下 20 张 1440×900 高清 PNG 预览图组成。index.html 无任何 JavaScript 脚本，纯依赖 CSS Grid 自适应多列布局、Instrument Serif + Geist 字体排版及 :hover / :focus-visible 卡片微抬升动效呈现 20 个不同风格的跳转入口（designs/01-decoded.html 至 20-illuminated.html）。",
+    "strengths": [
+      "概念策划与视觉多样性突出：围绕同一款 JWT Auth Pro 产品衍生出 JWT 色块解码、护照盖章、机场翻牌表、瑞士网格、新粗野主义、蓝图、装饰艺术金库等 20 种鲜明隐喻方案，设计张力极强。",
+      "画廊页自身代码简洁克制，具备 loading=\"lazy\" 图片懒加载、明确宽高属性防布局抖动（CLS）及 prefers-reduced-motion 无障碍支持。"
+    ],
+    "issues": [
+      "镜像完整度严重残缺：目录卡片指向的 20 个独立可交互 HTML 落地页（designs/01-decoded.html 至 20-illuminated.html）均未下载到本地（designs/ 下仅存在 thumbs/ 目录），导致所有作品卡片在本地点击皆为死链。",
+      "目录页本身仅有静态网格展示，缺少风格标签过滤、生成提示词查看或原版对比，且依赖 fonts.googleapis.com 外部字体服务。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，画廊首页实测 62 FPS，pixelDiffPct 为 80.47%（页面向下滚动触发），nonBlankPct 为 100%，首页加载与滚动期间零控制台错误与零本地 404（但未执行点击进入子页的导航）。",
+    "visualAndHud": "01_initial.png 展现暖米灰画廊背景（#ecebe6）配大号衬线标题与前两张高精细度预览卡（01 Decoded JWT 编码色彩排版与 02 Passport Control 扭索纹防伪护照纸风格）；02_active.png 展示滚动后的 03 Departures 机场翻牌与 04 Swiss Grid 瑞士海报网格等卡片，整体排版疏密有致、缩略图清晰度极高。",
+    "gameplayAndFeel": "在当前本地镜像形态下，用户体验仅限于静态浏览与对比 20 张设计方向海报，无法点开任何一版实际滚动或试用其声明的交互功能（如吊销航班、旋转金库门或操作控制台）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全抓取 designs/01-decoded.html 至 20-illuminated.html 全部 20 个子页面及关联静态资源，打通本地交互试玩链路。",
+      "本地化 Instrument Serif 与 Geist 字体文件，消除对 Google Fonts 的外部依赖。"
+    ],
+    "midTermP1": [
+      "为画廊页增加风格分类筛选器（如复古/极简/拟物/可交互组件）与原始生成提示词展示面板。",
+      "增加桌面端/移动端视口预览切换或并排对比视图。"
+    ],
+    "longTermP2": [
+      "为 20 个落地页补充统一的无障碍对比度与性能基准测试报告。",
+      "支持将选定视觉方案的 Design Token（色板、字阶、栅格规范）一键导出为 CSS 变量模板。"
+    ]
+  }
+}

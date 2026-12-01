@@ -1,0 +1,54 @@
+{
+  "slug": "pogo-riot",
+  "title": "Pogo Riot",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Spawn 平台 CSP 拦截与分片 404 影响，本地仅黑屏无法加载游戏。",
+  "codeReview": {
+    "architecture": "本地镜像（静态统计 104 个文件 / 约 9.79 MB，已压缩；清单记录挽救 82 个文件）主要由 Spawn 平台的 Next.js 壳页面构成：`index.html`（509.9 KB）内嵌了大量 `type=\"text/x-spawn-held\"` 延迟脚本引用，并挂载 `__origin__/_ready/early-plate.js`（489.1 KB）与 `early-plate-wisp.js`（44.4 KB）用于向 `play.spawn.co/session/door` 与 `play.bigspawn.net` 建连鉴权，未能将实际 3D 弹跳射击客户端与资源脱壳打包。",
+    "strengths": [
+      "外围平台框架保留了较现代的工程基础特征：静态分析命中 `dtClamp`、`resize` 监听、`visibilityPause`、`pointerLock`、`Web Audio API` 静音开关与 `localStorage`。",
+      "页面内嵌了细粒度的字体字符集探测脚本（`spawn-face-whole-run`）与分设备启动引导标记。"
+    ],
+    "issues": [
+      "CSP 与会话门控双双阻断本地运行：控制台直接报错 `frame-src` 策略拦截了 `http://127.0.0.1:3452/` 的 iframe 加载；同时 `/api/session/grant` 与 4 个核心 Next.js 分片（`7pplkvrnlm.js`、`l0ft7s8hm2.js`、`qbo4uckbde.js`、`g50meyn10r.js`）均报 404（含 `?spawnReask=1/2` 重试，合计 25 条 404 记录）。",
+      "物理与清理指标尚有缺口：静态检测显示缺少 `fixedStep` 与 `dprClamp`，`disposeCount` 仅 9，且缺少 `pointerlockerror` 监听并包含 `eval` 与 13 处 `innerHTML`。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态虽标注为 `playable_with_warnings`（62 FPS），但 `nonBlankPct` 仅为 0.67%、`pixelDiffPct` 为 0%，控制台存在 CSP `frame-src` 阻断报错与 25 条本地 404 请求，游戏正文从未启动。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全相同，整屏几乎全黑，仅右侧边缘露出 Spawn 平台的 3 枚悬浮侧边图标按钮，无任何玩家视角、糖果都市关卡或准星 HUD。",
+    "gameplayAndFeel": "因为运行窗口被 CSP 拦截且会话鉴权与静态分片 404，踩着弹跳杆腾空开火的混战 FPS 玩法与手感在本地完全无法体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "移除或重写 Spawn 平台的 `x-spawn-held` 延迟脚本机制及 `play.spawn.co/session/door` 会话门控，补齐缺失的 4 个核心 JS 分片与 CSP 规则。",
+      "将游戏核心从 Spawn 门户中剥离为独立可静态托管的 WebGPU/Canvas 包。"
+    ],
+    "midTermP1": [
+      "为弹跳杆连续跳跃与枪械射击物理引入 `fixedStep` 固定步长与 `dprClamp`，并补充 `pointerlockerror` 容错处理。",
+      "在脱离 Spawn 联机后端时提供纯本地 AI Bot 混战模式，保证单机可玩闭环。"
+    ],
+    "longTermP2": [
+      "彻底清理构建链路中的 `eval` 与 `innerHTML` 用法，并完善 Three.js/WebGPU 渲染资源退出释放。",
+      "丰富多张弹跳高低差竞技场地图与武器后坐力/空气连跳反馈。"
+    ]
+  }
+}

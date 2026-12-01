@@ -1,0 +1,49 @@
+{
+  "slug": "dawnlings-tilt-the-valley-roll-the-blobs",
+  "title": "Dawnlings — tilt the valley, roll the blobs",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "SVG",
+    "itch.io Embed"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 4.0,
+    "polishFeel": 3.5,
+    "codeQuality": 3.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅抓取到 itch.io 落地壳页，因跨域限制与外部 iframe 未镜像，本地实测无法启动游戏本体。",
+  "codeReview": {
+    "architecture": "本地工作区仅包含单个未压缩的 index.html（30,878 字节，49 行），静态识别引擎仅余 SVG 图标。代码核查确认该文件只是 itch.io 平台的游戏详情壳页（kengoworks.itch.io/dawnlings），内含 init_HtmlEmbed 与 init_ViewHtmlGame 脚本，真正的游戏本体被封装在延迟加载的 data-iframe 属性中（指向 https://html-classic.itch.zone/html/20631540/index.html?v=1794985534），说明正文所称的手写 WebGL2 与 Web Audio 软体物理代码并未镜像到本地。",
+    "strengths": [
+      "壳页完整保留了操作说明（键盘/触控/手柄）、三世界设定及 AI 辅助开发声明等元信息。",
+      "采用轻量内联 SVG 图标与标准 HTML 响应式嵌入容器结构。"
+    ],
+    "issues": [
+      "资源镜像严重缺失：manifest 仅下载了外层 itch.io 页面，未递归抓取 html-classic.itch.zone 内的游戏 HTML5 包与音效资源。",
+      "点击 Run game 时脚本会向 kengoworks.itch.io/dawnlings/rh/... 发起 XHR 请求，在本地 127.0.0.1 环境下触发 CORS 跨域拦截并报 net::ERR_FAILED。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然遥测记录 runtimeStatus 为 playable_with_warnings（63 FPS、pixelDiffPct 99.79%），但这仅是浏览器从详情页跳转到作者主页造成的像素变化；控制台报错明确显示 itch.io 遥测 XHR 被 CORS 策略拦截及资源加载失败（ERR_FAILED），游戏本体从未成功运行。",
+    "visualAndHud": "01_initial.png 仅呈现 itch.io 网页封面背景、“Run game”黄色按钮与右上角平台操作栏；02_active.png 已跳转至 kengoworks 作者作品列表页（显示 Paperglow、Dawnlings、Reelbound 卡片），实证本地试玩未能打开任何实机画面或 HUD。",
+    "gameplayAndFeel": "由于致敬《乐克乐克》的倾斜山谷、软体小团子分裂合体与动态唤醒音乐均位于未镜像的外部 iframe 中，本地完全无法体验和评测其真实玩法与物理手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接从 data-iframe 指向的 html-classic.itch.zone/html/20631540/index.html 源地址重新完整镜像游戏本体及其音频、字体资源。",
+      "在独立静态部署包中剥离 itch.io 的 hit_url / play_url 上报请求，彻底消除本地运行的 CORS 报错。"
+    ],
+    "midTermP1": [
+      "为独立版补充自动化冒烟测试脚本，确保直接加载游戏画布而非停留在平台落地页。"
+    ],
+    "longTermP2": [
+      "提供可离线自托管的标准单包发行版（Release Bundle），便于跨平台镜像归档与长期运行。"
+    ]
+  }
+}

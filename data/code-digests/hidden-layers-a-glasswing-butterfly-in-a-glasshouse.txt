@@ -1,0 +1,111 @@
+=== CODE DIGEST: hidden-layers-a-glasswing-butterfly-in-a-glasshouse ===
+Files: 31 | Total Bytes: 2123398 (2073.6 KB) | Lines: 14736 | Minified: false
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=187, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.1KB), apple-touch-icon.png (4.7KB), assets/butterfly-BiMebKa3.js (92.2KB), assets/conservatory-D_cYOlLi.js (198.0KB), assets/corpus-CLVnLDon.js (132.6KB), assets/descent-DNC2ItLo.js (119.5KB), assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2 (7.2KB), assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2 (14.7KB), assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2 (16.1KB), assets/geist-latin-wght-normal-BgDaEnEv.woff2 (28.7KB), assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2 (6.0KB), assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2 (12.6KB), assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2 (14.4KB), assets/geist-mono-latin-wght-normal-XN7g48iV.woff2 (22.6KB), assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2 (5.7KB), assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2 (7.5KB), assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2 (7.8KB), assets/index-2IyLJIsH.css (26.6KB), assets/index-BKHgp9l7.js (826.7KB), assets/latent-EHqXBUzR.js (102.5KB), assets/loom-P3G-7q_H.js (79.7KB), assets/mirror-Dyte8QrP.js (114.3KB), assets/newsreader-latin-ext-wght-italic-DFS986qL.woff2 (38.8KB), assets/newsreader-latin-ext-wght-normal-C-3rgBeH.woff2 (35.4KB), assets/newsreader-latin-wght-italic-Bxi8ein9.woff2 (63.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 13020 readable lines]
+--- [index.html] (52 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+6:     <meta name="theme-color" content="#050607" />
+7:     <meta name="color-scheme" content="dark" />
+8:     <title>Hidden Layers</title>
+9:     <meta name="description" content="A glasswing butterfly that cannot get out of a glasshouse, and the six layers under that. Scroll to fly. Made by a language model, about something it recognises." />
+10:     <link rel="canonical" href="https://butterfly.kyzo.io/" />
+11: 
+12:     <!-- share cards (assets baked by tools/og.mjs) -->
+13:     <meta property="og:type" content="website" />
+14:     <meta property="og:site_name" content="Hidden Layers" />
+15:     <meta property="og:url" content="https://butterfly.kyzo.io/" />
+16:     <meta property="og:title" content="Hidden Layers" />
+17:     <meta property="og:description" content="Six small worlds and one butterfly: a glasswing that cannot get out of a glasshouse. Scroll to fly." />
+18:     <meta property="og:locale" content="en_GB" />
+19:     <meta property="og:image" content="https://butterfly.kyzo.io/og.jpg" />
+20:     <meta property="og:image:secure_url" content="https://butterfly.kyzo.io/og.jpg" />
+21:     <meta property="og:image:type" content="image/jpeg" />
+22:     <meta property="og:image:width" content="1200" />
+23:     <meta property="og:image:height" content="630" />
+24:     <meta property="og:image:alt" content="A glasswing butterfly at rest on the frame of a fogged glasshouse pane, its clear wings edged in orange and black." />
+25:     <meta property="og:video" content="https://butterfly.kyzo.io/og.mp4" />
+26:     <meta property="og:video:secure_url" content="https://butterfly.kyzo.io/og.mp4" />
+27:     <meta property="og:video:type" content="video/mp4" />
+28:     <meta property="og:video:width" content="1200" />
+29:     <meta property="og:video:height" content="630" />
+30:     <meta name="twitter:card" content="summary_large_image" />
+31:     <meta name="twitter:title" content="Hidden Layers" />
+32:     <meta name="twitter:description" content="Six small worlds and one butterfly: a glasswing that cannot get out of a glasshouse. Scroll to fly." />
+33:     <meta name="twitter:image" content="https://butterfly.kyzo.io/og.jpg" />
+34:     <meta name="twitter:image:alt" content="A glasswing butterfly at rest on the frame of a fogged glasshouse pane, its clear wings edged in orange and black." />
+35: 
+36:     <!-- home screen -->
+37:     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+38:     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+39:     <link rel="manifest" href="/site.webmanifest" />
+40:     <meta name="mobile-web-app-capable" content="yes" />
+41:     <meta name="apple-mobile-web-app-capable" content="yes" />
+42:     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+43:     <meta name="apple-mobile-web-app-title" content="Hidden Layers" />
+44:     <script type="module" crossorigin src="/assets/index-BKHgp9l7.js"></script>
+45:     <link rel="stylesheet" crossorigin href="/assets/index-2IyLJIsH.css">
+46:   </head>
+47:   <body>
+48:     <canvas id="stage"></canvas>
+49:     <div id="hud"></div>
+50:   </body>
+51: </html>
+52: 
+--- [assets/butterfly-BiMebKa3.js] (1071 lines, skipped 5 minified lines) ---
+2: #ifndef BF_RIG
+3: #define BF_RIG
+4: // A point of the flat wing (mm) → the same point of the wing as it is held, still in the wing's own frame.
+5: //   wing = (side ±1, hind 0|1)   pose = (fore, hind, twist, flex)   shape = (unfurl, sweep, -, -)
+6: vec3 bfWingLocal(vec2 p, vec2 wing, vec4 pose, vec4 shape){
+7:   float L = mix(${P(Ce)}, ${P(20)}, wing.y);
+8:   float z = 0.0;
+9:   float wet = 1.0 - clamp(shape.x, 0.0, 1.0);
+10:   if (wet > 0.0) {
+11:     // fresh out of the chrysalis: a third of its size, and pumped flat from the base outward
+12:     float s0 = clamp(p.x / L, 0.0, 1.2);
+[Slice lines 5468..5533 of 13020 readable lines]
+455:         float rr = hash12(ip + c + 7.7);
+456:         if (rr < thr) continue;
+457:         float rad = 0.08 + 0.26 * (rr - thr) / (1.0 - thr) * (0.5 + hh.y);
+458:         vec2 o = fp - c - hh;
+459:         float d = length(o * vec2(1.0, 1.0 + 0.6 * hh.x)) - rad;
+460:         if (d < best) { best = d; bo = o; brad = rad; }
+461:       }
+462:       float sk = (1.0 - smoothstep(6.0, 12.0, dist)) * (1.0 - smoothstep(0.4, 0.62, slope));
+463:       stone = (1.0 - smoothstep(-0.03, 0.02, best)) * sk;
+464:       N = normalize(N + vec3(bo.x, 0.0, bo.y) * (stone * 1.5 / brad));
+465:       // (each stone sits in a little shade of its own)
+466:       ao *= 1.0 - 0.45 * sk * (1.0 - smoothstep(0.0, 0.12, best)) * (1.0 - stone);
+467:     }
+468: #endif
+469:     vec3 soil = vec3(0.06, 0.056, 0.053) * (0.6 + 0.8 * gC.z);
+470:     // (under the blades it is thatch and shadow: the turf's colour is in the blades, when they are there to be seen)
+471:     float blades = uThatch * (1.0 - smoothstep(uGrass.z * 0.62, uGrass.z, length(p - uGrass.xy)));
+472:     vec3 grass = vec3(0.034, 0.054, 0.036) * (0.5 + 1.0 * mix(gC.z, gD.z, macroK)) * mix(1.0, 0.42, blades);
+473:     vec3 rockC = vec3(0.085, 0.09, 0.1) * (0.5 + 1.0 * gC.z);
+474:     vec3 alb = mix(mix(soil, grass, turf), rockC, rock);
+475:     alb = mix(alb, vec3(0.085, 0.088, 0.096) * (0.55 + 0.9 * gD.z), stone);
+476:     alb *= mix(1.0, 0.5, shore);
+477:     float gloss = max(max(shore * 0.85, stone * 0.5), rock * 0.22);
+478:     float NoV = max(dot(N, V), 0.0);
+479:     float fres = 0.03 + 0.97 * pow(1.0 - NoV, 5.0);
+480:     vec3 R = reflect(-V, N);
+481:     float ao2 = ao * ao;
+482:     col = alb * uSkyUp * (0.4 + 0.6 * N.y) * ao2;
+483:     float nk = max(dot(N, uKeyDir), 0.0);
+484:     col += alb * uKeyCol * nk * ao;
+485:     col += uKeyCol * pow(max(dot(N, normalize(uKeyDir + V)), 0.0), 30.0) * gloss * 0.25 * ao;
+486:     col += skyBase(vec3(R.x, abs(R.y), R.z)) * fres * gloss * ao;
+487:     // dew: points of water on the turf, each catching whatever light there is
+488:     vec4 d1 = texture2D(tGrain, p * 1.31 + 0.7);
+489:     vec4 d2 = texture2D(tGrain, p * 4.3 + 0.2);
+490:     float dew = (smoothstep(0.955, 1.0, d1.a) * (1.0 - smoothstep(5.0, 16.0, dist)) + smoothstep(0.975, 1
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,108 @@
+=== CODE DIGEST: san-francisco-at-golden-hour ===
+Files: 4 | Total Bytes: 64672 (63.2 KB) | Lines: 1325 | Minified: true
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (10.3KB), _webly/a.js (9.1KB), _webly/api/send (0.0KB), sf.js (43.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+19: function place(){var r=rootOf.call(d);if(!r)return;
+27: function soon(){var t=now();if(t-last>200){last=t;place()}}
+28: function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)
+29: function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+31: function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(
+17:   const TAU = Math.PI * 2;
+18:   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+19:   const lerp = (a, b, t) => a + (b - a) * t;
+21:   const smooth = (a, b, x) => {
+25:   const gauss = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+29:   function rng(seed) {
+40:   function fbm(seed, octaves = 4) {
+43:     const n = (x) => {
+61:   function rr(g, x, y, w, h, r) {
+72:   function circle(g, x, y, r) {
+77:   function stops(grad, list) {
+93:   const B = {};
+95:   function cityLandY(x) {
+108:   function fgY(x) {
+112:   function newLayer(hCss) {
+121:   function sceneSpace(g, yOff = 0) {
+125:   function blit(g, layer) {
+131:   function layout() {
+193:   function puffSprite(r, g, b) {
+207:   const grainTile = (() => {
+224:   function puffLayer(seed, n, o) {
+272:   function drawPuffs(g, L, t) {
+289:   function ridge(g, yFn, fill) {
+299:   function paintBack(g) {
+326:     const haze = (a) => {
+344:   const ORANGE = { shade: '#8e2a22', mid: '#c8402f', lit: '#ff8a4a', deep: '#5e1b1a' };
+346:   function paintBridge(g) {
+351:     const cable = (dx, dy, wMul, fill) => {
+362:     const ropes = (a, b, n) => {
+378:     const thick = (x) => 1.3 * u * k(x);
+426:   function tower(g, cx, k, lit) {
+428:     const y = (h) => hz - h * s;
+484:   function windows(g, x, y, w, h, r, color, chance) {
+494:   function building(g, x, w, base, h, pal, r) {
+514:   function salesforce(g, x, base, h) {
+543:   function transamerica(g, x, base, h) {
+544:     const hw = (f) => h * 0.105 * (1 - f); // half-width at height fraction f
+545:     const y = (f) => base - h * f;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1310 readable lines]
+--- [index.html <script #1>] (44 lines, skipped 1 minified lines) ---
+1: (function(w,d,CSS,HTML,HOST,REPORT,MADE){"use strict";
+2: if(w.__weblyBadge)return;try{Object.defineProperty(w,"__weblyBadge",{value:1})}catch(e){return}
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+4: var N=Node.prototype,E=Element.prototype,H=HTMLElement.prototype,Ev=Event.prototype,C=CSSStyleDeclaration.prototype,R=ShadowRoot.prototype,
+5: append=N.appendChild,parentOf=G(N,"parentNode"),lastOf=G(E,"lastElementChild"),rootOf=G(Document.prototype,"documentElement"),
+6: make=Document.prototype.createElement,all=Document.prototype.querySelectorAll,del=E.remove,names=E.getAttributeNames,unset=E.removeAttribute,
+7: set=E.setAttribute,has=E.hasAttribute,closest=E.closest,attach=E.attachShadow,inner=Object.getOwnPropertyDescriptor(R,"innerHTML").set,
+8: at=R.elementFromPoint,top=Document.prototype.elementFromPoint,box=E.getBoundingClientRect,matches=E.matches,active=G(R,"activeElement"),win=G(HTMLIFrameElement.prototype,"contentWindow"),styleOf=G(H,"style"),prop=C.setProperty,getProp=C.getPropertyValue,cssText=G(C,"cssText"),
+9: show=H.showPopover,hide=H.hidePopover,focus=H.focus,on=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener,
+10: target=G(Ev,"target"),stop=Ev.stopImmediatePropagation,prevent=Ev.preventDefault,
+11: every=w.setInterval,MO=w.MutationObserver,watch=MO&&MO.prototype.observe,open=w.open,now=Date.now,Sheet=w.CSSStyleSheet,
+12: ORIGIN=new URL(REPORT).origin;
+13: var host=make.call(d,"webly-badge"),st=styleOf.call(host),want,sr,overlay=null,frame=null,watched=null,mo,last=0,saved="";
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+15: restyle();if(show)set.call(host,"popover","manual");
+16: sr=attach.call(host,{mode:"closed"});
+17: var sheet=null;try{sheet=new Sheet();sheet.replaceSync(CSS);sr.adoptedStyleSheets=[sheet]}catch(e){sheet=null}
+18: inner.call(sr,(sheet?"":"<style>"+CSS+"</style>")+HTML);
+19: function place(){var r=rootOf.call(d);if(!r)return;
+20: var x=all.call(d,"webly-badge,#webly-badge,#webly-report");for(var i=0;i<x.length;i++)if(x[i]!==host)del.call(x[i]);
+21: if(parentOf.call(host)!==r||lastOf.call(r)!==host)append.call(r,host);
+22: var n=names.call(host);for(i=0;i<n.length;i++)if(n[i]!=="style"&&n[i]!=="popover")unset.call(host,n[i]);
+23: if(cssText.call(st)!==want)restyle();
+24: if(show&&!overlay){if(!has.call(host,"popover"))set.call(host,"popover","manual");var up=false;try{up=matches.call(host,":popover-open")}catch(e){}
+25: var b=box.call(host);if(!up||(b.width&&top.call(d,b.left+b.width/2,b.top+b.height/2)!==host)){try{hide.call(host)}catch(e){}try{show.call(host)}catch(e){}}}
+26: if(mo&&r!==watched){watched=r;watch.call(mo,r,{childList:true})}}
+27: function soon(){var t=now();if(t-last>200){last=t;place()}}
+28: function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)),"overflow",saved)}
+29: function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+30: if(m.type==="close")close();else if(m.type==="height"&&m.height>0)prop.call(styleOf.call(frame),"height",Math.min(m.height,w.innerHeight-32)+"px")}
+31: function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(overlay,"aria-modal","true");set.call(overlay,"aria-label","Report this page");
+32: frame=make.call(d,"iframe");set.call(frame,"src",REPORT+(REPORT.indexOf("?")<0?"?":"&")+"embed=1");set.call(frame,"title","Report this page");
+33: append.call(overlay,frame);append.call(sr,overlay);var s=styleOf.call(rootOf.call(d));saved=getProp.call(s,"overflow");prop.call(s,"overflow","hidden");
+34: on.call(w,"message",msg);try{focus.call(frame)}catch(e){}}
+35: on.call(w,"click",function(e){if(target.call(e)!==host)return;stop.call(e);prevent.call(e);if(!e.isTrusted)return;
+36: var el=(e.detail===0&&active.call(sr))||at.call(sr,e.clientX,e.clientY),a=el&&closest.call(el,"a,.r");if(!a)return;
+37: if(a===overlay)return close();var flag=has.call(a,"data-r");
+38: if(flag&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button))return report();
+39: open.call(w,flag?REPORT:MADE,"_blank","noopener")},true);
+40: on.call(w,"keydown",function(e){if(overlay&&e.key==="Escape")close();soon()},true);
+41: on.call(d,"securitypolicyviolation",function(e){if(overlay&&String(e.blockedURI).indexOf(ORIGIN)===0){close();open.call(w,REPORT,"_blank","noopener")}},true);
+42: on.call(w,"pointerdown",soon,true);on.call(w,"scroll",soon,true);on.call(d,"DOMContentLoaded",place);on.call(w,"load",place);
+43: if(MO){mo=new MO(place);watch.call(mo,host,{attributes:true})}
+--- [_webly/a.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [sf.js] (1263 lines, skipped 0 minified lines) ---
+1: /* San Francisco at golden hour, drawn entirely with the Canvas 2D API.
+2:  *
+3:  * Layout units: `u` is 1% of the window height, `hz` is the waterline, and
+4:  * x positions are fractions of the scene width `SW`. Static artwork is painted
+5:  * once per resize into offscreen layers; each frame only composites th
+... [digest truncated at 8.2 KB]

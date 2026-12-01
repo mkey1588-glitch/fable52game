@@ -1,0 +1,52 @@
+{
+  "slug": "tennis",
+  "title": "Tennis",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 5.5,
+    "polishFeel": 6.0,
+    "codeQuality": 8.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "源码藏有从 Pong 骤变为分形隧道、Win95 蓝屏与万花筒的惊艳演出，但本地大量音视频资源 404 导致体验残缺且仅 37 FPS。",
+  "codeReview": {
+    "architecture": "极高可读性的模块化原生 ES Module 工程（24 个文件，约 3550 KB，3954 行，源码未压缩 `isMinified: false`）。核心分为 `js/court.js`（物理弹球与可变形球场 `Court`，支持二维退化至三维走廊 `hz`）、`js/show.js`（导演状态机 `Show`，编排 `plain` -> `break` -> `dimension` -> `tunnel` -> `trip` 朱利亚分形 -> `zap` 多频道电视 -> `desk` Win95 桌面蓝屏 -> `melt` 3D 铁拳多球万花筒 -> `finale` 九大阶段）、`js/desk.js`（纯 Canvas 2D 矢量绘制 Win95 窗口、七段数码管与出错弹窗）、`js/audio.js`（带能量包络自动切片 `cuts()` 与限幅器/频谱分析器的 `Sound` 类）及自定义 WebGL2 着色器管线（`js/render.js` / `js/shaders.js`）。",
+    "strengths": [
+      "精妙的异步渐进加载与容错隔离：`main.js` 先秒开极简 Pong（`plain`），后台通过 `quiet()` 包装异步预取贴图、3D 铁拳网格（`media/fist.bin`）与 MP4 频道视频，任何单个资源加载失败都不会抛出未捕获异常阻塞游戏启动。",
+      "极富创意的音频与程序化 UI 工程：`audio.js` 通过 `cuts()` 自动识别打击音起振切片并接入 AnalyserNode 驱动画面律动；`desk.js` 不依赖任何外部图片，纯代码高精度复刻九十年代系统弹窗与红蓝错误提示。"
+    ],
+    "issues": [
+      "本地镜像多媒体资源大面积 404：实测阶段记录了 30 个本地 404 请求，涵盖全部 4 段核心频道视频（`mecha.mp4`、`kungfu.mp4`、`cats.mp4`、`chrome.mp4`）、关键纹理（`eyes.jpg`、`fist.jpg`、`panels.jpg`）以及大量语音和背景音轨（`say-punch.mp3`、`music-main.mp3`、`music-trip.mp3`、`music-melt.mp3` 等），导致转场演出失去语音播报、视频电视背景与关键贴图。",
+      "缺失物理固定步长（`fixedStep: false`）与资源释放逻辑（`disposeCount: 0`），且实测仅跑出 37 FPS，对于以极简 Pong 开场的 WebGL2 作品而言偏低，且未捕获 `resize` 或视频缺失时的视觉替代纹理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测运行在 37 FPS，0 Page Error；但存在 30 条多媒体资源 404（包括 `media/audio/*.mp3`、`media/img/*.jpg` 与 `media/video/*.mp4`）以及 10 余条由 `Sound.get` 和 `EncodingError: The source image cannot be decoded` 引发的控制台报错。01_initial.png 与 02_active.png 间像素变化率为 0.65%，nonBlankPct 56.71%。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，画面严格呈现作品设计的「伪装开场」：深灰外框（`#2a2a2f`）左上角点缀黄色 Six Finger Punch 徽标，中央为 4:3 黑色球场，带微弱辉光的白色虚线中网、双方七段数码管比分「0 | 0」与左右球拍清晰利落，底部胶囊框内提供重开与静音按钮；02_active.png 中白色方块球已向左下方运动且双方球拍同步移动。但受限于测试阶段止步于开场数拍且贴图/视频 404，截图尚未能呈现后续 3D 隧道、Win95 桌面与万花筒形态。",
+    "gameplayAndFeel": "鼠标与触屏拖拽控制球拍响应顺滑（`main.js` 区分鼠标绝对定位与触屏相对位移防遮挡），前 3 次成功击球后即刻触发「Six! Finger! PUNCH!」破壁变身的反转创意极为惊艳。但当前本地包由于音频/贴图/视频大量 404，高潮阶段的播报气势、电视频道切换与视觉冲击力均大幅折损。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐本地包缺失的 `media/img/`（`eyes.jpg`、`fist.jpg`、`panels.jpg`）、`media/video/`（7 个频道 MP4）及 `REST` 阶段 MP3 音轨，确保从 `break` 到 `melt` 的全部 9 个舞台完整无报错运行。",
+      "排查开场阶段 37 FPS 的性能瓶颈（如主循环内离屏缓冲尺寸或未节流的画布/着色器重绘），并将 `Court.step` 纳入固定时间步长以避免低帧率下球体穿拍。"
+    ],
+    "midTermP1": [
+      "为 `eyes.jpg` / `panels.jpg` / MP4 视频加载失败时增加程序化 Canvas 纹理兜底（如噪点电视雪花与矢量眼睛），保证离线断网时视觉演出依然成立。",
+      "在 `plain` 开场阶段加入更明确的「Move / Click to Serve」微弱提示，降低初次打开网页误以为只是静态展示的概率。"
+    ],
+    "longTermP2": [
+      "增加章节选择/无尽挑战模式（例如通关全部 9 幕后解锁自选 `trip` 分形或 `melt` 多球模式单独游玩与高分榜）。",
+      "完善内置 `record.js` 视频音画同步录制工具，支持玩家一键导出精彩「破壁时刻」短视频分享。"
+    ]
+  }
+}

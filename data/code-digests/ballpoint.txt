@@ -1,0 +1,198 @@
+=== CODE DIGEST: ballpoint ===
+Files: 11 | Total Bytes: 70781 (69.1 KB) | Lines: 1629 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.1KB), LICENSE (1.0KB), README.md (2.7KB), requirements.txt (0.1KB), tools/build.py (26.2KB), tools/finish.py (4.6KB), tools/hand.py (10.4KB), tools/ink.py (9.3KB), tools/paper.py (6.5KB), tools/render.py (2.7KB), tools/rig.py (5.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+220: class G:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1636 readable lines]
+--- [tools/build.py] (673 lines, skipped 0 minified lines) ---
+1: """Builds work/pen.blend: the pen, the sheet, the room and every key. Millimetres, Z up, paper at z = 0.
+2: 
+3:   blender -b -P tools/build.py
+4: """
+5: import math
+6: import os
+7: import sys
+8: 
+9: import bmesh
+10: import bpy
+11: import numpy as np
+12: from mathutils import Quaternion, Vector
+13: 
+14: HERE = os.path.dirname(os.path.abspath(__file__))
+15: FILM = os.path.dirname(HERE)
+16: A = os.path.join(FILM, 'assets')
+17: sys.path.insert(0, HERE)
+18: import rig  # noqa: E402
+19: 
+20: BALL_R = rig.BALL_R
+21: GRID = dict(x0=-3.0, y0=-3.5, w=47.0, h=14.5, dur=22.0)
+22: TILE = 40.96
+23: 
+24: scene = bpy.context.scene
+25: bpy.ops.wm.read_factory_settings(use_empty=True)
+26: scene = bpy.context.scene
+27: scene.unit_settings.system = 'METRIC'
+28: scene.unit_settings.scale_length = .001
+29: scene.unit_settings.length_unit = 'MILLIMETERS'
+30: 
+31: 
+32: # ---------------------------------------------------------------- meshes
+33: def mesh_from_grid(name, rings, closed=True, sharp=30.0):
+34:     """rings: (M, N, 3). Quads between consecutive rings, wrapping around N."""
+35:     M, N = rings.shape[:2]
+36:     verts = rings.reshape(-1, 3)
+37:     faces = []
+38:     jmax = N if closed else N - 1
+39:     for i in range(M - 1):
+40:         for j in range(jmax):
+41:             a = i * N + j
+42:             b = i * N + (j + 1) % N
+43:             faces.append((a, b, b + N, a + N))
+44:     me = bpy.data.meshes.new(name)
+45:     me.from_pydata(verts.tolist(), [], faces)
+46:     return finish_mesh(me, sharp)
+47: 
+48: 
+49: def finish_mesh(me, sharp=30.0, merge=1e-5):
+50:     bm = bmesh.new()
+51:     bm.from_mesh(me)
+52:     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=merge)
+53:     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+54:     bm.to_mesh(me)
+55:     bm.free()
+56:     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+57:     me.update()
+58:     if sharp is not None:
+59:         me.set_sharp_from_angle(angle=math.radians(sharp))
+60:     return me
+61: 
+62: 
+63: def add_obj(name, me, parent=None):
+64:     o = bpy.data.objects.new(name, me)
+[Slice lines 687..752 of 1636 readable lines]
+13: 
+14: import numpy as np
+15: from PIL import Image
+16: 
+17: HERE = os.path.dirname(os.path.abspath(__file__))
+18: FILM = os.path.dirname(HERE)
+19: ap = argparse.ArgumentParser()
+20: ap.add_argument('--src', required=True)
+21: ap.add_argument('--out', default='')
+22: ap.add_argument('--stills', default='')
+23: ap.add_argument('--every', type=int, default=1)
+24: ap.add_argument('--crf', type=int, default=14)
+25: a = ap.parse_args()
+26: 
+27: 
+28: def load(path):
+29:     """16-bit PNG to float RGB, display-referred, no 8-bit detour."""
+30:     data = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout, np.uint16)
+31:     w, h = Image.open(path).size
+32:     return data.reshape(h, w, 3).astype(np.float32) / 65535.0
+33: 
+34: 
+35: def scale_about_centre(c, z):
+36:     """One channel zoomed about the frame centre, the cheap form of lateral chromatic aberration."""
+37:     im = Image.fromarray(c, 'F')
+38:     w, h = im.size
+39:     k = 1 / z
+40:     return np.asarray(im.transform((w, h), Image.AFFINE, (k, 0, w / 2 * (1 - k), 0, k, h / 2 * (1 - k)), Image.BILINEAR), np.float32)
+41: 
+42: 
+43: def blur_fast(c, f):
+44:     im = Image.fromarray(c, 'F')
+45:     w, h = im.size
+46:     s = im.resize((max(1, w // f), max(1, h // f)), Image.BOX)
+47:     return np.asarray(s.resize((w, h), Image.BICUBIC), np.float32)
+48: 
+49: 
+50: VIG = {}
+51: 
+52: 
+53: def grade(x, n):
+54:     h, w = x.shape[:2]
+55:     k = w / 1920
+56:     # the paper to a warm white, a soft shoulder so the speculars still have somewhere to go
+57:     x = x * np.array([1.058, 1.05, 1.022], np.float32)
+58:     hi = x > .9
+59:     x = np.where(hi, .9 + (1 - np.exp(-(x - .9) / .1)) * .1, x)
+60:     # halation: the hottest speculars breathe a little warm light
+61:     lum = x.max(2)
+62:     glow = np.clip((lum - .965) / .035, 0, 1)
+63:     g1 = blur_fast(glow.astype(np.float32), max(2, int(6 * k)))
+64:     x = x + (g1 * .1)[..., None] * np.array([1.0, .78, .55], np.float32)
+65:     # lateral chromatic aberration, about half a pixel at the corners
+66:     z = .55 / (w / 2)
+67:     x[..., 0] = scale_about_centre(x[..., 0], 1 + 2 * z)        # blue stays put and the others zoom in, so no channel samples off the frame edge
+68:     x[..., 1] = scale_about_centre(x[..., 1], 1 + z)
+69:     # vignette
+70:     if (w, h) not in VIG:
+71:         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+72:         r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (w / 2))
+73:         VIG[(w, h)] = 1 - .075 * np.clip(r, 0, 1.2) ** 2.4
+74:     x = x * VIG[(w, h)][..., None]
+75:     # sensor grain: strongest in the mids, held off the bright paper so the codec keeps it
+76:     r = np.random.default_rng(1000 + n)
+77:     gr = r.standard_normal((h // 2 + 1, w // 2 + 1)).astype(np.float32)
+[Slice lines 1571..1636 of 1636 readable lines]
+80:     vx = np.gradient(x, dt) * down
+81:     vy = np.gradient(y, dt) * down
+82:     w = np.c_[-vy, vx, np.zeros_like(vx)] / BALL_R          # omega = z cross v / R
+83:     qb = np.zeros((len(t), 4))
+84:     q = np.array([1.0, .0, .0, .0])
+85:     for i in range(len(t)):
+86:         qb[i] = q
+87:         th = np.linalg.norm(w[i]) * dt
+88:         if th > 1e-9:
+89:             a = w[i] / np.linalg.norm(w[i])
+90:             dq = np.r_[math.cos(th / 2), a * math.sin(th / 2)]
+91:             q = quat_mul(dq, q)
+92: 
+93:     # --- the camera
+94:     xc = x.copy(); yc = y.copy()
+95:     idx = t > last
+96:     xc[idx] = x[np.argmax(idx)]; yc[idx] = y[np.argmax(idx)]
+97:     fol = .62 * RATE
+98:     fx = g1(xc, fol, mode='nearest'); fy = g1(yc, fol, mode='nearest')
+99: 
+100:     T0 = last + .4
+101:     T1 = T0 + 2.75
+102:     b = smoother((t - T0) / (T1 - T0))
+103:     # the shot opens right on the ball, then settles into the slow follow
+104:     bs = smoother(t / 1.7)
+105:     fx = x + (fx - x) * bs
+106:     fy = y + (fy - y) * bs
+107:     tx = fx + (TEXT_C[0] - fx) * b
+108:     ty = fy + (TEXT_C[1] - fy) * b
+109: 
+110:     keys_w = np.array([[0, 9.5], [1.8, 17.5], [8.6, 19.0], [10.4, 31.0], [T0, 34.0], [T1, 50.0], [DUR, 48.5]])
+111:     keys_el = np.array([[0, 22.0], [1.6, 27.0], [8.6, 30.0], [10.4, 24.0], [T0, 24.0], [T1, 62.0], [DUR, 63.0]])
+112:     keys_az = np.array([[0, -34.0], [1.6, -28.0], [T0, -22.0], [T1, -1.5], [DUR, -1.0]])
+113: 
+114:     def blend(k):
+115:         out = np.interp(t, k[:, 0], k[:, 1])
+116:         return g1(out, .35 * RATE, mode='nearest')
+117: 
+118:     wid = blend(keys_w); el = np.radians(blend(keys_el)); az = np.radians(blend(keys_az))
+119: 
+120:     nr = np.random.default_rng(11)
+121:     def drift(amp, sigma):
+122:         n = g1(nr.standard_normal(len(t) + 12 * RATE), sigma * RATE)[:len(t)]
+123:         return n / n.std() * amp
+124: 
+125:     tgt = np.c_[tx + drift(.05, .9), ty + drift(.05, .9), np.zeros_like(t)]
+126:     dist = wid * LENS / 36.0
+127:     off = np.c_[np.sin(az) * np.cos(el), -np.cos(az) * np.cos(el), np.sin(el)]
+128:     cam = tgt + dist[:, None] * off
+129:     fwd = norm(tgt - cam)
+130:     roll = np.radians(drift(.09, 1.1))
+131: 
+132:     # focus: on the nib while it writes, then on the words
+133:     bf = smoother((t - T0) / (
+... [digest truncated at 8.2 KB]

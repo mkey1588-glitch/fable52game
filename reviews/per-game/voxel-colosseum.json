@@ -1,0 +1,49 @@
+{
+  "slug": "voxel-colosseum",
+  "title": "Voxel Colosseum",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Claude 反爬与鉴权门控阻断，本地无有效可运行源码与 3D 画面。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/7nmzhxeamcunJbKVK32ptz，无公开源代码仓库（sourceRepoUrl 为 null）。本地镜像仅抓获 10 个总计 1,221,154 字节的平台 SPA 与认证外壳文件，staticAnalysis 显示有效游戏源码 fileCount 为 0、totalLines 为 0，代码摘要确认本地无任何可运行的 Three.js 或体素渲染逻辑。",
+    "strengths": [
+      "清单与技术标签如实标注了 External Artifact (Gated) 与 blocked_antibot 状态，未将认证壳误判为可玩构建",
+      "“走入废墟内环”的体素建筑漫游题材明确（X 获 20 赞），并提出与 Opus 5.5 立体模型版进行横向对比"
+    ],
+    "issues": [
+      "受 Cloudflare 挑战与 Claude Artifact 鉴权 iframe 拦截，离线环境无法提取体素网格生成、碰撞与漫游控制源码",
+      "本地试玩触发 /api/frame/36fb07dd-7eed-4060-bea4-f0913c2e9aeb、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 等 6 项 404/ERR_ABORTED 错误"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 blocked_antibot，实测 FPS 为 0、isBlank 为 true、像素变化率 diffPct 仅 2.4%；控制台报 1 条 404 资源加载失败，伴随 6 条本地 API 与 Cloudflare 挑战脚本 404。",
+    "visualAndHud": "01_initial.png 显示纯白背景的 Claude 官方「Page not found」错误页，initialTextSnippet 为 \"Page not found Claude can help with many things, but finding this page isn’t one of them. Go back home\"，activeTextSnippet 进一步退化为 \"Not found\"，完全未见体素斗兽场或漫游 HUD。",
+    "gameplayAndFeel": "由于本地未能获取到有效的 WebGL 渲染画布、体素地形与角色控制脚本，无法验证走入罗马斗兽场废墟内环的移动手感、碰撞边界及场景探索体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将体素斗兽场源码从 Claude Artifact 导出为独立无鉴权的单页 HTML 或 GitHub Pages 静态托管版本，彻底脱离平台 iframe 门控",
+      "清理本地镜像目录中无效的 Cloudflare /cdn-cgi 与平台 SPA 缓存壳文件"
+    ],
+    "midTermP1": [
+      "独立发布后补充第一人称 WASD/触控摇杆漫游与视角预设（俯瞰全景 / 废墟内环 / 看台走廊），提供清晰的交互提示"
+    ],
+    "longTermP2": [
+      "引入体素合并或实例化渲染（InstancedMesh）与空间八叉树碰撞检测，并增加历史复原与残垣废墟一键切换对比功能"
+    ]
+  }
+}

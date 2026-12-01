@@ -1,0 +1,145 @@
+=== CODE DIGEST: the-county ===
+Files: 12 | Total Bytes: 3309635 (3232.1 KB) | Lines: 7182 | Minified: true
+Engines: Three.js (0), WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=82, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.9KB), assets/grain-CYj6P9km.png (34.2KB), assets/index-BqkGQRiY.js (1384.9KB), assets/index-MlAzqMxl.css (257.5KB), assets/kit-iUURzo8w.js (15.1KB), assets/three-CyZQL-Dj.js (563.1KB), assets/weather-DZEkhp15.js (867.3KB), favicon.svg (0.3KB), fonts/big-shoulders-stencil.woff2 (13.6KB), fonts/caslon-text-italic.woff2 (40.5KB), fonts/caslon-text.woff2 (37.0KB), fonts/league-gothic.woff2 (15.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 7149 readable lines]
+--- [index.html] (30 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+6:     <meta name="description" content="The County: a potato farming strategy game. Run a farm in northern Maine: plant your fields, hire a crew, sell the harvest, and keep the farm going for five years." />
+7:     <meta name="theme-color" content="#161f1b" />
+8:     <title>The County</title>
+9:     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+10:     <!-- The title's faces (SIL Open Font Licence, beside them in fonts/), fetched before anything asks for them. -->
+11:     <link rel="preload" href="./fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin />
+12:     <link rel="preload" href="./fonts/caslon-text.woff2" as="font" type="font/woff2" crossorigin />
+13:     <link rel="preload" href="./fonts/caslon-text-italic.woff2" as="font" type="font/woff2" crossorigin />
+14:     <style>html,body{background:#161f1b;height:100%;margin:0}#splash{z-index:5;pointer-events:none;background:#161f1b;transition:background-color .6s cubic-bezier(.2,0,0,1),opacity .3s cubic-bezier(.4,0,1,1) .4s;position:fixed;inset:0}#splash.gone{opacity:0;background-color:#0000}.splash-name{left:max(48px, env(safe-area-inset-left,0px));letter-spacing:.01em;text-transform:uppercase;color:#f6f1e4;margin:0;font:400 clamp(56px,6vw + 16px,128px)/.86 Gothic,Arial Narrow,sans-serif;position:absolute;bottom:256px}.splash-stage{left:max(48px, env(safe-area-inset-left,0px));color:#cfc8b6;width:min(320px,70vw);margin:0;font:italic 400 15px/1.3 Caslon,Georgia,serif;position:absolute;bottom:208px}.splash-rule{background:#f6f1e42e;height:2px;margin-top:10px;display:block}.splash-rule i{transform-origin:0;will-change:transform;background:#f6f1e4;height:100%;display:block;transform:scaleX(0)}#splash.gone .splash-stage{opacity:0}@media (max-width:519px){.splash-name{bottom:300px;left:16px}.splash-stage{bottom:252px;left:16px}}@media (max-height:500px) and (orientation:landscape){.splash-name{font-size:48px}}@media (prefers-reduced-motion:reduce){#splash{transition:none}}.reduce-motion #splash{transition:none}</style>
+15:     <script type="module" crossorigin src="./assets/index-BqkGQRiY.js"></script>
+16:     <link rel="modulepreload" crossorigin href="./assets/weather-DZEkhp15.js">
+17:     <link rel="modulepreload" crossorigin href="./assets/three-CyZQL-Dj.js">
+18:     <link rel="stylesheet" crossorigin href="./assets/index-MlAzqMxl.css">
+19:   </head>
+20:   <body>
+21:     <canvas id="field" role="img" aria-label="The farm: fields on a slope above a brook"></canvas>
+22:     <div id="ui"></div>
+23:     <div id="splash" aria-hidden="true">
+24:       <p class="splash-name">The County</p>
+25:       <p class="splash-stage"><span id="splash-what">Laying out the land</span><span class="splash-rule"><i id="splash-rule"></i></span></p>
+26:     </div>
+27:     <noscript>The County needs JavaScript to run.</noscript>
+28:   </body>
+29: </html>
+30: 
+--- [assets/index-BqkGQRiY.js] (2923 lines, skipped 21 minified lines) ---
+2: float ihash(ivec2 p) {
+3:   uint h = (uint(p.x) * 374761393u) ^ (uint(p.y) * 668265263u);
+4:   h = (h ^ (h >> 13u)) * 1274126177u;
+5:   return float(h ^ (h >> 16u)) / 4294967296.0;
+6: }
+7: float hash12(vec2 p) {
+8:   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+9:   p3 += dot(p3, p3.yzx + 33.33);
+10:   return fract((p3.x + p3.y) * p3.z);
+11: }
+12: float vnoise(vec2 p) {
+13:   vec2 i = floor(p);
+14:   vec2 f = fract(p);
+15:   vec2 u = f * f * (3.0 - 2.0 * f);
+16:   return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+17: }
+18: float fbm(vec2 p) {
+19:   float s = 0.0;
+20:   float a = 0.5;
+21:   for (int k = 0; k < 4; k++) {
+22:     s += a * vnoise(p);
+23:     p = p * 2.03 + vec2(17.1, 9.7);
+24:     a *= 0.5;
+25:   }
+26:   return s / 0.9375;
+27: }
+29: uniform float uTime;
+30: uniform float uSway;
+31: uniform vec2 uWindDir;
+32: uniform vec2 uWindAt;
+33: uniform vec4 uGust;
+34: uniform float uNight;
+35: uniform float uSnow;
+[Slice lines 3002..3067 of 7149 readable lines]
+70: 	uniform float aoMapIntensity;
+71: #endif`,batching_pars_vertex:`#ifdef USE_BATCHING
+72: 	#if ! defined( GL_ANGLE_multi_draw )
+73: 	#define gl_DrawID _gl_DrawID
+74: 	uniform int _gl_DrawID;
+75: 	#endif
+76: 	uniform highp sampler2D batchingTexture;
+77: 	uniform highp usampler2D batchingIdTexture;
+78: 	mat4 getBatchingMatrix( const in float i ) {
+79: 		int size = textureSize( batchingTexture, 0 ).x;
+80: 		int j = int( i ) * 4;
+81: 		int x = j % size;
+82: 		int y = j / size;
+83: 		vec4 v1 = texelFetch( batchingTexture, ivec2( x, y ), 0 );
+84: 		vec4 v2 = texelFetch( batchingTexture, ivec2( x + 1, y ), 0 );
+85: 		vec4 v3 = texelFetch( batchingTexture, ivec2( x + 2, y ), 0 );
+86: 		vec4 v4 = texelFetch( batchingTexture, ivec2( x + 3, y ), 0 );
+87: 		return mat4( v1, v2, v3, v4 );
+88: 	}
+89: 	float getIndirectIndex( const in int i ) {
+90: 		int size = textureSize( batchingIdTexture, 0 ).x;
+91: 		int x = i % size;
+92: 		int y = i / size;
+93: 		return float( texelFetch( batchingIdTexture, ivec2( x, y ), 0 ).r );
+94: 	}
+95: #endif
+96: #ifdef USE_BATCHING_COLOR
+97: 	uniform sampler2D batchingColorTexture;
+98: 	vec4 getBatchingColor( const in float i ) {
+99: 		int size = textureSize( batchingColorTexture, 0 ).x;
+100: 		int j = int( i );
+101: 		int x = j % size;
+102: 		int y = j / size;
+103: 		return texelFetch( batchingColorTexture, ivec2( x, y ), 0 );
+104: 	}
+105: #endif`,batching_vertex:`#ifdef USE_BATCHING
+106: 	mat4 batchingMatrix = getBatchingMatrix( getIndirectIndex( gl_DrawID ) );
+107: #endif`,begin_vertex:`vec3 transformed = vec3( position );
+108: #ifdef USE_ALPHAHASH
+109: 	vPosition = vec3( position );
+110: #endif`,beginnormal_vertex:`vec3 objectNormal = vec3( normal );
+111: #ifdef USE_TANGENT
+112: 	vec3 objectTangent = vec3( tangent.xyz );
+113: #endif`,bsdfs:`float G_BlinnPhong_Implicit( ) {
+114: 	return 0.25;
+115: }
+116: float D_BlinnPhong( const in float shininess, const in float dotNH ) {
+117: 	return RECIPROCAL_PI * ( shininess * 0.5 + 1.0 ) * pow( dotNH, shininess );
+118: }
+119: vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in vec3 specularColor, const in float shininess ) {
+120: 	vec3 halfDir = normalize( lightDir + viewDir );
+121: 	float dotNH = saturate( dot( normal, halfDir ) );
+122: 	float dotVH = saturate( dot( viewDir, halfDir ) );
+123: 	vec3 F = F_Schlick( specularColor, 1.0, dotVH );
+124: 	float G = G_BlinnPhong_Implicit( );
+125: 	float D = D_BlinnPhong( shininess, dotNH );
+126: 	return F * ( G * D );
+127: } // validated`,iridescence_fragment:`#ifdef USE_IRIDESCENCE
+128: 	const mat3 XYZ_TO_REC709 = mat3(
+129: 		 3.2404542, -0.9692660,  0.0556434,
+130: 		-1.5371385,  1.8760108, -0.2040259,
+131: 		-0.4985314,  0.0415560,  1.0572252
+132: 	);
+133: 	vec3 Fresnel0ToIor( vec3 fresnel0 ) {
+134: 		vec3 sqrtF0 = sqrt( fresnel0 );
+[Slice lines 7084..7149 of 7149 readable lines]
+4156: `),g=[`#define SHADER_TYPE `+n.shaderType,`#define SHADER_NAME `+n.shaderName,p].filter(ac).join(`
+4157: `),g.length>0&&(g+=`
+4159: `].filter(ac).join(`
+41
+... [digest truncated at 8.2 KB]

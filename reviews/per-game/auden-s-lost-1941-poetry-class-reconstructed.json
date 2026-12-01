@@ -1,0 +1,52 @@
+{
+  "slug": "auden-s-lost-1941-poetry-class-reconstructed",
+  "title": "Auden's lost 1941 poetry class, reconstructed",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Vanilla JS",
+    "ES Modules",
+    "SVG",
+    "HTML5"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "将奥登1941年诗歌课复原为典籍级交互诗学图谱，排版与格律可视化引擎堪称范本。",
+  "codeReview": {
+    "architecture": "未压缩纯原生 ES 模块架构，共 32 个文件（总计 1,036,257 字节，5,771 行），零第三方运行时依赖，全部字体（Cormorant Garamond / EB Garamond .woff2）与结构化课程档案（data/class.json 90.1 KB、data/front.json 128.3 KB）均本地自托管。入口 js/main.js（172 行）实现基于 Hash 的单页路由（ROUTES）、防竞态异步切页（turn 递增令牌与 off-DOM 暂存 stage.show）及故障重试提示；核心引擎 js/kit/plate.js（1,096 行）将诗行拆解为带标点隔离的音节节点（<span class=\"sy\">）并挂载 7 类诗学可视化透镜（beat/rhyme/figure/word/sentence/compare/shape）；js/kit/lens-beat.js（253 行）通过 parseRow() 解析格律与口语重音标注、自适应测量字号排布长短音节标尺并驱动时间轴扫描细线；js/class.js（293 行）利用 TreeWalker 正则美化引文页码（REF）、处理防换行不间断空格（bind）并渲染双栏讲义与折叠考据卡片（details.fold）。",
+    "strengths": [
+      "罕见的文本排印与工程优雅度：零构建工具、零外部 CDN，仅凭清晰解耦的原生 JS 模块便实现了音节级 DOM 对齐、韵脚线程高亮与高精度格律标尺绘制。",
+      "学术细节与容错完善：处理了破折号连词分音节（wordParts）、异步数据失败原地重试（notLoaded）、音频切换自动暂停及移动端窄屏缩放（narrowAt）。"
+    ],
+    "issues": [
+      "缺少基于 document.hidden 的后台可见性暂停机制与显式 DPR 限制，且在极少数多视图切换场景下未见集中式事件清理计数器。",
+      "首页大型展示诗行与“The class / The works”导览极具美感，但对初次进入的普通读者而言，各透镜（beat/rhyme/figure）可交互切换的引导提示较为含蓄。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测 62 FPS、pixelDiffPct 71.28%、nonBlankPct 100%，控制台错误、页面异常与本地 404 均为 0，整体加载与交互流畅稳定。",
+    "visualAndHud": "01_initial.png 呈现出博物馆典藏书籍般的温润米黄纸张质感与高对比衬线排印：顶栏 \"FATE AND THE INDIVIDUAL Auden's course of 1941\" 与右侧四项导航克制优雅；主视觉引用奥登名言后紧接莎士比亚《暴风雨》\"Full fathom five thy father lies\" 标本，诗行下方精确绘制了带有垂直扫描红线的节拍尺规、黑色重音圆点与朱红无节拍重读点。02_active.png 展示第二行 \"Of his bones are coral made\" 的空心红圈（口语掠过节拍）标注，以及下方 \"In room 2215, late in the afternoon\" 课程章节双栏列表，文字层次与留白比例无可挑剔。",
+    "gameplayAndFeel": "作为互动人文/诗学研究工具，其核心体验在于让抽象的“格律规则（measure）”与“口语节奏（speaking voice）”的张力在逐字逐音节上直观可见，配合课程讲义跳转（The class）、阅读书单（The shelf）与各诗篇多透镜剖析，探索沉浸感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 js/main.js 与透镜动画循环中补充 visibilitychange 后台暂停逻辑，降低标签页切出后的空转功耗。",
+      "在首页标本卡与作品页透镜切换栏增加轻量微提示或键盘左右键切换引导，让读者更快发现多维诗学透镜功能。"
+    ],
+    "midTermP1": [
+      "结合 Web Audio API 或预录朗诵为重点诗篇（如 Ariel's song）增加“节拍器滴答 + 诗行朗读高亮”同步演示，将视觉标尺延伸至听觉体验。",
+      "利用 localStorage 记录读者已研读的课程章节与书架进度，并支持一键导出带格律标注的引文卡片。"
+    ],
+    "longTermP2": [
+      "将 plate.js 与 7 套诗学透镜抽象为通用开源交互诗学排版套件，支持用户导入自定义英诗或外文诗歌并实时编辑音节/韵律标注。"
+    ]
+  }
+}

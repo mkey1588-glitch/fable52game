@@ -1,0 +1,46 @@
+{
+  "slug": "ember-vesper",
+  "title": "Ember Vesper",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["React", "Three.js", "WebGL", "Canvas 2D"],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "因 Aura 平台 SPA 路由在子路径下失配，本地运行完全落入平台自带 404 错误页而无法体验本体内容。",
+  "codeReview": {
+    "architecture": "镜像包共包含 432 个静态文件（总体积约 15.28 MB / 79,877 行压缩代码，manifest 记录 42 个核心资源）。实查源码发现其为 Aura 建站平台完整的 React 单页应用打包产物（assets/main-BRCGjUaX.js、assets/NotFound-n-gf7BHK.js 等），包含平台路由分发、SaaS 管理组件（Affiliates、Analytics、AuthCallback 等）及外部 CDN 引用（Google Fonts、iconify-icon@2.1.0）。当挂载在 /games/ember-vesper/ 子路径时，前端路由无法匹配根路径 / 的目标着陆页，直接回落到 NotFound 兜底组件。",
+    "strengths": [
+      "平台底座具备 DPR 限制、窗口 resize 监听与 visibilitychange 暂停等基础运行时保护机制。",
+      "即使在 404 回退页中也保留了动态文字压感排版与矩阵字符故障背景动效，页面未发生 JS 白屏崩溃。"
+    ],
+    "issues": [
+      "致命的路由与打包冗余缺陷：子路径 /games/ember-vesper/ 触发 NotFound-n-gf7BHK.js 中的“404 Error: User attempted to access non-existent route: /games/ember-vesper/”，且页面中混入无关的平台模板提示（“Your payment may have succeeded, please refresh.”）。",
+      "原本展示的“单 HTML 文件主机拆解/灯光切换/热成像/订单小票”着陆页主体未独立导出而被平台路由屏蔽，同时强依赖多个外部 CDN 与 15 MB 冗余平台资产包。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 虽标记为 playable_with_warnings，但实质处于内容不可达状态。实测 62 FPS，nonBlankPct 为 14.32%，pixelDiffPct 2.83% 仅源于 404 背景故障字符闪烁；控制台持续输出路由 404 错误与资源 404 警告。",
+    "visualAndHud": "01_initial.png 与 02_active.png 画面完全一致，均为暗黑故障字符背景上居中的“404 ERROR - The page you're looking for has been lost in the digital void.”提示框及“Return to Home”蓝色按钮，完全看不到任何游戏主机 3D 模型、热成像视图或产品交互界面。",
+    "gameplayAndFeel": "由于 SPA 路由拦截，“Return to Home”指向根路径 / 而非目标作品本身，本地测试无法触发任何滚动拆解、灯光切换或订单交互，核心产品体验为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Aura 平台导出真正的独立静态单 HTML 产物（或将 React Router 的 basename 配置为相对路径/Hash 路由），彻底剥离平台后台管理模块。",
+      "本地化 iconify-icon 与 Google Fonts 资源，消除离线外部依赖与 404 报错。"
+    ],
+    "midTermP1": [
+      "精简 15 MB 冗余平台打包文件，仅保留核心 Three.js 主机模型、热成像着色器与滚动时间轴脚本。",
+      "为滚轮拆解流程补充章节锚点导航与移动端触摸兼容。"
+    ],
+    "longTermP2": [
+      "增加主机硬件配置自定义选项与实时热力学模拟参数交互。",
+      "补充低功耗 WebGL 降级方案与完善的内存释放（dispose）生命周期钩子。"
+    ]
+  }
+}

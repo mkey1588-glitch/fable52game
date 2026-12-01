@@ -1,0 +1,56 @@
+{
+  "slug": "hitotsubu-teien",
+  "title": "ひとつぶ庭園 (One-Grain Garden)",
+  "categories": [
+    "explore",
+    "puzzle",
+    "sandbox"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "Cellular Automata"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "78KB纯原生落沙细胞自动机解谜诗篇，物理反应、声景与夜庭美学高度统一。",
+  "codeReview": {
+    "architecture": "极度精炼的 5 文件纯原生架构（总计仅 78.1 KB，1,323 行未混淆源码）：index.html、js/sim.js（420 行物理内核）、js/stages.js（9 个关卡瓶与 1 个自由沙盒瓶及 14 条图鉴定义）、js/audio.js（80 行 Web Audio 纯合成引擎）与 js/main.js（482 行渲染、交互与存档）。Sim 类将 168x112 网格的沙、水、种子、藤蔓、火焰、蒸汽、火种、灰烬、荆棘、冰、花苞与灯笼紧凑编码在 Uint8Array/Int16Array/Uint32Array 中，通过固定 16.6ms（最多 3 子步）步进；具备岩层与青苔边缘预着色（computeRock）、水体双遍平流防堆积（water）、藤蔓朝花苞与灯笼趋光寻路生长（grow, ATTRACT_R2 = 400）等精巧规则。渲染层在离屏 168x112 cell32 与 light32 像素缓冲区上操作并倍增绘制至 1280x720 Canvas；音频层以五声音阶（PENT = [0, 2, 4, 7, 9]）和滤波循环白噪合成不同颗粒倾倒音与环境音。",
+    "strengths": [
+      "数据驱动与关注点分离极度优雅：Sim 引擎完全脱离 DOM 与 Canvas，内置确定性随机 mulberry32 与完整事件总线，甚至附带无头自动求解验证钩子 window.__t。",
+      "78 KB 体量零外部图片音频依赖却做出丰富且符合直觉的物理化学耦合（如火种接触冰块时优先融冰暂不沸水、灰烬施肥催生富养荧光植物、蒸汽凝结降雨）。",
+      "支持 localStorage 保存通关状态、14 种图鉴发现记录及每只瓶子完成瞬间的微型画布缩略图（cellCv.toDataURL()）。"
+    ],
+    "issues": [
+      "自动化试玩默认进入模式为 9 瓶木架选关界面（mode === 'shelf'），首关瓶子位于左侧 cxp = 190 处，未设置自动进入或中央大号“开始”按钮，导致无头点击脚本未进入瓶内游玩（01_initial 与 02_active 均停留在木架页）。",
+      "main.js 的 resize() 直接读取 window.devicePixelRatio || 1 而未做上限钳位（hasDprClamp: false），在 3x/4x 高分屏下主画布缓冲尺寸过大；同时缺少 visibilitychange 页面切出暂停。",
+      "清档按钮（消去）调用浏览器原生同步 confirm() 对话框，割裂夜庭微光氛围；全作仅支持日语界面，且生产代码保留了调试对象 window.__t。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩帧率稳定 61 FPS，1280x720 单 Canvas，非空白像素占比 100%；由于自动化未点中偏左的 1 号玻璃瓶，01_initial.png 与 02_active.png 均处于木架主页（仅星光闪烁与框线脉动变化，pixelDiffPct 为 0.32%）；Console Error、Page Error 与 404 均为 0。",
+    "visualAndHud": "实测截图呈现出静谧温柔的深夜博物学美学：深靛蓝夜空右上角挂着圆润明月，双层木架上整齐陈列 9 只透明玻璃瓶，1 号瓶“はじめのひとしずく”呈高亮描边并可见瓶底青苔岩层，其余 8 只均以软木塞封口标注问号；左上角标题、诗意副标题及开花/发现计数器排版疏朗，右下角“発見ノート”、“音 ON”、“消去”圆角按钮清晰易读、对比度舒适。",
+    "gameplayAndFeel": "从关卡与仿真源码可见，其核心循环围绕“按住倾倒有限颗粒 → 利用沙筑坝/抬高水位、种藤引水、火种烧穿荆棘或融冰蒸腾 → 浇灌花苞绽放并点亮灯笼”展开，配合发现图鉴（DISCOVERIES）激发探索化学反应的惊喜感；支持触屏、鼠标与滚轮/1-4 快捷键切换颗粒、R 键重开与 H 键诗词提示，唯一门槛在于目前仅限日语文本。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在木架界面下方或中央增加明确的“つづきから / はじめる（开始/继续当前瓶）”大号入口按钮（或首次访问自动播放短暂开场并打开 1 号瓶），方便新玩家及自动化测试快速直达核心玩法。",
+      "将清档 confirm() 弹窗替换为画布内一致风格的二次确认浮层，在 resize() 中限制 DPR <= 2 并补充 visibilitychange 暂停，同时移除或隔离生产环境 window.__t 调试接口。"
+    ],
+    "midTermP1": [
+      "增加简体中文与英文多语言包切换（含 9 关提示、诗句与 14 条発見ノート图鉴），打破日语阅读壁垒。",
+      "为通关解锁的“自由之瓶（∞）”补充更多趣味可倾倒或自然要素（如月光露水、萤火虫光粒、不同季节花色），延长沙盒留存。"
+    ],
+    "longTermP2": [
+      "开发内置关卡编辑器与瓶装地形分享码（将 42x28 ASCII 地图与工具预算编码为短链或文本），打造玩家自制微观生态谜题社区。",
+      "支持将已开花的夜之庭园导出为带动态粒子微光的壁纸屏保或 GIF 动图。"
+    ]
+  }
+}

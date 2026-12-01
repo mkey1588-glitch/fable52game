@@ -1,0 +1,58 @@
+{
+  "slug": "papertrails",
+  "title": "Papertrails",
+  "categories": [
+    "explore",
+    "collectathon",
+    "procedural"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "glTF / 3D Assets",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纸艺立体书美学与物理折叠、声效合成俱臻上乘的Three.js探索佳作。",
+  "codeReview": {
+    "architecture": "共包含 21 个文件（总计约 20.25 MB），核心逻辑打包为 Vite 产物 assets/index-D1PC4J-z.js（1,026.3 KB，5,665 行），配合 models/tiles.glb（6.0 MB）、models/traveller.glb（83 KB）及纸张法线/纤维/木桌纹理与艺术图集。采用 Wave Function Collapse（WFC）生成包含 Heartland、Desert、Snow、Blossom、Pinewood 五大生物群系的无尽立体书世界；核心模块涵盖子步进弹簧铰链折叠与风摆物理（T(e) 与 applyWind）、多通道自定义后处理管线 ly（Screen-Space AO、Tile 散景景深 gather/fill、Bloom 与光溢 spill、ACES 色调映射、胶片颗粒、色散、边缘轮廓与草地偏色抑制）、实时烘焙 2048px 手绘地图册 Xx，以及纯代码合成的 Web Audio 音效与钢琴配乐引擎（Vy/By/ab/Xy）。（注：因代码经过打包压缩，静态分析未检出内置的 Web Audio 与源码末行 window.addEventListener('resize', D) 逻辑。）",
+    "strengths": [
+      "图形渲染与艺术风格高度统一，通过自定义 Shader（c_、zx、ly）将真实纸面纤维凹凸、灯笼冷暖反光、水面折射与移轴散景融入 WebGL2 管线，配合 68 处显式 dispose() 资源清理，内存管理规范。",
+      "全程序化音频引擎水准惊人：By/Dy 根据纸片尺寸与开合方向实时合成带包络、带通共振与卷积房间混响的卡纸翻折声及不同地面材质脚步声，ab 模块则以物理建模弦音按和弦进程实时生成舒缓钢琴配乐。",
+      "支持 Tab/E 无缝展开动态绘制的手绘羊皮纸地图册（Xx），在 GPU 端同步渲染玩家走过的已探索区块、灯笼位置与收集品统计。"
+    ],
+    "issues": [
+      "总资源体积高达 20.25 MB（其中 models/tiles.glb 占 6.0 MB，animals.png 占 4.5 MB，atlas.webp 占 2.8 MB），首次加载耗时较长，且抓取清单显示 7 处冗余相对路径引用在静态分析时曾返回 404（运行时被正确路径的 19 个资源兜底）。",
+      "默认 high 画质开启全套 AO + 多遍 Bokeh 景深 + Bloom 后处理，在 1280x720 桌面无头环境中仅跑出 53 FPS，缺少激进的动态分辨率或自动降级策略，中低端移动设备帧率承压。",
+      "index.html 将 html/body 及 canvas#atlas 设为 cursor: none 且仅在底部提供纯键盘操作提示（Tab/N/M/V），手机与平板用户缺少直观的触控快捷键图标。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测可完整运行，1280x720 画布帧率 53 FPS，非空白像素占比 100%，交互前后像素变化率 diffPct 达 60.02%；运行时 19 个关键资源全部正常加载，Console Error、Page Error 与本地 404 均为 0。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，画面呈现出令人惊艳的手工立体书微缩世界：前景与远景柔和的移轴虚化、瓦片屋顶与落叶树的折纸立面阴影、纸面折痕纹理、温暖的窗口与路灯透光、烟囱飘出的纸环烟雾以及飞过的折纸飞鸟都极具质感。HUD 极简克制，仅在底部留有一行半透明衬线键位提示，完全不破坏绘本构图，随着角色起步提示栏会优雅淡出。",
+    "gameplayAndFeel": "无计时、无失败惩罚的纯正禅意漫游体验：支持 WASD 键盘行走与鼠标/触屏点击拖拽自动寻路，Shift 奔跑、Ctrl 慢步；玩家走近地块时纸片房屋与树木按弹簧阻尼弹起立面，走过灯笼自动点亮并在夜间（N 键）散发暖光，穿过五大群系收集压花树叶、化石贝壳、纸雪花、樱花瓣、猫头鹰羽毛与夜间星辰。操作顺滑治愈，唯移动端缺少地图/昼夜/音乐/切换视角的屏幕上按钮，影响了单手触屏的完整体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "对 models/tiles.glb 启用 Draco 网格压缩并将 animals.png、print_atlas.png 等大体积贴图转为 WebP/KTX2，力争将首屏总资源压降至 8 MB 以内。",
+      "在画面左下或右上角增加极简半透明触控图标栏（地图、昼夜、音乐、视角切换），并取消桌面端全局 cursor: none 或改用精致纸笔自定义光标。"
+    ],
+    "midTermP1": [
+      "引入基于帧时间监控的自适应画质调节（如连续低于 50 FPS 时自动降低 postScale 或关闭散景高采样数），保障笔记本核显与移动浏览器稳跑 60 FPS。",
+      "为五大生物群系补充更多环境交互细节与收集图鉴界面，例如靠近小动物折纸引发动作反应、收集齐特定组合解锁特别明信片。"
+    ],
+    "longTermP2": [
+      "增加“立体书拍照模式”（可自由调节焦平面、光圈虚化与昼夜色温并一键生成高分辨率明信片分享）。",
+      "开放种子共享与社区自定义纸艺贴片/配色主题包（Theme JSON + GLB），让玩家创作并漫游彼此的折叠世界。"
+    ]
+  }
+}

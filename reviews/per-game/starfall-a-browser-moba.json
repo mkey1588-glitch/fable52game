@@ -1,0 +1,54 @@
+{
+  "slug": "starfall-a-browser-moba",
+  "title": "Starfall — a browser MOBA",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件内建完整 5v5 MOBA 引擎与多层 AI，程序化材质与 HUD 均达标杆水准。",
+  "codeReview": {
+    "architecture": "全项目主要封装于单个未混淆 `index.html`（约 2006.8 KB，10,437 行）及 `__origin__/api/comments`（9.6 KB）。内部集成 Three.js + WebGL2 渲染管线、程序化 3D 英雄骨骼与动画状态机（`of`）、实例化骨骼合批渲染器（`ux`）、自定义护盾着色器通道（`jO`）、Web Audio API 音效系统以及完整的 DOM/CSS 响应式 MOBA HUD（`FG`）。内置樊哙（`panyue` 坦克）、程咬金（`chijin` 战士）、王昭君（`xingli` 法师）、李广（`fengling` 射手）、荆轲（`yeque` 刺客）5 名历史英雄与完整 3 路兵线、野区和防御塔系统。",
+    "strengths": [
+      "程序化美术与合批性能扎实：通过 `unitPattern` GLSL 着色器生成鳞甲、岩层、毛发、织纹、树皮、熔纹与叶脉 7 套立体纹样；`ux` 支持实例化骨骼合批且按高/中/低画质动态调整阴影与轮廓绘制范围；`N8`/`F8` 利用 `requestIdleCallback` 在后台空闲帧预渲染 3D 英雄头像。",
+      "MOBA 战术 AI 与 HUD 系统完整度极高：全局大脑 `yV` 实现分线威胁评估（`refreshLanes`）、对线/中期/后期阶段切换（`refreshPhase`）、史诗野怪争夺（`refreshEpic`）、打野抓人（`fV`/`l6`）及补刀预判（`aV`）与弹道提前量计算（`_s`），配合 `zk` 四档难度与自动出装商店（`AG`）。",
+      "资源清理与端适配严谨：代码中含 166 处 `dispose()` 调用，支持 DPR 上限控制、窗口缩放自适应、页面隐藏自动暂停及触屏虚拟摇杆与键鼠双套操控切换。"
+    ],
+    "issues": [
+      "本地镜像缺少统计与留言后端：运行时 `initAnalyticsAndCounter()` 请求 `/games/starfall-a-browser-moba/stats` 返回 404（产生 1 条控制台报错），且留言板提交依赖线上 `/api/comments` 写接口。",
+      "首局着色器与预热耗时较长：进入对战前需编译多套自定义材质并执行 `prewarm()` 与头像渲染，在本地试玩窗口期内对局加载进度条停留在 55%；此外静态指标未显式启用固定步长与帧间隔 `dt` 夹断，万行单文件架构亦不利于后续多人拆分维护。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测运行帧率稳定在 61 FPS，状态为 `playable_with_warnings`，画面非空白率 `nonBlankPct` 达 94.15%，像素变化率 `pixelDiffPct` 为 68.24%；除 `/games/starfall-a-browser-moba/stats` 请求触发 1 个 404 资源错误外，无 JS 运行时 Page Error。",
+    "visualAndHud": "截图 `01_initial.png` 呈现出媲美商业手游的深蓝金边星陨主界面（含程序化剪影山脉、方尖碑、新手引导勾选框及“已有 6,773 位召唤师来战 · 玩家留言 246 条”统计栏）；`02_active.png` 显示点击开始对战后进入 5v5“星陨高原”对阵加载界面，十名英雄 3D 头像与分路标签（上路/中路/下路/打野）、提示条与底部星辉进度条（55%）布局清晰、视觉辨识度高。",
+    "gameplayAndFeel": "源码 HUD 模块（`IG` 状态栏、`DG` 顶部比分牌、`AG` 商店与自动出装、`A$` 技能轮盘与摇杆）与底层 5v5 AI 架构完整闭环，9 名 AI 队友与对手能够自主分路、补刀、推塔与团战；但在自动化试玩的短暂采集窗口内尚未走完 55% 到 100% 的首次着色器与资源预热流程。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `initAnalyticsAndCounter()` 与 `bootPlugin` 增加离线/本地镜像检测或 404 静默兜底，避免 `/stats` 探测在静态部署环境下抛出控制台错误。",
+      "将 `prewarm()` 与 3D 头像预渲染拆分为跨帧渐进式微任务并在首次进入主菜单后台提前预热，显著缩短点击“开始对战”后 55% 处的卡顿等待时间。"
+    ],
+    "midTermP1": [
+      "在主游戏循环中补齐 `dt` 上限夹断与固定物理步长，防止低帧率设备上英雄位移、弹道碰撞或技能判定出现穿透。",
+      "扩充英雄池至 8-10 名并补全辅助/重装分支，同时为新手引导增加分步靶场与可跳过选项。"
+    ],
+    "longTermP2": [
+      "将 10,437 行单 HTML 拆分为 ES 模块与独立构建产物（引擎核心、英雄配置、AI 状态机、UI 组件解耦），提升工程可维护性。",
+      "基于确定性模拟状态机接入 WebRTC / WebSocket 联机对战协议，从 1 人 + 9 AI 升级为真实多人局域网/在线 5v5 对战。"
+    ]
+  }
+}

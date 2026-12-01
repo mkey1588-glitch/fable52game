@@ -1,0 +1,54 @@
+{
+  "slug": "emberdeep-tomoshimori",
+  "title": "EMBERDEEP ― 燈守りの坑道 (Lampkeeper's Mine)",
+  "categories": [
+    "action",
+    "rpg"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零外部素材的纯 Canvas 动作 RPG 佳作，确定性仿真与冷暖光影表现俱佳。",
+  "codeReview": {
+    "architecture": "全项目仅由 6 个未混淆文件组成（index.html、js/data.js、js/sim.js、js/render.js、js/audio.js、js/main.js），总代码量 2219 行、168KB，完全不依赖任何外部图片或音频文件。架构采用高度解耦的事件驱动分层：js/sim.js（870 行）为纯确定性逻辑仿真层，零 DOM 依赖甚至可直接在 Node 环境运行自动化测试，通过 G.emit() 向外发送 swing、dmg、kill、clang、guardbreak、ignite、roomlit 等领域事件；js/render.js（530 行）与 js/audio.js（108 行）分别消费事件完成粒子/顿帧渲染与 Web Audio 实时合成（含 DynamicsCompressor 防爆音与音阶随威胁度动态变化的背景旋律）。",
+    "strengths": [
+      "js/sim.js 实现了精细的类魂/动作 RPG 手感机制：攻击与翻滚输入缓冲（bufAtk、bufRoll）、武器连段窗口（combo/comboT）、命中顿帧（this.hs）、削韧与硬直（poise/stag）、持壳敌人正面弹刀（clang）与大槌破防（guardbreak），以及火盆全亮后永久清除房间怪物的探索奖励闭环。",
+      "js/render.js 通过 prep() 预计算全图房间归属 BFS 距离表 _near，并采用 1/4 分辨率离屏遮罩画布 LC 结合 destination-out 径向渐变完成 lightPass() 实时光照渲染，以极低开销呈现明暗边界柔和的火光氛围。",
+      "存档系统采用位压缩十六进制编码（hex/unhex）序列化地图迷雾数组 seen 并写入 localStorage，且主画布支持 DPR 上限钳位（Math.min(dpr, 2)）与窗口自适应缩放。"
+    ],
+    "issues": [
+      "静态分析与源码核查显示缺少 document.visibilitychange 自动暂停处理（仅在 window blur 时清空按键状态），玩家切出标签页后如果仍处战斗环境可能造成节奏失控或音频时钟错位。",
+      "仿真循环未采用固定物理步长（fixedStep 为 false），在极端掉帧时依赖 0.05s dt 钳位仍可能对高移速突进或弹幕碰撞精度产生轻微影响；粒子队列 R.P 每帧采用 splice(i, 1) 原地删除，大规模粒子爆发时存在额外数组搬移开销。",
+      "未实现移动端触控操作支持（hasTouchSupport 为 false），手机浏览器无法直接操控移动、翻滚与朝向攻击。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩帧率达到 62 FPS，画布规格 1280×720，非空白像素占比 100%，交互前后像素变化率 diffPct 为 61.72%，全程 0 Console Error、0 Console Warning、0 Page Error 且无任何 404 请求，运行状态为 playable。",
+    "visualAndHud": "观察 01_initial.png 可见标题画面极具暗黑奇幻氛围：中央悬吊微弱摇曳的提灯与向上飘散的暖色火星颗粒衬托出柔和发光的「EMBERDEEP ― 燈守りの坑道」主标题，底部日文按键提示排布均衡。进入 02_active.png 实战画面「上層 ― 廃坑道」后，暖橙火盆光晕照亮砖石地面与木箱，四周未探索区自然隐没在深紫黑黑暗中；左上角血条/绿瓶次数/等级经验/蓝矿晶、右上角探索小地图与左下角武器面板（見習いの剣 攻撃力 3）构图克制、字体对比度极佳。",
+    "gameplayAndFeel": "游戏构建了以「提灯推进—点燃火盆净化房间—收集矿晶强化刃甲—迎战潜伏暗影与吞火者」为核心的紧凑探索循环，约 15–30 分钟单局时长节奏明快。由于具备输入缓冲、辅助索敌偏移与明确弹刀/破防反馈，桌面端 WASD+键鼠操控流畅精准；但完全缺乏虚拟摇杆与触摸按钮，移动端暂不可玩，且全日语文本对非日语玩家存在一定门槛。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 js/main.js 中监听 visibilitychange 与页面失焦自动切换至暂停菜单（S.mode = 'menu'），并为 js/render.js 的 R.P 粒子池改用固定容量环形缓冲或尾元素交换删除，消除高频 splice 开销。",
+      "将 js/sim.js 的更新改为固定时间步长累加器（如 1/60s 或 1/120s），保障不同刷新率显示器下的闪避无敌帧与碰撞稳定性。"
+    ],
+    "midTermP1": [
+      "引入双指/虚拟摇杆与快捷动作键触控 UI，适配平板与手机横屏游玩；同时抽离文本表以提供简体中文、繁体中文与英文多语言切换。",
+      "在地图与矿道房间内增加更多机关交互（如可拉动矿车、燃油陷阱桶）与 Boss 阶段专属机制提示。"
+    ],
+    "longTermP2": [
+      "基于 js/sim.js 纯逻辑确定性的先天优势，开发每日随机种子深渊模式（Daily Seed）与无尽炉心竞速挑战，支持录制并回放纯输入流录像。",
+      "新增武器模组/护符组合共鸣系统与高周目灾厄词缀，扩展长线重玩价值。"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "8848-a-survival-game-on-everest",
+  "title": "8848 — a survival game on Everest",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebAssembly",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.0,
+    "polishFeel": 3.5,
+    "codeQuality": 5.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "Vite 模块划分扎实但本地缺失 30 个核心模型与地形贴图，实测卡死在黑屏加载条。",
+  "codeReview": {
+    "architecture": "项目基于 Vite 打包构建，共 37 个已抓取文件（总计约 34.4 MB，代码均经过压缩混淆），主入口 `index.html` 挂载 `#gameCanvas` 与 `#uiRoot`，主逻辑位于 `assets/index-D1YpsOG8.js`（约 1 MB），并配合 Three.js 核心包、`basis_transcoder-VXdx5NbI.wasm` 纹理转码器以及按功能细分的异步模块（`blizzard`、`glacier_ice`、`volumetric_clouds`、`ram_air_canopy` 滑翔伞、`ik` 逆向运动学、`boss_fight`、`yeti`、`survival_audio` 等），预置了 `terrain/corridor_*.webp` 等高程与法线贴图。",
+    "strengths": [
+      "工程模块拆解清晰合理：将暴风雪噪声、冰川材质、融水、体积云、滑翔伞气动与 Boss 战各自拆为独立异步 chunk，并通过 Basis WASM 压缩纹理控制大型 3D 地形体积，且代码含 252 处 `dispose()` 清理调用。",
+      "预挂载的 DOM 界面体系完整（从 DOM 文本片段可见包含 `Auto/Low/Medium/High/Ultra High` 硬件识别画质、音量、鼠标灵敏度、Y 轴反转、动态模糊与飞行/步行双态按键说明）。"
+    ],
+    "issues": [
+      "严重资源缺失阻塞启动：`manifest.status` 为 `partial_assets`，本地试玩触发多达 30 个关键资产 404（包括 `assets/models/pilot.glb.p0`、`rig_container.glb`、`col/wreck_tent_a.glb` 等 10 个核心道具、`tent_expedition.glb`、`yak.glb`、`sherpa_shop.glb` 以及 `terrain_snow_normal.webp`、`terrain_rock_albedo.webp` 等地形贴图），导致初始化加载链中断。",
+      "静态检查存在多项工程短板：缺少 `dtClamp`、`fixedStep` 与 `dprClamp`，未提供移动端触摸适配（`touch=false`）与静音快捷开关（`mute=false`），且未使用 `localStorage` 保存进度（依赖未知或仅内存存档）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态虽标记为 `playable_with_warnings`（页面外壳空跑 61 FPS），但受限于 30 个关键 `.glb` 模型与 `.webp` 贴图 404，以及控制台抛出 `[8848] col props failed` 异常，资源加载队列未能完成；有效非黑屏像素占比 `nonBlankPct` 仅 0.3%，`pixelDiffPct` 仅 0.01%。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全相同：全屏为纯黑背景，仅中央居中显示字距拉宽的白色 `8 8 4 8` 标题与一条停滞在约 75% 处的细白加载进度条。虽然 DOM 中已预先渲染出隐藏的 `AGL 0 m`、`SINK 0.0 m/s`、`Sheltered` 及设置菜单节点，但因 3D 资源加载阻塞，用户无法在画布上看到任何雪山画面或可交互菜单。",
+    "gameplayAndFeel": "在本地缺少完整资产包的当前状态下，游戏卡死在启动加载条阶段，无法进入标题菜单或珠峰攀登/翼装滑翔生存玩法，实际无法进行任何有效游玩体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为缺失的 `.glb` 模型与 `.webp` 地形贴图增加容错降级机制（当非关键道具如 `yak.glb`、`wreck_tent_a.glb` 或次级法线贴图加载 404 时，使用程序化几何体/纯色材质兜底并放行加载进度条，而非卡死在黑屏 Loading）。",
+      "补全缺失的运行时资源包（尤其 `pilot.glb.p0/.p1`、`col/*.glb` 与 `terrain_*_normal.webp`），并在加载界面展示具体失败资源名与跳过/重试按钮。"
+    ],
+    "midTermP1": [
+      "补充帧间隔 `dt` 夹断与 DPR 上限限制（建议上限 2），避免进入游戏后高分屏或掉帧时暴风雪与滑翔伞物理失控。",
+      "完善 HUD 静音快捷键与 `localStorage` 本地存档序列化，确保脱离线上环境也能保存营地进度与设置偏好。"
+    ],
+    "longTermP2": [
+      "将体量较大的 35+ MB 地形与模型资产做分章节流式按需加载（Base Camp -> Khumbu Icefall -> Summit），大幅缩短首屏黑屏等待时间。",
+      "精简并行模块加载依赖，把核心登山生存循环与实验性 Yeti Boss 战解耦为可选关卡模式。"
+    ]
+  }
+}

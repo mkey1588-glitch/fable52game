@@ -1,0 +1,53 @@
+{
+  "slug": "boo-mas",
+  "title": "Boo-mas",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (187)",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "零贴图零音频的Three.js圣诞杰作，球面圈灯玩法、音画与打磨俱佳。",
+  "codeReview": {
+    "architecture": "全工程27个文件（约2,582 KB、90,923行，含Three.js r187底座及约17个高内聚src/业务模块，其中main.js 1,531行、world.js 1,115行、audio.js 634行、garland.js 258行）。基于Three.js r187开启HalfFloatType多重采样HDR渲染管线与ACESFilmicToneMapping，通过renderer.setEffects串联UnrealBloomPass与自研BooFinal ShaderPass（含冲击波折射、边缘色散、暗角、午夜红闪及胶片颗粒）。全游戏零外部图片与音频文件，地形、雪屋、小幽灵及圣诞帽均由程序化几何体与Shader构建，16小节自适应圣诞颂歌（AudioEngine）亦全部由Web Audio API实时合成。",
+    "strengths": [
+      "球面拓扑玩法与数学实现极其优雅：Garland在单位球面上记录轨迹点并调用arcIntersect与容错吸附（CFG.garland.snap）闭环，结合pointInPoly球面投影判断圈内建筑、树丛与Humbug，甚至支持圈住未眩晕敌人的高风险双倍“Live catch”金礼盒奖励。",
+      "工程规范与细节打磨达到标杆级：内置visibilitychange暂停、DPR限制、对象池与槽位固定DOM标记（MARKER_SLOTS=20）、支持URL seed/night参数、完善的可配置CFG表、自适应小调转大调配乐及minimap球面3D投影小地图。"
+    ],
+    "issues": [
+      "图形管线对中低端设备负载偏高：HDR HalfFloatTarget、UnrealBloomPass、自定义全屏着色器叠加2048x2048阴影贴图与极光粒子，在本地无头720p环境下实测帧率为47 FPS，缺少动态画质降级策略。",
+      "静态代码扫描显示ui/错误回退路径共使用12处innerHTML，且未采用固定物理步长（fixedStep=false，仅window.boo.step调试接口使用定步长）；此外manifest静态扫描记录了19个Three.js vendor示例未引用路径的404告警，但实际运行时零报错。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为playable，无任何Console Error、Page Error或运行时404资源缺失，主画布与小地图共2个Canvas稳定运行（主画布1280x720），平均FPS为47，点击“Start haunting”按钮后像素变化率（pixelDiffPct）高达96.09%，状态切换与物理循环完全正常。",
+    "visualAndHud": "01_initial.png标题页极光夜空、戴圣诞帽的可爱幽灵、糖果路灯与圣诞树构图饱满，Fredoka圆润字体、立体红底主按钮及底部三张操作引导卡片视觉统一。02_active.png进入游戏后，雪球星球表面光影通透、彩灯串自发光辉光柔和，左上角进度条与带实时光点指示的透明水晶球小地图、顶部9:02 PM圣诞吊球时钟、左下角SPACE冷却环及右下角剩余灯串长度与静音/暂停按钮层次分明、可读性极强。",
+    "gameplayAndFeel": "“飞行拖尾—画圈点亮—Boo震晕抢帽敌—收拢礼盒延长灯串”的核心循环流畅且富有策略性：既要规划路线追求大环连击与Live catch倍率，又要提防Humbug啃断灯串或撞掉圣诞帽。同时支持鼠标跟随、WASD/方向键及移动端虚拟摇杆与触控手势，引导提示循序渐进，手感和完成度均属顶级。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "增加帧率自适应降级机制：当连续数秒FPS低于50时自动关闭HalfFloat HDR缓冲、降低阴影贴图分辨率（2048降至1024）或减弱Bloom采样，确保手机端稳定60 FPS。",
+      "将UI层中的innerHTML拼接替换为安全的textContent与DOM节点构建，消除潜在注入与重排开销。"
+    ],
+    "midTermP1": [
+      "为主循环引入固定时间步长累加器以消除极端掉帧下的球面碰撞/圈选误差，并加入每日固定seed排行榜与幽灵皮肤/灯串配色解锁。",
+      "扩展后期生态与敌人变体，如释放暴风雪减速或会分裂的精英Humbug，强化第6夜星球半径封顶（R=42）后的策略深度。"
+    ],
+    "longTermP2": [
+      "推出同Seed异步幽灵竞速（Ghost Replay分享码）或双人合作点亮超大星球的WebRTC/房间联机模式。",
+      "开放创意工坊式的星球生态参数编辑器，允许玩家自定义群系配色、天气频率与关卡目标并一键分享链接。"
+    ]
+  }
+}

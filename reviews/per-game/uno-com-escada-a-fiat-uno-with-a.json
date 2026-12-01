@@ -1,0 +1,54 @@
+{
+  "slug": "uno-com-escada-a-fiat-uno-with-a",
+  "title": "Uno com Escada: a Fiat Uno with a ladder on a race circuit",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGPU",
+    "WGSL",
+    "Canvas 2D",
+    "Web Audio API",
+    "AudioWorklet"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件 603 KB 零外部依赖手搓 WebGPU 延迟管线、120Hz 车辆物理与合成音引擎的技术奇迹。",
+  "codeReview": {
+    "architecture": "单文件独立工程（`index.html` 603.1 KB、8183 行，未压缩 `isMinified: false`），零外部引擎、贴图或 3D 模型。内部按模块清晰划分：自定义 WGSL 预处理与延迟渲染管线（`01_gpu.js` / `20_renderer.js` / `21_post.js`，含 3 级动态阴影级联、静态世界阴影、Rayleigh+Mie 大气与体积云烘焙 `skybake`、TAA、Karis 降采样 Bloom、基于区块速度的运动模糊 `mblur`）；由平滑最小并集与裁剪场程序化雕刻的 Fiat Uno Mille EP 车体及车顶铝梯与橙色棘轮绑带（`carShapeInit` / `carLadder`）；120 Hz 固定步长四轮动力学（`40_vehicle.js`）；以及基于 `AudioWorklet` 的零分配实时音频合成器（`50_som.js`）。",
+    "strengths": [
+      "极致的 GPU/CPU 零分配工程水准：`vehicleStep` 以 `PHYS_DT = 1/120` 模拟载荷转移、摩擦椭圆、5 挡+倒挡变速箱与 6 种路面抓地/阻力系数（`ZMU`/`ZDRAG`），并通过 Float64Array 寄存器规避 GC 抖动；GPU 端对树木烘焙 8 方位正交 impostor（`vegBakeImpostors`）并在片元端生成草叶环与铁丝网。",
+      "令人惊叹的纯算法声音系统：`sndCore` 通过四缸不等幅脉冲、多路状态变量滤波器（SVF）、换挡顿挫、左右轮胎啸叫、风噪、多普勒频移以及 40 套鸟鸣和观众人声共振峰，实现无采样录音的逼真 1.0 发动机声浪，且同一核心可离线渲染回放音轨。"
+    ],
+    "issues": [
+      "强依赖浏览器 WebGPU 支持（`gpuInit`），在未开启或不支持 WebGPU 的环境及移动端触控设备（`touch: false`）上无法游玩。",
+      "首次启动需实时执行噪声、天空 SH 辐照度与树木 impostor 预烘焙（`skyInit`、`renderStaticShadow`、`gamePrewarm`），且默认游玩态下画面仅左下角保留葡语按键提示，缺少常驻速度/圈速/转速表 HUD 展示（`hudInit` 需特定 UI 模式触发）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，稳定跑在 63 FPS，0 Console Error、0 Page Error 与 0 404。由于启动阶段需先完成场景与天空着色器预烘焙，01_initial.png 仅呈现黑底「gerando cenário…」（nonBlankPct 0.74%）；进入实机阶段后 02_active.png 像素变化率达 97.42%，完整渲染出赛道与车辆。",
+    "visualAndHud": "01_initial.png 为黑屏居中「gerando cenário…」提示与左下角葡语操作条；02_active.png 展现出令人惊艳的黄昏日光赛场：浅蓝金属漆 1996 款 Fiat Uno Mille EP 尾部铭牌「FIAT」「Mille EP」与车牌「UNO-1996」清晰可辨，车顶绑着带橙色棘轮带的铝梯，柏油路面胎印、红白路肩、轮胎防撞墙、远景树林与椰树倒影均极具质感。需留意截图中中央仍残留一行「gerando cenário…」字样，说明抓拍时预热刚收尾尚未清空提示层。",
+    "gameplayAndFeel": "120 Hz 前驱物理赋予了 Uno 小车真实的重心转移、推头与手刹甩尾（Space）手感，支持 C 键切换追尾/引擎盖/TV 视角与 R 键复位。赛道周边生态、轮胎烟雾（`fxStep`）与程序化 1.0 引擎声浪共同营造出极强的「巴西国民神车绑梯飙赛道」趣味体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在默认驾驶模式下默认开启精简版 2D 仪表盘（时速、挡位、当前/最佳圈速），并确保场景就绪第一帧即同步隐藏「gerando cenário…」提示文字。",
+      "为不支持 WebGPU 的浏览器补充清晰的友好检测弹窗，在移动端接入触控虚拟油门/刹车/转向按钮。"
+    ],
+    "midTermP1": [
+      "开放内置的 AI 幽灵车/对手竞速（`42_ai.js`）作为可选对战模式，而不仅限于回放演示与单车刷圈。",
+      "增加赛道气象与时段切换参数（如正午烈日、雨后湿滑路面利用 `mat_track` 已预留的 `g = zona molhada` 通道）。"
+    ],
+    "longTermP2": [
+      "基于现有 `trackBuild` 与 `carShapeInit` 程序化体系，拓展多条巴西风格街区/山路赛道与车顶负载物理（梯子晃动或掉落彩蛋）。",
+      "借助 `localStorage` 持久化历史最佳圈速与 `46_replay_data` 回放录像，支持导出分享整圈回放码。"
+    ]
+  }
+}

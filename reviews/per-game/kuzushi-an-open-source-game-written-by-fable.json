@@ -1,0 +1,54 @@
+{
+  "slug": "kuzushi-an-open-source-game-written-by-fable",
+  "title": "KUZUSHI — an open-source game written by Fable and Opus",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "PixiJS",
+    "WebGPU",
+    "WebGL",
+    "WebAssembly",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "PixiJS官方开源WebGPU/3D动作示范作，和风墨红UI凌厉且支持固定步长。",
+  "codeReview": {
+    "architecture": "全项目共 45 个文件（约 10.35 MB），主包 `assets/index-jA4Sa6lg.js`（1.61 MB，已压缩）围绕 PixiJS 官方 `Ritmo` ECS 运行时与 PixiJS 3D 架构，并按渲染后端拆分为 `WebGPURenderer`、`WebGLRenderer` 与 `CanvasRenderer` 多级回退模块，同时集成 `meshopt_decoder` WebAssembly 网格解码器与 `samples-worker` 音频/资源线程。主循环启用固定时间步长（`fixedStep=true`），资源库包含 `courtyard`、`boss`、`title`、`spiral` 4 首 MP3 配乐与 `attack`、`parry`、`dash`、`hit`、`hurt`、`kill`、`special` 等多组 WAV 战斗音效，并内置触摸操作与静音控制。",
+    "strengths": [
+      "前沿的多后端图形架构与工业化工程细节：兼容 WebGPU 与 WebGL/Canvas 自动降级，利用 WASM 进行 Meshopt 几何解压，并在动作游戏关键主循环中落实固定时间步长确保招式判定与弹反窗口稳定。",
+      "极富设计感的 SVG + CSS 动效加载幕（`index.html` 内置斜切笔刷 `#loading-brush` 与双半屏斩裂转场 `.slash`）与高辨识度字体/音效配套。"
+    ],
+    "issues": [
+      "静态清单处于 `partial_assets` 状态（41 个资源引用在镜像阶段返回非 200），且仍存在 `fonts.googleapis.com` 与 `fonts.gstatic.com` 外部字体依赖，弱网或离线环境下加载体验存在隐患。",
+      "静态扫描未检出显式 `dt` 夹断、DPR 限制、`resize` 自适应重排与 `visibilitychange` 切屏暂停；同时当前构建体积偏大，且 `disposeCount` 仅 1 处。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率稳定在 60 FPS，`pixelDiffPct` 为 42.18%，有效画面占比 100%，全程零 Console Error、零 Page Error 且零本地 404（尽管部分预加载/远程引用在打包镜像清单中曾报非 200）。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 美术风格高度凝练：`01_initial.png` 呈现纯黑背景中央一抹素白毛笔笔触加载条与猩红笔尖，右侧精准显示 `LOADING 93%`；进入主菜单后，`02_active.png` 以被红线斜劈的 `KUZUSHI` 书法大字与日文副标 `崩し` 为视觉核心，左侧提供 `01 START`、`02 CONTROLS`、`03 SETTINGS`、`04 EXTRAS` 菜单项（背景实时渲染带光影雾气的黑白 3D 庭院建筑），右侧清晰展示 `02 CONTROLS 操作` 面板，用菱形/圆圈/三角/方块几何符号配对 `DASH`、`ATTACK`、`PARRY`、`SPECIAL` 的键鼠按键说明，排版堪称独立动作游戏典范。",
+    "gameplayAndFeel": "从菜单与控制说明书可见其核心循环围绕高速冲刺无敌帧（`Space/Shift`）、蓄力飞镖/近战连招（`J/L-Click`）、精确格挡弹反法球（`K/R-Click`）与满专注清场技（`Q/L`）展开；界面切屏手感极脆且 60 FPS 丝滑稳定，遗憾的是本次自动化实测停留在 `CONTROLS` 菜单页，尚未进一步验证实战关卡内的受击顿帧与 Boss AI 强度。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全离线化改造：将 `Barlow Condensed` 与 `Yuji Boku` 字体自托管到本地 `assets/`，并排查修复镜像清单中 41 个非 200 资源引用以确保所有关卡无缝加载。",
+      "补充 `visibilitychange` 切屏自动暂停、DPR 上限（如 `1.5–2.0`）与 `resize` 视口重算逻辑，防止高分屏掉帧或窗口缩放错位。"
+    ],
+    "midTermP1": [
+      "在 `CONTROLS` 与 `START` 间加入快速训练木桩场或弹反时机指示器测试区，帮助玩家零成本熟悉飞镖蓄力与近战格挡判定帧。",
+      "增加手柄（Gamepad API）完整支持与键位自定义持久化存储。"
+    ],
+    "longTermP2": [
+      "发挥其基于 `Ritmo` ECS 开源示范作的优势，补充完整的关卡编辑器、敌人波次 JSON 扩展文档与模组加载接口。",
+      "增加 Boss 连战竞速模式（Boss Rush）与全球无伤通关录像回放。"
+    ]
+  }
+}

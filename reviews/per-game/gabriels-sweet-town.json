@@ -1,0 +1,58 @@
+{
+  "slug": "gabriels-sweet-town",
+  "title": "Gabriel's Sweet Town",
+  "categories": [
+    "explore",
+    "sandbox",
+    "kids"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "SVG",
+    "DOM",
+    "Web Audio API",
+    "PWA",
+    "ES Modules"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "纯SVG+DOM模块化打造的儿童过家家离线沙盒，触屏交互温和流畅。",
+  "codeReview": {
+    "architecture": "全作由 34 个原生静态文件构成（415.7 KB，6,312 行未混淆 ES Modules），无任何第三方重型前端框架。核心引擎分为 main.js（标题/地图导航/背包/设置/PWA 安装）、scene.js（基于 SVG 与 CSS Transform 的横版娃娃屋物理引擎，含 GRAV = 2600 重力抛落、MAX_ITEMS = 90 上限、多点触控 pointers 映射及家具前后景与发光层分离）、avatar.js（多物种/发型/服饰/表情矢量捏人）、items.js（240 余件可交互道具）、store.js（localStorage 自动存取）、audio.js（8 小节和弦循环旋律调度器、拟声 SFX 与 SpeechSynthesis 语音朗读）以及 js/world/ 下 17 个独立可探索场景（Home、Sweets、Park、Market、Beach、School、Hospital、Bakery、Museum 等）。",
+    "strengths": [
+      "面向儿童与平板触屏的细节打磨极其用心：屏蔽双击缩放与长按菜单、支持安卓物理返回键 popstate 逐级退回、重置存档需长按 1.65 秒防止误触、移动端点击 Play 自动尝试全屏横屏。",
+      "模块化组织清晰，17 个城镇场景拆分为独立 JS 文件并通过 kit.js 复用基础构件，方便后续零侵入扩展新地点；内置完整本地字体 fredoka.woff2 与纯矢量图标，渲染锐利且零外部 CDN 依赖。",
+      "含 visibilitychange 与 blur 自动释放拖拽指针的保护机制（dropAllPointers），避免多点触控粘连。"
+    ],
+    "issues": [
+      "js/main.js 第 286 行在页面加载后调用 navigator.serviceWorker.register('sw.js')，由于本地镜像未打包 sw.js 文件，导致控制台触发 1 条 404 脚本拉取错误（localRunStatus 为 playable_with_warnings）。",
+      "scene.js 等 UI 模块存在 26 处 innerHTML 模板拼接更新（虽通过 esc() 转义防注入），在家具频繁开关状态重绘或场景内接近 90 个动态道具同屏时，频繁重建 SVG DOM 节点容易在低端平板引发重排掉帧。",
+      "缺乏内建的家长模式开关或多语言标签体系，低龄非英语母语儿童对少量文字提示（如 Settings/Tidy up）需要靠图标猜测。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩帧率 61 FPS，非 Canvas 纯 DOM/SVG 架构（2 个主 SVG 容器），非空白像素占比 100%，点击“▶ Play”进入公园场景后像素变化率 diffPct 达 96.33%；无 Page Error 与本地资源 404，但有 1 条 Console Error（获取 sw.js 返回 404）。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，整体美术色彩明快温馨、圆润有亲和力：01_initial.png 展示粉蓝渐变的糖果天空、飘浮甜点 emoji、白边粗体“Sweet Town”标志、大号绿色“▶ Play”按钮以及挥手微笑的矢量主角 Gabriel；02_active.png 进入了“Park 公园”场景，微笑太阳、秋千、滑梯、白色篱笆、蓝蝴蝶与足球篮球清晰锐利，四角布置超大圆角图标按钮（地图、整理复位、跨场景背包、角色召回托盘），文字极少、对比度极高，完美契合儿童视听习惯。",
+    "gameplayAndFeel": "无输赢压力、全自由“拖拽+点击互动”过家家体验：人物可以坐上秋千、滑下滑梯、戴上墨镜、拿取食物进食，家具可开合开关，任何物品放进右上角背包即可跨 17 个场景携带，还能随时打开捏人编辑器自由换装。桌面鼠标拖拽与平板多点触控响应灵敏，唯一缺憾是缺少引导性的小故事任务或 NPC 自动漫游反应，单人长时游玩全靠想象力驱动。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐标准离线缓存文件 sw.js（或在部署缺失时先用 HEAD 探测/构建注入开关），消除浏览器控制台 404 报错并兑现完整 PWA 离线安装体验。",
+      "将 scene.js 中高频互动家具的 redraw(f) 从整段 innerHTML 替换优化为预设 SVG 子节点的属性/类切换，降低低端移动设备 DOM 重绘卡顿。"
+    ],
+    "midTermP1": [
+      "加入多语言切换（简体中文、西班牙语、日语等）以及更丰富的跨场景互动彩蛋（如在面包店烤好的甜点带到公园野餐触发 NPC 开心反应）。",
+      "增加“基础情景小引导/拍照留念相册”功能，帮助年龄更小的儿童快速发现隐藏机关（如医院诊疗、博物馆展品互动）。"
+    ],
+    "longTermP2": [
+      "提供二维码/本地编码一键导出与分享自建角色造型和房间布置方案，方便家庭多台平板间互传角色。",
+      "探索同屏双人分屏协作互动优化，提升家长陪伴亲子游玩的乐趣。"
+    ]
+  }
+}

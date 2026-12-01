@@ -1,0 +1,23 @@
+{
+  "slug": "cinderwatch-a-tower-defense-in-a-single-html",
+  "title": "Cinderwatch: a tower defense in a single HTML file",
+  "version": "v2",
+  "p0Completed": [
+    "Added in-HUD Post-Processing Quality toggle (GFX:High / GFX:Med / GFX:Fast, hotkey G) controlling M.atmo AO taps (10/4/0), M.dof bokeh taps (40/14/0 + full pass bypass), shadow map resolution, and resolution scaling, persisted under cinderwatch.v2.gfx.",
+    "Converted step(rdt) variable-timestep speed multiplier loop into a deterministic 60Hz fixed-timestep accumulator (FIXED_DT = 1/60) across 1x/2x/3x speeds in v2/core.js, with UI and audio updated once per rendered frame.",
+    "Added document.visibilitychange auto-pause (G.autoPaused + held key/touch clearing + accumulator reset) paired with Web Audio suspend/resume.",
+    "Added EN / 中文 bilingual switcher (hotkey/HUD toggle persisted under cinderwatch.v2.lang) with crisp CJK Canvas fallback in PX and 169 aligned translation keys covering HUD, towers, commander banners, biomes, monsters, tips, and waves.",
+    "Verified 100% offline self-containment with zero external URLs and safe localStorage error handling under cinderwatch.v2.* namespace."
+  ],
+  "p1Completed": [
+    "Added interactive Tower Build Range Preview Ring (affordability color-coding, Bombard min-range blindspot ring, and Upgrade next-level range preview ring) plus Target Priority selector ('First' / 'Strongest' / 'Lowest HP', hotkey T) across Archer, Bombard, Spire, and Guard towers.",
+    "Added collapsible Live Tower DPS / Kills Telemetry Drawer (hotkey L / HUD pill, clickable tower rows) and persistent Best Wave & Frostfall Victory records in localStorage ('cinderwatch.v2.records')."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

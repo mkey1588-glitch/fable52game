@@ -1,0 +1,130 @@
+=== CODE DIGEST: daedalus ===
+Files: 1 | Total Bytes: 124539 (121.6 KB) | Lines: 1641 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (121.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: const TAU=Math.PI*2, cl=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+5: const sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+21: const MECH=0.92, ZMAX=1.28;
+22: const SPEC=[ // r, teeth, parent, theta(deg), spokes, omega(if root)
+31: function gearSprite(R,teeth,spokes,pal,seed,letters,depth){
+47:   const ring=(r,w,c)=>{x.beginPath();x.arc(0,0,r,0,TAU);x.lineWidth=w;x.strokeStyle=c;x.stroke()};
+60:     const win=()=>{x.beginPath();for(let k=0;k<spokes;k++){const a0=k/spokes*TAU,a1=(k+1)/spokes*TAU,go=Math.asin(hw/rim),gi=Math.asin(h
+76: const GOLD={body:['#fff4c8','#ecc057','#b17b23','#4d2d0c'],stops:[0,.34,.74,1],blots:26,
+78: const PATINA={body:['#a9d9c6','#4e9a89','#27595a','#0d2226'],stops:[0,.3,.72,1],blots:70,
+81: function build(){
+108: function drawGear(o,gm,alpha,z){
+122: function glow(x,y,r,c0,c1){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c0);gr.addColorStop(1,c1||'rgba(0,0,0,0)');g.
+124: function minotaur(g,s,eye,a){
+148: function frame(now){
+161:   const mix=(a,c,d)=>a.map((v,i)=>Math.round(v*wA+c[i]*wC+d[i]*wD));
+190:       const hand=(ang,len,w,col,tip)=>{const x=CX+Math.cos(ang)*len*z,y=CY+Math.sin(ang)*len*z;
+291: function soundtrack(){
+306:     const env=(p,pts)=>{p.setValueAtTime(pts[0][1],T+pts[0][0]);for(let i=1;i<pts.length;i++)p.linearRampToValueAtTime(pts[i][1],T+pts[
+307:     const route=(node,a,b,pts,o)=>{const v=AC.createGain();v.gain.value=0;env(v.gain,pts);node.connect(v);v.connect(master);
+309:     const osc=(type,f,a,b,pts,o={})=>{const s=AC.createOscillator();s.type=type;s.frequency.value=f;if(o.det)s.detune.value=o.det;
+318:     const noise=(a,b,pts,type,f,o={})=>{const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+322:     const voice=(f,a,d,gn)=>{osc('sine',f,a,a+d+.9,[[a,0],[a+.3,gn],[a+d,gn*.75],[a+d+.9,0]],{vib:5.2,rev:1});
+324:     const bell=(f,a,gn,len=2.6)=>[1,2.76,5.4].forEach((p,i)=>osc('sine',f*p,a,a+len,[[a,0],[a+.008,gn/(i+1)],[a+len*.2,gn*.28/(i+1)],[a
+325:     const pluck=(f,a,gn=.12)=>{osc('triangle',f,a,a+1.9,[[a,0],[a+.005,gn],[a+.22,gn*.3],[a+1.9,0]],{rev:1});
+327:     const thump=(a,gn=.5)=>osc('sine',72,a,a+.32,[[a,0],[a+.012,gn],[a+.32,0]],{fTo:36});
+375: function restart(skip){
+388: const Rules=(()=>{
+393: const gear={
+418: const maze={
+426:     const n={t:[tx,ty],m:[mx,my],dead:false,won:false},mp=[];
+443: const mir={
+448:     const lit={},hits={},beams=[],used={};
+471: const fly={
+490: const are={
+508:     const n={p:[px,py],en,dead:false,won:false},ev={kill,by:-1};
+534: const FONT='"Trajan Pro","Copperplate","Palatino Linotype",Palatino,Georgia,serif';
+535: const TRIALS=[
+542: const TMAP={};TRIALS.forEach(T=>TMAP[T.id]=T);
+545: const SAVE_KEY='daedalus.save.v1';
+548: const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
+551: function sfx(n){
+555:     const o=(type,f,dur,gn,fTo,dl=0)=>{const s=AC.createOscillator(),v=AC.createGain();s.type=type;s.frequency.setValueAtTime(f,T+dl);
+583: function gameBg(t,dt){
+600: const G={tid:null,mod:null,stop:0,li:0,L:null,s:null,hist:[],q:[],buf:null,won:0,flash:0,V:{},raf:0};
+601: const MOD={};
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1333 readable lines]
+--- [index.html <script #1>] (1333 lines, skipped 1 minified lines) ---
+1: 
+2: (()=>{
+3: 'use strict';
+4: const TAU=Math.PI*2, cl=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+5: const sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+6: const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+7: 
+8: /* ---------- DOM bits ---------- */
+9: const titleEl=document.getElementById('title');
+10: [...'DAEDALUS'].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.setProperty('--i',i);s.setAttribute('aria-hidden','true');titleEl.appendChild(s)});
+11: { // Greek-key band
+12:   let d='';const n=34,w=6.5;
+13:   for(let k=0;k<n;k++){const x=k*w;d+=`M${x} 6V0H${x+4.5}V6H${x+6.5}M${x+3} 4.3V1.6H${x+1.5}V4.4`}
+14:   document.getElementById('mpath').setAttribute('d',d);
+15: }
+16: const stage=document.getElementById('stage');
+17: 
+18: /* ---------- canvas ---------- */
+19: const cv=document.getElementById('fx'), g=cv.getContext('2d');
+20: let W=0,H=0,DPR=1,U=0,CX=0,CY=0, gears=[], sheen=null;
+21: const MECH=0.92, ZMAX=1.28;
+22: const SPEC=[ // r, teeth, parent, theta(deg), spokes, omega(if root)
+23:   {r:.300,n:96,p:-1,sp:4,w:.34,letters:true},
+24:   {r:.118,n:38,p:0,th:-38,sp:5},
+25:   {r:.150,n:48,p:0,th:148,sp:6},
+26:   {r:.090,n:29,p:0,th:72,sp:3},
+27:   {r:.068,n:22,p:1,th:-112,sp:0},
+28:   {r:.104,n:36,p:-1,sp:0,w:-.9,top:true}
+29: ];
+30: 
+31: function gearSprite(R,teeth,spokes,pal,seed,letters,depth){
+32:   const pad=3,S=Math.ceil(R*2+pad*2),c=document.createElement('canvas');c.width=c.height=S;
+33:   const x=c.getContext('2d'),rnd=rng(seed);x.translate(S/2,S/2);
+34:   const root=R*(1-(depth||Math.min(.09,2.2/teeth)));
+35:   x.beginPath();
+36:   for(let i=0;i<teeth;i++){const a=i/teeth*TAU,b=(i+.5)/teeth*TAU;x.lineTo(Math.cos(a)*root,Math.sin(a)*root);x.lineTo(Math.cos(b)*R,Math.sin(b)*R)}
+37:   x.closePath();
+38:   let gr=x.createRadialGradient(-R*.25,-R*.3,R*.05,0,0,R*1.02);
+39:   pal.body.forEach((c,i)=>gr.addColorStop(pal.stops[i],c));x.fillStyle=gr;x.fill();
+40:   x.globalCompositeOperation='source-atop';
+41:   // surface mottling
+42:   for(let i=0;i<pal.blots;i++){const a=rnd()*TAU,d=Math.sqrt(rnd())*R,br=R*(.04+rnd()*.16);
+43:     const bx=Math.cos(a)*d,by=Math.sin(a)*d,col=pal.blot[(rnd()*pal.blot.length)|0];
+44:     const bg=x.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,col);bg.addColorStop(1,'rgba(0,0,0,0)');
+45:     x.fillStyle=bg;x.beginPath();x.arc(bx,by,br,0,TAU);x.fill()}
+46:   // engraved rings
+47:   const ring=(r,w,c)=>{x.beginPath();x.arc(0,0,r,0,TAU);x.lineWidth=w;x.strokeStyle=c;x.stroke()};
+48:   const lw=Math.max(1,R*.012);
+49:   [.93,.80,.74].forEach(f=>{if(f*R<root){ring(f*R,lw,'rgba(0,0,0,.42)');ring(f*R+lw*.9,lw*.6,pal.hi)}});
+50:   // scale ticks + letters
+51:   if(letters){
+52:     x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=lw*.8;
+53:     for(let i=0;i<120;i++){const a=i/120*TAU,r0=R*(i%5?.895:.875),r1=R*.925;x.beginPath();x.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);x.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);x.stroke()}
+54:     const L='ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';x.font=`${R*.058}px Georgia,serif`;x.textAlign='center';x.textBaseline='middle';
+55:     for(let i=0;i<24;i++){x.save();x.rotate(i/24*TAU);x.translate(0,-R*.838);x.fillStyle=pal.hi;x.fillText(L[i],.8,.8);x.fillStyle='rgba(0,0,0,.6)';x.fillText(L[i],0,0);x.restore()}
+56:   }
+57:   // spoke windows
+58:   const hub=R*(spokes?.26:.0),rim=R*(letters?.72:.70),hw=R*(letters?.085:.075);
+59:   if(spokes){
+60:     const win=()=>{x.beginPath();for(let k=0;k<spokes;k++){const a0=k/spokes*TAU,a1=(k+1)/spokes*TAU,go=Math.asin(hw/rim),gi=Math.asin(hw/hub);
+61:       x.moveTo(Math.cos(a0+go)*rim,Math.sin(a0+go)*rim);x.arc(0,0,rim,a0+go,a1-go);x.arc(0,0,hub,a1-gi,a0+gi,true);x.closePath()}};
+62:     x.globalCompositeOperation='destination-out';win();x.fillStyle='#000';x.fill();
+63:     x.globalCompositeOperation='source-atop';win();x.lineJoin='round';
+64:     x.lineWidth=R*.05;x.strokeStyle='rgba(0,0,0,.38)';x.stroke();
+[Slice lines 559..624 of 1333 readable lines]
+560:       case'step':o('triangle',180,.07,.06,120);break;
+561:       case'hoof':o('sine',72,.13,.18,40);break;
+562:       case'wait':o('sine',300,.08,.03);break;
+563:       case'bump':o('square',90,.08,.035,60);break;
+564:       case'undo':o('triangle',420,.09,.04,260);break;
+565:       case'tick':o('triangle',900,.04,.04);break;
+566:       case'place':o('triangle',1320,.25,.06);o('sine',1980,.3,.03);break;
+567
+... [digest truncated at 8.2 KB]

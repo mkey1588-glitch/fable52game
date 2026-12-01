@@ -1,0 +1,50 @@
+{
+  "slug": "handful-island-god",
+  "title": "Handful: Island God",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅抓取到AIGameShare门户外壳且Astro模块404，体素上帝游戏本体未能启动。",
+  "codeReview": {
+    "architecture": "本次抓取的 85 个文件（总计约 7.59 MB，代码已压缩）实为托管平台 AIGameShare 的 Astro + React 详情页外壳（`index.html` 与 `island-god-game` 均为 238 KB 的页面 HTML），而非游戏本体代码。页面内嵌 JSON-LD 元数据描述本体为“800 万体素模拟的 3D 上帝游戏”，但实际用于挂载游戏的播放器与平台交互岛组件（`/_astro/GamePlayer.DoKUiT0V.js`、`/_astro/client.DJtQcm5i.js`）以及 `/api/games/g-42c3d383/play-session` 会话接口并未在本地成功水合运行。",
+    "strengths": [
+      "外壳页面保留了较完整的主题切换（Day/Night/System）与侧栏折叠内联脚本，SEO 与结构化数据规范。",
+      "本地镜像成功保留了平台样式表与部分缩略图资源（`BaseLayout.kanTrUBP.css` 等）。"
+    ],
+    "issues": [
+      "缺少真实游戏可运行载体：核心体素游戏逻辑及 3D 渲染载荷位于外部平台动态 play-session 之中，离线包中无实际体素模拟源码。",
+      "Astro 静态资源路径水合全线失败：本地运行触发 `_astro/GamePlayer.DoKUiT0V.js`、`_astro/client.DJtQcm5i.js`、`_astro/LeaderboardPanel.s12sOVcI.js`、`_astro/LikeButton.Du-cVyCh.js`、`_astro/CommentsPanel.BOUS6VAh.js`、`_astro/SiteSearch.De3LgOQ-.js` 等 8 个 JS 模块 404 及 `/api/auth/session` 404，抛出多项 `pageErrors`。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 `playable_with_warnings`（26 FPS、`pixelDiffPct=65.35%`），但产生 5 条 Astro 水合 `consoleErrors`、2 条 `pageErrors` 及 17 条本地 404/中止请求；`pixelDiffPct` 变化仅来自页面向下滚动，游戏本体完全未加载。",
+    "visualAndHud": "实测截图 `01_initial.png` 显示的是 AIGameShare 左侧导航栏与中央黑色舞台上的游戏封面卡（带黄色播放按钮与 `LOAD` 指示）；`02_active.png` 显示点击交互后页面仅向下滚动至文字简介（`HANDFUL: Island God Game`、`At a glance`）与始终停留在 `Loading scores...` 的排行榜框，自始至终未进入 3D 岛屿画面。",
+    "gameplayAndFeel": "由于平台播放器组件与游戏沙箱未随镜像抓取下来，本地完全无法执行挖沙、舀水、灭火或引导小人走向灯塔的核心游玩循环，实际体验为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 `/api/games/g-42c3d383/play-session` 对应的真实游戏 iframe 地址重新抓取游戏本体 HTML/JS/WASM 资产，脱离 AIGameShare 门户外壳进行独立评估。",
+      "修复离线镜像对 `/_astro/*.js` 绝对路径资源的映射，确保哪怕在门户壳内也能完成基础脚本加载。"
+    ],
+    "midTermP1": [
+      "为纯静态镜像环境剥离平台登录态（`/api/auth/session`）、点赞、评论与排行榜接口调用，改为静默降级。",
+      "针对独立出来的体素引擎补充本地帧率、内存占用与触控交互的真实试玩评测。"
+    ],
+    "longTermP2": [
+      "建立面向第三方小游戏托管平台（如 AIGameShare、Wavedash）的深层 iframe 追踪抓取规范，确保归档的是作品本体而非外层包装页。"
+    ]
+  }
+}

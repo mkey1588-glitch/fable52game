@@ -1,0 +1,162 @@
+=== CODE DIGEST: reel-delve ===
+Files: 5 | Total Bytes: 97707 (95.4 KB) | Lines: 1728 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.7KB), js/art.js (15.7KB), js/audio.js (7.0KB), js/game.js (57.7KB), js/rules.js (14.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+16:   function rr(ctx, x, y, w, h, r) {
+27:   function coin(ctx, cx, cy, s, t) {
+35:   function monster(ctx, cx, cy, s, t) {
+61:   function trap(ctx, cx, cy, s) {
+72:   function chest(ctx, cx, cy, s, t, open) {
+87:   function crystal(ctx, cx, cy, s, t) {
+98:   function potion(ctx, cx, cy, s, t) {
+110:   function stairs(ctx, cx, cy, s, up, t) {
+132:   function icon(ctx, tile, cx, cy, s, t) {
+146:   function slab(ctx, x, y, w, h, lit, seed) {
+160:   function hero(ctx, id, x, y, s, walk, mood, t) {
+234:   function heart(ctx, cx, cy, s, full) {
+6:   function ensure() {
+19:   function tone(freq, dur, type, vol, when, slide) {
+32:   function noise(dur, vol, when, freq, q) {
+46:   function note(n) { return 440 * Math.pow(2, (n - 9) / 12); }
+90:   function bgmStep() {
+16:   function fit() {
+26:   function reelX(c) { return RX0 + c * RSTEP; }
+27:   function reelCX(c) { return reelX(c) + RW / 2; }
+28:   function laneCY(l) { return WIN_Y + l * TH + TH / 2; }
+29:   function feetY(l) { return laneCY(l) + 22; }
+30:   function lerp(a, b, t) { return a + (b - a) * t; }
+31:   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+32:   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+33:   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+50:   function startRun(seed) {
+59:   function setPhase(p) { G.phase = p; G.pt = 0; }
+61:   function enterIntro() {
+68:   function enterPlan() { setPhase('arrange'); G.free = true; G.base = null; G.target = null; }
+70:   function arrangeCost(pos, order) {
+75:   function deny() { SND.play('deny'); G.manaFlash = 0.6; }
+77:   function rotate(c, d) {
+84:   function swapLanes(a) { // a と a+1 の段を入れ替える
+91:   function pullLever() {
+106:   function stopReel(c) {
+111:   function stopNext() { for (var c = 0; c < 5; c++) if (G.rv[c].spinning && !G.rv[c].stopping) { stopReel(c); return; } }
+112:   function landed(c) {
+137:   function go() {
+148:   function beginMove(col) {
+152:   function fireEvents(col) {
+161:   function fireEvent(col, ev) {
+197:   function finishWalk() {
+221:   function afterFloor() {
+239:   function enterCamp() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1733 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>REEL DELVE ― まわる迷宮と三人の旅</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #07080d; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; background: #0f1018; box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); touch-action: none; user-select: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="c" width="1280" height="720"></canvas>
+15: <script src="js/rules.js"></script>
+16: <script src="js/audio.js"></script>
+17: <script src="js/art.js"></script>
+18: <script src="js/game.js"></script>
+19: </body>
+20: </html>
+21: 
+--- [js/art.js] (246 lines, skipped 0 minified lines) ---
+1: // REEL DELVE ― 絵柄と冒険者の描画（すべて Canvas のベクター描画）
+2: (function () {
+3:   'use strict';
+4:   var TAU = Math.PI * 2;
+5:   var COL = {
+6:     bg: '#0f1018', stone: '#262a40', stoneHi: '#343a58', stoneLo: '#191c2c',
+7:     lit: '#6a5a44', litHi: '#84705a', litLo: '#4b3f30',
+8:     brass: '#c9a24a', brassHi: '#f0d488', brassLo: '#7d6226',
+9:     gold: '#ffd35a', goldHi: '#fff3b8', goldLo: '#c48a1e',
+10:     K: '#e8594d', T: '#58c77c', M: '#5ea8f5',
+11:     mon: '#a65bd6', monLo: '#6d3597', steel: '#c3ccd9', steelLo: '#6c7688',
+12:     cry: '#6fe9f4', cryLo: '#2b95b5', pot: '#ff6f91', wood: '#9a6534', woodLo: '#62401f',
+13:     text: '#f3ead6', dim: '#9aa0b8', bad: '#ff5a5a', mana: '#7fe3ff'
+14:   };
+15: 
+16:   function rr(ctx, x, y, w, h, r) {
+17:     ctx.beginPath();
+18:     ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+19:     ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+20:     ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+21:     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+22:     ctx.closePath();
+23:   }
+24: 
+25:   // ---- 絵柄 ----
+26:   // cx, cy を中心に、高さおよそ s の絵を描く。t は時間（ゆらぎ用）。
+27:   function coin(ctx, cx, cy, s, t) {
+28:     var w = Math.abs(Math.cos(t * 1.6)) * 0.25 + 0.75;
+29:     var r = s * 0.36;
+30:     ctx.fillStyle = COL.goldLo; ctx.beginPath(); ctx.ellipse(cx, cy + 2, r * w, r, 0, 0, TAU); ctx.fill();
+31:     ctx.fillStyle = COL.gold; ctx.beginPath(); ctx.ellipse(cx, cy, r * w, r, 0, 0, TAU); ctx.fill();
+32:     ctx.strokeStyle = COL.goldLo; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, r * w * 0.66, r * 0.66, 0, 0, TAU); ctx.stroke();
+33:     ctx.fillStyle = COL.goldHi; ctx.beginPath(); ctx.ellipse(cx - r * 0.3 * w, cy - r * 0.35, r * 0.16 * w, r * 0.26, -0.5, 0, TAU); ctx.fill();
+34:   }
+35:   function monster(ctx, cx, cy, s, t) {
+36:     var b = Math.sin(t * 3) * 0.04;
+37:     var r = s * 0.36;
+38:     ctx.save(); ctx.translate(cx, cy + s * 0.05); ctx.scale(1 + b, 1 - b);
+39:     // つの
+40:     ctx.fillStyle = '#e9dcc3';
+41:     ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.5); ctx.lineTo(-r * 0.95, -r * 1.25); ctx.lineTo(-r * 0.3, -r * 0.8); ctx.fill();
+42:     ctx.beginPath(); ctx.moveTo(r * 0.75, -r * 0.5); ctx.lineTo(r * 0.95, -r * 1.25); ctx.lineTo(r * 0.3, -r * 0.8); ctx.fill();
+[Slice lines 727..792 of 1733 readable lines]
+338:   function updateWalk(dt) {
+339:     var w = G.walk, res = w.res; w.t += dt;
+340:     var hs = ['K', 'T', 'M'];
+341:     if (w.st === 'move') {
+342:       var dur = w.col >= 5 ? 0.55 : 0.3, p = clamp(w.t / dur, 0, 1);
+343:       hs.forEach(function (h) { var o = G.heroes[h]; o.x = lerp(w.from[h], w.to[h], p); o.walk += dt * 14; o.moving = true; });
+344:       if (p >= 1) {
+345:         if (w.col >= 5) { finishWalk(); return; }
+346:         w.st = 'act'; w.t = 0; w.dur = fireEvents(w.col);
+347:       }
+348:     } else if (w.st === 'act') {
+349:       if (w.t >= w.dur) {
+350:         var cd = res.cols[w.col];
+351:         if (res.dead && res.deadCol === w.col) { w.st = 'dead'; w.t = 0; return; }
+352:         var real = cd.swaps.filter(function (s) { return !s.bump; });
+353:         cd.swaps.forEach(function (s) { if (s.bump) { SND.play('bump'); floatText(reelCX(w.col), laneCY(s.lane) - 26, '行き止まり', '#aab2cc', 14); } });
+354:         if (real.length) {
+355:           w.st = 'swap'; w.t = 0; w.y0 = {}; w.y1 = {};
+356:           hs.forEach(function (h) { w.y0[h] = G.heroes[h].y; });
+357:           cd.orderAfter.forEach(function (h, l) { w.lanes[h] = l; w.y1[h] = feetY(l); });
+358:           SND.play('stairs', real[0].to < real[0].lane);
+359:         } else beginMove(w.col + 1);
+360:       }
+361:     } else if (w.st === 'swap') {
+362:       var q = clamp(w.t / 0.28, 0, 1);
+363:       hs.forEach(function (h) { var o = G.heroes[h]; o.y = lerp(w.y0[h], w.y1[h], ease(q)); if (w.y0[h] !== w.y1[h]) o.walk += dt * 20; });
+364:       if (q >= 1) beginMove(w.col + 1);
+365:     } else if (w.st === 'dead') {
+366:       if (w.t > 1.0) { R.applyWalk(G.run, G.pos, res); enterOver(); }
+367:     }
+368:   }
+369: 
+370:   // ------------------------------------------------------------ 入力
+371:   function mainAction() {
+372:     SND.unlock();
+373:     if (G.phase === 'title') { startRun(); return; }
+374:     if (G.phase === 'over' || G.phase === 'win') { if (G.pt > 0.8) startRun(); return; }
+375:     if (G.phase === 'arrange') { if (G.free) pullLever(); else go(); return; }
+376:     if (G.phase === 'spin') { stopNext(); return; }
+377:   
+... [digest truncated at 8.2 KB]

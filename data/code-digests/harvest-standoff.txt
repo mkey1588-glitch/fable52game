@@ -1,0 +1,139 @@
+=== CODE DIGEST: harvest-standoff ===
+Files: 21 | Total Bytes: 6210710 (6065.1 KB) | Lines: 5651 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=6, resize=true, visibilityPause=false, pointerLock=true (errHandler=true), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (234.4KB), assets/audio.mp3 (3340.8KB), assets/fonts/lilita-one.woff2 (10.4KB), assets/fonts/nunito.woff2 (38.2KB), assets/tex/barn.jpg (85.1KB), assets/tex/crate.jpg (100.7KB), assets/tex/dirt.jpg (94.0KB), assets/tex/grass.jpg (223.2KB), assets/tex/hay.jpg (271.0KB), assets/tex/shingle.jpg (90.6KB), assets/tex/soil.jpg (79.8KB), assets/tex/stone.jpg (107.6KB), assets/tex/timber.jpg (69.5KB), assets/ui/emblem_hands.jpg (47.4KB), assets/ui/emblem_herd.jpg (45.1KB), assets/ui/favicon.png (76.3KB), assets/ui/icon_coin.jpg (27.0KB), assets/ui/icon_pumpkin.jpg (26.0KB), assets/ui/keyart.jpg (371.9KB), assets/ui/logo.jpg (132.4KB), vendor/three.min.js (593.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:   function mat(color, opts) {
+17:   function cached(key, make) {
+31:   function rboxGeo(w, h, d, r = 0.08) {
+52:   function add(parent, geo, color, x = 0, y = 0, z = 0, o = {}) {
+65:   function group(parent, x = 0, y = 0, z = 0) {
+71:   function canvasTexture(w, h, draw) {
+82:   function texMat(kind) {
+88:       const lines = (n, colr, w, vertical) => {
+104:       const streaks = (n, colrs, len, vertical) => {
+168:     const file = { planks: "barn", wood: "timber", stone: "stone", hay: "hay", crate: "crate", shingle: "shingle" }[kind];
+169:     const scale = { planks: 0.4, wood: 0.4, stone: 0.3, hay: 0.6, crate: 0.8, shingle: 0.3 }[kind];
+182:   function loadTexture(file, onLoad) {
+192:   function flat(g) {
+202:   function bake(meshes, space) {
+243:   function bakeChildren(g) {
+247:   function bakeTree(root) {
+466:   function overlaps(px, py, pz, r, h, b) {
+469:   function moveAndCollide(p, v, dt, r, h, boxes) {
+511:   function rayBox(ox, oy, oz, dx, dy, dz, b) {
+575:   function raycast(ox, oy, oz, dx, dy, dz, maxT, boxes) {
+602:   function losClear(ax, ay, az, bx, by, bz, boxes) {
+615:   function lengthInside(ax, ay, az, bx, by, bz, zones) {
+646:   function raySphere(ox, oy, oz, dx, dy, dz, cx, cy, cz, r) {
+662:   function angDiff(a, b) {
+668:   function shuffle(arr) {
+684:   function buildItem(id) {
+703:   function createThrowables(game) {
+706:     function throwItem(a, id, yaw, pitch) {
+733:     function trigger(it) {
+736:         const c = { x: it.x, y: Math.max(1, it.y + 0.7), z: it.z, r: 0.4, full: def.radius, life: def.life, puffs: group(scene, it.x, 0
+779:     function update(dt) {
+870:     function sightBlocked(ax, ay, az, bx, by, bz) {
+880:     function fogAt(x, y, z) {
+888:     function slowAt(x, z) {
+892:     function clear() {
+901:   function lobPitch(range) {
+975:   function buildWorld(scene, mapId = "farm") {
+982:     const solid = (x1, y1, z1, x2, y2, z2) => {
+983:       const b = { x1, y1, z1, x2, y2, z2 };
+987:     const block = (x1, z1, x2, z2, h, color, r = 0.1, y = 0) => {
+993:     const lined = (outside, inside, cx0, cz0) => (x1, z1, x2, z2, h, y = 0) => {
+999:     const deco = (w, h, d, color, x, y, z, r = 0.06, o) => add(root, rboxGeo(w, h, d, r), color, x, y, z, o);
+1000:     function stone(x1, z1, x2, z2, h = 2.8) {
+1004:     function hedge(x1, z1, x2, z2, h = 3) {
+1016:     function fence(x1, z1, x2, z2) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5320 readable lines]
+--- [index.html <script #1>] (5320 lines, skipped 1 minified lines) ---
+1: 
+2: (() => {
+3:   // src/gfx.js
+4:   var T = window.THREE;
+5:   T.ColorManagement.legacyMode = false;
+6:   var mats = /* @__PURE__ */ new Map();
+7:   function mat(color, opts) {
+8:     const key = color + (opts ? JSON.stringify(opts) : "");
+9:     let m = mats.get(key);
+10:     if (!m) {
+11:       m = new T.MeshLambertMaterial({ color, ...opts || {} });
+12:       mats.set(key, m);
+13:     }
+14:     return m;
+15:   }
+16:   var geos = /* @__PURE__ */ new Map();
+17:   function cached(key, make) {
+18:     let g = geos.get(key);
+19:     if (!g) {
+20:       g = make();
+21:       geos.set(key, g);
+22:     }
+23:     return g;
+24:   }
+25:   var sphereGeo = () => cached("s", () => new T.SphereGeometry(1, 16, 12));
+26:   var sphereLoGeo = () => cached("sl", () => new T.SphereGeometry(1, 12, 9));
+27:   var capsuleGeo = (r, len) => cached(`c${r}|${len}`, () => new T.CapsuleGeometry(r, len, 6, 14));
+28:   var cylGeo = (rt, rb, h, seg = 18) => cached(`y${rt}|${rb}|${h}|${seg}`, () => new T.CylinderGeometry(rt, rb, h, seg));
+29:   var coneGeo = (r, h, seg = 14) => cached(`k${r}|${h}|${seg}`, () => new T.ConeGeometry(r, h, seg));
+30:   var torusGeo = (r, t, arc = Math.PI * 2) => cached(`t${r}|${t}|${arc}`, () => new T.TorusGeometry(r, t, 8, 20, arc));
+31:   function rboxGeo(w, h, d, r = 0.08) {
+32:     r = Math.max(5e-3, Math.min(r, w / 2 - 2e-3, h / 2 - 2e-3, d / 2 - 2e-3));
+33:     return cached(`b${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}|${r.toFixed(3)}`, () => {
+34:       const b = r * 0.55;
+35:       const hw = w / 2 - b, hh = h / 2 - b, cr = r * 0.5;
+36:       const s = new T.Shape();
+37:       s.moveTo(-hw + cr, -hh);
+38:       s.lineTo(hw - cr, -hh);
+39:       s.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+40:       s.lineTo(hw, hh - cr);
+41:       s.quadraticCurveTo(hw, hh, hw - cr, hh);
+42:       s.lineTo(-hw + cr, hh);
+43:       s.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+44:       s.lineTo(-hw, -hh + cr);
+45:       s.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+46:       const depth = Math.max(2e-3, d - 2 * b);
+47:       const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 3 });
+48:       g.translate(0, 0, -depth / 2);
+49:       return g;
+50:     });
+51:   }
+52:   function add(parent, geo, color, x = 0, y = 0, z = 0, o = {}) {
+53:     const m = new T.Mesh(geo, typeof color === "number" ? mat(color, o.mat) : color);
+54:     m.position.set(x, y, z);
+55:     if (o.s !== void 0) {
+56:       if (Array.isArray(o.s)) m.scale.set(o.s[0], o.s[1], o.s[2]);
+57:       else m.scale.setScalar(o.s);
+58:     }
+59:     if (o.r) m.rotation.set(o.r[0] || 0, o.r[1] || 0, o.r[2] || 0);
+60:     m.castShadow = o.cast !== false;
+61:     m.receiveShadow = o.receive !== false;
+62:     parent.add(m);
+63:     return m;
+64:   }
+[Slice lines 2234..2299 of 5320 readable lines]
+2234:       const c = skeleton({ body: 16777215, head: 16777215, leg: 16777215, foot: 3092534, arm: 16777215, hand: 3092534, bw: 0.36, bh: 0.42, bd: 0.33, hr, belly: 16773610 });
+2235:       eyes(c.head, hr, 0.085, 0.108, 0.072, 4862752, 3092534);
+2236:       add(c.head, sphereGeo(), 3092534, 0.15, 0.12, front(hr, 0.15, 0.12, 0.82), { s: [0.115, 0.13, 0.07] });
+2237:       const mz = front(hr, 0, -0.1, 0.82);
+2238:       add(c.head, sphereGeo(), 16234434, 0, -0.1, mz, { s: [0.19, 0.125, 0.14] });
+2239:       for (const s of [-1, 1]) {
+2240:         add(c.head, sphereGeo(), 13072778, s * 0.07, -0.075, mz - 0.125, { s: [0.024, 0.03, 0.015], cast: false });
+2241:         add(c.head, coneGeo(0.05, 0.17, 10), 15984324, s * 0.14, 0.27, 0, { r: [0, 0, -s * 0.45] });
+2242:         add(c.head, sphereGeo(), 16777215, s * 0.29, 0.11, 0, { s: [0.12, 0.06, 0.08], r: [0, 0, s * 0.25] });
+2243:         add(c.head, sphereGeo(), 16234434, s * 0.295, 0.105, -0.025, { s: [0.08, 0.035, 0.05], r: [0, 0, s * 0.25], cast: false });
+2244:       }
+2245:       smile(c.head, -0.125, mz - 0.128, 0.075, 13072778);
+2246:       add(c.head, sphereGeo(), 16777215, 0, 0.26, -0.04, { s: [0.07, 0.05, 0.07] });
+2247:       for (const [x, y, z, s] of [[0.24, 0.1, -0.16, 0.17], [-0.26, -0.12, 0.08, 0.19], [0.1, -0.2, 0.25, 0.15], [-0.17, 0.2, -0.16, 0.11], [0.2, -0.05, 0.22, 0.12]]) add(c.torso, sphereGeo(), 3092534, x, y, z, { s: [s, s, s * 0.7] });
+2248:       add(c.torso, torusGeo(0.235, 0.03), 9394734, 0, 0.21, 0.01, { r: [HALF, 0, 0] });
+2249:       add(c.torso, cylGeo(0.055, 0.085, 0.11, 12), 16765514, 0, 0.1, -0.27);
+2250:       add(c.torso, sphereGeo(), 1321145
+... [digest truncated at 8.2 KB]

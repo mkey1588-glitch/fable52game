@@ -1,0 +1,52 @@
+{
+  "slug": "rain-soaked-noodle-stall-a-pixel-diorama",
+  "title": "Rain-Soaked Noodle Stall — a pixel diorama",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "SPA Shell",
+    "WebRTC"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "本地镜像仅捕获Claude 404空壳与反爬脚本，雨夜面摊场景完全缺失。",
+  "codeReview": {
+    "architecture": "镜像目录共9个核心文本文件(1.21MB)，全部为claude.ai/artifact的SPA框架壳(frame-shell-CAxGKCKM.js、shared-frame-boot-C8drRm0y.js)及Cloudflare challenge混淆脚本(cdn-cgi/challenge-platform)，并未抓取到实际的3D像素立体画渲染源码。",
+    "strengths": [
+      "目录元数据保留了作者GitHub仓库源地址(github.com/cola5939/pixel-dioramas)，具备后续直接溯源修复的可能性",
+      "SPA外壳内置了i18n多语言探测与RTL方向兼容逻辑"
+    ],
+    "issues": [
+      "未获取任何Three.js/WebGL场景代码或像素着色器资产，本地执行直接落入Claude路由404兜底页面",
+      "大量耦合/api/frame/...、/api/account及/cdn-cgi/challenge-platform等在线接口请求，离线全部404失败",
+      "代码经过高度混淆压缩且无WebGL资源释放(disposeCount=0)与音频能力"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然遥测记录为playable_with_warnings、63 FPS且nonBlankPct为100%，但这仅因白色背景的404错误页被判定非黑屏；实际Console报错Resource 404，6条本地API与challenge请求返回404或ERR_ABORTED，diffPct仅2.39%。",
+    "visualAndHud": "01_initial.png为居中的Claude图标与\"Page not found\"白色错误页及\"Go back home\"按钮；点击交互触发02_active.png后跳转为左上角纯文本\"Not found\"，完全看不到灯笼、热汤与小猫的像素立体画。",
+    "gameplayAndFeel": "预期中的拖拽旋转360度观察雨夜面摊像素微缩景观在本地完全无法启动，无任何3D交互体验可评。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "放弃抓取claude.ai在线Artifact壳，改用元数据中的sourceRepoUrl(cola5939/pixel-dioramas)拉取并部署真实可独立运行的HTML/JS源码",
+      "剥离所有/api/frame与/cdn-cgi外部依赖，确保纯静态本地服务零404启动"
+    ],
+    "midTermP1": [
+      "为3D像素立体画补全移动端触控双指缩放与阻尼惯性轨道控制，并加入雨声与炉火环境音效",
+      "增加相机预设机位按钮（猫的特写、汤锅蒸汽、霓虹招牌全景）提升观赏引导"
+    ],
+    "longTermP2": [
+      "围绕pixel-dioramas建立标准化的微型像素3D展示框与时间/天气切换器（暴雨、雾夜、清晨），拓展为系列化电子桌面微景观"
+    ]
+  }
+}

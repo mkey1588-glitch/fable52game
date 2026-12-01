@@ -1,0 +1,48 @@
+{
+  "slug": "slow-plant-synth",
+  "title": "Slow Plant Synth",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "托管于 Claude 的植物合成器作品，受反爬与框架鉴权门控无法本地运行。",
+  "codeReview": {
+    "architecture": "代码摘要明确提示无本地可运行源码（staticAnalysis.fileCount=0，totalBytes=0）。manifest 状态为 blocked_antibot（仅留存 10 个受阻壳文件，共 1,204,341 字节），原链接 https://claude.ai/artifact/5ki5nJzDaayYMNhxymZBNT 托管于 Claude Artifact 沙箱体系，强依赖 Cloudflare JS 质询、账号登录态及 claudeusercontent.com 的 iframe 安全策略。",
+    "strengths": [
+      "从产品元数据来看，其“基于地理定位、时间与模拟天气在数日周期内驱动植物缓慢生长并发声”的跨时间尺度生成式音频概念具有鲜明创意辨识度。"
+    ],
+    "issues": [
+      "受 Cloudflare 反爬挑战（/cdn-cgi/challenge-platform/scripts/jsd/main.js）与 Content Security Policy frame-ancestors 限制，离线镜像与本地自动化环境均无法拉取真实源码与 Web Audio 合成器实现。",
+      "强耦合 /api/frame/... 与 /api/account 等平台鉴权接口，脱离原托管域后彻底失去独立运行能力。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，实测帧率 0 FPS，isBlank 为 true，pixelDiffPct 为 2.39%。控制台报出 CSP frame-ancestors 违规与 404 加载失败，共记录 6 条本地 404（包括 /api/frame/267edacd-9c1a-401a-8c8f-87d543bbabc4、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 及 /new）。",
+    "visualAndHud": "01_initial.png 显示 Claude 平台的“Page not found / Go back home”提示界面；02_active.png 在交互跳转后仅剩白底左上角一行纯文本“Not found”，完全无法观测植物形态、天气状态或合成器控制界面。",
+    "gameplayAndFeel": "由于应用本体被反爬与平台登录门控拦截，本地无法运行植物生长模拟与 Web Audio 发声流程，实际可交互性为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Artifact 单文件源码从 Claude 导出并脱离平台 iframe 沙箱，部署至 GitHub Pages 或 Vercel 等无门控公开静态托管平台。",
+      "移除对 /api/account 与 /api/frame 接口的依赖，使植物状态与合成器音频引擎在纯前端环境下直接启动。"
+    ],
+    "midTermP1": [
+      "为“多日慢速生长”机制增加时间倍率调试滑块（如 1×/100×/1000× 加速预览），让用户在短时间体验内也能直观感受植物生长与音色演进。",
+      "当浏览器拒绝定位权限或处于离线环境时，提供内置经纬度与季节天气预设兜底。"
+    ],
+    "longTermP2": [
+      "结合 IndexedDB 持久化数周生长日志，支持导出特定生长阶段的声景音频片段或合成器参数快照。"
+    ]
+  }
+}

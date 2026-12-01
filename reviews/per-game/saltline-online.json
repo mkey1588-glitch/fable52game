@@ -1,0 +1,54 @@
+{
+  "slug": "saltline-online",
+  "title": "盐线行动 Online",
+  "categories": [
+    "shooter",
+    "多人对战",
+    "第一人称射击"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js (r180)",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "堆叠大量联机与外围模块，却因脚本路径 404 彻底卡死在启动门禁。",
+  "codeReview": {
+    "architecture": "共 43 个文件、2136.9 KB（总计 20994 行，核心 bundle 已混淆），以 Three.js r180 为底座外挂了极为庞大的扩展脚本体系：js/boot-gate.js 负责 WebGL2 预检与按序加载 60 个 CORE_SCRIPTS 及 5 个 MODULE_SCRIPTS，外围包含 bayhaven-lift.js（18 层周期电梯同步调度）、audio-tap.js（劫持 AudioNode.connect 录制/推流音频）、client-options.js（性能采样自适应画质）、play-schedule.js（北京时间工作日限玩门禁）、gold-supply.js 与集装箱广告/商城界面等。但核心联机与战场脚本 js/game.bundle.js 从未被成功唤醒执行，且源码未检出真实活跃 WebSocket/WebRTC 实例。",
+    "strengths": [
+      "部分工程子模块颇有巧思：webgl-guard.js 配合 sessionStorage 实现崩溃自动重载恢复；dtClamp、resize、visibilityPause 与音频静音开关均有覆盖；bayhaven-lift.js 通过 UTC 纪元时间取模实现无需服务端帧同步的确定性电梯运动。",
+      "audio-tap.js 利用 WeakMap 包装原生 AudioNode.connect 为实时语音或录制留出无侵入采集通道，i18n 与中英文切换框架结构完整。"
+    ],
+    "issues": [
+      "致命路径与资源缺失缺陷：boot-gate.js 第 205 行硬编码使用绝对根路径 '/js/' + file 加载脚本，而在本地子目录镜像环境下缺少 portal-arrival.js 等多份核心模块（实测 /js/portal-arrival.js 返回 404 与 ERR_ABORTED，/api/game/play-schedule 返回 404），导致 loadSequence 直接中断，预加载的 game.bundle.js 根本无法运行。",
+      "过度堆叠未解耦的外围业务系统（工作日限玩倒计时、集装箱广告系统、商城、多套强制布局 forced-layout.js 与 20 份独立 CSS），且缺少 DPR 钳位与 PointerLock 异常管理，工程复杂度失控且严重影响首屏稳定性。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然状态标记为 playable_with_warnings 且表面上报 60 FPS，但实际上完全无法游玩：pixelDiffPct 为 0%，主画布停留在默认 300x150 像素未初始化 WebGL 场景；Console 报 404 与 preload script 未使用警告，/js/portal-arrival.js 与 /api/game/play-schedule 均返回 404。",
+    "visualAndHud": "01_initial.png 与 02_active.png 两张截图完全一模一样，均卡在黑底加载引导层：居中 SALTLINE 标题下方弹出红框报错卡片「Battlefield assets failed to load / Some game scripts did not load. Check the connection and wake the renderer again.」以及「INITIALIZE AGAIN」重试按钮，右上角中英文切换胶囊正常显示，但全屏无任何 3D 渲染画面。",
+    "gameplayAndFeel": "根据简介与模板结构，本作设计了港口多人自由混战、5 秒复活、多区域/电梯/飞船拓展与语音频道功能，并附带了严格的北京时间工作日禁用门禁；然而在实际本地环境中，由于启动链在第 5 个脚本即因 404 熔断，玩家与测试脚本均无法进入选角大厅或任何可操控的战斗界面。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即修复脚本加载路径与镜像缺失：将 boot-gate.js 及 index.html 中的 '/js/'、'/css/' 绝对根路径改为相对路径或基于 document.baseURI 解析，补全缺失的 portal-arrival.js 等全部 CORE_SCRIPTS 依赖，并对 /api/game/play-schedule 提供离线降级默认值。",
+      "精简启动链路：将 60 余个串行加载的 CORE_SCRIPTS 通过打包器合并为按需加载的少数 Chunk，避免单个非核心功能脚本（如广告、限玩日程）失败阻断整个 3D 引擎初始化。"
+    ],
+    "midTermP1": [
+      "剥离或提供开关以关闭非游戏核心干扰模块（如集装箱广告预览、强制横竖屏遮罩与工作日停服门禁），确保纯单机/沙箱离线体验可顺畅进入港口战场。",
+      "补充 DPR 钳位与标准 PointerLock 错误处理，确保不同屏幕与浏览器下鼠标锁定和分辨率缩放可控。"
+    ],
+    "longTermP2": [
+      "重构为前后端分离的清晰架构，将多区域地图、房间联机状态同步（WebSocket）与语音通讯（WebRTC）与核心单机原型解耦，建立自动化冒烟测试门禁。"
+    ]
+  }
+}

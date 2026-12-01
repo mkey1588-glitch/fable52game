@@ -1,0 +1,55 @@
+{
+  "slug": "blameless",
+  "title": "BLAMELESS",
+  "categories": [
+    "shooter",
+    "第一人称射击",
+    "独立实验"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js (r187)",
+    "WebGL",
+    "Canvas 2D",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.0,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "程序员值班题材创意十足，但开场过长且存在多处语音与接口 404。",
+  "codeReview": {
+    "architecture": "采用 34 个文件共 1170.2 KB 的多文件模块化组织（index.html + style.css + game.js 4474 行 + assets/voice/*.ogg）。渲染层内嵌 Three.js r187，核心依靠全实例化几何管线（Ki 实例化盒体绘制高达 900 个机柜/敌人部件，wc 实例化 2600 个字符广告牌配合 Vx() 字符图集）和自定义后处理框架 dd（实现泛光、CRT 扫描线、色散、故障撕裂 uGlitch 与回滚扭曲 uRewind，并具备启动基准压测函数 calibrate() 动态选择 di 分辨率档位）。音效方面结合了预制 .ogg 调度员语音与纯数学波形合成器 $x。",
+    "strengths": [
+      "极客风题材与玩法机制高度统一：用 HTTP 429 速率限制取代弹夹，切换武器可加快冷却；敌人完美映射生产事故（需 2 秒内双杀的 Race Condition、被注视就瞬移的 Heisenbug、膨胀至 OOM 爆炸的 Memory Leak、三秒周期开火的 Cron 风暴与 Boss 祖传计费单体应用）。",
+      "GPU 实例化与动态分辨率自适应工程亮眼：利用 InstancedBufferAttribute 的 addUpdateRange 局部更新与 calibrate() 启动帧耗时标定，在低开销下实现极具辨识度的终端机房视觉与代码碎片爆炸粒子（Cd）。"
+    ],
+    "issues": [
+      "静态检查及实测暴露出严重完整性缺陷：缺少 window resize、DPR 钳位、visibilitychange 暂停及标准化 PointerLock 声明（hasPointerLock=false），且未提供触控支持。",
+      "运行时触发 6 个本地 404 请求（assets/voice/breaker.ogg、postmortem.ogg、night.ogg、idle.ogg、assets/music/night.ogg 及后端接口 /api/run），镜像资产缺失与接口依赖未做降级静默处理导致 Console 报错。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率稳定在 60 FPS，但因存在 6 个资源/接口 404 导致状态为 playable_with_warnings；主画布 1280x720 与雷达副画布 132x132 已挂载，但 nonBlankPct 仅 3.43%、pixelDiffPct 仅 4.81%，试玩模拟操作在有限时间内未能跳过开场终端动画进入实际 3D 战斗。",
+    "visualAndHud": "01_initial.png 呈现极简黑底凌晨 03:07 Pager 告警弹窗（[TRIGGERED] INC-2031 prod is down），氛围代入感强但画面像素极少；02_active.png 显示绿色荧光终端敲入 ssh oncall@bastion.prod 与 kubectl 指令的打字机过场（左下角提示 any key to skip），构图简洁清晰但迟迟未见 3D 机房、雷达与顶部错误预算 HUD。",
+    "gameplayAndFeel": "拥有 4 把命令行武器（kill -15 / kill -9 / grep -r / rm -rf）、Shift 冲刺无敌帧、Q 键 3 秒自身状态回滚与 F 键 sudo 爆发，机制深度远超普通同人射击，通关后还会生成「无指责事后复盘报告（POSTMORTEM）」；但过长且需多次按键跳过的开场流程与纯桌面键鼠限制提高了初次上手摩擦。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的 5 个 .ogg 语音/夜班 BGM 资产并在加载失败时静默降级至合成音频，移除或本地 Mock 遗留的 /api/run 请求以彻底消除 404 Console Error。",
+      "补充 resize 监听、DPR 上限钳位、dtClamp（防止切屏卡顿）以及在首屏增加显眼的「Skip Intro / 立即接入」按钮，缩短进入 3D 战斗路径。"
+    ],
+    "midTermP1": [
+      "增加全局音量/静音与 CRT 扫描线开关设置，针对高 DPI 屏与部分浏览器优化 PointerLock 申请失败时的引导提示。",
+      "为不同 Bug 敌人补充更清晰的视觉与音频前摇提示（尤其是 Heisenbug 闪烁瞬移与机柜过热区边界警示）。"
+    ],
+    "longTermP2": [
+      "开放自定义故障剧本与敌人波次编辑器（JSON 配置生产事故脚本），支持社区分享「周五上线事故挑战」与本地高分榜。"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "unwritten-an-open-world-drawn-entirely-in-text",
+  "title": "UNWRITTEN: an open world drawn entirely in text characters",
+  "categories": ["action", "explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "将3D等轴测世界实时转写为纯ASCII字符的开放世界动作RPG，创意与渲染俱佳。",
+  "codeReview": {
+    "architecture": "全项目 11 个文件（约 1.04 MB，4,628 行未压缩源码），包含本地化 Three.js 模块、自托管 JetBrains Mono 字体与 7 个职责分明的 ES 模块（game.js 2,146行、terrain.js、models.js、render.js、glyph.js、wreck.js、audio.js）。渲染核心采用极具独创性的「3D 场景到 ASCII 字符网格」混合管线：js/glyph.js 通过 onBeforeCompile 注入自定义 GLSL（gmat），采样带 Mipmap 的 16×6 字符图集（makeMeshAtlas），依据三平面投影坐标与表面亮度映射至各材质专属字符序列（KINDS）并驱动顶点风摆（uSway）；js/render.js 则执行等轴测反射、阴影与场景通道，并在全屏片段着色器（FRAG）中按 GS = vec2(uG * 0.62, uG) 栅格结合 tTerrain 纹理绘制动态水波、草叶随风及玩家避让、最多 14 盏动态点光（MAX_LIGHTS）与 16 个世界擦除区（MAX_ERASE）。",
+    "strengths": [
+      "纯字符视觉与 3D 空间感完美统一：不依赖任何外部贴图，却能通过亮度字符阶梯（RAMP、STONE、ASH、SNOW）与实时光源衰减清晰分辨立体建筑、人物轮廓、阴影与水面波纹。",
+      "系统内容扎实完整：js/game.js 实现了 5 片可自由探索的大陆、骑马作战（W.horse）、3 种武器与火/雷/炸弹法术、可破坏物件（Wreck）、NPC 对话、多曲目程序化 Web Audio 配乐（WALTZ 等）及 localStorage 存档（unwritten.world.v3）。"
+    ],
+    "issues": [
+      "工程健壮性存在局部缺口：静态检测显示缺少窗口缩放自适应（hasResizeHandler=false）、DPR 上限钳制（hasDprClamp=false）、切屏自动暂停（hasVisibilityPause=false）、帧间隔 dt 钳制（hasDeltaClamp=false）以及几何体销毁释放（disposeCount=0）。",
+      "尚未适配触屏操作（hasTouchSupport=false），且大量高对比度地面字符在密集区域容易产生视觉噪点。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，稳定跑满 61 FPS，pixelDiffPct 为 62.22%，nonBlankPct 为 55.58%，控制台 0 错误、0 pageErrors、0 local404s，零外部依赖完美运行。",
+    "visualAndHud": "01_initial.png 极具辨识度：带有红色删除线的 UNWRITTEN 大字标题悬浮在流动的 ASCII 风景上，背景故事卡、BEGIN 按钮与底部快捷键说明排版克制。02_active.png 实机画面令人惊艳，骑马与主角 Scribe、NPC Old Reader（头顶 [E] talk）、路灯与药水瓶全由彩色字符构筑立体模型；不过左上角无底板的高透明状态栏（血量、INK、LV、WORD、LANTERNS、SECRETS、武器槽）在深绿高亮度草地字符背景下对比度略显杂乱，可读性还有提升空间。",
+    "gameplayAndFeel": "「收集失落字母重写世界、对抗抹除一切的 THE EDITOR」主题与核心机制高度契合；挥笔斩击配合丝带拖尾（W.trail）、冲刺闪避、上马驰骋与点亮灯塔探索开放大陆，战斗与跑图节奏流畅爽快。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为左上角 HUD 面板（#panel）增加半透明深色渐变底板或柔和模糊背衬，解决其与地面亮色 ASCII 字符重叠导致文字发花的问题。",
+      "补充 window resize 监听、DPR 上限钳制（如 <=2）、dtClamp（<=0.05s）与 visibilitychange 自动暂停逻辑。"
+    ],
+    "midTermP1": [
+      "补齐移动端触屏虚拟摇杆与技能按钮映射，释放其网页开放世界受众潜力。",
+      "在重建或切换区域（loadWorld）时主动调用 Three.js 几何/材质 dispose()，防止长时游玩或重置存档引发显存累积。"
+    ],
+    "longTermP2": [
+      "拓展可书写/重造地形的「抄写员词法系统」（输入或组合不同词汇改变环境规则），进一步放大“用文字重写世界”的核心差异化体验。"
+    ]
+  }
+}

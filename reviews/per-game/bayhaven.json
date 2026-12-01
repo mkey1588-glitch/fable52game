@@ -1,0 +1,44 @@
+{
+  "slug": "bayhaven",
+  "title": "Bayhaven",
+  "categories": ["explore", "action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": ["Three.js", "WebGL"],
+  "scores": {
+    "gameplay": 2.0,
+    "visualsAudio": 2.0,
+    "polishFeel": 2.0,
+    "codeQuality": 2.0,
+    "overall": 2.0
+  },
+  "oneLineVerdict": "外部托管地址离线导致抓取失败（broken），无法完成本地源码审计与实机试玩验证。",
+  "codeReview": {
+    "architecture": "该项目为 `author-hosted` 外链作品（原托管地址 `https://fablestar.games/play/`，GitHub 开源仓库 `https://github.com/fablestar/bayhaven`）。在本次抓取阶段返回 `Fetch error: fetch failed`，`fileCount=0`、`totalBytes=0`，本地未获取到任何 HTML/JS 源码或资产文件，无法对其真实模块结构进行审计。",
+    "strengths": [
+      "项目采用 MIT 开源协议并在官方简介中公开了演进路线与机制设计（如基于副警视线判定的通缉热度机制），具备良好的社区透明度基础。"
+    ],
+    "issues": [
+      "线上托管域名 `fablestar.games` 不可达（`fetch failed`），导致平台内嵌或镜像抓取完全失效，属于最高优先级可用性故障。",
+      "缺乏静态资产自托管备份机制，一旦作者自建站宕机或 DNS/TLS 异常，所有玩家均会面对白屏。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "实测状态 `broken`：由于资源抓取阶段直接失败（`Fetch error: fetch failed`），画布数量 `canvasCount=0`、`fps=0`、`isBlank=true`，无 `01_initial.png` 与 `02_active.png` 截图生成。",
+    "visualAndHud": "因目标站点无法连接且无本地截图产出，无法对真实画面渲染、材质光影及 HUD 可读性作出实测评价。",
+    "gameplayAndFeel": "根据公开简介，游戏定位为带有驾驶、步行探索与视线通缉机制的开放世界犯罪喜剧，但当前因站点离线无法实际体验操控手感与关卡节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即排查 `https://fablestar.games/play/` 的服务器/CDN 连通性、DNS 解析与 HTTPS 证书状态，恢复站点可访问性。",
+      "由于代码已按 MIT 协议开源于 GitHub，建议在平台侧构建静态版本快照或启用 GitHub Releases 自动镜像，避免外部单点故障。"
+    ],
+    "midTermP1": [
+      "为开放世界城市流式加载增加离线容错与分块资源校验，并在加载失败时提供明确的错误诊断提示而非空白页。",
+      "接入自动化冒烟测试（CI 无头浏览器渲染检查），确保每次自主迭代提交不会破坏线上可玩构建。"
+    ],
+    "longTermP2": [
+      "在稳定运行基础上补充移动端虚拟驾驶控件与低画质 LOD 档位，并建立开放世界任务脚本热更新与玩家存档导出机制。"
+    ]
+  }
+}

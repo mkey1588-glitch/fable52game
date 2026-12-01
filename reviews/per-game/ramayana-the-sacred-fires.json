@@ -1,0 +1,54 @@
+{
+  "slug": "ramayana-the-sacred-fires",
+  "title": "Ramayana: The Sacred Fires",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Unity WebGL",
+    "WebAssembly",
+    "WebGPU",
+    "WebGL2",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "外壳工程细节极其考究，但本地镜像缺失核心 WASM 与数据分片，导致游戏无法启动。",
+  "codeReview": {
+    "architecture": "工程为 Unity WebGPU/WebGL2 导出产物（本地镜像 13 个文件、约 3.84 MB）。核心入口 `index.html`（871 行）内置了精细的启动壳层逻辑：通过劫持 `window.fetch` 与 `ReadableStream` 将突破 Cloudflare Pages 25 MiB 上限而切分的 `Build/fires15.0.data.br` 与 `Build/fires15.1.data.br`（合计 54.42 MB）流式拼接为 `Build/fires15.data.br`，同时调用 `Build/fires15.loader.js` 与 `Build/fires15.framework.js.br` 启动引擎。",
+    "strengths": [
+      "Web 宿主工程打磨非常专业：针对 Firefox WebGPU 渲染缺陷自动回退 WebGL2、利用 `check.avif` 探针检测浏览器 AVIF 贴图支持、按桌面 260 万/移动端 100 万像素预算动态限制 `devicePixelRatio`、读取安全区边距（`margins()`）并修复 iOS 静音键无声问题（`navigator.audioSession.type = 'playback'`）。",
+      "异常提示用户体验友好：拦截网络与 WASM 加载失败后，专门区分下载中断与浏览器不兼容场景，提供可读性高的英文恢复界面与「Load it again」重试按钮。"
+    ],
+    "issues": [
+      "核心游戏二进制缺失导致彻底无法游玩：本地 `Build/` 目录仅包含 `build.wasm`、`fires15.framework.js.br` 与 `fires15.loader.js`，缺失关键的 `Build/fires15.wasm.br` 及 `fires15.0.data.br`、`fires15.1.data.br`，触发 `abort(\"both async and sync fetching of the wasm failed\")` 与 `Cannot read properties of undefined (reading 'instance')` 异常。",
+      "本地运行时外链统计脚本 `cloudflareinsights.com/cdn-cgi/rum` 触发 CORS 预检报错，且多端资源打包体积偏大（约 54 MB 数据文件）增加了镜像拉取失败风险。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管试玩遥测状态记为 playable_with_warnings（壳层页面渲染帧率 61 FPS、nonBlankPct 100%），但 `pixelDiffPct` 为 0%，伴随 8 条 Console Error（含 404、`wasm streaming compile failed` 与 CORS 错误）、1 条 Page Error 及 6 次针对 `Build/fires15.*.br` 的本地 404 请求，游戏引擎从未成功进入主场景。",
+    "visualAndHud": "查看 `01_initial.png` 与 `02_active.png`，两张截图完全一致：均为深褐黑色背景上的失败提示界面，左上角显示「Ramayana」衬线标题、小字「The game's download was interrupted. Check your connection, then load it again. (abort(\"both async and sync fetching of the wasm failed\"))」以及金色「Load it again」按钮，全程未见任何 3D 动作场景或游戏内 HUD。",
+    "gameplayAndFeel": "由于核心 WASM 与 54 MB Brotli 压缩数据包在本地镜像中缺失，游戏处于不可游玩状态，无法验证扮演罗摩在山谷守护仙人、射箭战斗或与神鸟 Jatayu 飞行的第三人称手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全抓取并校验 `Build/fires15.wasm.br`、`Build/fires15.0.data.br` 与 `Build/fires15.1.data.br` 三个核心构建文件，并确保本地静态服务器正确下发 Brotli 响应头或交由 Unity 解压。",
+      "在离线/镜像打包时剥离外链 Cloudflare Insights RUM 统计脚本，消除无意义的 CORS 控制台报错。"
+    ],
+    "midTermP1": [
+      "优化 Unity 资源分包策略，将首屏加载的 `fires15.data.br` 进一步裁剪或拆分为按关卡流式下载的 Addressables，缩短首屏等待时间。",
+      "为重试提示界面补充直接检测本地 WebGPU/WebGL2 与资源连通性的自检详情面板。"
+    ],
+    "longTermP2": [
+      "支持更细粒度的章节进度云同步与本地导出备份，拓展移动端虚拟按键自定义布局。",
+      "开放独立关卡试炼模式与高帧率性能分析覆盖层，持续优化 WebGPU 管线跨浏览器一致性。"
+    ]
+  }
+}

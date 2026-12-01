@@ -1,0 +1,124 @@
+=== CODE DIGEST: jerusalem-at-passover ===
+Files: 64 | Total Bytes: 6994177 (6830.3 KB) | Lines: 10579 | Minified: false
+Engines: Three.js (0.170.0), glTF / 3D Assets, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=13, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (20.0KB), __origin__/https:/fable-jerusalem.vercel.app/8f3916b2-1419-412a-9e76-260c0976dc28 (62.2KB), assets/city_fabric.glb (0.0KB), assets/effects.json (84.8KB), assets/heightmap.bin (0.0KB), assets/herod_palace.glb (0.0KB), assets/instances.json (0.0KB), assets/landscape.glb (0.0KB), assets/lighting.json (12.3KB), assets/manifest.json (133.3KB), assets/necropolis_rock.glb (0.0KB), assets/necropolis_uncertain.glb (0.0KB), assets/necropolis_uncut.glb (0.0KB), assets/overlays.json (22.0KB), assets/passion_sites_crosses.glb (0.0KB), assets/passion_sites_tomb_disc_closed.glb (0.0KB), assets/passion_sites_tomb_disc.glb (0.0KB), assets/passion_sites_tomb_plug_closed.glb (0.0KB), assets/passion_sites_tomb_plug.glb (0.0KB), assets/passion_sites.glb (0.0KB), assets/sites.json (478.1KB), assets/temple_courts.glb (0.0KB), assets/temple_mount.glb (0.0KB), assets/temple_north_pool_of_israel.glb (0.0KB), assets/temple_north.glb (0.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: const DEFAULT_ABSENT = [
+16: function pick(o, keys) {
+23: const GROUPS = [
+30: function normalise(data) {
+46: function absentSection(data) {
+48:   const list = (group) => el('ul', null, items.filter((i) => i.status === group).map((i) => el('li', null,
+60: const METHOD = `
+81: const DEBATES = `
+92: const SOURCES = `
+116: export function renderAbout(container, anachronisms, isFixture, partial = false) {
+132: const HELP = [
+163: export function renderHelp(container) {
+164:   const caps = (keys) => keys.flatMap((k, i) => [i ? ' ' : null, k === 'or' || k === '/' ? k : el('kbd', { text: k })]);
+15: export const PRESET_ORDER = ['dawn', 'third_hour', 'sixth_hour', 'darkness', 'ninth_hour', 'golden', 'dusk', 'night'];
+16: export const T_MIN = 4;
+17: export const T_MAX = 20;
+24: const BUILTIN = {
+50: const TUNE = {
+71: const HAZE_SHARE = 0.45;
+72: const HAZE_CAP = Math.sqrt(-Math.log(1 - HAZE_SHARE));       // density x distance at that share (FogExp2)
+74: const NUMERIC = ['keyI', 'ambI', 'fogD', 'exposure', 'stars', 'glow', 'moonVis', 'sunVis', 'night', 'darkness', 'linear', 'shadow'];
+75: const COLORS = ['keyColor', 'amb', 'ground', 'fog', 'zenith', 'horizon'];
+82: function fillColor(zenith, horizon, day = true) {
+91: export function sunDirection(hour, lat, decl, out = new THREE.Vector3()) {
+102: function azElToDir(az, el, out = new THREE.Vector3()) {
+108: function pick(...values) {
+113: function toNumber(v) {
+125: function displayColor(v) {
+132: const isObject = (o) => Boolean(o) && typeof o === 'object' && !Array.isArray(o);
+135: function paler(color, k) {
+154: function readPresets(json) {
+224: function makeState() {
+225:   const s = { keyDir: new THREE.Vector3(0, 1, 0), sunDir: new THREE.Vector3(0, 1, 0), moonDir: new THREE.Vector3(0, 1, 0), glowDir: new
+231: const DOME_VERTEX = /* glsl */`
+242: const DOME_FRAGMENT = /* glsl */`
+296: export class Atmosphere extends Emitter {
+343:     const dome = (env) => new THREE.ShaderMaterial({
+427:     const mix = (k) => a[k].clone().lerp(b[k], u);
+573:     const FILL = this.fill;
+665: const FILL = { hemisphere: 0.5, environment: 1.5, skyLevel: 0.5, groundLit: 1.6, groundDim: 0.5, groundPale: 0.45, bounce: 0.085, groun
+672: export class ShadowRig {
+17: export const CELL = 256;            // metres: the smallest ground cell
+18: const MAX_CELL = 2048;
+19: const SPLIT_MIN_TRIS = 20000;       // below this a mesh is kept whole
+20: const WHOLE_TRIS = 12000;           // a material with no more than this in a layer is a single mesh
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2272 readable lines]
+--- [index.html <script #1>] (9 lines, skipped 0 minified lines) ---
+1: 
+2: {
+3:   "imports": {
+4:     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+5:     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+6:     "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+7:   }
+8: }
+9: 
+--- [index.html <script #2>] (32 lines, skipped 0 minified lines) ---
+1: 
+2:   // If the 3D library never arrives (a blocked network, or a browser without import maps),
+3:   // the module below does not run at all. This plain script says so instead of leaving the
+4:   // page on "Preparing" for ever. main.js sets boot.started on its first line.
+5:   (function () {
+6:     var boot = window.__jfwBoot = { started: false, failed: false };
+7:     boot.fail = function (why) {
+8:       if (boot.started || boot.failed) return;
+9:       boot.failed = true;
+10:       var box = document.getElementById('load-error');
+11:       var stage = document.getElementById('load-stage');
+12:       if (stage) stage.textContent = '';
+13:       if (!box) return;
+14:       box.textContent = '';
+15:       var p = document.createElement('p');
+16:       var b = document.createElement('b');
+17:       b.textContent = 'The 3D view has not started.';
+18:       p.appendChild(b);
+19:       p.appendChild(document.createTextNode(why));
+20:       box.appendChild(p);
+21:       box.hidden = false;
+22:     };
+23:     var blocked = 'The 3D library (three.js, from cdn.jsdelivr.net) could not be loaded. The network may be blocking it, or the browser may be too old: a current Chrome, Edge, Firefox or Safari is needed.';
+24:     if (window.HTMLScriptElement && HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap')) {
+25:       boot.fail('This browser cannot load it: a current Chrome, Edge, Firefox or Safari is needed.');
+26:     }
+27:     window.addEventListener('error', function () { boot.fail(blocked); });
+28:     boot.timer = setTimeout(function () {
+29:       boot.fail('The 3D library (three.js, from cdn.jsdelivr.net) has not loaded yet. On a slow connection it may still arrive; if this message stays, the network may be blocking it, or the browser may be too old.');
+30:     }, 20000);
+31:   })();
+32: 
+--- [js/about.js] (169 lines, skipped 0 minified lines) ---
+1: // Text of the "About the reconstruction" dialog and the keyboard help.
+2: // The list of anachronisms is replaced by the data set's own when it provides one (an array
+3: // in the manifest, or anachronisms.json).
+4: import { sourceList, visitorText } from './text.js';
+5: import { el } from './util.js';
+6: 
+7: const DEFAULT_ABSENT = [
+8:   { name: 'The Third Wall', date: 'begun 41–44 CE', note: 'Agrippa I began a wall round the northern suburb about a decade later. In the early 30s that ground lay outside the city.' },
+9:   { name: 'The finished Temple', date: 'completed in the 60s CE', note: 'Herod began rebuilding about 20 BCE. Work on the enclosure went on until shortly before the revolt (Josephus, Antiquities 20.219); John 2:20 speaks of forty-six years of building.' },
+10:   { name: 'The Via Dolorosa', date: 'medieval and later', note: 'The devotional route walked today took shape many centuries afterwards and starts from the Antonia, the traditional praetorium.' },
+11:   { name: 'The Church of the Holy Sepulchre', date: 'dedicated 335 CE', note: 'Built under Constantine over the traditional sites of Golgotha and the tomb.' },
+12:   { name: 'The Dome of the Rock and al-Aqsa Mosque', date: 'from 691/2 CE', note: 'Built on the Temple platform under the Umayyad caliphs.' },
+13:   { name: 'The present walls and gates of the Old City', date: '1537–1541 CE', note: 'Ottoman, largely on a different line from the walls of the first century.' },
+14: ];
+15: 
+16: function pick(o, keys) {
+17:   for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return String(o[k]);
+18:   return '';
+19: }
+20: 
+21: // Entries may carry a status; anything unmarked is taken as "did not exist".
+[Slice lines 954..1019 of 2272 readable lines]
+741:     light.shadow.normalBias = texel * 1.6;
+742:     
+... [digest truncated at 8.2 KB]

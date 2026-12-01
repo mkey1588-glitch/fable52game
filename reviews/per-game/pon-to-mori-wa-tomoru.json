@@ -1,0 +1,53 @@
+{
+  "slug": "pon-to-mori-wa-tomoru",
+  "title": "ぽん、と森は灯る (Pon, the Forest Lights Up)",
+  "categories": [
+    "puzzle",
+    "explore",
+    "physics"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "诗意十足的暗夜森林孢子弹射游戏，120Hz 物理引擎与五声音阶合成音景浑然一体。",
+  "codeReview": {
+    "architecture": "项目由 5 个纯原生态 JS/HTML 文件构成（总计 99,538 字节、1,782 行）：`js/sim.js`（`PonSim`，292 行）为完全脱离 DOM、可在 Node 中独立测试的 120Hz（`DT = 1/120`）定步长模拟内核，内置 `256px` 空间哈希网格 `buildIndex()`；`js/world.js` 定义地形、苔藓区、溪流、铃铛与藤蔓大门；`js/audio.js`（`PonAudio`，243 行）以纯 Web Audio API 构建 D 大调五声音阶马林巴弹跳音、铃音及 2.4 秒卷积混响 `ConvolverNode`；`js/game.js`（994 行）负责离线地形烘焙 `paintTerrain()`、黑暗遮罩层合成 `dark` 画布、相机跟随与本地存档。",
+    "strengths": [
+      "物理与表现层彻底解耦：`PonSim.simulate()` 支持同款引擎驱动实时飞行与拖拽预测线（`previewLen() = 230 + 55 * ffCount()`），包含蘑菇尺寸分级回弹速度 `KICK`、防无限卡死冷却 `REKICK=24`、溪流漂浮 `FLOAT_V=230` 及空地自适应落点搜索 `freeSpot()`。",
+      "零外部音频与贴图素材下的美术/听觉密度极高：`paintTerrain()` 启动时一次性生成 9000 片落叶、1500 颗卵石、草簇与年轮圆木墙壁缓存至离屏画布，保证运行期高帧率与浓郁手绘质感。"
+    ],
+    "issues": [
+      "缺少 `visibilitychange` 失焦暂停，游戏状态时间统计与后台环境音会持续运行；且触摸设备虽已支持指针事件（`hasTouchSupport=true`），但标题页底部仍写明“鼠标游玩（マウスで あそぶ）”，移动端缺少明确的双指缩放/单指平移提示。",
+      "拖拽瞄准时 `refreshPreview()` 会同步执行完整 `simulate()` 轨迹推演（单发最高 `C.LIFE / DT = 840` 步），在极多蘑菇连续弹跳的复杂区域可能产生轻微拖拽微卡顿；另标题界面小蘑菇跳动图标与副标题文字存在轻微叠压。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 1280×720 Canvas 2D 运行极其顺滑，实测 61 FPS，像素非空白率 100%，零 Console Error、零 Page Error 与零 404；自动化测试因未自动点击日文“はじめる”按钮，两张截图均停留在标题页，但背景荧光孢子与动画仍贡献了 8.98% 像素变化率。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 观察，深紫夜色（`#0b0914`）与翠绿苔藓光斑、暖琥珀发光标题“ぽん、と森は灯る”及右侧藤蔓大门构成极具童话感的夜光森林氛围；需微调的细节是副标题“胞子を とばして、くらい森に あかりを”中的“を”字被弹跳的小蘑菇动画精灵部分遮挡。",
+    "gameplayAndFeel": "“拉弓弹射孢子 -> 落地生长为新蘑菇发射台 -> 借助大蘑菇弹跳跨越溪流与荆棘 -> 唤醒铃铛开启大门”的机制兼具台球弹射爽感与探索解谜乐趣，收集萤火虫可逐步延长预测轨迹线的设计形成极佳正反馈；支持右键/`Z` 拔除错植蘑菇与飞行中 `Space` 快进，容错体贴。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整标题页小蘑菇动画坐标或上移标题排版，避免在 1280×720 分辨率下遮挡副标题文字。",
+      "补充 `visibilitychange` 后台暂停并挂起 `AudioContext`，同时优化拖拽瞄准预览的节流或步数上限以保障移动端跟手度。"
+    ],
+    "midTermP1": [
+      "新增英文与简体中文多语言切换，并将教程提示图标化，降低非日语玩家的上手阅读成本。",
+      "在菜单中加入迷你全图缩略预览或已点亮蘑菇脉络总览，方便玩家在大地图中定位未收集的萤火虫与铃铛。"
+    ],
+    "longTermP2": [
+      "开放自定义关卡种子或“最少发射次数”挑战模式，鼓励玩家围绕多重连弹路线速通通关。",
+      "补充触屏双指缩放与单指区分“拖拽土地平移”与“拖拽蘑菇蓄力”的边缘视觉反馈环。"
+    ]
+  }
+}

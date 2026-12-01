@@ -1,0 +1,136 @@
+=== CODE DIGEST: ink-dragon-a-drop-of-ink-becomes-a ===
+Files: 23 | Total Bytes: 17379557 (16972.2 KB) | Lines: 4190 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.4KB), audio/CREDITS.md (44.5KB), LICENSE (1.0KB), media/contact_sheet.png (1734.7KB), media/ink_dragon_1080p30.mp4 (14990.3KB), README.md (3.9KB), scripts/assemble.py (4.3KB), scripts/common.py (1.2KB), scripts/fill_missing.py (2.1KB), scripts/ink/__init__.py (0.0KB), scripts/ink/dragon_v1.py (29.4KB), scripts/ink/dragon.py (32.0KB), scripts/ink/fields.py (3.9KB), scripts/ink/film.py (26.8KB), scripts/ink/raster.py (14.3KB), scripts/ink/util.py (1.5KB), scripts/match_fill.py (3.3KB), scripts/mix_audio.py (4.4KB), scripts/render_film.py (5.2KB), scripts/run_film.py (7.2KB), scripts/scene_lib.py (32.2KB), scripts/shots.py (7.4KB), scripts/surface_model.py (22.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+51: class SdfBox:
+106: class Dragon:
+51: class SdfBox:
+106: class Dragon:
+5: class NoiseGrid:
+64: class Surface:
+150: class Plume:
+303: class Film:
+521: class Dissolve:
+12: class Grid:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2170 readable lines]
+--- [scripts/assemble.py] (93 lines, skipped 0 minified lines) ---
+1: """Assemble the film: stage frames (rendered, else detail-matched interpolated fill, else plain fill) -> per-shot
+2: segments (900p shots upscaled to 1080p) -> concat -> finishing pass (curve, vignette, grain) + audio.
+3: python assemble.py [--draft] [--allow-missing] [--threads 6]"""
+4: import os, sys, subprocess, shutil
+5: HERE = os.path.dirname(os.path.abspath(__file__))
+6: sys.path.insert(0, HERE)
+7: import common as cm
+8: import shots
+9: 
+10: ROOT = cm.ROOT
+11: FR = os.path.join(ROOT, "frames"); FILL = os.path.join(ROOT, "frames_fill")
+12: FILL_SHARP = os.path.join(ROOT, "frames_fill_sharp")       # interpolated frames, detail-matched (match_fill.py)
+13: OUT = os.path.join(ROOT, "out"); SEG = os.path.join(OUT, "segments"); STAGE = os.path.join(OUT, "stage")
+14: for d in (SEG, STAGE):
+15:     os.makedirs(d, exist_ok=True)
+16: draft = "--draft" in sys.argv
+17: allow_missing = "--allow-missing" in sys.argv
+18: THREADS = sys.argv[sys.argv.index("--threads") + 1] if "--threads" in sys.argv else "6"   # keep the laptop responsive
+19: # frame 675 (first frame of the roar close-up) was baked with a different surface-pool state than 676+:
+20: # hold frame 676 for one frame instead (invisible right after the cut).
+21: ALIAS = {}
+22: 
+23: def run(cmd):
+24:     r = subprocess.run(cmd, capture_output=True, text=True)
+25:     if r.returncode != 0:
+26:         print(r.stderr[-2000:]); raise SystemExit("ffmpeg failed")
+27: 
+28: def source(f):
+29:     f = ALIAS.get(f, f)
+30:     for d in (FR, FILL_SHARP, FILL):
+31:         p = os.path.join(d, "f_%04d.png" % f)
+32:         if os.path.exists(p):
+33:             return p, d != FR
+34:     return None, False
+35: 
+36: n_fill = 0; missing = []
+37: for f in range(cm.N_FRAMES):
+38:     dst = os.path.join(STAGE, "f_%04d.png" % f)
+39:     if os.path.exists(dst):
+40:         os.remove(dst)
+41:     src, is_fill = source(f)
+42:     if src is None:
+43:         missing.append(f); continue
+44:     n_fill += is_fill
+45:     try:
+46:         os.link(src, dst)
+47:     except OSError:
+48:         shutil.copyfile(src, dst)
+49: print("staged: %d rendered, %d interpolated, %d missing %s" % (cm.N_FRAMES - n_fill - len(missing), n_fill, len(missing), missing[:20]))
+50: if missing and not allow_missing:
+51:     raise SystemExit("frames missing")
+52: 
+53: segs = []
+54: for s in shots.SHOTS:
+55:     f0, f1 = s["f0"], s["f1"]
+56:     n = f1 - f0
+57:     if any(not os.path.exists(os.path.join(STAGE, "f_%04d.png" % f)) for f in range(f0, f1)):
+58:         print("skip shot (incomplete):", s["name"]); continue
+59:     out = os.path.join(SEG, s["name"] + ".mkv")
+60:     vf = "scale=1920:1080:flags=lanczos"
+61:     if s.get("resx", 1920) != 1920:
+62:         vf += ",unsharp=5:5:0.45:5:5:0.0"
+63:     run(["ffmpeg", "-y", "-v", "error", "-framerate", str(cm.FPS), "-start_number", str(f0), "-i", os.path.join(STAGE, "f_%04d.png"),
+64:          "-frames:v", str(n), "-vf", vf, "-c:v", "libx264", "-qp", "0", "-preset", "veryfast", "-pix_fmt", "yuv444p",
+[Slice lines 911..976 of 2170 readable lines]
+230:             p1 = p0 + (-f * 0.9 - up * 1.3 + sa * side * 0.3) * MM * g
+231:             cap(p0, p1, 0.40 * MM * g, 0.05 * MM * g)
+232:         if not A:
+233:             return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.float32), np.zeros(0, np.float32), np.zeros(0, np.float32)
+234:         return np.array(A, np.float32), np.array(Bb, np.float32), np.array(ra, np.float32), np.array(rb, np.float32)
+235: 
+236:     # ------------------------------------------------------------------ head SDF
+237:     def _build_head_sdf(self):
+238:         ver = "head_v5"
+239:         f = os.path.join(self.cache_dir, ver + ".npz") if self.cache_dir else None
+240:         if f and os.path.exists(f):
+241:             z = np.load(f)
+242:             self.head_sdf, self.head_lo, self.head_vox = z["head"], z["head_lo"], float(z["vox"])
+243:             self.jaw_sdf, self.jaw_lo = z["jaw"], z["jaw_lo"]
+244:             self._erosion_noise()
+245:             return
+246:         vox = 0.10 * MM
+247:         hb = SdfBox(np.array([-21, -12.5, -8.5]) * MM, np.array([27, 12.5, 25.0]) * MM, vox)
+248:         m = MM
+249:         k = 1.1 * m
+250:         hb.ellipsoid(np.array([5.5, 0, 1.0]) * m, np.array([6.6, 5.0, 4.6]) * m)
+251:         for sy in (-1, 1):
+252:             hb.ellipsoid(np.array([5.0, 3.1 * sy, -1.0]) * m, np.array([4.2, 2.5, 3.0]) * m, k)
+253:         hb.capsule(np.array([9.0, 0, 0.7]) * m, np.array([20.8, 0, 0.1]) * m, 3.7 * m, 2.6 * m, k, scale=(1, 1, 0.78))
+254:         hb.ellipsoid(np.array([22.3, 0, 0.5]) * m, np.array([2.5, 2.6, 2.1]) * m, 0.8 * m)
+255:         for sy in (-1, 1):
+256:             hb.ellipsoid(np.array([23.3, 1.35 * sy, 1.5]) * m, np.array([1.25, 1.1, 1.0]) * m, 0.5 * m)      # nostril bumps
+257:             hb.capsule(np.array([7.6, 2.7 * sy, 3.9]) * m, np.array([13.8, 2.35 * sy, 3.1]) * m, 1.55 * m, 0.95 * m, 0.7 * m)  # brow
+258:             hb.ellipsoid(np.array([0.6, 5.5 * sy, 0.8]) * m, np.array([4.0, 0.75, 2.4]) * m, 0.5 * m)        # ear fin
+259:         hb.capsule(np.array([2.5, 0, 4.7]) * m, np.array([12.0, 0, 3.4]) * m, 1.3 * m, 0.9 * m, 0.8 * m)    # crest
+260:         hb.capsule(np.array([10.5, 0, -3.6]) * m, np.array([22.5, 0, -3.1]) * m, 2.1 * m, 1.6 * m, 0, scale=(1, 1.6, 0.6), sub=True)
+261:         # eye tunnel (see-through 'glowing' almond eye)
+262:         hb.capsule(np.array([11.4, -8, 1.9]) * m, np.array([11.4, 8, 1.9]) * m, 0.80 * m, 0.80 * m, 0, scale=(2.0, 1, 1), sub=True)
+263:         for sy in (-1, 1):
+264:             hb.capsule(np.array([23.6, 1.3 * sy, 1.6]) * m, np.array([25.5, 2.2 * sy, 2.0]) * m, 0.42 * m, 0.42 * m, 0, sub=True)
+265:         # upper teeth
+266:         for sy in (-1, 1):
+267:             for i, x in enumerate(np.linspace(11.5, 21.3, 8)):
+268:                 y = (2.55 - 0.75 * i / 7) * sy
+269:                 ln = (1.5 + 0.5 * np.sin(i * 1.9) ** 2) * m
+270:                 if i == 6: ln = 3.3 * m
+271:                 hb.capsule(np.array([x, y, -1.5]) * m, np.array([x + 0.25, y, -1.5]) * m - np.array([0, 0, ln]), 0.48 * m, 0.03 * m)
+272:         # horns (antlers)
+273:         for sy in (-1, 1):
+274:             main = np.array([[2.5, 2.6 * sy, 4.0], [-1.6, 4.0 * sy, 9.0], [-6.0, 5.2 * sy, 13.4], [-11.2, 5.8 * sy, 16.8], [-16.0, 5.0 * sy, 21.2]]) * m
+275:             hb.chain(catmull_rom(main, 4), np.interp(np.linspace(0, 1, 17), [0, 0.3, 0.6, 0.85, 1], [1.25, 1.0, 0.8, 0.5, 0.10]) * m, 0.3 * m)
+276:             t1 = np.array([[-6.0, 5.2 * sy, 13.4], [-5.6, 6.9 * sy, 17.6], [-3.6, 7.6 * sy, 21.2]]) * m
+277:             hb.chain(catmull_rom(t1, 4), np.linspace(0.62, 0.07, 9) * m, 0.3 * m)
+278:             t2 = np.array([[-1.6, 4.0 * sy, 9
+... [digest truncated at 8.2 KB]

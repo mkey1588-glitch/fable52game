@@ -1,0 +1,177 @@
+=== CODE DIGEST: unsung-vale-open-world-rpg ===
+Files: 13 | Total Bytes: 17300903 (16895.4 KB) | Lines: 7983 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=58, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.9KB), assets/index-CrElAO1k.css (34.0KB), assets/index-vWtKEg3m.js (1318.6KB), assets/josefin-sans-latin-ext-wght-normal-D7uTKLaj.woff2 (20.8KB), assets/josefin-sans-latin-wght-normal-Y7p7x_b-.woff2 (27.9KB), assets/josefin-sans-vietnamese-wght-normal-PFa5PiBn.woff2 (8.4KB), assets/jost-cyrillic-wght-normal-CjwCQKo9.woff2 (9.9KB), assets/jost-latin-ext-wght-normal-BDUtSsKd.woff2 (16.7KB), assets/jost-latin-wght-normal-ObQm3Zd1.woff2 (26.0KB), models/hero.glb (1613.4KB), world/core_h.bin (6495.3KB), world/region_h.bin (7321.6KB), world/world.json (0.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 7923 readable lines]
+--- [index.html <script #1>] (12 lines, skipped 0 minified lines) ---
+1: 
+2:       // If the world cannot be built, say so instead of waiting for ever.
+3:       (function () {
+4:         var fail = function (e) {
+5:           var b = document.getElementById('boot'), p = b && b.querySelector('p');
+6:           if (!p || b.classList.contains('gone')) return;
+7:           var why = e.reason || e.error || e;
+8:           p.textContent = 'The Vale could not be loaded (' + ((why && why.message) || 'unknown error') + '). Reload the page to try again.';
+9:         };
+10:         addEventListener('error', fail); addEventListener('unhandledrejection', fail);
+11:       })();
+12:     
+--- [assets/index-vWtKEg3m.js] (7951 lines, skipped 42 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,ka=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,alphamap_fragment:`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,alphamap_pars_fragment:`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,alphatest_fragment:`#ifdef USE_ALPHATEST
+47: 	#ifdef ALPHA_TO_COVERAGE
+48: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+49: 	if ( diffuseColor.a == 0.0 ) discard;
+50: 	#else
+51: 	if ( diffuseColor.a < alphaTest ) discard;
+52: 	#endif
+53: #endif`,alphatest_pars_fragment:`#ifdef USE_ALPHATEST
+[Slice lines 3327..3392 of 7923 readable lines]
+3316: }`,meshphong_vert:`#define PHONG
+3317: varying vec3 vViewPosition;
+3318: #include <common>
+3319: #include <batching_pars_vertex>
+3320: #include <uv_pars_vertex>
+3321: #include <displacementmap_pars_vertex>
+3322: #include <envmap_pars_vertex>
+3323: #include <color_pars_vertex>
+3324: #include <fog_pars_vertex>
+3325: #include <normal_pars_vertex>
+3326: #include <morphtarget_pars_vertex>
+3327: #include <skinning_pars_vertex>
+3328: #include <shadowmap_pars_vertex>
+3329: #include <logdepthbuf_pars_vertex>
+3330: #include <clipping_planes_pars_vertex>
+3331: void main() {
+3332: 	#include <uv_vertex>
+3333: 	#include <color_vertex>
+3334: 	#include <morphcolor_vertex>
+3335: 	#include <batching_vertex>
+3336: 	#include <beginnormal_vertex>
+3337: 	#include <morphinstance_vertex>
+3338: 	#include <morphnormal_vertex>
+3339: 	#include <skinbase_vertex>
+3340: 	#include <skinnormal_vertex>
+3341: 	#include <defaultnormal_vertex>
+3342: 	#include <normal_vertex>
+3343: 	#include <begin_vertex>
+3344: 	#include <morphtarget_vertex>
+3345: 	#include <skinning_vertex>
+3346: 	#include <displacementmap_vertex>
+3347: 	#include <project_vertex>
+3348: 	#include <logdepthbuf_vertex>
+3349: 	#include <clipping_planes_vertex>
+3350: 	vViewPosition = - mvPosition.xyz;
+3351: 	#include <worldpos_vertex>
+3352: 	#include <envmap_vertex>
+3353: 	#include <shadowmap_vertex>
+3354: 	#include <fog_vertex>
+3355: }`,meshphong_frag:`#define PHONG
+3356: uniform vec3 diffuse;
+3357: uniform vec3 emissive;
+3358: uniform vec3 specular;
+3359: uniform float shininess;
+3360: uniform float opacity;
+3361: #include <common>
+3362: #include <dithering_pars_fragment>
+3363: #include <color_pars_fragment>
+3364: #include <uv_pars_fragment>
+3365: #include <map_pars_fragment>
+3366: #include <alphamap_pars_fragment>
+3367: #include <alphatest_pars_fragment>
+3368: #include <alphahash_pars_fragment>
+3369: #include <aomap_pars_fragment>
+3370: #include <lightmap_pars_fragment>
+3371: #include <emissivemap_pars_fragment>
+3372: #include <envmap_common_pars_fragment>
+3373: #include <envmap_pars_fragment>
+3374: #include <envmap_physical_pars_fragment>
+3375: #include <fog_pars_fragment>
+3376: #include <bsdfs>
+3377: #include <lights_pars_begin>
+3378: #include <normal_pars_fragment>
+3379: #include <lights_phong_pars_fragment>
+3380: #include <shadowmap_pars_fragment>
+[Slice lines 7858..7923 of 7923 readable lines]
+7886: uniform sampler2D uLinDepth;
+7887: uniform mat4 uProjJ;
+7888: uniform vec2 uResolution;
+7889: uniform float uFrame;
+7890: uniform vec4 uPlazas[12];
+7891: in vec3 vWorld;
+7892: void main() {
+7893:   vec2 suv = gl_FragCoord.xy / uResolution;
+7894:   vec3 toCam = cameraPosition - vWorld;
+7895:   float dist = length(toCam);
+7896:   vec3 V = toCam / dist;
+7897:   float fade = 1.0 - smoothstep(50.0, 80.0, dist);
+7898:   if (fade <= 0.0 || V.y <= 0.02) discard;
+7899: 
+7900:   // The inlaid marble is polished; the flagstones around it are only worn smooth.
+7901:   float polished = 0.0;
+7902:   for (int i = 0; i < 12; i++) {
+7903:     float R = uPlazas[i].z;
+7904:     vec2 d = vWorld.xz - uPlazas[i].xy;
+7905:     float r = length(d) / max(R, 1e-3);
+7906:     if (R <= 0.0 || r > 1.0) continue;
+7907:     float n = uPlazas[i].w, a = atan(d.y, d.x);
+7908:     float t1 = abs(fract(a * n / TAU) - 0.5) * 2.0, t2 = abs(fract(a * n / TAU + 0.5) - 0.5) * 2.0;
+7909:     float s1 = 0.6 * mix(1.0, 0.36, pow(t1, 0.8)), s2 = 0.41 * mix(1.0, 0.45, pow(t2, 0.8));
+7910:     polished = max(polished, max(max(step(r, s1), step(r, s2)), max(step(0.655, r) * step(r, 0.7), step(0.87, r) * step(r, 0.985))));
+7911:   }
+7912:   float gloss = mix(0.42, 1.0, polished);
+7913: 
+7914:   // A slightly different mirror every frame: the anti-aliasing blends them into the soft
+7915:   // reflection of a honed surface rather than a wet one.
+7916:   vec2 rn = vec2(ign(gl_FragCoord.xy + uFrame * 5.588), ign(gl_FragCoord.yx + uFrame * 3.17 + 19.0)) - 0.5;
+7917:   float spread = mix(0.12, 0.04, polished);
+7918:   vec3 N = normalize(vec3(rn.x * spread, 1.0, rn.y * spread));
+7919:   vec3 R = reflect(-V, N);
+7920:   R.y = abs(R.y);
+7921:   float F = min(0.04 + 0.96 * pow(1.0 - saturate(V.y),
+... [digest truncated at 8.2 KB]

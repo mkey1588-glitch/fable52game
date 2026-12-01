@@ -1,0 +1,153 @@
+=== CODE DIGEST: mall-action-opus ===
+Files: 11 | Total Bytes: 661497 (646.0 KB) | Lines: 1257 | Minified: true
+Engines: PixiJS, WebGPU, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=true
+File Tree (top 25): index.html (0.6KB), assets/browserAll-BUrAqCjz.js (42.3KB), assets/BufferResource-BHN8BVrz.js (10.9KB), assets/CanvasPool-sINGrLHV.js (1.8KB), assets/CanvasRenderer-Bifiwv8m.js (18.0KB), assets/canvasUtils-BtqNGGVO.js (5.7KB), assets/index-DI0qpooM.js (379.2KB), assets/RenderTargetSystem-Ceu8kR_R.js (53.0KB), assets/WebGLRenderer-ClKK_2rY.js (70.9KB), assets/WebGPURenderer-BipU79km.js (47.7KB), assets/webworkerAll-CQ0qgGnA.js (15.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 963 readable lines]
+--- [index.html] (19 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1" />
+6:   <title>Mall Action</title>
+7:   <link rel="icon" href="data:," />
+8:   <style>
+9:     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+10:     #app { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; color: #fff; font: 16px monospace; }
+11:     canvas { image-rendering: pixelated; display: block; }
+12:   </style>
+13:   <script type="module" crossorigin src="./assets/index-DI0qpooM.js"></script>
+14: </head>
+15: <body>
+16:   <div id="app"></div>
+17: </body>
+18: </html>
+19: 
+--- [assets/browserAll-BUrAqCjz.js] (15 lines, skipped 2 minified lines) ---
+2:                         color: transparent;
+3:                         pointer-events: none;
+4:                         padding: 0;
+5:                         margin: 0;
+6:                         border: 0;
+7:                         outline: 0;
+8:                         background: transparent;
+9:                         box-sizing: border-box;
+10:                         user-select: none;
+11:                         -webkit-user-select: none;
+12:                         -moz-user-select: none;
+13:                         -ms-user-select: none;
+15: 
+--- [assets/BufferResource-BHN8BVrz.js] (196 lines, skipped 1 minified lines) ---
+1: import{w as _,a as g,b as c,u as U,B as y,c as l,E as I,e as m}from"./index-DI0qpooM.js";const h={name:"local-uniform-bit",vertex:{header:`
+2: 
+3:             struct LocalUniforms {
+4:                 uTransformMatrix:mat3x3<f32>,
+5:                 uColor:vec4<f32>,
+6:                 uRound:f32,
+7:             }
+8: 
+9:             @group(1) @binding(0) var<uniform> localUniforms : LocalUniforms;
+10:         `,main:`
+11:             vColor *= localUniforms.uColor;
+12:             modelMatrix *= localUniforms.uTransformMatrix;
+13:         `,end:`
+14:             if(localUniforms.uRound == 1)
+15:             {
+16:                 vPosition = vec4(roundPixels(vPosition.xy, globalUniforms.uResolution), vPosition.zw);
+17:             }
+18:         `}},E={...h,vertex:{...h.vertex,header:h.vertex.header.replace("group(1)","group(2)")}},B={name:"local-uniform-bit",vertex:{header:`
+19: 
+20:             uniform mat3 uTransformMatrix;
+21:             uniform vec4 uColor;
+22:             uniform float uRound;
+23:         `,main:`
+24:             vColor *= uColor;
+25:             modelMatrix = uTransformMatrix;
+26:         `,end:`
+27:             if(uRound == 1.)
+28:             {
+29:                 gl_Position.xy = roundPixels(gl_Position.xy, uResolution);
+30:             }
+[Slice lines 404..469 of 963 readable lines]
+171:             uResolution: vec2<f32>,
+172:         }
+173: 
+174:         @group(0) @binding(0) var<uniform> globalUniforms : GlobalUniforms;
+175:         `}},ff={name:"global-uniforms-bit",vertex:{header:`
+176:           uniform mat3 uProjectionMatrix;
+177:           uniform mat3 uWorldTransformMatrix;
+178:           uniform vec4 uWorldColorAlpha;
+179:           uniform vec2 uResolution;
+180:         `}};function pf({bits:e,name:t}){const s=nf({template:{fragment:hf,vertex:lf},bits:[df,...e]});return ss.from({name:t,vertex:{source:s.vertex,entryPoint:"main"},fragment:{source:s.fragment,entryPoint:"main"}})}function mf({bits:e,name:t}){return new $i({name:t,...of({template:{vertex:cf,fragment:uf},bits:[ff,...e]})})}const gf={name:"color-bit",vertex:{header:`
+181:             @in aColor: vec4<f32>;
+182:         `,main:`
+183:             vColor *= vec4<f32>(aColor.rgb * aColor.a, aColor.a);
+184:         `}},yf={name:"color-bit",vertex:{header:`
+185:             in vec4 aColor;
+186:         `,main:`
+187:             vColor *= vec4(aColor.rgb * aColor.a, aColor.a);
+188:         `}},Cr={};function xf(e){const t=[];if(e===1)t.push("@group(1) @binding(0) var textureSource1: texture_2d<f32>;"),t.push("@group(1) @binding(1) var textureSampler1: sampler;");else{let s=0;for(let i=0;i<e;i++)t.push(`@group(1) @binding(${s++}) var textureSource${i+1}: texture_2d<f32>;`),t.push(`@group(1) @binding(${s++}) var textureSampler${i+1}: sampler;`)}return t.join(`
+189: `)}function bf(e){const t=[];if(e===1)t.push("outColor = textureSampleGrad(textureSource1, textureSampler1, vUV, uvDx, uvDy);");else{t.push("switch vTextureId {");for(let s=0;s<e;s++)s===e-1?t.push("  default:{"):t.push(`  case ${s}:{`),t.push(`      outColor = textureSampleGrad(textureSource${s+1}, textureSampler${s+1}, vUV, uvDx, uvDy);`),t.push("      break;}");t.push("}")}return t.join(`
+190: `)}function _f(e){return Cr[e]||(Cr[e]={name:"texture-batch-bit",vertex:{header:`
+191:                 @in aTextureIdAndRound: vec2<u32>;
+192:                 @out @interpolate(flat) vTextureId : u32;
+193:             `,main:`
+194:                 vTextureId = aTextureIdAndRound.y;
+195:             `,end:`
+196:                 if(aTextureIdAndRound.x == 1)
+197:                 {
+198:                     vPosition = vec4<f32>(roundPixels(vPosition.xy, globalUniforms.uResolution), vPosition.zw);
+199:                 }
+200:             `},fragment:{header:`
+201:                 @in @interpolate(flat) vTextureId: u32;
+202: 
+203:                 ${xf(e)}
+204:             `,main:`
+205:                 var uvDx = dpdx(vUV);
+206:                 var uvDy = dpdy(vUV);
+207: 
+208:                 ${bf(e)}
+209:             `}}),Cr[e]}const Sr={};function wf(e){const t=[];for(let s=0;s<e;s++)s>0&&t.push("else"),s<e-1&&t.push(`if(vTextureId < ${s}.5)`),t.push("{"),t.push(`	outColor = texture(uTextures[${s}], vUV);`),t.push("}");return t.join(`
+210: `)}function Cf(e){return Sr[e]||(Sr[e]={name:"texture-batch-bit",vertex:{header:`
+211:                 in vec2 aTextureIdAndRound;
+212:                 out float vTextureId;
+213: 
+214:             `,main:`
+215:                 vTextureId = aTextureIdAndRound.y;
+216:             `,end:`
+217:                 if(aTextureIdAndRound.x == 1.)
+218:                 {
+219:                     gl_Position.xy = roundPixels(gl_Position.xy, uResolution);
+220:                 }
+221:             `},fragment:{header:`
+222:                 in float vTextureId;
+223: 
+224:                 uniform sampler2D uTextures[${e}];
+225: 
+226:             `,main:`
+227: 
+228:                 ${wf(e)}
+229:             `}}),Sr[e]}const Sf={name:"round-pixels-bit",vertex:{header:`
+230:             fn roundPixels(position: vec2<f32>, targetSize: vec2<f32>) -> vec2<f32>
+231:             {
+232:                 return (floor(((position * 0.5 + 0.5) * targetSize) + 0.5) / targetSize) * 2.0 - 1.0;
+233:             }
+234:         `}},Tf={name:"round-pixels-bit",vertex:{header:`
+235:             vec2 roundPixels(vec2 position, vec2 targetSize)
+[Slice lines 898..963 of 963 readable lines]
+119: {
+120:     return aPosition * (gfu.uOutputFrame.zw * gfu.uInputSize.zw);
+121: }
+122: 
+123: fn globalTextureCoord( aPosition:vec2<f32> ) -> vec2<f32>
+124: {
+125:   return  (aPosition.xy / gfu.uGlobalFrame.zw) + (gfu.uGlobalFrame.xy / gfu.uGlobalFrame.zw);
+126: }
+127: 
+128: fn getFilterCoord(aPosition:vec2<f32> ) -> vec2<f32>
+129: {
+130:   
+... [digest truncated at 8.2 KB]

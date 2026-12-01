@@ -1,0 +1,137 @@
+=== CODE DIGEST: dustfall ===
+Files: 36 | Total Bytes: 13608552 (13289.6 KB) | Lines: 4338 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=57, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.3KB), __origin__/https:/dustfalls.netlify.app/04ee617d-213a-40e2-bf2e-9147bfa6ea7f (50.5KB), __origin__/https:/dustfalls.netlify.app/14f67b5b-9fe8-4d87-b175-4220c45217df (8.7KB), __origin__/https:/dustfalls.netlify.app/1c5ea822-f7df-4da6-80d9-64f62c32d48c (20.9KB), __origin__/https:/dustfalls.netlify.app/4d8e013c-aa7f-419f-9c29-7ac36ab5e3da (50.5KB), __origin__/https:/dustfalls.netlify.app/6ca8f49e-eaef-4d3f-b7eb-b503253d1ce1 (33.0KB), __origin__/https:/dustfalls.netlify.app/6d202bda-e59a-4a44-a223-35c7cbc98e47 (20.9KB), __origin__/https:/dustfalls.netlify.app/79144534-3e9f-4430-bb62-fb8917786325 (41.0KB), __origin__/https:/dustfalls.netlify.app/bd35d335-d567-4a90-a186-faa0390807d2 (11.4KB), __origin__/https:/dustfalls.netlify.app/be624160-1515-480c-b5f3-745c2fba3bc3 (8.7KB), __origin__/https:/dustfalls.netlify.app/d678fc99-47a8-40ca-b3de-162ae86bae2b (35.3KB), __origin__/https:/dustfalls.netlify.app/da41f46f-f547-4c5e-b42e-820176c5646e (20.9KB), __origin__/https:/dustfalls.netlify.app/dc8d848b-9271-43c7-8852-6056a34328be (11.4KB), __origin__/https:/dustfalls.netlify.app/e94feba8-f5e7-4a8a-9d71-5607751647e5 (12.2KB), __origin__/https:/dustfalls.netlify.app/f0a5cff7-25ad-4ce4-8189-801e6f6e7ee6 (50.5KB), .netlify/scripts/hud (35.5KB), assets/bush_common.glb (124.2KB), assets/commontree_5.glb (305.4KB), assets/cow.glb (323.5KB), assets/fern_1.glb (63.3KB), assets/flower_3_group.glb (121.3KB), assets/horse.glb (287.6KB), assets/human.glb (6514.8KB), assets/index-Da3mDYhM.js (785.9KB), assets/index-Ddq5_aul.css (11.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4324 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8">
+5: <!-- This site is hosted on Netlify. Anyone can build and deploy a site
+6:      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=62167241-8af6-4db5-8ef4-32fdc574d7b6
+7:      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+8:   <meta name="viewport" content="width=device-width,initial-scale=1">
+9:   <title>Dustfall</title>
+10:   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d1410'/%3E%3Cpath d='M16 4l3.5 8.2 8.9.7-6.8 5.8 2.1 8.7L16 22.7 8.3 27.4l2.1-8.7-6.8-5.8 8.9-.7z' fill='%23e0a526'/%3E%3C/svg%3E">
+11:   <script type="module" crossorigin src="/assets/index-Da3mDYhM.js"></script>
+12:   <link rel="stylesheet" crossorigin href="/assets/index-Ddq5_aul.css">
+13: </head>
+14: <body>
+15:   <canvas id="c"></canvas>
+16:   <div id="ui"></div>
+17:   <div id="loading"><div>DUSTFALL</div><span>Saddling up…</span><b><i></i></b></div>
+18: </body>
+19: </html>
+20: <script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="62167241-8af6-4db5-8ef4-32fdc574d7b6" data-app-host="app.netlify.com" data-account-tier="free"></script>
+21: 
+--- [assets/index-Da3mDYhM.js] (4315 lines, skipped 14 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Yo=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,alphamap_fragment:`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,alphamap_pars_fragment:`#ifdef USE_ALPHAMAP
+[Slice lines 1816..1881 of 4324 readable lines]
+1796: }
+1797: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1798: 	return ( viewZ + near ) / ( near - far );
+1799: }
+1800: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1801: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1802: 	
+1803: 		return depth * ( far - near ) - far;
+1804: 	#else
+1805: 		return depth * ( near - far ) - near;
+1806: 	#endif
+1807: }
+1808: float viewZToPerspectiveDepth( const in float viewZ, const in float near, const in float far ) {
+1809: 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
+1810: }
+1811: float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1812: 	
+1813: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1814: 		return ( near * far ) / ( ( near - far ) * depth - near );
+1815: 	#else
+1816: 		return ( near * far ) / ( ( far - near ) * depth - far );
+1817: 	#endif
+1818: }`,premultiplied_alpha_fragment:`#ifdef PREMULTIPLIED_ALPHA
+1819: 	gl_FragColor.rgb *= gl_FragColor.a;
+1820: #endif`,project_vertex:`vec4 mvPosition = vec4( transformed, 1.0 );
+1821: #ifdef USE_BATCHING
+1822: 	mvPosition = batchingMatrix * mvPosition;
+1823: #endif
+1824: #ifdef USE_INSTANCING
+1825: 	mvPosition = instanceMatrix * mvPosition;
+1826: #endif
+1827: mvPosition = modelViewMatrix * mvPosition;
+1828: gl_Position = projectionMatrix * mvPosition;`,dithering_fragment:`#ifdef DITHERING
+1829: 	gl_FragColor.rgb = dithering( gl_FragColor.rgb );
+1830: #endif`,dithering_pars_fragment:`#ifdef DITHERING
+1831: 	vec3 dithering( vec3 color ) {
+1832: 		float grid_position = rand( gl_FragCoord.xy );
+1833: 		vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );
+1834: 		dither_shift_RGB = mix( 2.0 * dither_shift_RGB, -2.0 * dither_shift_RGB, grid_position );
+1835: 		return color + dither_shift_RGB;
+1836: 	}
+1837: #endif`,roughnessmap_fragment:`float roughnessFactor = roughness;
+1838: #ifdef USE_ROUGHNESSMAP
+1839: 	vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+1840: 	roughnessFactor *= texelRoughness.g;
+1841: #endif`,roughnessmap_pars_fragment:`#ifdef USE_ROUGHNESSMAP
+1842: 	uniform sampler2D roughnessMap;
+1843: #endif`,shadowmap_pars_fragment:`#if NUM_SPOT_LIGHT_COORDS > 0
+1844: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+1845: #endif
+1846: #if NUM_SPOT_LIGHT_MAPS > 0
+1847: 	uniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];
+1848: #endif
+1849: #ifdef USE_SHADOWMAP
+1850: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+1851: 		#define SUN_LIGHT_CASCADES 2
+1852: 		#if defined( SHADOWMAP_TYPE_PCF )
+1853: 			uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1854: 		#else
+1855: 			uniform sampler2D sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1856: 		#endif
+1857: 		uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * SUN_LIG
+... [digest truncated at 8.2 KB]

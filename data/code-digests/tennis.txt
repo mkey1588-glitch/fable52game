@@ -1,0 +1,102 @@
+=== CODE DIGEST: tennis ===
+Files: 24 | Total Bytes: 3635099 (3549.9 KB) | Lines: 3954 | Minified: false
+Engines: WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (4.8KB), game.css (0.4KB), js/audio.js (11.2KB), js/court.js (8.2KB), js/desk.js (13.8KB), js/gl.js (3.0KB), js/m4.js (4.2KB), js/render.js (18.6KB), js/shaders.js (18.1KB), js/show.js (49.9KB), main.js (9.1KB), media/audio/boom.mp3 (71.7KB), media/audio/hits.mp3 (189.2KB), media/audio/music-main.mp3 (2551.7KB), media/audio/say-punch.mp3 (48.2KB), media/audio/shing.mp3 (36.2KB), media/audio/smash.mp3 (71.7KB), media/audio/whoosh.mp3 (36.2KB), media/fist.bin (351.6KB), record.js (7.7KB), sfp.svg (26.3KB), shell.css (9.2KB), shell.js (3.9KB), wordmark.svg (5.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: const rand = (a, b) => a + Math.random() * (b - a);
+8: const FIRST = ['say-punch', 'shing', 'boom', 'smash', 'whoosh', 'hits', 'music-main'];
+9: const REST = ['say-hyper', 'say-far', 'music-trip', 'say-surf', 'say-start', 'startup', 'error', 'music-midi', 'say-multiball', 'say-ultr
+10: const MUSIC = 0.5;        // how loud the tunes are, against the sounds at 1
+14: function cuts(buffer, { floor = 0.08, rise = 3, gap = 0.12, most = 0.3 } = {}) {
+37: export class Sound {
+7: function fold(p, v, t, lim) {
+14: export class Court {
+47:         const b = {
+5: const GREY = '#c0c0c0', SHADE = '#808080', LIGHT = '#dfdfdf', NAVY = '#000080', TEAL = '#008080';
+6: const FONT = '11px Tahoma, "MS Sans Serif", Geneva, Arial, sans-serif', BOLD = `bold ${FONT}`;
+7: const MONO = '13px Menlo, Consolas, "Lucida Console", "DejaVu Sans Mono", monospace', SMALL = '10px Menlo, Consolas, "Lucida Console", "D
+10: const STROKES = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'];
+12: const sheet = (w, h) => {
+20: function pixels(w, h, at) {
+34: export function createDesk() {
+41:     function text(g, str, x, y, colour = '#000', font = FONT) {
+63:     function box(g, x, y, w, h, style = 'up', fill = GREY) {
+73:     function win(g, x, y, w, h, title, active = true) {
+93:     function disc(r, turn) {
+113:     function face(mood) {
+137:     function counter(g, x, y, value) {
+141:             const bar = (i, bx, by, w, h) => { g.fillStyle = on[i] === '1' ? '#f00' : '#500'; g.fillRect(ox + bx, oy + by, w, h); };
+147:     const ICONS = [
+166:     const stop = () => (bits.stop ??= pixels(32, 32, (x, y) => {
+175:     function bat(g, right, y, h, mine) {
+186:     function dialog(g, d, n) {
+198:     function taskbar(g, d) {
+216:     function blue(g) {
+236:     function paint(d, w, h) {
+8: export function compile(gl, vs, fs) {
+10:     const shader = (type, src) => {
+21:     const cache = {};
+25:     function check() {
+42:     const p = {
+71: export async function built(gl) {
+3: export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+4: export const mix = (a, b, t) => a + (b - a) * t;
+5: export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+6: export const rand = (a, b) => a + Math.random() * (b - a);
+9: export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+10: export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+11: export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+12: export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+13: export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1962 readable lines]
+--- [index.html] (60 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6: <title>Tennis</title>
+7: <!-- The link preview. One line, the same in both descriptions. Make og.jpg with bin/og. -->
+8: <meta name="description" content="I asked Fable 5.2, the world's most advanced AI, to make a game. You won't BELIEVE what happened next! (Pong. Honestly, that's all it did.)">
+9: <meta property="og:title" content="Tennis">
+10: <meta property="og:description" content="I asked Fable 5.2, the world's most advanced AI, to make a game. You won't BELIEVE what happened next! (Pong. Honestly, that's all it did.)">
+11: <meta property="og:type" content="website">
+12: <meta property="og:url" content="https://tennis.sixfingerpunch.com/">
+13: <meta property="og:image" content="https://tennis.sixfingerpunch.com/og.jpg">
+14: <meta property="og:image:width" content="1200">
+15: <meta property="og:image:height" content="630">
+16: <meta name="twitter:card" content="summary_large_image">
+17: <meta name="theme-color" content="#2a2a2f">
+18: <link rel="icon" href="/sfp.svg" type="image/svg+xml">
+19: <link rel="preconnect" href="https://fonts.googleapis.com">
+20: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+21: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&display=swap">
+22: <link rel="stylesheet" href="/shell.css">
+23: <link rel="stylesheet" href="/game.css">
+24: <!-- Fathom analytics, one site for all of sixfingerpunch.com. It only counts on the live domain. -->
+25: <script src="https://cdn.usefathom.com/script.js" data-site="KJMGTPJG" data-included-domains="tennis.sixfingerpunch.com" defer></script>
+26: </head>
+27: <body>
+28: <div id="loader"><div class="mark"><img src="/sfp.svg" alt=""></div><div class="hazard"><i></i></div></div>
+29: <!-- Streamline Sharp Solid. Add more from the same set with the Streamline connector. -->
+30: <svg hidden>
+31:     <symbol id="i-again" viewBox="0 0 24 24"><path d="m17.9141 0.5 -2.4143 0 0 3 -3.0002 0C6.70062 3.5 1.99961 8.20101 1.99961 14c-0.00001 5.5228 4.47715 10 9.99999 10 5.5229 0 10 -4.4772 10 -10l-3 0c0 3.866 -3.134 7 -7 7 -3.86599 0 -7 -3.134 -6.99999 -7 0 -4.14214 3.35786 -7.5 7.49999 -7.5l3.0002 0 0 3 2.4143 0 4.5 -4.5 -4.5 -4.5Z"/></symbol>
+32:     <symbol id="i-sound" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M13.0001 2.99983V1.05664L11.4189 2.1861 4.67964 6.99983 2 6.99983H1v9.99997l1 0 2.67964 0 6.73926 4.8138 1.5812 1.1294V2.99983ZM20.75 12c0 -3.17564 -2.5744 -5.75 -5.75 -5.75v-2.5c4.5563 0 8.25 3.69365 8.25 8.25 0 4.5563 -3.6937 8.25 -8.25 8.25v-2.5c3.1756 0 5.75 -2.5744 5.75 -5.75ZM15 10.6709c0.7339 0 1.3289 0.5949 1.3289 1.3289 0 0.7339 -0.595 1.3288 -1.3289 1.3288v2.5c2.1146 0 3.8289 -1.7142 3.8289 -3.8288 0 -2.11466 -1.7143 -3.8289 -3.8289 -3.8289v2.5Z"/></symbol>
+33:     <symbol id="i-mute" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M0 1.41421 22.5859 24.0002l1.4143 -1.4143 -7 -6.9999V1.05672l-1.5813 1.12945 -6.73919 4.81374h-0.26559L1.41421 0 0 1.41421ZM5.00008 15.9999V9.27767L17.0002 21.2778v1.6653l-1.5813 -1.1295 -6.73919 -4.8137 -2.67963 0 -1 0v-1Z"/></symbol>
+34:     <symbol id="i-done" viewBox="0 0 24 24"><path d="M23.7722 4.24328 9.27164 22.5045l-9.028476 -9.096L3.0821 10.5906l5.85677 5.9006L20.6397 1.75586l3.1325 2.48742Z"/></symbol>
+35:     <symbol id="i-failed" viewBox="0 0 24 24"><path d="M9.17172 12.0002 0.585938 20.5859l2.828422 2.8285 8.58584 -8.5858 8.5857 8.5858 2.8285 -2.8285 -8.5858 -8.5857 8.5858 -8.58584L20.5859 0.585938 12.0002 9.17172 3.41436 0.585938 0.585938 3.41436 9.17172 12.0002Z"/></symbol>
+36: </svg>
+37: <canvas id="view"></canvas>
+38: <p id="sorry" hidden>Needs WebGL2</p>
+39: <a id="badge" href="https://sixfingerpunch.com" aria-label="Six Finger Punch"><img src="/sfp.svg" alt=""></a>
+40: <nav id="bar" class="frame">
+41:     <button id="again" class="icon" aria-label="Again" title="Again"><svg><use href="#i-again"/></svg></button>
+42:     <button id="mute" class="icon gap" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+43: </nav>
+44: <div id="volume" class="frame menu" hidden><input type="range" min="0" max="1" step="0.01" aria-label="Volume"></div>
+45: <div id="about" hid
+... [digest truncated at 8.2 KB]

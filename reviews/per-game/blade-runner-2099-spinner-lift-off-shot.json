@@ -1,0 +1,43 @@
+{
+  "slug": "blade-runner-2099-spinner-lift-off-shot",
+  "title": "Blade Runner 2099 spinner lift-off shot",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": ["Blender Python (Unmirrored)", "Houdini Pyro (Unmirrored)"],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "镜像拉取超时（45秒无响应）且原作系Blender/Houdini离线VFX管线，本地完全不可用。",
+  "codeReview": {
+    "architecture": "代码摘要与清单显示`manifest.status`为`unreachable`（`Timeout after 45000ms`），本地`games/blade-runner-2099-spinner-lift-off-shot/`目录不存在，文件数`fileCount`为0、字节数与代码行数为0。根据目录元数据描述，原GitHub仓库`apekshik/blade-runner-2099-spinner`为Blender Python建模、Houdini Pyro流体烟雾解算、合成脚本与七层实录声音组成的离线VFX影视管线，并非浏览器WebGL应用。",
+    "strengths": [
+      "元数据及代码摘要明确如实标注了`unreachable`超时原因，未虚构不可达仓库的内部实现"
+    ],
+    "issues": [
+      "GitHub数据源拉取在45秒后超时中断，本地无任何源码、文档或渲染成品可供静态审查",
+      "即使成功拉取源码，Blender与Houdini Pyro均属重型桌面离线CG软件栈，无法在标准HTML5/WebGL浏览器沙盒中直接运行"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为`broken`，FPS为0、`pixelDiffPct`为0、`isBlank`为true，无任何截图或有效请求。",
+    "visualAndHud": "因无本地文件与截图（`screenshots`为空），画面、构图及UI可读性均无法观测与评测。",
+    "gameplayAndFeel": "完全受阻于镜像拉取超时与离线VFX技术栈壁垒，不具备浏览器端播放或交互能力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "检查网络或以浅克隆（`git clone --depth 1`）重试拉取`apekshik/blade-runner-2099-spinner`仓库，确认代码体积与大文件资产分布",
+      "在离线管线项目中附带成片MP4/WebM及静帧预览页`index.html`，避免评测器访问时直接空目录报错"
+    ],
+    "midTermP1": [
+      "将飞行车Spinner核心模型导出为优化后的glTF/GLB，结合Three.js体积光与粒子喷流Shader搭建轻量化Web展示页"
+    ],
+    "longTermP2": [
+      "面向WebGPU探索实时稀疏体素烟雾（Pyro近似）与赛博朋克雨夜反射管线，让离线电影镜头转为可交互的浏览器实时Demo"
+    ]
+  }
+}

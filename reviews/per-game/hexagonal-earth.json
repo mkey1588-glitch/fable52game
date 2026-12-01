@@ -1,0 +1,52 @@
+{
+  "slug": "hexagonal-earth",
+  "title": "Hexagonal Earth",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebGL",
+    "Canvas 2D",
+    "ES Modules",
+    "GLSL"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.0,
+    "codeQuality": 8.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "几何投影与GPU浮雕着色极具匠心的六边形地球沙盘，但本地因远程瓦片CORS拦截未能显图。",
+  "codeReview": {
+    "architecture": "未压缩纯原生 ES 模块架构，共 112 个文件（总计 6,501,292 字节，18,015 行）。入口 boot.mjs 按路径与参数路由至等轴测像素微缩地图（diorama-home.mjs + splat-map.mjs，1,139 行）、原始数据视图（abstract-home.mjs）及经典多面体投影系统（app.mjs，1,570 行）。数学与渲染模块分工极细：diorama-pixel-pieces.mjs（42 行）严密编码菱形十二面体 4 大六边形块的邻接匹配（HOME、MATCH、join、netsWith、choose）；relief.mjs（367 行）构建多 Pass WebGL 浮雕管线，包含双通道浮点高度编码（heightFragment）、倍增步长地平线阴影扫描（horizonFragment）、山谷 AO 与河流雕刻（riverFieldGLSL）；diorama-home.mjs 还自建了点阵像素标题渲染器与面积尺度六边形角标（badge）。",
+    "strengths": [
+      "极高水准的图形学与制图数学实现：无需庞大第三方框架即手写出支持 6 种多面体/等面积投影、Tissot 变形圆、分形网格、地平线阴影与地标搜索的完整 WebGL/Canvas2D 引擎。",
+      "完善的工程防御与性能意识：具备 DPR 限制（displayPixelRatio）、ResizeObserver、visibilitychange 暂停、11 处 GPU 资源显式 dispose 释放及减弱动态（prefers-reduced-motion）兼容。"
+    ],
+    "issues": [
+      "远程资源强耦合导致本地 CORS 失败：asset-config.mjs 将底图与光照瓦片硬编码至 https://assets.hexagonal.earth/maps-...，在本地 127.0.0.1:3452 试玩时触发 9 条 CORS 拦截（No 'Access-Control-Allow-Origin' header），导致主画布地图纹理全失。",
+      "本地已镜像的 assets/diorama-italy/splat-world-v3 与 north-world.json 等资源未在经典视图瓦片失败时作为兜底渲染层启用。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测 59 FPS、pixelDiffPct 0.85%、nonBlankPct 100%，无页面异常或本地 404，但存在 9 条远程瓦片 CORS 请求失败的控制台报错。",
+    "visualAndHud": "01_initial.png 与 02_active.png 中，极简深青色衬线标题、右上角 Land（Arid↔Humid）与 Ocean（Gentle↔Rough）六边形气候图例、左下角投影图标与风格缩略图卡片、以及右下角缩放控制条（- 100% + Fit）与罗盘均渲染精致、层级清晰；02_active.png 还成功触发了实时经纬度读数（Lat 2.8680° · Lon 127.5136°）。唯独中央地球区域因 CORS 失败仅展示浅灰六边形底格与少数白色锚点，顶部居中显示 \"Some map detail could not load. Retry\" 提示框。",
+    "gameplayAndFeel": "面板交互（投影切换、样式预览、缩放平移、历史时间轴入口与坐标拾取）响应迅速、手势与按钮反馈细腻；但由于核心地形/生态瓦片未能加载，3D 像素微缩模型与色彩地貌的视觉震撼力在本地环境中未能兑现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 asset-config.mjs 中的远程瓦片域名改造为支持相对路径/本地镜像回退（或配置同源代理），彻底消除本地环境下的 CORS 瓦片加载错误。",
+      "当主底图瓦片加载失败时，自动降级绘制基础大陆轮廓矢量层或本地已缓存的粗粒度高程数据，避免画布呈现大面积空白底格。"
+    ],
+    "midTermP1": [
+      "为 /isometric/ 像素微缩地球入口增加更直观的模式切换引导，并确保本地预览默认能流畅切入本地缓存的 splat-world-v3 场景。",
+      "为“More options”中极为丰富的投影参数（如 Shape bias、Pyramid tip distance、Tissot 变形圆）增加预设故事卡片，降低地理学门外汉的探索门槛。"
+    ],
+    "longTermP2": [
+      "优化多 Pass 浮雕阴影（ReliefRenderer）在移动端的显存占用与帧率自适应策略，并完善矢量 PDF/超清海报离线导出流水线。"
+    ]
+  }
+}

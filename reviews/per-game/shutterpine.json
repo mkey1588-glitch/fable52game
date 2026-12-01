@@ -1,0 +1,57 @@
+{
+  "slug": "shutterpine",
+  "title": "SHUTTERPINE",
+  "categories": [
+    "explore",
+    "horror",
+    "narrative"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF / 3D Assets",
+    "GLSL Shaders"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "镜头冻结机制与林雾叙事氛围俱佳的暗夜悬疑探险，细节适配仍有提升空间。",
+  "codeReview": {
+    "architecture": "由 4 个核心构建文件组成（835.1 KB）：index.html、Vite 打包产物 assets/index-DOWngWOe.js（773.6 KB）、样式表 assets/index-DQe-wSjd.css（16.2 KB）与 GLTFLoader-CD-G1nNq.js（44.4 KB）。注：静态清单虽记录 ch0_trailhead.js 至 ch5_lastframe.js 六个路径在抓取时返回 404，但查验 index-DOWngWOe.js 第 4642 行证实 Vite 构建已将序章及全部五章脚本完整内联进 mp 映射表，运行时零缺漏。代码利用 BufferGeometryUtils 合并程序化多层圆锥松树与枯枝顶点色几何体（xd 函数），并通过 onBeforeCompile 注入风吹顶点摆动着色器（Cd）；设计了分章节的大气雾效、太阳方位与调色分级配置，支持双结局分支（Exposure / Let Go）、Pointer Lock 视角、胶卷相册及 localStorage 存档。",
+    "strengths": [
+      "程序化低多边形松林与动态风场着色器结合紧凑，770 余 KB 脚本内即囊括 25–40 分钟的完整 6 幕叙事剧本、触发器状态机、多天气系统与双结局演出。",
+      "核心对抗机制“只有胶片取景框能看见 Watcher、凝视定身、充电闪光弹击退”与“手电筒虽能照明却会吸引怪物”形成绝佳的风险博弈，且配置了完整的相册/日志与章节快速跳转（unlockAll）选项。",
+      "自带 visibilitychange 失焦自动处理、Pointer Lock 异常捕获以及多达 57 处的 dispose() 清理调用。"
+    ],
+    "issues": [
+      "静态分析检测出缺少全局 resize 事件响应、缺少 devicePixelRatio 上限钳位，且未检测到主循环 dt 步长钳位，高刷屏或窗口拉伸时容易出现视野比例失调或物理突变。",
+      "纯面向桌面键鼠（hasTouchSupport: false），重度依赖 Pointer Lock 与鼠标左右键协同（按住右键举相机、左键拍照），移动端完全无法游玩。",
+      "代码静态特征未检出标准 Web Audio 合成调用（hasAudioApi: false、hasMuteToggle: false），尽管标题界面标注“Best played with headphones”且设置菜单含音量滑块，但声音管线实现较为隐蔽或轻量化。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器试玩流畅运行，1280x720 主画布稳定在 61 FPS，非空白像素占比 70.97%，点击“NEW GAME”进入实景后画面变化率 diffPct 高达 95.33%；Console Error、Page Error 与本地 404 全部为 0。",
+    "visualAndHud": "01_initial.png 展示了极富独立心理恐怖气质的标题页面：冷蓝夜色迷雾松林中一条小径延伸向前，衬线标题“SHUTTERPINE”与斜体副标题极具电影海报感，左下角菜单清晰克制，右下角还预留了“EXPOSURE / LET GO”双结局收集徽章。点击进入后的 02_active.png 来到日暮余晖下的 Ashline 步道起点，低多边形双手端着复古相机（前景左下略微露出角色躯干边角），左侧停着失踪姐姐 June 的汽车，右侧木牌字迹清晰，左上角 OBJECTIVE 任务指引与顶部带键帽样式的操作提示气泡可读性极佳。",
+    "gameplayAndFeel": "节奏张弛有度，序章以日落探索与环境叙事建立代入感，后续章节逐步引入寻找保险丝、点燃营火取暖（含体力 STAMINA、光照与体温 WARMTH 状态管理）以及与 Watcher 周旋的压迫感。键盘 WASD + 鼠标灵敏度/FOV 可调，Space 跳过台词与 Tab 翻阅日记都很顺手，但缺少移动端适配与辅助准星自定义，新手在首次切换举镜与切手电时需略加适应。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 window resize 监听器以实时更新相机长宽比和 WebGLRenderer 尺寸，增加 Math.min(window.devicePixelRatio, 2) 限制与帧间隔 dt <= 0.1s 钳位。",
+      "优化章节切换淡入淡出时的文本叠加时序，避免序章开场说明文字在转场半透明层上短暂残留重影。"
+    ],
+    "midTermP1": [
+      "在 ALBUM 相册中开放“本地高清导出 PNG 拍立得相片”与拍照构图评分彩蛋，强化游戏独特的“胶片摄影”主题成就感。",
+      "进一步打磨空间音频反馈（脚步地面材质变化、风声随海拔增强、相机机械快门与电容回充电流声），提升“戴耳机游玩”的恐怖沉浸感。"
+    ],
+    "longTermP2": [
+      "增加手柄（Gamepad API）支持与简化的平板虚拟摇杆模式，拓宽非键鼠玩家受众。",
+      "扩展二周目隐藏胶卷支线与自由漫游拍照模式，提升 25–40 分钟主线通关后的重玩价值。"
+    ]
+  }
+}

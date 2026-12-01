@@ -1,0 +1,106 @@
+=== CODE DIGEST: kagami ===
+Files: 64 | Total Bytes: 33027372 (32253.3 KB) | Lines: 64173 | Minified: false
+Engines: Three.js (160), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.9KB), .gitignore (0.2KB), CONTRACT.md (16.4KB), dist/kagami.html (27503.0KB), docs/aura.jpg (307.6KB), docs/cross.jpg (312.1KB), docs/duel.jpg (336.6KB), docs/eyes.jpg (313.3KB), docs/shatter.jpg (368.6KB), docs/steps.jpg (371.2KB), docs/street.jpg (367.9KB), docs/swing.jpg (375.9KB), LICENSE (1.0KB), PROMPT.md (5.7KB), README.md (8.2KB), requirements.txt (0.3KB), src/anime/post.js (68.7KB), src/anime/README.md (7.2KB), src/city_mat.js (23.9KB), src/city_rain.js (10.0KB), src/city_tex.js (11.5KB), src/city.js (54.8KB), src/demo.js (2.4KB), src/direction/act1.js (28.7KB), src/direction/act2.js (34.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: export const ID = { SKY: 0, CHAR: 1, CHAR_FX: 2, PROP: 10, CREATURE: 20, FX: 90, PAINT: 100, CLOUD: 105, FOLIAGE: 110, GROUND: 115, WATER
+8: export const onTwos = (t) => Math.floor(t * 12 + 1e-6) / 12;     // characters: drawings every 1/12 s
+9: export const onThrees = (t) => Math.floor(t * 8 + 1e-6) / 8;     // effects: drawings every 1/8 s
+10: const C3 = (c) => new THREE.Color(c);
+13: export const AU = {
+32: export const LAYER = { MAIN_ONLY: 1, REFLECT_ONLY: 2 };   // main camera renders layers 0+1, reflection camera 0+2
+34: export function setLayer(obj, layer) { obj.traverse((o) => o.layers.set(layer)); return obj; }
+35: export function setKey({ dir, pos, color, tint } = {}) {
+42: export const NOISE = /* glsl */ `
+55: const GLOBAL_PARS = /* glsl */ `
+85: const MIRROR_PARS = /* glsl */ `
+122: const VERT = /* glsl */ `
+187: export const GLSL = { get NOISE() { return NOISE; }, get GLOBAL_PARS() { return GLOBAL_PARS; }, get MIRROR() { return MIRROR_PARS; } };
+188: export function animeShader(uniforms, fs, o = {}) { return mkMat(uniforms, fs, o); }
+189: function mkMat(uniforms, fs, o = {}) {
+200: const CEL_FS = /* glsl */ `
+269: function mirUniforms(o) {
+273: export function celMaterial(o = {}) {
+290: export function autoShade(base) {
+291:   const hsl = {}; C3(base).getHSL(hsl, THREE.SRGBColorSpace);
+297: const PAINT_MAT_FS = /* glsl */ `
+362: export function paintedMaterial(o = {}) {
+381: const FX_FS = /* glsl */ `
+387: export function fxMaterial(o = {}) {
+395: const MIRROR_MAT_FS = /* glsl */ `
+423: export function mirrorMaterial(o = {}) {
+435: const SKY_FS = /* glsl */ `
+482: export function skyDome(o = {}) {
+501: export function updateSky(mesh, o = {}) {
+520: const srgb2lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+521: const lin2srgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+523: export function invGrade(hex, look, mul = new THREE.Color(1, 1, 1), at = null) {   // at: screen uv of the subject (vignette)
+524:   const L = { ...LOOK_DEFAULTS, ...look };
+543: const CARD_FS = /* glsl */ `
+566: export function cardMaterial(o = {}) {
+580: export function cardInstances(mat, items, o = {}) {
+592: export function foliageItems(rng, clumps, o = {}) {
+610: function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+611: function dataTex(c) {
+614: const rgb = (v, g, b) => `rgb(${Math.round(THREE.MathUtils.clamp(v, 0, 1) * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
+615: function mulb(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7
+617: function blade(x, root, ctrl, tip, w0, v0, v1, hue) {
+632: function grassStrokes(x, rng, x0, w, h, n, near) {
+659: export function grassAtlas(o = {}) {
+669: export function bandAtlas(o = {}) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2880 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"./vendor/three.module.js"}}
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: if (new URLSearchParams(location.search).get('headless') === '1') document.body.classList.add('headless');
+--- [src/anime/post.js] (1154 lines, skipped 0 minified lines) ---
+1: // post.js - AnimePost: the anime look of the film (three r160, WebGL2).
+2: // Pass chain, Kuwahara paint and ink ideas adapted from "sunshower" (MIT License, Copyright (c) 2026 Beyond Dev).
+3: // Ids in the data target: 0 sky | 1-89 cel + ink | 90-99 cel FX (no ink) | 100+ painted bg (Kuwahara, no ink).
+4: // Also: any frame size, MIRROR pass (layers), look.impact / speed / flash / under / memory (see README.md).
+5: import * as THREE from 'three';
+6: 
+7: export const ID = { SKY: 0, CHAR: 1, CHAR_FX: 2, PROP: 10, CREATURE: 20, FX: 90, PAINT: 100, CLOUD: 105, FOLIAGE: 110, GROUND: 115, WATER: 120, STROKE: 125 };   // STROKE: painted near cards, light Kuwahara
+8: export const onTwos = (t) => Math.floor(t * 12 + 1e-6) / 12;     // characters: drawings every 1/12 s
+9: export const onThrees = (t) => Math.floor(t * 8 + 1e-6) / 8;     // effects: drawings every 1/8 s
+10: const C3 = (c) => new THREE.Color(c);
+11: 
+12: // ------------------------------------------------------------ shared uniforms (one write updates every material)
+13: export const AU = {
+14:   uTime: { value: 0 },
+15:   uKey: { value: new THREE.Vector4(0.45, 0.55, 0.7, 0) },      // xyz: dir toward the light (w 0) or point position (w 1)
+16:   uKeyColor: { value: C3('#fff6ea') }, uKeyTint: { value: 0.1 },  // character key (anime cheat, independent of the sun)
+17:   uShadeTint: { value: C3('#e4dcff') }, uShadeMix: { value: 0.25 },
+18:   uRimDir: { value: new THREE.Vector3(-0.4, 0.5, -0.75).normalize() }, uRimAmt: { value: 1 },
+19:   uSunDir: { value: new THREE.Vector3(0.3, 0.5, -0.8).normalize() },  // painted world light
+20:   uSunColor: { value: C3('#ffffff') }, uAmbient: { value: C3('#9b95c8') },
+21:   uBlob: { value: new THREE.Vector4(0, 0, 0, 0) }, uBlobColor: { value: C3('#8a7fc0') },  // flat painted contact shadow (x, z, rx, rz)
+22:   uWind: { value: new THREE.Vector4(1, 2.2, 0, 0) },   // painted cards: x amplitude, y speed, z time (write onTwos(t)), w unused
+23:   // MIRROR pass (written by AnimePost.render): clip below the mirror plane in the reflection render, reflection sampling
+24:   uClip: { value: new THREE.Vector2(0, 0) },            // x on, y plane height: writeOut discards non-sky fragments below y
+25:   uReflectPass: { value: 0 },                           // 1 while the reflection camera renders (mirror materials discard)
+26:   uReflect: { value: null }, uReflectVP: { value: new THREE.Matrix4() },
+27:   uMirror: { value: new THREE.Vector4(0, 0, 1, 0) },     // on, y, strength, distort
+28:   uMirror2: { value: new THREE.Vector4(0, 0, 0, 0) },    // rough, ripple time (onThrees), unused, unused
+29:   uRipple: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) },   // x, z, t0, speed (speed 0 = off)
+30:   uRippleCol: { value: C3('#ffffff') },
+31: };
+32: export const LAYER = { MAIN_ONLY: 1, REFLECT_ONLY: 2 };   // main camera renders layers 0+1, reflection camera 0+2
+33: // setLayer(obj, layer): put an object and all its children on exactly one layer (0 both views, 1 direct only, 2 reflection only)
+34: export function setLayer(obj, layer) { obj.traverse((o) => o.layers.set(layer)); return obj; }
+35: export function setKey({ dir, pos, color, tint } = {}) {
+36:   if (dir) AU.uKey.value.set(...dir.clone().normalize().toArray(), 0);
+37:   if (pos) AU.uKey.value.set(pos.x, pos.y, pos.z, 1);
+38:   if (color) AU.uKeyColor.value.set(color);
+39:   if (tint !== undefined) AU.uKeyTint.value = tint;
+40: }
+41: 
+42: export const NOISE = /* glsl */ `
+43: float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+44: float hash13(vec3 p3){ p3 = fract(p3 * .1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
+45: float vnoise(vec2 p){ vec2 i 
+... [digest truncated at 8.2 KB]

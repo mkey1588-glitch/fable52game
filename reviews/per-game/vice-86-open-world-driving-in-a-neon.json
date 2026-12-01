@@ -1,0 +1,55 @@
+{
+  "slug": "vice-86-open-world-driving-in-a-neon",
+  "title": "VICE '86: open-world driving in a neon 1986 Miami",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebGL2",
+    "Rapier Physics",
+    "WebAssembly",
+    "Web Audio API",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "手写 WebGL2 延迟管线、Rapier 物理与物理建模引擎声的浏览器开放世界驾驶标杆。",
+  "codeReview": {
+    "architecture": "源码未混淆（扫描 259 个文件、约 8.30 MB、60957 行），采用原生 ES Modules 分层架构。入口 `r/9d646599b896/src/main.js` 通过 `boot(env)` 编排加载阶段（`PROGRESS` 与 `ASSET_SHARE` 划分渲染器、物理、世界、车辆与图集），并注入 `window.__vice` 自动化钩子；渲染层 `src/render/index.js` 完全手写 WebGL2 延迟着色管线，包含 4 张 G-buffer（八面体法线与运动矢量）、`sceneDepth`（R32F）、屏幕空间 AO（`aoA`/`aoB`）、屏幕空间反射（`ssrColor`）、湿滑路面平面镜（`planar`）、实时环境探针（`scene probe`）、时间抗锯齿（`history x 2`）、泛光与自动曝光。物理层 `src/physics/vehicle.js` 将 Rapier 刚体底盘（`chassisHull`）与四轮射线悬架和复合滑移轮胎曲线 `tyreForce` 结合，运行于 120 Hz 固定子步。音频层 `src/audio/dsp/engine.js` 与 `ambience.js` 在时域通过延迟线散射结（`ExhaustPath`、4 通道 `_silencer`、冲击波陡峭化 `steepen`）物理合成 V12/水平对置十二缸/涡轮六缸/V8 声浪及海浪、海鸥、昆虫与城市环境音。",
+    "strengths": [
+      "极高水准的纯原生WebGL2与DSP工程实现：4 附件 G-buffer 打包、TAA、SSR、湿路面镜像及物理延迟线排气声合成均无重型商业引擎依赖，且内建 `src/render/fallback.js` 降级机制与 26 处显式资源释放（`disposeCount=26`）。",
+      "鲁棒性设计完备：具备 `dtClamp`、`fixedStep`、`dprClamp`、`resize` 自适应、切后台暂停（`visibilityPause`）、触控支持、静音开关、`localStorage` 持久化及零 `innerHTML` 安全 DOM 操作，首屏 `index.html` 还预测量字体度量并配置了模块加载失败兜底提示。"
+    ],
+    "issues": [
+      "本地镜像资源不完整（`partial_assets`）：`src/render/families/solid.js`、`ground.js`、`foliage.js` 与 `glass.js` 4 个材质族模块请求返回 404，导致加载阶段产生控制台报错并触发渲染降级回退。",
+      "首次运行着色器预编译耗时较重（`SCENE_TIMEOUT_SECONDS = 25` 秒超时保护，`01_initial.png` 停留在 91% 编译进度），且未启用 `pointerLock` 自由环视辅助。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，1280×720 下运行稳定在 61 FPS，nonBlankPct 100%，pixelDiffPct 达 89.08%。页面无 JS 异常（0 Page Error），但存在 1 条 Console 404 告警，对应 `src/render/families/` 下 4 个缺失的材质族 JS 文件。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`，`01_initial.png` 展示霓虹粉白相间的「VICE '86 / PALOMA DRIVE · 1986」品牌字标与 91% 粉蓝进度条（提示 `Compiling shaders (first run only)`）；进入 `02_active.png` 后着色器编译完成，画面呈现黄昏粉紫天光下的迈阿密海滨街道，红色楔形复古跑车（跳灯点亮）、棕榈树剪影与装饰艺术风格建筑质感出众，左侧无衬线斜体菜单（`PLAY`、`TIME AND WEATHER · DUSK · DYNAMIC`、`SETTINGS`、`CONTROLS`）与底部按键提示清晰利落。",
+    "gameplayAndFeel": "主菜单与加载提示明确了油门（W/上键）、刹车倒车（S）与手刹漂移甩尾（Space）操作，配合 120 Hz 射线悬架、复合轮胎滑移模型与动态天气昼夜系统，提供了拟真又带街机爽感的开放世界巡航体验；不过受限于试玩工具仅停留在编译完成后的主菜单界面，尚未直接触发实车上路驾驶画面。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的 `src/render/families/solid.js`、`ground.js`、`foliage.js` 与 `glass.js` 模块并验证离线镜像完整性，消除控制台 404 告警。",
+      "将常用材质管线按质量档位做分帧异步/按需编译（减少首屏 91% 阶段等待），并在主菜单增加一键直接进入实车试驾的快速跳过入口。"
+    ],
+    "midTermP1": [
+      "围绕 Paloma Drive 开放街道加入时间挑战检查点、极速测速区与车辆涂装/调校车库切换（充分复用 `voices.js` 多缸体物理声浪）。",
+      "为桌面端补充可选 `pointerLock` 自由环视相机与手柄力反馈/震动适配。"
+    ],
+    "longTermP2": [
+      "开放城市区块程序化生成器与自定义天气/时间脚本接口，支持玩家分享定制的 80 年代迈阿密兜风路线。",
+      "引入异步幽灵车竞速与基于 WebAudio Worklet 的车载合成器电台频道扩展。"
+    ]
+  }
+}

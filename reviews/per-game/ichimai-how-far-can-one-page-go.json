@@ -1,0 +1,46 @@
+{
+  "slug": "ichimai-how-far-can-one-page-go",
+  "title": "Ichimai — how far can one page go",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["WebGL", "Canvas 2D", "Web Audio API", "Three.js", "Rapier Physics", "WebAssembly"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单页极限工程技术标杆：6 项零依赖手写模拟加 3 项懒加载重型引擎，视听质感与性能调度皆属一流。",
+  "codeReview": {
+    "architecture": "本地共 9 个文件（4,239,577 B / 4,612 行），围绕 index.html、assets/runtime-B9yzv0AW.js 与 assets/index-BG-4JvFn.js 构建，并将 Three.js + Rapier3D 物理引擎（assets/butsuri-CFuPv3KO.js、rapier_wasm3d_bg-C6GCbKVJ.wasm 约 3.0 MB）及 D3-geo 地球（assets/chikyu-Vvxz1xgv.js）拆分为基于 IntersectionObserver（rootMargin: 600px）按需懒加载的独立块。第一部“素手”内嵌 1,807 行原生代码：手写 WebGL1 光线步进 SDF 融球（hikari）、WebGL2 HALF_FLOAT 乒乓 FBO 流体（ryutai 含涡度约束与 20 次 Jacobi 压力迭代）、Canvas 2D 弹簧文字粒子（moji）、1/120s 固定步长 Verlet 可撕裂布料（nuno）、纯 Web Audio 合成琴鼓与生成式脉冲混响步进器（oto）、二叉堆 A* 迷宫寻路（michi）及 WebGL2 Gray-Scott 反应扩散（moyou）。",
+    "strengths": [
+      "极致性能治理与调度：runtime-B9yzv0AW.js 通过 IntersectionObserver 仅驱动当前视口可见画布（vis 标记），首屏光线步进根据帧耗动态缩放分辨率（单帧超 1/38s 自动降采样），并遵循 prefers-reduced-motion 自动预热静帧与提供顶部暂停开关。",
+      "资源极度克制与容错隔离：子集化 Shippori Mincho 字体仅提取页面所需的 549 字（约 162 KB），全站包含 54 处显式资源释放（free()/dispose），且各展品均包裹独立异常兜底（m()），单一故障不波及全局。"
+    ],
+    "issues": [
+      "manifest 记录存在 4 条未镜像的外部/元资源引用，且 index-BG-4JvFn.js 中 Vite 预加载路径仍硬编码 /ichimai/ 前缀并保留了域名判定的 GA/AdSense 注入逻辑。",
+      "静态分析显示缺少全局统一的高频 resize 节流器与局部 dt 钳位标注（主要依赖外层主循环 w() 的 n(r, .001, .05) 钳位）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测稳定 61 FPS，pixelDiffPct 高达 67.99%，nonBlankPct 为 83.46%，本地试玩全程零控制台报错、零页面异常、零本地 404。",
+    "visualAndHud": "01_initial.png 呈现高级感十足的日系黑曜石与朱红配色，“この一枚に、全部入れた。”配合右侧动态光影 SDF 金属融球、竖排副题及顶部吸顶导航（实时 60 fps 读数与“動きを止める”暂停按钮），信息层次与留白极具杂志设计感；02_active.png 展示滚动至“第一部 素手”与“壱 流体シミュレーション”时的过渡，左侧控制按钮/参数遥测读数与右侧墨流流体视窗对比鲜明。",
+    "gameplayAndFeel": "10 个实时演练章节交互密度极高——可随鼠标吸聚的液态融球、涂抹墨流、键入文字重排粒子、抓取或割裂布匹、16 步和风音序器作曲、绘制迷宫重算最短路径、播撒反应扩散斑纹、拨弄 3D 围棋子与旋转地球昼夜线，交互响应跟手、创意与技术完成度极高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "清理构建产物中残留的 /ichimai/ 硬编码前缀与域名条件广告/统计脚本，并在本地打包补齐缺失的 4 个静态/元数据引用。",
+      "为移动竖屏端进一步优化 16 步横向音序器（#seq）触控区域与画布防误触滚动体验。"
+    ],
+    "midTermP1": [
+      "为第肆节 Web Audio 合成器增加音阶切换（如律音阶/平调子）与和弦预置模板。",
+      "增加全页一键导览模式与各演练单元的参数快照分享链接。"
+    ],
+    "longTermP2": [
+      "将第一部“素手”的 6 个零依赖手写引擎抽离为可独立对照源码的交互式教学沙盒组件。",
+      "探索 WebGPU 计算着色器后端以进一步提升流体网格分辨率与粒子模拟规模上限。"
+    ]
+  }
+}

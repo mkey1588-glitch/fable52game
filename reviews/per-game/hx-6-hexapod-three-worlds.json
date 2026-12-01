@@ -1,0 +1,50 @@
+{
+  "slug": "hx-6-hexapod-three-worlds",
+  "title": "HX-6 Hexapod, Three Worlds",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "297 行单文件实现解析逆运动学、静力载荷求解与三星球地形自适应的硬核六足仿真。",
+  "codeReview": {
+    "architecture": "纯单文件 index.html（47.1 KB，297 行，无压缩）基于 Three.js 0.160.0 构建。渲染管线集成 EffectComposer、GTAOPass、UnrealBloomPass、OutputPass 与 RoomEnvironment 环境反射。核心算法涵盖：三自由度解析逆运动学 ik(L, P)（coxa/femur/tibia 关节解算）、支持 tripod/ripple/wave 的多步态控制器 step(dt)（含邻腿互锁防撞 NB、可达限位 L.reach>0.965 与越障抬脚弧 CLR=0.11）、实时 3×3 法方程静力分配求解器 metrics() 与单调链凸包稳定裕度计算 hull()/margin()，以及支持 lab/mars/moon/europa 平滑渐变混合的程序化地形 terr()、岩石实例化渲染 rocks 与 180 个足迹环 prints。",
+    "strengths": [
+      "极致的单文件工程密度与代码可读性：297 行内严谨完成了真正的足式机器人运动学、步态状态机、静力学接触力分配与支撑多边形实时几何计算",
+      "视觉与信息呈现高度统一：支持 X-RAY 透视机身内部电池组/主控板、24 秒导演巡航 TOUR 模式，以及 Canvas 2D 绘制的高精度实时工程遥测卡片"
+    ],
+    "issues": [
+      "hud() 中的 6 张核心遥测面板硬编码门槛为 full = LW>=1500 && LH>=820，导致笔记本小屏或移动端完全隐藏支撑多边形与足端载荷面板",
+      "星球切换插值期间（S.wk < 1）每帧置 terrDirty=true 重建 257×257 CPU 地形网格与法线，叠加 16 采样 GTAOPass 使实测帧率降至 50 FPS；且完全缺失 Web Audio 机械音效与 visibilitychange 后台暂停"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable，实测帧率 50 FPS、像素变化率 diffPct 达 45.02%，Console Error、Page Error 与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 与 02_active.png 展现出极高的工业级科研美学：居中高细节白棕配色六足机器人行走于火星碎石沙丘之上，左右两侧 6 张圆角白色遥测卡片（01 WORLD、02 FOOTFALL、03 LEG LOADS、04 SUPPORT POLYGON、05 ATTITUDE、06 TERRAIN AHEAD）排版克制精准，支持多边形与重心十字一目了然。02_active.png 中调整 SPEED 至 0.30 与 TURN 至 -10°/s 后，姿态与稳定裕度（+0.265 m 变为 +0.277 m）及足端力实时响应，唯一小瑕疵是底部左右角的纯文本大字标题在深色石块阴影下衬底对比度略弱。",
+    "gameplayAndFeel": "具备极佳的工程玩具操控感：玩家既可通过底部胶囊控制栏切换四个世界重力环境、三种步态、速度/转向/机身高度滑块与机位预设（HERO/SIDE/TOP/LEG），也支持鼠标拖拽环绕观察和 WASD/方向键实时驾驶，步态随地形起伏自适应落脚非常自然。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化 hud() 响应式缩放逻辑，移除 1500×820 强制隐藏阈值，改为紧凑/可折叠遥测模式以适配 1280px 及移动端屏幕",
+      "为底部左右角大字号状态文字增加微弱半透明底衬或边缘遮罩提升对比度，并补充 visibilitychange 后台暂停与 GTAO 开关选项以冲刺满帧 60 FPS"
+    ],
+    "midTermP1": [
+      "增加 Web Audio API 程序化舵机伺服音与不同地表（沙尘、月壤、冰裂）触地音效，并将星球切换地形重算改为分片或 GPU 顶点混合"
+    ],
+    "longTermP2": [
+      "引入更真实的三维力矩/摩擦力锥约束与大坡度翻车失稳物理判定，以及交互式目标点自主路径规划"
+    ]
+  }
+}

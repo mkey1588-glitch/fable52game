@@ -1,0 +1,131 @@
+=== CODE DIGEST: beautiful-wonderland ===
+Files: 46 | Total Bytes: 2922971 (2854.5 KB) | Lines: 7219 | Minified: false
+Engines: Three.js, WebGL2, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=4, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.7KB), .gitignore (0.3KB), assets/audio/analysis.json (290.7KB), assets/audio/CREDITS.md (9.5KB), assets/audio/mix.json (4.0KB), assets/audio/music/_meta.json (8.1KB), assets/audio/sfx/_sfx.json (14.5KB), docs/ENGINE.md (6.1KB), docs/RENDERING.md (5.9KB), docs/stills/forest.jpg (152.4KB), docs/stills/hill.jpg (287.1KB), docs/stills/jetty.jpg (231.9KB), docs/stills/kite.jpg (248.4KB), docs/stills/meadow.jpg (204.5KB), docs/stills/silhouette.jpg (279.7KB), docs/stills/sunset.jpg (356.6KB), docs/stills/wheel.jpg (283.0KB), package-lock.json (86.0KB), package.json (0.6KB), README.md (5.1KB), src/core/env.js (8.5KB), src/core/glsl.js (9.5KB), src/core/materials.js (5.5KB), src/core/pipeline.js (18.3KB), src/core/rng.js (1.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: export const hex = (h) => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
+5: const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+6: const dirFrom = (azDeg, elDeg) => {
+13: export const KEYS = [
+73: export const U = {
+94: const VEC_KEYS = [
+103: const NUM_KEYS = [
+108: const smooth = (x) => x * x * (3 - 2 * x);
+111: export function setEnv(tod, time) {
+4: export const NOISE = /* glsl */ `
+42: export const ENV_PARS = /* glsl */ `
+79: export const PAINT_OUT = /* glsl */ `
+92: export const ATMOS = /* glsl */ `
+107: export const SHADOW = /* glsl */ `
+133: export const TOON = /* glsl */ `
+149: export function strokeLayer(name, { angleExpr = '0.', existExpr = '1.', wrapN = '0.' } = {}) {
+192: export const STROKE_RELIEF = /* glsl */ `
+12: export function paintMaterial({
+38:   const allU = { ...U, ...uniforms };
+63: export function register(pipeline, mesh, { cast = true, reflect = true } = {}) {
+75: export function propMaterial({ moss = 0.5, rust = 0.4, mask = 1, wobble = 0.12, emissive = false, side = THREE.FrontSide, flat = false, 
+12: export const LAYER_SHADOW = 1;
+13: export const LAYER_REFLECT = 2;
+15: const QUAD_VERT = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
+17: const PACK_FRAG = /* glsl */ `
+21: const TENSOR_FRAG = /* glsl */ `
+33: const BLUR_FRAG = /* glsl */ `
+44: const KUWAHARA_FRAG = /* glsl */ `
+112: const COMPOSITE_FRAG = /* glsl */ `
+153: export class Pipeline {
+175:     const mk = (frag, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader: QUAD_VERT, fragmentShader: frag, depthTest: false
+2: export function makeRng(seed = 1) {
+4:   const next = () => {
+18: function h2(ix, iy) {
+23: export function valueNoise2(x, y) {
+29: export function fbm2(x, y, oct = 5) {
+34: export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+35: export const lerp = (a, b, t) => a + (b - a) * t;
+36: export const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+37: export const ease = {
+13: export const CUTS = { meadow: 0, jetty: 3.7, forest: 7.4, hill: 11.1, ascent: 14.8, sunset: 22.1333, wake: 29.5333, finale: 36.9666, end
+14: export const CUES = { birds: 0.93, wheelOn: 32.32, wheelLit: 35.1, wheelTurn: 33.25, fadeOut: 38.7 };
+16: const LAMP_T = [25.9, 26.15, 26.4, 26.65, 26.9, 27.15, 27.4, 27.6, 27.72, 28.37, 28.63, 29.07, 29.53, 30.49, 31.39];
+18: const g = (x, z, h = 0) => new THREE.Vector3(x, heightAt(x, z) + h, z);
+19: const v = (x, y, z) => new THREE.Vector3(x, y, z);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1266 readable lines]
+--- [index.html] (19 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1" />
+6:   <title>beautiful wonderland</title>
+7:   <style>
+8:     html, body { margin: 0; height: 100%; background: #0e1420; overflow: hidden; }
+9:     #view { display: block; width: 100vw; height: 100vh; }
+10:     #hud { position: fixed; left: 14px; bottom: 12px; font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; color: rgba(255,255,255,.72); text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
+11:   </style>
+12: </head>
+13: <body>
+14:   <canvas id="view"></canvas>
+15:   <div id="hud"></div>
+16:   <script type="module" src="/src/main.js"></script>
+17: </body>
+18: </html>
+19: 
+--- [src/core/env.js] (131 lines, skipped 0 minified lines) ---
+1: import * as THREE from 'three';
+2: 
+3: // Paint-space colour helpers: hex is taken as the final on-screen colour.
+4: export const hex = (h) => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
+5: const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+6: const dirFrom = (azDeg, elDeg) => {
+7:   const a = (azDeg * Math.PI) / 180, e = (elDeg * Math.PI) / 180;
+8:   return v3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
+9: };
+10: 
+11: // West (where the sun sets) is -X, south is +Z. Azimuth is measured as atan2(z, x).
+12: // Four keys: 0 noon · 1 golden hour · 2 sunset · 3 dusk
+13: export const KEYS = [
+14:   {
+15:     name: 'noon',
+16:     sunDir: dirFrom(118, 56),
+17:     sunTint: v3(1.04, 1.0, 0.92), shadowTint: v3(0.34, 0.5, 0.66), ambientAdd: v3(0.015, 0.05, 0.085), sunAmt: 1,
+18:     skyZen: hex(0x2a84ee), skyMid: hex(0x3d9bf4), skyLow: hex(0x70b7f6), skyHor: hex(0xb4dbf7), skyHorSun: hex(0xd8edfb),
+19:     sunDisc: hex(0xfffbe6), sunDiscAmt: 0.0,
+20:     cloudLit: hex(0xffffff), cloudMid: hex(0xe6effb), cloudSh: hex(0xa4bfe9), cloudDeep: hex(0x7c9dd6),
+21:     hazeNear: hex(0xcfe6f7), hazeFar: hex(0xb2d5f4), hazeSun: hex(0xe4f2fb), fogDensity: 0.00135, fogMax: 0.92,
+22:     impasto: 0.18, jitter: 0.2, cloudCover: 0.5, cloudBase: 0.07, cirrus: 0.12, stars: 0, night: 0,
+23:     leafHi: hex(0xe6f07c), leafLight: hex(0x9fd052), leafMid: hex(0x4f9d4b), leafDark: hex(0x1f5046),
+24:     grassA: hex(0xb4dd52), grassB: hex(0x74b947), grassC: hex(0xd7df66), grassTip: hex(0xe9f58e),
+25:     waterDeep: hex(0x1f5f86), waterTint: hex(0x4aa6e8), glint: hex(0xffffff),
+26:     grade: { lift: v3(0, 0, 0), gain: v3(1, 1, 1), sat: 1.06, contrast: 1.04 },
+27:   },
+28:   {
+29:     name: 'golden',
+30:     sunDir: dirFrom(158, 23),
+31:     sunTint: v3(1.1, 0.985, 0.8), shadowTint: v3(0.38, 0.44, 0.7), ambientAdd: v3(0.03, 0.04, 0.09), sunAmt: 1,
+32:     skyZen: hex(0x3d8ee6), skyMid: hex(0x66a9f0), skyLow: hex(0xb7d5ee), skyHor: hex(0xffe7b2), skyHorSun: hex(0xfff2c4),
+33:     sunDisc: hex(0xfff6d0), sunDiscAmt: 0.5,
+34:     cloudLit: hex(0xfff4dc), cloudMid: hex(0xf8dccb), cloudSh: hex(0xa3a9de), cloudDeep: hex(0x7e88cb),
+35:     hazeNear: hex(0xf1e5c9), hazeFar: hex(0xddd8d8), hazeSun: hex(0xffe8ae), fogDensity: 0.0019, fogMax: 0.93,
+36:     impasto: 0.5, jitter: 0.5, cloudCover: 0.56, cloudBase: 0.065, cirrus: 0.4, stars: 0, night: 0,
+37:     leafHi: hex(0xf6ee7c), leafLight: hex(0xb7cf52), leafMid: hex(0x5c9a4a), leafDark: hex(0x25484d),
+38:     grassA: hex(0xc7dd55), grassB: hex(0x86b84a), grassC: hex(0xe6d766), grassTip: hex(0xf9f094),
+39:     waterDeep: hex(0x2a5c8a), waterTint: hex(0x6aaee6), glint: hex(0xfff6d6),
+40:     grade: { lift: v3(0.004, 0, 0), gain: v3(1.02, 1, 0.98), sat: 1.06, contrast: 1.04 },
+41:   },
+42:   {
+43:     name: 'sunset',
+44:     sunDir: dirFrom(176, 6.5),
+[Slice lines 531..596 of 1266 readable lines]
+54:   float lambda1 = .5 * (g.y + g.x + sqrt(g.y * g.y - 2. * g.x * g.y + g.x * g.x + 4. * g.z * g.z));
+55:   float lambda2 = .5 * (g.y + g.x - sqrt(g.y * g.y - 2. * g.x * g.y + g.x * g.x + 4. * g.z * g.z));
+56:   vec2 v = vec2(lambda1 - g.x, -g.z);
+57:   vec2 t = length(v) > 0. ? normalize(v) : vec2(0., 1.);
+58:   float phi = -atan(t.y, t.x);
+59:   float A = (lambda1 + lambda2 > 0.) ? (lambda1 - lambda2) / (lambda1 + lambda2) : 0.;
+60:   float alpha = 1.;
+61:   float a = radius * clamp((alpha + A) / alpha, .1, 2.);
+62:   float b = radius * clamp(al
+... [digest truncated at 8.2 KB]

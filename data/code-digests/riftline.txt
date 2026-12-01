@@ -1,0 +1,183 @@
+=== CODE DIGEST: riftline ===
+Files: 16 | Total Bytes: 881666 (861.0 KB) | Lines: 2709 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=false, pointerLock=true (errHandler=true), touch=false, audio=true, mute=true, storage=true, ws=true, webrtc=true, cam=true, innerHTML=2, eval=false
+File Tree (top 25): index.html (5.4KB), css/style.css (11.9KB), src/audio.js (2.8KB), src/bots.js (4.1KB), src/fighter.js (7.0KB), src/fx.js (4.1KB), src/main.js (34.3KB), src/models.js (8.6KB), src/net.js (7.3KB), src/physics.js (2.7KB), src/util.js (2.4KB), src/viewmodel.js (5.3KB), src/world.js (14.9KB), vendor/addons/geometries/RoundedBoxGeometry.js (4.5KB), vendor/peerjs.min.js (90.7KB), vendor/three.module.min.js (655.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: export function initAudio() {
+15: function env(gainNode, t, a, peak, dur) {
+20: function tone(type, f0, f1, dur, vol, delay = 0) {
+27: function noise(dur, vol, freq = 2000, q = 0.8, delay = 0) {
+35: const SOUNDS = {
+54: export function play(name, volume = 1) {
+6: export const DIFFICULTY = {
+14: function nearestNode(nav, p) {
+23: function findPath(nav, from, to) {
+39: export class BotBrain {
+13: export const HERO = {
+23: const SAMPLE = 0.05;
+25: export class Fighter {
+5: export class Effects {
+88: export function makeBombMesh() {
+14: const SCORE_TO_WIN = 10;
+15: const RESPAWN = 3;
+16: const SNAP_RATE = 1 / 20;
+17: const INTERP_DELAY = 100; // ms
+18: const BOT_NAMES = ['Kestrel', 'Nimbus', 'Sable', 'Juno', 'Quill'];
+41: function resize() {
+51: const settings = { sens: +(store('rl.sens') || 1), invert: store('rl.invert') === '1' };
+58: const G = {
+74: const LOCAL_TEST = new URLSearchParams(location.search).has('local');
+77: class RemoteFighter {
+113: function attachModel(a) {
+119: function removeModel(a) {
+124: function makeNameplate(a) {
+129:   const plate = { c, tex, sprite, hp: -1 };
+143: function updateModel(a, dt) {
+164: function hitActor(o, d, a, maxT) {
+173: const enemiesOf = (f) => G.actors.filter((a) => a !== f && a.team !== f.team && a.alive && !a.rewinding);
+175: function gunMuzzle(f, side, out) {
+181: function falloff(t) {
+187: function fireShot(f, side) {
+206: const r2 = (n) => Math.round(n * 100) / 100;
+208: function applyHit(attacker, target, dmg, head) {
+224: function onKill(killer, victim) {
+238: function checkWin() {
+250: function throwBomb(f) {
+253:   const b = {
+266: function updateBombs(dt) {
+311: const rnd = (a, b) => a + Math.random() * (b - a);
+313: function detonate(b) {
+330: function updateRemoteBomb() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1811 readable lines]
+--- [index.html] (132 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>Riftline</title>
+7: <meta name="description" content="Riftline: a browser hero shooter. Practise against bots or duel a friend online, peer to peer.">
+8: <link rel="stylesheet" href="css/style.css">
+9: <script type="importmap">
+10: { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+11: </script>
+12: <script src="vendor/peerjs.min.js"></script>
+13: </head>
+14: <body>
+15: <canvas id="view"></canvas>
+16: 
+17: <!-- ============ HUD ============ -->
+18: <div id="hud" hidden>
+19:   <div id="fxTint"></div>
+20:   <div id="hurt"></div>
+21:   <div id="blinkFlash"></div>
+22: 
+23:   <div id="cross"><i></i></div>
+24:   <div id="hitmark"><i></i><i></i><i></i><i></i></div>
+25:   <div id="pips"><b></b><b></b><b></b></div>
+26: 
+27:   <div id="topbar">
+28:     <div class="team you"><span id="nameA">YOU</span><b id="scoreA">0</b></div>
+29:     <div id="goal">FIRST TO <span id="goalN">10</span></div>
+30:     <div class="team them"><b id="scoreB">0</b><span id="nameB">BOTS</span></div>
+31:   </div>
+32:   <div id="netTag"></div>
+33:   <div id="feed"></div>
+34:   <div id="callout"></div>
+35: 
+36:   <div id="dead" hidden><b>ELIMINATED</b><span id="deadBy"></span><em id="deadT"></em></div>
+37: 
+38:   <div id="bl">
+39:     <div id="portrait"><div class="helm"></div><div class="visor"></div></div>
+40:     <div>
+41:       <div id="hpText"><b id="hpNum">150</b><span>/ 150</span></div>
+42:       <div id="hpBar"></div>
+43:     </div>
+44:   </div>
+45: 
+46:   <div id="ult"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle id="ultArc" cx="50" cy="50" r="44"/></svg><span id="ultPct">0%</span><em>Q</em></div>
+47: 
+48:   <div id="br">
+49:     <div id="ammo"><b id="ammoNum">40</b><span>/ 40</span></div>
+50:     <div id="abilities">
+51:       <div class="ab" id="abBlink"><div class="icon blink"></div><span class="cd"></span><span class="charges"></span><em>SHIFT</em></div>
+52:       <div class="ab" id="abRewind"><div class="icon rewind"></div><span class="cd"></span><em>E</em></div>
+53:     </div>
+54:   </div>
+55:   <div id="nolock" hidden>Mouse capture isn't available in this frame. Open the page in its own tab to play.</div>
+56: </div>
+57: 
+58: <!-- ============ MENU ============ -->
+59: <div class="overlay" id="menu">
+60:   <div class="panel">
+61:     <h1>RIFT<span>LINE</span></h1>
+62:     <p class="sub">Fast first-person duels. Practise against bots, or play a friend online.</p>
+63:     <div id="touchNote" hidden>This is a keyboard-and-mouse game. Open it on a computer to play.</div>
+64: 
+[Slice lines 760..825 of 1811 readable lines]
+182:   if (t <= HERO.falloffNear) return 1;
+183:   if (t >= HERO.falloffFar) return HERO.falloffMin;
+184:   return lerp(1, HERO.falloffMin, (t - HERO.falloffNear) / (HERO.falloffFar - HERO.falloffNear));
+185: }
+186: 
+187: function fireShot(f, side) {
+188:   const o = f.eyePos(new THREE.Vector3());
+189:   const d = spreadDir(f.aimDir(v3), HERO.spread, new THREE.Vector3());
+190:   let t = physics.ray(o, d, 80);
+191:   let target = null, head = false;
+192:   for (const a of enemiesOf(f)) {
+193:     const h = hitActor(o, d, a, t);
+194:     if (h && h.t < t) { t = h.t; target = a; head = h.head; }
+195:   }
+196:   const end = o.clone().addScaledVector(d, t);
+197:   const from = gunMuzzle(f, side, new THREE.Vector3());
+198:   fx.tracer(from, end, f === G.player ? 0x9ff6ff : 0xffb27a);
+199:   if (t < 80) fx.spark(end, target ? 0xffffff : 0xfff1c4, target ? 0.45 : 0.3);
+200:   if (f === G.player) {
+201:     vm.shot(side); play('shot', 1);
+202:     if (G.mode === 'online') net.send({ t: 'shot', o: from.toArray().map(r2), e: end.toArray().map(r2) });
+203:   } else play('shot', soundVol(f.pos));
+204:   if (target) applyHit(f, target, HERO.dmg * falloff(t) * (head ? HERO.headMult : 1), head);
+205: }
+206: const r2 = (n) => Math.round(n * 100) / 100;
+207: 
+208: function applyHit(attacker, target, dmg, head) {
+209:   if (attacker === G.player) {
+210:     attacker.addUlt(dmg);
+211:     hitMarker(false);
+212:     play(head ? 'head' : 'hit');
+213:   } else if (attacker.addUlt) attacker.addUlt(dmg);
+214: 
+215:   if (target.isRemote) { // the opponent's own client applies damage to them
+216:     net.send({ t: 'hit', d: r2(dmg), h: head ? 1 : 0 });
+217:     return;
+218:   }
+219:   const killed = target.takeDamage(dmg);
+220:   if (target === G.player) { hurtFlash(); play('hurt'); }
+221:   if (killed) onKill(attacker, target);
+222: }
+223: 
+224: function onKill(killer, victim) {
+225:   victim.deaths++; killer.kills++;
+226:   victim.respawnT = RESPAWN;
+227:   feed(killer, victim);
+228:   fx.spark(victim.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0xffffff, 2);
+229:   if (killer === G.player) { hitMarker(true); play('kill'); callout('ELIMINATED ' + victim.name.toUpperCase(), '#fff'); }
+230:   if (victim === G.player) {
+231:     $('dead').hidden = false; $('deadBy').textContent = 'by ' + killer.name;
+232:     if (G.mode === 'online') net.send({ t: 'died' });
+233:   }
+234:   updateScore();
+235:   checkWin();
+236: }
+237: 
+238: function checkWin() {
+239:   // Online, the host is the referee so both screens always agree on the result.
+240:   if (G.mode === 'online' && !net.isHost) return;
+241:   const mine = G.player.kills;
+242:   const thei
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,54 @@
+{
+  "slug": "lumenwake-a-sky-island-action-rpg-in-one",
+  "title": "Lumenwake — a sky-island action RPG in one HTML file",
+  "categories": [
+    "action",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API",
+    "Single File"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件802KB内手写WebGL2光线步进铅笔渲染与完整刷宝ARPG体系，浏览器工程典范。",
+  "codeReview": {
+    "architecture": "全作仅凭单个801.9KB、735行的index.html实现零外部依赖运行。核心引擎并非Three.js，而是作者手写的纯WebGL2多通道光线步进（Raymarching）与SDF渲染器：包含marchScene场景步进、四缓冲MRT输出（oLay/oGbuf/oMark/oSheet）、Di渲染管线（worldPass、entityPass、fxPass、post.runInk铅笔描边后处理与post.runFinal），并利用EXT_disjoint_timer_query_webgl2实现自适应分辨率缩放（adapt()）。逻辑层涵盖SDF程序化角色/怪物骨骼姿态（entPose/entMap/entSurf）、3大职业（Vanguard/Ranger/Adept）、5个种族、9个浮空岛任务生态（glasswood、ember、hush、rime、vault、shatter等）及装备词缀、圣物、天赋与Mote随从系统。",
+    "strengths": [
+      "在802KB单文件内同时完成自定义WebGL2光线步进延迟渲染器、手绘铅笔着色管线、Web Audio合成音效与完整ARPG数值系统，工程密度与自洽性达到惊人水准。",
+      "具备GPU计时器动态降分辨率自适应（adapt()）、DPR上限控制、触控虚拟操作及localStorage存档，实用工程细节周全。"
+    ],
+    "issues": [
+      "静态检测显示缺少显式dtClamp（仅靠主循环外层或单帧步进），在页面卡顿恢复瞬间可能引发位移或技能计时跳跃。",
+      "disposeCount为1，长期跨多个浮空岛生态切换时需留意部分GL缓冲/查询对象的生命周期清理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为playable，稳定运行在52 FPS，pixelDiffPct达94.3%、nonBlankPct为100%，全程零Console错误、零Page Error、零404资源缺失，首次打开即可无缝游玩。",
+    "visualAndHud": "01_initial.png展示出极具辨识度的羊皮纸底色创角界面，5个种族与3个职业均带实时3D卡通描边预览；02_active.png进入Meridian Landing浮空岛枢纽，铅笔排线阴影、粗细均匀的墨线轮廓、NPC头顶铭牌（Pell Runner、Ilse Dispatcher、Wren Surveyor）、右上角小地图、底部技能栏（1-4与R/T药水）及清晰的操作引导框相得益彰。",
+    "gameplayAndFeel": "支持WASD移动、点击地面寻路及近战三段连击/远程脉冲步枪/法杖技能释放，任务接取、清图刷怪、Boss机制预警（telegraph/burrow/lance/barrage等状态机）与战利品词缀构筑一应俱全，动作节奏紧凑、引导顺滑。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为主循环时间步长增加严格dtClamp（如上限50ms），避免切换标签页或系统卡顿时角色穿模掉出浮空岛边界。",
+      "针对无硬件GPU计时器扩展（EXT_disjoint_timer_query_webgl2）的浏览器进一步微调降分辨率步进平滑度，将52 FPS稳固至60 FPS。"
+    ],
+    "midTermP1": [
+      "在现有单文件基础上增加一键导出/导入localStorage存档JSON功能，方便玩家在多设备间迁移进度。",
+      "补充更多武器动作打击顿帧细节与Boss战阶段BGM变奏，增强高难度契约的战斗史诗感。"
+    ],
+    "longTermP2": [
+      "开放无尽深渊契约模式与自定义Seed浮空岛分享码，充分释放其程序化生物群系与词缀构筑的长期可玩性。"
+    ]
+  }
+}

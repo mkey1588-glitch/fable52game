@@ -1,0 +1,53 @@
+{
+  "slug": "hello-jello-draggable-jelly-physics",
+  "title": "Hello Jello — draggable jelly physics",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebGL2",
+    "GLSL ES 3.00",
+    "Canvas 2D",
+    "glTF/GLB",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 9.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "底层手写 WebGL2 次表面散射与四面体切割物理水准顶尖，但本地缺地板贴图导致卡在报错页。",
+  "codeReview": {
+    "architecture": "项目包含 43 个文件（约 3.05 MB、5979 行，isMinified: false），虽标签含 Three.js，但源码实际完全基于原生 WebGL2 与自定义软体引擎构建，零重型框架依赖。渲染端 js/gl.js 封装并行着色器编译（KHR_parallel_shader_compile）与多目标半浮点帧缓冲（RGBA16F/RGBA32F），js/render.js（903 行）采用基于 patchTex 的三次 Bézier PN 三角形曲面细分（JELLY_VS）与双视角厚度累积（THICK_FS）实现真实 Beer-Lambert 光线吸收与次表面散射；物理端 js/sim.js（633 行）实现四面体保体积（lambda=3000）与抗剪切（mu=130）软体模拟、空间哈希碰撞（CELL=0.11, TABLE=1<<15）及分岛休眠/自适应减子步（BUSY=9）；交互与视听由 js/body.js、js/tools.js（刀切、手枪穿孔、木槌三向裂纹、重锤压扁）、js/eyes.js、js/glb.js 与 js/audio.js 协同驱动。",
+    "strengths": [
+      "图形与物理工程功底极其扎实：8 子步（sim.substeps=8）四面体软体配合实时拓扑切割、16 秒无操作入睡呼吸与眨眼追踪，以及 main.js 暴露的 window.jello 控制台压测接口，达到专业级创意工程标杆水准。",
+      "运行时防护完善：具备帧时间夹逼（Math.min(0.05, dt)）、设备像素比上限（Math.min(devicePixelRatio || 1, 2)）、页面可见性暂停及多事件音频解锁。"
+    ],
+    "issues": [
+      "本地镜像缺失地板 PBR 纹理：js/render.js 第 604 行强制 Promise.all 加载 media/concrete.jpg、concrete-n.jpg 与 concrete-r.jpg，本地 media/ 目录未包含这三张图而返回 404 并抛出异常。",
+      "错误兜底文案误导：main.js 第 572 行 start().catch() 将所有异步初始化异常统一显示为 #sorry（「This needs WebGL2.」），导致贴图 404 被误报为不支持 WebGL2；此外全局未实现显式 GL 资源释放（disposeCount=0）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，在 boot.js 开场动画阶段测得 62 FPS、pixelDiffPct 98.62%、nonBlankPct 98.4%；但进入主场景时因 media/concrete*.jpg 404 触发控制台 Error 并中止初始化，未能实际运行 3D 物理画布。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，01_initial.png 展示了 boot.js 绘制的极富冲击力的明黄黑框播放圆盘、星尘流光与汇聚箭头；点击进入后 02_active.png 却转为全黑背景，仅左上角保留品牌图标、底部显示重开/分享/静音工具栏，屏幕正中赫然弹出「This needs WebGL2.」，使玩家无法看到灯光下的彩色果冻本体。",
+    "gameplayAndFeel": "从可读源码 main.js 与 js/tools.js 可确认原版具备极具解压感的玩法循环（点击拍打、划动切割果冻，切割后解锁枪械、木槌与重锤等道具，配合喘息、咕咯笑声与哨声反馈），且开场交互响应灵敏；但因本地缺图报错阻断主循环，实测中未能直接验证抓拖与切割手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 media/concrete.jpg、media/concrete-n.jpg 与 media/concrete-r.jpg 三张地板纹理资产，或为 js/render.js 的 image() 加载失败提供程序化噪点灰度 Fallback 纹理，彻底解除启动阻断。",
+      "细分 main.js 的错误提示文案：区分「浏览器不支持 WebGL2」与「静态资源/着色器加载失败」，并给出明确重试提示。"
+    ],
+    "midTermP1": [
+      "在工具切换与场景重置时补充 WebGL Texture/Framebuffer 的显式清理逻辑，避免长期游玩产生显存碎片。",
+      "为开场提示（Click and drag to tickle the jelly）增加工具解锁引导角标，方便新玩家更快发现枪、木槌与重锤玩法。"
+    ],
+    "longTermP2": [
+      "基于现有高精度 PN-Triangle 曲面与四面体切割内核，拓展多关卡解谜挑战（如按指定比例或形状切割果冻），并支持导出 GIF/WebM 物理短片分享。"
+    ]
+  }
+}

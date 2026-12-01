@@ -1,0 +1,127 @@
+=== CODE DIGEST: cloud-stunt-3d ===
+Files: 1 | Total Bytes: 70620 (69.0 KB) | Lines: 1099 | Minified: false
+Engines: WebGL2, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (69.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+12: const RAD = PI / 180, TAU = PI * 2;
+13: const clamp = (x, a, b) => min(b, max(a, x));
+14: const lerp = (a, b, t) => a + (b - a) * t;
+15: const ss = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+17: const V = {
+27: const M4 = {                                           // 列主序 4x4
+85: const TONE = `vec3 tone(vec3 c){
+128: const VS_SH = `#version 300 es
+131: const FS_SH = `#version 300 es
+133: const VS_SKY = `#version 300 es
+135: const FS_SKY = `#version 300 es
+146: function program(vs, fs) {
+155:   const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+159: const P_MAIN = program(VS, FS), P_SH = program(VS_SH, FS_SH), P_SKY = program(VS_SKY, FS_SKY);
+162: const SHN = 2048, shTex = gl.createTexture(), shFB = gl.createFramebuffer();
+177: const DRAW = [];
+178: class Node {
+201: const ENV = {
+207: function render(cam) {
+214:   const LVP = M4.mul(M4.ortho(-R, R, -R, R, 1, 90), M4.look(V.add(c, V.mul(ENV.sun, 45)), c, [0, 1, 0]));
+264: const colCache = {};
+265: const C = (hex, gloss = .12) => colCache[hex + gloss] || (colCache[hex + gloss] = [...lin(hex), gloss]);
+266: const X = (p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) =>            // 平移 · 偏航 · 俯仰 · 滚转 · 缩放
+269: class Geo {
+409: const starPts = (n, R, r) => Array.from({ length: n * 2 }, (_, i) => {
+415: const K = {
+420: const OUT = 1.7, WING_Y = 1.25, WING_TOP = 1.386;
+434:   const wing = (x0, y0, half, chord, th, dih, main, tip) => {
+437:     const add = (z, k, col) => S.push({ c: [x0, y0 + dih * abs(z), z], rx: chord / 2 * k, ry: th / 2 * min(1, k * 1.4), col });
+494: function chain(parent, n, len, meshOf, opt) {          // 首尾相接的一串节点，每节沿自身 +Y 伸出 len
+552:   const t = (a, b, r = .022, c = K.frame) => g.rod(a, b, r, c, 8);
+655: function poseBike(t, bob = 0) {
+758: const FLAV = { apple: C('#7edc5a', .85), peach: C('#ff9fb6', .85), melon: C('#ff5a55', .85) };
+759: const candyMesh = {};
+779: const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | 
+790: const addCloud = (x, y, z, s, flat) => {
+809: const NECK0 = [-.55, .25, .4, -.05, -.3];
+810: function animate(t, dt, shout) {
+859: const wp = (node, p = [0, 0, 0]) => M4.pt(node.world, p);                 // 节点上的点 → 世界坐标
+860: const SHOTS = [
+878: const TOTAL = SHOTS.reduce((s, x) => s + x.dur, 0), ORBIT_C = [.4, 3.6, 1.9];
+879: const D = { t: 0, time: 0, idx: -1, free: false, paused: false, take: 1, slate: performance.now() + 1700, yaw: .75, pitch: .16, dist: 1
+881: const PHRASES = ['21！', '二十一！', '12 + 9 = 21！', '就是 21！'];
+882: const ui = { tc: $('tc'), shot: $('shotName'), sub: $('sub'), bub: $('bubble'), btx: $('bubbleTxt'), slate: $('slate'), take: $('take')
+889: function setFree(on, cam) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1007 readable lines]
+--- [index.html <script #1>] (1006 lines, skipped 0 minified lines) ---
+1: 
+2: (() => {
+3: 'use strict';
+4: /* =====================================================================
+5:    一、渲染引擎（WebGL2，无外部依赖）：矩阵、着色器、阴影贴图、描边
+6:    ===================================================================== */
+7: const $ = id => document.getElementById(id);
+8: const canvas = $('gl');
+9: const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+10: if (!gl) { $('err').style.display = 'flex'; return; }
+11: const { sin, cos, tan, PI, min, max, abs, sqrt, hypot, atan2, exp, random, floor, pow } = Math;
+12: const RAD = PI / 180, TAU = PI * 2;
+13: const clamp = (x, a, b) => min(b, max(a, x));
+14: const lerp = (a, b, t) => a + (b - a) * t;
+15: const ss = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+16: 
+17: const V = {
+18:   add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+19:   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+20:   mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+21:   dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+22:   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+23:   len: a => hypot(a[0], a[1], a[2]),
+24:   norm: a => { const l = hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+25:   lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+26: };
+27: const M4 = {                                           // 列主序 4x4
+28:   id: () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+29:   mul(a, b) {
+30:     const o = new Array(16);
+31:     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+32:       o[c*4 + r] = a[r] * b[c*4] + a[4 + r] * b[c*4 + 1] + a[8 + r] * b[c*4 + 2] + a[12 + r] * b[c*4 + 3];
+33:     return o;
+34:   },
+35:   chain: (...ms) => ms.reduce((a, b) => M4.mul(a, b)),
+36:   tr: (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+37:   sc: (x, y = x, z = x) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+38:   rx: a => { const c = cos(a), s = sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; },
+39:   ry: a => { const c = cos(a), s = sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; },
+40:   rz: a => { const c = cos(a), s = sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+41:   pt: (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]],
+42:   dir: (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2], m[1]*p[0] + m[5]*p[1] + m[9]*p[2], m[2]*p[0] + m[6]*p[1] + m[10]*p[2]],
+43:   persp(fovy, asp, n, f) { const t = 1 / tan(fovy / 2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; },
+44:   ortho(l, r, b, t, n, f) { return [2/(r-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]; },
+45:   look(eye, at, up) {
+46:     const z = V.norm(V.sub(eye, at)), x = V.norm(V.cross(up, z)), y = V.cross(z, x);
+47:     return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -V.dot(x, eye),-V.dot(y, eye),-V.dot(z, eye),1];
+48:   },
+49:   inv(a) {
+50:     const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+51:     const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,
+52:       b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+53:     const d = 1 / (b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06);
+54:     return [(a11*b11-a12*b10+a13*b09)*d,(a02*b10-a01*b11-a03*b09)*d,(a31*b05-a32*b04+a33*b03)*d,(a22*b04-a21*b05-a23*b03)*d,
+55:       (a12*b08-a10*b11-a13*b07)*d,(a00*b11-a02*b08+a03*b07)*d,(a32*b02-a30*b05-a33*b01)*d,(a20*b05-a22*b02+a23*b01)*d,
+56:       (a10*b10-a11*b08+a13*b06)*d,(a01*b08-a00*b10-a03*b06)*d,(a30*b04-a31*b02+a33*b00)*d,(a21*b02-a20*b04-a23*b00)*d,
+57:       (a11*b07-a10*b09-a12*b06)*d,(a00*b09-a01*b07+a02*b06)*d,(a31*b01-a30*b03-a32*b00)*d,(a20*b03-a21*b01+a22*b00)*d];
+58:   },
+59:   nm(m) {                                              // 法线矩阵（上 3x3 的余子式矩阵）
+60:     const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10];
+61:     return [e*i-f*h, f*g-d*i, d*h-e*g, c*h-b*i, a*i-c*g, b*g-a*h, b*f-c*e, c*d-a*f, a*e-b*d];
+62:   },
+63:   between(a, b, r = 1, r2 = r) {                       // 把 y∈[0,1] 的单位柱体摆到 a→b
+64:     const d = V.sub(b, a), l = V.len(d) || 1e-6, y = V.mul(d, 1 / l);
+[Slice lines 422..487 of 1007 readable lines]
+422: 
+423: const planeMesh = geo(g => {
+424:   // 机身：从机头到机尾放样
+425:   const F = [[2.62, .56, .56, 0, K.gold], [2.3, .6, .6, 0, K.gold], [2.3, .6, .6, 0, K.red], [1.6, .61, .63, 0], [.4, .59, .63, 0],
+426:     [-.8, .55, .59, 0]
+... [digest truncated at 8.2 KB]

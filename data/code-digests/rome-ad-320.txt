@@ -1,0 +1,118 @@
+=== CODE DIGEST: rome-ad-320 ===
+Files: 430 | Total Bytes: 4463594 (4359.0 KB) | Lines: 107722 | Minified: false
+Engines: Three.js (180), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=43, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (17.9KB), build-info.css (3.5KB), build-info.js (2.0KB), src/audio/adapt.js (5.6KB), src/audio/audio.js (7.9KB), src/audio/bank.js (3.5KB), src/audio/beds.js (4.8KB), src/audio/channels.js (5.8KB), src/audio/engine.js (4.9KB), src/audio/life.js (8.3KB), src/audio/mixer.js (5.1KB), src/audio/place.js (7.7KB), src/audio/spots.js (6.6KB), src/audio/table.js (4.3KB), src/audio/venues.js (6.0KB), src/audio/walkers.js (6.5KB), src/audio/worker.js (1.7KB), src/boot.js (4.6KB), src/core/geo.js (18.8KB), src/core/mats.js (5.9KB), src/core/text.js (2.5KB), src/core/util.js (6.4KB), src/events/arena.js (0.8KB), src/events/bakery.js (15.1KB), src/events/base.js (5.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: export class Adapt {
+24: export class Audio {
+4: export class Bank {
+7: const BUSY = { insula: 1, campus: 0.8, trans: 0.85, horrea: 0.6, domus: 0.25, horti: 0.08, castra: 0.1 };
+8: const GREEN = { horti: 1, domus: 0.5, castra: 0.2, campus: 0.2 };
+10: export class Beds {
+4: const air = (d) => 20000 / (1 + d / 70);                                  // distance dulls: 10 kHz at 70 m, 2.6 kHz at 450 m
+5: export const cutoff = (d, occ, lpf) => Math.min(lpf || 20000, air(d) * Math.pow(0.045, occ));   // a wall leaves about 900 Hz
+6: export const atten = (d, ref, roll) => ref / (ref + roll * Math.max(0, d - ref));
+8: export class Channels {
+8: const xyz = (p, out) => { if (p.x !== undefined) { out[0] = p.x; out[1] = p.y; out[2] = p.z; } else { out[0] = p[0]; out[1] = p[1]; out[2
+10: export class Engine {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 426 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: { "imports": { "three": "./vendor/three/three.module.js" } }
+--- [build-info.js] (61 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: 
+3: const infoButton = document.getElementById('build-info-button');
+4: const infoDialog = document.getElementById('build-info');
+5: const spec = document.getElementById('build-spec');
+6: const promptSource = document.getElementById('prompt-source');
+7: const copyButton = document.getElementById('copy-prompt');
+8: const copyStatus = document.getElementById('copy-status');
+9: 
+10: infoButton.hidden = new URLSearchParams(location.search).has('shot');
+11: infoButton.addEventListener('click', () => {
+12:   infoDialog.showModal();
+13:   spec.scrollTop = 0;
+14: });
+15: infoButton.addEventListener('keydown', event => {
+16:   if (event.key === ' ') event.stopPropagation();
+17: });
+18: // Keep the city's flight and tour shortcuts out of the reading controls.
+19: infoDialog.addEventListener('keydown', event => event.stopPropagation());
+20: infoDialog.addEventListener('click', event => {
+21:   if (event.target === infoDialog) infoDialog.close();
+22: });
+23: infoDialog.addEventListener('close', () => {
+24:   spec.hidden = false;
+25:   promptSource.hidden = true;
+26:   copyButton.textContent = 'Copy prompt';
+27:   copyStatus.textContent = '';
+28:   copyStatus.classList.remove('manual-copy');
+29:   infoButton.focus({preventScroll: true});
+30: });
+31: 
+32: copyButton.addEventListener('click', async () => {
+33:   try {
+34:     await navigator.clipboard.writeText(promptSource.value);
+35:   } catch {
+36:     if (!infoDialog.open) return;
+37:     spec.hidden = true;
+38:     promptSource.hidden = false;
+39:     promptSource.focus({preventScroll: true});
+40:     promptSource.select();
+41:     let copied = false;
+42:     try {
+43:       copied = document.execCommand('copy');
+44:     } catch {
+45:       // Embedded browsers can disable both clipboard APIs. Leave the text selected.
+46:     }
+47:     if (!copied) {
+48:       copyStatus.classList.add('manual-copy');
+49:       copyStatus.textContent = 'Text selected. Use your device’s Copy command.';
+50:       return;
+51:     }
+52:   }
+53:   if (!infoDialog.open) return;
+54:   spec.hidden = false;
+55:   promptSource.hidden = true;
+56:   copyStatus.classList.remove('manual-copy');
+57:   copyButton.focus({preventScroll: true});
+58:   copyButton.textContent = 'Copied';
+59:   copyStatus.textContent = 'Prompt copied.';
+60: });
+61: 
+--- [src/audio/adapt.js] (51 lines, skipped 0 minified lines) ---
+[Slice lines 178..243 of 426 readable lines]
+62:   // ---- first-generation calls, kept working ----------------------------------------------------------------
+63:   burst(pos, o = {}) { if (!this.enabled) return; const f = o.f || 900; this.eng.fire(f < 320 ? 'thud' : f < 1400 ? 'mallet' : o.dur > 1 ? 'gust' : 'crack', pos, { g: Math.min(1.5, (o.gain || 0.5) * 1.2), delay: o.delay || 0, ref: o.ref }); }
+64:   tone(pos, o) { if (!this.enabled) return; this.eng.fire(o.f > 2000 ? 'sparrow' : o.f > 700 ? 'bell' : 'drum', pos, { g: Math.min(1.5, (o.gain || 0.2) * 2.5), delay: o.delay || 0, ref: o.ref }); }
+65:   speech(pos, n = 6, gain = 0.16, pitch = 1) { if (!this.enabled) return; this.eng.fire(pitch > 1.1 ? 'speech_f' : 'speech_m', pos, { g: Math.min(2, gain * 6), len: n > 8 ? undefined : Math.max(0.5, n * 0.22) }); }
+66:   oar(b) { if (!this.enabled) return; this.eng.fire('oar', [b.x, 0.3, b.z], { g: 1, rate: 0.97 + 0.06 * Math.random(), quiet: true }); }
+67:   // ---- every frame ---------------------------------------------------------------------------------------------
+68:   update(dt, app) {
+69:     if (!this.enabled) return; const t0 = performance.now(), E = this.eng, cam = app.camera; this.time += dt;
+70:     cam.getWorldDirection(this.fwd);
+71:     if (this.pendingEmitters) { for (const [h, name, o] of this.pendingEmitters) if (!h.dead) { if (name[0] === '>') this.spots.pattern(h, name.slice(1)); else { h.h = E.loop(name, h.pos, { g: h.gain, rate: o.pitch, v: o.variant }); h.h.ext = h; } } this.pendingEmitters = null; }
+72:     for (const l of E.loops) if (l.ext) l.gain = l.ext.gain;
+73:     if ((this.tick = (this.tick + 1) % 8) === 0) { const P = cam.position, pl = this.place;                 // walls between the listener and each lasting source
+74:       for (const l of E.loops) { const q = l.pos, x = q.x ?? q[0], y = q.y ?? q[1], z = q.z ?? q[2]; l.occ = l.o.occ ?? Math.min(l.o.occMax ?? 1, pl.occ([x, y, z], Math.hypot(x - P.x, y - P.y, z - P.z))); } }
+75:     let t1 = t0; for (const p of this.parts) { p.update(dt, app, this); const t2 = performance.now(); p.ms = (p.ms || 0) + t2 - t1; t1 = t2; }
+76:     this.voices = E.update(cam.position, this.fwd) + this.beds.n;
+77:     const ms = performance.now() - t0, c = this.cpu; c.sum += ms; c.n++; if (ms > c.max) c.max = ms;
+78:   }
+79:   // ---- for tests: what is sounding, measured ----------------------------------------------------------------
+80:   probe() {
+81:     if (!this.eng) return { running: false, voices: 0, peak: 0, rms: {}, reverb: {}, indoor: 0, lastEvents: [] };
+82:     const E = this.eng, m = E.mx.probe(), c = this.cpu, out = { running: this.enabled && this.ctx.state === 'running', voices: this.voices || 0, peak: m.peak, rms: m.rms, left: m.left, right: m.right, centroid: m.centroid, reduction: m.reduction,
+83:       reverb: Object.fromEntries(Object.entries(E.mx.space).map(([k, s]) => [k, +s.w.toFixed(2)])), indoor: +this.indoor.toFixed(2), lastEvents: E.log.slice(-12),
+84:       cpu: { mean: +(c.sum / Math.max(1, c.n)).toFixed(3), max: +c.max.toFixed(2), frames: c.n, parts: Object.fromEntries(this.parts.map((p) => { const v = +((p.ms || 0) / Math.max(1, c.n)).toFixed(3); p.ms = 0; return [p.constructor.name, v]; })) }, bank: E.bank.stats(), stolen: E.ch.stolen, dropped: E.ch.dropped, channels: E.ch.list.length, loops: E.loops.size, time: +this.ctx.currentTime.toFixed(2) };
+85:     for (const p of this.parts) if (p.probe) Object.assign(out, p.probe());
+86:     c.sum = 0; c.n = 0; c.max = 0; return out;
+87:   }
+88: }
+89: 
+--- [src/audio/bank.js] (46 line
+... [digest truncated at 8.2 KB]

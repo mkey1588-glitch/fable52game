@@ -1,0 +1,46 @@
+{
+  "slug": "ripcore",
+  "title": "Ripcore",
+  "categories": ["动作", "物理竞技", "3D", "1v1"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "glTF", "Canvas 2D", "HTMLAudioElement"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "物理碰撞、DIY车库与竞技场视效俱佳的3D战斗陀螺对决。",
+  "codeReview": {
+    "architecture": "项目共39个文件（约8.0 MB），包含Vite打包产物assets/index-CN2Y0SSH.js（4377行）、金属/地面/徽记/大屏贴图、奖杯模型models/trophy.glb以及28个配音/打击/环境.mp3音频。源码内物理模块（Vc/yx/Gc）完整模拟了战斗碗抛物线曲率重力回归（mt/rx）、陀螺进动偏移（PRECESS）、行进自旋消耗、逆旋碰撞增伤与爆裂度（integrity）/击飞出界（KO_VR）/停转（SPIN_TOPPLE）三大胜负规则；车库系统支持Ring/Disc/Driver三类部件动态拼装3D几何体并实时汇总五维面板；渲染侧编写了带aCross/aAngle属性的自定义GLSL能量冲击波着色器与1500点火花粒子池。",
+    "strengths": [
+      "战斗视觉与物理交互质感出众：冲击波Shader配合高光Bloom、1500点火花池、金属碎片飞溅及trauma镜头冲击缩放，把高速撞击与Burst爆裂瞬间渲染得极富张力。",
+      "系统闭环与自测能力强：同时涵盖快速对战、锦标赛天梯、部件解锁车库与货币存档，兼容桌面WASD/拖拽拉弓发射与移动端触控十字键，并内置window.__RIPCORE_QA__完整自动化测试接口。"
+    ],
+    "issues": [
+      "manifest记录源站存在assets/models/trophy.glb 404告警（本地保留了models/trophy.glb），同时页面依赖fonts.googleapis.com外链Orbitron/Rajdhani字体，离线或受限网络下易产生字体回退。",
+      "音频采用HTMLAudioElement播放多路短音效而非Web Audio API混音节点图，导致高频连续金属摩擦/碰撞时缺乏基于相对速度的实时音高与滤波调制；切后台visibilitychange仅重置时间基准而未显式挂起比赛状态与音频。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测61 FPS，像素变化率diffPct为19.01%，Console Error、Page Error与本地404均为0；由于自动化流程clickedStart为null，未点击进入对局场景，停留在主菜单持续3D演算界面。",
+    "visualAndHud": "01_initial.png与02_active.png展示极具电竞感的3D战斗陀螺场馆：深邃金属碗内橙蓝双色陀螺高速自转摩擦，碗沿冷蓝霓虹光环与远端发光奖杯、看台人群光点层次分明；中央“RIPCORE”金属火焰Logo、QUICK BATTLE/TOURNAMENT LADDER/GARAGE主按钮及底部操作提示排版整洁对比度高。",
+    "gameplayAndFeel": "依据源码核实的拉弓蓄力发射、左旋/右旋策略切换、WASD冲刺、Space蓄能必杀与X切向翻飞机制，兼具物理博弈深度与瞬间逆转爽感；车库部件属性直接关联质量、摩擦衰减与抗爆裂系数，单局1分钟+18秒骤死加时节奏明快。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "统一trophy.glb引用路径并自托管字体资源以彻底消除外链/路径404隐患，同时在visibilitychange隐藏标签页时自动触发比赛暂停与环境音静音。",
+      "为主菜单及拉弓发射阶段增加更直观的“逆旋克制/顺旋同速追击”机制气泡提示，降低新手理解门槛。"
+    ],
+    "midTermP1": [
+      "将碰撞、摩擦（grind）与陀螺旋转嗡鸣（whir）重构至Web Audio API，使音量与音高随转速和撞击强度实时连续变化。",
+      "扩充不同碗形竞技场（如带中央凹坑、加速轨道或可变挡板的不同钢碗地形），改变攻防与持久型陀螺的出场率。"
+    ],
+    "longTermP2": [
+      "接入WebRTC联机房间与天梯匹配，实现玩家用各自车库组装的定制陀螺进行实时1v1对决。",
+      "在车库增加部件涂装配色自定义、对战回放慢动作绝杀镜头与全局排行榜。"
+    ]
+  }
+}

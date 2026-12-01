@@ -1,0 +1,54 @@
+{
+  "slug": "ushiro-no-haniwa",
+  "title": "うしろのハニワ (The Haniwa Behind You)",
+  "categories": [
+    "puzzle",
+    "dungeon-crawler",
+    "first-person"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Software Raycaster",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纯 CPU 软件光栅渲染与状态空间死局检测兼具，把“木头人”视线谜题做成了迷宫神作。",
+  "codeReview": {
+    "architecture": "7 个零外部依赖的纯原生 JS 文件（总计 96,844 字节、2,042 行）：`js/render.js`（`HB_RENDER`，143 行）手写 640×360 分辨率 `Uint32Array` 像素缓冲 DDA 光线投射引擎，同时完成地面/天花板扫描线透视、纹理墙壁、距离雾化（`shadeOf` 暖色提灯向幽蓝黑暗衰减）与 Z 缓冲透明精灵绘制；`js/rules.js`（`HB_RULES`，331 行）承载全部回合制规则，包含视线遮挡与墙镜反射判定 `visibleCells()` / `mirrorAhead()`、红埴轮（背对时 BFS 追击）与蓝埴轮（注视时后退）行为逻辑，以及增量式后台 BFS 状态空间死局分析器 `Analyzer`；`js/audio.js` 利用 `StereoPannerNode` 实现基于相对方位的立体声脚步定位；`js/game.js`（850 行）整合平滑视角插值、自动探索小地图与存档。",
+    "strengths": [
+      "极其扎实的计算机图形学与算法功底：在 Canvas 2D 内通过 32 位整型缓冲直写实现 61 FPS 软件 3D 渲染；更惊艳的是 `Analyzer` 会在后台分片步进（`step(ms)`，上限 20 万状态）求解当前层可达全状态图，一旦玩家走入无法通关的死局便立即由 `checkDead()` 提示按 `Z` 悔棋。",
+      "规则正交且富有心理博弈：墙面镜子（`T_MIRROR`）可将正面视线反射至身后，既能冻结背后红埴轮也能驱赶蓝埴轮；立体声声像（`relOf()` 计算左右 `pan` 与远近 `near`）让玩家能凭背后“ゴト”声响判断埴轮逼近方位。"
+    ],
+    "issues": [
+      "高分屏适配与状态分析器边界：`hasDprClamp=false`，主画布固定 1280×720（软件渲染内缓冲 640×360 保证了 61 FPS 性能，但顶层 UI 文本与小地图在高分屏下未做 DPR 锐化）；当后期复杂楼层状态数超过 `Analyzer.cap = 200000` 时，`failed` 置为 `true` 并静默关闭死局检测而无提示。",
+      "缺少 `visibilitychange` 暂停机制；另外剧情提示与教学字幕为纯日语（`caption`），尽管核心图标直观，但“镜面视线”“蓝红行为差异”在非日语环境中仍存在一定理解门槛。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 1280×720 Canvas 2D 稳定满帧 61 FPS，像素非空白率 97.63%，进入第一层地牢后画面变化率 69.58%，全程零 Console Error、零 Page Error、零 404。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 可见浓厚的复古地牢迷宫韵味：标题页在每一次眨眼节奏中让走廊尽头的埴轮逼近一步，悬疑感拉满；进入“地下 1 階 めざめの間”后，像素石砖走廊与红色纹饰在柔和暖色火光下质感十足。HUD 布局极为克制高效：左上角展示楼层/步数/目标步数与勾玉收集状态，正上方提供“西 北 東”罗盘，右上角实时更新战争迷雾小地图，左下角单独用图标提示当前是否在注视埴轮（`見ている：止まる`），右下角清晰列出按键指南，几乎不遮挡中心走廊视野。",
+    "gameplayAndFeel": "“一转身敌人就跟进一格，看着就一动不动”的微恐机制完美融合了“将埴轮引导回对应 ○/△/□ 印记台座”的推箱子式空间解谜。移动/转向带 `0.17s`/`0.15s` 平滑缓动且支持无限撤回 `Z` 与一键重开 `R`，既有紧张喘息感又不至于因操作失误挫败。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将渲染与 UI 解耦为双层画布或对 HUD 叠加层启用 `devicePixelRatio` 缩放，保持软件 3D 渲染 640×360 复古颗粒感的同时让文字、罗盘与小地图在 Retina 屏上绝对清晰。",
+      "当 `Analyzer` 触发 20 万状态上限中止时，在 UI 角落给予轻微标识或仅针对关键门锁阶段做启发式回溯，避免玩家误以为仍处于死局保护下。"
+    ],
+    "midTermP1": [
+      "加入简体中文/英文多语言字幕包，并优化移动端触屏虚拟方向盘布局与双击等待手势（`Space` 对应按钮）。",
+      "增加“盲听提示波形”辅助选项，在画面边缘以微弱方向波纹替代纯声像提示，方便静音或无立体声耳机玩家感知身后动静。"
+    ],
+    "longTermP2": [
+      "利用已有高度结构化的字符地图格式（`levels.js` 中的 ASCII 网格）推出玩家自制地下城编辑器与最优步数排行榜。",
+      "新增第三类机关实体（如会吹灭提灯视野的阴风走廊或一次性旋转镜面开关），打造进阶扩展章节。"
+    ]
+  }
+}

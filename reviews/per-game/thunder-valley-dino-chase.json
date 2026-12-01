@@ -1,0 +1,51 @@
+{
+  "slug": "thunder-valley-dino-chase",
+  "title": "Thunder Valley dino chase",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "单文件手写WebGL2切片堆叠与加密音轨管线，打造满帧60FPS像素恐龙追逐。",
+  "codeReview": {
+    "architecture": "全作收敛于单一非压缩 HTML 文件 `index.html`（2693 行，约 2.68 MB）。底层完全脱离第三方框架，手写 WebGL2 批处理精灵图集管线（`glInit()` 创建多纹理单元 `NSHEET=12`、`2048x2048` 图集、`MAXQ=170000` 顶点数批量绘制与 `flush()` 混合模式切换）；核心表现依托体素切片堆叠（`buildStack()`、`pushStack()`、`put()`）与 760 级高度桶排序（`NB=760`），将吉普车、大型猎食龙 `hunter`、群体迅猛龙 `packs`、长颈龙 `necks`、热带林木、水涧峡谷与可断裂吊桥逐层叠加渲染，并通过 `cutFor()` 自动削减遮挡相机视线的树冠；音频侧内嵌经线性同余置换加密打包的多路音轨与音效字典 `PKD`，由 `unpack()` 解包并经 `audioFrame()` 按距河岸距离、车速与追逐阶段动态混音。",
+    "strengths": [
+      "极具技术巧思的纯手写 WebGL2 堆叠渲染器与单帧合批架构：利用预烘焙图集与高度桶链表避免每帧创建对象，主循环 `frame()` 严格执行 `dt <= 0.05` 夹断，并支持 `warm()` 预热所有球体粒子切片防止追逐中掉帧。",
+      "完善的音频工程设计：内置 `SLIM` 音效触发频次限流防止同帧爆音，根据玩家位置实时调节 `river`、`engine`、`birds` 与 `tune` 增益曲线，同时支持 `M` 键一键静音。"
+    ],
+    "issues": [
+      "`resize()` 函数将逻辑缓冲宽度上限固定为 `BW = Math.min(1100, ...)` 且按整数倍缩放定位，导致在 1280×720 等宽屏窗口下画布右侧留下明显黑色空条（`01_initial.png` 与 `02_active.png` 均可见右侧黑边）。",
+      "缺少 `visibilitychange` 切屏暂停、显式 DPR 封顶与独立 HTML/Canvas HUD 新手提示文本（`initialTextSnippet` 为空），且开场环绕聚拢的 `drawAmbient()` / `fly()` 散落切片在部分镜头下覆盖面较大，容易对核心主体造成一定视觉杂乱感。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，稳定跑满 60 FPS，像素变化率 `pixelDiffPct` 为 82.11%，有效画面占比 100%，全程零 Console Error、零 Page Error 且零本地 404。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 可直观看到切片堆叠引擎的独特演进：`01_initial.png` 捕捉到开场 `intro` 阶段无数彩色椭圆树叶与地形切片正从四周漩涡飞向中央拼装地面区块的瞬间；`02_active.png` 则进入林间追逐实景，黄色吉普车沿着丛林泥路飞驰，周围分布着渐变光影的叠层针叶树与阔叶树、蓝灰色长颈龙及深绿水流峡谷，顶部带有 Bayer 抖动阳光斜射与金色光斑，色彩浓郁且立体感突出；但画面右侧存在一条未铺满的黑边，且全程几乎无 UI 按钮或文字引导。",
+    "gameplayAndFeel": "围绕驾驶吉普车穿越雷霆峡谷、躲避或甩开猎食恐龙群、冲过悬索吊桥的街机式追逐展开，支持触屏与键盘操作及可自由旋转环绕的 3D 视角；动画节奏紧凑、动态树冠遮挡剔除（`cutFor`）确保了俯仰角度下车辆与恐龙的清晰可见度，若能收敛边缘漂浮切片数量并补充速度/距离 HUD 将大幅提升可玩性与掌控感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 `resize()` 中 `BW <= 1100` 造成的右侧黑边问题，改为基于实际视口宽高比动态计算 `BW` 或使 canvas 居中铺满视口。",
+      "补充极简非侵入式 HUD（操作按键提示、当前阶段/追逐距离进度条与静音/暂停图标），并添加 `document.visibilitychange` 切屏自动暂停逻辑。"
+    ],
+    "midTermP1": [
+      "优化 `drawAmbient()` 与开场 `fly()` 飞散切片的透明度衰减与外圈留白半径，避免 `intro` 过渡及正常游玩时边缘散落切片遮挡林间视野。",
+      "增加更多可交互赛道事件（如可撞毁木栅栏、泥泞减速带与分支岔路加速点），强化玩家主动驾驶决策的回报。"
+    ],
+    "longTermP2": [
+      "将该纯手写 WebGL2 切片堆叠管线抽离为独立轻量开源渲染微引擎，提供体素模型导入与调色板生成器供创作者复用。",
+      "拓展多关卡主题生态（火山熔岩谷、夜晚暴雨林）及无尽逃亡计分排行榜模式。"
+    ]
+  }
+}

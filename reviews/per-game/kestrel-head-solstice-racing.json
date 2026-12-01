@@ -1,0 +1,45 @@
+{
+  "slug": "kestrel-head-solstice-racing",
+  "title": "Kestrel Head — Solstice racing",
+  "categories": ["racing", "explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["WebAssembly", "WebGPU"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 6.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "自研Rust+WebGPU流式引擎框架硬核，但缺失核心场景包导致本地黑屏报错。",
+  "codeReview": {
+    "architecture": "镜像包含 5 个文件（约 11.3 MB，5,368 行），主体为 868 行清晰可读的 index.html 前端壳层与双套 Rust 编译产物：面向赛车玩法的 play/solstice_viewer.js + 9.8 MB WASM，以及纯观景模式的 pkg/solstice_viewer.js + 1.3 MB WASM。前端封装了支持 HTTP Range 分片读取与全量回退的 SceneFile、最多 16 并发解压泵送的 Streamer、基于 TARGET_FPS=28 的自适应画质缩放，以及 Open-Meteo 实时天气接口、Gamepad API 与触屏虚拟摇杆。",
+    "strengths": [
+      "流式资源与 GPU 兼容架构扎实：前置检查 navigator.gpu 与适配器可用性，SceneFile 能按 Range 请求按需拉取 .solstice 场景头与几何/纹理块，并在不支持 Range 的静态服务器上自动降级为整包缓存。",
+      "调试与外部生态完备：内置集群、三角面、软光栅着色视图、体素 GI、海面法线等 15 种渲染调试模式及昼夜/实时气象联动逻辑。"
+    ],
+    "issues": [
+      "核心场景数据包 assets/coast.solstice 在本地镜像中缺失（HTTP 404），导致 index.html 第 273 行 SceneFile.read 抛出异常，WASM 与 WebGPU 渲染管线完全未能启动。",
+      "JS 壳层缺少音频系统（hasAudioApi=false）、窗口尺寸变化监听（hasResizeHandler=false）、切屏暂停（hasVisibilityPause=false）、帧间隔 dt 钳制（hasDeltaClamp=false）以及 PointerLock 错误捕获（hasPointerLockError=false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，虽然 HTML UI 维持 62 FPS，但 pixelDiffPct 为 0%、nonBlankPct 仅 13.29%，控制台持续报出 Could not load assets/coast.solstice (HTTP 404)，3D 赛车画面处于黑屏中断状态。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全一致：纯黑主视口中央显示红色报错「Could not load assets/coast.solstice (HTTP 404).」，顶部为 Circuit / Cove / Temple / Forest 场景切换标签，右侧悬浮着 View、Weather、Time of day、Time passes、North、Quality 等半透明暗色控制面板，面板排版干净但主画布无任何 3D 输出。",
+    "gameplayAndFeel": "由于缺少 .solstice 场景文件，保时捷 992 GT3 R 车辆驾驶、3 公里海岛赛道计圈仪表盘（#dash、#laps）与手柄控制均无法进入，本地实测可玩性归零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 assets/coast.solstice 及 Cove/Temple/Forest 对应场景文件并支持本地 Range 响应，让 WebGPU 渲染与赛车玩法真正启动。",
+      "为 index.html 补充 window resize 监听以重建 swapchain/画布尺寸，并添加 dtClamp 与 PointerLockError 处理。"
+    ],
+    "midTermP1": [
+      "接入 Web Audio API 引擎声浪、胎响与环境风浪声，补齐当前完全缺失的听觉反馈（hasAudioApi=false）。",
+      "增加 visibilitychange 后台暂停与低帧率下更平滑的 LOD/体素 GI 降级策略。"
+    ],
+    "longTermP2": [
+      "将 Rust+WebGPU 赛道体验与幽灵车影子竞速、线上圈速榜结合，形成独立的 WebGPU 高保真赛车演示标杆。"
+    ]
+  }
+}

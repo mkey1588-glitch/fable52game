@@ -1,0 +1,84 @@
+=== CODE DIGEST: kuzushi-an-open-source-game-written-by-fable ===
+Files: 45 | Total Bytes: 10349529 (10107.0 KB) | Lines: 6493 | Minified: true
+Engines: PixiJS, WebAssembly, WebGPU, SVG
+Metrics: rAF=true, dtClamp=false, fixedStep=true, dprClamp=false, disposeCount=1, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (10.9KB), assets/attack-DtN05wVL.wav (59.8KB), assets/boss-C1zB3nws.mp3 (1192.9KB), assets/boss-CTC0r_Bs.wav (129.0KB), assets/browserAll-DxOchf3r.js (13.7KB), assets/CanvasPool-C7Cs0Xfl.js (114.6KB), assets/CanvasRenderer-B_OuZReC.js (0.1KB), assets/CanvasRenderer-CrtGYZpq.js (87.2KB), assets/canvasUtils-DNU8vMPF.js (6.1KB), assets/clear-DSDd88Pt.wav (105.5KB), assets/collectAttributes-CAs-nmNP.js (4.4KB), assets/courtyard-CZurYmwF.mp3 (1271.0KB), assets/dash-C28H2paD.wav (65.0KB), assets/defaultFilter.vert-DOHyn5cg.js (1.1KB), assets/door-CCy4aMPI.wav (96.1KB), assets/EventSystem-DCgyjbbV.js (27.4KB), assets/getTexelRangeRects-CV_ivR6L.js (11.1KB), assets/getTextureBatchBindGroup-BbcPID32.js (0.3KB), assets/hit-Cw_B33EO.wav (80.7KB), assets/hurt-CHqx-ga1.wav (83.1KB), assets/index-jA4Sa6lg.js (1608.1KB), assets/index-qHRYqupP.css (16.0KB), assets/init-Cvb7Wg1q.js (24.1KB), assets/init-Dcrd-yAb.js (14.4KB), assets/init-O62p6Hln.js (52.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:         const show = () => document.documentElement.classList.add("fonts")
+
+--- CODE SLICES ---
+[Slice lines 0..73 of 73 readable lines]
+--- [index.html <script #1>] (7 lines, skipped 0 minified lines) ---
+1: 
+2:       // The loader's words wait for their face, a moment at most, rather than flash in a fallback.
+3:       {
+4:         const show = () => document.documentElement.classList.add("fonts")
+5:         Promise.race([document.fonts.load('500 12px "Barlow Condensed"'), new Promise((resolve) => setTimeout(resolve, 1500))]).then(show, show)
+6:       }
+7:     
+--- [assets/browserAll-DxOchf3r.js] (14 lines, skipped 2 minified lines) ---
+2:                         color: transparent;
+3:                         pointer-events: none;
+4:                         padding: 0;
+5:                         margin: 0;
+6:                         border: 0;
+7:                         outline: 0;
+8:                         background: transparent;
+9:                         box-sizing: border-box;
+10:                         user-select: none;
+11:                         -webkit-user-select: none;
+12:                         -moz-user-select: none;
+13:                         -ms-user-select: none;
+--- [assets/CanvasPool-C7Cs0Xfl.js] (23 lines, skipped 3 minified lines) ---
+2: Deprecated since v${e}`,a=typeof console.groupCollapsed==`function`&&!A.noColor;r===void 0?console.warn(`PixiJS Deprecation Warning: `,i):(r=r.split(`
+3: `).splice(n).join(`
+5: 
+6:         #ifdef GL_ES // This checks if it is WebGL1
+7:         #define in varying
+8:         #define finalColor gl_FragColor
+9:         #define texture texture2D
+10:         #endif
+11:         ${e}
+12:         `):`
+13: 
+14:         #ifdef GL_ES // This checks if it is WebGL1
+15:         #define in attribute
+16:         #define out varying
+17:         #endif
+18:         ${e}
+19:         `}var _n=/\buniform\s+([iu]?sampler\w+)/g,vn=/\bprecision\s+\w+\s+([iu]?sampler\w+)\s*;/g,yn={sampler2D:`lowp`,samplerCube:`lowp`};function bn(e,t,n){let r=n?t.maxSupportedFragmentPrecision:t.maxSupportedVertexPrecision;if(e.substring(0,9)!==`precision`){let i=n?t.requestedFragmentPrecision:t.requestedVertexPrecision;i===`highp`&&r!==`highp`&&(i=`mediump`),e=`precision ${i} float;
+20: ${e}`}else r!==`highp`&&e.substring(0,15)===`precision highp`&&(e=e.replace(`precision highp`,`precision mediump`));let i=t.maxSupportedFragmentPrecision===`highp`?`highp`:`mediump`;return xn(e,i)}function xn(e,t){let n=new Set,r=``;for(let[,t]of e.matchAll(vn))n.add(t);for(let[,i]of e.matchAll(_n))n.has(i)||(n.add(i),r+=`precision ${yn[i]??t} ${i};
+21: `);return r+e}function Sn(e,t){return t?`#version 300 es
+22: ${e}`:e}var Cn={},wn={};function Tn(e,{name:t=`pixi-program`},n=!0){t=t.replace(/\s+/g,`-`),t+=n?`-fragment`:`-vertex`;let r=n?Cn:wn;return r[t]?(r[t]++,t+=`-${r[t]}`):r[t]=1,e.indexOf(`#define SHADER_NAME`)===-1?`${`#define SHADER_NAME ${t}`}
+--- [assets/CanvasRenderer-B_OuZReC.js] (1 lines, skipped 0 minified lines) ---
+1: export{t as CanvasRenderer}from"./CanvasRenderer-CrtGYZpq.js";
+--- [assets/defaultFilter.vert-DOHyn5cg.js] (28 lines, skipped 0 minified lines) ---
+1: import{A as e,G as t}from"./CanvasPool-C7Cs0Xfl.js";var n=new t;function r(t,r,i,a,o=!1,s){let c=n;c.minX=0,c.minY=0,c.maxX=t.width/a|0,c.maxY=t.height/a|0;let l=e.getOptimalTexture({width:c.width,height:c.height,resolution:a,autoGenerateMipmaps:o,scaleMode:s});return l.source.uploadMethodId=`image`,l.source.resource=t,l.source.alphaMode=`premultiply-alpha-on-upload`,l.frame.width=r/a,l.frame.height=i/a,l.source.emit(`update`,l.source),l.updateUvs(),l}var i=`in vec2 aPosition;
+2: out vec2 vTextureCoord;
+3: 
+4: uniform vec4 uInputSize;
+5: uniform vec4 uOutputFrame;
+6: uniform vec4 uOutputTexture;
+7: 
+8: vec4 filterVertexPosition( void )
+9: {
+10:     vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;
+11:     
+12:     position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;
+13:     position.y = position.y * (2.0*uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;
+14: 
+15:     return vec4(position, 0.0, 1.0);
+16: }
+17: 
+18: vec2 filterTextureCoord( void )
+19: {
+20:     return aPosition * (uOutputFrame.zw * uInputSize.zw);
+21: }
+22: 
+23: void main(void)
+24: {
+25:     gl_Position = filterVertexPosition();
+26:     vTextureCoord = filterTextureCoord();
+27: }
+28: `;export{r as n,i as t};

@@ -1,0 +1,46 @@
+{
+  "slug": "sanjie-bajiaoshan",
+  "title": "三借芭蕉扇",
+  "categories": ["回合制 RPG", "西游题材", "策略"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["HTML5 Canvas 2D", "DOM/CSS", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 8.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "架构严谨、国风美术考究的西游回合制RPG，规则逻辑与表现完全解耦。",
+  "codeReview": {
+    "architecture": "全作由82个独立文件构成（约4.16 MB，6777行），采用原生态ES Module清晰分层为core（dom/assets/audio/store/rng）、rules（battle/campaign/nav/treasure）、data、game、world、battle与ui模块。其中rules/battle.js坚持纯函数确定性逻辑与状态驱动（可脱离浏览器与Node自测共用同种子RNG），完整覆盖金木水火土五行相克（BEATS/ELEMENT_COEF）、阵法修正、七十二变形态切换与多阶段Boss机制；world/scene.js负责四块地图的离屏Canvas整图预绘与寻路移动；core/audio.js以<audio>交叉淡入管理5首BGM，以Web Audio解码缓冲播放24个短音效。",
+    "strengths": [
+      "软件工程规范度极高：规则层无DOM耦合、全随机取自Seeded RNG确保战局可复现，并内置只读状态快照接口window.xiyou.snapshot()用于验证排障。",
+      "跨端操作与音频细节贴心：世界探索支持点击地面自动寻路与方向键双模式，audio.js内置visibilitychange自动静音暂停，main.js在pagehide时自动保存世界位置。"
+    ],
+    "issues": [
+      "全局未注册window.resize自适应刷新（仅battle/fx.js依赖ResizeObserver监听画布尺寸），桌面浏览器中途大幅缩放窗口时大地图视口缩放参数刷新不够及时。",
+      "启动boot()仅预加载标题与主角团等核心图标，各大地图场景绘景与后续音频在进图时按需拉取，弱网环境下首次切换场景或进入战斗可能存在短暂异步加载等待。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测稳定60 FPS，0个Console Error、Page Error与本地404，像素变化率diffPct为4.38%（来自标题页飘浮的火星Canvas粒子动画）；由于自动化脚本clickedStart为null，试玩停留在开场标题界面。",
+    "visualAndHud": "01_initial.png与02_active.png均展现出高水准的国风工笔重彩视觉：右侧齐天大圣持金箍棒傲立火焰山前，师徒剪影穿行于山道之间，左侧竖向排布“三借芭蕉扇”书法标题与三枚高对比度半透明功能按钮（“踏上火焰山”、“行前须知”、“设置”），整体构图大气、字号清晰且无任何元素遮挡。",
+    "gameplayAndFeel": "从源码核实完整实装了《西游记》第五十九至六十一回主线、四人小队养成、五行相克计算、真假芭蕉扇机制与本机localStorage自动存档，点地即走的操作天然兼顾手机竖横屏与桌面端；仅因测试脚本未触发点击开局，战斗节奏手感需进一步实机深入验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为world/scene.js绑定防抖的window.resize事件监听以同步更新view.zoom与视口裁切，避免桌面端拖曳改窗后地图比例失衡。",
+      "在场景切换与首战拉取远程绘景图片时补充平滑过场加载指示器，防止慢速网络下短暂黑屏或角色贴图晚现。"
+    ],
+    "midTermP1": [
+      "在战斗HUD中强化敌我五行相克关系图标提示与Boss蓄力技预警动效，降低玩家记忆五行生克表的认知负担。",
+      "优化约一小时主线中跑图遇敌与重复刷怪的节奏，提供可一键开关的遇敌频次调节或低级小怪扫荡机制。"
+    ],
+    "longTermP2": [
+      "基于现有data/rules模块化框架，拓展西游经典章回系列（如盘丝洞、车迟国）与多周目挑战模式。",
+      "增加通关图文战报生成与成就图鉴，支持存档JSON导出/导入以防浏览器清理站点数据丢档。"
+    ]
+  }
+}

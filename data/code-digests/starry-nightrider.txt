@@ -1,0 +1,145 @@
+=== CODE DIGEST: starry-nightrider ===
+Files: 18 | Total Bytes: 4255658 (4155.9 KB) | Lines: 7357 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=69, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=13, eval=false
+File Tree (top 25): index.html (9.5KB), _vercel/insights/script.js (4.4KB), api/presence (0.0KB), assets/cafe-D3RBdeD2.js (35.5KB), assets/cypress-DGzi-Ym0.js (25.9KB), assets/hails-DeolUH4Z.js (7.2KB), assets/index-CQrjeIkV.js (610.7KB), assets/index-DRUnmMVr.css (34.5KB), assets/kit-Cxemqfuf.js (164.5KB), assets/rhone-DTHJGiQE.js (31.6KB), assets/three.core-DAbgpcjl.js (198.7KB), assets/wheat-DL0atyN8.js (14.0KB), assets/xr-zUFpdOti.js (27.0KB), cypress.png (96.3KB), fill.png (93.8KB), flow.png (293.8KB), painting.webp (1321.7KB), sky.webp (1186.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 7270 readable lines]
+--- [index.html] (186 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+6:     <meta name="color-scheme" content="dark" />
+7:     <title>Starry Nightrider</title>
+8:     <meta name="description" content="Ride a bicycle through Van Gogh’s The Starry Night: collect the orbs, carry them to the steeple, and post your score." />
+9:     <link rel="canonical" href="https://starrynightrider.com/" />
+10:     <meta name="theme-color" content="#0b1a5c" />
+11:     <!-- what a link to the game looks like when it is shared -->
+12:     <meta property="og:type" content="website" />
+13:     <meta property="og:site_name" content="Starry Nightrider" />
+14:     <meta property="og:title" content="Starry Nightrider" />
+15:     <meta property="og:description" content="Ride a bicycle through Van Gogh’s The Starry Night: collect the orbs, carry them to the steeple, and post your score." />
+16:     <meta property="og:url" content="https://starrynightrider.com/" />
+17:     <meta property="og:image" content="https://starrynightrider.com/og-painting.jpg" />
+18:     <meta property="og:image:width" content="1200" />
+19:     <meta property="og:image:height" content="630" />
+20:     <meta property="og:image:alt" content="The swirling sky, cypress and village of The Starry Night, brought to life as a town you can ride through." />
+21:     <meta name="twitter:card" content="summary_large_image" />
+22:     <meta name="twitter:title" content="Starry Nightrider" />
+23:     <meta name="twitter:description" content="Ride a bicycle through Van Gogh’s The Starry Night: collect the orbs, carry them to the steeple, and post your score." />
+24:     <meta name="twitter:image" content="https://starrynightrider.com/og-painting.jpg" />
+25:     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1a5c'/%3E%3Ccircle cx='40' cy='24' r='15' fill='%23ffd94a'/%3E%3Ccircle cx='33' cy='21' r='13' fill='%230b1a5c'/%3E%3Cpath d='M6 46c10-10 18 6 28-2s14-6 24 2' stroke='%237fb6ff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+26:     <script type="module" crossorigin src="/assets/index-CQrjeIkV.js"></script>
+27:     <link rel="modulepreload" crossorigin href="/assets/three.core-DAbgpcjl.js">
+28:     <link rel="modulepreload" crossorigin href="/assets/kit-Cxemqfuf.js">
+29:     <link rel="modulepreload" crossorigin href="/assets/hails-DeolUH4Z.js">
+30:     <link rel="stylesheet" crossorigin href="/assets/index-DRUnmMVr.css">
+31:   </head>
+32:   <body>
+33:     <canvas id="gl"></canvas>
+34: 
+35:     <!-- the gallery: a dark wall with the live painting hanging on it -->
+36:     <div id="gallery">
+37:       <div id="wall"></div>
+38:       <div id="frame-shadow"></div>
+39:       <div id="frame"></div>
+40:       <div id="frame-lip"></div>
+41:       <div id="plaque">
+42:         <h1>Starry Nightrider</h1>
+43:         <p class="sub">after Vincent van Gogh &middot; <em>The Starry Night</em>, 1889</p>
+44:         <button id="enter" type="button">Step into the painting</button>
+45:         <button id="enter-vr" class="hidden" type="button">Ride in VR</button>
+46:         <button id="open-board" type="button">Leaderboard</button>
+47:         <p id="lifetime" class="hidden"></p>
+48:       </div>
+49:       <a id="handle" href="https://x.com/ebbyamir" target="_blank" rel="noopener">@ebbyamir</a>
+50:     </div>
+51: 
+52:     <div id="hud" class="hidden">
+53:       <div id="stars"><span class="glyph">✦</span><span id="star-count">0</span><span id="mult"></span></div>
+54:       <div id="bank"><span id="bank-count">0</span> delivered</div>
+55:       <div id="hyper"><div id="hyper-fill"></div></div>
+56:       <div id="trick"><span id="trick-name"></span><span id="trick-points"></span></div>
+57:       <div id="brief">
+58:         <p class="lead">Collect as many orbs as you can<br />and carry them into the steeple.</p>
+59:       </div>
+60:       <div id="finish">
+61:         <p><strong id="finish-score">0</strong> delivered. Finished for the night?</p>
+62:         <div class="row">
+63:           <button id="finish-yes" type="button">Finish Game</button>
+64:           <button id="finish-no" type="button">Continue riding</button>
+[Slice lines 3053..3118 of 7270 readable lines]
+2867: 		diffuseColor.a = opacity;
+2868: 	#endif
+2869: 	#include <map_fragment>
+2870: 	#include <alphamap_fragment>
+2871: 	#include <alphatest_fragment>
+2872: 	#include <alphahash_fragment>
+2873: 	#include <logdepthbuf_fragment>
+2874: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+2875: 		float fragCoordZ = vHighPrecisionZW[ 0 ] / vHighPrecisionZW[ 1 ];
+2876: 	#else
+2877: 		float fragCoordZ = 0.5 * vHighPrecisionZW[ 0 ] / vHighPrecisionZW[ 1 ] + 0.5;
+2878: 	#endif
+2879: 	#if DEPTH_PACKING == 3200
+2880: 		gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );
+2881: 	#elif DEPTH_PACKING == 3201
+2882: 		gl_FragColor = packDepthToRGBA( fragCoordZ );
+2883: 	#elif DEPTH_PACKING == 3202
+2884: 		gl_FragColor = vec4( packDepthToRGB( fragCoordZ ), 1.0 );
+2885: 	#elif DEPTH_PACKING == 3203
+2886: 		gl_FragColor = vec4( packDepthToRG( fragCoordZ ), 0.0, 1.0 );
+2887: 	#endif
+2888: }`,distance_vert:`#define DISTANCE
+2889: varying vec3 vWorldPosition;
+2890: #include <common>
+2891: #include <batching_pars_vertex>
+2892: #include <uv_pars_vertex>
+2893: #include <displacementmap_pars_vertex>
+2894: #include <morphtarget_pars_vertex>
+2895: #include <skinning_pars_vertex>
+2896: #include <clipping_planes_pars_vertex>
+2897: void main() {
+2898: 	#include <uv_vertex>
+2899: 	#include <batching_vertex>
+2900: 	#include <skinbase_vertex>
+2901: 	#include <morphinstance_vertex>
+2902: 	#ifdef USE_DISPLACEMENTMAP
+2903: 		#include <beginnormal_vertex>
+2904: 		#include <morphnormal_vertex>
+2905: 		#include <skinnormal_vertex>
+2906: 	#endif
+2907: 	#include <begin_vertex>
+2908: 	#include <morphtarget_vertex>
+2909: 	#include <skinning_vertex>
+2910: 	#include <displacementmap_vertex>
+2911: 	#include <project_vertex>
+2912: 	#include <worldpos_vertex>
+2913: 	#include <clipping_planes_vertex>
+2914: 	vWorldPosition = worldPosition.xyz;
+2915: }`,distance_frag:`#define DISTANCE
+2916: uniform vec3 referencePosition;
+2917: uniform float nearDistance;
+2918: uniform float farDistance;
+2919: varying vec3 vWorldPosition;
+2920: #include <common>
+2921: #include <uv_pars_fragment>
+2922: #include <map_pars_fragment>
+2923: #include <alphamap_pars_fragment>
+2924: #include <alphatest_pars_fragment>
+2925: #include <alphahash_pars_fragment>
+2926: #include <clipping_planes_pars_fragment>
+2927: void main() {
+2928: 	vec4 diffuseColor = vec4( 1.0 );
+2929: 	#include <clipping_planes_fragment>
+2930: 	#include <map_fragment>
+2931: 	#include <alphamap_fragment>
+[Slice lines 7205..7270 of 7270 readable lines]
+705:     // lay has an edge, another laid half a patch along and across shows instead, so no edge is seen)
+706:     vec2 span = uFill.zw - uFill.xy;
+707:     vec2 fq = (uv - uFill.xy) / span;
+708:     if (
+... [digest truncated at 8.2 KB]

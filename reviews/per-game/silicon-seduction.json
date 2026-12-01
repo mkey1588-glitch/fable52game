@@ -1,0 +1,52 @@
+{
+  "slug": "silicon-seduction",
+  "title": "Silicon Seduction",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 7.0,
+    "overall": 4.5
+  },
+  "oneLineVerdict": "潜行机制与爵士合成器代码扎实，但相对路径错误致本地CSS/JS全404无法运行。",
+  "codeReview": {
+    "architecture": "项目共 3 个文件（722.5 KB，未混淆，`isMinified=false`）：`index.html`（108 行）、`assets/prototype-DGFD1cv9.js`（4,432 行，内联打包 Three.js、`EffectComposer`、`UnrealBloomPass` 与完整游戏逻辑）及 `assets/prototype-vPHl7oH0.css`（21.9 KB）。源码实现了 7 个主题关卡（`Expo floor`、`Keynote hall`、`Jade lobby`、`Rooftop bar`、`Security`、`Duty free`、`Last call` Boss 战）、基于 27×57 网格 BFS 寻路（`Ff`）与射线遮挡视线锥（`If`）的潜行机制、程序化拼装 3D 角色与步态动画（`af`）、`Temptation` 诱惑值与 `AI INDEX` 实时折线图联动，以及包含爵士和弦进行（`Dm9`/`Gm9`/`Bb9`/`A7b9`）与拟音 SFX 的纯 Web Audio 合成引擎（`hp`）。",
+    "strengths": [
+      "纯代码构建视觉与音频：无需任何外部模型或音频文件，使用几何体组合、Canvas 纹理与 Web Audio 振荡器/滤波器/压缩器完成全部角色、家具、霓虹灯光与动态爵士配乐。",
+      "潜行系统设计完整且可读性高：包含 70 处 `dispose()` 清理、固定 1/60s 物理步进（`Sm>=1/60`）、`dt` 夹断（`Math.min(.1, ...)`）、`ResizeObserver` 响应式相机、低帧率自动降画质回退以及 `localStorage` 存档。"
+    ],
+    "issues": [
+      "致命相对路径引用缺陷：`index.html` 第 19–20 行使用 `../assets/prototype-DGFD1cv9.js` 与 `../assets/prototype-vPHl7oH0.css`，在本地 `/games/silicon-seduction/` 目录下解析为 `/games/assets/...`，导致核心 JS 与 CSS 全部 404。",
+      "部分外部字体与静态检测短板：依赖 Google Fonts 外链，且鼠标与触控逻辑未触发运行，当前镜像环境下入口脚本完全未执行。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 `playable_with_warnings`（浏览器空页面渲染 63 FPS），但因 `/games/assets/prototype-DGFD1cv9.js` 与 `prototype-vPHl7oH0.css` 均返回 404，`pixelDiffPct` 为 `0%`，游戏脚本和样式表从未成功加载。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致：呈现为纯白底黑字的未样式化原始 HTML 文档，仅显示 `SiA VERY EXPENSIVE ESCAPE`、标题 `Silicon Seduction`、纯文本列表提示及一个无响应的默认浏览器按钮 `Begin escape`，DOM 中预置的暗金黑色系 HUD、AI 指数图表与 WebGL 画布均处于隐藏或未渲染状态。",
+    "gameplayAndFeel": "由于主 JS 脚本 404 未执行，点击 `Begin escape` 无任何反应，实测状态下无法进入 3D 潜行场景，无法体验实际移动、视野锥躲避、破局冲刺（Breakaway）或道具交易手感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 `index.html` 中的 `../assets/prototype-DGFD1cv9.js` 与 `../assets/prototype-vPHl7oH0.css` 修正为 `./assets/...`（或在 Vite 构建配置中将 `base` 设为 `'./'`），立即修复本地与子目录托管 404 问题。",
+      "移除对 `fonts.googleapis.com` 的强阻塞依赖，提供本地字体栈降级。"
+    ],
+    "midTermP1": [
+      "基于源码内已实现的 `window.__seduceSnapshot` 调试钩子补全自动化冒烟测试，在打包后校验标题页点击进入、WASD 移动与像素变化率。",
+      "为 `hp()` 音频引擎在移动端的首次交互解锁与静音状态同步增加更直观的视觉提示。"
+    ],
+    "longTermP2": [
+      "将 4,400 余行的单体捆绑文件拆分为独立的 Three.js 引擎依赖与游戏业务模块，便于后续维护关卡配置与角色原型。",
+      "围绕“商业秘密换取潜行道具”的风险博弈机制，扩充多路线通关挑战与全局排行榜。"
+    ]
+  }
+}

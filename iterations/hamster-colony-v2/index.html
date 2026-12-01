@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#111516" />
+    <title>Burrow · 向日葵生态箱</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b4ee87'/%3E%3Cpath d='M9 17Q4 6 15 9L18 13H23Q34 4 32 16Q39 32 21 34Q3 32 9 17' fill='%23232b21'/%3E%3Ccircle cx='15' cy='22' r='2' fill='%23b4ee87'/%3E%3Ccircle cx='27' cy='22' r='2' fill='%23b4ee87'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/fonts.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.min.js",
+          "three/cdn": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" id="symbols"></svg>
+
+    <header class="top">
+      <div class="topin">
+        <button class="brand" id="brand" data-i18n-aria="aria.brand" aria-label="Burrow 生态箱">
+          <span class="brandmark">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M6.2 12.5C1.5 5.9 6.4 1.7 11.1 5.6L13 7.9Q16 6.9 19 7.9L20.9 5.6C25.6 1.7 30.5 5.9 25.8 12.5Q30 17.6 27.3 22.6Q24.6 28.8 16 29Q7.4 28.8 4.7 22.6Q2 17.6 6.2 12.5Z"
+                fill="currentColor"
+              />
+              <g fill="#b5ec91">
+                <circle cx="10.8" cy="16.5" r="1.65" />
+                <circle cx="21.2" cy="16.5" r="1.65" />
+                <path d="M13.8 20.2Q16 19.3 18.2 20.2L16 22.4Z" />
+              </g>
+              <path
+                d="m4 20 5 1m14 0 5-1M5 23l4-.5m14 0 4 .5"
+                stroke="#b5ec91"
+                stroke-width="1.1"
+              />
+            </svg>
+          </span>
+          Burrow
+        </button>
+        <span class="brandline"></span>
+        <nav class="nav" aria-label="Main">
+          <button id="habNav" class="on" data-ico="box"><span data-i18n="nav.habitat">生态箱</span></button>
+          <button id="journalNav" data-ico="book"><span data-i18n="nav.journal">观察日志</span></button>
+        </nav>
+        <div class="topright">
+          <span class="system">
+            <i class="dot" id="systemDot"></i>
+            <span id="systemText">模拟运行中</span>
+          </span>
+          <button
+            class="langbtn"
+            id="langToggle"
+            data-ico="globe"
+            data-i18n-title="aria.langToggle"
+            data-i18n-aria="aria.langToggle"
+            title="切换语言 / Switch Language"
+            aria-label="切换语言 / Switch Language"
+          >
+            <span id="langLabel">EN</span>
+          </button>
+          <button
+            class="square"
+            id="snapshotBtn"
+            data-ico="save"
+            data-i18n-title="aria.snapshot"
+            data-i18n-aria="aria.snapshot"
+            title="导出或导入存档快照"
+            aria-label="导出或导入存档快照"
+          ></button>
+          <button
+            class="square"
+            id="audio"
+            data-ico="muted"
+            data-i18n-title="aria.audio"
+            data-i18n-aria="aria.audio"
+            aria-label="切换环境音效"
+            title="切换环境音效"
+          ></button>
+          <button
+            class="square"
+            id="help"
+            data-ico="help"
+            data-i18n-title="aria.help"
+            data-i18n-aria="aria.help"
+            title="操作指南"
+            aria-label="操作指南"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow" id="kicker">HABITAT 03 / 观测站</div>
+          <h1 id="pageTitle">向日葵生态箱</h1>
+        </div>
+        <div class="daybox">
+          <div class="daytxt">
+            <b id="daynum">第 01 天</b>
+            <span class="mono" id="daytime">09:12 · 昼间</span>
+          </div>
+          <span id="sunicon" class="sunicon" data-ico="sun"></span>
+        </div>
+      </div>
+
+      <section id="habitat">
+        <div class="workbench">
+          <div class="viewer" id="viewer">
+            <div class="scene" id="scene">
+              <div class="overlay camtop">
+                <span class="live"><i class="dot" id="liveDot"></i><span id="liveText">LIVE</span></span>
+                <span class="camid" id="camid">生态箱视角</span>
+              </div>
+              <div class="drop-hint" id="dropHint" data-ico="sparkle" hidden>
+                <span id="dropHintText">点击垫料空地投放零食（按 Esc 退出）</span>
+              </div>
+              <div class="overlay camright">
+                <button
+                  class="square"
+                  id="photoBtn"
+                  data-ico="camera"
+                  data-i18n-title="briefing.photo"
+                  data-i18n-aria="briefing.photo"
+                  aria-label="拍照留念"
+                  title="拍照留念"
+                ></button>
+                <button
+                  class="square"
+                  id="expand"
+                  data-ico="expand"
+                  data-i18n-title="aria.expand"
+                  data-i18n-aria="aria.expand"
+                  aria-label="切换全屏剧场 (F)"
+                  title="切换全屏剧场 (F)"
+                ></button>
+              </div>
+              <div class="overlay camfoot" data-ico="orbit" id="camfoot">
+                <span id="camfootText">拖拽旋转视角 · 滚轮缩放</span>
+              </div>
+              <div class="overlay camcompass">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" opacity=".45" />
+                  <path id="needle" d="m12 4 3 12-3-2-3 2z" fill="currentColor" />
+                </svg>
+                N
+              </div>
+              <div id="indicators" aria-hidden="true"></div>
+              <div class="tracking" id="tracking" hidden><b></b></div>
+              <div class="toast" id="toast" role="status"></div>
+              <div class="loading" id="loading">正在初始化生态箱观测镜头...</div>
+            </div>
+
+            <div class="transport">
+              <div class="transleft">
+                <button
+                  class="pause"
+                  id="pause"
+                  data-i18n-title="aria.pause"
+                  data-i18n-aria="aria.pause"
+                  aria-label="暂停或继续模拟 (Space)"
+                  title="暂停或继续模拟 (Space)"
+                  data-ico="pause"
+                ></button>
+                <div class="speed" id="speeds" aria-label="Simulation speed">
+                  <button data-speed="0.5">0.5x</button>
+                  <button data-speed="1" class="active">1x</button>
+                  <button data-speed="2">2x</button>
+                  <button data-speed="4">4x</button>
+                </div>
+              </div>
+              <div class="transright">
+                <button
+                  class="ghost"
+                  id="director"
+                  data-ico="film"
+                  data-i18n-title="aria.director"
+                  data-i18n-aria="aria.director"
+                  aria-label="切换导演自动运镜 (D)"
+                  aria-pressed="false"
+                  title="切换导演自动运镜 (D)"
+                >
+                  <span data-i18n="cam.director">导演镜头</span>
+                </button>
+                <span class="divider"></span>
+                <button class="ghost" id="resetcam" data-ico="reset">
+                  <span data-i18n="cam.reset">重置视角</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="carebar" id="carebar" aria-label="Interactive care tools">
+              <div class="caregroup">
+                <span class="carelabel" data-i18n="care.label">互动</span>
+                <button class="carebtn" id="toolSeed" data-treat="seed" data-ico="seed">
+                  <span data-i18n="care.seed">葵花籽</span>
+                </button>
+                <button class="carebtn" id="toolBerry" data-treat="berry" data-ico="berry">
+                  <span data-i18n="care.berry">草莓</span>
+                </button>
+                <button class="carebtn" id="toolClean" data-care="clean" data-ico="broom">
+                  <span data-i18n="care.clean">清理</span>
+                  <span class="care-badge" id="cleanBadge">82%</span>
+                </button>
+              </div>
+              <div class="caregroup">
+                <button class="carebtn" id="toolWheel" data-care="wheel" data-ico="palette">
+                  <span class="care-swatch" id="wheelSwatch" style="background: #458d80"></span>
+                  <span data-i18n="care.wheel">跑轮</span>
+                  <span class="care-badge" id="wheelBadge">鼠尾草绿</span>
+                </button>
+                <button class="carebtn" id="toolTheme" data-care="theme" data-ico="theme">
+                  <span class="care-swatch" id="themeSwatch" style="background: #e3b650"></span>
+                  <span data-i18n="care.theme">主题</span>
+                  <span class="care-badge" id="themeBadge">向日葵</span>
+                </button>
+                <button class="carebtn toggle-on" id="toolTunnel" data-care="tunnel" data-ico="tunnel" aria-pressed="true">
+                  <span data-i18n="care.tunnel">管道</span>
+                  <span class="care-badge" id="tunnelBadge">开</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="side">
+            <section class="panel residents">
+              <div class="panelhead">
+                <div class="heading" id="rosterTitle" data-ico="paw">
+                  <h2 data-i18n="panel.residents">居民名录</h2>
+                </div>
+                <div class="panelhead-actions">
+                  <button
+                    class="pedigree-btn"
+                    id="openAlmanacSide"
+                    data-ico="almanac"
+                    data-i18n-title="aria.almanac"
+                    data-i18n-aria="aria.almanac"
+                  >
+                    <span data-i18n="almanac.btn">图鉴</span>
+                  </button>
+                  <button class="pedigree-btn" id="openPedigreeSide" data-ico="lineage">
+                    <span data-i18n="pedigree.btn">谱系</span>
+                  </button>
+                  <span class="count" id="residentcount">06</span>
+                  <button
+                    class="square"
+                    id="back"
+                    data-i18n-title="aria.back"
+                    data-i18n-aria="aria.back"
+                    aria-label="返回居民名录"
+                    title="返回居民名录"
+                    data-ico="close"
+                    hidden
+                  ></button>
+                </div>
+              </div>
+              <div class="roster" id="roster"></div>
+              <div class="detail" id="detail" hidden></div>
+            </section>
+
+            <section class="panel supplies">
+              <div class="panelhead">
+                <div class="heading" data-ico="supplies">
+                  <h2 data-i18n="panel.supplies">补给与环境</h2>
+                </div>
+                <button class="ghost refill" id="refill" data-ico="plus">
+                  <span data-i18n="supplies.refill">一键补给</span>
+                </button>
+              </div>
+              <div class="resourcegrid">
+                <div class="resitem">
+                  <div class="resline">
+                    <span data-ico="wheat"><span data-i18n="supplies.food">粮食</span></span>
+                    <span class="mono" id="foodval">84%</span>
+                  </div>
+                  <div class="bar"><i id="foodbar" style="width: 84%"></i></div>
+                </div>
+                <div class="resitem">
+                  <div class="resline">
+                    <span data-ico="drop"><span data-i18n="supplies.water">饮水</span></span>
+                    <span class="mono" id="waterval">92%</span>
+                  </div>
+                  <div class="bar"><i id="waterbar" style="width: 92%"></i></div>
+                </div>
+                <div class="resitem">
+                  <div class="resline">
+                    <span data-ico="broom"><span data-i18n="supplies.bedding">垫料</span></span>
+                    <span class="mono" id="cleanval">82%</span>
+                  </div>
+                  <div class="bar"><i id="cleanbar" style="width: 82%"></i></div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="activity">
+          <div class="heading" data-ico="pulse"><b data-i18n="activity.title">最新动态</b></div>
+          <i class="actsep"></i>
+          <div class="astream" id="astream"></div>
+          <button class="ghost" id="viewlog">
+            <span data-i18n="activity.viewlog">查看日志</span>
+            <span data-ico="arrow"></span>
+          </button>
+        </div>
+      </section>
+
+      <section id="journal" class="journal" hidden>
+        <div class="journalbar">
+          <div class="heading" data-ico="book"><h2 data-i18n="journal.title">观测记录</h2></div>
+          <div class="journal-actions">
+            <button class="pedigree-btn" id="openAlmanacJournal" data-ico="almanac">
+              <span data-i18n="almanac.btn">图鉴</span>
+            </button>
+            <button class="pedigree-btn" id="openPedigreeJournal" data-ico="lineage">
+              <span data-i18n="pedigree.btn">谱系</span>
+            </button>
+            <div class="speed" id="filters">
+              <button data-filter="all" class="active" data-i18n="filter.all">全部</button>
+              <button data-filter="life" data-i18n="filter.life">生命周期</button>
+              <button data-filter="supplies" data-i18n="filter.supplies">补给</button>
+              <button data-filter="care" data-i18n="filter.care">互动照料</button>
+            </div>
+          </div>
+        </div>
+        <div class="eventlist" id="events"></div>
+      </section>
+
+      <div class="footer">
+        <span data-ico="save" id="saveinfo">本地自动存档 (V3)</span>
+        <span id="footerTag">BURROW V3 · 治愈系仓鼠生态模拟</span>
+      </div>
+    </main>
+
+    <!-- Controls Help Modal -->
+    <dialog id="helpdialog">
+      <div class="panelhead">
+        <h2 data-i18n="help.title">操作指南</h2>
+        <button class="square" id="closehelp" data-ico="close" data-i18n-aria="aria.close" aria-label="关闭弹窗"></button>
+      </div>
+      <div class="helpbody" id="helpBody"></div>
+    </dialog>
+
+    <!-- Family Pedigree Tree Modal -->
+    <dialog id="pedigreeDialog" class="pedigree-dialog">
+      <div class="panelhead">
+        <div class="heading" data-ico="lineage">
+          <h2 id="pedigreeTitle">家族谱系树</h2>
+        </div>
+        <div class="panelhead-actions">
+          <button class="pedigree-btn" id="openAlmanacFromPed" data-ico="almanac">
+            <span data-i18n="almanac.btn">图鉴</span>
+          </button>
+          <button class="pedigree-btn" id="pedigreeExportPng" data-ico="camera">
+            <span data-i18n="pedigree.exportPng">导出 PNG 海报</span>
+          </button>
+          <button class="square" id="closePedigree" data-ico="close" data-i18n-aria="aria.close" aria-label="关闭弹窗"></button>
+        </div>
+      </div>
+      <div class="pedigree-legend" id="pedigreeLegend"></div>
+      <div class="pedigree-stage" id="pedigreeStage">
+        <div class="pedigree-canvas" id="pedigreeCanvas">
+          <svg id="pedigreeSvg" aria-hidden="true"></svg>
+          <div id="pedigreeRows"></div>
+        </div>
+      </div>
+      <div class="pedigree-inspector" id="pedigreeInspector"></div>
+    </dialog>
+
+    <!-- Coat & Phenotype Almanac Modal -->
+    <dialog id="almanacDialog" class="almanac-dialog">
+      <div class="panelhead">
+        <div class="heading" data-ico="almanac">
+          <h2 id="almanacTitle">毛色与罕见表型图鉴</h2>
+        </div>
+        <button class="square" id="closeAlmanac" data-ico="close" data-i18n-aria="aria.close" aria-label="关闭弹窗"></button>
+      </div>
+      <div class="almanac-head-meta" id="almanacProgress"></div>
+      <div class="almanac-grid" id="almanacGrid"></div>
+    </dialog>
+
+    <!-- Offline Return Briefing Modal -->
+    <dialog id="briefingDialog" class="briefing-dialog">
+      <div class="panelhead">
+        <div class="heading" data-ico="sparkle">
+          <h2 id="briefingTitle">离开期间生态简报</h2>
+        </div>
+        <button class="square" id="closeBriefing" data-ico="close" data-i18n-aria="aria.close" aria-label="关闭弹窗"></button>
+      </div>
+      <div class="briefing-body">
+        <div class="briefing-sub" id="briefingAway"></div>
+        <div class="briefing-grid" id="briefingGrid"></div>
+        <div class="briefing-notes" id="briefingNotes"></div>
+        <div class="briefing-actions">
+          <button class="snap-btn" id="briefingPhotoBtn" data-ico="camera">
+            <span data-i18n="briefing.photo">拍照留念</span>
+          </button>
+          <button class="snap-btn primary" id="briefingOkBtn">
+            <span data-i18n="briefing.close">回到生态箱</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Snapshot Export / Import Modal -->
+    <dialog id="snapshotDialog" class="snapshot-dialog">
+      <div class="panelhead">
+        <div class="heading" data-ico="save">
+          <h2 id="snapshotTitle">殖民地 JSON 快照备份与迁移</h2>
+        </div>
+        <button class="square" id="closeSnapshot" data-ico="close" data-i18n-aria="aria.close" aria-label="关闭弹窗"></button>
+      </div>
+      <div class="snapshot-body">
+        <p class="snapshot-desc" id="snapshotDesc"></p>
+        <div class="snapshot-toolbar">
+          <button class="snap-btn primary" id="snapDownload" data-ico="download">
+            <span data-i18n="snap.download">导出 JSON 文件</span>
+          </button>
+          <button class="snap-btn" id="snapCopy" data-ico="save">
+            <span data-i18n="snap.copy">复制快照</span>
+          </button>
+          <button class="snap-btn" id="snapUpload" data-ico="upload">
+            <span data-i18n="snap.upload">从文件导入</span>
+          </button>
+          <button class="snap-btn primary" id="snapApply" data-ico="sparkle">
+            <span data-i18n="snap.apply">应用文本导入</span>
+          </button>
+          <button class="snap-btn danger" id="snapReset" data-ico="reset">
+            <span id="snapResetLabel" data-i18n="snap.reset">重置生态箱</span>
+          </button>
+        </div>
+        <input type="file" id="snapshotFile" accept=".json,application/json" hidden />
+        <textarea id="snapshotText" spellcheck="false" aria-label="Colony JSON Snapshot"></textarea>
+        <div class="snapshot-status" id="snapshotStatus" role="status"></div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

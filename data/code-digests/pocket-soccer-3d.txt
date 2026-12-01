@@ -1,0 +1,109 @@
+=== CODE DIGEST: pocket-soccer-3d ===
+Files: 4 | Total Bytes: 1396529 (1363.8 KB) | Lines: 1240 | Minified: true
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (1243.1KB), icons/icon-180.png (56.1KB), icons/icon-192.png (63.9KB), manifest.webmanifest (0.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10: const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
+11: const LEVELS=[['Dockside Juniors','DOC',0xe6e6e6,0x1c2a3a,0xe6e6e6],['Millbrook Town','MIL',0x2aa84a,0xffffff,0x2aa84a],
+19: const KEY='pocketSoccer3d.v2';
+20: const DB={cur:null,users:{},scores:[],opts:{len:4,shadows:1,sound:1,fouls:1,offside:1,form:'2-3-1',ment:1,press:1}};
+24: function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+25: const user=()=>Object.prototype.hasOwnProperty.call(DB.users,DB.cur)?DB.users[DB.cur]:null;
+26: function setUser(name){
+31: const calcPts=(gf,ga,lv)=>Math.round(((gf>ga?500+150*(gf-ga):gf===ga?150:0)+100*gf)*(1+.25*lv));
+45: function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+103:   const tier=(y,z,tilt,ht)=>{const ct=crowdTex.clone();ct.needsUpdate=true;ct.repeat.set(wd/24,1);
+129: function netMat(rx,ry){const t=netTex.clone();t.needsUpdate=true;t.repeat.set(rx,ry);
+152: const GEO={torso:new T.CylinderGeometry(.235,.19,.56,12),shoulder:new T.SphereGeometry(.24,12,8),hips:new T.CylinderGeometry(.2,.215,.2
+157: const mats={};const mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+160: function numMat(n){return new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:ctex(64,64,(g)=>{g.font='900 50px Arial';g.tex
+162: function makeBody(tm,gk,num,skin,hair){
+164:   const A=(geo,m,x,y,z,par,sx,sy,sz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);o.castShadow=true;pa
+170:   const J=(par,x,y)=>{const j=new T.Group();j.position.set(x,y,0);par.add(j);return j;};
+176: const SKIN=[0xe9b98f,0xc68a5e,0x8d5a3c,0xf1cba8,0x6e4530],HAIR=[0x1a1410,0x5a3a1e,0xd8b040,0x2a2a2a,0x7a2a12];
+177: const HOME=[[-L+1.2,0],[-23,-9.5],[-23,9.5],[-10,0],[-3,-15.5],[-3,15.5],[8,0]]; // GK LB RB CM LW RW ST
+178: const NUMS=[1,3,2,8,11,7,9];
+186: function setDirs(h){dirT[0]=h===2?-1:1;dirT[1]=-dirT[0];for(const p of players)p.dir=dirT[p.team];}
+187: const FORMS={'2-3-1':[[-23,-9.5],[-23,9.5],[-10,0],[-3,-15.5],[-3,15.5],[8,0]],'3-2-1':[[-23,-13],[-23,13],[-25,0],[-7,-9],[-7,9],[8,0]
+189: const LFORM=['2-3-1','2-2-2','3-2-1','2-3-1','1-3-2','3-2-1','2-2-2','1-3-2'],ment=[1,1];
+190: function applyForm(t,name){const f=FORMS[name]||FORMS['2-3-1'];for(const p of players)if(p.team===t&&!p.gk){p.hx=f[p.idx-1][0];p.hz=f[p
+191: const newStats=()=>({shots:[0,0],on:[0,0],poss:[0,0],fouls:[0,0],corners:[0,0],offs:[0,0],yc:[0,0],rc:[0,0]});let ST=newStats();
+192: const RM={shirt:mat(0x15151a),shorts:mat(0x15151a),sock:mat(0x15151a),gk:mat(0x15151a),gks:mat(0x15151a)};
+195: function applyKit(lv){const k=LEVELS[lv];TM[1].shirt.color.setHex(k[2]);TM[1].shorts.color.setHex(k[3]);TM[1].sock.color.setHex(k[4]);
+205: function initAudio(){
+213:     const done=()=>{if(--left<=0)startCrowd();};
+222: const pendingSay={};
+225: function unlockAudio(){
+231: function noiseBuf(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);
+234: function startCrowd(){
+247: function setCrowd(v){crowdLvl=v;if(crowdGain)crowdGain.gain.setTargetAtTime((BUF.crowd?.22*(NORM.crowd||1):.06)*v,AC.currentTime,.4);}
+248: function play(name,vol,rate){
+253: function tone(type,f0,f1,dur,vol){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;
+257: const SFX={
+272: const ball={x:0,y:BR,z:0,vx:0,vy:0,vz:0,owner:null,target:null,rolled:{},last:0,shot:false};
+276: const inMatch=()=>state==='play'||state==='ready'||state==='goal'||state==='restart'||state==='half'||state==='replay';
+277: const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+279: function resetHome(){for(const p of players){p.x=p.hx*p.dir;p.z=p.hz;p.vx=p.vz=0;p.face=p.dir>0?0:Math.PI;p.tackle=p.stun=p.diveT=p.kic
+281: function kickoff(t){
+293: const snap=()=>({lv,len:matchLen,score:score.slice(),timeLeft,half,st:ST,subs:subs.slice(),pl:players.map(p=>[+p.sta.toFixed(3),p.inj?1
+294: function begin(sv){
+311: function endMatch(pkr){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 967 readable lines]
+--- [index.html <script #1>] (4 lines, skipped 2 minified lines) ---
+1: 
+4: 
+--- [index.html <script #2>] (963 lines, skipped 0 minified lines) ---
+1: 
+2: (function(){
+3: 'use strict';
+4: const $=id=>document.getElementById(id);
+5: const show=id=>$(id).classList.add('on'),hide=id=>$(id).classList.remove('on');
+6: if(BG_DATA.length>200)$('splash').style.backgroundImage='linear-gradient(to bottom,rgba(3,8,6,.6),rgba(3,8,6,.08) 48%,rgba(3,8,6,.72)),url(data:image/jpeg;base64,'+BG_DATA+')';
+7: if(!window.THREE){hide('splash');show('err');return;}
+8: const T=THREE;
+9: const L=38,W=24,GW=3.66,GH=2.44,BR=0.22,NP=7;
+10: const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
+11: const LEVELS=[['Dockside Juniors','DOC',0xe6e6e6,0x1c2a3a,0xe6e6e6],['Millbrook Town','MIL',0x2aa84a,0xffffff,0x2aa84a],
+12:   ['Redcliff Rovers','RED',0xd9343a,0x1a1a1a,0xd9343a],['Ironvale United','IRO',0x59626f,0x111111,0x59626f],
+13:   ['Northgate City','NOR',0xf08a1c,0x1a1a1a,0xf08a1c],['Sable Athletic','SAB',0x1b1b1f,0x1b1b1f,0xd8b040],
+14:   ['Meridian FC','MER',0x7a2ad0,0xffffff,0x7a2ad0],['Titans XI','TIT',0xc9a227,0x10131a,0x10131a]];
+15: const levelDiff=i=>{const t=i/7;return{spd:.78+.28*t,steal:.5+1.2*t,acc:.4+.55*t,gk:.55+.38*t};};
+16: const hex=c=>'#'+('00000'+c.toString(16)).slice(-6);
+17: 
+18: /* ---------- storage: players, progress, scores ---------- */
+19: const KEY='pocketSoccer3d.v2';
+20: const DB={cur:null,users:{},scores:[],opts:{len:4,shadows:1,sound:1,fouls:1,offside:1,form:'2-3-1',ment:1,press:1}};
+21: try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&typeof d==='object'&&d.users&&typeof d.users==='object'){
+22:   DB.cur=d.cur||null;DB.users=d.users;DB.scores=Array.isArray(d.scores)?d.scores:[];Object.assign(DB.opts,d.opts||{});}}}catch(e){}
+23: if(DB.opts.v!==2){DB.opts.fouls=1;DB.opts.offside=1;DB.opts.v=2;}
+24: function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+25: const user=()=>Object.prototype.hasOwnProperty.call(DB.users,DB.cur)?DB.users[DB.cur]:null;
+26: function setUser(name){
+27:   name=String(name||'').replace(/[^\p{L}\p{N} .\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12)||'Player';
+28:   if(!Object.prototype.hasOwnProperty.call(DB.users,name))DB.users[name]={unlocked:1,best:[],total:0,played:0,won:0,saved:null};
+29:   DB.cur=name;persist();
+30: }
+31: const calcPts=(gf,ga,lv)=>Math.round(((gf>ga?500+150*(gf-ga):gf===ga?150:0)+100*gf)*(1+.25*lv));
+32: 
+33: /* ---------- renderer & scene ---------- */
+34: const renderer=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+35: renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+36: renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+37: const scene=new T.Scene();
+38: scene.fog=new T.Fog(0xcfe6f7,130,420);
+39: const camera=new T.PerspectiveCamera(42,1,.5,900);
+40: scene.add(new T.HemisphereLight(0xeaf4ff,0x3d6b3d,.78));
+41: const sun=new T.DirectionalLight(0xfff0d2,.85);scene.add(sun);scene.add(sun.target);
+42: sun.castShadow=!!DB.opts.shadows;sun.shadow.mapSize.set(2048,2048);
+43: Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:5,far:150});sun.shadow.bias=-.0006;
+44: 
+45: function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+46:   const t=new T.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.userData={c,g};return t;}
+47: 
+48: /* sky */
+49: const sky=new T.Mesh(new T.SphereGeom
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,55 @@
+{
+  "slug": "pc-build-lab",
+  "title": "PC Build Lab",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (0.186.0)",
+    "WebGL",
+    "Canvas 2D",
+    "ES Modules"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "纯程序化建模打造质感惊艳的 3D 装机排错实验室，教育引导与物理演出俱佳。",
+  "codeReview": {
+    "architecture": "由 `games/pc-build-lab/index.html`（16.9 KB）和原生 ES Module `app.js`（42.2 KB，共 589 行）构成。`app.js` 基于 Three.js `0.186.0`、`OrbitControls`、`RoomEnvironment` PMREM 环境照明、`RoundedBoxGeometry` 与 `EffectComposer`（`RenderPass` + `BokehPass` 景深 + `OutputPass`）搭建暖色调装机工作台。所有硬件均由程序化几何体与 `canvasTex` 动态纹理生成（含 `2400×1600` 防静电垫、`2440×1952` `LAB-B650 ATX` 主板布线丝印、`InstancedMesh` 批量散热鳍片与内存金手指、`CatmullRomCurve3` + `TubeGeometry` 线缆生长动画及过热烟雾 Sprite）。",
+    "strengths": [
+      "以极精简的 589 行代码实现完整的 8 步装机流程与三类经典排错仿真（`kill('paste')` 漏涂硅脂导致 CPU 超 95 °C 变红冒烟并自动拆解停机；漏插显卡 8-pin 供电卡在 VGA 诊断灯黑屏；内存误插 `A1+A2` 仅单通道点亮并弹出黄色警告）。",
+      "性能防线意识清晰：自动识别移动端或 `?lite` 参数关闭后处理景深并下调阴影贴图分辨率（4096 -> 2048），且使用 `IntersectionObserver` 在用户向下浏览图文教程时暂停 3D 渲染循环。",
+      "下半页图文课程与 3D 模型联动紧密，点击 12 个主板部位索引（`PINS`）可平滑飞镜并弹出标注气泡。"
+    ],
+    "issues": [
+      "静态分析显示 `disposeCount: 0`：在反复切换步骤调用 `showGuides()` / `guides.clear()` 时，新建的 `THREE.BufferGeometry` 虚线导轨未显式调用 `.dispose()` 释放显存。",
+      "依赖外部 CDN（`cdn.jsdelivr.net` 加载 Three.js 及 Google Fonts），若在完全断网环境运行将无法加载 3D 引擎。",
+      "未实现触控端专属优化与音频反馈（无 Web Audio 机械卡扣、风扇启停或主板蜂鸣声效）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测稳定运行在 61 FPS，`nonBlankPct` 为 100%，`pixelDiffPct` 达 78.07%（页面交互与向下滚动至教学长文），全程零 Console Error、零 Page Error 及零 404 请求。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png`：`01_initial.png` 呈现出极高审美的暖纸色工业设计风，毛玻璃浮动卡片层次分明——左侧展示当前步骤 `STEP 01 / 08 · PROCESSOR` 与清单，右侧实时累加装机预算（`$169 of $1,279`），中央 B650 主板表面走线与散热鳍片细节锐利，虚线导轨清晰标示 Ryzen CPU 下落对齐角标，底部提供 `3/4`、`Top`、`Side`、`Exploded` 与 `Labels` 切换按钮；`02_active.png` 显示向下顺滑滚入 `01 · LESSON` 规格卡片与 `02 · THE BOARD` 交互索引区，排版精致可读。",
+    "gameplayAndFeel": "装机动画带有微弹回落感，电源线缆沿着曲线逐段生长插接非常治愈，且支持点击已完成步骤随时回退试错；不仅教会新手怎么装机，更通过“故意搞坏并观察 Debug LED 与温度曲线”的设计提供了极强的交互记忆点。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `guides.clear()` 与测试重置前遍历子对象显式调用 `geometry.dispose()`，避免反复试错重装造成 WebGL 几何体泄漏。",
+      "将 `three@0.186.0` 核心模块与扩展本地打包或镜像缓存，消除对 `cdn.jsdelivr.net` 的外网依赖。"
+    ],
+    "midTermP1": [
+      "加入轻量化 Web Audio 合成音效（CPU 落座咔哒声、内存卡扣声、散热风扇转速渐变音与开机 BIOS 蜂鸣声），进一步拉满触觉模拟体验。",
+      "补全移动端窄屏下的触控视角提示与单手步进交互优化。"
+    ],
+    "longTermP2": [
+      "扩充自由选件池与兼容性校验（如风冷/水冷高度干涉、ATX/ITX 机箱规格、不同瓦数 PSU 满载烤机功耗模拟）。",
+      "增加开机后的简易模拟 BIOS 界面，允许用户开启 XMP/EXPO 观察双通道与内存频率对模拟帧率的影响。"
+    ]
+  }
+}

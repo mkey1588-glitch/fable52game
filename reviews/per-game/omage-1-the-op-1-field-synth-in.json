@@ -1,0 +1,52 @@
+{
+  "slug": "omage-1-the-op-1-field-synth-in",
+  "title": "omage-1: the OP-1 Field synth in a browser",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Web Audio API",
+    "AudioWorklet",
+    "Canvas 2D",
+    "ES Modules"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "以AudioWorklet从零复刻OP-1 Field，DSP架构与拟物界面皆为标杆。",
+  "codeReview": {
+    "architecture": "本地镜像共 173 个文件（总计 1,360,988 字节，26,931 行；静态扫描因部分预设与索引行较长标记为 minified，但 src/ 核心 JS 源码完全可读且注释清晰）。架构分为清晰的三层：表现与输入层（src/ui/faceplate.js 315 行、input.js、display.js 77 行）、应用状态与控制器（src/main.js 67 行、src/app/controller.js 223 行、audio.js 74 行、anim.js 117 行）以及独立音频线程（src/worklet/processor.js 18 行包裹与宿主完全解耦的 host.js 548 行，甚至可直接在 Node 中进行离线 DSP 单元测试）。音频工作线程内完整实现了 13 个合成器引擎（cluster/digital/dimension/dna/drwave/dsynth/fm/phase/pulse/sampler/string/vocoder/voltage）、10 种效果器（cwo/delay/grid/mother/nitro/phone/punch/spring/terminal 等）、6 种 LFO、7 种音序器（arpeggio/endless/finger/hold/pattern/sketch/tombola）、4 轨磁带机（tape.js）、混音台（mixer.js）及实时采样/混音导出管线。",
+    "strengths": [
+      "殿堂级浏览器音频工程架构：通过 AudioWorklet 隔离实时音频渲染，Host 类与浏览器全局解耦方便单测，且自带 AudioContext 挂起恢复、iOS playback session 适配、本地状态损坏自动隔离恢复（store.setAside()）与 34Hz 遥测指数平滑动画（Anim）。",
+      "极致匠心的拟物细节与无障碍支持：faceplate.js 程序化生成喷砂金属（metalGrain）与磨砂塑料（plasticGrain）噪声纹理及 SVG 扬声器孔阵，ResizeObserver 按设备物理像素渲染 OLED Canvas，并为每个功能键、琴键与编码器配置了完整 ARIA 角色与屏幕阅读器播报（announce）。"
+    ],
+    "issues": [
+      "启动时存在 1 条控制台 404 告警：index.html 第 85 行尝试注册离线缓存脚本 navigator.serviceWorker.register('sw.js')，但本地镜像包未包含 sw.js 文件。",
+      "静态检测显示缺少统一显式 DPR 封顶（display.js 直接按 window.devicePixelRatio 缩放画布）及外部资源 dispose 计数器；此外无声状态下 OLED 静止导致无持续按键的自动化截屏 pixelDiffPct 为 0%。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测 60 FPS、nonBlankPct 98.08%，无页面异常或 local404s，但有 1 条脚本 404 控制台告警（缺失 sw.js）；pixelDiffPct 为 0%（activeTextSnippet 显示交互触发了 octave +1，但截图时刻按键已释放且未激活持续发声波形）。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展现出令人惊叹的 Teenage Engineering OP-1 Field 拟物硬件视觉：右侧银灰喷砂铝合金机壳与丝印“omage 1”、左上角高精度立体声扬声器孔阵与音量旋钮、中央高对比黑底 OLED 屏幕清晰显示蓝/金/灰/红四色图标参数（WAVES 6、WAVE ENV 6、SPREAD 47、UNITOR 55）与四色水平波纹线，右侧四枚对应色标的物理旋钮与下方带凹凸阴影的 24 键胶囊琴键及功能键区布局丝毫不差，右上角全屏与帮助（?）按钮克制隐蔽。",
+    "gameplayAndFeel": "作为浏览器端专业音乐创作工具，打开即弹的设计极佳——支持键盘/鼠标/触屏演奏、移调、WebMIDI 接入、7 种创意音序器与 4 轨磁带录音循环，手感和反馈忠实还原了掌上硬件合成器的操作直觉；仅对新手而言缺少快速试听示范曲目一键入口。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在构建或镜像发布流程中补齐 sw.js 或在探测不到 sw.js 时跳过 Service Worker 注册，实现零控制台 404 启动。",
+      "在首次点击解锁 AudioContext 前于 OLED 屏幕角落或顶部给出轻量交互引导（例如点击琴键/电脑键盘 Z-M 开声），并在激活音符时提供更持久的琴键按下高亮反馈。"
+    ],
+    "midTermP1": [
+      "内置 2-3 段预置 4 轨 Tape Demo 工程与快捷音色试听按钮，让非专业合成器玩家打开网页也能一键试听各引擎与效果器差异。",
+      "优化超高分屏（如 3x DPR 移动设备）下的 Canvas 像素上限限制，并补充工程快照（包含 4 轨磁带与合成器预设）的本地导出/分享包功能。"
+    ],
+    "longTermP2": [
+      "进一步完善双向 WebMIDI 硬件映射配置、多轨 WAV 分轨导出及基于 WebRTC/本地存档的在线 Jam 协作分享生态。"
+    ]
+  }
+}

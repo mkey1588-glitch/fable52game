@@ -1,0 +1,82 @@
+=== CODE DIGEST: evensong ===
+Files: 301 | Total Bytes: 87757424 (85700.6 KB) | Lines: 117004 | Minified: false
+Engines: Three.js (186), glTF / 3D Assets, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=156, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=20, eval=false
+File Tree (top 25): index.html (3.2KB), __origin__/https:/evensong-phi.vercel.app/19c652f1-2aab-40f4-bf59-fe7442845fb8 (393.5KB), __origin__/https:/evensong-phi.vercel.app/2ff52e89-ca4f-4034-9d20-1c01812dd09d (1271.0KB), __origin__/https:/evensong-phi.vercel.app/3fb614af-461e-4ffb-9824-737bcfbbff2a (0.4KB), __origin__/https:/evensong-phi.vercel.app/4e32f6a7-d53a-460c-a7ba-71a4c87c3103 (6.8KB), __origin__/https:/evensong-phi.vercel.app/74d7f2aa-c7c3-4589-a4fd-bf21439fce31 (1778.9KB), __origin__/https:/evensong-phi.vercel.app/86f0418d-af9d-40cd-8136-69d7257f1b88 (786.6KB), __origin__/https:/evensong-phi.vercel.app/8b145b24-d98f-4be6-9dc0-9961f2c58ec6 (3.9KB), __origin__/https:/evensong-phi.vercel.app/916a2e4f-4bfc-42a1-a8e6-6730500589dc (809.3KB), __origin__/https:/evensong-phi.vercel.app/9c06b88a-ba76-4e62-8756-628ee5bdf753 (0.3KB), __origin__/https:/evensong-phi.vercel.app/b4023dcc-09be-4907-8159-234781363fcc (24.6KB), __origin__/https:/evensong-phi.vercel.app/b9b780a7-8d74-487b-9273-912b9bb55294 (179.4KB), __origin__/https:/evensong-phi.vercel.app/ddac4636-3e58-4db6-b91e-0995a3a763b2 (14.0KB), apple-touch-icon.png (22.9KB), assets/art/textures/dark_oak_n.webp (367.6KB), assets/art/textures/dark_oak_orm.webp (457.2KB), assets/art/textures/dark_oak.webp (275.4KB), assets/art/textures/flagstones_n.webp (1377.0KB), assets/art/textures/flagstones_orm.webp (403.9KB), assets/art/textures/flagstones.webp (630.6KB), assets/art/textures/floor_inlay.webp (1027.0KB), assets/art/textures/limestone_ashlar_n.webp (1708.8KB), assets/art/textures/limestone_ashlar_orm.webp (488.0KB), assets/art/textures/limestone_ashlar.webp (1345.2KB), assets/art/textures/limestone_plain_n.webp (515.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+30: const ASKED = typeof location !== 'undefined' ? (/[?&]sfx=(eleven|cc0)(&|$)/.exec(location.search) || [])[1] : null;
+31: const OLD_SET = ASKED && FILES['sfx_' + ASKED] ? 'sfx_' + ASKED : null;
+32: const SFX = OLD_SET ? FILES[OLD_SET] : FILES.sfx;
+33: const DIR = { sfx: `assets/audio/${OLD_SET || 'sfx'}/`, voice: 'assets/audio/voice/', music: 'assets/audio/music/' };
+36: const CHAPTER = typeof location !== 'undefined' ? chapterEntry(new URLSearchParams(location.search)).id : 'choir';
+37: const MUSIC = CHAPTER === 'briar' && MUSIC_BRIAR && Object.keys(MUSIC_BRIAR.files || {}).length ? MUSIC_BRIAR : FILES.music;
+41: export const ASSETS = {};
+48: const RATE = 48000;                        // the files are Opus at 48 kHz: a context at the same rate plays them untouched
+49: const WORLD_VOICES = 24, UI_VOICES = 3;    // at most this many effects at once; the quietest gives way
+50: const WIDTH = 0.85;                        // how far to one side a sound can sit (1 = one ear only: tiring)
+51: const NEAR = 2.5;                          // metres: closer than this a sound does not swing from ear to ear
+52: const HALL_LEVEL = 1.15;                   // the hall's return (measured: a near clash rings on 21 dB under itself, a far one 16)
+53: const JOIN = 0.75;                         // a call for the next section this close to a one-shot's end joins exactly at the end
+54: const START = 0.04;                        // seconds a section fades in over when it begins from its top: short, so its first downbeat 
+55: const LEAD = 12;                           // seconds before a one-shot's end that its follower is decoded and set (not sooner: a decode
+56: const CHAIN = { intro: 'phase1', turn: 'phase2' };                       // what follows a one-shot (music.json's "next" overrides)
+57: const CINE_OF = { intro: 'intro', turn: 'phase2', ending: 'ending' };    // the cutscene each one-shot section is written to
+61: const KEEP = { boot: ['title', 'intro'], title: ['title', 'intro'], intro: ['intro'], fight: ['death'], phase: ['turn', 'phase2'], dead:
+62: const KEEP_LINE = { boot: 'cantor_intro', title: 'cantor_intro', intro: 'cantor_intro', phase: 'cantor_phase', won: 'cantor_end' };
+63: const MUSIC_RATE = 48000;                  // Hz the music is decoded at. 32000 would save a third of its memory and lose everything abo
+64: const VOICE_DUCK = 0.3;                    // the music bows by this much under her voice (3 dB: the score is already thinned where she 
+65: const LIMITER = { threshold: -8, knee: 8, ratio: 12, attack: 0.003, release: 0.18 };
+66: const LIMITER_TRIM = 0.731;                // undoes the make-up gain a DynamicsCompressor adds by itself (measured with a tone: tools/s
+67: const EMPTY = Object.freeze({});
+68: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+69: const square = (v) => clamp(v, 0, 1) ** 2;             // a slider to a gain: the middle of the slider sounds like half
+71: function seeded(seed) {
+77: function hold(param, t) {
+83: function ceilingCurve(n = 4097) {
+95: const DECODED = new WeakMap();
+96: function decodeFresh(bytes, rate = RATE) {
+101: function decodeShared(bytes, rate = RATE) {
+106: const megabytes = (buffer) => (buffer ? buffer.length * buffer.numberOfChannels * 4 / 1048576 : 0);
+109: class Loop {
+165: export class GameAudio {
+272:     const g = (v = 1) => { const n = ac.createGain(); n.gain.value = v; return n; };
+584:     const p = { m, name: m.name, src, gain, a0: when, p0: offset, endAc: m.loop ? Infinity : when + (m.end - offset), done: false };
+11: export const NAVE = {
+30: function seeded(seed) {
+35: export function naveImpulse(rate = 48000, seconds = NAVE.seconds) {
+4: export const FILES = {
+3: export const MUSIC_BRIAR = {
+25: export const MUTED = new Set([]);
+27: export const SOUNDS = {
+67: export const DEFAULTS = { trim: 1, wet: 0.3, ref: 9, gap: 0.05, jitter: 0.05, pri: 1, ui: false, duck: null };
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4095 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: 
+2:     { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+3:   
+--- [src/audio/audio.js] (745 lines, skipped 0 minified lines) ---
+1: // Sound: the engine (Web Audio). The contract is docs/engine.md, "Audio"; everything it offers beyond that, what each
+2: // sound is made of and how it was measured is in docs/modules/sound.md.
+3: //
+4: //   effects (24 at once) -> place (pan, distance) -+-> world ------------------> effects volume --\
+5: //                                                  +-> hall send -> the nave --> world            |
+6: //   interface ticks ------------------------------------------------------------> effects volume --+-> master -> limiter -> ceiling -> out
+7: //   her voice ------------------------------------------------------------------> voice volume ----+
+8: //   music (sections, joined on the audio clock) -> bow (duck) -> pause tone ----> music volume ----/
+9: //
+10: // Nothing sounds, and no AudioContext exists, until the first key or click (unlock()); what the game asks for before
+11: // that is remembered (the music section, the loops) or dropped (one-shots). Files are decoded in the background as soon
+12: // as the game has loaded, so the first sound is not late. A file that does not exist is never asked for: the list of
+13: // what exists is src/audio/manifest.js, written by tools/sfx/manifest.py.
+14: //
+15: // Clocks: sounds are scheduled on the audio clock. A spoken line's promise and the room's drips run on the game's clock
+16: // (update(dt)), so a picture run behaves the same every time. In a picture or timing run (&shot, &perf) the game's
+17: // clock is not real time: the sound still runs (so that errors show) but musicTime() then answers from the game's clock.
+18: import { FILES } from './manifest.js';
+19: import { MUSIC_BRIAR } from './music_briar.js';
+20: import { chapterEntry } from '../core/chapters.js';
+21: import { SOUNDS, DEFAULTS, MUTED, wire } 
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,23 @@
+{
+  "slug": "last-return",
+  "title": "Last Return",
+  "version": "v2",
+  "p0Completed": [
+    "Removed external Google Fonts stylesheet and external GitHub issue links, replacing them with crisp offline system monospace/sans font stacks and local in-page diagnostics (zero external network requests).",
+    "Enhanced document.visibilitychange auto-pause (suspending audio, clearing held inputs, freezing frame timestamp delta), added explicit window resize listener, and implemented WebGL2 webglcontextlost / webglcontextrestored recovery plus disposeRendererResources() cleanup.",
+    "Added Adaptive LiDAR Point-Budget / Quality selector ('auto' Adaptive 60 FPS, 'low', 'medium', 'high', 'ultra') dynamically scaling circular point-cloud draw ranges, point-sprite sizes, and renderScale to lock 60 FPS on mid-range GPUs.",
+    "Added full EN / 中文 bilingual toggle with 100% key-aligned dictionary across HUD, sonar captions, mission logs, radio dispatch, objectives, field card, and overlay screens."
+  ],
+  "p1Completed": [
+    "Added Acoustic Decoy Lure tool (G key / touch DECOY button, 3 charges per descent) with ballistic throw/bounce physics, procedural 3D sonar ping audio, visible point-cloud ripple ring, and Hollow acoustic distraction AI override.",
+    "Added LiDAR Color Palette switcher ('Cold White' / 'Phosphor Green' / 'Thermal Amber' / 'Range Vivid' / 'Height') synced across Title screen, Pause screen, V key, and laser beam tinting.",
+    "Added persistent Escape Run Statistics in localStorage ('lastreturn.v2.stats') and updated settings/best-time keys to 'lastreturn.v2.*', displaying career escapes, descents, best escape time, total returns, decoy lures, and signal losses on Title and Ending screens."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

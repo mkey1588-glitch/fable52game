@@ -1,0 +1,46 @@
+{
+  "slug": "a-hamlet-on-a-giant-snail",
+  "title": "A Hamlet on a Giant Snail",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": ["WebGL2", "HTML5"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受限于 Claude Artifact 反爬与鉴权隔离，本地未能镜像源码与运行，实测呈现空白报错页。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact 沙箱，标称无第三方库手写 WebGL2 实现约 5500 棵树与昼夜循环；但本地抓包镜像（10 个文件、约 1.22 MB）仅捕获了宿主平台的 SPA 错误外壳，data/code-digests/a-hamlet-on-a-giant-snail.txt 显示无有效本地源码（staticAnalysis.fileCount=0）。",
+    "strengths": [
+      "从目录元信息可见其创作目标明确：纯手写 WebGL2 管线且零外部材质与引擎依赖。",
+      "支持携带生成提示词（hasPrompt=true），便于后续复现或重构。"
+    ],
+    "issues": [
+      "受 Cloudflare 与 claudeusercontent.com 的 CSP frame-ancestors 策略隔离，无法离线镜像真实 HTML/GLSL 源码。",
+      "本地测试触发 6 个 404 请求（含 /api/frame/*、/api/account、/cdn-cgi/challenge-platform/* 与 /new）及控制台 CSP 报错，完全无法执行。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 blocked_antibot，实测 0 FPS，isBlank 为 true，pixelDiffPct 仅 2.39%；伴随两条控制台错误与 6 个本地 404，核心 WebGL2 场景未能加载。",
+    "visualAndHud": "查看 01_initial.png 可见居中的 Claude“Page not found”提示页与“Go back home”按钮；02_active.png 仅剩左上角纯文本“Not found”，未见任何 3D 蜗牛村庄或 HUD。",
+    "gameplayAndFeel": "因运行环境受阻，昼夜循环、相机漫游与场景渲染均无法触达，实际可玩性与交互反馈为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从原作者或原始对话导出独立单文件 HTML（剥离 claude.ai iframe 壳）并托管至 GitHub Pages 或本地目录。",
+      "重新运行本地 Chrome 试玩管道，补采真实 WebGL2 帧率、着色器编译耗时与交互截图。"
+    ],
+    "midTermP1": [
+      "若源码依赖特定浏览器扩展或未钳制 DPR，补齐 devicePixelRatio 上限（如 <=2）与 requestAnimationFrame delta 钳制。",
+      "为 3D 漫游补充操作提示 HUD 与昼夜时间轴滑块，提升探索直观度。"
+    ],
+    "longTermP2": [
+      "将手写 WebGL2 实例化树木（instancing）与天空盒着色器沉淀为可复用的零依赖迷你引擎模板。",
+      "增加移动端触控双指缩放与虚拟摇杆支持，适配跨端浏览。"
+    ]
+  }
+}

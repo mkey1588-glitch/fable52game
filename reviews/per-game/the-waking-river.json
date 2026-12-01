@@ -1,0 +1,54 @@
+{
+  "slug": "the-waking-river",
+  "title": "The Waking River",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.0,
+    "codeQuality": 6.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "源码架构极富诗意与电影感，但近60MB高精度GLB同步预载阻塞启动致本地运行超时卡死。",
+  "codeReview": {
+    "architecture": "全项目共 61 个文件（总计约 60.20 MB），源码完全未压缩且模块化极佳：入口 `src/main.js`（307 行）串联资产加载 `src/assets.js`（含 `TABLE` 与缺失模型替身盒 `standIn()`）、电影机位系统 `src/camera.js`（`makeCameraRig`）、航道物理 `src/path.js`/`src/lane.js`、光点收集与和弦音效 `src/motes.js`、后处理 `src/post.js` 及五大分段世界模块 `src/worlds/marsh|ruins|grotto|gorge|finale`。主循环 `frame()` 配备 `dt` 夹断（`Math.min(.1, ...)`）、DPR 限制（最高 1.5 倍）、基于 60 帧均值的自动画质降档梯级 `QL`（动态调整分辨率比例、反射除数与粒子比例）、以及通过 `THREE.Cache` 与 `Web Audio API` 音频时钟精确同步的过场与操作切换。",
+    "strengths": [
+      "电影与互动结合的优雅代码架构：以唯一时间轴 `t`（锁定至 `score.m4a` 音频时钟）驱动五个世界逐一苏醒，支持自由切换电影运镜（`C` 键）与河道追尾视角（`chaseCam()` 带河岸防穿墙约束），并包含完善的 `window.GAME` QA 调试接口。",
+      "贴心的健壮性设计：内置 `EXT_float_blend` 能力探测、音频解码失败自动回退墙上时钟、切屏自动暂停及高帧耗自动降级 `qTick()`。"
+    ],
+    "issues": [
+      "启动链路存在致命阻塞：`src/main.js` 使用 `Promise.all` 一次性拉取全部 20 个高精度 `.glb`（总体积约 59 MB，单个 `heroine.glb` 达 6.9 MB、`world_tree_dead.glb` 5.8 MB、`leaf_boat.glb` 5.5 MB）及音轨，随后再同步构建全部 5 个世界并遍历 `shots.length` 预编译所有镜头着色器，导致首屏加载耗时远超 10 秒超时阈值，且镜像清单曾记录 23 个资源引用非 200（后抢救 34 项）。",
+      "模型面数过于沉重（如 `TABLE` 中单船体即达 149,998 三角面、主角 86,020 三角面、石拱门近 10 万面），且缺少 Meshopt/Draco 几何压缩与分段流式加载。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `broken`，`fps` 为 `0`，`isBlank` 为 `true`，触发 `page.screenshot: Timeout 10000ms exceeded`（等待页面就绪与截图超时），无法在规定时限内完成启动并进入游戏主循环。",
+    "visualAndHud": "仅捕获到 `01_initial.png`，画面停留在深炭黑背景（`#0c0a08`）中央，展示优雅的金色衬线字体 `The Waking River`、细长横线与斜体状态提示 `gathering the river`，未出现预期的标题图（`TITLE_T = 5.6` 的金色滑行画面）与 3D 河道场景，无 `02_active.png`。",
+    "gameplayAndFeel": "从源码逻辑看，本作设计了极具意境的“单手/AD 键控叶舟避障收集 26 枚光点、唤醒五大沉睡世界”的叙事航行体验，并支持双指/拖拽环顾四周；但在实机评测中因重资产全量预载与着色器同步预热卡死在加载阶段，玩家无法体验任何实际航行手感或视听奇观。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "实施分阶段流式加载：首屏仅加载小叶舟、主角及首段 `marsh` 沼泽世界所需资产（配合 `draco`/`meshopt` 压缩与纹理降维），在 2 秒内点亮标题页，其余 `ruins`/`grotto`/`gorge`/`finale` 资产在航行途中后台异步预取。",
+      "移除或异步分帧执行 `shots.length` 全量着色器预编译循环，避免主线程在加载幕期间长时间卡死导致浏览器超时。"
+    ],
+    "midTermP1": [
+      "对 `heroine.glb`、`leaf_boat.glb`、`world_tree_dead.glb` 等超高面数资产进行减面烘焙（控制在 1.5 万面以内），并压缩 `.webp` 贴图尺寸，将首包体量从 60 MB 降至 15 MB 以内。",
+      "增加资源加载超时容错与进度细分提示（明确显示当前加载阶段与跳过/低画质模式入口）。"
+    ],
+    "longTermP2": [
+      "支持“纯赏析电影模式”与“互动航行模式”双入口，允许配置低配设备直连简化版后处理与关闭实时水面反射。",
+      "将这套基于音频时钟同步驱动 Three.js 场景演进的框架整理为 Web 叙事短片开源引擎。"
+    ]
+  }
+}

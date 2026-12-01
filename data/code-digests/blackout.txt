@@ -1,0 +1,170 @@
+=== CODE DIGEST: blackout ===
+Files: 29 | Total Bytes: 1479732 (1445.1 KB) | Lines: 3362 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.1KB), audio/analysis.json (4.6KB), audio/CREDITS.md (1.6KB), audio/cuesheet.md (26.8KB), audio/events.json (15.1KB), audio/lib/dsp.py (13.7KB), audio/lib/sfx.py (22.5KB), audio/lib/sfx2.py (23.5KB), audio/notes.json (56.7KB), audio/README.md (1.3KB), audio/render.py (59.3KB), audio/tools/analyse.py (13.6KB), audio/tools/append_asmixed.py (0.5KB), audio/tools/build_index.py (3.8KB), audio/tools/cuesheet.py (4.5KB), audio/tools/dump_cues.mjs (2.7KB), audio/tools/fetch_samples.py (3.6KB), audio/tools/make_notes.py (10.0KB), CONTRACT.md (16.9KB), docs/cannon.jpg (113.8KB), docs/city.jpg (104.1KB), docs/core.jpg (251.9KB), docs/hatch.jpg (46.6KB), docs/lights.jpg (254.9KB), docs/shield.jpg (166.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+237: class Inst:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3112 readable lines]
+--- [audio/lib/dsp.py] (402 lines, skipped 0 minified lines) ---
+1: """DSP toolkit for the COLOSSUS soundtrack: sample instruments, synth voices, filters, reverb.
+2: 
+3: Everything is deterministic (seeded RNG). Sample rate 48 kHz, stereo float64 buffers shaped (n, 2).
+4: """
+5: import os, re, json, math
+6: import numpy as np
+7: import soundfile as sf
+8: from scipy import signal
+9: 
+10: SR = 48000
+11: ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../audio
+12: SAMPLES = os.path.join(ROOT, 'samples')
+13: 
+14: NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+15: 
+16: 
+17: def midi(name):
+18:     """'D#3' -> 51 (scientific pitch, C4 = 60)."""
+19:     m = re.match(r'([A-Ga-g])([#b]?)(-?\d)$', name)
+20:     n = NOTE[m.group(1).upper()] + (1 if m.group(2) == '#' else -1 if m.group(2) == 'b' else 0)
+21:     return n + 12 * (int(m.group(3)) + 1)
+22: 
+23: 
+24: def hz(m):
+25:     return 440.0 * 2 ** ((m - 69) / 12)
+26: 
+27: 
+28: def rng(seed):
+29:     return np.random.default_rng(seed)
+30: 
+31: 
+32: # ------------------------------------------------------------------ buffers
+33: def secs(t):
+34:     return int(round(t * SR))
+35: 
+36: 
+37: def zeros(dur):
+38:     return np.zeros((secs(dur), 2))
+39: 
+40: 
+41: def add(bus, x, t, gain=1.0):
+42:     """Mix stereo/mono x into bus at time t (seconds); clips at the bus ends."""
+43:     if x.ndim == 1:
+44:         x = np.stack([x, x], 1)
+45:     i = secs(t)
+46:     j0 = max(0, -i)
+47:     i0 = max(0, i)
+48:     n = min(len(bus) - i0, len(x) - j0)
+49:     if n > 0:
+50:         bus[i0:i0 + n] += x[j0:j0 + n] * gain
+51: 
+52: 
+53: def pan(x, p):
+54:     """Mono -> stereo with constant power pan p in [-1, 1]."""
+55:     a = (p + 1) * math.pi / 4
+56:     return np.stack([x * math.cos(a), x * math.sin(a)], 1)
+57: 
+58: 
+59: def env_points(n, pts):
+60:     """Piecewise-linear envelope (times in s) over n samples; pts = [(t, v), ...]."""
+61:     t = np.arange(n) / SR
+62:     ts, vs = zip(*pts)
+63:     return np.interp(t, ts, vs)
+64: 
+[Slice lines 1307..1372 of 3112 readable lines]
+386: 
+387: def rip(seed=820):
+388:     """Shield gone: tearing metal, one last shriek."""
+389:     n = secs(2.6)
+390:     out = np.zeros((n, 2))
+391:     b = N('brake_bowed2', 1.0, 0.9)
+392:     k = secs(1.4)
+393:     ratio = np.interp(np.arange(k), [0, k * 0.1, k], [2.0, 1.7, 0.7])
+394:     sh = varispeed(fit(b, k * 3), ratio)[:k]
+395:     sh = hp(sh, 400) * env_points(len(sh), [(0, 0), (0.04, 1), (1.4, 0)])[:, None]
+396:     add_at(out, sh * 0.8, 0.0)
+397:     add_at(out, X.grinding_crack(1.6, seed + 2, 1.1), 0.0)
+398:     add_at(out, st(thump(80, 30, 0.6, 2.0, seed) * 0.8, 0), 0.0)
+399:     add_at(out, X.debris_rattle(2.2, seed + 3, 0.6), 0.1)
+400:     return out
+401: 
+402: 
+403: def pierce_shatter(seed=900):
+404:     """The white beam punches through the rings: huge slam, porcelain and gold ring cracking outward."""
+405:     n = secs(8.0)
+406:     out = np.zeros((n, 2))
+407:     add_at(out, st(thump(95, 24, 2.3, 8.0, seed) * 1.5, 0), 0.0)
+408:     add_at(out, S('bd_vsco_fff2', 0.6) * 1.2, 0.0)
+409:     add_at(out, lp(S('gong_fff', 0.82), 5500) * 0.9, 0.0)
+410:     add_at(out, S('crash_fff', 0.95) * 0.6, 0.0)
+411:     add_at(out, N('anvil', 0.75, 0.55, 1.2), 0.0)
+412:     # brittle cracks (ring of porcelain and gold)
+413:     add_at(out, grains(3.5, lambda t: 500 * math.exp(-t / 0.6) + 25, seed + 2, 1200, 8000, (0.002, 0.012), (8, 25), 1.0) * 1.1, 0.0)
+414:     m = secs(4.0)
+415:     gl = np.zeros((m, 2))
+416:     r = rng(seed + 5)
+417:     for i in range(40):
+418:         t = float(r.uniform(0, 2.5))
+419:         f = float(r.uniform(1800, 7500))
+420:         L = secs(float(r.uniform(0.15, 0.8)))
+421:         tt = np.arange(L) / SR
+422:         y = np.sin(2 * np.pi * f * tt) * np.exp(-tt / (L / SR / 4)) * float(r.uniform(0.05, 0.25))
+423:         add_at(gl, pan(y, float(r.uniform(-0.9, 0.9))), t)
+424:     add_at(out, gl * 1.2, 0.0)
+425:     return out
+426: 
+427: 
+428: def implosion(seed=950):
+429:     """Core break: inward suck (place at t - len), then a deep concussion and a slowly collapsing sphere."""
+430:     n_pre = secs(0.55)
+431:     pre = N('gong_roll', 0.55, 0.9)[::-1][:n_pre].copy()
+432:     pre = pre * np.linspace(0, 1, len(pre))[:, None] ** 2.4
+433:     pre2 = sweep_lp(noise2(n_pre, seed, pink), 300 + 8000 * np.linspace(0, 1, n_pre) ** 2) * np.linspace(0, 1, n_pre)[:, None] ** 3
+434:     head = pre * 0.7 + pre2 * 0.35
+435:     n = secs(9.0)
+436:     out = np.zeros((n, 2))
+437:     add_at(out, st(thump(78, 20, 3.0, 9.0, seed) * 1.8, 0), 0.0)
+438:     add_at(out, S('bd_vsco_fff', 0.5) * 1.2, 0.0)
+439:     add_at(out, lp(S('gong2_fff', 0.48), 2200) * 0.9, 0.02)
+440:     body = lp(noise2(n, seed + 4, brown), 500) * expenv(n, 0.01, 4.0)[:, None]
+441:     out += body * 0.8
+442:     return np.concatenate([head, out]), n_pre / SR
+443: 
+444: 
+445: def ring_fall(dur, seed=1000):
+446:     """The dead rings toppling: long descending groans, huge and slow."""
+447:     n = secs(dur)
+448:     out = np.zeros((n, 2))
+449:     b = N('brake_bowed1', 1.0, 0.9)
+450:     k = n
+[Slice lines 3047..3112 of 3112 readable lines]
+19:          'bd2_f': 'big drum', 'bd2_ff': 'big drum', 'frameL': 'frame drum', 'footstep_far': 'walker footstep (far)',
+20:          'metal_groan': 'metal groan', 'steam_burst': 'steam burst', 'reverse swell': 'reverse swell',
+21:          'debris_rattle': 'debris rattle', 'X': 'sub thump', 'bd_vsco_fff': 'bass drum fff', 'bd_vsco_ff': 'bass drum',
+22:          'gong_ff': 'gong', 'gong_mf': 'gong', 'gong_p': 'gong (soft)', 'gong2_fff': 'gong fff', 'crash_ff': 'cymbal crash',
+23:          'grains': 'debris trickle', 'fade': 'drum/timp roll cresc.', 'wind': 'wind', 'thunder_bolt': 'THUNDER CRACK',
+24:          'flash_boom': 'FLASH BOOM (sub drop, drums, gong, white burst)', 'tinnitus': 'tinnitus ring',
+25:          'shock_wave': 'shock-wave rumble + gust + flapping', 'stone_crunch': 'stone crunch', 'anvil': 'anvil clank',
+26:          'grinding_crack': 'grinding crack', 'whoosh': 'shadow whoosh', 'rb': 'ground rumble',
+27:          'timpani roll (cresc.)': 'timpani roll cresc.', 'room tone': 'room tone', 'explosion': 'KICK EXPLOSION (sub, drums, gong, avalanche, metal shriek)',
+28:          'collapse': 'house collapse', 'dust_roar': 'dust-wave roar', 'bed': 'debris rain', 'birds': 'birds',
+29:          'canal water': 'canal water', 'town murmur': 'town murmur', 'flaps': 'laundry flapping', 'breeze (petals)': 'breeze',
+30:          'fearful murmur': 'fearful murmur', 'steam_bed': 'steam hiss/roar bed', 'visor shimmer (sine cluster)': 'visor shimmer'}
+31: FX_BUS = {'sfx', 'world', 'sub', 'tinn', 'hush'}
+32: 
+33: 
+34: def nname(m):
+35:     return f'{NAMES[m % 12]}{m // 12 - 1}'
+36: 
+37: 
+38: def inst_name(k):
+39:     head, _, tail = k.partition('_')
+40:     return INST.get(head, head) + ART.get(tail, '' if not tail else ' ' + tail)
+41: 
+42: 
+43: rows = []
+44: rms = an['rms
+... [digest truncated at 8.2 KB]

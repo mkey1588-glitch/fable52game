@@ -1,0 +1,157 @@
+=== CODE DIGEST: hitsuji-ga-ippiki ===
+Files: 5 | Total Bytes: 79869 (78.0 KB) | Lines: 1425 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.8KB), js/audio.js (5.2KB), js/game.js (50.2KB), js/levels.js (5.3KB), js/sim.js (16.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10:   function init() {
+20:   function env(g, t, a, peak, dur) {
+25:   function tone(type, f0, f1, dur, vol, when, attack) {
+34:   function noise(dur, vol, freq, q, when) {
+43:   function bell(semi, vol, when) {
+50:   function settle(n) { bell(PENTA[(n - 1) % PENTA.length]); }
+51:   function baa(kind) {
+65:   function bark() {
+70:   function graze() { noise(0.05, 0.05, 2600, 3); }
+71:   function splash() { noise(0.25, 0.08, 700, 0.7); }
+72:   function click() { tone('sine', 660, 880, 0.08, 0.09); }
+73:   function clear() {
+76:   function star(i) { bell(12 + i * 4, 0.16); }
+79:   function tick() {
+103:   function setMode(m) { mode = m; }
+104:   function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.8; return muted; }
+22:   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
+23:   function cleared() { var n = 0; for (var i = 0; i < LEVELS.length; i++) if (save.stars[i]) n++; return n; }
+24:   function unlocked() { var n = 0; while (n < LEVELS.length && save.stars[n]) n++; return Math.min(LEVELS.length - 1, n); }
+25:   function totalStars() { var n = 0; for (var i = 0; i < LEVELS.length; i++) n += save.stars[i] || 0; return n; }
+38:   function hiki(n) { var d = n % 10; return n + ((d === 0 || d === 1 || d === 6 || d === 8) ? 'ぴき' : d === 3 ? 'びき' : 'ひき'); }
+39:   function fmt(t) { var s = Math.floor(t); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+42:   function rr(c, x, y, w, h, r) {
+46:   function ell(c, x, y, rx, ry) { c.beginPath(); c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, TAU); }
+47:   function txt(s, x, y, size, color, align, weight, c) {
+51:   function txtO(s, x, y, size, color, out, align, lw) {
+56:   function starPath(c, x, y, r) {
+63:   function buildBackground(level, s) {
+149:   function buildPieces(s) {
+163:   function drawPost(x, y) {
+169:   function drawFence(p) {
+180:   function iconSheep(x, y, s) {
+184:   function iconGoat(x, y, s) {
+191:   function drawSign(pc) {
+202:   function hasGoats() { return S.level.goats && S.level.goats.length > 0; }
+205:   function drawSheep(a, lit) {
+220:     function head() {
+244:   function drawGoat(a) {
+259:     function head() {
+280:   function drawDog(d, sleeping) {
+303:     function tail() {
+316:   function dogHead(x, y, hx, hy, sleeping) {
+331:   function big(o, fn, arg) { ctx.save(); ctx.translate(o.x, o.y + 4); ctx.scale(BIG, BIG); ctx.translate(-o.x, -o.y - 4); fn(o, arg); c
+334:   function spawn(p) { p.max = p.life; parts.push(p); }
+335:   function updateParts(dt) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1430 readable lines]
+--- [index.html] (21 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>ひつじが いっぴき ― 牧羊犬コロの一日</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #1c241e; overflow: hidden; }
+9:   body { display: flex; align-items: center; justify-content: center; }
+10:   canvas { display: block; background: #5d8c56; box-shadow: 0 10px 50px rgba(0,0,0,.55); touch-action: none; user-select: none; }
+11: </style>
+12: </head>
+13: <body>
+14: <canvas id="c" width="1280" height="720" aria-label="ひつじが いっぴき ゲーム画面"></canvas>
+15: <script src="js/sim.js"></script>
+16: <script src="js/levels.js"></script>
+17: <script src="js/audio.js"></script>
+18: <script src="js/game.js"></script>
+19: </body>
+20: </html>
+21: 
+--- [js/audio.js] (111 lines, skipped 0 minified lines) ---
+1: /*
+2:  * ひつじが いっぴき — 音（Web Audio で合成。外部素材なし）
+3:  */
+4: (function (root) {
+5:   'use strict';
+6:   var ac = null, master = null, muted = false, lastBaa = 0, mode = 'morning', nextNote = 0, nextAmb = 0, on = false;
+7:   var PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+8:   var ROOT = { morning: 262, noon: 294, evening: 247, dusk: 233, night: 220, title: 262, ending: 196 };
+9: 
+10:   function init() {
+11:     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+12:     var AC = root.AudioContext || root.webkitAudioContext;
+13:     if (!AC) return;
+14:     ac = new AC();
+15:     master = ac.createGain(); master.gain.value = muted ? 0 : 0.8;
+16:     var comp = ac.createDynamicsCompressor();
+17:     master.connect(comp); comp.connect(ac.destination);
+18:     on = true;
+19:   }
+20:   function env(g, t, a, peak, dur) {
+21:     g.gain.setValueAtTime(0.0001, t);
+22:     g.gain.exponentialRampToValueAtTime(peak, t + a);
+23:     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+24:   }
+25:   function tone(type, f0, f1, dur, vol, when, attack) {
+26:     if (!ac) return;
+27:     var t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+28:     o.type = type; o.frequency.setValueAtTime(f0, t);
+29:     if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+30:     env(g, t, attack || 0.008, vol, dur);
+31:     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+32:     return { o: o, g: g, t: t };
+33:   }
+34:   function noise(dur, vol, freq, q, when) {
+35:     if (!ac) return;
+36:     var t = ac.currentTime + (when || 0), n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+37:     for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+38:     var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+39:     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+40:     env(g, t, 0.005, vol, dur);
+41:     src.connect(f); f.connect(g); g.connect(master); src.start(t);
+42:   }
+[Slice lines 600..665 of 1430 readable lines]
+466:     // 池のさざなみ
+467:     S.ponds.forEach(function (p, k) {
+468:       for (var j = 0; j < 3; j++) {
+469:         var ph = (T * 0.25 + j / 3 + k * 0.3) % 1;
+470:         ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - ph)) + ')'; ctx.lineWidth = 1.5;
+471:         ell(ctx, p.x + Math.sin(j * 2.1 + k) * p.rx * 0.3, p.y + Math.cos(j * 1.7) * p.ry * 0.25, 10 + ph * 46, 4 + ph * 17); ctx.stroke();
+472:       }
+473:     });
+474:     // 門がしまる
+475:     if (S.done) S.pens.forEach(function (p) {
+476:       var g = p.gate, k = Math.min(1, (clearT < 0 ? 1 : clearT) * 2.5);
+477:       ctx.strokeStyle = '#a87644'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+478:       for (var q = 0; q < 2; q++) { ctx.beginPath(); ctx.moveTo(g.ax, g.ay - 7 - q * 8); ctx.lineTo(g.ax + (g.bx - g.ax) * k, g.ay + (g.by - g.ay) * k - 7 - q * 8); ctx.stroke(); }
+479:     });
+480:     // コロの気配（おどろかす範囲）
+481:     if (clearT < 0) {
+482:       var dash = d.gait === 2;
+483:       ctx.save();
+484:       ctx.setLineDash(dash ? [10, 7] : [3, 9]); ctx.lineDashOffset = -T * (dash ? 60 : 12);
+485:       ctx.strokeStyle = dash ? 'rgba(255,170,90,0.75)' : 'rgba(255,255,255,' + (d.gait === 1 ? 0.5 : 0.28) + ')'; ctx.lineWidth = dash ? 3 : 2;
+486:       ell(ctx, d.x, d.y + 2, d.R, d.R * 0.94); ctx.stroke();
+487:       if (dash) { ctx.fillStyle = 'rgba(255,170,90,0.07)'; ctx.fill(); }
+488:       ctx.restore();
+489:       // めざす場所
+490:       if (mouse.moved) {
+491:         ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+492:         var cr = 7 + Math.sin(T * 5) * 1.2 + (mouse.down ? 3 : 0);
+493:         ell(ctx, mouse.x, mouse.y, cr, cr * 0.8); ctx.stroke();
+494:         ctx.fillStyle = mouse.down ? '#ffb46a' : '#fff'; ell(ctx, mouse.x, mouse.y, 2.2, 2); ctx.fill();
+495:       }
+496:     }
+497:     drawParts(0);
+498:     // 奥から手前へ
+499:     var list = pieces.slice();
+500:     for (i = 0; i < S.animals.length; i++) list.push({ type: 'an
+... [digest truncated at 8.2 KB]

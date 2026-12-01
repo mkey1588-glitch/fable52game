@@ -1,0 +1,155 @@
+=== CODE DIGEST: circular-tic-tac-toe ===
+Files: 10 | Total Bytes: 125590 (122.6 KB) | Lines: 1946 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (18.8KB), css/style.css (22.9KB), icon.png (10.0KB), icons/apple-touch-icon.png (7.3KB), js/ai-worker.js (0.5KB), js/audio.js (2.7KB), js/book.js (1.4KB), js/engine.js (20.6KB), js/game.js (37.6KB), manifest.webmanifest (0.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:   function ac() {
+18:   function tone(freq, dur, opts) {
+75:   function pc(x) {
+80:   function ctz(x) { return 31 - Math.clz32(x & -x); }
+83:   function winCells(p, empty) {
+93:   function findWin(p) {
+97:   function allWins(p) {
+127:   function evaluate(me, opp) {
+146:   function Searcher(ttBits) {
+375:   function mapBits(perm, bits) {
+380:   function bookKey(x, o) { return (x >>> 0).toString(36) + '.' + (o >>> 0).toString(36); }
+382:   function canonical(x, o) {
+391:   function bookMove(x, o) {
+410:   function randomBit(mask) {
+420:   function chooseMove(level, me, opp, searcher, prover) {
+43:   function pt(radius, deg) {
+48:   function cellAngle(c) { return -90 + 45 * (c & 7) + 22.5; }
+50:   function cellCenter(c) { return pt(MID[c >> 3], cellAngle(c)); }
+52:   function cellPath(c) {
+61:   function linePath(li) {
+70:   function el(name, attrs, parent) {
+81:   function markNode(c, player, parent, extraClass) {
+104:   function sketchMark(c, player, h, parent) {
+106:     function rnd() {                                            // mulberry32
+112:     function jit(a) { return (rnd() * 2 - 1) * a; }
+113:     function f(n) { return n.toFixed(2); }
+138:   function drawBoard(svg, interactive) {
+159:   function drawNumbers(svg) {
+213:   function turn() { return G.ptr & 1; }
+215:   function isHumanTurn() { return !G.over && !G.thinking && (G.mode === 'two' || turn() === G.human); }
+217:   function inProgress() { return G.ptr > 0 && !G.over; }
+220:   function recompute() {
+238:   function playerName(p) {
+247:   function render(animateLast) {
+326:   function showResult() {
+343:   function endEffects() {
+351:   function play(c, fromAI) {
+365:   function humanMovesBefore(ptr) {
+369:   function canUndo() { return humanMovesBefore(G.ptr) > 0; }
+370:   function canRedo() { return G.ptr < G.moves.length; }
+376:   function undo() {
+386:   function redo() {
+399:   function newGame() {
+410:   function getWorker() {
+423:   function maybeAI() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1333 readable lines]
+--- [index.html <script #1>] (21 lines, skipped 0 minified lines) ---
+1: 
+2:   {
+3:     "@context": "https://schema.org",
+4:     "@type": "VideoGame",
+5:     "name": "Circular Tic Tac Toe",
+6:     "alternateName": ["Hard Tic Tac Toe", "Round Tic Tac Toe", "Radial Tic Tac Toe"],
+7:     "url": "https://muhammad-sayed-mahdy.github.io/circular-tic-tac-toe-web/",
+8:     "image": "https://muhammad-sayed-mahdy.github.io/circular-tic-tac-toe-web/docs/social-preview.jpg",
+9:     "description": "A hard, challenging version of tic tac toe for people who like to think ahead. The board is a ring with 4 rings and 8 sectors (32 cells) and 56 winning patterns: get four in a row along a ring, a line from the centre, or a spiral. Play an AI with four difficulty levels up to a perfect-play Master, or two players on one device.",
+10:     "keywords": "hard tic tac toe, challenging tic tac toe, tic tac toe for smart people, strategy game, brain game",
+11:     "genre": ["Board game", "Strategy", "Puzzle"],
+12:     "gamePlatform": "Web browser",
+13:     "applicationCategory": "Game",
+14:     "operatingSystem": "Any",
+15:     "playMode": ["SinglePlayer", "MultiPlayer"],
+16:     "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2 },
+17:     "inLanguage": "en",
+18:     "isAccessibleForFree": true,
+19:     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+20:   }
+21:   
+--- [index.html <script #2>] (11 lines, skipped 0 minified lines) ---
+1: 
+2:     (function () {
+3:       try {
+4:         var d = document.documentElement, t = localStorage.getItem('cttt.theme'), m = localStorage.getItem('cttt.mode');
+5:         if (t === 'sunset') t = 'comic';                 // Sunset was replaced by Comic
+6:         if (t !== 'chalk' && t !== 'neon' && t !== 'comic') t = 'chalk';
+7:         if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+8:         d.setAttribute('data-theme', t); d.setAttribute('data-mode', m);
+9:       } catch (e) {}
+10:     })();
+11:   
+--- [js/ai-worker.js] (10 lines, skipped 0 minified lines) ---
+1: /* Runs the AI off the main thread so the UI stays responsive while it thinks. */
+2: importScripts('book.js', 'engine.js');
+3: var searcher = new CTTT.Searcher(21);   // heuristic play
+4: var prover = new CTTT.Searcher(21);     // forced-win proofs (Master)
+5: onmessage = function (ev) {
+6:   var d = ev.data;
+7:   var res = CTTT.chooseMove(d.level, d.me, d.opp, searcher, prover);
+8:   postMessage({ id: d.id, move: res.move, score: res.score, nodes: res.nodes, proven: !!res.proven, book: !!res.book });
+9: };
+10: 
+--- [js/audio.js] (59 lines, skipped 0 minified lines) ---
+1: /* Synthesised sound effects (Web Audio) - no audio files needed. */
+2: (function (root) {
+3:   'use strict';
+4:   var ctx = null, enabled = true;
+5:   try { enabled = localStorage.getItem('cttt.sound') !== 'off'; } catch (e) {}
+6: 
+7:   function ac() {
+8:     if (!ctx) {
+9:       var AC = root.AudioContext || root.webkitAudioContext;
+10:       if (!AC) return null;
+11:       ctx = new AC();
+12:     }
+13:     if (ctx.state === 'suspended') ctx.resume();
+14:     return ctx;
+15:   }
+16: 
+17:   // one enveloped oscillator note
+18:   function tone(freq, dur, opts) {
+19:     var c = ac(); if (!c) return;
+[Slice lines 559..624 of 1333 readable lines]
+450:     RINGS: RINGS, SECTORS: SECTORS, N: N,
+451:     LINES: LINES, LINE_CELLS: LINE_CELLS, LINE_KIND: LINE_KIND, CELL_LINES: CELL_LINES,
+452:     WIN: WIN, WIN_T: WIN_T, SYM: SYM, SYM_INV: SYM_INV,
+453:     pc: pc, ctz: ctz, winCells: winCells, findWin: findWin, allWins: allWins,
+454:     mapBits: mapBits, canonical: canonical, bookKey: bookKey, bookMove: bookMove,
+455:     evaluate: evaluate, Searcher: Searcher, LEVELS: LEVELS, chooseMove: chooseMove
+456:   };
+457: })(typeof self !== 'undefined' ? self : this);
+458: 
+--- [js/game.js] (764 lines, skipped 0 minified lines) ---
+1: /*
+2:  * Circular Tic Tac Toe - user interface.
+3:  *
+4:  * This file owns everything the player sees and touches. The rules and the AI live in
+5:  * engine.js (window.CTTT); sound effects live in audio.js (window.Sfx).
+6:  *
+7:  * HOW IT FITS TOGETHER
+8:  *
+9:  *   state (G)  --recompute()-->  bitboards / winner  --render()-->  SVG + panels
+10:  *        ^                                                              |
+11:  *        +---- play() / undo() / redo() / newGame()  <---- clicks, keys -+
+12:  *
+13:  * - STATE. A game is just the list of moves played (G.moves) plus a pointer into it (G.ptr).
+14:  *   Everything else (who is to move, the two bitboards, the winner) is derived from those two
+15:  *   by recompute(). That makes undo/redo trivial: move the pointer and recompute.
+16:  * - BOARD. One <svg> with a 200x200 viewBox centred on (0,0). Each of the 32 cells is an
+17:  *   annular-sector <path>; marks, the win line, hover ghosts and hints are drawn in layers above.
+18:  * - AI. Moves (and hints) are requested from a Web Worker (ai-worker.js) so the page stays
+19:  *   responsive while the engine thinks. If workers are unavailable (file://) the engine runs
+20:  *   on the main thread instead. Every request carries an id; a reply whose id is no longer
+21:  *   current (because the player hit undo, new game, ...) is ignored.
+22:  * - SCREENS. Menu, setup and game are three <main> elements; show() toggles which is active.
+23:  *   Help, settings and the confirm dialog are modals layere
+... [digest truncated at 8.2 KB]

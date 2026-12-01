@@ -1,0 +1,51 @@
+{
+  "slug": "calibre-5-2-watch",
+  "title": "Calibre 5.2 watch",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "纯代码构建 21 钻机械表机芯并依托 Three.js WebGPU 呈现显微级金属光影与拆解交互的技术标杆。",
+  "codeReview": {
+    "architecture": "项目共 8 个文件、总计 1,388,262 字节，采用 Vite 打包架构，由超大核心运行时 `assets/index-DcnzxLgH.js`（1,132.0 KB，包含 Three.js WebGPU 后端与 TSL/WGSL 着色器节点编译器）、机械表业务模块 `assets/watch-Gr4sU-KO.js`（175.4 KB）、`OrbitControls-qw4zlA4u.js`（19.6 KB）及样式表 `watch-pn8XeFqP.css` 构成。业务层完全以代码生成完整机械轮系传动结构（涵盖 `barrel`、`centreWheel`、`thirdWheel`、`fourthWheel`、`escapeWheel`、`ratchetWheel`、`crownWheel`、`windingPinion` 及各级小齿轮），结合 `dof`/`bokeh` 浅景深、环境贴图金属反射与 `AudioContext` + `createBiquadFilter` 合成 18,000 bph 擒纵滴答声，并包含完善的 `dispose` 释放（145 处）与移动端/非 WebGPU 浏览器拦截门控（`#gate`）。",
+    "strengths": [
+      "惊人的纯代码工业建模精度：每一枚黄铜齿轮齿形、蓝钢螺丝、红宝石轴承与夹板鱼鳞纹（Perlage）均由程序生成且遵循真实传动齿比运转，并非静态贴图模型。",
+      "完善的微距摄影级展示能力：依托 WebGPU TSL 着色管线提供真实浅景深虚化与金属高光，辅以爆炸装配滑杆（`SPACE`）、表背翻转（`F`）、7 组相机视角（`1`–`7`，如游丝擒纵/传动轮系/发条盒/表盘指针）、手动上链（`W`）与 33 秒导览影片模式（`D`）。"
+    ],
+    "issues": [
+      "技术门槛高且首屏加载偏重：1.13 MB 主包导致冷启动初始化较慢（`01_initial.png` 仍停留在橙色进度条 `#bootbar` 阶段），且对无 WebGPU 支持的设备或移动端直接拦截（`#gate`）。",
+      "构建产物中 `index.html` 仍保留了模板占位注释（`PLACEHOLDER icons from the studio template`），抓包清单亦显示 2 处非核心资源（如模板图标引用）返回非 200；静态检测显示缺少显式 `dtClamp`、`dprClamp` 与窗口 `resize` 标记。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome（支持 WebGPU）实测状态为 `playable`，稳定帧率达 61 FPS，像素变化率 `pixelDiffPct` 高达 71.28%，`consoleErrors`、`pageErrors` 与 `local404s` 均为 0。由于 WebGPU 管线初始化与资产加载需要时间，首帧截图 `01_initial.png` 捕获到的是黑底加载进度条（`nonBlankPct: 0.03`），进入就绪态后表现极佳。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 仅中央一道细长橙色进度条；`02_active.png` 呈现令人惊叹的微距摄影级机芯爆炸图——拉丝精钢表壳、精致鱼鳞纹主夹板、镂空黄铜齿轮、红宝石轴眼与浅景深虚化的夹板组件跃然屏上，右上角标注 `THE FILM · 33 SECONDS`，底部提供 `ASSEMBLED — APART` 连续滑杆以及一目了然的按键键帽 HUD（`SPACE PUT BACK`、`F FLIP`、`1..7 VIEWS`、`W WIND`、`S SLOW MOTION`、`L LIGHT`、`T LABELS`、`M SOUND`、`H HIDE`、`D FILM`），排版堪比瑞士高级制表官网。",
+    "gameplayAndFeel": "定位为交互式机械表科普与 3D 工艺赏析工具。在 `APART` 拆解状态与 `SLOW MOTION` 慢动作下观察擒纵叉逐齿释放发条能量的过程极度解压且具教育意义；`T` 键零件标注与 `1`–`7` 预设特写让复杂轮系结构清晰易懂，`W` 键上链与 `M` 键机械滴答声进一步增强了把玩质感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "替换 `index.html` 中遗留的 studio template 占位 favicon，修复缺失图标引用导致的构建抓包非 200 问题，并在加载条阶段补充标题与品牌识别文字避免纯黑等待。",
+      "显式补充 `dt` 夹紧与 `devicePixelRatio` 上限保护（防止超高分屏下 WebGPU 景深与泛光开销失控），并在切后台时自动暂停动画与滴答音频。"
+    ],
+    "midTermP1": [
+      "为不支持 WebGPU 的 Safari/旧版浏览器或移动端提供 WebGL2 降级渲染分支或精简交互预览，替代一刀切的 `#gate` 阻断页。",
+      "在 `LABELS`（`T` 键）开启时支持点击任一齿轮/宝石零件弹出对应的制表工艺卡片与传动比说明，增强互动教学深度。"
+    ],
+    "longTermP2": [
+      "拓展为可自定义表壳材质（玫瑰金/钛金属）、盘面配色与复杂功能模块（陀飞轮、月相、计时码表）的在线虚拟制表工坊。"
+    ]
+  }
+}

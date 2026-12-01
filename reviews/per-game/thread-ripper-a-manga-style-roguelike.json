@@ -1,0 +1,56 @@
+{
+  "slug": "thread-ripper-a-manga-style-roguelike",
+  "title": "Thread Ripper — a manga-style roguelike",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Phaser",
+    "Rapier Physics",
+    "React",
+    "WebAssembly",
+    "glTF / 3D Assets",
+    "WebGPU",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "集成 Three.js 与 Rapier 等重型套件，但本地因后端 400 卡死启动页。",
+  "codeReview": {
+    "architecture": "镜像包含 422 个文件（约 24.9 MB，manifest 抢救 106 个文件），实质是将整套 Crayon（app.usecrayon.ai）Prompt-to-Game 播放器连同底层引擎一并打包：前端由 index-BLmOuI_J.js 与 remoteBackend-yxwfbP3r.js、editorGameLease-BMdf8A4W.js、gameServices-BJX8GRfl.js 等模块驱动，底层集成了 Three.js 0.184.0、Phaser、Rapier WASM 物理、React 及 __origin__/assetlibrary/models/*.glb 资源库，并缓存了 api/play/... 与 api/code/... 接口快照。",
+    "strengths": [
+      "底层渲染与资源治理基础扎实：静态分析在引擎包内检出 214 处 dispose() 清理调用，并具备 DPR 夹逼（dprClamp=true）、dt 限幅（dtClamp=true）、resize 与 visibilitychange 暂停处理。",
+      "预置了丰富的 3D 场景模型资产库（adventure-crate.glb、city-welcome-gate.glb 等多组 glTF 资源）以及触控、静音和指针锁定支持。"
+    ],
+    "issues": [
+      "强耦合 Crayon 远端服务与租约接口：离线运行会向后端发起请求并收到 HTTP 400 响应，导致播放器在启动阶段直接停摆，无法加载游戏本体逻辑。",
+      "包体过度臃肿且混合多套重型框架：单个页面预加载数十个编辑器/工作室模块并同时引入 Three.js、Phaser 与 Rapier WASM（总计近 25 MB），对首屏加载极不友好，且缺少 pointerlockerror 容错处理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，帧率 61 FPS，但 pixelDiffPct 为 0%、非空白率仅 0.25%，文本摘录（initialTextSnippet/activeTextSnippet）均为空，控制台存在 1 条 HTTP 400 资源加载报错，游戏未进入实际运行态。",
+    "visualAndHud": "查看 01_initial.png 与 02_active.png，两张画面完全相同：通体纯黑背景正中仅有一个灰白色的 crayon 标志水印，预期的黑白漫画风残破神社场景、角色与肉鸽技能 HUD 均未渲染。",
+    "gameplayAndFeel": "由于 Crayon 播放器未能通过远端鉴权/项目加载流程，介绍中提到的爪击、冲刺、旋转斩击等漫画风动作肉鸽核心循环在本地环境完全无法触发。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "提供独立的静态导出模式，移除对 editorGameLease、remoteBackend 等在线租约接口的强阻塞校验，或在 400 失败时回退至本地缓存的 api/play 与 api/code 快照。",
+      "剥离编辑器相关预加载模块（CodeStreamWorkspace、ChatTurn 等），仅保留运行游戏必需的渲染与物理脚本。"
+    ],
+    "midTermP1": [
+      "在进入游戏后补充 pointerlockerror 回调与清晰的启动失败降级提示，避免黑屏静默卡死。",
+      "按实际漫画风 3D 战斗需求精简未使用的 Phaser 冗余模块及多余的 __origin__/assetlibrary/models 模型，压缩包体体积。"
+    ],
+    "longTermP2": [
+      "将漫画网点着色器与动作打击感（顿帧、固定步长 Rapier 碰撞）打包为轻量纯静态 Web 应用，支持本地存档与社区无尽波次挑战。"
+    ]
+  }
+}

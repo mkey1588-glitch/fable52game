@@ -1,0 +1,52 @@
+{
+  "slug": "seats-movie",
+  "title": "seats.movie",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Nuxt",
+    "Three.js",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "工程扎实的全栈选座产品，但本地因 /api/cities 等 404 仅能浏览首页而无法进入 3D 影厅选座。",
+  "codeReview": {
+    "architecture": "项目基于 Nuxt 构建，本地镜像包含 136 个文件、约 4,010,372 字节（3916.4 KB）、4,684 行非压缩代码（isMinified=false）。index.html 预注入了印度十大城市（Mumbai、Delhi-NCR、Bengaluru 等）的 SSR 初始状态；核心 3D 影厅渲染组件 Theatre3D 位于 _nuxt/AL-CV0T1.js（529.4 KB），内部完整实现了 Three.js WebGLRenderer、PerspectiveCamera(42, 1, .05, 300)、PCF 阴影贴图、座位悬停浮层、预告片屏幕叠加（trailer-play）及朝向银幕复位（face-screen）。",
+    "strengths": [
+      "Theatre3D 模块工程细节完整，具备 webglcontextlost/webglcontextrestored 上下文丢失恢复机制及 45 处 disposeCount 资源释放",
+      "静态检查显示支持 DPR 钳制（dprClamp=true）、窗口大小适配、visibilityPause 切后台暂停以及完善的可访问性 aria 标签"
+    ],
+    "issues": [
+      "本地运行时触发 3 个 404（/api/cities、/brand/app-icon-small.svg、/brand/ext-hero.webp）及 1 条 Console 资源加载报错，导致城市/场次动态查询链路中断",
+      "index.html 的 window.__NUXT__.config 中直接暴露了生产环境 clerkPublishableKey 与 mixpanelToken，且离线镜像缺乏本地兜底场次数据，无法触发进入 3D 影厅视图"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测稳定运行在 61 FPS，pixelDiffPct 为 34.21%，nonBlankPct 达 100% 无白屏，无 Page Error，但存在 1 条 Console 404 错误及 3 个本地 404 路径，状态为 playable_with_warnings。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，首屏采用高对比度白底红黑排版，顶部提示条、“The best seat, not just a seat.” 主标题、城市搜索框与 10 个带有地标线条图标的城市胶囊按钮清晰易读；下滑后的 02_active.png 展示了三张特性说明卡片及浏览器扩展内嵌 3D 座位视角的预览图。",
+    "gameplayAndFeel": "首页滚动、特性展示和城市入口视觉引导流畅，但因为 /api/cities 返回 404，点击城市或搜索后无法获取真实院线排片数据，用户无法在本地真正进入 2D/3D 影厅切换座位视角并体验拖拽环顾与选座评分功能。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为离线演示模式补充 /api/cities 与影厅排片的本地 JSON Mock 兜底数据，并在首页增加“直接体验 3D 示例影厅”快捷入口",
+      "补齐缺失的 /brand/app-icon-small.svg 与 /brand/ext-hero.webp 静态资源，消除 Console 404 报错"
+    ],
+    "midTermP1": [
+      "在 Theatre3D 视图内增加 IMAX、Dolby Atmos 等不同银幕曲率与阶梯坡度的影厅预设切换，并提供视距/偏心角数值评分拆解",
+      "补全前端物理帧步长与动画插值保护，进一步优化移动端触摸拖拽阻尼手感"
+    ],
+    "longTermP2": [
+      "打通多平台院线实时锁座跳转与多人同场拼座视角对比功能，打造完整的观影选座决策闭环"
+    ]
+  }
+}

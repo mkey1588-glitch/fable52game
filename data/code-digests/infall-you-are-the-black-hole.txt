@@ -1,0 +1,156 @@
+=== CODE DIGEST: infall-you-are-the-black-hole ===
+Files: 15 | Total Bytes: 2578922 (2518.5 KB) | Lines: 5018 | Minified: false
+Engines: Three.js (187), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=52, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (741.9KB), favicon.svg (0.4KB), fonts/stix-two-text-latin-400-italic.woff2 (17.8KB), fonts/stix-two-text-latin-400-normal.woff2 (16.4KB), fonts/stix-two-text-latin-600-normal.woff2 (16.7KB), manifest.webmanifest (0.2KB), tex/earth-2k.webp (170.1KB), tex/earth-night.webp (54.9KB), tex/earth-patch.webp (386.8KB), tex/earth.webp (566.0KB), tex/jupiter.webp (38.0KB), tex/mars.webp (160.2KB), tex/moon.webp (275.9KB), tex/neptune.webp (36.4KB), tex/saturn.webp (37.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4849 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: window.__gus={state:"boot",control:false}
+--- [index.html <script #2>] (5 lines, skipped 0 minified lines) ---
+1: 
+2: // Begin works before the game has finished loading: a click, tap or Enter here is kept and acted on at boot.
+3: (function () { var go = document.getElementById('go'); function early() { if (window.__infall) return; window.__gusBegin = 1; go.textContent = 'Starting'; }
+4:   go.addEventListener('click', early); addEventListener('keydown', function (e) { if (e.key === 'Enter') early(); }); })();
+5: 
+--- [index.html <script #3>] (4855 lines, skipped 15 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Kf=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,xp=`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,_p=`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,yp=`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,Mp=`#ifdef USE_ALPHATEST
+47: 	#ifdef ALPHA_TO_COVERAGE
+48: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+49: 	if ( diffuseColor.a == 0.0 ) discard;
+50: 	#else
+51: 	if ( diffuseColor.a < alphaTest ) discard;
+52: 	#endif
+53: #endif`,Sp=`#ifdef USE_ALPHATEST
+54: 	uniform float alphaTest;
+55: #endif`,bp=`#ifdef USE_AOMAP
+56: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+57: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+58: 	#if defined( USE_CLEARCOAT ) 
+[Slice lines 2036..2101 of 4849 readable lines]
+2030: 						sunLightShadow.shadowIntensity,
+2031: 						sunLightShadow.shadowBias,
+2032: 						sunLightShadow.shadowRadius,
+2033: 						sunShadowMatrix[ cascadeOffset + i ] * shadowWorldPosition
+2034: 					);
+2035: 					shadow = mix( cascadeShadow, shadow, smoothstep( cascade.z, cascade.y, viewDepth ) );
+2036: 				}
+2037: 			}
+2038: 			return shadow;
+2039: 		}
+2040: 	#endif
+2041: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+2042: 	#if defined( SHADOWMAP_TYPE_PCF )
+2043: 	float getPointShadow( samplerCubeShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+2044: 		float shadow = 1.0;
+2045: 		vec3 lightToPosition = shadowCoord.xyz;
+2046: 		vec3 bd3D = normalize( lightToPosition );
+2047: 		vec3 absVec = abs( lightToPosition );
+2048: 		float viewSpaceZ = max( max( absVec.x, absVec.y ), absVec.z );
+2049: 		if ( viewSpaceZ - shadowCameraFar <= 0.0 && viewSpaceZ - shadowCameraNear >= 0.0 ) {
+2050: 			float lightDistance = length( lightToPosition );
+2051: 			float depthRange = shadowCameraFar - shadowCameraNear;
+2052: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+2053: 				float depthA = - shadowCameraNear / depthRange - shadowBias;
+2054: 				float depthB = shadowCameraNear * shadowCameraFar / ( depthRange * lightDistance );
+2055: 			#else
+2056: 				float depthA = shadowCameraFar / depthRange + shadowBias;
+2057: 				float depthB = - shadowCameraNear * shadowCameraFar / ( depthRange * lightDistance );
+2058: 			#endif
+2059: 			float texelSize = shadowRadius / shadowMapSize.x;
+2060: 			vec3 absDir = abs( bd3D );
+2061: 			vec3 tangent = absDir.x > absDir.z ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
+2062: 			tangent = normalize( cross( bd3D, tangent ) );
+2063: 			vec3 bitangent = cross( bd3D, tangent );
+2064: 			float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+2065: 			shadow = 0.0;
+2066: 			for ( int i = 0; i < 5; i ++ ) {
+2067: 				vec2 offset = vogelDiskSample( i, 5, phi );
+2068: 				vec3 direction = bd3D + ( tangent * offset.x + bitangent * offset.y ) * texelSize;
+2069: 				vec3 absDirection = abs( direction );
+2070: 				float dp = depthA + depthB / max( max( absDirection.x, absDirection.y ), absDirection.z );
+2071: 				shadow += texture( shadowMap, vec4( direction, dp ) );
+2072: 			}
+2073: 			shadow *= 0.2;
+2074: 		}
+2075: 		return mix( 1.0, shadow, shadowIntensity );
+2076: 	}
+2077: 	#elif defined( SHADOWMAP_TYPE_BASIC )
+2078: 	float getPointShadow( samplerCube shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+2079: 		float shadow = 1.0;
+2080: 		vec3 lightToPosition = shadowCoord.xyz;
+2081: 		vec3 absVec = abs( lightToPosition );
+2082: 		float viewSpaceZ = max( max( absVec.x, absVec.y ), absVec.z );
+2083: 		if ( viewSpaceZ - shadowCameraFar <= 0.0 && viewSpaceZ - shadowCameraNear >= 0.0 ) {
+2084: 			float dp = ( shadowCameraFar * ( viewSpaceZ - shadowCameraNear ) ) / ( viewSpaceZ * ( shadowCameraFar - shadowCameraNear ) );
+2085: 			dp += shadowBias;
+2086: 			vec3 bd3D = normalize( lightToPosition );
+2087: 			float depth = textureCube( shadowMap, bd3D ).r;
+2088: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+2089: 				depth = 1.0 - depth;
+2090: 			#endif
+2091: 			shadow = step( dp, depth );
+2092: 		}
+2093: 		return mix( 1.0, shadow, shadowIntensity );
+2094: 	}
+[Slice lines 4784..4849 of 4849 readable lines]
+4790:       vec3 pn = p + v*dt;
+4791:       if (diskOn){
+4792:         float s0 = dot(p,uDiskN), s1 = dot(pn,uDiskN);
+4793:         if (s0*s1 < 0. && acc.a < .98){
+4794:           vec4 dc = diskShade(mix(p,pn,s0/(s0-s1)), v, e1, e2);
+4795:           acc.rgb += (1.-acc.a)*dc.rgb; acc.a += (1.-acc.a)*dc.a;
+4796:         }
+4797:       }
+4798:       p = pn;
+4799:       if ((i & 1) == 0 && dot(p-ro, rd) > t0-2.5){ vec3 q = p*uRs+uHolePos; if (segHit(pa, q, 5, hitCol)){ hitS = true; break; } pa = q; }
+4800:     }
+4801:     vd = normalize(v);
+4802:     if (!hitS && dot(p,p) < 4.) captured = true;
+4803:     if (!captured && !hitS){
+4804:       float xe = dot(p,vd); vec3 pe = p - vd*xe; float be = max(l
+... [digest truncated at 8.2 KB]

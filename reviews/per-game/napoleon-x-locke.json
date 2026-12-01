@@ -1,0 +1,52 @@
+{
+  "slug": "napoleon-x-locke",
+  "title": "Napoleon x Locke",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件1668行造出跨四国历史开放世界，飞马特技与Instanced草海成色极高。",
+  "codeReview": {
+    "architecture": "全作核心代码浓缩于单文件 `index.html`（1,668 行，完全未混淆，外加 6 首本地 `.mp3` 曲目，总计约 4.68 MB），基于 Three.js r128 与 Canvas 2D 程序纹理构建。源码利用噪声与有向距离场（`sdMain`、`sdIsle`、`weights`）将一张连续大陆划分并平滑混合为埃及（金字塔/尼罗河）、意大利（葡萄园/高架渠）、巴黎（凯旋门/塞纳河桥/圣母院/荣军院金顶）与圣赫勒拿岛（朗伍德庄园与拿破仑墓）四大风格区域；同时使用 `InstancedBufferGeometry` 渲染随风摆动且围绕骑手动态平铺的 52,000 株草海（`buildGrass`），并手写了旋转体/放样体飞马与拿破仑人物骨骼、飘动丝带鬃尾（`updateHair`）及动态红斗篷（`poseRider`）。",
+    "strengths": [
+      "渲染与性能自适应极为老道：自定义 `WebGLMultisampleRenderTarget` 多采样后处理泛光（`initPost` 带零像素自检降级），配合动态帧率治理器 `govern()` 在低于 36 FPS 时依次下调 DPR、草叶实例数（降至 18,000）和阴影开关。",
+      "内容与手感细节惊艳：内含 20 种飞马特技动作（`TRICKS`：空翻、桶滚、立鞍、军刀敬礼、大回环等）、下马步行（`updateFoot`）、悬停跑车切换（`toggleCar`）、30 个可撞破爆出 520 片飘落丝绸碎片的热气球（`popBalloon`），以及 6 首平滑交叉淡入的配乐与 Web Audio 合成风声/马嘶/钟鸣音效。"
+    ],
+    "issues": [
+      "外部 CDN 依赖风险：核心引擎（`cdnjs.cloudflare.com/.../three.min.js`）与衬线字体（`fonts.googleapis.com`）均走公网 CDN，严格断网环境会无法运行。",
+      "缺少 `pointerlockerror` 监听（`hasPointerLockError=false`）与 `localStorage` 进度/刺破气球计数持久化；静态检测标记未用固定步长且内部 `dispose()` 仅 2 处（单场景常驻影响较小）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `playable`，稳定运行在 56 FPS，交互前后画面变化率 `pixelDiffPct` 高达 99.88%（100% 非黑屏），全程 0 个 Console Error、0 个 Page Error、0 个本地 404。",
+    "visualAndHud": "实测截图 `01_initial.png` 构图极具电影感：拿破仑骑着带翼白马悬停于孤岛与气球群高空，衬线体 `napoleon × locke` 标题、金色月桂 N 徽章与名言 `“my enemies are many. my equals are none.”` 气质优雅；`02_active.png` 展示飞马俯冲至十字路口草海时的第三人称视角，金黄草浪与法式三色旗迎风猎猎，左侧悬浮着带喷气尘烟的未来感跑车，中央则是发光皇冠底座，右上角仅保留极简的音乐切换胶囊与 `?` 键位按钮，视野通透无遮挡。",
+    "gameplayAndFeel": "游玩体验兼顾浪漫漫游与街机爽感：从高空双倍速俯冲入场到十字路口拔剑挑起皇冠，支持地面奔腾、三连跳展翅滑翔、空中翻滚特技以及换乘科幻跑车腾空翻滚，触控、键盘、鼠标视角与手柄支持一应俱全；不过整体更偏自由探索沙盒，缺乏长期计分或地区收集目标引导。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Three.js r128 与字体资源本地化打包，彻底消除外部 CDN 依赖，并补充 `pointerlockerror` 监听以改善非交互环境下的视角容错。",
+      "在右上角极简 HUD 中增加可选的轻量化计数（如已戳破热气球数、已探索地区或已解锁特技），提升漫游驱动力。"
+    ],
+    "midTermP1": [
+      "引入 `localStorage` 记录历史探索区域、皇冠加冕状态与最喜欢的配乐偏好。",
+      "为四个历史区域（埃及、意大利、巴黎、圣赫勒拿）增加专属地标打卡挑战与限时气球环竞速路线。"
+    ],
+    "longTermP2": [
+      "将 1,668 行的单文件架构按地形、角色渲染、载具物理与音频系统拆分为 ES 模块，并升级至现代 Three.js 版本以获得更好的着色器与 WebGPU 兼容性。"
+    ]
+  }
+}

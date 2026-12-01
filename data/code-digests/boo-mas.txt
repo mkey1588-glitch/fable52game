@@ -1,0 +1,162 @@
+=== CODE DIGEST: boo-mas ===
+Files: 27 | Total Bytes: 2582032 (2521.5 KB) | Lines: 90923 | Minified: false
+Engines: Three.js (187), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=17, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=12, eval=false
+File Tree (top 25): index.html (13.6KB), assets/fonts/fredoka-latin.woff2 (29.0KB), css/style.css (43.0KB), src/audio.js (24.3KB), src/config.js (9.0KB), src/fx.js (15.1KB), src/garland.js (9.8KB), src/ghost.js (27.1KB), src/humbugs.js (19.9KB), src/input.js (9.4KB), src/main.js (66.1KB), src/materials.js (3.5KB), src/minimap.js (23.7KB), src/pickups.js (7.5KB), src/presents.js (5.1KB), src/sky.js (14.7KB), src/ui.js (20.8KB), src/utils.js (11.4KB), src/world.js (49.6KB), src/wreath.js (10.9KB), vendor/three/addons/postprocessing/Pass.js (4.1KB), vendor/three/addons/postprocessing/ShaderPass.js (3.2KB), vendor/three/addons/postprocessing/UnrealBloomPass.js (15.0KB), vendor/three/addons/shaders/CopyShader.js (0.7KB), vendor/three/addons/shaders/LuminosityHighPassShader.js (1.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:   function booRetry() {
+5: const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+6: const MINOR = [0, 2, 3, 5, 7, 8, 10];
+7: const TONIC = 392.0; // G4
+11: const SONG = [
+29: const ARP = [0, 2, 4, 7, 4, 2, 4, 7]; // chord-relative steps, in scale degrees
+31: export class AudioEngine {
+4: export const CFG = {
+104: export const BIOMES = {
+152: export const WEATHER = {
+161: function nightPlan(n, seed) {
+164:   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rng.int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+171: export function nightParams(n, seed = '') {
+12: class Particles {
+137: export class Fx {
+7: const MAX_PTS = Math.ceil((CFG.garland.maxLen + CFG.star.bonus) / CFG.garland.spacing) + 14;
+8: const LIFT = 0.62; // how high above the snow the wire hangs
+9: const IDENT_Q = new THREE.Quaternion();
+10: const GOLD = [4.4, 2.9, 0.5];
+21: export class Garland {
+78:     const p = { n: n.clone(), pos: new THREE.Vector3(), id: this.nextId++, born: this.time };
+17: const DOME_Y = 0.28, DOME_RX = 0.8, DOME_RY = 0.78;
+19: function bodyGeometry() {
+20:   const SEG = 64, RINGS = 44;
+22:   const prof = (t) => {
+59: function onDome(yaw, y, outP, outN) {
+67: function faceNormal(obj, n) {
+74: const HAT_RINGS = 16, HAT_SEG = 24, HAT_H = 1.06;
+76: function hatConeGeometry() {
+102: function fluff(geo, amount, freq = 9) {
+113: export class Ghost {
+15: function assets() {
+46: function makeBug() {
+51:   const add = (geo, mat, x, y, z, sx = 1, sy = sx, sz = sx, parent = rig) => {
+96: export class Humbugs {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2708 readable lines]
+--- [index.html <script #1>] (7 lines, skipped 0 minified lines) ---
+1: 
+2: {
+3:   "imports": {
+4:     "three": "./vendor/three/three.module.js"
+5:   }
+6: }
+7: 
+--- [index.html <script #2>] (12 lines, skipped 0 minified lines) ---
+1: 
+2:   // The game is a couple of dozen separate files. If one fails to arrive (flaky Wi-Fi, a dev server
+3:   // dropping a connection) nothing would start, so reload a couple of times before giving up.
+4:   function booRetry() {
+5:     var n = 0;
+6:     try { n = +sessionStorage.getItem('boomas.retry') || 0; sessionStorage.setItem('boomas.retry', n + 1); } catch (e) { n = 2; }
+7:     if (n < 2) { setTimeout(function () { location.reload(); }, 500 + n * 900); return; }
+8:     try { sessionStorage.removeItem('boomas.retry'); } catch (e) { /* fine */ }
+9:     var f = document.getElementById('fade');
+10:     if (f) f.innerHTML = '<span style="max-width:30em;text-align:center;padding:1em;animation:none">Boo-mas couldn\'t load all of its files.<br><a href="" style="color:#ffd257">Try again</a></span>';
+11:   }
+12: 
+--- [src/audio.js] (634 lines, skipped 0 minified lines) ---
+1: // Every sound in the game is synthesised here with WebAudio — no samples.
+2: // The music is a little music-box carol that starts lonely and minor, and as the planet's
+3: // Christmas spirit rises it gains instruments, speeds up, and finally shifts into the major key.
+4: 
+5: const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+6: const MINOR = [0, 2, 3, 5, 7, 8, 10];
+7: const TONIC = 392.0; // G4
+8: 
+9: // 16 bars. Each bar: chord roots (scale degree, 0-based) for its two halves,
+10: // and melody notes as [startEighth, lengthEighths, degree].
+11: const SONG = [
+12:   { ch: [0, 0], mel: [[0, 2, 2], [2, 2, 4], [4, 2, 7], [6, 2, 6]] },
+13:   { ch: [5, 5], mel: [[0, 6, 5], [6, 2, 7]] },
+14:   { ch: [3, 3], mel: [[0, 2, 5], [2, 2, 3], [4, 2, 5], [6, 2, 7]] },
+15:   { ch: [4, 4], mel: [[0, 4, 6], [4, 4, 4]] },
+16:   { ch: [0, 0], mel: [[0, 2, 2], [2, 2, 4], [4, 2, 7], [6, 2, 9]] },
+17:   { ch: [5, 5], mel: [[0, 2, 8], [2, 2, 7], [4, 4, 5]] },
+18:   { ch: [3, 4], mel: [[0, 2, 3], [2, 2, 5], [4, 2, 4], [6, 2, 6]] },
+19:   { ch: [0, 0], mel: [[0, 8, 7]] },
+20:   { ch: [3, 3], mel: [[0, 4, 5], [4, 2, 7], [6, 2, 5]] },
+21:   { ch: [0, 0], mel: [[0, 4, 4], [4, 4, 2]] },
+22:   { ch: [3, 3], mel: [[0, 2, 5], [2, 2, 7], [4, 2, 8], [6, 2, 7]] },
+23:   { ch: [4, 4], mel: [[0, 4, 6], [4, 4, 8]] },
+24:   { ch: [0, 0], mel: [[0, 2, 2], [2, 2, 4], [4, 2, 7], [6, 2, 9]] },
+25:   { ch: [5, 5], mel: [[0, 2, 8], [2, 2, 7], [4, 4, 5]] },
+26:   { ch: [3, 4], mel: [[0, 2, 3], [2, 2, 5], [4, 2, 4], [6, 2, 6]] },
+27:   { ch: [0, 0], mel: [[0, 8, 7]] },
+28: ];
+29: const ARP = [0, 2, 4, 7, 4, 2, 4, 7]; // chord-relative steps, in scale degrees
+30: 
+31: export class AudioEngine {
+32:   constructor() {
+33:     this.ctx = null;
+34:     this.muted = false;
+35:     this.spirit = 0;
+36:     this.mode = 'title'; // title | play | finale
+37:     this.major = false;
+38:     this.step = 0;
+39:     this.nextTime = 0;
+40:     this.lastDing = 0;
+41:     this.hurry = 0;
+42:     try { this.muted = localStorage.getItem('boomas.muted') === '1'; } catch (_) { /* private mode */ }
+43:   }
+[Slice lines 1137..1202 of 2708 readable lines]
+282:     }
+283:     const idx = [];
+284:     for (const t of tris) idx.push(t[0], t[1], t[2]);
+285:     const g = new THREE.BufferGeometry();
+286:     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+287:     g.setAttribute('aPlane', new THREE.BufferAttribute(pl, 2));
+288:     g.setIndex(idx);
+289:     const mat = this.fillMat();
+290:     mat.uniforms.uColor.value.setRGB(color[0], color[1], color[2]);
+291:     const mesh = new THREE.Mesh(g, mat);
+292:     mesh.frustumCulled = false;
+293:     mesh.renderOrder = RENDER_ORDER.pools + 3;
+294:     this.scene.add(mesh);
+295:     this.fills.push({ mesh, t: 0, dur: 1.0 });
+296:   }
+297: 
+298:   /** Launch a firework from a point on the planet. */
+299:   firework(n, world, color, power = 1) {
+300:     const start = world.surface(n, 1, new THREE.Vector3());
+301:     this.rockets.push({ pos: start, up: n.clone(), t: 0, dur: 0.75 + Math.random() * 0.35, speed: (16 + Math.random() * 6) * (0.7 + power * 0.3), color, power });
+302:   }
+303: 
+304:   addShake(amount) {
+305:     this.shake = Math.min(1.2, this.shake + amount);
+306:   }
+307: 
+308:   // ------------------------------------------------------------ update
+309: 
+310:   update(dt, camera, renderer) {
+311:     const scale = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
+312:     this.sparks.mat.uniforms.uScale.value = scale;
+313:     this.puffs.mat.uniforms.uScale.value = scale;
+314:     this.sparks.update(dt);
+315:     this.puffs.update(dt);
+316: 
+317:     for (const r of this.rings) {
+318:       if (r.t >= 1) continue;
+319:       r.t = Math.min(1, r.t + dt / r.dur);
+320:       const e = 1 - Math.pow(1 - r.t, 3);
+321:       r.mesh.scale.setScalar(r.r0 + (r.r1 - r.r0) * e);
+322:       r.mat.uniforms.uAlpha.value = (1 - r.t) * (1 - r.t) * 1.15;
+323:       if (r.t >= 1) r.mesh.visible = false;
+324:     }
+325: 
+326:     for (let i = this.fills.length - 1; i >= 0; i--) {
+327:       const f = this.fills[i];
+328:       f.t += dt / f.dur;
+329:       f.mesh.material.uniforms.uT.value = Math.min(1, f.t);
+330:       if (f.t >= 1) {
+331:         this.scene.remove(f.m
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,54 @@
+{
+  "slug": "sublevel-07-fps-repro",
+  "title": "SUBLEVEL 07",
+  "categories": [
+    "shooter",
+    "第一人称射击"
+  ],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (0.170.0)",
+    "WebGL",
+    "Canvas 2D",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "128 KB 未混淆单文件写就的 AAA 级视觉工程奇迹，光影反射惊艳但内容偏短。",
+  "codeReview": {
+    "architecture": "全项目仅 127.7 KB（1251 行）未混淆 ES Module 单文件，通过 importmap 引入 Three.js 0.170.0 及其后处理插件。架构高度凝练：以 mulberry 确定性随机与 fbm 分形噪声在内存实时生成 1024/512 分辨率的反照率、梯度法线与 ORM PBR 纹理（pbr()）；通过 Kit 工具类与 mergeGeometries 自动合并建筑与枪械组件减少 Draw Call；地板通过 onBeforeCompile 注入自定义 GLSL 结合半浮点头像渲染目标 reflRT 实现真·平面水洼反射与粗糙度混合；后处理链串联自研 SceneMSAAPass（软渲染器 SOFT 时自动降为 0 采样）、半分辨率 GTAOPass、UnrealBloomPass、OutputPass 与自定义胶片色散颗粒 ShaderPass。",
+    "strengths": [
+      "极致干净紧凑的图形与音频工程：内置两跳环境立方体贴图烘焙（bakeEnv）、启动全着色器预热渲染消除首帧卡顿、基于帧耗时 ftAvg > 24 自动降档的动态分辨率缩放，以及完整基于 Web Audio 合成与 OfflineAudioContext 离线峰值检测自测方法 audioTest()。",
+      "细节丰富的对象池与手感打磨：火花（SPN=600）、烟雾、70 个带多边形偏移的弹孔贴花、弹壳抛壳物理、碎片与曳光弹全部采用固定池复用，主循环第 1232 行实际已实现 Math.min(.05, raw) 步长钳位（静态扫描因变量命名未检出），且支持 G 键切换画质与 M 键静音。"
+    ],
+    "issues": [
+      "运行完全依赖外部 cdn.jsdelivr.net 拉取 Three.js 模块，离线或弱网环境下无法启动；缺少 visibilitychange 切后台暂停与 pointerlockerror 异常兜底提示。",
+      "不支持移动端触控交互（仅面向桌面键鼠），且游戏场景固定为一个 26x18 米冷却剂变电站大厅与单一波次无人机，关卡与资源回收扩展性未作多关口解耦。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测表现极佳，稳定运行在 58 FPS，1280x720 画面覆盖率 74.23%，点击 ENTER 后 pixelDiffPct 达 88.4%；全程零 Console Error、零 Page Error、零本地 404，预热机制使进入战斗过程丝滑无卡顿。",
+    "visualAndHud": "01_initial.png 展现电影级工业地下设施构图：顶部换气扇倾泻出带扇叶旋转阴影的体积光柱与飘浮尘埃，湿滑地面精确倒映环境与警告灯，居中 SUBLEVEL 07 橙白标题与线框按键说明极具质感。02_active.png 进入实机战斗，左下 100 VITALS 血条、右下 28 / 180 RES VK-9 CARBINE 弹药与顶部 WAVE 1 / 3 菱形进度清晰克制；枪身侧面集成动态数字弹药屏、左腕配备实时心电波形护腕与全息红点准星，将信息自然融入三维世界。",
+    "gameplayAndFeel": "共 3 波（3/4/6 架）悬浮哨兵无人机从顶部竖井空降，AI 具备悬停锚点选取、分离避障与预判玩家速度的提前量等离子射击；VK-9 步枪射速 11.5 发/秒，腰射扩散与右键开镜精度差异明显，命中正面红色光学传感器触发双倍暴击（50 vs 26 伤害）并伴随金属清脆音与红叉击杀反馈。核心射击循环爽快扎实，但 3 波 13 架敌人仅够 2–3 分钟体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 document visibilitychange 自动暂停与 pointerlockerror 友好引导条，避免切屏或误拒鼠标锁定时影响对局。",
+      "提供本地打包或离线 CDN 回退方案，同时在菜单加入鼠标灵敏度与音频音量滑块（目前仅支持 M 键静音）。"
+    ],
+    "midTermP1": [
+      "利用现有 Kit 与 AI 框架新增地面自爆/冲锋型敌兵及第二把副武器或电磁手雷，提升不同波次的立体攻防策略。",
+      "扩展无尽模式或计时速通评分系统（记录命中率、爆头/光学传感器暴击比与用时）。"
+    ],
+    "longTermP2": [
+      "打通变电站尽头厚重防爆门（blast door），串联多房间流程化地下设施推进关卡，并引入移动端触控适配。"
+    ]
+  }
+}

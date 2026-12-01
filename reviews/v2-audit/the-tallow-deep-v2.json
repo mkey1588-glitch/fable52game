@@ -1,0 +1,187 @@
+{
+  "slug": "the-tallow-deep",
+  "title": "The Tallow Deep V2",
+  "category": "Action & Adventure",
+  "subgenre": "3D 第一人称哥特恐怖肉鸽",
+  "auditGrade": "A",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "v2Scores": {
+    "gameplay": 9.2,
+    "visualsAudio": 9.3,
+    "polishFeel": 8.8,
+    "codeQuality": 8.7,
+    "overall": 9.0
+  },
+  "scoreDelta": 0.0,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "重构移动与墙体碰撞为固定时间步长（1/60s 累加器）",
+      "status": "pass",
+      "evidence": "js/core.js:12 定义 FIXED_DT=1/60；js/main.js:37-41,450-467 实现 60Hz 累加器（上限 0.25s、单帧最多 8 步防 spiral-of-death）并驱动 P.stepPhysics、敌人、幻影、Boss 与投射物，同时计算 physAlpha；js/player.js:91-100,172-332 将视角/离散输入（updateControls）与固定步长物理/分段扫掠碰撞（stepPhysics）分离，并在 js/main.js:639 对相机位置做 prevPos->pos 插值；切后台与暂停恢复均重置 physAccum=0。瑕疵：Trap/Door/Areas 仍在可变 sdt 外循环更新，且怪物未做插值。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "补充 pointerlockerror 友好回退提示与 visibilitychange 自动暂停",
+      "status": "partial",
+      "evidence": "js/core.js:324-329,338-362 监听 pointerlockerror 与 Promise 拒绝回调并激活 lockError/lockFallback，js/ui.js:283-299 显示中英回退横幅；js/main.js:77-88 在 visibilitychange 隐藏时重置 physAccum/lastT、调用 pause('tab') 并 suspend/resume AudioContext。但存在严重可用性缺陷：js/core.js:275-278 与 js/player.js:409-428 冲突导致回退模式下每次左键拖拽转视角首帧 dragMoved===0，必然误触发挥击或瞬间击发火器；同时切后台未清理 Input.dragging、Touch 状态及多个原生 setTimeout 计时器，且自动化实测中 visibilityTest 仅在主菜单触发而非局内实测。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "第 1 层开局安全走廊加入 30 秒内渐隐实景引导（举灯 RMB、熄灯省油 F、信号弹致盲）",
+      "status": "pass",
+      "evidence": "js/level.js:656,671 保证出生房及附近走廊不刷怪；js/main.js:199,214 在第 1 层初始化 run.onboard 状态；js/player.js:209-212,338-341,358-361 实时检测举灯、熄灯、耀斑三项演练完成状态；js/ui.js:302-337 与 css/style.css:398-424 呈现动态键位卡片、完成勾标、30s 倒计时进度条与末尾 2.2s 渐隐动画（全完成则 3.2s 后提前收起）。瑕疵：#onboard-guide 位置与 #subs 字幕及触控按键存在重叠，且演练耀斑实扣油量/理智无返还。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "抽离界面词条与哥特叙事日志实现高质量简体中文 / English 实时切换",
+      "status": "pass",
+      "evidence": "新增 1445 行独立模块 js/i18n.js，静态校验确认 UI_DICT.zh/en 键位与占位符 100% 对齐，且完整高质量汉化全部 22 篇哥特残页日志、30 件遗物、24 项恩赐、12 种道具、9 种武器、10 种词缀、8 种敌人、26 项成就、10 层名言及三结局；index.html:16-19 右上角切换胶囊与设置页均支持零刷新实时切换（01_initial.png 与 03_feature.png 实测呈现优雅哥特中文衬线排版）。瑕疵：P.name 未利用已存的 nameIdx 随语言切换，且确认弹窗 UI.confirm 未纳入 _screenState 导致切语言时异常关闭弹窗。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "强化 The Wick-Eater 追逐空间听觉方位感、边缘心跳/声呐波纹提示及楼梯微光/声响引导",
+      "status": "pass",
+      "evidence": "js/audio.js:59-70,260-290 新增 penetrate 墙体穿透低通曲线（760Hz/0.84 增益）、stepEater 2100Hz 高中频 HRTF 方位颗粒层、eaterPulse 周期呼吸脉冲（js/enemies.js:403-408）及 stairDraft 阶梯冷风与银铃泛音；js/ui.js:340-427 在 #sense-canvas 实时绘制心跳血色暗角、食芯者持续方位光晕及多圈扩散声呐弧（食芯者绯红 3 环、阶梯淡蓝 2 环、普通怪琥珀 2 环），方位三角推导完全正确；js/level.js:461-470 与 js/world.js:731-748 为下层阶梯增设不可被食芯者熄灭的 staircold 幽蓝冷光与上升幽灵粒子，并配 #h-stair-cue HUD 提示（js/main.js:486-504）。瑕疵：第 10 层 Boss 房残留幽蓝楼梯冷光，且声呐/字幕强耦合于 Web Audio 初始化状态。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "加入每日固定种子挑战（Daily Descent）、3 种开局职业/遗物与 localStorage 历史统计，并拆分清晰原生 ES 模块",
+      "status": "partial",
+      "evidence": "功能侧落地扎实：js/data.js:126,163-195,299-306 提供 3 个默认解锁职业（守灯人、新增拾荒者、异端学者）、3 件开局三选一遗物（蛾影铜像/枭羽护符/沙塞漏壶）及含 5 种每日预兆的 Daily Descent；js/core.js:8 启用独立前缀 tallowdeep.v2. 避免覆盖 V1 存档，js/meta.js 与 js/ui.js:673-712 完整呈现最深层、通关数、各职业战绩、每日记录与近期 10 局档案；单文件 6692 行拆为 17 文件（14 个原生 ES 模块）且 0 报错运行。但存在关键短板：dailySeed() 从 V1 的 UTC 日期退化为本地时区日期，升级恩赐（ui.js:961）与家传遗物（player.js:63）未走定种子 RNG 且守夜祭坛加成未隔离；同时模块拆分未做依赖倒置，遗留 49 条 ESM 循环引用闭环。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 将 V1 6692 行（573KB）巨石 HTML 拆分为 index.html（98 行）、css/style.css（497 行）、serve.mjs（46 行）与 js/ 下 14 个原生 ES 模块（总计 9954 行、708KB），文件职责边界与可读性较 V1 显著改善，且独立了 tallowdeep.v2. 存档命名空间、完整保留了 WebGL2 HDR 管线与 Mesh/FBO 显存回收（disposeLevel/freeTarget）。但此次拆分本质上是对 V1 全局单例的「机械切片导出」，缺少事件总线或接口注入，导致 8 个核心业务模块间形成 49 条循环依赖闭环（如 textures.js<->renderer.js、audio.js<->world.js、main.js<->world/player/enemies/ui/meta），完全依赖运行时惰性访问规避 TDZ，难以针对核心物理/寻路/每日种子系统编写独立无头单元测试；同时因为改为原生 ES Module 加载，丧失了 V1 双击 file:// 直开能力且未配 Vite singlefile 打包脚本。",
+    "highlights": [
+      "js/i18n.js（1445 行）本地化工程完成度极高：UI_DICT.zh/en 零缺键、零占位符错配，全部 22 篇哥特叙事残页、亡骸图鉴、遗物恩赐与三结局均具备地道阴郁的哥特文学质感，并由 UI.applyStaticI18n()/refreshCurrentScreen() 支持零刷新热切换。",
+      "js/audio.js:59-70,260-290 与 js/ui.js:340-427 构成极具匠心的听觉+视觉双通道追猎反馈：为食芯者脚步叠加 2100Hz HRTF 定位颗粒、为墙后声响新增 penetrate 穿透滤波、配合 #sense-canvas 方位精准的弧形声呐波纹与阶梯冷光/幽灵粒子，大幅缓解了暗黑迷宫迷路与受惊挫败感。",
+      "js/core.js:12 与 js/player.js:91-100,172-332 清晰区分了渲染帧级视角/离散输入（updateControls）与 60Hz 固定步长物理积分（stepPhysics），并对高速位移（如闪避）加入分段扫掠碰撞（subSteps）和相机插值（renderPos），同时在所有状态切换节点清零 physAccum。",
+      "js/core.js:8 采用 SAVE_PREFIX = 'tallowdeep.v2.' 与 V1（tallowdeep.v1.）严格隔离，js/meta.js:30-42 对读取的存档字段做了类型兜底与数组校验，且 js/renderer.js:256,496 与 js/main.js:126-129 完整释放 VAO/VBO/IBO/FBO/Renderbuffer。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "js/core.js:275-278 & js/player.js:409-428",
+        "description": "Pointer Lock 失败启用回退操控（lockFallback）后，左键拖拽转动视角与左键攻击发生致命冲突：mousedown(button===0) 立即将 Mouse0 加入 Input.down/pressed 并将 dragMoved 置 0；同帧 Player.updateCombat() 检查 !(Input.lockFallback && Input.dragMoved > 8) 恒为 true，因此每次按住左键拖拽环顾四周都会首帧立即击发火器或触发近战起手并在移动超 8px 后自动挥砍。",
+        "impact": "在 iframe、沙盒或禁用指针锁定环境下，玩家每转一次视角就浪费一发稀缺铅弹（并制造 30m 噪音引怪）或被迫空挥耗尽体力，导致 P0-2 的回退操控方案在实战中基本不可用。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/level.js:705 & js/level.js:461-470",
+        "description": "第 10 层 Boss 关卡生成函数 bossLevel() 调用 this.stairs(rng, L) 时会在竞技场墙壁挖出 C_STAIRS 格并向 L.lights 推入蓝色 staircold 光源（L.stairLight），随后第 705 行仅置 L.down = null 并从 L.niches 过滤掉下行壁龛，既未从 L.lights 移除 staircold 光源，也未把已挖空的 C_STAIRS 格子还原为 C_SOLID。",
+        "impact": "最终 Boss 战场地边缘会凭空出现一个没有楼梯的凹室，并持续散发冷蓝色光晕与上升幽灵粒子，破坏圣母战暖橙烛火视觉氛围并误导玩家以为存在逃生楼梯。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/data.js:300 & js/ui.js:961 & js/player.js:52-67",
+        "description": "Daily Descent 存在确定性退化与公平性漏洞：(1) dailySeed() 由 V1 的 getUTCFullYear/Month/Date 改为本地时间 getFullYear/Month/Date；(2) UI.levelUp() 抽取恩赐仍调用未定种子的全局 FX.shuffle() 而非 runRng()；(3) Player.fresh() 将守夜祭坛永久数值加成及未定种子 FX.pick() 抽出的家传遗物直接带入每日挑战。",
+        "impact": "跨时区玩家无法获得同一日种子与预兆，同种子玩家升级恩赐与开局战力也不一致，违背「今日所有行者共享完全相同的深渊」的核心承诺。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:77-88",
+        "description": "visibilitychange 切后台处理不彻底：仅清理 Input.down，未复位 Input.dragging、Input.pressed、Input.released 以及触控状态（Touch.sid/lid/state、Input.touch.mx/my）；同时 enterFloor（187 行）、descend（282 行）、summonHunter 钟声（298-299 行）与 onPlayerDeath（345 行）依赖原生 setTimeout，切后台或中途退回主菜单时不会被暂停或取消。",
+        "impact": "触控玩家或回退拖拽玩家切出标签页返回后可能出现持续移动/视角卡死；死亡或切层过渡期间切后台会导致状态回调在后台静默触发甚至跨界面串台。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/audio.js:77-88",
+        "description": "视觉声呐波纹（UI.pushSonar）与空间声效字幕（UI.caption）写在 Sfx.play() 的 `if (!this.ok || !SFX[name]) return;` 守卫之后。",
+        "impact": "若浏览器禁用音频、无音频输出设备或 AudioContext 初始化失败，玩家会连带丧失全部空间字幕与食芯者/阶梯的视觉声呐提示，破坏无障碍与静音游玩体验。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/player.js:71-73,84 & js/ui.js:893,920,1030,1051",
+        "description": "Player.fresh() 虽然特意存储了 nameIdx 字段用于中英行者姓名映射，但后续任何读取点（行者属性页、玛莲未寄信件 locNote、典籍残页、死亡墓志铭）均直接消费建档时写死的 P.name 字符串而未按当前语言动态解析 nameIdx。",
+        "impact": "局内实时切换中英文后，文本出现明显语种撕裂（如英文信件称呼「Dear 马蒂亚斯」、中文墓志铭显示「此处长眠着守灯人Matthias」）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/ui.js:98-120,755-758",
+        "description": "UI.confirm() 打开二次确认弹窗时未更新 this._screenState，且 refreshCurrentScreen() 缺少 case 'confirm' 分支。",
+        "impact": "玩家在「放弃降临」或「清除全部存档」确认对话框打开期间点击右上角中英切换按钮，确认框会被意外关闭并强制跳回暂停菜单或典籍界面。"
+      },
+      {
+        "severity": "Medium",
+        "location": "css/style.css:196,363-369,398-424",
+        "description": "新增 V2 HUD 元素与既有布局存在多处重叠隐患：#onboard-guide（bottom:118px）与空间字幕 #subs（bottom:17%，720p 下约 122px）高度完全重合；宽 <=680px 或 body.touch 触控模式下，三行堆叠的新手引导与虚拟按钮区（bottom:120-238px）及 #lockhint（top:58%）相互遮挡；视口宽度 <=1120px 时固定定位的 #lang-switch（z-index:55）会覆盖日志/商店弹窗右上角提示与先令余额。",
+        "impact": "开局前 30 秒若触发字幕或触控/小屏游玩，关键操作指引与交互提示互相遮盖，移动端与小窗口观感明显受损。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:450-473 & js/world.js:496-500 & js/enemies.js:285-294 & js/player.js:323-324",
+        "description": "固定步长仿真与插值覆盖不完整：(1) Trap.update()、Door 碰撞盒开关、Blessed Salt 推斥区与下楼判定仍运行在可变 sdt 外循环中；(2) 仅玩家相机做 prevPos->pos 插值，Enemy/Boss/Proj 均直接按离散步长坐标渲染；(3) 卡顿帧单次跑多步物理时，player.js:323 在首个子步用整帧鼠标转向角除以 1/60s 计算角速度 dyaw。",
+        "impact": "低帧率高速闪避时可能穿模越过 0.45m 捕兽夹；120Hz/144Hz 高刷显示器上敌人移动出现 60Hz 微抖动；卡顿瞬间提灯摆动幅度异常放大。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/ (49 条 ESM 循环依赖)",
+        "description": "14 个 ES 模块间存在 49 条循环 import 闭环（包括 textures.js<->renderer.js、audio.js<->world.js 及 main.js 与 world/player/enemies/ui/meta 的全互联）。",
+        "impact": "模块强耦合导致重排初始化顺序极易触发 TDZ ReferenceError，无法在不启动 WebGL/DOM 的条件下对核心游戏逻辑进行独立单元测试或局部复用。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/i18n.js:1241 & js/world.js:653-667",
+        "description": "每日预兆 gilded 的中文文案承诺「全层先令产出 +35%，商贩常携珍品」，英文文案仅写 +35% shillings，而 rollShop() 与 level.js:394 均未检测 omenId === 'gilded'。",
+        "impact": "中文玩家预期商贩必出或携带高稀有度货品但实际未生效，属于半成品文案与逻辑脱节。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/meta.js:123",
+        "description": "recordRunEnd() 更新 dailyBest 时，若当日已有通关记录（cur.won===true），再次换用其他职业挑战并在第 10 层失败会满足 `else if (run.floor >= cur.floor)`，从而覆写通关记录的 cls 与 relic。",
+        "impact": "典籍「每日降临记录」中当日通关的职业徽记被后续失败局错误替换。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:62 & js/ui.js:814 & js/main.js:64",
+        "description": "#fps 元素在 HTML 中固定带有 hidden 类，仅在设置面板点击开关时切换显隐，boot 阶段未读取已持久化的 SETTINGS.showFps 状态进行初始化。",
+        "impact": "开启「显示帧率」并刷新页面后帧率面板消失，必须手动关闭再重开才能恢复显示。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/ui.js:326-336 & js/player.js:345-362 & js/i18n.js:111,624",
+        "description": "第 1 层新手引导条每秒整块替换 #onboard-guide.innerHTML 导致进度条 CSS transition 失效并呈阶梯跳变；演练信号耀斑会实扣 12.8–16 点灯油（异端学者扣 10 点理智）且开局空走廊无补偿；此外指针锁定失败提示 hudLockErrSub 硬编码了 RMB/F/R/Esc 键名而非动态读取 actKey()。",
+        "impact": "引导体验存在细微割裂感，新玩家按提示完成教学反而开局白损一格宝贵灯油/理智，自定义改键玩家看到的回退按键提示失真。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/player.js:617,625,630 & js/enemies.js:290,592 & js/renderer.js:626 & serve.mjs:24",
+        "description": "渲染热路径每帧在 drawViewmodel/Enemy.draw/Boss.draw/drawTitleFigure 中新建多个 M4.create() Float32Array(16)，flushSprites 每帧调用 Array.from(...).sort() 分配临时数组；另外 #sense-canvas（ui.js:351）未乘 devicePixelRatio 在高分屏略显发虚；本地开发脚本 serve.mjs:24 路径校验 `!full.startsWith(__dirname)` 缺少尾部 path.sep。",
+        "impact": "粒子与怪物密集场景下增加不必要的 GC 抖动，高分屏声呐弧线边缘锯齿感偏重，本地开发脚本存在同前缀兄弟目录穿越边界隐患。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "基于 data/v2-playtest-results.json 实测遥测：本地 HTTP 启动加载耗时 2813ms（较 V1 程序化构图持平），首屏与主菜单均稳定跑满 61 FPS，全程 0 Console Error、0 Console Warning、0 Page Error、0 404 请求、0 外部网络请求、0 弹窗阻塞，稳定性优秀。但需严肃指出自动化测试覆盖盲区：由于开屏门禁 #scr-loading 仅靠全屏 pointerdown/keydown 跳过而无语义化 <button>，自动化脚本 startClick 为 null，02_gameplay.png 滞留开屏页、03_feature.png 仅进入主菜单，visibilityTest 亦是在主菜单而非实际 3D 局内派发，且遥测未记录 mobileDom——因此实际战斗、第 1 层引导与切后台自动暂停均依赖源码逐行复核才暴露出前述隐患。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2（01_initial.png / 03_feature.png）实测截图：V2 完美保留了 V1 标志性的黑底摇曳孤烛开场与实时 3D 烛光砖墙礼拜堂主菜单背景，中文字体栈（Songti SC / Noto Serif SC）与复古暖金配色高度契合，「烛油深渊」大标题、每日种子预兆条与底部四项生涯统计条在 1280×720 下层次清晰、零截断溢出，整体商业质感更胜 V1。但代码审计揭示局内与窄屏布局仍有硬伤：#onboard-guide 与 #subs/触控按钮重叠、<=1120px 宽时右上角 #lang-switch 遮挡弹窗右上信息、第 10 层 Boss 房残留蓝色幽光，且缺少实际局内与移动端 390px 截图佐证。",
+    "gameplayAndFeel": "玩法与恐怖体验维度进步显著：60Hz 固定步长配合分段扫掠碰撞消除了低帧率穿墙与提灯摆动发散；3 个开局即玩职业（尤其新职业「拾荒者」高移速+低脚步噪音+燧发手枪+35% 搜刮）叠加 3 选 1 开局遗物大幅丰富了首局流派构筑；食芯者空间听觉定位（HRTF 2100Hz 颗粒+穿透滤波+周期呼吸脉冲）、边缘心跳/声呐弧与阶梯冷光导引协同发力，把 V1「黑灯瞎火纯靠运气找楼梯」的痛点转化为高张力听声辨位博弈。主要扣分点在于回退模式下拖拽视角误攻/开火严重破坏非指针锁定手感，每日挑战确定性未闭环，以及开局演练耀斑实扣资源。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "修复 Pointer Lock 回退拖拽与攻击冲突（js/core.js:275-278 & js/player.js:409-428）：在 lockFallback 模式下，mousedown(0) 先仅记录 dragStart 而不立即置 Input.pressed/down('Mouse0')，仅在 mouseup 且 dragMoved <= 8 时派发单次攻击（或改用 Space/左键点按、右键拖拽视角），彻底根除转视角误开火。",
+      "清理第 10 层 Boss 房幽蓝楼梯冷光泄漏（js/level.js:705）：bossLevel() 仅对 L.start 生成上行楼梯而不调用通用的 this.stairs() 生成下行楼梯，或显式移除 L.stairLight 并还原 C_STAIRS 格子为 C_SOLID。",
+      "闭环 Daily Descent 确定性与公平性（js/data.js:300, js/ui.js:961, js/player.js:52-67, js/meta.js:123）：dailySeed() 恢复 UTC 日期；UI.levelUp() 改用 runRng() 洗牌；每日模式禁用或独立统计守夜祭坛加成并定种子化家传遗物；补齐 gilded 预兆商贩珍品逻辑或统一中英文案；修复当日已通关后重开失败覆盖 cls/relic 的条件判断。",
+      "解耦视觉声呐与 Web Audio 守卫（js/audio.js:77-88）：在 !this.ok 分支前先派发 UI.caption() 与 UI.pushSonar()，保障静音/无音频环境下无障碍提示与声呐波纹稳定生效。",
+      "补全多语言与 HUD 布局细节：基于 P.nameIdx 实现动态行者名（js/player.js & js/i18n.js）；将 UI.confirm 纳入 _screenState 防止切语言关闭确认框（js/ui.js:98-120,755）；调整 #onboard-guide 与 #subs、触控按钮层级间距（css/style.css:196,398-424），并将引导演练期间的首次耀斑设为免费（不扣油/理智）；在 visibilitychange 中同步复位 dragging/Touch 状态并改用游戏内时钟替代关键 setTimeout；boot 时应用 SETTINGS.showFps 显隐。"
+    ],
+    "nextIterationV3": [
+      "引入清晰分层架构与事件总线（打破 49 条 ESM 循环依赖）+ Vite singlefile 双产物构建：抽离不可变状态/事件派发器（EventBus）使 physics/level/rng/daily 可在 Node 下跑确定性单测与碰撞回归测试，同时恢复 V1 式的单文件便携分发包并保留源码模块化。",
+      "深化核心玩法与每日挑战生态：新增「无尽深渊（Endless Abyss）」十层后循环挑战与种子码导入/分享（支持粘贴种子与导出通关战报卡片 PNG/JSON），并补充更多职业专属遗物联动与局内可交互环境机关（油桶引爆、断闸阻隔食芯者）。",
+      "升级高刷插值、渲染热路径与移动端一等适配：为 Enemy/Boss/Proj 补齐 prevPos 渲染插值并将 Trap/Door 迁入 60Hz 固定步长循环；复用渲染矩阵池与 TypedArray 粒子索引排序消除每帧 GC；在 #scr-loading 提供语义化入口按钮并重构移动端 HUD 安全区与触控按键自适应布局，配合 Playwright 端到端自动进入第 1 层实战与切后台压测。"
+    ]
+  },
+  "overallVerdict": "V2 在双语本地化、空间声呐引导与肉鸽构筑上诚意十足，但指针回退误攻、49 处循环依赖与每日种子退化拖累了发布成色。"
+}

@@ -1,0 +1,78 @@
+=== CODE DIGEST: hx-6-hexapod-three-worlds ===
+Files: 1 | Total Bytes: 47168 (46.1 KB) | Lines: 298 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (46.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11: const FILM=!!window.__FILM||location.hash==='#film';if(FILM)document.body.classList.add('film');
+13: const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sst=t=>{t=cl(t);return t*t*(3-2*t)},sss=t=>{t=cl(t);return t*t*t
+16: const h2=(i,j)=>{let n=Math.imul(i|0,374761393)^Math.imul(j|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/42
+17: function vn(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);return lerp(lerp(h2(i,j),h2(i+1,j
+18: function fbm(x,z,o){let a=0.5,s=0,f=1;for(let k=0;k<o;k++){s+=a*vn(x*f+k*17.3,z*f-k*9.1);f*=2.03;a*=0.5;}return s;}
+19: const BC={x:0,z:0,r:0,h:0,q:0};function bcell(i,j,p){const cell=p[0],seed=p[6];if(h2(i+seed,j-seed)>p[1])return null;const q=h2(i+91+see
+20: function bumps(x,z,p){let best=0;const cell=p[0],ci=Math.floor(x/cell),cj=Math.floor(z/cell);
+22: const ROCKP={mars:[0.85,0.6,0.09,0.26,0.05,0.15,11],moon:[1.3,0.3,0.05,0.11,0.03,0.075,41]};
+23: function craters(x,z,cell,dens,r0,r1,dep,seed){let s=0;const ci=Math.floor(x/cell),cj=Math.floor(z/cell);
+27: const HF={
+33: const WORLDS={
+39: const TC={r:0,g:0,b:0};const _tc=new THREE.Color();
+40: function terr(x,z,col){let h=0;if(col){TC.r=TC.g=TC.b=0;}for(let k=0;k<4;k++){const key=WK[k],w=WW[key];if(w<=0)continue;const o=WOFF[ke
+55: const jupTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');const cols=['#c9b08f','#e
+62: const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#d8d8d8';g.fillR
+64: const rockG=(()=>{const g=new THREE.IcosahedronGeometry(1,2).toNonIndexed();const p=g.attributes.position;const seen={};for(let i=0;i<p.
+65: const RMAX=2600;const PEB={mars:[0.2,0.5,0.01,0.034,0.5,1,71],moon:[0.26,0.4,0.008,0.026,0.5,1,83],europa:[0.34,0.3,0.01,0.03,0.5,1,97]}
+66: function buildRocks(ox,oz){let n=0;for(const key of ['mars','moon']){const w=WW[key];if(w<=0.001)continue;const p=ROCKP[key],o=WOFF[key]
+72: const gridT=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.clearRect(0,0,512,512);for(
+75: function buildTerrain(px,pz){const SN=16*CELL;const ox=Math.round(px/SN)*SN-TH,oz=Math.round(pz/SN)*SN-TH;if(!terrDirty&&ox===tOx&&oz===
+81: const PRN=180;const prints=new THREE.InstancedMesh(new THREE.RingGeometry(0.012,0.04,24),new THREE.MeshBasicMaterial({color:0xffffff,tra
+82: function addPrint(x,z){_m.compose(V(x,terr(x,z)+0.007,z),_q,_s1);prints.setMatrixAt(prI%PRN,_m);prI++;prints.count=Math.min(prI,PRN);pri
+92: const mesh=(g,m,p,r)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;if(p)o.position.set(...p);if(r)o.rotation.set(...r)
+93: const rbox=(w,h,d,r=0.02)=>{const s=new THREE.Shape();const x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w
+96: const hexShape=(L,Wd)=>{const s=new THREE.Shape();s.moveTo(L/2,Wd*0.32);s.lineTo(L*0.22,Wd/2);s.lineTo(-L*0.22,Wd/2);s.lineTo(-L/2,Wd*0.
+97: const hexG=(L,Wd,h)=>{const g=new THREE.ExtrudeGeometry(hexShape(L,Wd),{depth:h,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,b
+116: const LEGDEF=[['L1',0.27,0.16,48],['L2',0.0,0.205,90],['L3',-0.27,0.16,132],['R1',0.27,-0.16,-48],['R2',0.0,-0.205,-90],['R3',-0.27,-0.
+129: function ik(L,P){const dx=P.x-L.x,dz=P.z-L.z,dy=P.y;const yaw=Math.atan2(dz,dx);const rh=Math.hypot(dx,dz)-LC;let D=Math.hypot(rh,dy);L
+132: const GAITS={tripod:{T:1.0,duty:0.5,off:{L1:0,R2:0,L3:0,R1:0.5,L2:0.5,R3:0.5},txt:'3 feet always down'},
+135: const MASS=14.0,CLR=0.11,STRIDE=0.2;const NB=[[1,3],[0,2],[1,5],[0,4],[3,5],[2,4]];
+136: const S={t:0,gait:'tripod',vCmd:0.26,wCmd:0,h:0.36,v:0.26,w:0,hNow:0.36,phase:0,act:1,px:0,pz:0,py:0.36,yaw:0,pitch:0,roll:0,wFrom:'mar
+139: function setWorld(k){if(k===S.wTo)return;S.wFrom=S.wTo;S.wTo=k;S.wk=0;prI=0;prints.count=0;}
+140: function applyWorld(){const e=sss(S.wk);WK.forEach(k=>WW[k]=0);WW[S.wFrom]+=1-e;WW[S.wTo]+=e;const a=WORLDS[S.wFrom],b=WORLDS[S.wTo];co
+147: function nomWorld(lx,lz,px,pz,yaw,out){const c=Math.cos(yaw),s=Math.sin(yaw);out.x=px+c*lx+s*lz;out.z=pz-s*lx+c*lz;return out;}
+148: function resetSim(){Object.assign(S,{t:0,gait:'tripod',vCmd:0.26,wCmd:0,h:0.36,v:0.26,w:0,hNow:0.36,phase:0,act:1,px:0,pz:0,yaw:0,pitch
+150: function step(dt){S.t+=dt;if(S.tour){while(S.di<DIR.length&&DIR[S.di][0]<=S.t){DIR[S.di][1]();S.di++;}}
+170: function metrics(){// statics: minimum-norm vertical forces on planted feet that balance weight and moments about the centre of mass
+177: function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(pts.length<3)return pts;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1
+179: function margin(h,c){if(h.length<3)return 0;let m=Infinity;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];const ex=b[0]-a
+182: const VIEWS={hero:[0.75,0.22,2.7],side:[PI/2,0.08,2.4],top:[0.3,1.25,3.6],leg:[1.0,0.12,1.5]};
+183: const TOUR=24;
+185: const DIR=[[7.0,()=>setWorld('moon')],[10.0,()=>{S.gait='ripple';}],[11.2,()=>{S.xray=true;}],[13.4,()=>{S.xray=false;}],[14.0,()=>{set
+187: function camStep(dt){const c=S.cam;if(S.tour){let i=0;while(i<CK.length-2&&S.t>=CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=sss((S.t-a[0])
+190: function camApply(){const c=S.cam,az=c.az-S.yaw,d=c.dist*PORT;cam.position.set(c.tgt.x+d*Math.cos(c.el)*Math.cos(az),c.tgt.y+d*Math.sin
+197: function setSize(w,h,ss){W=w;H=h;const rw=Math.round(w*ss),rh=Math.round(h*ss);R.setPixelRatio(1);R.setSize(rw,rh,false);mkAO(rw,rh);co
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 260 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+--- [index.html <script #2>] (257 lines, skipped 0 minified lines) ---
+1: 
+2: // HX-6 Hexapod, Three Worlds - Acorama. Add #film to the URL for the fixed 24 s tour renderer.
+3: import * as THREE from 'three';
+4: import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+5: import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+6: import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+7: import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+8: import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+9: import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+10: 
+11: const FILM=!!window.__FILM||location.hash==='#film';if(FILM)document.body.classList.add('film');
+12: const $=id=>document.getElementById(id);const PI=Math.PI;
+13: const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sst=t=>{t=cl(t);return t*t*(3-2*t)},sss=t=>{t=cl(t);return t*t*t*(t*(t*6-15)+10)},frac=x=>x-Math.floor(x);
+14: const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+15: // ---------------------------------------------------------------- noise + worlds
+16: const h2=(i,j)=>{let n=Math.imul(i|0,374761393)^Math.imul(j|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+17: function vn(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);return lerp(lerp(h2(i,j),h2(i+1,j),u),lerp(h2(i,j+1),h2(i+1,j+1),u),v);}
+18: function fbm(x,z,o){let a=0.5,s=0,f=1;for(let k=0;k<o;k++){s+=a*vn(x*f+k*17.3,z*f-k*9.1);f*=2.03;a*=0.5;}return s;}
+19: const BC={x:0,z:0,r:0,h:0,q:0};function bcell(i,j,p){const cell=p[0],seed=p[6];if(h2(i+seed,j-seed)>p[1])return null;const q=h2(i+91+seed,j+13);BC.q=q;BC.x=(i+0.2+0.6*h2(i+31+seed,j))*cell;BC.z=(j+0.2+0.6*h2(i,j+57+seed))*cell;BC.r=lerp(p[2],p[3],q);BC.h=lerp(p[
+... [digest truncated at 8.2 KB]

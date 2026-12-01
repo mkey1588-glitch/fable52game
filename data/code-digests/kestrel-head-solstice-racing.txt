@@ -1,0 +1,158 @@
+=== CODE DIGEST: kestrel-head-solstice-racing ===
+Files: 5 | Total Bytes: 11857376 (11579.5 KB) | Lines: 5368 | Minified: false
+Engines: WebAssembly, WebGPU
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=true (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (35.3KB), pkg/solstice_viewer_bg.wasm (1346.6KB), pkg/solstice_viewer.js (84.8KB), play/solstice_viewer_bg.wasm (10019.6KB), play/solstice_viewer.js (93.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: const DEFAULT_SCENE = "coast";
+23: const SCENE_SITES = { web: "temple", cove: "cove", forest: "forest" };
+31: const budgetBytes = (name, megabytes) => (Number(params.get(name)) || megabytes) * 1048576;
+35: const el = (id) => document.getElementById(id);
+38: function fail(text) {
+47: class SceneFile {
+77: async function downloadWhole(response) {
+101: async function inflate(bytes) {
+108: async function inflateAtMost(bytes, limit) {
+127: const READ_TIMEOUT_MS = 60000;
+130: async function readWithRetries(file, start, end) {
+142: class Streamer {
+173: const canvasSize = () => {
+181: function compact(n) {
+188: async function main() {
+223:   const clockText = (hours) => {
+230:   const applyDayLength = () => viewer.set_day_length(Number(el("day-length").value));
+240:   const showTime = () => {
+251:   const weather = {
+342:   const LEVELS = ["high", "medium", "low"];
+343:   const TARGET_FPS = 28;
+348:   const adaptQuality = (fps) => {
+387:   const axis = (positive, negative) => (keys.has(positive) ? 1 : 0) - (keys.has(negative) ? 1 : 0);
+420:   function tick(now) {
+475: async function startGame(viewer, file) {
+486:   const show = (lines) => {
+525:   const locked = () => document.pointerLockElement === canvas;
+527:   const typing = (e) => e.target instanceof HTMLElement && e.target.closest("select, input, textarea, button");
+531:   const BUTTONS = ["left", "middle", "right"];
+539:   const STICK_PIXELS = 60;
+540:   const TAP_MS = 250;
+543:   const stickTaken = () => [...touches.values()].some((touch) => touch.stick);
+567:   const endTouch = (e) => {
+581:   const PAD_BUTTONS = ["south", "east", "west", "north", "l1", "r1", "l2", "r2", "select",
+583:   const PAD_AXES = ["left_x", "left_y", "right_x", "right_y"];
+587:   const readGamepads = () => {
+602:   const lapTime = (seconds) => {
+608:   const drawDash = () => {
+4: export class WebViewer {
+400: export function header_bytes() {
+410: export function read_header(bytes) {
+425: export function start() {
+428: function __wbg_get_imports() {
+429:     const import0 = {
+1660: function wasm_bindgen__convert__closures_____invoke__h90c3fd585edeaf18(arg0, arg1, arg2) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5151 readable lines]
+--- [index.html <script #1>] (649 lines, skipped 0 minified lines) ---
+1: 
+2: const params = new URLSearchParams(location.search);
+3: // The scene this site opens with is the circuit, and it opens ready to drive. ?play loads the
+4: // gameplay build, which can run a scene's game; the page with no scene named plays the circuit.
+5: // Scenes that are only looked at load the plain build, which is smaller and knows nothing of
+6: // games: ?scene=coast alone looks round the circuit without driving it.
+7: const DEFAULT_SCENE = "coast";
+8: const playing = params.has("play") || !params.has("scene");
+9: const build = playing ? "./play/solstice_viewer.js" : "./pkg/solstice_viewer.js";
+10: const { default: init, WebViewer, header_bytes, read_header } = await import(build).catch((error) => {
+11:   // Said on the page, not left at "Starting…": `fail` needs what is set up below.
+12:   const message = document.getElementById("message");
+13:   message.textContent = `Could not load the viewer (${build}): ${error.message ?? error}`;
+14:   message.className = "error";
+15:   throw error;
+16: });
+17: 
+18: const sceneName = params.get("scene") ?? DEFAULT_SCENE;
+19: if (!/^[\w-]+$/.test(sceneName)) throw new Error("invalid scene name");
+20: // On GitHub Pages each of the engine's own scenes is served by its own site on the same domain.
+21: // The circuit is served by this site, from assets/ beside the page, as every scene is anywhere
+22: // else, such as a local build. ?scenes=URL points somewhere else, ending in a slash.
+23: const SCENE_SITES = { web: "temple", cove: "cove", forest: "forest" };
+24: const sceneBase = params.get("scenes")
+25:   ?? (location.hostname.endsWith("github.io") && SCENE_SITES[sceneName]
+26:     ? `/solstice-scene-${SCENE_SITES[sceneName]}/`
+27:     : "assets/");
+28: const sceneUrl = `${sceneBase}${sceneName}.solstice`;
+29: document.querySelector(`#scenes [data-scene="${sceneName}"]`)?.setAttribute("aria-current", "page");
+30: // GPU memory the scene may use. Add ?geometry-mb=64 or ?texture-mb=32 to try other budgets.
+31: const budgetBytes = (name, megabytes) => (Number(params.get(name)) || megabytes) * 1048576;
+32: const geometryBudget = budgetBytes("geometry-mb", 128);
+33: const textureBudget = budgetBytes("texture-mb", 64);
+34: 
+35: const el = (id) => document.getElementById(id);
+36: const canvas = el("view");
+37: 
+38: function fail(text) {
+39:   el("overlay").hidden = false;
+40:   el("progress").hidden = true;
+41:   el("message").textContent = text;
+42:   el("message").className = "error";
+43: }
+44: 
+45: /// Reads parts of a scene file by HTTP Range. If the server doesn't do ranges, the whole file
+46: /// comes down once, and ranges are served from memory, so any static host works.
+47: class SceneFile {
+48:   bytesFetched = 0;
+49:   #whole = null;
+50:   #etag = null;
+51: 
+52:   async read(start, end, signal) {
+53:     if (this.#whole) return this.#whole.subarray(start, end);
+54:     const response = await fetch(sceneUrl, { headers: { Range: `bytes=${start}-${end - 1}` }, signal });
+55:     if (!response.ok) {
+56:       throw new Error(`Could not load ${sceneUrl} (HTTP ${response.status}).`);
+57:     }
+58:     if (response.status === 200) {
+59:       this.#whole = await downloadWhole(response);
+60:       this.bytesFetched = this.#whole.length;
+61:       return this.#whole.subarray(start, end);
+62:     }
+63:     // A scene replaced while it's being read would mix two files, so start again from the top.
+64:     const etag = response.headers.get("etag");
+[Slice lines 2163..2228 of 5151 readable lines]
+1513:             arg0.visibility = arg1 >>> 0;
+1514:         },
+1515:         __wbg_set_width_5f89a551b5472887: function(arg0, arg1) {
+1516:             arg0.width = arg1 >>> 0;
+1517:         },
+1518:         __wbg_set_width_a2410cafbdefeb5a: function(arg0, arg1) {
+1519:             arg0.width = arg1 >>> 0;
+1520:         },
+1521:         __wbg_set_width_eb3001e1dcabb909: function(arg0, arg1) {
+1522:             arg0.width = arg1 >>> 0;
+1523:         },
+1524:         __wbg_set_write_mask_39ce121635fd4296: function(arg0, arg1) {
+1525:             arg0.writeMask = arg1 >>> 0;
+1526:         },
+1527:         __wbg_set_x_b078c58009aa57bd: function(arg0, arg1) {
+1528:             arg0.x = arg1 >>> 0;
+1529:         },
+1530:         __wbg_set_y_3df92c4bcff23616: function(arg0, arg1) {
+1531:             arg0.y = arg1 >>> 0;
+1532:         },
+1533:         __wbg_set_z_3633c53887a9ff5e: function(arg0, arg1) {
+1534:             arg0.z = arg1 >>> 0;
+1535:         },
+1536:         __wbg_stack_575c4e0918581b9c: function(arg0, arg1) {
+1537:             const ret = arg1.stack;
+1538:             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+1539:             const len1 = WASM_VECTOR_LEN;
+1540:             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+1541:             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
+1542:         },
+1543:         __wbg_static_accessor_GLOBAL_THIS_003ee833af9699fc: function() {
+1544:             const ret = typeof globalThis === 'undefined' ? undefined : globalThis;
+1545:             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+1546:         },
+1547:         __wbg_static_accessor_GLOBAL_e4293fb22cbe77da: function() {
+1548:             const ret = typeof glo
+... [digest truncated at 8.2 KB]

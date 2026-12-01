@@ -1,0 +1,52 @@
+{
+  "slug": "the-pelican-tired-of-the-road",
+  "title": "The Pelican, Tired of the Road",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "HTML5"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零素材纯 Canvas 2D 水粉风 60 秒短片，音画同源同步，62 fps 极佳表现。",
+  "codeReview": {
+    "architecture": "项目共 33 个文件、6,100 行清晰可维护源码，build.js 将 src/*.js 打包为仅 309.6 KB 的自包含单文件 index.html（与 film.html 一致）。src/story.js（123 行）作为唯一时间轴真源，以 24 fps / 1440 帧 / 华尔兹 24 帧一小节定义 7 幕镜头切点（CUTS）、角色动作与 buildEvents()；src/paint.js（194 行）实现自定义水粉画笔引擎（softSprite 缓存径向渐变、wash、paintMass、cumulus 积云、blades 草叶）；src/hero.js 与 src/bench.js 通过逆向运动学 HR_ik 与手抖褐线轮廓 HR_cel 绘制主角骑车鹈鹕及 4 位按四拍量化抽帧（q4）的“AI 基准失败作”鹈鹕；src/shots.js 提供纯帧函数 drawFrame(ctx, f) 与离焦虚化 blurred()；src/audio.js（420 行）逐采样点合成模态共振打击乐、限带单周期波表乐器及海风拟音；src/player.js（24 行）以生成器分步预烘焙三套布景与 48 kHz AudioBuffer，并以 AudioContext.currentTime 驱动播放。",
+    "strengths": [
+      "“单一时间轴派生画面与音频事件”的设计使华尔兹节拍、蹬踏动作与音效起振高度咬合，309 KB 单文件零网络请求即可离线畅播",
+      "纯 Canvas 2D 程序化模拟出极高完成度的水粉厚涂质感、空气透视、动态风吹草浪及移轴变焦（rack focus）效果"
+    ],
+    "issues": [
+      "静态检测显示缺少响应式缩放重绘（hasResizeHandler 为 false）、DPR 上限钳制（hasDprClamp 为 false）、页面切后台自动暂停（hasVisibilityPause 为 false）、独立静音按键（hasMuteToggle 为 false）及触屏手势支持",
+      "player.js 强依赖 AudioContext.currentTime 推进帧率，若浏览器限制音频自动播放或上下文未就绪时缺乏基于 performance.now() 的无声降级时钟"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，运行极其流畅：实测 fps 达 62、pixelDiffPct 为 85.98%、nonBlankPct 为 100%，零 consoleErrors、零 pageErrors、零 local404s。",
+    "visualAndHud": "实测截图 01_initial.png 展示米白色水粉底加载界面，居中为手绘红框三圆点进度徽章；02_active.png 呈现极佳的 1920x1080 海岸全景构图：干画笔斜纹蓝天与巨大立体白积云、远景灯塔与红顶山城聚落、中景碧海帆船、前景白栅栏与骑红色单车的鹈鹕、右下角卧墙橘猫，画面中央悬浮手绘风红三角播放按钮，色彩与可读性俱佳。",
+    "gameplayAndFeel": "定位为精雕细琢的交互式 2D 动画播放器，支持点击播放/暂停、Space 键启停、R 键重播及左右方向键（暂停时逐帧步进、播放时 ±2 秒快进退），将“AI 画骑车鹈鹕基准梗”转化为温情完整的 60 秒视听体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 src/player.js 增加静音切换按钮（M 键/角标）、visibilitychange 自动暂停以及无音频上下文时的 performance.now() 时钟回退",
+      "补充窗口 resize 适配与移动端触摸手势（点击暂停、左右滑动快进退）"
+    ],
+    "midTermP1": [
+      "增加可自动隐藏的底部时间轴进度条与 7 幕章节标记点，方便观众回看特定段落",
+      "将启动阶段全量 60 秒 48 kHz 音频合成改造为分段或 Web Worker 异步合成，进一步缩短首屏烘焙等待"
+    ],
+    "longTermP2": [
+      "将 src/paint.js 的水粉笔刷系统与 src/story.js 分镜事件引擎抽离为开源零素材 2D 动画创作框架",
+      "增加互动彩蛋模式（如点击镜头中的缺陷对照鹈鹕可查看其“生成提示词”与修复前后对比）"
+    ]
+  }
+}

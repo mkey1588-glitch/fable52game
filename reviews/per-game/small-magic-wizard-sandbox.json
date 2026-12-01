@@ -1,0 +1,53 @@
+{
+  "slug": "small-magic-wizard-sandbox",
+  "title": "Small Magic — wizard sandbox",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Rapier Physics",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "受原站点 Patch.gg 的 CSP frame-ancestors 安全策略阻断，本地镜像仅显示顶栏外壳，无法运行巫师沙盒。",
+  "codeReview": {
+    "architecture": "镜像抓取自 Patch.gg 的独立播放页 `/play/blendi/small-magic`（静态扫描共 434 个文件，约 29.36 MB、1806 行，产物已压缩 `isMinified: true`），外层为 Next.js `GamePlayer` 容器（含 `__origin__/_next/static/chunks/`），真实游戏载荷位于受保护的第三方沙盒域 `https://01a1d9f5b4d6709cb1a13292c566bab4-production.patchusercontent.com/` iframe 内（元数据标注为 v2.5.1，使用 Rapier 物理模拟约 1800 块零贴图可破坏碎片）。",
+    "strengths": [
+      "外层播放器壳体保留了版本标识（v2.5.1）、全屏切换按钮、响应式缩放（`resize: true`）、失焦监听（`visibilityPause: true`）与移动端触控钩子。",
+      "在 `index.html` 的 Next.js 序列化载荷中完整记录了作者 `@blendi`、封面分级资源以及平台登录/性能模式控制参数，便于追溯原托管结构。"
+    ],
+    "issues": [
+      "关键游戏 iframe 被 CSP 策略彻底拦截：浏览器控制台报错 `Framing 'https://01a1d9f5b4d6709cb1a13292c566bab4-production.patchusercontent.com/' violates Content Security Policy directive: \"frame-ancestors https://patch.gg\"`，在本地端口下无法嵌入渲染。",
+      "无法直接审阅核心法术与 Rapier 物理破碎源码：静态分析虽检测到 `Rapier Physics` 与 34 处 `dispose` 调用，但因外层仅为平台壳页面且缺失 Web Audio API 探测（`hasAudioApi: false`）与固定物理步长标识（`fixedStep: false`），无法验证沙盒内部性能。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态记录为 playable_with_warnings（63 FPS 为外层壳页面帧率），0 Page Error 与 0 本地 404，但存在 1 条阻断性的 CSP `frame-ancestors https://patch.gg` 报错。两张截图间的 92.74% 像素变化仅源于 iframe 从未加载空白变为浏览器拦截错误文字提示，游戏未能启动。",
+    "visualAndHud": "观察 01_initial.png 与 02_active.png，画面顶部仅为黑色 Patch.gg 播放导航栏（左侧显示「← small magic v2.5.1」，右侧为「sign in」与「fullscreen」按钮）；下方大面积浅灰主视口居中显示浏览器拒绝连接图标，02_active.png 显式报错「01a1d9f5b4d6709cb1a13292c566bab4-production.patchusercontent.com refused to connect.」，完全没有出现 7 种法术栏或可破坏物理场景。",
+    "gameplayAndFeel": "由于 `patchusercontent.com` 禁止非 `patch.gg` 来源的 iframe 嵌套，本地无法施放任何法术或触发约 1800 块物理碎片的破坏交互，实际试玩手感与沙盒乐趣在当前离线包中均无法体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接拉取作者开源的游戏本体构建产物（而非外层 `patch.gg/play/` 壳页面）进行同源本地部署，彻底绕开 `frame-ancestors https://patch.gg` 跨域拦截。",
+      "在独立版中显式补充 `dt` 上限钳制与固定物理步长（1/60s 或 1/120s），避免高刷屏或卡顿下 1800 块 Rapier 刚体发生穿透飞散。"
+    ],
+    "midTermP1": [
+      "为 7 种法术补齐差异化的 Web Audio 合成音效（施法吟唱、爆裂冲击波、碎石落地碰撞声），弥补缺失音频反馈的体验短板。",
+      "增加一键重置破坏场景按钮、碎片数量性能档位调节（低/中/高刚体上限）以及简洁的键鼠/触屏法术切换指示器。"
+    ],
+    "longTermP2": [
+      "基于物理破坏沙盒扩展轻量化玩法目标（如限时拆解挑战、法术连携解谜或重力/时间暂停沙盒玩具）。",
+      "支持玩家搭建预设积木城堡并分享场景种子，增强反复破坏的可玩性。"
+    ]
+  }
+}

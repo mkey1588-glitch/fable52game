@@ -1,0 +1,181 @@
+=== CODE DIGEST: black-tide-hdab0j ===
+Files: 1 | Total Bytes: 1658766 (1619.9 KB) | Lines: 6450 | Minified: false
+Engines: Three.js (180), WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=98, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=7, eval=false
+File Tree (top 25): index.html (1619.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 6044 readable lines]
+--- [index.html <script #1>] (6066 lines, skipped 23 minified lines) ---
+1: 
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,uS=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 
+8: 				varying vec3 vWorldDirection;
+9: 
+10: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+11: 
+12: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+13: 
+14: 				}
+15: 
+16: 				void main() {
+17: 
+18: 					vWorldDirection = transformDirection( position, modelMatrix );
+19: 
+20: 					#include <begin_vertex>
+21: 					#include <project_vertex>
+22: 
+23: 				}
+24: 			`,fragmentShader:`
+25: 
+26: 				uniform sampler2D tEquirect;
+27: 
+28: 				varying vec3 vWorldDirection;
+29: 
+30: 				#include <common>
+31: 
+32: 				void main() {
+33: 
+34: 					vec3 direction = normalize( vWorldDirection );
+35: 
+36: 					vec2 sampleUV = equirectUv( direction );
+37: 
+38: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+39: 
+40: 				}
+42: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+43: #endif`,ST=`#ifdef USE_ALPHAHASH
+44: 	const float ALPHA_HASH_SCALE = 0.05;
+45: 	float hash2D( vec2 value ) {
+46: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+47: 	}
+48: 	float hash3D( vec3 value ) {
+49: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+50: 	}
+51: 	float getAlphaHashThreshold( vec3 position ) {
+52: 		float maxDeriv = max(
+53: 			length( dFdx( position.xyz ) ),
+54: 			length( dFdy( position.xyz ) )
+55: 		);
+56: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+57: 		vec2 pixScales = vec2(
+58: 			exp2( floor( log2( pixScale ) ) ),
+59: 			exp2( ceil( log2( pixScale ) ) )
+60: 		);
+61: 		vec2 alpha = vec2(
+62: 			hash3D( floor( pixScales.x * position.xyz ) ),
+63: 			hash3D( floor( pixScales.y * position.xyz ) )
+64: 		);
+65: 		float lerpFactor = fract( log2( pixScale ) );
+66: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+67: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+[Slice lines 2538..2603 of 6044 readable lines]
+2541: }`,SE=`varying vec3 vWorldDirection;
+2542: #include <common>
+2543: void main() {
+2544: 	vWorldDirection = transformDirection( position, modelMatrix );
+2545: 	#include <begin_vertex>
+2546: 	#include <project_vertex>
+2547: 	gl_Position.z = gl_Position.w;
+2548: }`,TE=`#ifdef ENVMAP_TYPE_CUBE
+2549: 	uniform samplerCube envMap;
+2550: #elif defined( ENVMAP_TYPE_CUBE_UV )
+2551: 	uniform sampler2D envMap;
+2552: #endif
+2553: uniform float flipEnvMap;
+2554: uniform float backgroundBlurriness;
+2555: uniform float backgroundIntensity;
+2556: uniform mat3 backgroundRotation;
+2557: varying vec3 vWorldDirection;
+2558: #include <cube_uv_reflection_fragment>
+2559: void main() {
+2560: 	#ifdef ENVMAP_TYPE_CUBE
+2561: 		vec4 texColor = textureCube( envMap, backgroundRotation * vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );
+2562: 	#elif defined( ENVMAP_TYPE_CUBE_UV )
+2563: 		vec4 texColor = textureCubeUV( envMap, backgroundRotation * vWorldDirection, backgroundBlurriness );
+2564: 	#else
+2565: 		vec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );
+2566: 	#endif
+2567: 	texColor.rgb *= backgroundIntensity;
+2568: 	gl_FragColor = texColor;
+2569: 	#include <tonemapping_fragment>
+2570: 	#include <colorspace_fragment>
+2571: }`,AE=`varying vec3 vWorldDirection;
+2572: #include <common>
+2573: void main() {
+2574: 	vWorldDirection = transformDirection( position, modelMatrix );
+2575: 	#include <begin_vertex>
+2576: 	#include <project_vertex>
+2577: 	gl_Position.z = gl_Position.w;
+2578: }`,EE=`uniform samplerCube tCube;
+2579: uniform float tFlip;
+2580: uniform float opacity;
+2581: varying vec3 vWorldDirection;
+2582: void main() {
+2583: 	vec4 texColor = textureCube( tCube, vec3( tFlip * vWorldDirection.x, vWorldDirection.yz ) );
+2584: 	gl_FragColor = texColor;
+2585: 	gl_FragColor.a *= opacity;
+2586: 	#include <tonemapping_fragment>
+2587: 	#include <colorspace_fragment>
+2588: }`,RE=`#include <common>
+2589: #include <batching_pars_vertex>
+2590: #include <uv_pars_vertex>
+2591: #include <displacementmap_pars_vertex>
+2592: #include <morphtarget_pars_vertex>
+2593: #include <skinning_pars_vertex>
+2594: #include <logdepthbuf_pars_vertex>
+2595: #include <clipping_planes_pars_vertex>
+2596: varying vec2 vHighPrecisionZW;
+2597: void main() {
+2598: 	#include <uv_vertex>
+2599: 	#include <batching_vertex>
+2600: 	#include <skinbase_vertex>
+2601: 	#include <morphinstance_vertex>
+2602: 	#ifdef USE_DISPLACEMENTMAP
+2603: 		#include <beginnormal_vertex>
+2604: 		#include <morphnormal_vertex>
+2605: 		#include <skinnormal_vertex>
+[Slice lines 5979..6044 of 6044 readable lines]
+6001:     </section>
+6002: 
+6003:     <section class="m-screen m-card m-dead" data-s="dead" aria-label="Signal lost">
+6004:       <div class="m-k">Tide down</div>
+6005:       <h2 class="m-h">Overboard</h2>
+6006:       <dl class="m-stats"><div><dt>Time survived</dt><dd data-f="dead-time">00:00</dd></div><div data-only="mission"><dt>Relays tapped</dt><dd data-f="dead-relays">0/3</dd></div><div data-only="holdout"><dt>Waves cleared</dt><dd data-f="dead-wave">0</dd></div><div data-only="holdout"><dt>Machines destroyed</dt><dd data-f="dead-kills">0</dd></div><div data-only="holdout"><dt>Score</dt><dd data-f="dead-score">0</dd></div><div data-only="holdout"><dt>Best</dt><dd data-f="dead-best">0</dd></div></dl>
+6007:       <div class="m-actions col"><button class="btn primary" data-act="retry">Retry</button></div>
+6008:     </section>
+6009: 
+6010:     <section class="m-screen m-card m-debrief" data-s="complete" aria-label="Debrief">
+6011:       <div class="m-k">Tidecutters \xB7 Debrief</div>
+6012:       <h2 class="m-h">Clean getaway</h2>
+6013:       <div class="m-rating"><span>Rating</span><b data-f="rating">Clean</b></div>
+6014:       <dl class="m-stats">
+6015:         <div><dt>Time</dt><dd data-f="time">00:00</dd></div>
+6016:         <div><dt>Accuracy</dt><dd data-f="acc">0%</dd></div>
+6017:         <div><dt>Machines destroyed</dt><dd data-f="kills">0</dd></div>
+6018:         <div><dt>Retries</dt><dd data-f="retries">0</dd></div>
+6019:         <div><dt>Haul</dt><dd data-f="haul">$0</dd></div>
+6020:         <div><dt>Plunder</dt><dd data-f="loot">0/0</dd></div>
+6021:         <div><dt>Decoys cracked</dt><dd data-f="decoys">0</dd></div>
+6022:       </dl>
+6023:       <div class="m-actions col"><button class="btn primary" data-act="redeploy">Redeploy</button></div>
+6024:     </section>
+6025: 
+6026:     <div class="panel" role="dialog" aria-modal="true" aria-label="Settings and controls" tabindex="-1" hidden>
+6027:       <header class="panel-h">
+6028:         <div class="tabs" role="tablist">
+6029:           <button class="tab" role="tab" data-tab="settings" aria-selected="true">Settings</button>
+6030:           <button class="tab" role="tab" data-tab="controls" aria-selected="false">Controls</button>
+6031:         </div>
+6032:         <button class="btn small" data-act="close-panel">Close</button>
+6033:       </header>
+6034:       <div class="panel-b" data-pane="settings">
+6035:         <div class="row"><label id="l-d">Difficulty</label>
+6036:           <div class="seg" role="group" aria-labelledby="l-d">${uv.map(F=>`<button data-d="${F[0]}" aria-pressed="false">${F[1]}</button>`).join("")}</div></div>
+6037:         <div class="row"><label id="l-v">Weapon position</label>
+6038:           <div class="seg" role="group" aria-labelledby="l-v">${Ww.map(F=>`<button data-v="${F[0]}" aria-pressed="false">${F[1]}</button>`).join("")}</div></div>
+6039:         <div class="row"><label id="l-q">Graphics quality</label>
+6040:           <div class="seg" rol
+... [digest truncated at 8.2 KB]

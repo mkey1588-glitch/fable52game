@@ -1,0 +1,55 @@
+{
+  "slug": "roverkit-build-and-simulate-a-robot-car",
+  "title": "RoverKit — build and simulate a robot car",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API",
+    "Vite"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "完成度极高的 3D 机器人小车装调与驾驶教学工具，支持单机仿真及 ESP32 联调。",
+  "codeReview": {
+    "architecture": "基于 Vite 构建的多文件 Three.js + Web Audio 3D 交互教学应用（共 33 个文件、2.7MB，主包 assets/index-BWV9VIZ5.js 为 291.6KB 压缩产物，拆分 three-B7_1PfeK.js 及十余种语言本地化分包）。涵盖 01 Parts 至 10 Drive 全十步装车工作台、Arduino UNO / ESP32 双主控切换、图解接线与编程讲解以及内置驾驶仿真器。",
+    "strengths": [
+      "资源生命周期管理规范：静态分析检测到 104 处 dispose() 释放调用、页面可见性暂停（visibilitychange）、触控支持与独立静音开关，工程健壮度高",
+      "教学与仿真一体化：主包内置完整 Arduino/ESP32 固件代码高亮与 WebSocketsServer（ws://192.168.4.1:81/）真机遥控协议支持，同时纯前端即可完成 3D 零件检视与小车驾驶模拟",
+      "内建多语言国际化（含简繁体中文、日韩欧美及右向左阿/希伯来语分包）与局部字体预加载，首屏加载体验扎实"
+    ],
+    "issues": [
+      "静态检测发现内部集成的 ESP32 WebSocket 通信逻辑使本地自动分类归为 needs_backend_or_media，且镜像清单显示存在 20 个未抓取外部/可选资源（partial_assets）",
+      "静态分析未检出全局 resize 标志与显式 dt 钳位，极端刷新率设备切换时需留意视角自适应与物理步长稳定性",
+      "01_initial.png 加载瞬态中工作台中央出现半透明 ROVERKIT Ready 遮罩层短暂叠加在模型标签之上"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测表现稳健：稳定 62 FPS，pixelDiffPct 高达 44.11%，非空白率 100%，全程零 Console Error、零 Page Error 与零本地 404，核心 3D 工作台与分步引导完全可交互。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，工程制图纸风米白底色搭配绿色方格切割垫工作台质感极佳。01_initial.png 整齐摊开三层亚克力底板、4 个 TT 电机、轮胎、L9110S 驱动、Arduino UNO R3、超声波与舵机等 11 类零件，右侧提供可勾选 BOM 物料清单；02_active.png 切换至 Step 2 MOTORS & WHEELS 后，底部 10 步缩略预览卡片联动更新，画布内悬停跳线即时弹出深色信息气泡 Female-female jumper wires / Click to inspect，字体与对比度极高。",
+    "gameplayAndFeel": "从认识元件清单、分步动画演示安装、接线原理、代码逐行拆解到第 10 步仿真驾驶形成严谨闭环，兼顾初学者与创客实机联调需求，教学实用性出色。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "明确在连接面板区分“本地仿真模式”与“ESP32 真机 WebSocket 连接”，避免无实机硬件时给离线评测造成依赖后端的误判",
+      "补齐镜像中缺失的 20 处可选引用资源并确保加载完成后立即彻底移除中央 Ready 浮层"
+    ],
+    "midTermP1": [
+      "在 Step 10 Drive 仿真中引入更多自定义障碍赛道模板与超声波避障调参实时可视化（如扇形探测锥与 PWM 占空比曲线）",
+      "增加显式增量时间 dt 上限钳位与窗口尺寸变化防抖重排"
+    ],
+    "longTermP2": [
+      "接入 Web Serial API 支持浏览器直接向 Arduino UNO / ESP32 一键烧录教学固件，打通虚拟装车到真机运行闭环",
+      "开放自定义积木式传感器扩展与多人/多车红外/超声波竞速挑战关卡编辑器"
+    ]
+  }
+}

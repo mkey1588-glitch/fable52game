@@ -1,0 +1,55 @@
+{
+  "slug": "liquid-labyrinth",
+  "title": "Liquid Labyrinth",
+  "categories": [
+    "puzzle",
+    "maze",
+    "3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL Shaders",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "晶莹剔透的双画布 3D 重力液体迷宫，自定义着色器与回放系统打磨极佳。",
+  "codeReview": {
+    "architecture": "Vite 构建包共 6 个文件（648,504 字节，其中主脚本 `assets/index-Sj6uXun5.js` 含 4,484 行未高度压缩源码）。采用双 WebGL 渲染器分层叠加架构：`#bg` 画布驱动动态低多边形三角背景与悬浮晶体（`Wl`），`#c` 主画布承载 3D 迷宫。核心类职责高度凝聚：`Ll()` 基于确定性哈希 PRNG（`jl`/`Ml`）在立方体、球体、菱形（`Il`）拓扑中生成迷宫并做 BFS 最短路径求解；`Yl` 用自定义 GLSL 着色器实现液滴形变与菲涅尔高光（同时提供体素点阵 `dot` 模式）；`ru` 渲染透明玻璃外壳与液体近距离高亮内墙（`wallMat`）；`uu`、`Kl`、`Zl`、`au` 分别管理轨迹、指引点、出口箭头与粒子；`Cl` 合成 Web Audio 音效；`Ld`/`Rd` 提供完整回放进度条。",
+    "strengths": [
+      "极致的视觉表现与性能均衡：液滴顶点着色器根据重力方向 `uG` 压缩铺平并在流动方向 `uDir` 拉伸，片元着色器基于屏幕导数 `dFdx`/`dFdy` 实时重构法线计算高光；内墙仅在靠近液滴处增强不透明度（`smoothstep(0.7, 2.4, distance)`），既保持透明迷宫通透感又避免视觉杂乱。",
+      "工程完备性出色：迷宫重建时执行 53 处 `dispose()` 清理 GPU 资源；支持 URL 参数种子分享（`seed`、`size`、`shape`）、`localStorage` 按难度与尺寸分键记录最佳成绩，并内置可调速（0.5×–4×）的步数回放器。"
+    ],
+    "issues": [
+      "主循环 `$d` 虽有 `Math.min(.05, (e - Jd)/1e3)` 时间钳位（静态指标正则未识别压缩变量写法），但缺少 `visibilitychange` 失焦暂停逻辑，切走标签页后竞速计时器 `ed` 仍持续累加。",
+      "声音开关隐藏在左侧 `DISPLAY` 抽屉内（`hasMuteToggle` 主 HUD 无一键静音），不方便桌面玩家快速静音；同时在 `11×11×11` 与 `13×13×13` 的 Normal 无指引模式下，旋转三维滚转轴（`Shift+Drag` 或 `Q/E`）的上手门槛对新手偏陡。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地双 WebGL 画布全屏 1280×720 流畅运行在 61 FPS，像素非空白率 100%，进入游玩后像素变化率高达 99.85%，零 Console Error、零 Page Error、零 404 资源失败。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 来看，美术质感堪比独立精品：浅蓝几何渐变背景上浮现柔和线框多面体，初始配置弹窗采用干净的 `Outfit` 字体与醒目的亮黄色 `PLAY` 按钮；进入游戏后，顶部居中大字计时器 `00:01.63`、底部精炼信息栏（`0 MOVES / EASY · 5×5×5 · SEED 7GZ7NB`）与左侧极简折叠工具条（`CLOSE`、`RESTART`、`NEW`、`MAZES`、`DISPLAY`）层次分明，立体玻璃迷宫中的亮蓝液滴、洋红方向箭头与金黄出口方框对比度极佳。",
+    "gameplayAndFeel": "“旋转空间而非操控角色”的逆向重力机制天然契合鼠标拖拽与触屏双指旋拧/捏合缩放。Easy 模式下液滴在路口自动停顿并提示黄色路径点，降低空间迷失感；Normal 模式去除停顿与指引后则变成颇具挑战的连续滑行竞速，点击与键盘 `R`/`N`/`M` 快捷键响应干脆。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "监听 `document.visibilitychange`，在页面切到后台或弹窗打开时暂停竞速计时器 `ed`，保证榜单与个人最佳时间公平性。",
+      "在左侧工具栏或顶部边角增加一键静音图标，并在首次尝试滚转操作时提供短暂的 `Q/E` 或双指旋转引导浮层。"
+    ],
+    "midTermP1": [
+      "为高阶玩家新增“重力锁轴模式”或重力陀螺仪（`DeviceOrientation`）可选开关，提升移动端单手倾斜操控趣味。",
+      "加入“最少步数挑战”与每日全球同一种子赛道，直接对标代码已计算出的 BFS 理论最短步数 `solutionMoves`。"
+    ],
+    "longTermP2": [
+      "引入多色液滴融合/分流机制或单向阀门机关，拓展纯立体迷宫的解谜维度的深度。",
+      "搭建轻量化种子挑战分享墙与幽灵液滴（Ghost Replay）异步竞速对战。"
+    ]
+  }
+}

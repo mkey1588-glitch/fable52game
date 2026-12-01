@@ -1,0 +1,177 @@
+=== CODE DIGEST: apex-lap ===
+Files: 3 | Total Bytes: 603726 (589.6 KB) | Lines: 4279 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=51, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (0.7KB), assets/index-CyA8yx0i.js (581.3KB), assets/index-oje_cz_V.css (7.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4267 readable lines]
+--- [index.html] (16 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+6:     <title>Apex Lap</title>
+7:     <meta name="description" content="A 3D time-trial: one car, one circuit, a lap against the clock." />
+8:     <script type="module" crossorigin src="./assets/index-CyA8yx0i.js"></script>
+9:     <link rel="stylesheet" crossorigin href="./assets/index-oje_cz_V.css">
+10:   </head>
+11:   <body>
+12:     <canvas id="view" aria-label="The circuit, seen from behind the car"></canvas>
+13:     <noscript>Apex Lap needs JavaScript and WebGL to run.</noscript>
+14:   </body>
+15: </html>
+16: 
+--- [assets/index-CyA8yx0i.js] (4261 lines, skipped 12 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Oa=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,alphamap_fragment:`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,alphamap_pars_fragment:`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,alphatest_fragment:`#ifdef USE_ALPHATEST
+47: 	#ifdef ALPHA_TO_COVERAGE
+48: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+49: 	if ( diffuseColor.a == 0.0 ) discard;
+[Slice lines 1792..1857 of 4267 readable lines]
+1777: 	float vuf;
+1778: 	float gf = modf( v * 256., vuf );
+1779: 	return vec2( vuf * Inv255, gf );
+1780: }
+1781: float unpackRGBAToDepth( const in vec4 v ) {
+1782: 	return dot( v, UnpackFactors4 );
+1783: }
+1784: float unpackRGBToDepth( const in vec3 v ) {
+1785: 	return dot( v, UnpackFactors3 );
+1786: }
+1787: float unpackRGToDepth( const in vec2 v ) {
+1788: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1789: }
+1790: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1791: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1792: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1793: }
+1794: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1795: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1796: }
+1797: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1798: 	return ( viewZ + near ) / ( near - far );
+1799: }
+1800: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1801: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1802: 	
+1803: 		return depth * ( far - near ) - far;
+1804: 	#else
+1805: 		return depth * ( near - far ) - near;
+1806: 	#endif
+1807: }
+1808: float viewZToPerspectiveDepth( const in float viewZ, const in float near, const in float far ) {
+1809: 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
+1810: }
+1811: float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1812: 	
+1813: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1814: 		return ( near * far ) / ( ( near - far ) * depth - near );
+1815: 	#else
+1816: 		return ( near * far ) / ( ( far - near ) * depth - far );
+1817: 	#endif
+1818: }`,premultiplied_alpha_fragment:`#ifdef PREMULTIPLIED_ALPHA
+1819: 	gl_FragColor.rgb *= gl_FragColor.a;
+1820: #endif`,project_vertex:`vec4 mvPosition = vec4( transformed, 1.0 );
+1821: #ifdef USE_BATCHING
+1822: 	mvPosition = batchingMatrix * mvPosition;
+1823: #endif
+1824: #ifdef USE_INSTANCING
+1825: 	mvPosition = instanceMatrix * mvPosition;
+1826: #endif
+1827: mvPosition = modelViewMatrix * mvPosition;
+1828: gl_Position = projectionMatrix * mvPosition;`,dithering_fragment:`#ifdef DITHERING
+1829: 	gl_FragColor.rgb = dithering( gl_FragColor.rgb );
+1830: #endif`,dithering_pars_fragment:`#ifdef DITHERING
+1831: 	vec3 dithering( vec3 color ) {
+1832: 		float grid_position = rand( gl_FragCoord.xy );
+1833: 		vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );
+1834: 		dither_shift_RGB = mix( 2.0 * dither_shift_RGB, -2.0 * dither_shift_RGB, grid_position );
+1835: 		return color + dither_shift_RGB;
+1836: 	}
+1837: #endif`,roughnessmap_fragment:`float roughnessFactor = roughness;
+1838: #ifdef USE_ROUGHNESSMAP
+1839: 	vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+1840: 	roughnessFactor *= texelRoughness.g;
+1841: #endif`,roughnessmap_pars_fragment:`#ifdef USE_ROUGHNESSMAP
+[Slice lines 4202..4267 of 4267 readable lines]
+4194: 			squared_mean += depth * depth;
+4195: 		#endif
+4196: 	}
+4197: 	mean = mean / samples;
+4198: 	squared_mean = squared_mean / samples;
+4199: 	float std_dev = sqrt( max( 0.0, squared_mean - mean * mean ) );
+4200: 	gl_FragColor = vec4( mean, std_dev, 0.0, 1.0 );
+4202: void main() {
+4203: 
+4204: 	gl_Position = vec4( position, 1.0 );
+4205: 
+4206: }`,Fl=`
+4207: uniform sampler2DArray depthColor;
+4208: uniform float depthWidth;
+4209: uniform float depthHeight;
+4210: 
+4211: void main() {
+4212: 
+4213: 	vec2 coord = vec2( gl_FragCoord.x / depthWidth, gl_FragCoord.y / depthHeight );
+4214: 
+4215: 	if ( coord.x >= 1.0 ) {
+4216: 
+4217: 		gl_FragDepth = texture( depthColor, vec3( coord.x - 1.0, coord.y, 1 ) ).r;
+4218: 
+4219: 	} else {
+4220: 
+4221: 		gl_FragDepth = texture( depthColor, vec3( coord.x, coord.y, 0 ) ).r;
+4222: 
+4223: 	}
+4224: 
+4226:   <h2>Results</h2>
+4227:   <table>
+4228:     <thead><tr><th>Pos</th><th>Driver</th><th>Race time</th><th>Best lap</th></tr></thead>
+4229:     <tbody></tbody>
+4230:   </table>
+4231:   <button type="button" class="hud-button">New race <small>Enter</small></button>`;function Od(e,t,n){let r=e.createElement(`td`);return r.textContent=t,n&&(r.className=n),r}function kd(e,{name:t,colour:n,time:r,best:i,laps:a},o,s){let c=e.createElement(`tr`);c.classList.toggle(`is-player`,t===s);let l=Od(e,t),u=e.createElement(`i`);u.className=`hud-chip`,u.style.background=bd(n),l.prepend(u);let d=r===null?Od(e,`on the road · lap ${a+1}`,`is-racing`):Od(e,yd(r));return c.append(Od(e,o+1),l,d,Od(e,yd(i))),c}function Ad(e,t){let n=e.createElement(`section`);n.className=`hud-results`,n.hidden=!0,n.innerHTML=Dd,n.querySelector(`button`).addEventListener(`click`,t);let r=n.querySelector(`tbody`),i=``;ret
+... [digest truncated at 8.2 KB]

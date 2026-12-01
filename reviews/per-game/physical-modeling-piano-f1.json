@@ -1,0 +1,46 @@
+{
+  "slug": "physical-modeling-piano-f1",
+  "title": "Physical Modeling Piano F1",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["WebAssembly", "Web Audio API", "HTML5", "CSS3"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 5.0,
+    "codeQuality": 8.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码工程极其扎实、支持 MIDI 解析与延迟遥测的 WASM 物理建模钢琴，但因缺失 AudioWorklet 模块本地启动失败。",
+  "codeReview": {
+    "architecture": "本地共 6 个文件（440,836 B / 1,457 行源码），含 index.html、main.js（891 行）、midi-file.js（165 行）、demo-songs.js（119.1 KB）、style.css 与编译核心 piano.wasm（257.5 KB）。main.js 在 startAudio() 中结合 WebAssembly.compileStreaming 加载 piano.wasm，并尝试通过 ctx.audioWorklet.addModule('piano-processor.js') 挂载音频线程；内置基于 event.code 的布局无关 KEYMAP、POINTER_MIN_HOLD_MS = 175 指针防误断音、滑音（glissando）、Web MIDI 接入以及 latencyReport() / dropouts.check() 掉帧监测；midi-file.js 原生解析 Format 0/1/2 标准 MIDI 与 RIFF .rmi 文件及多轨 tempo 映射。",
+    "strengths": [
+      "音频与输入工程达到专业乐器水准：MAX_AUTO_RATE = 48000 防止高采样率接口触发多余重采样、ctx.suspend() 等待滤波器初始化避免爆音、多输入源独立计数（held/sounding Map）及 blur/visibilitychange 自动 releaseAll(false) 杜绝挂音。",
+      "具备完整 WAI-ARIA 无障碍语义（aria-keyshortcuts、aria-live、aria-pressed）与零外部依赖的纯原生标准 MIDI 文件解析器。"
+    ],
+    "issues": [
+      "镜像关键文件缺失：main.js 第 78 行异步加载 piano-processor.js，但该 AudioWorklet 处理器脚本未随项目镜像到本地，导致点击“Start Playing”必现 404 并阻断整个 #app 界面的显示。",
+      "源码虽有 uiTick 的 requestAnimationFrame 循环，但未在 visibilitychange 中暂停 rAF 刷新；piano-processor.js 的缺失也使核心 WASM 物理建模 DSP 桥接代码无法在本地完整审阅与实测。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable_with_warnings，实测帧率 61 FPS，nonBlankPct 为 100%，pixelDiffPct 为 6.26%（仅对应点击启动后报错文案出现）。常规 consoleErrors 为空，但存在致命 pageError：Failed to load worklet module script: http://127.0.0.1:3452/games/physical-modeling-piano-f1/piano-processor.js (HTTP status: 404)。",
+    "visualAndHud": "01_initial.png 展示极简暖白卡片式启动页，居中放置醒目的深琥珀色“Start Playing”按钮与 GitHub 链接；02_active.png 显示点击后在按钮下方输出明确的 Failed to initialize: Failed to load worklet module script ... (HTTP status: 404) 错误提示，88 键键盘、八度/力度控制条、延音踏板与音色参数区（#app）均保持 hidden 状态未能呈现。",
+    "gameplayAndFeel": "虽然源码层面的键位映射、鼠标滑奏、175ms 最小保持时长及延迟遥测设计极为出色，但因本地缺失 piano-processor.js，实测完全无法发声或显示琴键界面，本地可玩性实质受阻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从上游 GitHub 仓库补齐 piano-processor.js，并验证 AudioWorkletNode 与 piano.wasm 的本地端到端音频连通。",
+      "确认本地静态服务器对 .wasm 文件的 MIME 类型兜底（main.js 已具备 arrayBuffer() 编译回退，需做回归验证）。"
+    ],
+    "midTermP1": [
+      "在 uiTick() 渲染循环中增加页面隐藏时的节流休眠，降低后台 CPU 空转。",
+      "为触屏与窄屏设备增加 88 键琴键区独立缩放或双排键盘视图切换选项。"
+    ],
+    "longTermP2": [
+      "增加实时弹奏录音与本地 WAV 音频导出功能，完善创作闭环。",
+      "引入琴弦泛音与共振体频谱可视化，增强物理建模声学参数的直观反馈。"
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+=== CODE DIGEST: flight-simulator-nfljgw ===
+Files: 1 | Total Bytes: 5497741 (5368.9 KB) | Lines: 12276 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=56, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=24, eval=false
+File Tree (top 25): index.html (5368.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+1: const CESIUM_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImdvRE01RUF3Z09XMWdTc0siLCJqdGkiOiJmYWZhNzczYS1lOGNkLTQxZTUtOTNhOC
+8: const NYC = (() => {
+10:   function data() {
+18:   function rwInfo(ap, ident) {
+31:   function frame(rw) {
+39:   function inData(e, n) { const m = data().D.mask; return e >= m.x0 && n >= m.y0 && e < m.x0 + m.nx * m.c && n < m.y0 + m.ny * m.c; }
+40:   function isLand(e, n) { const c = data(), m = c.D.mask, i = Math.floor((e - m.x0) / m.c), j = Math.floor((n - m.y0) / m.c); if (i < 0 
+41:   function bldH(e, n) { const c = data(), h = c.D.hgrid, i = Math.floor((e - h.x0) / h.c), j = Math.floor((n - h.y0) / h.c); if (i < 0 |
+43:   function runwaysInFrame(F, exclude) {
+55:   function buildWorldNYC(ap) {
+63:     const inRect = (r, x, z, pad, padL) => { const s = Math.sin(r.ps), c = Math.cos(r.ps), dx = x - r.x, dz = z - r.z, al = dx * s - dz 
+66:     const real = () => (typeof RealWorld !== 'undefined' ? RealWorld.modeFor(w) : 0);
+67:     const onMain = (x, z) => Math.abs(x) <= W / 2 + 60 && z <= 250 && z >= -L - 250;
+68:     const runwayAt = (x, z) => { for (const r of w.extraRunways) if (inRect(r, x, z, 60, 200)) return r; return null; };
+69:     const nearRunway = (x, z) => onMain(x, z) || !!runwayAt(x, z);
+70:     const realRough = (x, z) => (real() !== 2 || nearRunway(x, z) || !RealWorld.roughAt ? null : RealWorld.roughAt(x, z));
+71:     const realH = (x, z) => { if (real() !== 2 || nearRunway(x, z)) return null; return RealWorld.groundAt(x, z); };
+74:     const rwyY = (r) => {
+81:     const rwSurf = (x, z, lvl, tol) => { const h = RealWorld.groundAt(x, z); return h != null && Math.abs(h - lvl) < (tol || 12) ? h : l
+128:     function classify(x, z, top) {
+137:   function depRunway(w, apCode, ident) {
+144:   function refreshRunways() { if (cache) cache.runways = typeof Airports !== 'undefined' && Airports.list().length ? Airports.regionRun
+149: const DEG = Math.PI / 180, KT = 0.514444, FT = 0.3048, FPM = 0.00508, G = 9.81, NM = 1852;
+150: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+151: const lerp = (a, b, t) => a + (b - a) * t;
+152: function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math
+153: function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } retu
+154: function makeNoise(seed) {
+159: function isaRho(elevFt, oatC) {
+164: function interpArr(arr, pos) { const i = Math.floor(pos), f = pos - i; if (i >= arr.length - 1) return arr[arr.length - 1]; return arr[
+168: const AIRCRAFT = {
+289: const AIRPORTS = {
+303: function buildWorld(ap) {
+359: function makeWind(cfg, world, seed) {
+395: function thrustOf(ac, power, V, sigma) {
+401: function elevSpan(ac, s) {
+406: function trimForSpeed(ac, s, rho, ias) {
+411: function elevToAlpha(ac, s, e) { const sp = elevSpan(ac, s); return e > 0 ? e * sp.up : e * sp.dn; }
+412: function flapVals(ac, pos) { return { cl: interpArr(ac.flapCL, pos), cd: interpArr(ac.flapCD, pos), sh: interpArr(ac.flapShift, pos) };
+414: function trimFor(ac, rho, iasKt, gammaRad, flapIdx, gearDown) {
+430: function initState(ac, world, env, st) {
+432:   const s = {
+478: function cloneState(s) { const c = Object.assign({}, s); c.ev = []; c.td = s.td ? Object.assign({}, s.td) : null; return c; }
+481: const LANDABLE = { runway: 1, strip: 1, deck: 1, hull: 1 };
+482: const FIELD_OK = { field: 1, hill: 1 }; // after an engine failure: open ground you may land and roll on
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 12011 readable lines]
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: const CESIUM_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImdvRE01RUF3Z09XMWdTc0siLCJqdGkiOiJmYWZhNzczYS1lOGNkLTQxZTUtOTNhOC0wYWMzY2IyOTE3NGMiLCJpZCI6NTQ2OTE4LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTQzNjMyNzB9.W4nGQ9eKMQOhltCbtFPdKzExwQk3agK9y0_n8TtDV5I";
+--- [index.html <script #3>] (12016 lines, skipped 8 minified lines) ---
+1: 
+2: // New York region data. Building footprints and heights: NYC Open Data "Building Footprints" (City of New York), via github.com/anchitjaincfa/manhattan-3d.
+3: // Borough shorelines: NYC Open Data borough boundaries (water areas excluded), via github.com/dwillis/nyc-maps. Runways: OurAirports (public domain).
+4: // New Jersey, Nassau and Westchester shorelines are hand-drawn approximations.
+6: 
+7: // ======================= NEW YORK REGION (real geography) =======================
+8: const NYC = (() => {
+9:   let cache = null;
+10:   function data() {
+11:     if (cache) return cache;
+12:     const D = NYC_DATA, b = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+13:     // runways: every airport from the airport database (tools/airports/build.py), else the three built into the NYC data
+14:     const runways = typeof Airports !== 'undefined' && Airports.list().length ? Airports.regionRunways(D) : D.runways;
+15:     cache = { D, runways, mask: b(D.mask.b64), hgrid: b(D.hgrid.b64), bld: null };
+16:     return cache;
+17:   }
+18:   function rwInfo(ap, ident) {
+19:     for (const r of data().runways) {
+20:       if (r.ap !== ap) continue;
+21:       if (r.le === ident || r.he === ident) {
+22:         const atLe = r.le === ident;
+23:         const T0 = atLe ? r.a : r.b, E = atLe ? r.b : r.a, disp = (atLe ? r.leDisp : r.heDisp) * FT;
+24:         const dx = E[0] - T0[0], dy = E[1] - T0[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+25:         return { ap, ident, T: [T0[0] + ux * disp, T0[1] + uy * disp], u: [ux, uy], L: len - disp, W: r.w * FT, hdg: ((Math.atan2(ux, uy) / DEG) + 360) % 360, full: r };
+26:       }
+27:     }
+28:     return null;
+29:   }
+30:   // frame helpers: ENU (east, north) <-> runway frame (x right, z toward the approach)
+31:   function frame(rw) {
+32:     const [tx, ty] = rw.T, [ux, uy] = rw.u, rx = uy, ry = -ux;
+33:     return {
+34:       toF: (e, n) => { const dx = e - tx, dy = n - ty; return [dx * rx + dy * ry, -(dx * ux + dy * uy)]; },
+35:       toE: (x, z) => [tx - z * ux + x * rx, ty - z * uy + x * ry],
+36:       psOf: (ux2, uy2) => Math.atan2(ux2 * rx + uy2 * ry, ux2 * ux + uy2 * uy)
+37:     };
+38:   }
+39:   function inData(e, n) { const m = data().D.mask; return e >= m.x0 && n >= m.y0 && e < m.x0 + m.nx * m.c && n < m.y0 + m.ny * m.c; }
+40:   function isLand(e, n) { const c = data(), m = c.D.mask, i = Math.floor((e - m.x0) / m.c), j = Math.floor((n - m.y0) / m.c); if (i < 0 || j < 0 || i >= m.nx || j >= m.ny) return false; const rowBytes = Math.ceil(m.nx / 8); return (c.mask[j * rowBytes + (i >> 3)] >> (7 - (i & 7))) & 1; }
+41:   function bldH(e, n) { const c = data(), h = c.D.hgrid, i = Math.floor((e - h.x0) / h.c), j = Math.floor((n - h.y0) / h.c); if (i < 0 || j < 0 || i >= h.nx || j >= h.ny) return 0; return c.hgrid[j * h.nx + i] * 2.5; }
+42:   // runway rectangles in the frame, for every runway in the region
+43:   function runwaysInFrame(F, exclude) {
+44:     const D = data().D, out = [];
+45:     data().runways.forEach(r => {
+46:       const a = F.toF(r.a[0], r.a[1]), b = F.toF(r.b[0], r.b[1]);
+47:       if (exclude && exclude.full === r) return;
+48:       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ps = Math.atan2(b[0] - a[0], -(b[1] - a[1]));
+49:       const mid = [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2];
+50:       // drawn: inside the drawn New York map (elsewhere only Google's real 3D world shows the airport)
+51:       out.push({ x: a[0], z: a[1], ps, L, W: r.w * FT, rwy: r.le.replace(/^0/,
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,99 @@
+=== CODE DIGEST: paperwing-a-paper-airplane-arcade-game ===
+Files: 386 | Total Bytes: 53013357 (51770.9 KB) | Lines: 22828 | Minified: true
+Engines: Three.js, React, WebGPU, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=568, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=true, innerHTML=111, eval=false
+File Tree (top 25): index.html (13.3KB), __origin__/assets/apollo-11-landing-B0Qqn_2K.js (33.5KB), __origin__/assets/arcade-ui-WdUNoeaM.js (278.6KB), __origin__/assets/assets/arcade-ui-Dq89rZRb.css (12.1KB), __origin__/assets/assets/arcade-ui-WdUNoeaM.js (12.1KB), __origin__/assets/assets/BufferGeometryUtils-BX70FV9B.js (12.1KB), __origin__/assets/assets/chevron-right-WYCthyLK.js (12.1KB), __origin__/assets/assets/createLucideIcon-Vim3fF6D.js (12.1KB), __origin__/assets/assets/crumblekeep-BUF5DM9B.js (12.1KB), __origin__/assets/assets/crumblekeep-DYm4FEdk.css (12.1KB), __origin__/assets/assets/DayCellDemo-BkGAOLb3.js (12.1KB), __origin__/assets/assets/DayCellDemo-nrUK1HAx.css (12.1KB), __origin__/assets/assets/death-spin-BDmEVcfk.js (12.1KB), __origin__/assets/assets/death-spin-DxBHOSx5.css (12.1KB), __origin__/assets/assets/dist-ZF6PEpen.js (12.1KB), __origin__/assets/assets/dungeon-CraxM5WQ.js (12.1KB), __origin__/assets/assets/esm-D30MDdP8.js (12.1KB), __origin__/assets/assets/FastDepthPass-CTLQP2ah.js (12.1KB), __origin__/assets/assets/Foil-BOcexshh.js (12.1KB), __origin__/assets/assets/foxlight-BGrSA_YG.css (12.1KB), __origin__/assets/assets/foxlight-Dxy0qW1f.js (12.1KB), __origin__/assets/assets/fullscreen-CVfE_8v4.js (12.1KB), __origin__/assets/assets/galeward-BS8Uywix.css (12.1KB), __origin__/assets/assets/galeward-D6r1KHxO.js (12.1KB), __origin__/assets/assets/gallop-BE8QeIeT.css (12.1KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 376 readable lines]
+--- [index.html] (26 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: 	<head>
+4: 		<meta charset="UTF-8" />
+5: 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6: 		<title>Paperwing — Chow Arcade</title>
+7: 		<meta name="description" content="Fold a flat sheet of cardstock into a paper dart and glide calmly through an unfolding pop-up valley from sunlit morning to lantern harbour night." />
+8: 		<meta name="theme-color" content="#090d16" />
+9: 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+10: 		<meta property="og:type" content="website" />
+11: 		<meta property="og:site_name" content="Demos by Trevin Chow" />
+12: 		<meta property="og:url" content="https://demos.trev.in/games/paperwing" />
+13: 		<meta property="og:title" content="Paperwing — Chow Arcade" />
+14: 		<meta property="og:description" content="Fold a flat sheet of cardstock into a paper dart and glide calmly through an unfolding pop-up valley from sunlit morning to lantern harbour night." />
+15: 		<meta property="og:image" content="https://demos.trev.in/og/paperwing.png" />
+16: 		<meta property="og:image:width" content="1200" />
+17: 		<meta property="og:image:height" content="630" />
+18: 		<meta property="og:image:alt" content="A folded cream cardstock paper airplane gliding toward a hand-inked wind ring above sunlit papercraft cottages and conifers." />
+19: 		<meta name="twitter:card" content="summary_large_image" />
+20: 		<meta name="twitter:title" content="Paperwing — Chow Arcade" />
+21: 		<meta name="twitter:description" content="Fold a flat sheet of cardstock into a paper dart and glide calmly through an unfolding pop-up valley from sunlit morning to lantern harbour night." />
+22: 		<meta name="twitter:image" content="https://demos.trev.in/og/paperwing.png" />
+23: 		<meta name="twitter:image:alt" content="A folded cream cardstock paper airplane gliding toward a hand-inked wind ring above sunlit papercraft cottages and conifers." />
+24: 		
+25: 		
+--- [__origin__/assets/arcade-ui-WdUNoeaM.js] (143 lines, skipped 4 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,hs=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 		<div class="ae-slots-wrap" data-slots-wrap>
+7: 			<input
+8: 				id="${e}"
+9: 				class="ae-slots-input"
+10: 				data-initials-input
+11: 				type="text"
+12: 				inputmode="text"
+13: 				autocomplete="off"
+14: 				autocapitalize="characters"
+15: 				spellcheck="false"
+16: 				maxlength="3"
+17: 				aria-label="3-letter arcade initials"
+18: 				value="${$(t)}"
+19: 			/>
+20: 			<div class="ae-slots-visual" data-slots-visual aria-hidden="true">${il(t)}</div>
+21: 		</div>
+23: 			<button type="button" class="ae-podium-banner is-${t.tier}" data-goto-board>
+24: 				<span class="ae-podium-icon">${i}</span>
+25: 				<span class="ae-podium-copy">
+26: 					<strong class="ae-podium-title">${a}</strong>
+27: 					<span class="ae-podium-sub">${o}</span>
+28: 				</span>
+29: 			</button>
+30: 		`}function Se(){let t=el(O,v);if(!t||!v)return``;let n=v.initials?`${$(v.initials)}’s`:`the`,r=`${e(v.score)}${h===`M`?`m`:` ${h.toLowerCase()}`}`;return t===`beat`?`<div class="ae-challenge-banner is-beat">★ Beat ${n} <strong>${r}</strong> target!</div>`:`<div class="ae-challenge-banner">Challenge: Beat ${n} <strong>${r}</strong></div>`}function Ce(t){let n=h===`M`?`m`:``,r=_?``:`<span class="ae-meta-pill">BEST <strong>${e(k)}${n}</strong></span>`,i=``,a=ye();return!te||L?i=`<span class="ae-meta-pill">${L?`SAVING SCORE…`:`RANKING…`}</span>`:t?i=``:R?i=`<button type="button" class="ae-rank-pill is-celebrate" data-goto-board>★ ${F?.allTimeRank?`#${F.allTimeRank} ALL-TIME`:`POSTED`} · ${$(R)} ▸</button>`:!F&&!I?i=`<span class="ae-meta-pill">OFFLINE · LOCAL BEST</span>`:te&&!F&&I?i=`<span class="ae-meta-pill">LOCAL RUN · UNSYNCED</span>`:a&&I?.playerBest?i=`<button type="button" class="ae-rank-pill" data-goto-board>BEST #${a} · ${$(I.playerBest.initials)} ▸</button>`:I&&(i=`<button type="button" class="ae-rank-pill" data-goto-board>VIEW BOARD ▸</button>`),!r&&!i?``:`<div class="ae-meta-row">${r}${i}</div>`}function we(){if(!D.length)return``;let e=D.map(e=>`
+31: 					<div class="ae-stat-cell${e.highlight?` is-highlight`:``}">
+32: 						<span class="ae-stat-label">${$(e.label)}</span>
+33: 						<span class="ae-stat-value">${$(e.value)}</span>
+34: 					</div>
+35: 				`).join(``);return`<div class="ae-stats" style="--ae-stat-cols:${D.length}">${e}</div>`}function Te(){if(!b||!b.rows.length)return``;let e=b.label??`Score Breakdown`,t=b.rows.map(e=>`
+36: 					<div class="ae-bd-item">
+37: 						<span class="ae-bd-label">${$(e.label)}${e.detail?`<em>${$(e.detail)}</em>`:``}</span>
+38: 						<strong>${$(e.value)}</strong>
+39: 					</div>
+40: 				`).join(``);return`
+41: 			<div class="ae-breakdown${ee?` is-open`:``}">
+[Slice lines 157..222 of 376 readable lines]
+134: 			</div>
+135: 
+136: 			<footer class="ae-dock">
+137: 				<button type="button" class="ae-primary-btn" data-primary-action>${$(S.label)}</button>
+138: 				<div class="ae-secondary-row${C?``:` is-single`}">
+139: 					${C?`<button type="button" class="ae-secondary-btn" data-secondary-action>${$(C.label)}</button>`:``}
+140: 					<button type="button" class="ae-secondary-btn${oe===`idle`?``:` is-copied`}" data-share-action ${F?``:`disabled`}>${ol}<span>${$(d)}</span></button>
+141: 				</div>
+142: 			</footer>
+--- [__origin__/assets/assets/arcade-ui-WdUNoeaM.js] (42 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: 	<head>
+4: 		<meta charset="UTF-8" />
+5: 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6: 		<title>Demos by Trevin Chow</title>
+7: 		<meta name="description" content="Interactive demos and prototypes by Trevin Chow. Ideas you can play with." />
+8: 		<meta name="theme-color" content="#f5f4ef" />
+9: 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+10: 		<meta property="og:type" content="website" />
+11: 		<meta property="og:site_name" content="Demos by Trevin Chow" />
+12: 		<meta property="og:url" content="https://demos.trev.in/" />
+13: 		<meta property="og:title" content="Demos by Trevin Chow" />
+14: 		<meta property="og:description" co
+... [digest truncated at 8.2 KB]

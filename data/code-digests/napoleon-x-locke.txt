@@ -1,0 +1,108 @@
+=== CODE DIGEST: napoleon-x-locke ===
+Files: 7 | Total Bytes: 4796467 (4684.0 KB) | Lines: 1669 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (213.8KB), aura.mp3 (437.8KB), i-cant-lose.mp3 (951.7KB), luckii.mp3 (914.5KB), meant-to-be.mp3 (934.2KB), napolehim.mp3 (412.5KB), right-place.mp3 (819.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+7: const lerp = (a, b, t) => a + (b - a) * t;
+8: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+9: const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
+10: function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>
+12: const rr = (a, b) => a + (b - a) * rnd();
+20: function noise(x, y) {
+27: function fbm(x, y, o) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * noise(x * f, y * f); a *= .5; f *= 2.03; } retu
+28: function hash2(i, j) { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return 
+32: const RE = { x: 300, z: 300 }, RI = { x: 300, z: -290 }, RP = { x: -300, z: -290 }, RH = { x: -255, z: 255 };
+33: const CENTERS = [RE, RI, RP, RH], HUB = { x: 25, z: -25 };
+35: function weights(x, z, out) {
+41: function sdMain(x, z) { const qx = Math.abs(x) - 430, qz = Math.abs(z) - 430;
+44: const sdIsle = (x, z) => Math.hypot((x - RH.x) / 1.15, z - RH.z) - 135 + noise(x / 90 + 40, z / 90) * 32 + noise(x / 30, z / 30 + 7) * 9
+46: const nileK = (x, z) => x > 250 ? sstep(110, 190, z) : 0;
+48: const seineK = (x, z) => z < -100 ? sstep(-110, -180, x) : 0;
+50: const BRIDGES = [{ x: AX, w: 14 }, { x: -410, w: 10 }];
+53: function rawH(x, z) {
+75: const SITES = [
+82: const VILLAGES = SITES.slice(4, 7), LONGWOOD = SITES[7], TOMB = SITES[8];
+84: const CELL = 2.5, X0 = -640, Z0 = -640, NX = 513, NZ = 513;
+86: function buildHeights() {
+93: function terrainY(x, z) {
+102: const COLL = new Map(), CC = 24, STEP = 1.2;
+103: const ckey = (x, z) => (Math.floor(x / CC) + 500) * 4000 + Math.floor(z / CC) + 500;
+104: function reg(c, rad) { for (let i = Math.floor((c.x - rad - 2) / CC); i <= Math.floor((c.x + rad + 2) / CC); i++) for (let j = Math.flo
+105: const addCyl = (x, z, r, y0, top, noTop) => reg({ t: 0, x, z, r, y0, top, noTop }, r);
+106: const addBox = (x, z, ry, w, d, y0, top, noTop) => reg({ t: 1, x, z, hw: w / 2, hd: d / 2, cs: Math.cos(ry), sn: Math.sin(ry), y0, top,
+107: const addPyr = (x, z, ry, half, y0, h) => reg({ t: 2, x, z, half, cs: Math.cos(ry), sn: Math.sin(ry), y0, top: y0 + h, h, noTop: true }
+108: const lastPush = { x: 0, z: 0 }; let carRef = null, driving = false;
+109: function resolve(p, rad, hgt) {
+124: function groundY(x, z, y) {
+139: function roadDist(x, z) {
+145: const FIELD = [[.40, .55, .22], [.52, .61, .26], [.80, .69, .34], [.64, .64, .30], [.34, .49, .22], [.72, .62, .30]];
+146: function terrainColor(x, z, h, ny, c) {
+186: const DPR = Math.min(window.devicePixelRatio || 1, 2); let pr = DPR;
+189: const MAXA = renderer.capabilities.getMaxAnisotropy();
+198: function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.u
+201: const SKY = [
+207: const env = {}; for (const k in SKY[0]) if (typeof SKY[0][k] !== 'string') env[k] = Array.isArray(SKY[0][k]) ? SKY[0][k].slice() : SKY[
+209: function blendEnv(x, z, dt) {
+217: const NOISE_GLSL = `
+221: const skyU = { uZen: { value: v3(env.zen) }, uHor: { value: v3(env.hor) }, uSunC: { value: v3(env.sunC) }, uSunDir: { value: v3(env.dir
+246: const waterU = { uTime: skyU.uTime, uZen: skyU.uZen, uHor: skyU.uHor, uSunC: skyU.uSunC, uSunDir: skyU.uSunDir, uDeep: { value: v3(env.
+269: const mx = (x, y, z, ry = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quatern
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1509 readable lines]
+--- [index.html <script #1>] (1508 lines, skipped 0 minified lines) ---
+1: 
+2: (() => {
+3: 'use strict';
+4: const T = THREE, PI = Math.PI, TAU = PI * 2;
+5: const $ = id => document.getElementById(id);
+6: const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+7: const lerp = (a, b, t) => a + (b - a) * t;
+8: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+9: const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
+10: function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+11: const rnd = mulberry(1804);
+12: const rr = (a, b) => a + (b - a) * rnd();
+13: 
+14: /* ───────────── noise ───────────── */
+15: const perm = new Uint8Array(512);
+16: { const p = []; for (let i = 0; i < 256; i++) p[i] = i;
+17:   for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+18:   for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+19: const GX = [1, -1, 1, -1, 1, -1, 0, 0], GY = [1, 1, -1, -1, 0, 0, 1, -1];
+20: function noise(x, y) {
+21:   const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, xi = X & 255, yi = Y & 255;
+22:   const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10), v = yf * yf * yf * (yf * (yf * 6 - 15) + 10);
+23:   const a = perm[perm[xi] + yi] & 7, b = perm[perm[xi + 1] + yi] & 7, c = perm[perm[xi] + yi + 1] & 7, d = perm[perm[xi + 1] + yi + 1] & 7;
+24:   const n00 = GX[a] * xf + GY[a] * yf, n10 = GX[b] * (xf - 1) + GY[b] * yf, n01 = GX[c] * xf + GY[c] * (yf - 1), n11 = GX[d] * (xf - 1) + GY[d] * (yf - 1);
+25:   return (n00 + (n10 - n00) * u + ((n01 + (n11 - n01) * u) - (n00 + (n10 - n00) * u)) * v) * 1.5;
+26: }
+27: function fbm(x, y, o) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * noise(x * f, y * f); a *= .5; f *= 2.03; } return s; }
+28: function hash2(i, j) { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; }
+29: 
+30: /* ───────────── the map ─────────────
+31:    Four corners round one crossroads. North is −Z, east is +X: Paris north-west, Italy north-east, Egypt south-east, and Saint Helena alone in the south-west sea. */
+32: const RE = { x: 300, z: 300 }, RI = { x: 300, z: -290 }, RP = { x: -300, z: -290 }, RH = { x: -255, z: 255 };
+33: const CENTERS = [RE, RI, RP, RH], HUB = { x: 25, z: -25 };
+34: const W4 = [0, 0, 0, 0];
+35: function weights(x, z, out) {
+36:   let m = 1e30; const d = [0, 0, 0, 0];
+37:   for (let i = 0; i < 4; i++) { const dx = x - CENTERS[i].x, dz = z - CENTERS[i].z; d[i] = dx * dx + dz * dz; if (d[i] < m) m = d[i]; }
+38:   let s = 0; for (let i = 0; i < 4; i++) { out[i] = Math.exp(-(d[i] - m) / 46000); s += out[i]; }
+39:   for (let i = 0; i < 4; i++) out[i] /= s; return out;
+40: }
+41: function sdMain(x, z) { const qx = Math.abs(x) - 430, qz = Math.abs(z) - 430;
+42:   const box = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - 110 + noise(x / 120, z / 120) * 28 + noise(x / 38 + 9, z / 38) * 8;
+43:   return Math.max(box, Math.min(-x - 25, z - 25) + noise(x / 70 + 4, z / 70) * 16); }
+44: const sdIsle = (x, z) => Math.hypot((x - RH.x) / 1.15, z - RH.z) - 135 + noise(x / 90 + 40, z / 90) * 32 + noise(x / 30, z / 30 + 7) * 9;
+45: const nileX = z => 430 + 38 * Math.sin(z / 110) + 14 * Math.sin(z / 40 + 1);
+46: const nileK = (x, z) => x > 250 ? sstep(110, 190, z) : 0;
+47: const seineZ = x => -250 + 24 * Math.sin((x + 300) / 95) + 9 * Math.sin((x + 300) / 33);
+48: const seineK = (x, z) => z < -100 ? sstep(-110, -180, x) : 0;
+49: const AX = -300, ARC = { x: AX, z: -440 }, BS = 46;
+50: const BRIDGES = [{ x: AX, w: 14 }, { x: -410, w: 10 }];
+51: B
+... [digest truncated at 8.2 KB]

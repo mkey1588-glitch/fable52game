@@ -1,0 +1,79 @@
+=== CODE DIGEST: animals-at-work-3d-planner ===
+Files: 96 | Total Bytes: 8640205 (8437.7 KB) | Lines: 1057 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=7, eval=false
+File Tree (top 25): index.html (110.7KB), cover-lineart.png (423.2KB), illustrations/01.jpg (263.8KB), illustrations/02.jpg (313.1KB), illustrations/03.jpg (302.1KB), illustrations/04.jpg (246.9KB), illustrations/05.jpg (336.9KB), illustrations/06.jpg (323.4KB), illustrations/07.jpg (325.9KB), illustrations/08.jpg (318.5KB), illustrations/09.jpg (300.6KB), illustrations/10.jpg (271.5KB), illustrations/11.jpg (304.2KB), illustrations/12.jpg (269.1KB), stickers-ins/ins01.webp (52.1KB), stickers-ins/ins02.webp (43.5KB), stickers-ins/ins03.webp (38.3KB), stickers-ins/ins04.webp (36.7KB), stickers-ins/ins05.webp (42.2KB), stickers-ins/ins06.webp (48.2KB), stickers-ins/ins07.webp (39.8KB), stickers-ins/ins08.webp (49.3KB), stickers-ins/ins09.webp (55.9KB), stickers-ins/ins10.webp (60.8KB), stickers-ins/ins11.webp (57.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+35: const MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+36: const HOL={'1-1':'元旦','2-6':'春节','2-14':'情人节','4-5':'清明','5-1':'劳动节','6-9':'端午','9-15':'中秋','10-1':'国庆','12-25':'圣诞'};
+37: function mkCanvas(){const c=document.createElement('canvas');c.width=CW;c.height=CH;return c}
+39: function paperBase(g){if(!PAPER){PAPER=document.createElement('canvas');PAPER.width=CW;PAPER.height=CH;const pg=PAPER.getContext('2d');
+43: function tex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+44: const RINGF=[.2,.29,.38,.62,.71,.8];
+49: function holes(g){RINGF.forEach(f=>{const y=f*CH,gr=g.createRadialGradient(37,y-3,3,40,y,21);gr.addColorStop(0,'#2e2a26');gr.addColorSto
+51: function drawIntro(){const g=cvIntro.getContext('2d');paperBase(g);holes(g);
+75: const NOTES=load('pn27-notes',{}),STK=load('pn27-stickers',[]);let CELLS=[];
+76: function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+77: function save(){try{localStorage.setItem('pn27-notes',JSON.stringify(NOTES));localStorage.setItem('pn27-stickers',JSON.stringify(STK))}c
+78: const HAND='"Kaiti SC","STKaiti","Bradley Hand","Marker Felt",cursive';
+79: function hand(g,txt,x,y,maxW,seed){g.save();g.fillStyle='#24324f';g.font=`30px ${HAND}`;
+82: function drawGrid(c,cols,isRight){const g=c.getContext('2d');paperBase(g);
+104: function crease(c,left,right){const g=c.getContext('2d');
+107: const illus={};
+108: function loadIllus(m){if(illus[m]!==undefined)return;illus[m]=null;const im=new Image();
+111: function drawAll(){CELLS=[];drawIntro();drawGrid(cvL,[0,1,2,3],false);drawGrid(cvR,[4,5,6],true);crease(cvIntro,false,true);crease(cvL,
+121: function sheet(front,back){const g=new THREE.Group();
+164: const CVW=W+0.9,CVH=H+0.8,CVT=0.12,SPINE=-0.55,COVZ=1.16,SPR=(COVZ+0.5)/2;
+172: function wobbleNormal(size,ridge,seed){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),id=g.c
+173:   const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,waves=[];
+183: const pocketShapes=(g,w,h)=>[()=>g.rect(w*.42,h*.03,w*.23,h*.94),()=>g.roundRect(w*.27,h*.56,w*.62,h*.5,[w*.2,w*.03,0,0]),()=>g.rect(w*
+186: const pvc={color:'#ffffff',transmission:1,ior:1.5,roughness:.06,attenuationColor:'#93703a',attenuationDistance:.25,specularIntensity:1,
+192: function rrPts(hw,hh,r,n=10){const pts=[];for(let a=0;a<4;a++){const cx=(a==0||a==3)?hw-r:-hw+r,cy=(a<2)?hh-r:-hh+r;
+195: function film(w,h,bulge,flipU){const g=new THREE.PlaneGeometry(w,h,64,88),pp=g.attributes.position,uv=g.attributes.uv,hw=w/2,hh=h/2;
+203: const loop=(pts,rad,seg=260)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true,'centripetal'),seg,rad,12,true);
+204: function shell(w,h,bulge,mat){const grp=new THREE.Group();
+244:   const wav=(x0,y0,x1,y1,amp,w,a,blur)=>{g.filter=`blur(${blur}px)`;g.strokeStyle=`rgba(255,246,228,${a})`;g.lineWidth=w;g.lineCap='rou
+253: const glareM=()=>new THREE.MeshBasicMaterial({map:glTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.2});
+261: function drawPrint(img){const g=printCv.getContext('2d'),w=printCv.width,h=printCv.height;g.clearRect(0,0,w,h);
+277: const mkShadow=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry((CVW-0.5)*256/188,(CVH-0.5)*256/188),new THREE.MeshBasicMaterial({ma
+300: const P=(x,y)=>[x*.03,-y*.03];
+324: const state={open:0,unf:0},cur={c:0,f:0,p2:0,p3:0};
+326: function setOpen(o){if(o){setUnf(1);return}if(writeMode)setWrite(false);state.open=0;state.unf=0;sync()}
+327: function setUnf(u){const was=state.open;state.unf=u;if(u)state.open=1;sync();setTimeout(()=>sfx('flip',.45),was?800:1700);setTimeout(()
+328: function sync(){sfx('flip',.5);b1.textContent=state.open?'合上':'打开封面';om+=state.open?1.5:-1.5}
+331: const FSEG=36,flipGeo=new THREE.PlaneGeometry(W,H,FSEG,1);flipGeo.translate(W/2,0,0);
+339: const pgM=(map,side)=>new THREE.MeshStandardMaterial({map,roughness:.95,envMapIntensity:.6,side});
+346: function updLeft(){const m=flip&&flip.to>flip.from?month-1:month,t=lsT(m);leftStack.visible=!!state.open&&cur.c>.97&&m>0;
+349: function bendFlip(a,curl){const p=flipGeo.attributes.position,pr=a/FA;for(let i=0;i<p.count;i++){const u=flipBase[i*3];
+352: function flipMonth(d){if(flip||!state.open||cur.c<.95)return;const nm=month+d;if(nm<0||nm>11)return;
+357: function stepFlip(dt){if(!flip)return;flip.t=Math.min(1,flip.t+dt/0.8);const e=flip.t<.5?2*flip.t*flip.t:1-Math.pow(-2*flip.t+2,2)/2;
+361: function setWrite(on){writeMode=on;clipGo(on);if(on&&!state.unf)setUnf(1);controls.enableRotate=controls.enablePan=!on;wmBtn.textConten
+372: function toast(msg,showBtn,ms){toastEl.querySelector('span').textContent=msg;document.getElementById('tbk').hidden=!showBtn;toastEl.hid
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 921 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: if(location.protocol==='file:')document.getElementById('filewarn').style.display='flex'
+--- [index.html <script #3>] (916 lines, skipped 0 minified lines) ---
+1: 
+2: import * as THREE from 'three';
+3: import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+4: import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+5: import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+6: 
+7: const W=10.5,H=14.8;               // A6 page in cm
+8: const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
+9: renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+10: renderer.setSize(innerWidth,innerHeight);
+11: renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+12: renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+13: document.body.appendChild(renderer.domElement);
+14: const scene=new THREE.Scene();scene.background=new THREE.Color('#e9e7e3');
+15: const pmrem=new THREE.PMREMGenerator(renderer);
+16: {const env=new RoomEnvironment();const sb=new THREE.MeshBasicMaterial({color:0xffffff});sb.color.multiplyScalar(6);
+17:  [[-3,6,6,8,1.2],[4,5,-6,1.2,9],[0,9,0,12,0.6],[-7,3,5,2.2,7],[6,7,5,5,1.6],[0,8.5,10,14,1.4],[-8.5,0,10,1.4,14]].forEach(([x,y,z,w,h])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),sb);m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)});
+18:  {const fm=new THREE.MeshBasicMaterial({color:0xffffff});fm.color.multiplyScalar(1.5);[[0,6,13,22,12],[-12,5,3,14,10],[12,5,3,14,10],[0,1.2,-9,20,2.4]].forEach(([x,y,z,w,h])=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm);f.position.set(x,y,z);f.lookAt(0,0,0);env.add(f)})}   // front fill + side 
+... [digest truncated at 8.2 KB]

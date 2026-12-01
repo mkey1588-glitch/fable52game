@@ -1,0 +1,112 @@
+=== CODE DIGEST: wukong-tiger-vanguard ===
+Files: 1163 | Total Bytes: 117522214 (114767.8 KB) | Lines: 199516 | Minified: false
+Engines: Three.js (186), WebAssembly, glTF / 3D Assets, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=23, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (4.2KB), __origin__/https:/www.anxiangsir.com/0021bd80-db17-443f-b532-713b20df666a (1.0KB), __origin__/https:/www.anxiangsir.com/00a277a3-5f45-4113-85bd-6dfe2fb1edce (0.9KB), __origin__/https:/www.anxiangsir.com/012a07f5-f97b-4f19-8bb7-a6fe1e17ad3e (0.7KB), __origin__/https:/www.anxiangsir.com/014ec514-1b4a-4c08-ae36-72769557207a (1.5KB), __origin__/https:/www.anxiangsir.com/018dfce9-cbbf-470e-a328-4d61e7af2dcc (328.3KB), __origin__/https:/www.anxiangsir.com/019eec10-6378-4d01-bf72-600ad3227f4e (4.5KB), __origin__/https:/www.anxiangsir.com/022d933c-09a6-4ba4-8750-060a9406c8fc (0.7KB), __origin__/https:/www.anxiangsir.com/02802a33-05fc-4f71-8fe7-78e79aa6620a (0.9KB), __origin__/https:/www.anxiangsir.com/02a5cc25-f602-4760-8d26-cfd79cd32196 (2.3KB), __origin__/https:/www.anxiangsir.com/02b22d4f-9549-466e-bf79-ee5106e8f7f1 (6.5KB), __origin__/https:/www.anxiangsir.com/03543ee7-0baa-420f-adbc-2ff66e17eb3a (1.2KB), __origin__/https:/www.anxiangsir.com/0359bf0a-7656-497f-99ee-51ef1acfdb02 (1.3KB), __origin__/https:/www.anxiangsir.com/03827a3c-2124-462b-9ced-917545660e54 (0.7KB), __origin__/https:/www.anxiangsir.com/03b0d061-a9ff-42eb-ad7c-ae969cdd433a (0.4KB), __origin__/https:/www.anxiangsir.com/047da84e-4047-4713-a17a-600892f9a31e (1.2KB), __origin__/https:/www.anxiangsir.com/0480161f-1202-4847-aea6-856891b77aaf (1.6KB), __origin__/https:/www.anxiangsir.com/04b6e5fc-f89e-420e-9c8f-5d284b52b9c3 (1.1KB), __origin__/https:/www.anxiangsir.com/050046e9-0533-4dd1-9d97-780ece7e2ed6 (0.7KB), __origin__/https:/www.anxiangsir.com/05bc0f4b-daf2-4312-a8e0-69c5e1065a12 (6.6KB), __origin__/https:/www.anxiangsir.com/05fe0c12-bca4-4985-b1bf-b381ae7ffc98 (185.1KB), __origin__/https:/www.anxiangsir.com/0679589c-df13-473e-a87c-edf7b705f817 (101.9KB), __origin__/https:/www.anxiangsir.com/06b7325c-3f1b-4509-800d-cc375b51227e (92.2KB), __origin__/https:/www.anxiangsir.com/06d76db0-69f6-4663-b6e5-9c78306f6279 (1.4KB), __origin__/https:/www.anxiangsir.com/06f6e4ff-245c-4905-8e58-9903e8caeb25 (176.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: export const ASSETS = {
+39: const LABELS = {
+52: export async function hasServerAssets() {
+60: export function useLocalFolder(fileList) {
+85: export async function fetchAsset(path) {
+92: async function fetchBytes(url, onProgress) {
+113: const WKC1 = 0x31434b57; // "WKC1": compact collision.bin written by extract/optimize (collision.mjs)
+120: export function parseCollision(bytes) {
+144: export async function loadAll(onProgress) {
+147:   const report = (cur) => {
+162:   const asJson = (b) => JSON.parse(new TextDecoder().decode(b));
+163:   const asGltf = (b, url) => loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), url.replace(/[^/]+$/, ""));
+187: function createGltfLoader() {
+13: const DIR = "assets/audio/";
+14: const DECODE_RATE = 32000;   // Opus SFX are band-limited well below 16 kHz at 32 kb/s
+15: const MAX_VOICES = 40;
+18: const MAKEUP = 2.5;
+19: const LATE = 0.15;           // a sound whose buffer decodes later than this after its notify is dropped
+23: function deepFind(o, key) {
+31: function curveGain(pts, d) {
+41: export class GameAudio {
+140:     const entry = { t: +this.game.simTime.toFixed(3), name, who, v: k, ...(c && { clip: c.name, clipTime: +c.time.toFixed(3) }) };
+177:     const voice = { name, e, src, g, pan, at, fixed };
+9: const DEG = Math.PI / 180;
+11: const randRange = (a, b) => a + Math.random() * (b - a);
+12: const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+13: const cmp = (op, a, b) => op === "<=" ? a <= b : op === "<" ? a < b : op === ">=" ? a >= b : op === ">" ? a > b : op === "==" ? a === b 
+16: const IDLE = "AS_HFM_Hu_Stone_Bstd_01";
+17: const LOCO_FREE = ["Hu_stone_01_MMF_shexing", "Hu_stone_01_MMF_yuan", "Hu_stone_01_MMF_yuannishizheng", "Hu_stone_01_MMF_zhefanpao", "Hu
+18: const LOCO_LOCK = ["Hu_stone_01_MMS_lingxing", "Hu_stone_01_MMS_mizi", "Hu_stone_01_MMS_shexing", "Hu_stone_01_MMS_yuan", "Hu_stone_01_M
+20: const BUFF_STONE = "202202";         // ImmueDamage + BounceAttack (铜头铁臂)
+21: const STONE_STATELIB = ["2022061", "202220"];
+22: const BUFF_INVISIBLE = "202212";     // WindWalk: hidden + pass-through
+23: const BUFF_CANT_LOCK = "202203";
+25: export class Boss {
+409:     const test = (c) => {
+536:     const out = { damage: res.damage, crit: res.crit };
+618: function findService(node, type) {
+625: function sectorOf(a) {
+633: class ComboTask {
+747: function weightedLength(lw) {
+755: class EqsMoveTask {
+776:     const norm = (k) => { const v = pts.map((x) => x[k]); const lo = Math.min(...v), hi = Math.max(...v); return (x) => hi > lo ? (x[k]
+9: const PROBE = 0.35; // m: radius of the ray disc, so the near-plane corners do not cut into walls and ledges
+10: const PROBES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2066 readable lines]
+--- [index.html <script #1>] (11 lines, skipped 0 minified lines) ---
+1: 
+2: {
+3:   "imports": {
+4:     "three": "./vendor/three/build/three.module.js",
+5:     "three/addons/": "./vendor/three/examples/jsm/",
+6:     "three/webgpu": "./vendor/three/build/three.webgpu.js",
+7:     "three/tsl": "./vendor/three/build/three.tsl.js",
+8:     "three-mesh-bvh": "./vendor/three-mesh-bvh/src/index.js"
+9:   }
+10: }
+11: 
+--- [src/assets.js] (190 lines, skipped 0 minified lines) ---
+1: // Contract asset loading with byte-level progress. Assets come over HTTP (bun server.js serves web/assets) or, when
+2: // the host has none (the public Pages build ships no game files), from a folder the player picks on their own machine.
+3: import * as THREE from "three";
+4: import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+5: import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+6: 
+7: /** Contract files: key -> path under web/. Parsed by extension (.glb -> glTF, .json -> object, else bytes) into
+8:  * loadAll().files[key]. Skill modules add their bundles here (+ a LABELS entry) and read them from game.assets.files. */
+9: export const ASSETS = {
+10:   arenaJson: "assets/arena/arena.json",
+11:   arenaGlb: "assets/arena/arena.glb",
+12:   collision: "assets/arena/collision.bin",
+13:   tigerGlb: "assets/tiger/tiger.glb",
+14:   tigerAnims: "assets/tiger/tiger.anims.json",
+15:   stoneDecoyGlb: "assets/tiger/stone_decoy.glb",
+16:   playerGlb: "assets/player/wukong.glb",
+17:   playerAnims: "assets/player/wukong.anims.json",
+18:   tigerData: "assets/data/tiger.json",
+19:   playerData: "assets/data/player.json",
+20:   vfx: "assets/vfx/vfx.json",
+21:   spellsGlb: "assets/player/spells.glb",
+22:   spellsAnims: "assets/player/spells.anims.json",
+23:   spellsData: "assets/data/spells.json",
+24:   audio: "assets/audio/audio.json",
+25:   stancesGlb: "assets/player/stances.glb",
+26:   stancesAnims: "assets/player/stances.anims.json",
+27:   stancesData: "assets/data/stances.json",
+28:   bianhuaGlb: "assets/player/bianhua.glb",
+29:   bianhuaAnims: "assets/player/bianhua.anims.json",
+30:   bianhuaData: "assets/data/bianhua.json",
+31:   langGlb: "assets/transform/gycy_lang.glb",
+32:   langAnims: "assets/transform/gycy_lang.anims.json",
+33:   sheGlb: "assets/spirit/gycy_she.glb",
+34:   sheAnims: "assets/spirit/gycy_she.anims.json",
+35:   snakeGlb: "assets/spirit/gycy_shebang.glb",
+36:   snakeAnims: "assets/spirit/gycy_shebang.anims.json",
+37: };
+38: 
+39: const LABELS = {
+40:   arenaJson: "场景信息", arenaGlb: "卧虎寺", collision: "碰撞", tigerGlb: "虎先锋", tigerAnims: "虎先锋动作", stoneDecoyGlb: "石像分身",
+41:   playerGlb: "天命人", playerAnims: "天命人动作", tigerData: "虎先锋数值", playerData: "天命人数值", vfx: "特效",
+42:   spellsGlb: "法术动作", spellsAnims: "法术动作表", spellsData: "法术数值", audio: "音效",
+43:   stancesGlb: "棍法动作", stancesAnims: "棍法动作表", st
+... [digest truncated at 8.2 KB]

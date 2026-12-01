@@ -1,0 +1,54 @@
+{
+  "slug": "windblown-walk-a-girl-through-eight-worlds",
+  "title": "Windblown: walk a girl through eight worlds",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "PlayCanvas",
+    "Gaussian Splatting",
+    "WebGL",
+    "WebAssembly",
+    "glTF / 3D Assets"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "单图生成的高斯泼溅光影惊艳，惜本地镜像缺失后续七个世界与动作资源。",
+  "codeReview": {
+    "architecture": "项目共 12 个文件（约 13.3MB），打包主脚本 explore-Bm0e-302.js（1.77MB）基于 PlayCanvas 引擎与 Web Worker 二进制高斯泼溅管线（binary-gsplat-worker-DzgF2txD.js），以 WebGL 后端驱动（hT.create 配置 maxPixelRatio 上限为 2）。人物 characters/girl_F.vsplat 与场景 scenes/dining.sog 分别配合 height.json 高度场及 obst.json 障碍网格进行地面贴合与碰撞，并定义了 dining、pasture、courtyard、bridge、interior、greenhouse、orchard、lighthouse 八个世界。",
+    "strengths": [
+      "前沿 3D 表现技术：将单图生成的 .sog 场景高斯泼溅与可动 .vsplat 角色高斯泼溅结合，搭配 standing_idle.glb / walking.glb 骨骼驱动，实现了真实感极强的光照融合。",
+      "移动端与触控适配意识良好：具备像素比上限钳位、#src 原图对照缩放卡片以及针对 pointer: coarse 设备自动切换触控操作提示的逻辑。"
+    ],
+    "issues": [
+      "本地资源镜像严重残缺：除首关 dining（The Green Room）外，后续世界（如 pasture.sog/.height.json/.obst.json）、4 套过门特技动作（ZLJ_1r、XGL_2r、XCW_3r、ZDR_4r 的 .glb 与 .track.json）及参考原图 originals/dining.jpg 均报 404（共 12 条），并引发 JSON 解析 pageError（Unexpected token 'N'）。",
+      "基础健壮性与声景空白：全作未集成 Web Audio 音效或环境声（hasAudioApi 为 false），且静态分析缺少窗口 resize 与页面后台暂停机制，GPU 资源 disposeCount 为 0。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩帧率达 61 FPS，像素变化率 62.08%，首关可流畅交互，但因缺失第二关、过门动作及原图资源产生 12 个 404 与 1 条未捕获 JSON 解析异常。",
+    "visualAndHud": "01_initial.png 与 02_active.png 高度还原油画般的“The Green Room”窗边午后光影，飘动白纱、木地板阳光投影与女孩卷发针织衫细节柔和自然；居中标题随交互平滑淡出，底部衬线体操作提示（WASD to walk · Drag to look · Space at a portal）典雅清晰，但右上角原图展示框因 originals/dining.jpg 404 出现破损图标。",
+    "gameplayAndFeel": "首关室内第三人称行走与拖拽环视响应灵敏，然而本作核心卖点“用俯冲/跳跃/侧手翻穿过传送门遍历八个世界”在本地因后续场景与动作资产 404 而无法兑现，整体体验止步于单房间漫步。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 8 个世界的 .sog/.height.json/.obst.json 资产、4 套过门特技动画（ZLJ_1r 等）及各关 originals/*.jpg 参考原图，或为缺失资源增加优雅降级提示与错误捕获。",
+      "补充 window.resize 与 visibilitychange 暂停逻辑，避免切屏空转与视口拉伸。"
+    ],
+    "midTermP1": [
+      "引入 Web Audio API 为每个世界配制轻量化环境音（室内木屋微风、牧场鸟鸣、海边灯塔海浪等）与脚步/传送门转场音效。",
+      "增加世界快速直达目录或已完成世界进度条，方便玩家回访已解锁场景。"
+    ],
+    "longTermP2": [
+      "实现跨世界流式预加载与上一场景 .sog/.vsplat 显存及时 dispose 释放机制，防止连续穿越多世界后内存溢出。"
+    ]
+  }
+}

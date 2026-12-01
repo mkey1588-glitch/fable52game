@@ -1,0 +1,91 @@
+=== CODE DIGEST: makinamon-pulso ===
+Files: 18 | Total Bytes: 928967 (907.2 KB) | Lines: 7242 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (7.8KB), assets/icono-180.png (30.8KB), assets/icono-192.png (35.4KB), assets/mons.png (93.1KB), js/art.js (88.6KB), js/ataques.js (197.4KB), js/audio.js (74.0KB), js/battle.js (62.8KB), js/data.js (38.0KB), js/engine.js (20.0KB), js/main.js (3.0KB), js/mochila.js (12.5KB), js/movil.js (4.8KB), js/poste.js (23.5KB), js/ui.js (44.3KB), js/vinculo.js (15.3KB), js/world.js (155.7KB), manifest.webmanifest (0.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const PAL = {
+7: const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+8: const P = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+10: const mix = (a, b, k) => { const A = hex2(a), Bc = hex2(b); return '#' + A.map((v, i) => Math.round(v + (Bc[i] - v) * k).toString(16).pa
+11: const dark = (c, k = .3) => mix(c, '#182040', k), lite = (c, k = .3) => mix(c, '#fffbe0', k);
+12: const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+13: const bay = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+14: const hsh = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+15: function vnoise(x, y, s = 0) { const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); 
+17: function gradV(c, x, y, w, h, stops) { for (let j = 0; j < h; j++) { const t = j / Math.max(1, h - 1) * (stops.length - 1), i = Math.min
+18: function ell(c, cx, cy, rx, ry, col) { c.fillStyle = col; for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(Math.
+21: const MON = {}; let MONIMG = null;
+22: function tintOf(src, col) { const [c, x] = mk(src.width, src.height); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; 
+23: function cutMons() {
+26:     const cut = (sx, sy, w, h) => { const [c, x] = mk(w, h); x.drawImage(MONIMG, sx, sy, w, h, 0, 0, w, h); return c; };
+36: function drawMon(sp, view, cx, by, o = {}) {
+45: function tintC(m, view, col) { const k = view + col; return m[k] || (m[k] = tintOf(m[view], col)); }
+48: const STYLES = {
+59: const CHARS = {};
+60: function makeChar(st) {
+64:     const r = (x0, y0, x1, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (y >= 0 && y < 16 && x >= 0 && 
+105:     const at = (x, y) => (m[y] || [])[x] || '.', base = ch => ch === 'k' ? '#1c1c2c' : ch === 'r' ? mix(st.s, '#f07070', .45) : st[ch];
+127: const WALK = [0, 1, 0, 2];
+128: function drawChar(style, dir, step, x, y, breath) {
+136: function drawCelda(c, x, y, leds = 0, col = '#58e890') {
+144: const TILE = {};
+145: function makeTiles() {
+174: function tallTile(c, x, y, front, lean = 0) {
+178:     const px = (dx, dy, col) => { const X = cx + dx + (dy <= -3 ? lean : 0); if (X >= 0 && X < 16) P(c, x + X, y + cy + dy, col); };
+186: const SOLID = '#~=SXBRCTbpkKol', isPath = ch => ch === ':';
+187: const TREE_LUMPS = [[8, -4, 6.6], [3.5, 1.5, 5.6], [12.5, 1.5, 5.6], [8, 4, 6.8], [5, -1.5, 5], [11.2, -1.2, 5.2]];
+188: function paintTree(c, f, X, Y, r) {
+209: function buildMap(def) {
+212:   const M = { def, w, h, bg, fg, rows, at, lights: [], cables: [], blink: [], shadows: [] };
+234:         const d = () => 1 + (r() < .45 ? 1 : 0);
+307: function paintGround(c, ch, X, Y, nb, r) {
+334: const OBJ = {
+388:     const d = (x, y, w, h, col) => { R(c, x, y, w, h, col); R(f, x, y, w, Math.min(h, Math.max(0, Y + 2 - y)), col); };
+406:     const d = (x, y, w, h, col) => { R(c, x, y, w, h, col); R(f, x, y, w, Math.min(h, Math.max(0, Y - y)), col); };
+430: function drawCrate(x, y) { g.fillStyle = 'rgba(24,56,72,.3)'; g.fillRect(x + 4, y + 14, 11, 2); R(g, x + 3, y + 5, 10, 10, '#1c1c2c'); 
+433: function paintTaller(c, f, M) {
+489: const both = (c, f, Y0) => (x, y, w, h, col) => { R(c, x, y, w, h, col); if (y < Y0) R(f, x, y, w, Math.min(h, Y0 - y), col); };
+490: const bothP = (c, f, Y0) => (x, y, col) => { P(c, x, y, col); if (y < Y0) P(f, x, y, col); };
+548:     const L = (x0, y0, x1, y1, col, col2) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) {
+577: function paintCentral(c, f, M) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4808 readable lines]
+--- [index.html <script #1>] (4 lines, skipped 0 minified lines) ---
+1: 
+2: // siempre la última versión: cada archivo con una marca nueva, así el navegador no tira de copias viejas
+3: window.V = Date.now(); for (const f of ['engine', 'audio', 'data', 'art', 'ui', 'mochila', 'world', 'battle', 'vinculo', 'ataques', 'poste', 'movil', 'main']) document.write(`<script src="js/${f}.js?v=${V}"><\/script>`);
+4: 
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+--- [js/art.js] (907 lines, skipped 0 minified lines) ---
+1: 'use strict';
+2: // ───────── arte por código: criaturas horneadas, personajes, terreno con volumen, edificios ─────────
+3: const PAL = {
+4:   g0: '#9cdc6c', g1: '#74c458', g2: '#48a048', g3: '#2a6c3c', gh: '#c4f094', gl: '#aae678', gd: '#8cd062', p0: '#f6e4b0', p1: '#e0c488', p2: '#b89460', pl: '#fcf0c8',
+5:   w0: '#5aa8f0', w1: '#9cd4f8', w2: '#3c80d8', wh: '#e8f8ff', t0: '#8cd860', t1: '#50b04c', t2: '#2c8040', t3: '#1c5434', th: '#b8ee7c', tk: '#143c2c', tr: '#946238', trd: '#5e3c26',
+6: };
+7: const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+8: const P = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+9: const hex2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+10: const mix = (a, b, k) => { const A = hex2(a), Bc = hex2(b); return '#' + A.map((v, i) => Math.round(v + (Bc[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+11: const dark = (c, k = .3) => mix(c, '#182040', k), lite = (c, k = .3) => mix(c, '#fffbe0', k);
+12: const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+13: const bay = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+14: const hsh = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+15: function vnoise(x, y, s = 0) { const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); const a = hsh(ix, iy, s), b = hsh(ix + 1, iy, s), c = hsh(ix, iy + 1, s), d = hsh(ix + 1, iy + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
+16: // degradado vertical tramado entre varias paradas
+17: function gradV(c, x, y, w, h, stops) { for (let j = 0; j < h; j++) { const t = j / Math.max(1, h - 1) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(t)), fr = t - i; for (let k = 0; k < w; k++) P(c, x + k, y + j, fr > bay(x + k, y + j) ? stops[i + 1] : stops[i]); } }
+18: function ell(c, cx, cy, rx, ry, col) { c.fillStyle = col; for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry + .01)))); c.fillRect(cx - w, cy + dy, w * 2, 1); } }
+19: 
+20: // ── criaturas ──
+21: const MON = {}; let MONIMG = null;
+22: function tintOf(src, col) { const [c, x] = mk(src.width, src.height); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; }
+23: function cutMons() {
+24:   for (const id in SPECIES) {
+25:     const r = SPECIES[id].row, o = {};
+26:     const cut = (sx, sy, w, h) => { const [c, x] = mk(w, h); x.drawImage(MONIMG, sx, sy, w, h, 0, 0, w, h); return c; };
+27:     o.f0 = cut(0, r * 56, 56, 56); o.f1 = cut(56, r * 56, 56, 56); o.back = cut(112, r * 56, 56, 56); o.icon = cut(168, r * 56, 24, 24); o.ow = cut(200, r * 56 + 32, 16, 1
+... [digest truncated at 8.2 KB]

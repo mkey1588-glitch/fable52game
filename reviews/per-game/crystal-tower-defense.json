@@ -1,0 +1,53 @@
+{
+  "slug": "crystal-tower-defense",
+  "title": "晶塔守卫",
+  "categories": [
+    "策略",
+    "塔防"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.5,
+    "codeQuality": 8.0,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "塔防源码与着色特效极强，但相对路径导入映射在本地环境全部 404 致黑屏。",
+  "codeReview": {
+    "architecture": "源码未混淆，共 57 个文件、1,291,975 字节、4,972 行，核心集中在 2,156 行的 game.js 与 111 行的 index.html，并附带 Three.js 后处理模块与 42 条预生成中文语音（voice/v00.mp3–v41.mp3）。渲染端采用 EffectComposer + RenderPass + UnrealBloomPass + 自定义 ShaderPass（lens），基于 DepthTexture 计算屏幕空间环境光遮蔽（aoAt）、移轴微缩景深、色散与冲击波折射；逻辑与表现层通过 InstancedMesh（put() 统一合批）及 2000+ 粒子环形缓冲区管理 9 种三阶觉醒塔、13 种敌人（含护盾、虚空相位、飞行与分裂怪）、4 张主题地图及 6 个带斜切动画的大招，音频侧配备 DynamicsCompressorNode 压限、卷积混响、五声音阶连斩音效、持续激光嗡鸣（laserHum）与 MP3/speechSynthesis 双通道语音播报。",
+    "strengths": [
+      "全链路源码工程水准极高：不仅手写了带深度遮蔽与移轴滤镜的定制后处理着色器，还将怪物、子弹、激光、法阵与血条全部纳入 InstancedMesh 与固定池复用，配合 dtClamp、DPR 钳位（上限 2）、resize 监听与 hudCache 差量 DOM 刷新，展现出成熟的 WebGL 性能优化意识。",
+      "玩法与视听系统配置饱满：4 张原创主题地形（翠谷、霜原、熔岩裂谷、虚空圣所）各配独立调色盘与天气粒子，Web Audio 自带压缩器防止多技能叠加破音，设计了贴心的 window.__echo 自动化调试钩子。"
+    ],
+    "issues": [
+      "致命的外部相对路径依赖：index.html 中的 importmap 声明 'three': '../vendor/three/build/three.module.js'，虽然镜像已将文件抓取到 __origin__/everyday-game/vendor/...，但独立部署在 /games/crystal-tower-defense/ 时会向 /games/vendor/three/... 请求并全部 404，致使 game.js 彻底无法启动。",
+      "生命周期与移动端细节尚有短板：静态检测确认 hasVisibilityPause 为 false 且 hasTouchSupport 为 false；源码中技能提示依赖桌面端 CSS :hover，陨星坠/流光剑阵依赖鼠标悬停落点且无专门的多指拖拽或触屏施法确认交互；此外 sync() 每帧调用 bolts.filter 存在小额数组分配。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态为 playable_with_warnings，页面空跑帧率 62 FPS，但 canvasCount 为 0、nonBlankPct 仅 0.53%、pixelDiffPct 为 0%。网络日志记录 7 组来自 /games/vendor/three/... 的 404 与 ERR_ABORTED 错误，核心模块 game.js 未能执行初始化。",
+    "visualAndHud": "01_initial.png 与 02_active.png 两张实测截图高度一致，整个画面呈纯黑底色，仅左上角渲染出一条来自 index.html 静态 DOM 的圆角「‹ 游戏厅」返回按钮；源码中设计的选关星级卡片、发光晶塔与 3D 沙盘均未在本地成功出图。",
+    "gameplayAndFeel": "从源码审阅可见其具备极完整的「建塔—升星觉醒—提前开波赚金—六大招清场」高爽感塔防循环，键盘快捷键（1–9、Q/W/E/R/T/G、U/X、空格/F/P/M）效率极高；但在当前本地运行环境下因依赖路径 404 完全无法进入选关与战斗，跨环境独立运行鲁棒性不足。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即修复 index.html 的 importmap 路径，将 Three.js 与 postprocessing 依赖迁入游戏自身目录（如 ./vendor/three/）或使用 Vite/esbuild 打成自包含模块包，彻底消除跨路径部署 404。",
+      "补充 document visibilitychange 监听，在玩家切出标签页时自动进入暂停状态并静音，同时把 sync() 中的每帧 bolts.filter 改为原地压缩复写。"
+    ],
+    "midTermP1": [
+      "优化移动端触屏体验：增加触屏双步施法（点击大招后再点地面目标点释放陨星坠与流光剑阵），并将仅桌面端可见的 .tw:hover 塔属性气泡改为长按或选中高亮显示。",
+      "将 innerHTML 拼装的塔信息浮层改为预创建静态 DOM 元素更新文本，进一步降低频繁刷新的 GC 与解析开销。"
+    ],
+    "longTermP2": [
+      "在四张战役关卡全通后开放「无尽试炼模式」与随机词缀挑战，结合已有 window.__echo 架构开放波次与地图 JSON 导入导出工坊。"
+    ]
+  }
+}

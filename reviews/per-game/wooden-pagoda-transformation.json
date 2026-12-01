@@ -1,0 +1,46 @@
+{
+  "slug": "wooden-pagoda-transformation",
+  "title": "Wooden Pagoda Transformation",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": ["HTML5", "Web Audio API"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Claude Artifact 鉴权门控阻断无法离线运行，本地仅捕获 404 报错页面，核心变身与音频体验不可见。",
+  "codeReview": {
+    "architecture": "作品托管于 claude.ai/artifact，介绍称以 3357 个构件组装五层木塔并变身为斗笠女侠，且配乐由代码实时合成；然而镜像阶段被 Cloudflare 与跨域 iframe 鉴权拦截，code-digest 确认本地无可用源码（staticAnalysis.fileCount=0）。",
+    "strengths": [
+      "概念设定具备鲜明的程序化造型与实时音频合成（代码现算配乐）结合特色。",
+      "保留了原始提示词标记（hasPrompt=true），具备重新生成与迁移的基础条件。"
+    ],
+    "issues": [
+      "依赖 claudeusercontent.com 私有帧接口（/api/frame/*），离线环境下无法加载核心脚本与 3D 构件逻辑。",
+      "本地回放产生 CSP frame-ancestors 违规错误与 6 处 404 请求，静态分析无法提取任何引擎或生命周期指标。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 blocked_antibot，实测帧率 0 FPS，isBlank 为 true，pixelDiffPct 为 2.39%；本地服务返回 6 个 404 及两条控制台错误，应用未启动。",
+    "visualAndHud": "01_initial.png 显示标准的 Claude“Page not found”错误界面，02_active.png 为白底黑字“Not found”；既无木塔三维造型，也无拖拽或点击变身界面。",
+    "gameplayAndFeel": "由于被反爬与登录帧门控阻断，拖拽视角、点击触发 3357 构件重组变身以及程序化配乐均无法实测体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Artifact 内容迁移为无鉴权依赖的独立静态 HTML 文件，彻底移除对 /api/frame 与 /cdn-cgi 的请求。",
+      "补齐本地镜像后重新校验 Web Audio 解锁（首次点击触发 AudioContext.resume）与动画性能。"
+    ],
+    "midTermP1": [
+      "针对 3357 个构件的变形过渡，检查是否采用 InstancedMesh 或合并几何体以降低 Draw Call 压力。",
+      "在画面角落补充“拖拽旋转 / 点击变身 / 静音开关”轻量 HUD 引导。"
+    ],
+    "longTermP2": [
+      "开放变形阶段进度条与视角预设（塔形态/剑客形态特写），增强展示与传播性。",
+      "增加 WebGL 上下文丢失恢复与 reduced-motion 降级过渡方案。"
+    ]
+  }
+}

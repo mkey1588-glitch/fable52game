@@ -1,0 +1,52 @@
+{
+  "slug": "origami-helper",
+  "title": "Origami Helper",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "CSS",
+    "SVG",
+    "WebM Video"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.0,
+    "codeQuality": 7.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "日式和纸美学精良的折纸落地展示页，但核心 /app/ 3D 编辑器未随站镜像。",
+  "codeReview": {
+    "architecture": "镜像共包含 115 个文件（总计 8,923,084 字节，877 行，静态分析标记 isMinified=true）。目录结构显示本地仅镜像了主页 index.html（92.2 KB）、多分辨率 WebP 缩略图（覆盖千纸鹤、手里剑、纸飞机、枡盒、武士头盔等 31 款折纸模型）、麻叶纹 SVG 背景 img/asanoha.svg、主视觉 WebM 视频 img/hero/hero-9ebbd34bca.webm（245.7 KB）以及两段辅助脚本：__origin__/js/hero-CR6ctzSM.js（使用 IntersectionObserver 按视口自动启停视频，并尊重 prefers-reduced-motion 与 navigator.connection.saveData）和 __origin__/js/track-c1099065.js（校验 DNT/GPC 后通过 navigator.sendBeacon('/api/ev') 上报无 Cookie 的点击与滚动深度）。核心交互折纸应用位于外链路由 /app/（https://origamihelper.com/app/），未包含在本次离线镜像包中。",
+    "strengths": [
+      "媒体与性能工程细节克制扎实：hero-CR6ctzSM.js 按需挂载 <video> 的 data-src 并在离屏或省流量/减弱动画模式下自动暂停；所有模型卡片均提供 320/640/960 规格 WebP 资源。",
+      "隐私合规意识出色：track-c1099065.js 严格避免采集坐标与设备指纹，支持多语言（ja/en/zh-Hans/zh-Hant/ko/fr/es）结构化元数据与无障碍跳转链接。"
+    ],
+    "issues": [
+      "离线镜像仅覆盖营销落地页 index.html，而真正承载“任意角度 3D 分步折纸与 AR 预览”的 /app/ 子应用未能同步到本地目录，导致本地环境下“Play on the web”无法直接进入 3D 折叠体验。",
+      "静态分析显示无本地触控事件绑定（hasTouchSupport=false）、无 resize 处理（hasResizeHandler=false），且未内置 Web Audio 折纸音效。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 63 FPS，pixelDiffPct 达 51.47%，nonBlankPct 100%，控制台错误、页面异常与本地 404 均为 0；画面变化主要来自页面下滑滚动与展示视频播放，未进入独立 3D 折纸画布。",
+    "visualAndHud": "01_initial.png 展示温润和纸米白底色搭配朱红折纸千纸鹤主视觉，“ORIGAMI HELPER”品牌标识、语言切换与醒目的红色“Play on the web”按钮层次分明；02_active.png 下滑后展示 Ninja Star、Dart Paper Airplane、Masu Box、Heart、Samurai Helmet、Yakko-san、Penguin、Water Balloon Yo-yo 等精细模型缩略图卡片，中间以斜向折痕虚线自然分隔“Watch the video”演示区，美术品控与排版极具日系工艺美感。",
+    "gameplayAndFeel": "作为产品展示落地页，浏览流畅度、图文导览与视觉吸引力俱佳；但就“3D 折纸教学工具”的实操交互而言，由于核心 /app/ 模块未镜像到本地，试玩阶段无法体验鼠标拖拽旋转纸张、步进折叠动画或山折/谷折提示，工具实用性在当前镜像中大幅受限。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 https://origamihelper.com/app/ 及其关联的 3D 折叠网格/动画脚本完整打包进离线镜像，使“Play on the web”可在本地无缝启动 3D 折纸工作台。",
+      "在模型详情卡片点击时提供内嵌 3D 预览弹窗或自动路由至本地对应模型教程步骤。"
+    ],
+    "midTermP1": [
+      "在 3D 折纸界面强化步骤时间轴、关键帧慢放、正反双色纸面材质切换与山折/谷折虚线指示，降低初学者理解门槛。",
+      "完善触屏双指缩放与单指旋转手势兼容，并为折纸动作添加轻量纸张摩擦音效。"
+    ],
+    "longTermP2": [
+      "支持 WebXR/AR 桌面投影引导叠纸，并开放 FOLD 标准格式或自定义折纸步骤编辑器供用户创作分享。"
+    ]
+  }
+}

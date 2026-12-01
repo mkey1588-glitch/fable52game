@@ -1,0 +1,46 @@
+{
+  "slug": "bay-area-through-time",
+  "title": "Bay Area Through Time",
+  "categories": ["world3d", "explore"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["deck.gl", "MapLibre GL", "WebGL", "Web Workers", "Canvas 2D"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "以地理空间数据与自定义着色器演绎湾区 250 年变迁，视觉考究但外围瓦片缺失且帧率偏低。",
+  "codeReview": {
+    "architecture": "项目共 151 个文件（约 44.8 MB），由 Vite 打包，核心逻辑集中在 `assets/index-Cjo4IMuH.js`（8,635 行，内置 MapLibre GL 与 deck.gl 渲染管线）并搭配 3 个后台 Web Worker（`assets/buildings-worker-pwN_Q9rd.js` 与 `assets/terrain-worker-CmiV6kzN.js`）异步解压 `.bin.gz` 二进制空间瓦片。`BuildingLayer` 继承并注入定制 GLSL 着色器，利用 `vBuild` 控制建筑自下而上生长（木构/钢架脚手架到外墙覆层过渡），并用 `vFire` 实现 1906 年火灾期间墙体焦黑与屋顶火焰闪烁；`TrainLayer` 基于实例化渲染与纹理查找表驱动历史轨道交通；另有 `golden_gate_bridge`、`transamerica_pyramid`、`salesforce_tower`、`oracle_park`、`painted_ladies` 等大量纯代码程序化地标模型构建器。",
+    "strengths": [
+      "极佳的时空可视化工程设计：用 GPU 着色器驱动建筑施工演进、火灾损毁及空间四叉树分块裁剪（`ox()` 按时间跨度与视口包围盒过滤区块）",
+      "多线程 Worker 解压二进制列式数据（`buildings-worker` / `terrain-worker`）配合 `Cormorant Garamond` 与 `EB Garamond` 本地字体，还原出纸质历史地图集质感"
+    ],
+    "issues": [
+      "外围区域瓦片镜像不完整：`local404s` 记录 21 个 `.bin.gz` 请求返回 404（包括 `tiles/terrain/12/653/1583.bin.gz`、`data/region-buildings/13/1313/3161.bin.gz` 与 `data/region-streets/12/655/1580.bin.gz`），持续触发控制台 Error",
+      "本地实测帧率仅 18 fps，渲染负载较重，且静态分析显示缺少 `dtClamp`、`dprClamp` 与 `visibilityPause`，主包代码已压缩且缺乏音效"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 `playable_with_warnings`，可正常加载并推动时间轴演化（`pixelDiffPct: 52.97`），但平均帧率仅 `18 fps`，且在视野缩放与推进年份时产生 21 条地形/建筑/街道瓦片 404 请求与对应控制台报错（无 `pageErrors`）。",
+    "visualAndHud": "对比 `01_initial.png`（1848）与 `02_active.png`（1857），旧金山半岛与海湾地形、植被着色及地形晕渲表现细腻，`Cormorant Garamond` 衬线地名标注（如 `San Francisco`、`Twin Peaks`、`Alcatraz Island`）清晰优雅；右上角 `POPULATION` 从 `812`（`San Francisco`）跳升至 `97,886`（`Bay Area (10 counties)`），同时市区迅速长出细密街网与建筑体块。底部时间滑块配红色历史事件刻度线、`Story` 导览按钮与 `6 yr/s` 倍速选择器排版克制、对比度良好。",
+    "gameplayAndFeel": "玩法围绕 1769–2026 年时间轴推演、倍速播放、事件节点跳转与 `Story` 导览展开，能直观对比淘金热、1906 地震大火、桥梁与摩天楼落成等城市脉冲；但 18 fps 的流畅度使拖拽平移和连续缩放在局部密集建筑区略显迟滞。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的外围地形、建筑与街道 `.bin.gz` 瓦片包，或为 404 瓦片返回空占位缓存以避免反复重试与控制台报错刷屏",
+      "在初始化阶段加入设备性能探测与 DPR 上限钳制（如最大 `1.5`），对高密度建筑区块启用更激进的屏幕空间细节剔除，将帧率提升至 30+ fps"
+    ],
+    "midTermP1": [
+      "增加 `visibilitychange` 页面失焦暂停逻辑与平滑时间插值，避免切出标签页后时间轴异常跳变",
+      "为 `Story` 导览模式补充历史事件图文卡片与建筑点击详情弹窗的快捷检索栏，提升历史探索效率"
+    ],
+    "longTermP2": [
+      "加入时代背景声景（如 19 世纪港口汽笛、有轨电车铃声、现代都市车流），随年份与缩放层级动态混音",
+      "抽象通用的时空城市瓦片格式与 `BuildingLayer` 着色器模块，拓展至纽约、伦敦或东京等其他城市历史数据集"
+    ]
+  }
+}

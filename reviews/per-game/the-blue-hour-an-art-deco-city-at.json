@@ -1,0 +1,52 @@
+{
+  "slug": "the-blue-hour-an-art-deco-city-at",
+  "title": "The Blue Hour — an art deco city at night",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Rapier Physics",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅抓回Patch.gg外层Next.js壳页面，内嵌游戏被CSP帧策略拦截完全无法运行。",
+  "codeReview": {
+    "architecture": "本地镜像目录（manifest 记录 35 个文件 / 静态分析索引 434 项共 29.36 MB 平台资源）实际抓取的是托管平台 patch.gg 的 Next.js Turbopack 外壳页面（index.html 约 41.4 KB，包含 GamePlayer 组件与平台静态 chunk），而非《The Blue Hour》游戏本体。GamePlayer 通过 <iframe src=\"https://01a1aefc7c5e77558db96522dace5652-production.patchusercontent.com/\"> 跨域挂载真正运行在独立用户内容域名下的 Rapier 物理与 3D 渲染场景。",
+    "strengths": [
+      "外层平台外壳保留了完整的 Next.js 响应式顶栏、登录入口与全屏控制框架，静态分析显示其包含 DPR 限幅、窗口 resize 与 visibilitychange 检测。",
+      "页面内嵌了清晰的发行版本元信息（version 0.5.17）与多分辨率 WebP 封面索引结构。"
+    ],
+    "issues": [
+      "CSP frame-ancestors 门控阻断运行：远端游戏子域 01a1aefc7c5e77558db96522dace5652-production.patchusercontent.com 响应头强制限制 frame-ancestors https://patch.gg，在本地 127.0.0.1 镜像环境下 iframe 被浏览器直接拦截，控制台报出 CSP 违规错误，真正的 3D 装饰艺术风夜景城市完全未加载。",
+      "本地归档缺少游戏本体源码与资产（所抓内容均为经过混淆的 Next.js 平台外层脚本且含 11 处 innerHTML），导致无法在离线环境中独立验证其 Rapier 物理与渲染实现。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽由外层页面标记为 playable_with_warnings（FPS 63、pixelDiffPct 92.77%、nonBlankPct 93.79%），但控制台明确报错：Framing 'https://01a1aefc7c5e77558db96522dace5652-production.patchusercontent.com/' violates Content Security Policy directive: \"frame-ancestors https://patch.gg\"，游戏内核完全未执行。",
+    "visualAndHud": "01_initial.png 仅在顶部显示一条黑色平台导航栏（the blue hour v0.5.17 / sign in / fullscreen），下方占满视口的浅灰色区域中央只有一个破损文档图标；02_active.png 进一步显示浏览器原生错误文案“01a1aefc7c5e77558db96522dace5652-production.patchusercontent.com refused to connect.”，完全看不到任何 3D 夜景画面。",
+    "gameplayAndFeel": "由于核心 iframe 被 CSP 策略彻底拒绝连接，原宣传的《蝙蝠侠》动画风格装饰艺术夜色城市漫游、飞行/物理交互与空间氛围在本地环境下均为零体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "针对 patch.gg 平台托管作品，改为直接抓取并镜像其底层实际载荷域名（*.patchusercontent.com）的静态资源，或改从作者开源仓库构建独立可运行版本，绕开平台壳的 CSP 嵌套限制。",
+      "在外层 GamePlayer 容器检测到 iframe 加载失败或 CSP 拒绝时，提供清晰的直达原站链接按钮而非仅展示浏览器原生灰色报错图标。"
+    ],
+    "midTermP1": [
+      "在完成游戏本体静态化迁移后，对 Rapier WASM 物理模块与夜色城市着色器进行本地无头实测，补充帧率与显存基线数据。"
+    ],
+    "longTermP2": [
+      "若以开源独立 WebGL 应用形态发布，建议提供标准静态包（ZIP/GitHub Pages）与免登录快速试玩入口，避免强绑定特定托管平台的 iframe 权限模型。"
+    ]
+  }
+}

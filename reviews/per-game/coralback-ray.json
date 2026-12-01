@@ -1,0 +1,54 @@
+{
+  "slug": "coralback-ray",
+  "title": "Coralback Ray",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Web Audio API",
+    "Vite"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单GLB无骨骼着色器驱动的珊瑚背鳐深海叙事标杆，视听与物理质感一流。",
+  "codeReview": {
+    "architecture": "极简高效5文件Vite打包产物(4.49MB)，核心围绕单一Tripo AI生成的GLB(creature-model.js)与4K贴图(creature-4096.jpg)。在assets/index-qlDVINGG.js中完全抛弃传统骨骼蒙皮，通过uPhase/uAmp/uSpine/uTailBend/uTwist/uRollLag/uPupil等数十个Uniform在顶点着色器内驱动扑翼波浪传播与头部/瞳孔微动；物理层采用扑翼推力与二次方阻力平衡、Strouhal数计算、二阶弹簧阻尼fr()平滑、以及跃出水面后的重力抛物线(Kr=9.5)。",
+    "strengths": [
+      "工程鲁棒性极强：内置着色器link校验Ta()、离屏readPixels绘制自检ka()及full→simple→basic→关后处理四级自动回退，配合自适应DPR缩放与NaN状态看门狗va()",
+      "Web Audio程序化声景精致：On()生成4秒交叉淡入淡出布朗噪声流，经0.09Hz LFO调制低通滤波器并随下潜深度动态收窄截止频率(430-250*d)，辅以跃水带通水花声与正弦交互提示音",
+      "具备时间步长钳位(<=0.2s)与40ms子步细分，显式几何/材质销毁达39处(disposeCount=39)"
+    ],
+    "issues": [
+      "页面隐藏时未自动暂停rAF循环(visibilityPause=false)，仅跳过了readPixels自检",
+      "静态标记缺乏完善触控手势支持(hasTouchSupport=false)，移动端长滚动固定章节(440vh/460vh)与拖拽引导易冲突",
+      "按键盘D键会直接弹出底部技术诊断栏，普通用户或自动化按键易误触影响观感，且字体依赖Google Fonts外部CDN"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地完美运行，status为playable，稳定60 FPS，pixelDiffPct高达95.45%，nonBlankPct为100%，零Console错误、零Page错误、零本地404。",
+    "visualAndHud": "01_initial.png呈现极具杂志排版美感的跨海平面分界画面：Canvas2D动态遮罩让\"Coralback\"大标题在水面上下呈深墨与纯白反色，配合丁达尔光束、右侧DEPTH 004 M/LIGHT 100%标尺及旋转\"SCROLL TO DIVE\"徽章，层次极强；02_active.png下潜至60米深海(LIGHT 21%)，鳐鱼珊瑚角与翼面荧光在深蓝水体中通透亮起，底部诊断条实证webgl2 full管线全开且无任何回退。",
+    "gameplayAndFeel": "融合滚动叙事(解剖五段特写、横向运动学三段拆解、40~120m深度带)与实时生物交互：指针悬停触发好奇/惬意/翻滚炫技，长按拖动引导巡游，点击水体投喂发光饵料，高速划过触发受惊逃逸，将指针拉出水面甚至能引诱鳐鱼跃空翻腾，生物反馈灵动自然。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将D键调试面板改为组合键(如Shift+D)或保留三击Logo触发，避免普通玩家误触底部黑条",
+      "补充document.hidden时的rAF/AudioContext自动挂起恢复，降低后台功耗"
+    ],
+    "midTermP1": [
+      "针对移动端触控优化pinned章节的滚动与长按拖拽手势分离，补全触控指示器",
+      "将DM Mono、Instrument Serif等字体本地化打包，彻底消除Google Fonts外链依赖"
+    ],
+    "longTermP2": [
+      "开放多物种图鉴或群体共生生态模式，并支持用户自定义光照深度、水流速度与拍照截图模式"
+    ]
+  }
+}

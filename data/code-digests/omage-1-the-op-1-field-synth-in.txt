@@ -1,0 +1,125 @@
+=== CODE DIGEST: omage-1-the-op-1-field-synth-in ===
+Files: 173 | Total Bytes: 1360988 (1329.1 KB) | Lines: 26931 | Minified: true
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=true, innerHTML=3, eval=false
+File Tree (top 25): index.html (12.3KB), _vercel/insights/script.js (4.4KB), css/app.css (25.8KB), icons/icon-192.png (13.7KB), icons/icon.svg (1.4KB), manifest.webmanifest (0.7KB), src/app/anim.js (5.8KB), src/app/audio.js (3.4KB), src/app/controller.js (11.3KB), src/app/features/com.js (46.8KB), src/app/features/files.js (18.6KB), src/app/features/help.js (18.6KB), src/app/features/index.js (0.9KB), src/app/features/input.js (22.9KB), src/app/features/mixer.js (1.0KB), src/app/features/output.js (15.0KB), src/app/features/presets.js (25.4KB), src/app/features/samples.js (2.1KB), src/app/features/sensors.js (6.9KB), src/app/features/sequencer.js (4.8KB), src/app/features/tape.js (20.5KB), src/app/features/tempo.js (12.9KB), src/app/modes/mixer.js (29.0KB), src/app/modes/synth.js (2.0KB), src/app/modes/tape.js (24.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:     function offer(reg) {
+25: const now = () => performance.now() / 1000;
+27: export class Anim {
+67:     const follow = (cur, target, up, down) => cur + (target - cur) * (1 - Math.exp(-dt / (target > cur ? up : down)));
+3: export class AudioEngine {
+21:     const attempt = (async () => {
+13: const MODE_KEYS = ['synth', 'drum', 'tape', 'mixer'];
+14: const LATCH_MS = 500;        // a latched shift outlasts the last detent of a free-running encoder (wheel) by this
+16: export class App {
+56:     const init = { active: this.inst, synth: this.patch('synth'), drum: this.patch('drum'), seq: s.seq, tempo: s.tempo, mixer: s.mixer, 
+17: const DIRS = ['OFF', 'IN', 'OUT', 'BOTH'];
+18: const VELOCITY = ['OFF', 'SOFT', 'LINEAR', 'HARD'];
+19: const MOTION = ['off', 'on', 'mouse'];
+20: const CATS = ['KEYBOARD', 'SYSTEM', 'MIDI', 'CLOCK', 'BATTERY', 'MONITOR'];
+21: const KINDS = ['clock', 'notes', 'other'];
+22: const MASTER = ['left', 'right', 'drive', 'release'];
+24: const LAMPS = [['CLOCK', 'clock'], ['SENSE', 'sense'], ['SYSEX', 'sysex']];
+25: const STATUS_LABEL = { idle: 'CONNECT', pending: 'WAITING', on: 'MIDI ON', denied: 'BLOCKED', unsupported: 'NO MIDI' };
+26: const ALL = Object.freeze({ clock: 3, notes: 3, other: 3 });
+27: const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12];   // black keys sit after these white keys (F to E, twice)
+28: const MON_ROWS = 12;
+29: const PILL_X = [33.5, 118, 204, 286.5], PILL_Y = 144.5;
+30: const ROW0 = 17.6, ROW = 14.4;
+31: const BODY = '#b7b9b4', CAP = '#dadcd3', INK = '#0c0c0c';
+33: const int = (v, lo, hi, def) => (typeof v === 'number' && v === v ? clamp(Math.round(v), lo, hi) : def);
+34: const pad2 = (n) => String(n).padStart(2, '0');
+35: const signed = (n) => (n > 0 ? '+' + n : String(n));
+39: export function comSettings(app) {
+59: export const ccTempo = (v) => (v <= 5 ? 40 + 2 * v : v <= 120 ? 46 + v : 168 + 2 * (v - 121));
+61: function fmtBytes(n) {
+71: function fit(g, str, x, y, size, maxW, color, align = 'left') {
+77: function clip(g, str, size, maxW) {
+91: function pill(g, i, label, bg, fg) {
+97: function drawDevice(g, x, y, w) {
+99:   const cell = (col, row, cw, ch) => g.rect(x0 + col * c + gap, y0 + row * c + gap, cw * c - 2 * gap, ch * c - 2 * gap, CAP, { fill: tru
+123: function drawLaptop(g, x, y, w) {
+140: function drawPiano(g, x, y, w, h, held) {
+156: function drawPort(g, x, y, d) {
+177: export function install(app) {
+178:   const s = () => comSettings(app);
+180:   const now = () => performance.now();
+184:   const midi = {
+192:   const devCfg = (name) => s().devices[name] || ALL;
+193:   const allowIn = (kind, name) => !!(s()[kind] & 1) && (!name || !!(devCfg(name)[kind] & 1));
+194:   const hasOut = (kind) => midi.devices.some((d) => d.output && devCfg(d.name)[kind] & 2);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1471 readable lines]
+--- [index.html <script #1>] (12 lines, skipped 0 minified lines) ---
+1: 
+2: // The app uses relative addresses and its offline worker only covers this folder, so it must be opened
+3: // with a trailing slash when it lives in a sub-folder. Hosts that serve the folder without one get a one-time redirect, then a base fallback.
+4: (function () {
+5:   var p = location.pathname;
+6:   if (/\/$|\.html?$/.test(p)) { try { sessionStorage.removeItem('slash'); } catch (e) {} return; }
+7:   try {
+8:     if (!sessionStorage.getItem('slash')) { sessionStorage.setItem('slash', '1'); location.replace(p + '/' + location.search + location.hash); return; }
+9:   } catch (e) {}
+10:   document.write('<base href="' + p + '/">');
+11: })();
+12: 
+--- [index.html <script #2>] (25 lines, skipped 0 minified lines) ---
+1: 
+2: // offline copy of the app; relative, so it follows the folder the app is served from
+3: if ('serviceWorker' in navigator) {
+4:   window.addEventListener('load', function () {
+5:     var sw = navigator.serviceWorker, had = !!sw.controller, reloading = false;
+6:     // a newer release installs next to the running one and waits: the toolbar offers the switch
+7:     function offer(reg) {
+8:       var fp = window.__synth && window.__synth.fp;
+9:       if (reg.waiting && sw.controller && fp && fp.offerUpdate) fp.offerUpdate(function () { if (reg.waiting) reg.waiting.postMessage('activate'); });
+10:     }
+11:     // the new release took over (asked for here or in another tab): continue with its files
+12:     sw.addEventListener('controllerchange', function () {
+13:       if (had && !reloading) { reloading = true; location.reload(); }
+14:       had = true;
+15:     });
+16:     sw.register('sw.js').then(function (reg) {
+17:       offer(reg);
+18:       reg.addEventListener('updatefound', function () {
+19:         var w = reg.installing;
+20:         if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') offer(reg); });
+21:       });
+22:     }).catch(function () { /* not available here (private mode, file:) */ });
+23:   });
+24: }
+25: 
+--- [index.html <script #3>] (9 lines, skipped 0 minified lines) ---
+1: 
+2: // Visit counting by the host (Vercel Web Analytics). The script only exists on the deployed site,
+3: // so it is not requested on localhost.
+4: if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+5:   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+6:   var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js';
+7:   document.head.appendChild(s);
+8: }
+9: 
+--- [src/app/anim.js] (117 lines, skipped 0 minified lines) ---
+1: // Shared animation signals for the display. Telemetry arrives about 34 times a second and in steps;
+2: // screens draw at the display rate, so everything here is smoothed or extrapolated per frame.
+3: // One instance lives at app.anim; module and sequencer screens also receive it as c.a with helpers
+4: // (c.ease, c.spring, c.hl) scoped to the screen.
+5: //
+6: //   a.t, a.dt            time and frame delta in seconds
+7: //   a.level              level of the live instrument, 0..1, fast attack / slow release (follows the sound)
+8: //   a.out                master output level, same ballistics
+9: //   a.env                amp envelope of the newest voice, 0..1, smoothed
+10: //   a.lfo                lfo output -1..1, smoothed
+11: //   a.beat               beat position in quarter notes, extrapolated between telemetry frames
+12: //   a.bpm
+13: //   a.notes              MIDI notes currently sounding (array, read only)
+14: //   a.hit                seconds since the last note-on (Infinity before the first); a.hitVel 0..1; a.hitNote
+15: //   a.kick               1 at a note-on, decaying to 0 in about 150 ms (for flashes, punches, plucks)
+[Slice lines 617..682 of 1471 readable lines]
+149:   for (let i = 0; i < 24; i++) {
+150:     if (!KEY_IS_BLACK[i]) { wi++; continue; }
+151:     g.rect(x + wi * kw - kw * 0.3, y - 0.4, kw * 0.6, h * 0.6, held && held.has(i) ? g.pal.red : '#000', { fill: true })
+... [digest truncated at 8.2 KB]

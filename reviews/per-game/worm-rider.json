@@ -1,0 +1,52 @@
+{
+  "slug": "worm-rider",
+  "title": "Worm Rider",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.0,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "纯程序化建模沙虫与多通道后期渲染打造出震撼沙漠视听，但高负载下帧率掉至28FPS。",
+  "codeReview": {
+    "architecture": "开源项目共30个未混淆ES模块（449.6KB、2982行），基于jsdelivr引入Three.js 0.165.0：src/worm.js通过bodyGeo（圆周330分段）、clawGeo与needleGeo纯代码构建高精度多节沙虫及背上骑手；src/env.js搭建程序化沙漠天空盒、PMREM环境贴图、3072分辨率阴影、GTAOPass、防NaN溢出ShaderPass、UnrealBloomPass及景深DofPass；src/convoy.js管理车队恐慌蛇形规避AI；src/fx.js负责千级沙尘粒子与沟壑轨迹；src/audio.js（Sound）在浏览器内合成低频沙鸣与风噪，并尝试异步加载外部WAV爆炸/环境采样。",
+    "strengths": [
+      "工程模块化程度极高，几何生成、沙虫动力学、车队AI、摄影机运镜（triggerWide/triggerTruck）与离线视频帧锁捕获（capture.js）职责分明。",
+      "包含多项实战渲染护栏：Bloom前加入NaN/Inf像素钳位Pass防止高光扩散污染全屏，以及基于MAXPX与dyn的动态内部分辨率缩放机制。"
+    ],
+    "issues": [
+      "本地assets/目录仅存.gitkeep，导致assets/backdrop.webp与3个音频文件（explosion-a.wav、explosion-b.wav、ambience-desert.wav）均404，环境背景图与爆炸采样未能生效。",
+      "高清沙虫网格叠加GTAOPass、DofPass、Bloom与3072阴影图造成较高GPU开销，实测触发动态降分辨率后仍仅维持28 FPS；且缺少visibilityPause后台暂停与本地资源dispose清理（仅4处）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为playable_with_warnings，pixelDiffPct达98.75%、nonBlankPct为100%，无JS运行报错；但存在4处静态资源404，且GPU负载偏高，实测帧率在27–28 FPS徘徊（内部动态分辨率降至675×379）。",
+    "visualAndHud": "01_initial.png呈现出电影感十足的沙丘奇观，红岩孤峰、波纹沙地与巨型甲壳沙虫极具视觉张力，但底部操作提示条（DRAG LOOK AROUND...）与“EVERY MESH AND TEXTURE IN THIS SCENE IS GENERATED IN CODE”副标题发生文字重叠；02_active.png进入自动驾驶追击视角，沙尘漫天质感极佳，右上角实时显示“27 FPS · 675×379”。",
+    "gameplayAndFeel": "“潜沙蓄力—破沙飞跃吞噬运沙车队”的核心玩法反馈极具爽感，配合eat()触发的顿帧（stopT）、慢动作（slowT）与广角电影运镜非常有冲击力，同时内置P键自动驾驶方便随时切换观赏或接管。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复标题页底部操作提示与“EVERY MESH...”副标题的CSS重叠问题，避免首屏视觉瑕疵。",
+      "补全assets/backdrop.webp及explosion-a/b.wav、ambience-desert.wav，或完全改用纯Web Audio合成爆炸音效以消除404告警。"
+    ],
+    "midTermP1": [
+      "优化默认画质档位：将3072阴影图与GTAOPass设为可选高配项，使主流集成显卡也能以原生分辨率稳跑60 FPS。",
+      "补充visibilitychange自动暂停及CDN依赖本地化打包，提升弱网或离线打开可靠性。"
+    ],
+    "longTermP2": [
+      "在环形峡谷基础上增加护航炮塔反击、多波次难度递进与单局高分结算体系，丰富完整街机挑战深度。"
+    ]
+  }
+}

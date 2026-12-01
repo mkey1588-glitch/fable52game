@@ -1,0 +1,23 @@
+{
+  "slug": "lanternfall",
+  "title": "LANTERNFALL",
+  "version": "v2",
+  "p0Completed": [
+    "Added document.visibilitychange automatic pause, Web Audio suspend()/resume() lifecycle handling, held/transient input clearing on blur/hidden, and paused countdown/time-delta isolation so backgrounding never causes simulation catch-up jumps.",
+    "Added 3-tier Graphics Quality presets (high / balanced / performance) with safe balanced default (2x MSAA, DOF disabled, capped pixel budget) plus real-time adaptive DPR resolution scaling when FPS dips below 48.",
+    "Implemented full English / Simplified Chinese bilingual switcher in both the title screen and live HUD/menu, translating all UI controls, stage reaches, 6 hero classes, 18 skills, relics, cards, camp upgrades, embers/boons, blessings, and chronicle records.",
+    "Ensured 100% offline execution by stripping remaining external discourse links, using local self-contained modules, safe JSON/NaN guards, XSS HTML escaping, and migrating localStorage keys to lanternfall.v2.*."
+  ],
+  "p1Completed": [
+    "Added inter-stage Campfire 3-Pick-1 Relic / Blessing draft (12 blessings across Fire, Flare, Stamina, and Crit categories) triggered between relighting a waylight and choosing Push On / Hold Here, directly scaling combat, flare, HP, regen, speed, and crit stats.",
+    "Added Tactical Squad Formation toggle (Wedge / Circle / Spread) accessible via HUD button, F hotkey, or Chronicle/Settings menu, altering per-hero battlefield coordinates and applying melee damage, armor/light-regen guard, or attack-speed/AoE-mitigation buffs.",
+    "Added persistent Run Chronicle & Best Depth tracker under lanternfall.v2.records with corruption recovery, run history cards, and reset action in the new Chronicle menu tab."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

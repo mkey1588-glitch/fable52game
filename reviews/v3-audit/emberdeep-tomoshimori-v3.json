@@ -1,0 +1,161 @@
+{
+  "slug": "emberdeep-tomoshimori",
+  "title": "EMBERDEEP ― 燈守りの坑道 V3",
+  "category": "Action & Adventure",
+  "subgenre": "2D 俯视角地牢 ARPG",
+  "v2Grade": "B",
+  "v3Grade": "B",
+  "releaseDecision": "HOLD",
+  "v1Scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.2,
+    "polishFeel": 7.8,
+    "codeQuality": 8.0,
+    "overall": 8.2
+  },
+  "v3Scores": {
+    "gameplay": 9.1,
+    "visualsAudio": 8.8,
+    "polishFeel": 8.4,
+    "codeQuality": 8.2,
+    "overall": 8.6
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 每日深渊刷怪卡死油桶/火盆与矿车压宝箱 (js/data.js:358-401)",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/data.js:413,434-580 重构为位掩码占位表 occ (OCC_SOLID/OCC_RAIL/OCC_SAFE/OCC_ENEMY) 与确定性最近空位搜索 findFreeInRect()，按安全区→独立矿车整段轨道→对侧木箱/宝箱→书架/坑洞→全部火盆→全部油桶→敌人顺序放置。test/sim.test.js:259-330 连续 100 天（500 层）全绿，独立复测连续 365 天（1,825 层）0 处重叠且 BFS 营地至 Boss 房 100% 可达。"
+    },
+    {
+      "bugRef": "[High] 装备栏/大灯菜单超 8 项溢出画布无滚动 (js/main.js:464,481-495)",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/ui-menus.js:81-104,219-301 重构为最多显示 MAX_VIS_ROWS=8 行（总面板高上限 562px，底边 y=634<720）的裁剪滚动列表（ctx.clip + 侧边滚动条 + ▲/▼ 提示），js/main.js:285-296,306,314-316 接入鼠标滚轮、触屏纵向拖拽与键盘上下键 ensureMenuVisible 自动跟随，鼠标命中按 +m.scroll 偏移校准；03_feature.png 实测装备面板排版完整无溢框。"
+    },
+    {
+      "bugRef": "[High] 战役插入机关导致实体 ID 偏移破坏 V1 存档兼容 (js/data.js:114-116)",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/data.js:138-168 将实体 ID 改为稳定坐标键 (zone.kind@x,y)，同时为非 V2 专属实体记录 s.v1Id；js/data.js:359-410 实现纯函数 EMB.getV1IdMap() 与不污染原对象的 EMB.migrateSave()，js/main.js:97-104 仅读取 emberdeep.save.v1 迁移后写入 emberdeep.save.v2。独立对照原版 V1 games/emberdeep-tomoshimori/js/data.js 逐项比对，145/145 个 V1 实体坐标与类型 100% 精确一致（0 错位），test/sim.test.js:332-380 单测通过。"
+    },
+    {
+      "bugRef": "[High] 每日深渊祭坛 3 选 1 共享主 RNG 破坏确定性 (js/sim.js:36,811-855)",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:958-1004 的 openDraft(sourceId) 改用独立派生的 EMB.makeRng((this._seed ^ EMB.hashStr(sourceId + '|' + zoneId)) >>> 0)，彻底脱离战斗/掉晶共享 this.rng；test/sim.test.js:382-400 验证打碎营地木箱并额外消耗 40 次主 RNG 后，同日同祭坛 3 选 1 池仍 100% 一致。"
+    },
+    {
+      "bugRef": "[High] 第 5 层 Boss 房 relight:true 火盆无限刷分/刷血漏洞 (js/sim.js:625-656)",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/sim.js:43,749-787 新增 flags.brazierRewarded 首次领奖标记，仅首次点燃触发连锁累加、积分、矿晶、回血与净炎爆发；被吞火者吹灭后重燃仅恢复照明、压制暗影外衣并给与 +8 闪火能量（js/sim.js:784-787）。test/sim.test.js:402-431 连续 3 轮吹灭重燃断言 0 额外积分/HP/矿晶/连锁通过。"
+    },
+    {
+      "bugRef": "[Medium] 顿帧 hs>0 期间静默吞掉翻滚/攻击/油瓶输入 (js/sim.js:275-279,312-314)",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/sim.js:414-419 在 G.update() 顿帧期间保留 _latched 不清空，并立即将 attack/roll 写入 p.bufAtk/p.bufRoll，待 hs 归零后于首个仿真步完整派发（含 flask 等一次性输入）；test/sim.test.js:56-81 验证翻滚、油瓶与攻击均不再被顿帧吞掉（注：直接调用 G.step() 绕过 G.update() 时非 atk/roll 的 _latched 未消费，已记为 Low 瑕疵）。"
+    },
+    {
+      "bugRef": "[Medium] 触控模式切换粘连与内宽<=960误伤桌面分屏 (js/main.js:151-170,991-997)",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/touch.js:25-31 改为基于 pointer: coarse、S.touchDetected 或 (hasTouch && innerWidth<=1180) 判定，不再误伤无触屏桌面分屏；js/touch.js:40-44 在 updateVisibility() 追踪 prevBodyMode，任意离开 mode==='play' 的状态切换自动调用 resetTouch() 清理摇杆与连挥状态。"
+    },
+    {
+      "bugRef": "[Medium] 切回前台暂停页 BGM 偷跑与 window.blur 不自动暂停 (js/main.js:279-289,1033)",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/main.js:263-277 为 window.blur 与 visibilitychange 均补齐 clearInputs() + play 态自动 openPause(true) + A.suspend()，切回前台仅在 S.mode !== 'menu' 时调用 A.resume()，且主循环 js/main.js:621 改为 if (S.mode !== 'menu' && !document.hidden) A.tick()，彻底杜绝暂停态 BGM 偷跑。"
+    },
+    {
+      "bugRef": "[Medium] 顶栏遮挡地图/移动端标题、英文 HUD 溢框、每日结算第 6 行错配与 emoji、油桶飞越坑洞与移动端提灯劫持",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "index.html:62-75 在 body.mode-map 与窄屏/矮屏 body.mode-title 将 #top-bar 移至右上角避让标题；js/main.js:433,460-464 为 emberBuff 与武器框改用 measureText 动态定宽并在触控态停靠左上 HUD 下方；js/ui-menus.js:56-70,560-573 将每日结算第 6 行拆为独立最大连锁行与纯矢量图标机关统计行；js/sim.js:828-838,874-879 油桶入坑即触发 pitfall 引爆且火池严格限制在 T.FLOOR；js/sim.js:675-679 doLanternAction 不再被 nearest() 劫持（test/sim.test.js:167-188,221-226 验证通过）。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "确定性输入流录像（Input Replay）+ 种子分享码",
+      "status": "partial",
+      "evidence": "纯仿真层 RLE 输入录播与回放引擎（js/sim.js:284-345,1528-1592）质量扎实：实测 800 帧 120Hz 实战（含 22 帧顿帧、祭坛 3 选 1、护符切换、3 杀 2 油桶）压缩为 296 段 RLE 且重放分数/血量/坐标/PRNG 按位完全一致；#seed= 解析、自定义种子弹窗与复制链接（js/data.js:107-135, index.html:409-418, js/main.js:146-169,233-239）均已落地。但浏览器回放接入存在阻断性崩溃回归：startReplay()（js/main.js:119-133）未初始化 S.g.flags.hints，回放期 drain()（js/main.js:356-361）在首次触发 roll/heal/flare/barrel_boom/cart_launch/swap 时即抛出未捕获 TypeError 永久中断 requestAnimationFrame 主循环；此外 parseSeedCode()（js/data.js:116）未捕获非法 '%' 导致的 URIError。"
+    },
+    {
+      "feature": "60Hz 固定步长渲染插值 + 护符羁绊共鸣",
+      "status": "pass",
+      "evidence": "js/sim.js:272-282,383 在每个固定步前执行 snapshotPrev() 记录玩家/敌人/弹幕/掉落/油桶/矿车 prevX/prevY，js/render.js:38-47,178-182,247-264,334-335,486,543,635,718-728 按 alpha=g.acc/g.fixedDt 对相机、光照、角色、油桶、矿车、弹幕、掉落及 Y 排序全面插值（仅 emissive 中敌人预警与眼睛尚取离散 e.x/e.y）。js/data.js:26-30 与 js/sim.js:112-121,484,550-569,727-746,813-848,1162-1184 完整落地「烈焰连环（飞火半径扩至 13.5 格，实测解锁主线 18 组同房火盆飞火链）」「流火瞬斩（翻滚后 1.8 倍必暴+落火+青色刀光）」「铁壁震爆（高伤再减 1+返火 3.8 格破盾引爆油桶点火盆）」3 组羁绊，并在 HUD、装备栏、3 选 1 卡片及每日结算页完整展示徽章（test/sim.test.js:563-634 全绿）。"
+    },
+    {
+      "feature": "代码结构清理 + 语义化主菜单按钮",
+      "status": "pass",
+      "evidence": "js/main.js 从 1,064 行瘦身至 663 行， cleanly 拆出 js/touch.js（198 行）与 js/ui-menus.js（601 行），通过依赖注入 init(cfg) 解耦且零外部 CDN、零 innerHTML/eval。index.html:395-406 为标题页与每日结算页提供语义化 <nav id=\"title-actions\"> 与 data-action 钩子，01_initial.png 视觉对齐精致，v3-playtest-results.json 自动化实测成功点击「开始新冒险」直接进入战斗态（02_gameplay.png）。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "High",
+    "summary": "项目自带 test/sim.test.js（634 行，node:test 零外部端口独立运行，20/20 PASS，耗时 155–352ms）覆盖质量高：包含严格的零 DOM 断言、30/60/120/144Hz 按位一致、顿帧保输入、100 天（500 层）每日深渊零重叠扫描、145 条 V1 存档无损迁移、独立祭坛 RNG、Boss 重燃防刷分、RLE 回放按位复现与 3 组羁绊行为断言，无表面字符串凑数。但存在关键测试盲区：全部 20 项用例仅覆盖纯逻辑层（data/i18n/sim），缺乏浏览器端主循环与 UI 集成回归（尤其是每日深渊死亡/通关后点击「回放本次录像」与种子弹窗异常输入），致使 js/main.js:119-133,356-361 的回放卡死崩溃漏网。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 在架构整洁度上较 V2 有显著跃升：核心逻辑仍维持零 DOM 确定性仿真内核（js/sim.js 1,599 行）与零外部素材 WebAudio/Canvas2D 栈；原膨胀至 1,064 行的 js/main.js 成功拆分为生命周期与 HUD（main.js 663 行）、菜单/卡片/地图/结算（ui-menus.js 601 行）和触控/顶栏控制器（touch.js 198 行），模块边界清晰、零 innerHTML/eval XSS 风险、零外网请求。但跨层契约存在一处致命疏漏：main.js 长期依赖由入口函数手动挂载的 S.g.flags.hints 对象，而非在 sim.js 构造函数或 drain() 中防御性兜底，新增 startReplay() 入口时漏挂该字段直接引发主循环崩溃。",
+    "highlights": [
+      "js/data.js:138-168,359-410 采用坐标稳定 ID + 精确剔除 V2 新增机关的 v1Id 映射表，经对照 V1 原版源码实测 145/145 个战役实体 100% 精确对应，且迁移过程纯函数化不污染旧存档键。",
+      "js/data.js:413-580 的四层位掩码占位矩阵（OCC_SOLID/RAIL/SAFE/ENEMY）配合确定性最近空位搜索与 3 号油桶贴靠矿车尾缓冲器设计，在 365 天 1,825 层压测中实现零重叠与 100% 连通性。",
+      "js/sim.js:284-345,1528-1592 的 RLE 输入录播在录入端同步使用量化后的输入步进（stepInp = q），并记录带帧号的 draftPicks 与 ops，确保 120Hz 变帧率+顿帧实战仍能 100% 按位复现。",
+      "js/ui-menus.js:81-104,259-291 的 ctx.clip 视窗滚动菜单与 index.html:82-150 随画布等比缩放（--s CSS 变量）的语义化 DOM 按钮层配合优雅，兼顾画风统一、无障碍与自动化可测性。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "High",
+        "location": "js/main.js:119-133,356-361 (js/sim.js:39-44,1530)",
+        "description": "startReplay() 将 S.g 切换为 EMB.createReplayRunner(rep).g，但 Game 构造函数（js/sim.js:39-44）与 startReplay() 均未初始化 flags.hints；回放期间每帧调用 drain()，一旦录像执行到首次翻滚(roll)、喝药(heal)、闪火(flare)、油桶爆炸(barrel_boom)、矿车发射(cart_launch)或换武(swap)，js/main.js:356-361 无条件写入 g.flags.hints.* 立即抛出未捕获 TypeError: Cannot set properties of undefined，且发生在 js/main.js:650 requestAnimationFrame(frame) 之前。",
+        "impact": "玩家在每日深渊结算页点击「回放本次录像」后，几乎 100% 的真实对局录像会在数秒内崩溃并永久杀掉 requestAnimationFrame 主循环，画面彻底冻死无法继续或退出回放，必须整页刷新。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/data.js:116",
+        "description": "EMB.parseSeedCode() 直接调用 decodeURIComponent(s) 而未加 try/catch 保护；当用户在「输入种子码」弹窗输入含单独 '%' 的字符串（如 '100%'）或访问畸形 '#seed=%ZZ' 链接时，抛出未捕获 URIError: URI malformed。",
+        "impact": "自定义种子入口在非法字符输入下异常报错并中断出征流程。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/render.js:603-625",
+        "description": "emissive() 绘制敌人攻击预警（capsule/sector/跳跃圈）与黑暗中发光眼睛时仍读取离散仿真坐标 e.x/e.y，而 drawEnemy()（js/render.js:486）已按 curAlpha 插值绘制身体。",
+        "impact": "在 120Hz/144Hz 屏幕下，高速俯冲/冲刺怪物的发光双目与攻击预警相对身体存在轻微 60Hz 错位抖动。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/sim.js:1580",
+        "description": "EMB.createReplayRunner().update(dt, speed) 中 acc 已按 dt*mul 以仿真秒累积并按 FIXED_DT 扣减，末尾 g.acc = acc / mul 重复除以倍速 mul，导致 2x 回放时插值因子 alpha 上限被压至 0.5。",
+        "impact": "2 倍速录像回放时的亚帧插值范围折半，视觉平滑度略逊于 1 倍速。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/sim.js:374-378",
+        "description": "若外部直接调用 G.step(inp)（而非经过 G.update()）并在顿帧 hs>0 期间传入 flask/interact/lantern 等一次性输入，G.step() 将其写入 this._latched，但后续直接调用 G.step({}) 不会消费 this._latched。",
+        "impact": "浏览器主循环走 G.update() 不受影响，但纯逻辑单测或外部仿真脚本直接逐帧调用 G.step() 时非攻击/翻滚类顿帧输入会滞留失效。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "Chrome 自动化实测（v3-playtest-results.json）与节点自测表面表现极佳：加载 2453ms、初/终态稳定 61 FPS、0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、移动端 0 报错，且内置 20/20 Node 确定性测试 155ms 全绿。但自动化与自测均未覆盖「每日深渊结算→点击回放本次录像」与「输入含 % 种子码」路径，深度代码审查与定向复现证实浏览器录像回放会因 flags.hints 未定义在首次翻滚/引爆油桶时抛出 TypeError 并永久冻死主循环。",
+    "visualAndResponsive": "对照 V2 与 V3 截图改善显著：01_initial.png 标题页 4 枚语义化按钮精致对齐且信息层次清晰；02_gameplay.png 终于实机进入中文废弃矿道战斗画面（V2 停留在开场文字），顶部语言胶囊与区域横幅互不遮挡，左下武器框、右上小地图、底部教学条清晰克制；03_feature.png 装备与护符裁剪面板居中紧凑、无溢框；04_mobile.png（844×390 横屏，画布 693×390）无报错且顶栏清爽，但自动化仅拍到英文开场文字屏，未深入展示移动端实战摇杆界面。",
+    "gameplayAndPolish": "玩法本身已达准标杆水准：每日深渊卡怪/矿车压箱/祭坛 RNG 漂移/Boss 重燃刷分四大硬伤彻底根除，顿帧保输入、油桶坠坑引爆、提灯与互动解绑让手感大幅回升；3 组护符羁绊共鸣（尤其「烈焰连环」让主线 18 组火盆重获跨房飞火连锁爽感）显著放大构筑深度。唯独 V3 主打的浏览器端录像回放功能因遗漏 flags.hints 初始化而一触即溃，必须补丁闭环后方可放行。"
+  },
+  "finalVerdict": "V2全部阻断缺陷已清零且V3羁绊/插值/重构扎实，但浏览器录像回放缺flags.hints会冻死主循环，须修补后放行。",
+  "nextSteps": [
+    "【阻断修补-立即执行】在 js/sim.js:43 的 Game 构造函数默认 flags 中补入 hints: {}（并在 js/main.js:125 startReplay() 显式初始化 S.g.flags.hints = {} 且在 js/main.js:356-361 drain() 加 if (!isRep && g.flags.hints) 防御判断），彻底修复录像回放冻死 rAF 主循环的 High 回归。",
+    "【阻断修补】在 js/data.js:116 EMB.parseSeedCode() 中用 try/catch 包裹 decodeURIComponent(s)，非法百分号编码回退原字符串，并在 test/sim.test.js 增加 '100%' / '%ZZ' 单测。",
+    "【补齐端到端门禁】新增 Playwright 回归脚本覆盖：每日深渊完成 1 次翻滚+引爆油桶+阵亡进入结算页→点击「回放本次录像」全程播完 0 报错退出、14 项装备菜单滚屏点击底部项、移动端 844×390 跳过开场进入实战态验证虚拟摇杆与触控键。",
+    "【可选抛光】js/render.js:603-625 敌人眼睛与攻击预警改用 ix(e, curAlpha)/iy(e, curAlpha) 消除高刷屏微错位；js/sim.js:1580 将 g.acc = acc / mul 改为 g.acc = acc；js/sim.js:383 前或 step() 消费 _latched 保持直接调用一致性；同步更新 package.json 版本与描述至 V3。"
+  ]
+}

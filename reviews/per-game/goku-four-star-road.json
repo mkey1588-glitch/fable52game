@@ -1,0 +1,58 @@
+{
+  "slug": "goku-four-star-road",
+  "title": "Goku: Four-Star Road",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Phaser",
+    "Rapier Physics",
+    "React",
+    "WebAssembly",
+    "glTF / 3D Assets",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Crayon 平台远端接口 400 报错阻断，本地镜像卡死在纯黑启动 Logo 页。",
+  "codeReview": {
+    "architecture": "本地镜像共包含 421 个文件（总计约 22.9 MB，核心脚本高度混淆压缩），实质为 Crayon 游戏创作平台（`app.usecrayon.ai`）的托管运行时外壳，主包 `assets/index-DbbnGb6-.js` 基于 React 构建，按模块加载了 Three.js 0.184.0、Phaser、Rapier WASM 物理、Web Audio，以及大量平台宿主模块（`proHost`、`remoteBackend`、`documentsService`、`editorGameLease`、`streamService`、`levelFile`）与近百个 `__origin__/assetlibrary/models/*.glb` 通用素材库模型。",
+    "strengths": [
+      "底层依赖栈齐全，具备 DPR 夹断、主循环 `dtClamp`、页面可见性暂停、213 处 `dispose` 释放调用及触摸输入桥接（`playInput`），反映出宿主引擎本身有一定工程积累。",
+      "预打包了标准化的 `.glb` 场景道具库与物理/3D 运行时底座，支持在同一平台框架内快速搭建跨关卡动作原型。"
+    ],
+    "issues": [
+      "严重平台耦合阻断离线运行：游戏关卡定义与项目元信息并未完全内联至静态包，本地启动时 `remoteBackend` 发起的远端请求返回 HTTP 400 错误，导致整个 3D 动作场景与关卡状态机无法初始化。",
+      "静态安全与工程风险突出：扫描检出 `hasEval=true`（存在动态代码求值）、31 处 `innerHTML` 操作及缺少 `pointerlockerror` 异常处理（`hasPointerLockError=false`），同时混载 Three.js 与 Phaser 等重型框架导致冗余体积较大。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态虽标记为 `playable_with_warnings`（外壳空转 60 FPS、零本地 404），但 Console 出现 `Failed to load resource: the server responded with a status of 400 ()` 报错，游戏核心画布未能启动，`nonBlankPct` 仅 0.25%，`pixelDiffPct` 仅 0.1%。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致：整块画面为纯黑背景，仅正中央显示灰白色的 `crayon` 平台 Logo，无任何悟空角色、红缎带军团场景或操作 HUD 渲染出来。",
+    "gameplayAndFeel": "由于 Crayon 宿主运行环境在本地离线条件下无法通过远端 API 拉取项目配置与关卡数据，游戏始终停留在黑屏启动页，金箍棒、飞踢、龟派气功与前两张地图均无法进入体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "导出独立可脱机运行的静态构建包：将 `levelFile`、项目 JSON 与角色/关卡配置直接打包进本地静态资源，彻底剥离 `remoteBackend` 与 `editorGameLease` 的在线鉴权及 HTTP 请求依赖。",
+      "为初始化接口失败补充明确的错误提示与本地兜底关卡加载逻辑，避免接口返回 400 后无限卡死在纯黑 `crayon` Logo 界面。"
+    ],
+    "midTermP1": [
+      "清理运行时 `eval` 动态求值与高频 `innerHTML` 拼接，改为纯静态 ESM 模块加载与受控 React 节点渲染，降低安全与 CSP 冲突风险。",
+      "移除未使用的重型引擎冗余包（如若主玩法为纯 Three.js + Rapier 3D 动作，则裁剪 Phaser 相关依赖），并补齐 `pointerlockerror` 监听。"
+    ],
+    "longTermP2": [
+      "完善《龙珠》红缎带军团篇的多关卡流程（从西尔弗上校营地推进至玛斯鲁塔与金属上士 Boss 战），打磨动作连招受击硬直与镜头跟随手感。",
+      "建立不依赖第三方 SaaS 托管平台的独立 GitHub Pages / 静态 CDN 发布流水线，确保玩家可永久稳定访问。"
+    ]
+  }
+}

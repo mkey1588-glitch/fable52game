@@ -1,0 +1,181 @@
+{
+  "slug": "hitotsubu-teien",
+  "title": "ひとつぶ庭園 (One-Grain Garden) V2",
+  "category": "Explore & Sandbox",
+  "subgenre": "落沙细胞自动机微观生态沙盒",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.3,
+    "polishFeel": 8.3,
+    "codeQuality": 8.0,
+    "overall": 8.3
+  },
+  "scoreDelta": -0.2,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "初始木架页底部中央增加醒目的「开始/继续当前庭园」大号按钮",
+      "status": "pass",
+      "evidence": "js/main.js:736-741 在木架页底部居中(430,622,420×54)绘制脉动金黄主按钮，动态切换「开始旅程/继续庭园/进入自由之瓶」，并配 Enter/Space 快捷键(js/main.js:1026-1031)。01_initial.png 视觉清晰，实测点击(640,649)直达第1关(mode='play')；注：因纯Canvas绘制，DOM无<button>节点(v2-playtest-results.json 中 visibleButtons:[], startClick:null)。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "清档按钮原生 confirm() 替换为画布内一致风格的二次确认浮层",
+      "status": "pass",
+      "evidence": "全仓零 confirm()/alert()/prompt() 调用；js/main.js:747 与 drawResetConfirm()(js/main.js:767-788)实现夜庭风格画布内二次确认弹窗与 Esc 关闭(js/main.js:1020)，清档时正确保留语言与静音状态并移除 hitotsubu-teien.v2 键；v2-playtest-results.json 与实测点击清档均 dialogs:[]。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "resize() 钳制 DPR <= 2，补充 visibilitychange 后台暂停与音频休眠，window.__t 仅 ?debug=1 暴露",
+      "status": "pass",
+      "evidence": "js/main.js:9 钳制 Math.min(devicePixelRatio||1,2)，Chrome deviceScaleFactor=3 实测 bufW=2560/cssW=1280(effectiveDpr=2)；js/main.js:939-953 监听 visibilitychange 取消 rAF、清零 pouring/画笔并调 Sound.suspend()/resume()，实测切后台 tick 冻结(19→19)且 AudioContext='suspended'；js/main.js:1048 仅 ?debug=1 挂载 window.__t，遥测确认 prod 为 undefined、debug 为 object。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "9 关提示诗句、UI 与全部 14 条発見ノート支持简体中文 / 日本語 / English 三语切换",
+      "status": "pass",
+      "evidence": "新增 js/i18n.js(708行)完整覆盖 zh/ja/en 三语 UI、全部 9 关+自由瓶(名/诗/提示)及 14 条核心+3 条沙盒发现笔记，支持 ?lang=、浏览器语言自动识别与存档记忆，木架/瓶内/工坊三处均设切换胶囊(js/main.js:371-397,592,698,922)。遗留少量工坊/导入硬编码回退串与切语后旧 toast 未刷新瑕疵(见缺陷清单)。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "自由之瓶（∞）新增 3 种高互动性自然要素（月光露水、萤火虫光粒、彩瓣花种等）与对应化学反应及五声音阶音效",
+      "status": "partial",
+      "evidence": "js/sim.js:6,15-17,288-412,426-449,554-577 与 js/audio.js:27-29,116-128 已落地 DEW(3倍促花/银辉/露雾凝结)、PSEED/PETAL(四季彩瓣+色板切换器)、Firefly(动态光源/绕花)及五声音阶合成音效，实测 dew_bloom/petal_season/firefly_orbit 均能触发。但存在两项高危物理缺陷：stepFireflies() 以 y+=2/x+=2 步进漏检 75% 单像素花心(js/sim.js:346-352)，且撞岩强制向上位移导致萤火虫垂直穿透岩石顶棚(js/sim.js:406-409)；另 DEW 遇火种 100% 无限汽化且无视冰面与火种寿命(js/sim.js:443-446)。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "内置 42×28 ASCII 玻璃瓶谜题编辑器及文本分享码导出/导入，以及「保存夜庭纪念卡」高分 PNG 导出",
+      "status": "partial",
+      "evidence": "新增 js/editor.js(501行)、js/stages.js:400-553(HTG2 RLE+Base64URL 编解码)与 js/card.js(313行,1080p/1440p PNG 导出)，核心流程可跑通且支持中文/日文 UTF-8。但存在明显硬伤：原始 ASCII 导入回退对任意 4-28 行乱码文本判合法并清空地形，且 .trim() 吞掉顶部空行导致地图上移(js/stages.js:452,520-549)；工坊双 toast 遮挡右侧「试玩/保存/分享」按钮(js/main.js:677,923)；纪念卡关闭诗句时瓶口切穿明月且水印撞瓶角(js/card.js:53,77-80,274)；剪贴板失败仍伪报复制成功(js/editor.js:201-215)。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 从 V1 的 5 文件 1,323 行(78KB)扩展至 8 文件 4,062 行(188KB)，仍坚持零外部资产、零构建依赖与 Sim 纯逻辑解耦的优良基因，新增 i18n.js、editor.js、card.js 职责边界清晰，存档键独立升级为 hitotsubu-teien.v2 不污染 V1，且全仓零 innerHTML/eval XSS 隐患。但 3 倍体量扩张伴随明显的工程收口不足：1) 音频与模式切换缺少生命周期收尾（暂停/离场未停倾倒与火焰持续噪声通道）；2) stages.js 与 i18n.js 并存两份日语关卡/图鉴原文且已出现文案漂移；3) 新引入的物理规则、输入校验、画布排版与离屏资源管理缺少边界测试，导致高/中危瑕疵集中出现在 V2 新增模块。",
+    "highlights": [
+      "渲染管线性能升级：js/main.js:58-59,178-182 将 V1 主画布全分辨率 blur(9px) 替换为 336×224 离屏 blurCv blur(3px) 后叠加混合，在新增萤火虫动态光源与 7 种颗粒下仍稳定保持 61 FPS。",
+      "紧凑且自洽的位标志编码：js/sim.js:329,573-639 在 8-bit a[p] 中无冲突复用充水(bit0)、灰肥(bit1)、藤花(bit2)、月露(bit3)、四季色(bit4-5)、彩瓣藤(bit6)及露雾(bit7)状态，且 addBud/addLantern(js/sim.js:153-187)补齐坐标钳制防自制图越界。",
+      "UTF-8 安全的 HTG2 分享码与防原型污染解析：js/stages.js:417-518 使用 RLE + TextEncoder/Base64URL 将 42×28 地图与元数据压缩至 ~225-390 字符，严格白名单校验工具键且全部渲染走 Canvas/textContent，无 XSS 风险。",
+      "V1 全部 9 关零回归：自动化比对确认 STAGES[0..8] 地图、配额与随机种子与 V1 100% 一致，且无头调试接口 window.__t 完整收口至 ?debug=1 条件分支(js/main.js:1048)。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "js/main.js:250-263,905-909 & js/audio.js:17-30,100-118",
+        "description": "持续噪声通道生命周期泄漏：Audio 引擎初始化的 8 路循环白噪节点（pours.sand..fire）仅在 tickSim() 调用 Sound.frame() 时衰减归零；当玩家在倾倒或火焰燃烧期间按 N/C 打开笔记/纪念卡（simPaused=true）或返回木架/工坊（leaveStage() 切换 mode）时，Sound.frame() 立即停调且无静音清理接口。Playwright Web Audio 探针实测 pours.water 增益在笔记页与木架页永久卡死在 0.1。",
+        "impact": "玩家打开图鉴、导出纪念卡或退出燃烧中的关卡后，水流/落砂/熊熊火声持续长鸣直至重新进关或静音，严重破坏夜庭静谧氛围。"
+      },
+      {
+        "severity": "High",
+        "location": "js/sim.js:344-355",
+        "description": "萤火虫花朵扫描步长缺陷与退化轮询：bloomPetalCluster()(js/sim.js:291) 与藤梢花(js/sim.js:636)仅对单个中心像素置位 bit4，但 stepFireflies() 以 y+=2、x+=2 隔行隔列扫描，导致 75% 落在奇坐标的花朵完全不可见（Node 实测放置 4 朵相邻花心仅检出 1 朵）。且当 _blossomPts.length===0 时跳过 8 tick 节流，每帧全扫 4,160 格。",
+        "impact": "自由之瓶中绝大多数四季彩瓣花无法吸引萤火虫环绕，核心交互体验大幅缩水并在无偶坐标花朵时带来多余 CPU 开销。"
+      },
+      {
+        "severity": "High",
+        "location": "js/sim.js:401-410",
+        "description": "萤火虫碰撞反弹方向硬编码向上导致穿岩：当 tNext 命中 ROCK/WALL/SAND/ICE/WATER 时，代码无视入射方向强制执行 f.vy = -Math.abs(f.vy) - 0.12 且 ny = Math.max(2, f.y - 0.3)。Node 实测位于岩层(y=32..51)下方的萤火虫(y=54)在 100 tick 内垂直穿透整层岩板浮出至 y=25.44。",
+        "impact": "在自由之瓶悬空冰岛下方或洞窟类自制关卡中，萤火虫会直接穿墙吸顶，物理真实感崩坏。"
+      },
+      {
+        "severity": "High",
+        "location": "js/stages.js:452,520-549",
+        "description": "原始 ASCII 导入校验缺失与 .trim() 位移 Bug：decodeShareCode() 对非 HTG2 字符串仅检查行数在 4..28 之间，并将所有非法字符静默转为 '.'，导致任意 4 行乱码（如实测输入 'hello\\nworld\\nfoo\\nbar'）均返回 ok:true 并提示「分享码导入成功！」；同时第 452 行 rawStr.trim() 剥离顶部空行，将底部地形整体上移（实测 10 行空顶地图岩层从第 13 行错位到第 3 行）。",
+        "impact": "玩家误粘贴非地图文本会直接清空当前辛辛苦苦绘制的工坊地形且获虚假成功提示；粘贴原始 ASCII 地图则必然发生纵向错位。"
+      },
+      {
+        "severity": "High",
+        "location": "js/main.js:677,923 & js/editor.js:475-483",
+        "description": "工坊模式 Toast 弹窗遮挡核心操作按钮：drawToasts() 在 editor 模式下设 baseY=356、步距 74px 且在 Editor.draw() 之后绘制，连续触发 2-3 条提示（如切换预设并保存）时，第 2/3 条通知（y=430..570）直接覆盖右侧「试玩此瓶」(y=444)、「保存本地」(y=496) 与「分享码/导入」(y=542) 按钮，实测截图 10_editor_en_toasts.png 清晰复现遮挡。",
+        "impact": "用户在工坊连续操作时主操作区被浮层挡住近 4 秒，视觉混乱且误导点击。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/card.js:53,77-80,198-200,239-267,274",
+        "description": "夜庭纪念卡无诗句布局穿模与长诗句溢出：关闭「诗句落款」(withPoem=false) 时，居中放大玻璃瓶(jw=0.65W)右上瓶唇直接切穿明月(moonX=0.84W)，且右下角 colophon 水印与玻璃瓶右下圆角碰撞（实测 09_card_modal_nopoem_en.png 复现）；开启诗句时，2 行自定义标题 + 4-5 行诗句会纵向覆盖下方 cardStats 统计行(midY+116*sc)。",
+        "impact": "作为 V2 主打分享卖点的高清纪念卡 PNG 在无诗句模式下出现明显穿模，降低导出壁纸的观感成色。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:443-446",
+        "description": "月露遇火种反应不对称：case DEW 检测到邻格 EMBER 时以 100% 概率瞬间汽化为露雾，未检查 onIce 护栏且完全不扣除火种寿命（对比 case EMBER 对水为 !onIce && rnd()<0.07 且 life-=60）。Node 实测冰面上 1 颗火种 10 tick 即汽化 6 格月露而寿命几乎不减。",
+        "impact": "单颗火种落入月露池会产生违背热力学直觉的剧烈无限沸腾，破坏冰面融水优先级规则。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:903-909",
+        "description": "固定步长累加器 acc 缺少上限封顶：loop() 虽将单帧增量钳制在 Math.min(100, now-lastT) 并限制每帧最多 steps<3（49.8ms），但未对 acc 本身截断。若低端机持续低于 20 FPS（帧耗>50ms），acc 将单调无限堆积，恢复流畅后持续以 3 倍速快进消化积压。",
+        "impact": "弱性能设备或切帧抖动后出现明显快进跳帧，未彻底根治 spiral-of-death 积压问题。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/editor.js:201-215",
+        "description": "剪贴板复制异常伪报成功：navigator.clipboard.writeText 拒绝时（非 HTTPS 域名、iframe 限制或权限拒绝），catch 块未降级调用 document.execCommand('copy')，反而直接写入 I18N.t('codeCopied') 提示「已复制分享码到剪贴板！」。",
+        "impact": "在本地 HTTP 或受限嵌入环境中点击复制实际未写入剪贴板，却误导玩家以为分享码已复制。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:542-543,596-608,631-641 & js/editor.js:100-113,396-412,432-434,458",
+        "description": "多处画布 UI 排版拥挤与自定义实体无上限：1) 第 1 关首次打开提示框未隐藏 firstGuide，底部旧引导文字透出重影(03_stage1_hint_zh.png)；2) 工坊 4 位数配额(1000/1500)紧贴「−」按钮边框，英文 Bramble 贴边，存档名硬切前 10 字符无省略号(10_editor_en_toasts.png)；3) 自制关卡无花苞/灯笼数量上限，超 4 个时右侧目标图标溢出画布，40 字瓶名/80 字诗句不截断会撞入瓶身或工具栏，且 decodeShareCode 未限制有限工具配额上限(可注入 1e300)。",
+        "impact": "新手首关开提示即见重叠残影；自制/导入关卡极易触发 HUD 溢出或渲染过载。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:8-16,350-397 & runtime/mobile",
+        "description": "全画布无语义 DOM 控件且移动端竖屏高度极度压缩：全部核心交互按钮绘制在 Canvas 内部（v2-playtest-results.json 中 visibleButtons:[], startClick/langClick/editorOrCardClick 均 null）；在 390×844 竖屏手机实测下，16:9 固定画布缩放为 390×219 CSS 像素(上下 74% 黑边)，工坊配额「−/+」按钮仅 7.3×7.9px、彩瓣色点仅 5.5×8.5px。",
+        "impact": "屏幕阅读器与自动化巡检无法识别交互控件；手机竖屏下按钮远低于 44px 触控标准，工坊与自由瓶几乎无法单手精准点击。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/stages.js:320,508,540 & js/editor.js:420,458 & js/i18n.js:29,58,408",
+        "description": "多语言边角遗漏与重复数据源漂移：stages.js:508('Custom Bottle')、540('ASCII Bottle')、editor.js:458('Custom') 与 editor.js:420('ON'/'OFF') 未接入三语字典；stages.js 中保留的日语原文与 i18n.js 已产生漂移(stages.js:320 与 i18n.js:408 公式不一致)；i18n.js 残留无用键 resetBody(与 resetBodyFull 语义矛盾)、seasonTag、freeBottleTitle；切换语言后在屏 toast 保持旧语种(05_free_bottle_en.png)。",
+        "impact": "中/日界面偶现英文回退词，且双份文案增加后续维护出错率。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/card.js:100-104,280-309 & js/editor.js:352",
+        "description": "离屏画布重复分配与工坊冗余模糊渲染：MemorialCard.render() 每次调用都新建 336×224 离屏 canvas，download() 生成的 2560×1440(~14.7MB) 导出 canvas 在 toBlob 后未置零 width/height 促释显存；Editor.draw() 在静态编辑状态下仍每帧全量执行 renderCells() 与 blurCtx.filter。",
+        "impact": "在低内存移动设备连续导出多张 1440p 卡片时易造成瞬时显存峰值；工坊空置时额外耗电。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:210,287-295 & js/sim.js:283-284,356-359 & js/i18n.js:39,207 & js/audio.js:64-76,82",
+        "description": "音画与叙事细节不一致：1) 自由之瓶在 0/9 即解锁(main.js:210)，但通关结局仍提示「自由之瓶已添入三要素」(i18n.js:39)；2) 月露促开同帧同时推 dew_bloom 与 bloom，叠加 30 个振荡器与 92 粒加法粒子造成纯白过曝(04_free_bottle_zh.png)；3) 图鉴宣称萤火虫会被月露吸引(i18n.js:207)，实则 attractors 不含 DEW；4) Sound.ambient() 切后台未取消 setTimeout，suspend() 未调 cancelScheduledValues(t)。",
+        "impact": "通关奖励感弱化，月露开花瞬时音画偏刺眼，后台仍有 3.5-7 秒空转定时器唤醒。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "官方自动化遥测与本地 Playwright 深度实测均表现稳定：0 Console Error、0 Warning、0 Page Error、0 局部 404、0 外部请求、0 原生弹窗，FPS 稳定 61，首屏加载 2700ms；DPR=3 设备实测主画布缓冲严格钳制在 2560×1440(effectiveDpr=2)；visibilitychange 切后台确认冻结 tick(19→19) 并挂起 AudioContext('suspended')；生产模式 window.__t 为 undefined，?debug=1 正常暴露。需警惕两项运行时隐患：一是通过 Web Audio 探针 100% 复现的持续噪声泄漏(离开 play 或开弹窗后 pours.water 增益永久保持 0.1)；二是官方无头测试因纯 Canvas 无 DOM 按钮导致 3 张官方截图均停留在木架页。",
+    "visualAndUx": "对比 V1 截图，V2 主木架页美学气质延续极佳：右上三语胶囊、底部金黄「开始旅程」大按钮与左侧「瓶景工坊」按钮层次分明，自由之瓶置于右下角并泛淡青微光，中/日/英三语字体渲染清秀；清档二次确认浮层、双标签发现笔记与开启诗句的夜庭纪念卡(08_card_modal_en.png)质感上乘。但多处新增界面在实测截图中暴露硬伤：工坊 2-3 条 toast 直接盖住右侧核心按钮(10_editor_en_toasts.png)，无诗句纪念卡玻璃瓶右上唇切穿明月且水印撞瓶角(09_card_modal_nopoem_en.png)，首关提示框透出下方首次引导残影(03_stage1_hint_zh.png)，且 390×844 竖屏手机被 16:9 缩放压至 219px 高，触控按钮退化至 7-13px。",
+    "gameplayAndFeel": "核心解谜 9 关手感与数值完全承袭 V1 高水准，三语化彻底消除中文与英文玩家的诗句/提示/图鉴阅读门槛。自由之瓶新增的月露、萤火虫与四季彩瓣配合底部色板选择器与五声音阶音效带来极高治愈感，工坊 42×28 绘制与一键试玩闭环完整。但玩法体验受制于实测复现的机制瑕疵：萤火虫因奇偶坐标漏检忽略 75% 彩瓣花且撞岩向上穿顶，月露遇火种瞬间无限汽化，加之原始 ASCII 导入易被误粘贴文本清空作品，削弱了沙盒与 UGC 工坊的打磨度。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "在 js/audio.js 新增 Sound.stopPours()（调用 gain.cancelScheduledValues(t) + setValueAtTime(0, t) 清零全部 8 路循环噪声并在 suspend() 中同步停掉 ambient 定时器），于 js/main.js 的 leaveStage()、openCardModal()、打开 journalOpen/resetConfirmOpen 时立即调用，彻底根治持续噪音泄漏。",
+      "修复 js/sim.js 萤火虫核心物理：stepFireflies() 将花心扫描改为逐像素步进(x++,y++)或维护增量花心集合以消除 75% 漏检与空扫开销；碰撞回弹区分水平/垂直法线（依据 f.vx/f.vy 回退对应轴）防止上穿岩顶；同步修复 case DEW 遇 EMBER 逻辑，遵循 !onIce 与寿命扣减。",
+      "加固 js/stages.js decodeShareCode() 原始 ASCII 分支：去除开头 .trim() 改用 trimEnd 保留顶部空行，要求至少包含有效地形字符且拒绝含高比例非法字符的普通文本；限制工具预算最大值(如 <=9999)与自制图花苞/灯笼总数上限(如 <=12)，并在 js/editor.js 复制失败时降级 execCommand('copy') 且真实提示失败。",
+      "修复实测复现的 4 处高可见度 UI 缺陷：将工坊 Toast 移至画布底部或顶部居中避免遮挡右侧按钮(js/main.js:677)；调整 js/card.js 无诗句模式月亮位置(moonX=0.90W,moonY=0.12W)或缩小瓶宽(0.58W)并下移水印避免穿模；js/main.js:631 增加 && !hintOpen 消除首关重影；拉宽工坊配额与画刷区并给自定义标题/诗句加裁切行数限制。",
+      "修复 js/main.js:903 累加器积压（如 if (steps === 3) acc = 0 或 acc = Math.min(acc, 50)），删除 stages.js 冗余日语副本与 i18n.js 死键，补齐剩余硬编码英文回退串，并为主要按钮提供透明语义 DOM/ARIA 覆盖层以打通无障碍与自动化测试。"
+    ],
+    "nextIterationV3": [
+      "移动端竖屏自适应重构与触控手感升级：针对手机竖屏(<768px)提供纵向排版（上方全宽玻璃瓶 + 下方大尺寸颗粒托盘与工具栏，全部触控热区 >=44px）并补充倾倒落点放大镜偏移，避免手指遮挡瓶口。",
+      "UGC 生态与分享链路升级：在工坊新增「撤销/重做栈(Undo/Redo)」、「通关验证印章（作者实测通关后分享码才带 ✓ 可解徽章）」以及基于 URL Hash (#code=HTG2:...) 的一键直开游玩，降低玩家传播门槛。",
+      "动态夜庭壁纸导出与深度生态链：在静态 PNG 纪念卡基础上增加 3-5 秒 WebM/GIF 动态微光萤火导出，并在自由之瓶引入昼夜/月相切换（新月/满月影响月露亮度与萤火虫趋光节律）以及「花蜜→蝴蝶/露水结霜」等二阶耦合反应，形成长线收藏与社交传播闭环。"
+    ]
+  },
+  "overallVerdict": "V2三语化、三要素沙盒与工坊极具诚意，但仓促扩容留下音频泄漏、萤火穿岩盲区与多处UI/导入硬伤，需修复后上线。"
+}

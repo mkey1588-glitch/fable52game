@@ -1,0 +1,52 @@
+{
+  "slug": "galatasaray-seat-view",
+  "title": "Galatasaray seat view",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "SVG",
+    "Vanilla JS"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "RAMS Park 球场 SVG 选座导览站，交互流畅但本地缺失 3D 视角子页。",
+  "codeReview": {
+    "architecture": "本地镜像共 9 个文件（511,966 字节，xLikes 429），全部聚焦于主站首页 index.html（120.4 KB，556 行）、favicon.svg、3D 视野预览图 gorsel/koltuk-onizleme.{jpg,webp} 与 5 枚球队队徽 PNG。页面内嵌高精度 <svg class='plan' viewBox='0 0 963 791'> 矢量地图绘制 RAMS Park 全部 84 个看台分区（#blok-110 等带票务分类 data-cat 属性）；脚本段分别负责：1）图例按钮过滤看台区块（切换 .filter 与 .on 类）；2）#mac 赛程模块的倒计时 tick()、首发阵型/交锋记录选项卡切换、赛事筛选及 60 秒 /api/mac 轮询；3）结构化 JSON-LD（StadiumOrArena 与 SportsEvent）与 FAQPage 语义标记。",
+    "strengths": [
+      "首屏即用零冗余：单 HTML 内联完整样式、84 看台矢量 SVG 路径与轻量 DOM 脚本，不依赖重型前端框架即可在桌面端跑满 63 FPS，零报错完成渲染。",
+      "信息架构与领域细节扎实：覆盖 13 种票价等级、53,978 座容量标注、主客场看台说明、双语阵型图（4-1-4-1 对阵 4-2-3-1）及赛程卡片，面向购票球迷的实用价值明确。"
+    ],
+    "issues": [
+      "本地离线镜像仅抓回了根路径首页，最核心的交互式 3D 座位视角子页（/koltuk-gorunumu/）、多语言页面（/en/、/de/、/fr/）、完整赛程页（/maclar/）及离线地图下载链接（/rams-park-oturma-plani.png/.svg）均未同步到本地，点击表单提交“Koltuğumdan gör”或“3D'de dene”在纯本地环境会失效。",
+      "动态赛程轮询 /api/mac 与访客打点 /api/hit 在离线环境虽有静默 catch 保护，但赛事数据与倒计时会停留在快照日期（2026 年 11 月底）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable，实测帧率 63 FPS，pixelDiffPct 83.28%，nonBlankPct 99.13%，控制台错误、页面错误与首页加载 404 均为 0。",
+    "visualAndHud": "01_initial.png 呈现鲜明的加拉塔萨雷红金深色主题：左侧提供 Blok（含按票价分类分组的下拉菜单）、Sıra（排）与 Koltuk（座）快捷输入表单及“84 blok / 13 kategori / 53.978 koltuk”数据胶囊；右侧嵌入“Blok 113 · Sıra 14”草皮俯瞰 3D 渲染预览卡片与醒目黄色“3D'de dene ›”按钮；顶部导航提供 TR/EN/DE/FR 语言切换。02_active.png 下滚展示 Misafir（客队区 418-421）与 Protokol（VIP 200）票价卡及按东西看台归类的区块索引，字体层级清晰、对比度良好。",
+    "gameplayAndFeel": "在本地首页范围内，用户可流畅使用看台 SVG 图例筛选、表单区块检索以及下方的比赛阵容/交锋切换标签；但由于 /koltuk-gorunumu/ 3D 视图子页未被镜像包收录，在本地环境中无法实际拖拽环视任意座位的 3D 球场视野，实用体验停留在二维看台导览层。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像打包流程中补充抓取 /koltuk-gorunumu/ 3D 座位渲染子页及其脚本资源，并连带镜像 /en/、/maclar/ 与高清平面图导出文件，打通本地完整闭环。",
+      "为静态镜像版在点击未镜像站内子链接时提供友好提示或内嵌轻量纯前端 Three.js 座位预览弹窗，避免跳转死链。"
+    ],
+    "midTermP1": [
+      "在首页 SVG 平面图悬停/点击任一 Blok 时直接弹出该看台的视角缩略图、阶梯视野评分、遮挡风险（如栏杆/顶棚）与出入口地铁路线提示。",
+      "将多语言（TR/EN/DE/FR）文案收敛为客户端可切换字典，无需整页跳转即可瞬时切换语言。"
+    ],
+    "longTermP2": [
+      "拓展支持同城及欧战常见客场球场模型，结合实拍球迷上传的座位视野图与 3D 模型对比，打造泛用型体育场选座社区工具。"
+    ]
+  }
+}

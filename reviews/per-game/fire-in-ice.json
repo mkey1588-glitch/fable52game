@@ -1,0 +1,46 @@
+{
+  "slug": "fire-in-ice",
+  "title": "Fire in Ice",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["WebGPU", "WGSL", "Vanilla JS", "Canvas 2D"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 6.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "本地入口路径 404 导致黑屏无法运行，但其原生 WebGPU 流体与冰体追踪代码极具硬核深度。",
+  "codeReview": {
+    "architecture": "全项目共 10 个文件（10.3 MB、5,867 行），完全不依赖 Three.js，全部图形与模拟逻辑封装在 `__origin__/assets/main-C5MqBfdB.js`（5,838 行）及预加载脚本 `scene-Bp2xV6Qb.js` 中。源码包含自研 `#include` 预处理器 `P()`，在 WebGPU 上组织了多套 WGSL 计算与渲染管线：预烘焙 3D SDF（`160×196×140` `rgba16float`）、3D 噪声场 `noiseTex`（64³）、`simAdvect`/`simDiffuse`/`simViscosity`/`simDivergence`/`simPressure`（红黑 SOR 配合 `readonly_and_readwrite_storage_textures`）与 `simProject` 构成的可压缩 Navier-Stokes 火焰流体求解器，通过 `simBricks` 稀疏列出含气砖块并以间接调度跳过冰体空区，再由 `simZones` 统计 4 层火焰辐射照度驱动冰面动态照明，配合气泡网格 `bubble-grid-CHFX49gA.bin`、裂纹图集、CIE 黑体辐射 LUT（600K–2600K）及 Catmull-Rom 时域超分合成管线完成渲染。",
+    "strengths": [
+      "原生 WebGPU + WGSL 稀疏体素间接调度（`simBricks` + `dispatchWorkgroupsIndirect`）与红黑 SOR 压力求解，工程物理建模水准极高",
+      "通过 4 层火焰测光区（`simZones`）与黑体 LUT 将动态火焰实时转化为冰腔内壁的折射与漫反射光源，并附带 `sparkler` 烟花模式与分组着色器诊断逻辑"
+    ],
+    "issues": [
+      "本地镜像 `index.html` 仍使用 `../assets/scene-Bp2xV6Qb.js`、`../assets/main-C5MqBfdB.js` 和 `../assets/scene-Cfj6gGAI.css`，在本地服务路径 `/games/fire-in-ice/` 下解析为 `/games/assets/...` 返回 HTTP 404，导致脚本完全未执行",
+      "强依赖浏览器 WebGPU `readonly_and_readwrite_storage_textures` 扩展特性且无 WebGL2 降级方案，静态检查显示 `disposeCount=0`、`dtClamp=false`、`resize=false` 且缺乏音频模块"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为 `playable_with_warnings`（遥测 `fps: 63`、`nonBlankPct: 100`），但因 `index.html` 引用的 JS/CSS 入口文件全部触发 404（`local404s` 记录 6 条资源失败、`consoleErrors` 报 404），`pixelDiffPct` 为 0，页面实际并未启动任何 WebGPU 上下文或动画渲染。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 均呈现完全相同的纯深灰黑屏（无任何 3D 画面，也无状态文本可见）。`index.html` 中虽定义了 `#view` 画布与 `#status` 进度条 DOM，但在入口脚本缺失下 `#status` 保持 `hidden` 状态。",
+    "gameplayAndFeel": "由于本地构建路径断裂导致无法进入实际场景，无法在本地实测中体验到镜头拖拽旋转、缩放或火焰与冰块互动手感；从 `index.html` 的 `aria-label` 与代码可知原设计支持拖拽旋转、滚轮缩放及双击复位视角。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正本地镜像 `index.html` 中的资源路径为 `./__origin__/assets/...`（或将 `__origin__/assets` 同步至同级 `assets/`），消除入口 JS/CSS 的 404 阻塞",
+      "在 `#status` 中增加模块加载失败的兜底提示与非 WebGPU 环境的静态预览图降级，避免白屏或纯黑屏无反馈"
+    ],
+    "midTermP1": [
+      "补充 `ResizeObserver` 自适应画布重建与 GPU 缓冲/纹理 `destroy()` 生命周期清理逻辑，完善窗口尺寸变化与页签休眠资源管理",
+      "添加 Web Audio 程序化火焰噼啪声与冰裂环境音，并结合已有的 `hasMuteToggle` 状态联动控制"
+    ],
+    "longTermP2": [
+      "提供轻量化渲染档位（降低射线步进次数、禁用次级散射或缩小体素模拟网格 `B=[64,104,64]`），提升中低端 GPU 兼容性",
+      "开放公开的图形参数面板（如冰体厚度、气泡密度、火焰热膨胀系数 `expansion`）与截图导出功能，增强技术演示的可探索性"
+    ]
+  }
+}

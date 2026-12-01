@@ -1,0 +1,163 @@
+{
+  "slug": "sublevel-07-fps-repro",
+  "title": "SUBLEVEL 07 V3",
+  "category": "Shooter",
+  "subgenre": "3D 战术 FPS",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.2,
+    "visualsAudio": 8.6,
+    "polishFeel": 8.0,
+    "codeQuality": 7.8,
+    "overall": 8.2
+  },
+  "v3Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 9.2,
+    "polishFeel": 8.7,
+    "codeQuality": 8.8,
+    "overall": 8.8
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] Zone 2 刷怪竖井撞柱与工业穿帮（水泵悬空竖管、防爆门叶穿插门框立柱）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/config.js:33 将 HOLES_Z2 移至走廊空旷中轴 [19.2, 0] 与 [35.2, 0]（距 P1..P4 承重柱 >= 4.3m），并通过 js/world.js:417-421 启动校验与 test/verify.mjs:17-45 单测断言全部刷怪点与静态碰撞体距离 >= 1.6m；js/world.js:289-302 为两台冷却泵重建连续立管+弯头球+水平桥接管直连顶部双主管（y=4.90/4.35）；js/world.js:135-167 将防爆门框拆为 x=12.44/13.24 双侧立柱留出 0.54m 门槽，门叶（x=12.61..13.005）滑开无穿插。"
+    },
+    {
+      "bugRef": "[High] 暂停白嫖回血漏洞、暂停态严重叠字及横幅副标题发白",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/main.js:804-806 与 js/config.js:326-340 在 state==='paused' || modPickerOpen 时彻底停止 FixedStepper 步进并清零 acc，完全冻结 stepper.time、世界动画、粒子与脱战回血计时（test/verify.mjs:147-169 已验证暂停 6.5s 后 0 回血）；js/main.js:226-247 暂停时清空键鼠与 mdx/mdy、退出 Pointer Lock 并调用 js/ui.js:85-103 clearHudOverlays() 即刻隐藏 #banner/#wcard/#hint；css/style.css:55-56 为 #banner p 补齐三层 text-shadow，css/style.css:94 为 #menu.paused 增加 0.93 不透明度+10px 模糊背板，V3 02_gameplay.png 与 03_feature.png 实测彻底消除叠字与发白（pauseBannerHidden=true）。"
+    },
+    {
+      "bugRef": "[High] 无尽模式 noAO 内存泄漏、bakeEnv CubeRT 泄漏与 resetGame 清理不全",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/engine.js:77-88 封装成对 addNoAO/removeNoAO；js/entities.js:295-300,335,349,364,374,528,725 对无人机双旋翼圆盘、Boss 护盾及等离子弹丸实现完整成对移除与 per-instance 材质 dispose；js/engine.js:502-503 在 bakeEnv() 结束时调用 rt.dispose() 与 pm.dispose()；js/entities.js:138-147 resetFxPools() 与 js/ui.js:85-103 clearHudOverlays(true) 在 resetGame() 时完整清空火花/烟雾/弹孔/弹壳/碎片/曳光弹/动态光/击杀播报与定时器。"
+    },
+    {
+      "bugRef": "[High] SG-12 霰弹命中音效/闪光漏播（p===0）、拉泵 setTimeout 竞态及整匣换弹",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "js/weapons.js:349,368,388,406,418,428,437,443-448 改用每枪独立的 playedHitSfx / playedWallSfx / chainedThisShot 标记替代 p===0；js/weapons.js:463,494-497 用确定性固定步长计时器 WP.pumpSfxT 取代 setTimeout 并在切枪/换弹/暂停清零；js/weapons.js:255-259,315-318,503-521 实现单发泵动装填（支持 fastPump 每次 2 发）且剩余弹药 > 0 时按左键立即打断装填开火；js/weapons.js:128-159 与 js/main.js:587-589 将左手与腕表编入 leftHandGrp 随泵动同步位移。"
+    },
+    {
+      "bugRef": "[High] KR-4 自爆车 prime 读条穿墙、车轮陷地、弱点过宽与缺绕障",
+      "severity": "High",
+      "status": "partial",
+      "evidence": "三项已闭环：js/entities.js:609-612 在 prime 阶段持续调用 resolveGroundCircleColliders(b.pos, 0.44, maxBX) 防止穿墙穿掩体；js/entities.js:309-319,616 将震动移至局部 chassis 子组确保车轮不陷地；js/entities.js:483-494 新增 +/-48° 侧向触须绕障 steerGroundAvoidance。但弱点收紧引入严重几何回归：js/weapons.js:282-286 以半径 0.47m 球体求交，核心 b.core 位于局部 (0,0.47,0.04) 距球心仅 0.136m，命中点 _hp 距核心最小距离恒 >= 0.334m（prime 震动极限 0.3186m），永远无法满足 js/weapons.js:381 `_hp.distanceTo(_cw) < 0.205`（十万次直瞄蒙特卡洛验证 0 暴击），导致自爆车暴击与 chainCrit 连锁殉爆完全失效。"
+    },
+    {
+      "bugRef": "[Medium] 输入降级重复报错、静音不同步滑块、存档缺校验、敌人静默 hum、评级失真与动态分辨率误毁阴影",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "js/main.js:191,668-669,677,701 在 plBlocked 下不再重复调用 lock() 且 mouseleave 重置 lastMX/lastMY；js/config.js:202-262 sanitizeCfg/sanitizeRec 对存档做严格有限数与范围 clamp；js/main.js:637-643 与 js/ui.js:192-196 按 M 静音实时同步 #slVol 滑块与静音态样式；js/audio.js:142-164 移除静音跳过逻辑使 hum 始终创建并受 master 增益控制；js/config.js:280-310 与 js/main.js:273-275 传入真实 G.totalDmg 与模式时间基准、禁止败局改写战役纪录并保证 bestRank 单调不降；js/engine.js:449-473 拆分 applyScale() 与阴影重建，js/main.js:631,811-821 支持帧率回稳自动升档及按 G 恢复 100%。"
+    },
+    {
+      "bugRef": "[Low] CSS 选择器拼写错误 #menu . acts 与 SG-12 缺低备弹保底回复",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "css/style.css:109 已修正为 .acts；js/main.js:483-486 为 SG-12 新增备弹 < 6 且弹匣为空时每 2 秒自动回复 1 发的保底机制。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "原生 ES 模块化重构与 100% 离线本地 vendor 打包",
+      "status": "pass",
+      "evidence": "2124 行单文件重构为 index.html + css/style.css + js/{config,engine,world,entities,weapons,audio,ui,i18n,main}.js 共 11 个职责清晰的原生 ESM 模块，内置 vendor/ Three.js r170 核心及 15 个 JSM 插件并由 importmap 映射；v3-playtest-results.json 实证 externalRequests=[]、local404s=[]，全源码零外部 CDN 链接。"
+    },
+    {
+      "feature": "60Hz 固定时间步长物理累加器（FixedStepper）",
+      "status": "pass",
+      "evidence": "js/config.js:313-341 实现纯模块 FixedStepper（FIXED_DT=1/60、maxDt 封顶、steps<8 防 spiral-of-death 及暂停清零），由 js/main.js:80,804-806 驱动全部物理、射速、AI 与回血逻辑，并经 test/verify.mjs:119-169 在 60Hz/144Hz/2.5s 卡顿尖峰下验证通过。"
+    },
+    {
+      "feature": "Zone 2 涡轮机实时投影 SpotLight 与局域光照补齐",
+      "status": "pass",
+      "evidence": "js/world.js:614-619 新增 2048×2048 实时阴影 SpotLight fanSpot2（位于 x=27.2 上方对应第二座旋转涡轮 fan2 与体积光锥 cone2），接入 engine.js:431,465-481 统一画质与隔帧阴影更新管线，并搭配 4 盏多色局域 PointLight（z2Lights）彻底消除双区光照落差。"
+    },
+    {
+      "feature": "可引爆红漆冷却剂压力罐（冰雾 / EMP 范围震荡）",
+      "status": "pass",
+      "evidence": "js/config.js:49-54 与 js/world.js:382-414 在双区部署 4 个带脉冲发光环的红漆冷却压力罐（V3 01_initial.png 前景左右清晰可见）；js/weapons.js:296-305,433-438 支持精确圆柱射线命中，击爆后 js/entities.js:440-471 释放 5.4-6.0m 范围冰雾粒子、EMP 瘫痪与 75-130 点破盾/高伤冲击波，无尽模式每波自动复位。"
+    },
+    {
+      "feature": "Sector 08 气闸舱与重型护盾机甲 Boss（AEGIS-09）",
+      "status": "pass",
+      "evidence": "js/world.js:49-74,170-177,543-551 扩建东侧 Sector 08 升降井气闸与竖滑门；js/entities.js:252-276,326-345,661-704 与 js/ui.js:168-178 实现 AEGIS-09 重装机甲（双肩三连等离子炮、正面脉冲护盾、背部散热核心弱点及双血条 Boss HUD），在战役第 5 波与无尽每 5 波登场，与 SG-12 破盾 / 绕背击核构成战术闭环（存在 1 项 VK-9 破盾瞬回的中等边界瑕疵）。"
+    },
+    {
+      "feature": "无尽模式每 2 波「3 选 1 战术模组」与战术滑铲",
+      "status": "pass",
+      "evidence": "js/config.js:145-152、js/main.js:125-152,349-359,532 与 js/ui.js:180-189,269-283 实现 6 种战术模组（过载连锁电弧、快速泵动装填、战术滑铲推进、钨芯穿甲弹头、低温虹吸装甲、超频散射电容），每清 2 波冻结模拟并弹出三选一卡片（支持 1/2/3 快捷键与点击）及左下徽章展示，[C] 滑铲自带低姿镜头压低与加速冲击。"
+    },
+    {
+      "feature": "中英双语（EN/ZH）实时切换与响应式 HUD / 移动端触控",
+      "status": "partial",
+      "evidence": "js/i18n.js 定义 107 组 100% 对称中英词条，支持设置按钮与 L 键实时切换并持久化（V3 01_initial.png / 02_gameplay.png / 03_feature.png 全中文无溢出）；css/style.css:145-169 提供 <=860px 与 <=620px 响应式断点。但移动端触控层 #touchUI（css/style.css:130-139）直接与左下 #hp 及右下 #am 坐标重叠遮挡，开火键缺 touchcancel，且波次横幅 WAVE 前缀与触控按钮 JUMP/FIRE 遗漏中文化。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "Medium",
+    "summary": "项目自带 test/verify.mjs 可在 Node 下完全独立运行（exitCode=0，耗时 52ms，零外部端口依赖），且所有 4 个测试套件均直接导入真实生产模块 js/config.js 与 js/i18n.js，实质验证了刷怪点与静态碰撞体清障（>=1.6m / 距柱体 >=2.0m）、存档损坏清洗与评级单调性、FixedStepper 60Hz/144Hz/卡顿封顶/暂停时间冻结，以及 107 条中英字典键位与占位符对齐，远非表面正则匹配测试。但覆盖局限同样明显：由于战斗逻辑与 DOM/WebGL 耦合在 weapons.js/entities.js，缺乏射线命中与弱点暴击数学单测（直接放跑了自爆车 0% 暴击回归与 Boss VK-9 破盾瞬回 Bug），且未在仓库内沉淀任务书要求的 Playwright 端到端回归脚本，config.js 与 world.js 的压力罐碰撞半径也存在手写同步偏差（0.34 vs 0.24）。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "从 V2 膨胀失控的 2,124 行单文件重构为 11 个原生 ES 模块 + 本地 vendor/，是本轮最成功的工程跃升。js/config.js 做到零 DOM/WebGL 依赖从而同时服务运行时与 Node 单测；资源生命周期显著规范（成对 addNoAO/removeNoAO、CubeRT 释放、全池 resetFxPools、全静态字典安全渲染无 XSS 风险）；固定时间步长 FixedStepper 彻底解耦了帧率与物理/计时耦合。主要短板在于战斗射线求交与实体几何常量尚未抽离为纯函数可测单元，导致新改动的弱点判定公式与 Boss 破盾分支缺少单测守门；触控层布局亦未与 HUD 面板做互斥排布。",
+    "highlights": [
+      "彻底实现 100% 离线原生 ES 模块化：index.html:9-16 importmap 全量指向本地 vendor/ Three.js r170 与后处理链，Chrome 实测 externalRequests=0、local404s=0，零构建依赖且首帧即稳跑 61 FPS。",
+      "js/config.js:313-341 FixedStepper 与 js/main.js:804-806 彻底根治暂停偷时与刷新率漂移，在 paused 与 modPickerOpen 双冻结态下确保零物理步进、零时钟累加与零回血漏洞。",
+      "js/weapons.js:128-159,255-259,315-318,494-521 打磨出极具质感的第一人称武器状态机：SG-12 单发泵动装填、随时开火无缝打断、确定性泵动音效计时器（零 setTimeout 竞态）及左手腕表同步拉泵动画。",
+      "js/engine.js:77-88,449-473,502-503 实现无泄漏的 noAO 成对注册与 Bake CubeRT 释放，并彻底解耦动态分辨率缩放（applyScale）与阴影贴图销毁重建，支持帧率回稳自动平滑恢复。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "High",
+        "location": "js/weapons.js:282-286,378-382; js/entities.js:312",
+        "description": "Phase 1.5 收紧 KR-4 自爆车弱点时引入数学不可达回归：traceRay() 对自爆车以半径 0.47m 球体（球心 y=b.pos.y+0.34）求交，而电弧核心 b.core 位于局部 (0,0.47,0.04) 距球心仅 0.136m。由三角不等式，球面命中点 _hp 到核心球心 _cw 的最小距离恒 >= 0.47-0.136 = 0.334m（prime 震动极限 0.3186m），永远无法满足 L381 `_hp.distanceTo(_cw) < 0.205`（十万发直瞄核心射线测试暴击数为 0）。",
+        "impact": "KR-4 自爆车弱点暴击（2x 伤害）及其标志性的 4m 范围 55 伤 chainCrit 连锁 EMP 殉爆在 V3 中 100% 无法触发，直接损失地面战术反制手段并拉低速通暴击率评级（常规躯干击杀与通关流程不受阻断）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/weapons.js:413-419; js/entities.js:664-667",
+        "description": "使用 VK-9 卡宾枪将 AEGIS-09 Boss 正面脉冲护盾耗至 0 时（L414 `bs.shieldHp = Math.max(0, bs.shieldHp - 6)`），遗漏了类似 SG-12（L407-411）与冷却罐（entities.js:466）的破盾触发块（未设置 bs.shieldRegenT=8.5、bs.empT 与 shieldBreak 播报）。因 bs.shieldRegenT 初始为 0，下一帧 60Hz tick 执行 entities.js:666-667 时会立即判定 <=0 并瞬间将护盾恢复至 65%（143 HP）。",
+        "impact": "玩家用 VK-9 补掉 Boss 残余护盾时护盾会在 16.7ms 内凭空弹回 65% 且无瘫痪窗口，造成明显的战斗反馈错乱。"
+      },
+      {
+        "severity": "Medium",
+        "location": "css/style.css:22-24,130-163; js/main.js:738,767-768",
+        "description": "移动端触控层 #touchUI（z-index:3）中的虚拟摇杆 #tMove（left:24px; bottom:28px; 132×132）与动作区 #tActs（right:22px; bottom:28px）直接压在左下生命面板 #hp（left:18px; bottom:20px）与右下弹药面板 #am（right:18px; bottom:20px）之上；同时 #tbFire 仅监听 touchstart/touchend 而缺 touchcancel，且进入暂停/结算/主菜单时从未移除 touchUI.on 导致触控控件透出半透明菜单背景。",
+        "impact": "触屏设备上游玩时血量与弹药读数被摇杆和按钮遮挡，系统手势打断触控易导致持续自动开火卡键。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:308; index.html:47,49; js/weapons.js:369-375,389-395; js/config.js:131",
+        "description": "① js/main.js:308 波次横幅硬编码英文前缀 `WAVE ${G.wave} · ...`（V3 02_gameplay.png 实拍呈现中英混排 `WAVE 1 · 变电站前哨肃清`），且 index.html:47,49 触控按钮 JUMP/FIRE 未纳入 i18n；② empChain 模组仅在同类敌机间跃迁（无人机→无人机、自爆车→自爆车），未跨敌种或对 Boss 传导；③ js/config.js:131 压力罐校验碰撞半宽（0.34）与 js/world.js:404 实际碰撞半宽（0.24）存在轻微数值漂移。",
+        "impact": "不影响核心运行与稳定性，仅造成轻微中英文案一致性与数值说明偏差。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "内置单测 node test/verify.mjs 耗时 52ms 全量 4/4 通过（exitCode=0，无需外部端口）；所有 JS/MJS 文件 node --check 零语法错误。Chrome 实测（v3-playtest-results.json）表现极稳：冷加载 3748ms，初/末帧率稳定 61 FPS，全程 0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、0 阻塞弹窗；visibilitychange 切后台事件派发成功并准确触发中文自动暂停与横幅隐藏（pauseBannerHidden=true）。需注：本次全局自动化实测未包含独立移动端截图（04_mobile.png）采集，移动端触控重叠为源码/CSS 静态核验发现。",
+    "visualAndResponsive": "对比 V2 与 V3 实测截图，视觉与 UI 完成度实现大幅跃升：V3 01_initial.png 完整呈现中文主菜单、双模式高亮按钮、新增红漆发光冷却压力罐及其湿地面反射与语言切换栏，字距与层级干净无溢出；V3 02_gameplay.png 展示切换后的 SG-12 青色导轨与全息准星，#banner p 三层阴影在强光混凝土墙与灯管前清晰锐利（彻底根治 V2 02_gameplay.png 横幅发白问题），仅存 `WAVE 1` 英文前缀混排小瑕；V3 03_feature.png 采用高不透明度暗色磨砂背板并瞬隐底层横幅，彻底根治 V2 03_feature.png 的 PAUSED/SUBLEVEL 07 严重叠字。桌面窄屏断点（<=860px / <=620px）规则合理，但触控态下 #touchUI 与 #hp/#am 重叠仍待调整。",
+    "gameplayAndPolish": "V3 的战术纵深与手感较 V2 迈上全新台阶：60Hz 固定步长与 SG-12 单发装填+随时开火打断显著改善近战节奏；可引爆冰雾冷却罐、Sector 08 气闸 Boss AEGIS-09（逼迫玩家在 SG-12 电磁破盾与绕背击核间做战术抉择）以及无尽模式 6 种 3 选 1 模组和 [C] 滑铲大幅拉长了重玩寿命。美中不足在于自爆车弱点判定阈值过严导致核心暴击与连锁殉爆完全失效，加之 VK-9 破盾触发 Boss 瞬回护盾的边界 Bug，削弱了部分高技巧正反馈；修补这两处小改动即可达到 S 级打磨水准。"
+  },
+  "finalVerdict": "V3完成模块化与100%离线化跃升且稳跑61FPS零报错，但自爆车弱点暴击误伤不可达与触控遮挡仍待热修，准予带小瑕放行。",
+  "nextSteps": [
+    "【高优热修】修复 KR-4 自爆车核心暴击不可达（js/weapons.js:282-286,379-382）：在 traceRay() 中单独对 b.core 球体（半径 ~0.18m）做射线求交标记 coreHit，或将球面判定改为射线到 _cw 的点线距 < 0.19m，恢复自爆车暴击与 chainCrit 连锁 EMP 殉爆并补入 Node 几何单测。",
+    "【中优热修】修复 Boss AEGIS-09 被 VK-9 破盾瞬间回盾（js/weapons.js:414）：在 VK-9 护盾扣血分支补齐 `if (bs.shieldHp <= 0)` 破盾瘫痪、8.5s 护盾再生冷却与 shieldBreak 播报逻辑（建议抽取共用 damageBossShield() 函数）。",
+    "【中优热修】优化移动端触控层防遮挡（css/style.css:130-163; js/main.js:226,249,264,767）：触控模式激活时将 #hp/#am 上移至顶部副栏或避让摇杆/按钮区域，为 #tbFire 补齐 touchcancel 监听，并在 pause/endScreen/toTitleMenu 时隐藏 #touchUI。",
+    "【低优打磨】补齐 js/main.js:308 波次横幅 `WAVE {w}` 与触控按钮 JUMP/FIRE 的 i18n 词条，扩展 empChain 模组支持跨敌种电弧传导，并让 world.js 与 config.js 共用同一套压力罐碰撞尺寸常量。"
+  ]
+}

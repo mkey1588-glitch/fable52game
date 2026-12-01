@@ -1,0 +1,55 @@
+{
+  "slug": "ai-text-detector-no-neural-network-trained",
+  "title": "AI Text Detector — no neural network trained",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "Vanilla JavaScript",
+    "CSS",
+    "Streaming Fetch API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "排版考究且流式交互扎实，但纯离线镜像因缺少后端 API 而无法完成真实检测。",
+  "codeReview": {
+    "architecture": "项目由 `games/ai-text-detector-no-neural-network-trained/index.html`（239 行，未压缩）及两个 `EB Garamond` 本地 `.woff2` 字体文件组成（总计 3 个文件，112,742 B）。前端采用零框架原生 JS 实现，内嵌 `LIMITS = {\"minWords\":100,\"maxWords\":500,\"minSentences\":5}` 与 3 段法语示例 `EXAMPLES`，通过 `run()` 向 `/detecteur/api/analyze` 发送 POST 请求并用 `res.body.getReader()` 配合 `TextDecoder` 逐行解析 NDJSON 流式进度（`progress`/`error`/`result`），最终由 `render(r)` 驱动仪表盘指针 `#needle`、句子级置信度着色 `#annotated` 与段落明细表 `#ptable`。",
+    "strengths": [
+      "流式 NDJSON 读取逻辑健壮，具备加载进度条平滑更新、异常拦截与 `finally` 状态复位机制。",
+      "严格使用 `esc()` 对用户输入及后端返回切片进行 HTML 字符转义，再拼接高亮标签与表格，有效避免 XSS 风险。",
+      "支持系统深色模式 `@media (prefers-color-scheme: dark)` 与响应式断点布局，无多余第三方运行时开销。"
+    ],
+    "issues": [
+      "核心检测逻辑完全依赖后端 `/detecteur/api/analyze`（Claude 压缩笔记与三次重写比对），本地静态镜像无该接口，点击 Analyze 会回退至服务不可用报错。",
+      "`nWords()` 仅通过 `/\\s+/` 切分空格统计词数，且提示仅针对法语文本校准，对中文等无空格分词语言支持受限。",
+      "`@font-face` 使用根路径 `/fonts/garamond-latin.woff2` 引用字体，在非站点根目录挂载时会退回系统衬线体。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测以 62 FPS 稳定运行，`nonBlankPct` 为 100%，无 Console Error、Page Error 与 404 请求，像素变化率 `pixelDiffPct` 为 23.67%（主要来自加载示例文本与按钮状态切换）。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 可见暖米色纸质期刊风格十分清爽，`EB Garamond` 标题与红色重点词 `AI` 对比度舒适。点击示例胶囊按钮后，文本框即时填入 416 词法语文章，计数提示由灰变实，右侧 `Analyze` 按钮随之从半透明禁用态激活，视觉反馈明确。",
+    "gameplayAndFeel": "作为轻量化实验工具前端，词数实时校验、一键示例填充与平滑滚动定位手感流畅；但受限于本地无后端推理服务，实测止步于文本填充与按钮激活阶段，无法现场体验分段高亮与句级悬停打分闭环。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为静态/本地演示环境内置 Mock 离线推理结果或预录制 NDJSON 回放流，确保点击 Analyze 后可完整演示分段高亮与指针动画。",
+      "将 `@font-face` 中的 `/fonts/garamond-*.woff2` 改为相对路径 `./fonts/`，避免子路径部署时字体失效。"
+    ],
+    "midTermP1": [
+      "扩充英语与多语种示例按钮，并改进 `nWords()` 以支持基于 `Intl.Segmenter` 的多语言词/字数统计。",
+      "在界面中增加“自定义 API Key / 服务端点”折叠设置项，方便开发者在本地自托管后端进行实测。"
+    ],
+    "longTermP2": [
+      "公开核心算法中间态视图，并排展示“他语种压缩笔记”与三次重写文本的逐句差异比对，提升检测原理的可解释性。",
+      "支持检测结果一键导出为带高亮样式的 Markdown 或独立 HTML 报告。"
+    ]
+  }
+}

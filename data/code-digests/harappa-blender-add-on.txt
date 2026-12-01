@@ -1,0 +1,112 @@
+=== CODE DIGEST: harappa-blender-add-on ===
+Files: 83 | Total Bytes: 13598049 (13279.3 KB) | Lines: 20475 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): .gitignore (0.1KB), agent/harappa_agent.py (24.9KB), AGENTS.md (16.0KB), build.sh (0.3KB), CHANGELOG.md (12.9KB), docs/assets/banner-en.jpg (393.3KB), docs/assets/banner-es.jpg (396.0KB), docs/assets/banner-ja.jpg (397.8KB), docs/assets/banner-ko.jpg (393.6KB), docs/assets/banner-pt.jpg (396.9KB), docs/assets/banner-zh.jpg (395.1KB), docs/assets/icon-agent.png (96.2KB), docs/assets/icon-click.png (89.0KB), docs/assets/icon-shuffle.png (88.6KB), docs/assets/icon-tree.png (72.5KB), docs/brand/kana-wave.png (181.5KB), docs/brand/kanaworks-mark.png (80.7KB), docs/brand/README.md (1.9KB), docs/images/closeups.jpg (157.5KB), docs/images/customise.jpg (407.7KB), docs/images/foliage.jpg (203.7KB), docs/images/hero_before_after.jpg (133.6KB), docs/images/install.jpg (87.9KB), docs/images/layers.jpg (130.6KB), docs/images/panel.jpg (272.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+1047: class HRP_OT_make_meadow(bpy.types.Operator):
+1126: class HRP_OT_add_tree(bpy.types.Operator):
+1208: class HRP_OT_plant_trees(bpy.types.Operator):
+1370: class HRP_TreeSettings(bpy.types.PropertyGroup):
+1390: class HRP_OT_rebuild_tree(bpy.types.Operator):
+1413: class HRP_OT_set_tree_enum(bpy.types.Operator):
+1428: class HRP_OT_edit_canopy(bpy.types.Operator):
+1460: class HRP_OT_make_foliage(bpy.types.Operator):
+1501: class HRP_OT_add_clouds(bpy.types.Operator):
+1529: class HRP_OT_add_ridges(bpy.types.Operator):
+1554: class HRP_OT_setup_scene(bpy.types.Operator):
+1566: class HRP_OT_paint_mask(bpy.types.Operator):
+1610: class HRP_OT_shuffle(bpy.types.Operator):
+1623: class HRP_OT_reset(bpy.types.Operator):
+1650: class HRP_OT_revert(bpy.types.Operator):
+1684: class HRP_OT_set_detail(bpy.types.Operator):
+1712: class HRP_OT_cloud_new_shape(bpy.types.Operator):
+1728: class HRP_OT_cloud_give_back(bpy.types.Operator):
+1748: class HRP_OT_set_enum(bpy.types.Operator):
+1792: class HRP_OT_paint_layer(bpy.types.Operator):
+1857: class HRP_OT_paint_done(bpy.types.Operator):
+1873: class HRP_OT_paint_fill(bpy.types.Operator):
+1920: class HRP_OT_paint_swatch(bpy.types.Operator):
+1943: class HRP_OT_ground_finer(bpy.types.Operator):
+2021: class HRP_OT_avoid_add(bpy.types.Operator):
+2051: class HRP_OT_avoid_remove(bpy.types.Operator):
+2070: class HRP_OT_avoid_select(bpy.types.Operator):
+2093: class HRP_OT_blend_in(bpy.types.Operator):
+2116: class HRP_OT_blend_out(bpy.types.Operator):
+2135: class HRP_OT_tint_reset(bpy.types.Operator):
+2155: class HRP_OT_tint_copy(bpy.types.Operator):
+2197: class HRP_OT_look_save(bpy.types.Operator):
+2237: class HRP_OT_look_apply(bpy.types.Operator):
+2255: class HRP_OT_look_season(bpy.types.Operator):
+2273: class HRP_OT_look_delete(bpy.types.Operator):
+2299: class HRP_OT_look_import(bpy.types.Operator):
+2335: class HRP_OT_look_export(bpy.types.Operator):
+2360: class HRP_OT_look_folder(bpy.types.Operator):
+2434: class HRP_WaterSettings(bpy.types.PropertyGroup):
+2496: class HRP_RockSettings(bpy.types.PropertyGroup):
+2565: class HRP_FallSettings(bpy.types.PropertyGroup):
+2578: class HRP_OT_set_water_enum(bpy.types.Operator):
+2643: class HRP_OT_add_pond(bpy.types.Operator):
+2671: class HRP_OT_add_stream(bpy.types.Operator):
+2712: class HRP_OT_make_water(bpy.types.Operator):
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5441 readable lines]
+--- [agent/harappa_agent.py] (546 lines, skipped 0 minified lines) ---
+1: # SPDX-FileCopyrightText: 2026 東京AI映像合同会社 (Tokyo AI Visuals LLC)
+2: # SPDX-License-Identifier: GPL-3.0-or-later
+3: """Harappa in one command. Written for AI agents; humans just ask their agent.
+4: 
+5: Install (once, permanent):
+6:   blender -b --python harappa_agent.py -- --install harappa-x.y.z.zip
+7:   (never add --factory-startup here: the install is saved into the user's preferences)
+8: 
+9: A whole anime landscape from nothing:
+10:   blender -b --python harappa_agent.py -- --meadow --trees 8 --season SUMMER --render preview.png --save meadow.blend
+11: 
+12: Grass on the human's own ground object, plus one tree:
+13:   blender -b scene.blend --python harappa_agent.py -- --meadow --objects Ground --tree ROUND --at 2,3 --save out.blend
+14: 
+15: Options:
+16:   --install ZIP         install + enable the extension from a zip (saved to user preferences)
+17:   --meadow              grow grass + flowers on --objects (or on a new hill when no objects are given)
+18:   --objects A,B         ground objects for --meadow / meshes for --foliage
+19:   --no-flowers          grass only
+20:   --density N           grass tufts per m² (default 40)        --grass-height M   grass height in metres (0.35)
+21:   --path X0,Y0:X1,Y1:…  paint a bare path through the meadow along these world points (width --path-width, 1.2 m)
+22:   --pond X,Y[,R]        a toon pond centred at X,Y (radius R, default 2.5 m); repeatable. It digs its own bed
+23:   --stream X0,Y0:X1,Y1:…  a toon stream through these world points, upstream first (width --stream-width 1.4 m);
+24:                         repeatable. It follows the meadow downhill and carves its channel
+25:   --rain F              raindrop ripples on all water, 0..1
+26:   --water-type T        SEASON CLEAR LOTUS GLACIER STREAM TEA, for every pond and stream
+27:   --waterfall X,Y[,H]   a waterfall whose plunge pool is at X,Y (height H, default 2.4 m), facing the camera
+28:   --rock X,Y[,S]        a mossy rock at X,Y (size S, default 1 m); repeatable
+29:   --koi N               N koi swimming in every pond (not the waterfall pools)
+30:   --boat                a small rowboat on the first pond
+31:   --weather W           CLEAR CLOUDY RAIN STORM (a layer over the season; Storm also doubles the wind)
+32:   --rain-at X,Y[,R]     rain only inside a circle at X,Y (radius R, default 8 m); implies --weather RAIN
+33:                         unless --weather STORM is given. Without it the rain follows the camera
+34:   --rainbow             a rainbow in the sky (the rain thins out and the sun comes back)
+35:   --fireflies N         N fireflies by the water (they glow at GOLDEN and NIGHT)
+36:   --dragonflies N       N dragonflies hovering and darting over the water (daytime)
+37:   --trees N             plant N trees over the meadow (mixed shapes, off the path and away from water)
+38:   --tree SHAPE          add one tree: ROUND TALL WIDE BUSH CONIFER SAKURA PINE WILLOW COLUMN (repeatable;
+39:                         positions from --at, repeatable)
+40:   --at X,Y              where the matching --tree stands (it is dropped onto the ground)
+41:   --tree-height M       tree height in metres (default 5)        --blossom F   share of blossoms 0..1
+42:   --foliage             cover --objects with anime leaf dabs (hedges, bushes)
+43:   --clouds N            (re)build N painted cumulus clouds in front of the camera (0 removes them;
+44:                         a new --meadow hill gets 6 automatically)
+45:   --season NAME         SUMMER SPRING GOLDEN AUTUMN NIGHT MISTY
+46:   --style NAME          ANIME PAINTERLY CRISP SOFT
+47:   --variation N         re-roll colours / clumps / flowers / sun / tree tints (0 = off)
+48:   --shuffle             pick a random variation (printed, so it can be repeated with --variation N)
+49:   --set KEY=VALUE       any look setting, repeatable, e.g. --set clump_size=2.5 --set sun_elevation=20
+50:   --wind S              wind strength multiplier for every meadow and tree (1 = default, 0 = still)
+51:   --frame-camera        add a "Harappa Camera" looking over the meadow (the human's camera is left alone)
+52:   --frame F             frame to render (the wind moves over time)
+53:   --preview-size PCT    render size in % of the scene resolution, e.g. 50 for quick previews
+54:   --render PATH         render a PNG          --save PATH   save the .blend
+55:   --paint L:V@X,Y,R     paint a round spot on a brush layer of the meadow (
+... [digest truncated at 8.2 KB]

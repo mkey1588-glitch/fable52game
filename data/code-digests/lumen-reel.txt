@@ -1,0 +1,147 @@
+=== CODE DIGEST: lumen-reel ===
+Files: 5 | Total Bytes: 106446 (104.0 KB) | Lines: 1830 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.0KB), js/audio.js (5.9KB), js/main.js (57.7KB), js/render.js (24.0KB), js/sim.js (15.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6:   const PENTA = [0, 2, 4, 7, 9];
+7:   const hz = (semi) => 220 * Math.pow(2, semi / 12);
+8:   const note = (i) => { const o = Math.floor(i / 5), k = ((i % 5) + 5) % 5; return hz(root + PENTA[k] + 12 * o); };
+31:   function tone(freq, dur, type, vol, when, slideTo) {
+42:   function noise(dur, vol, freq, when, q) {
+53:   function scheduleMusic() {
+55:     const step = () => {
+6:   const STEP = 0.15;
+7:   const SAVE_KEY = 'lumenreel.save', BEST_KEY = 'lumenreel.best';
+8:   const mod = (a, n) => ((a % n) + n) % n;
+9:   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+12:   const V = {
+20:   function after(sec, fn) { V.timers.push({ t: V.time + sec, fn: fn }); }
+21:   function pop(x, y, str, col, size, dur) { V.pops.push({ x: x, y: y, str: str, col: col || C.light, size: size || 24, t0: V.time, dur: 
+22:   function spark(x, y, n, col, sp) {
+25:   function say(str, sec) { V.msg = str; V.msgT = V.time + (sec || 3.5); }
+26:   function item(x, y, w, h, o) { const it = Object.assign({ x: x, y: y, w: w, h: h }, o); V.items.push(it); return it; }
+27:   function isHover(it) { const m = V.mouse; return m.x >= it.x && m.x < it.x + it.w && m.y >= it.y && m.y < it.y + it.h; }
+28:   function button(x, y, w, h, label, cb, o) {
+46:   function panel(x, y, w, h, a) {
+52:   function save(mode) {
+55:   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ } V.hasSave = false; }
+56:   function loadBest() { try { V.best = JSON.parse(localStorage.getItem(BEST_KEY)) || {}; V.hasSave = !!localStorage.getItem(SAVE_KEY); }
+57:   function saveBest() {
+66:   function syncReels() {
+70:   function syncShips() {
+71:     const old = {};
+82:   function newGame(hard) {
+87:   function beginNight() {
+96:   function continueGame() {
+106:   function announce(ships) {
+114:   function tweenFn(p) { const a = 0.68, v = 1 / (a + (1 - a) / 2); return p < a ? v * p : v * a + v * (p - a) - v * (p - a) * (p - a) /
+116:   function spin() {
+148:   function hurry() {
+161:   function onStop(c) {
+167:   function recalc() {
+172:   function enterAim() {
+176:   function usedTokens() { return V.offs.reduce((a, b) => a + Math.abs(b), 0); }
+177:   function nudge(c, d) {
+187:   function toggleHold(c) {
+196:   function fire() {
+218:   function colArrive(ev, c, win) {
+233:   function exitArrive(ev) {
+243:   function vship(id) { return V.ships.find(v => v.id === id); }
+244:   function shipPos(v) { return { x: v.type === 'liner' ? R.shipX(v.dist) - 60 : R.shipX(v.dist), y: R.cy(v.lane) }; }
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1835 readable lines]
+--- [index.html] (22 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>LUMEN REEL ― まわる灯台と三つの海路</title>
+7: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101a36'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd166'/%3E%3Cpath d='M16 3v5M16 24v5M3 16h5M24 16h5' stroke='%23ffd166' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+8: <style>
+9:   html, body { margin: 0; height: 100%; background: #05070f; overflow: hidden; }
+10:   body { display: flex; align-items: center; justify-content: center; }
+11:   canvas { display: block; background: #0a1030; touch-action: none; user-select: none; -webkit-user-select: none; }
+12: </style>
+13: </head>
+14: <body>
+15: <canvas id="cv" width="1280" height="720"></canvas>
+16: <script src="js/sim.js"></script>
+17: <script src="js/audio.js"></script>
+18: <script src="js/render.js"></script>
+19: <script src="js/main.js"></script>
+20: </body>
+21: </html>
+22: 
+--- [js/audio.js] (97 lines, skipped 0 minified lines) ---
+1: // LUMEN REEL — 音（すべて WebAudio で合成。外部素材なし）
+2: (function () {
+3:   'use strict';
+4:   const A = window.SND = { muted: false };
+5:   let ac = null, master = null, seaGain = null, musicTimer = null, root = 0;
+6:   const PENTA = [0, 2, 4, 7, 9];
+7:   const hz = (semi) => 220 * Math.pow(2, semi / 12);
+8:   const note = (i) => { const o = Math.floor(i / 5), k = ((i % 5) + 5) % 5; return hz(root + PENTA[k] + 12 * o); };
+9: 
+10:   A.init = function () {
+11:     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+12:     const AC = window.AudioContext || window.webkitAudioContext;
+13:     if (!AC) return;
+14:     ac = new AC();
+15:     master = ac.createGain(); master.gain.value = A.muted ? 0 : 0.8; master.connect(ac.destination);
+16:     // 波の音：ノイズをゆっくり揺らす
+17:     const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+18:     let last = 0;
+19:     for (let i = 0; i < len; i++) { last = last * 0.98 + (Math.random() * 2 - 1) * 0.02; d[i] = last * 6; }
+20:     const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+21:     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+22:     seaGain = ac.createGain(); seaGain.gain.value = 0.05;
+23:     const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.11; lg.gain.value = 0.035;
+24:     lfo.connect(lg); lg.connect(seaGain.gain); lfo.start();
+25:     src.connect(lp); lp.connect(seaGain); seaGain.connect(master); src.start();
+26:     scheduleMusic();
+27:   };
+28:   A.setMuted = function (m) { A.muted = m; if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, ac.currentTime, 0.05); };
+29:   A.setRoot = function (r) { root = r; };
+30: 
+31:   function tone(freq, dur, type, vol, when, slideTo) {
+32:     if (!ac) return;
+33:     const t = ac.currentTime + (when || 0);
+34:     const o = ac.createOscillator(), g = ac.createGain();
+35:     o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+36:     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+37:     g.gain.setValueAtTime(0.0001, t);
+38:     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+39:     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+40:     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+41:   }
+[Slice lines 770..835 of 1835 readable lines]
+649:     const n = S.night, t = S.turn;
+650:     if (V.phase === 'ready') {
+651:       if (n === 1 && t === 0) return ['灯台守の心得', 'スペースキー（または右下のボタン）で、灯室のリールを回そう。止まった部品の並びが、そのまま光の通り道になる。'];
+652:       if (n === 1 && t === 3) return ['灯台守の心得', '回す前に「固定」を押すと、そのリールは回らずに残る。いい並びを取っておきたいときに。ゼンマイを一つ使う。'];
+653:       if (S.ships.some(sh => sh.dist - LR.SHIP[sh.type].speed <= 0.01)) return ['あぶない！', '赤い輪の舟は、次の光で導けないと岩礁に乗り上げてしまう。'];
+654:       return ['沖のようす', 'のこり ' + (S.sched.length + S.ships.length) + ' 隻。リールを回そう。'];
+655:     }
+656:     if (V.phase === 'spin') return ['……', 'リールが回っている。'];
+657:     if (V.phase === 'aim') {
+658:       if (n === 1 && t === 0) return ['灯台守の心得', '点線が、光の通り道。右の丸い数字が、それぞれの海路へ届く光の量だ。もう一度スペースで、光を放とう。'];
+659:       if (n === 1 && t === 1) return ['灯台守の心得', 'リールの上下にある ▲▼ で、一コマずつ、ずらせる。ゼンマイを一つ使うが、光を放つ前なら戻せる。試してみよう。'];
+660:       const miss = S.ships.filter(sh => sh.dist - LR.SHIP[sh.type].speed <= 0.01 && !V.will[sh.id]);
+661:       if (miss.length) return ['あぶない！', '赤い輪の舟に、光が足りていない。▲▼ でリールをずらせないか、見てみよう。'];
+662:       const w = Object.keys(V.will).length;
+663:       return ['光の見こみ', (w ? w + ' 隻を導けそうだ。' : '') + 'スペースで光を放つ。▲▼ でずらすこともできる。'];
+664:     }
+665:     return null;
+666:   }
+667:   function drawBottom() {
+668:     // 案内
+669:     const hv = V.hover && V.hover.info;
+670:     let title, desc;
+671:     if (hv) { title = hv.title; desc = hv.desc; }
+672:     else if (V.msg && V.time < V.msgT) { title = ''; desc = V.msg; }
+673:     else { const 
+... [digest truncated at 8.2 KB]

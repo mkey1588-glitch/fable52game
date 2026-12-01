@@ -1,0 +1,38 @@
+{
+  "slug": "evensong",
+  "title": "Evensong",
+  "version": "v2",
+  "p0Completed": [
+    "Added document.visibilitychange listener in src/game.js (paired with AudioContext.suspend/resume in src/audio/audio.js and Loop.resetClock in src/core/loop.js) to pause simulation, prevent elapsed time/stamina drift, and auto-pause active fights when backgrounded.",
+    "Added explicit boot loading progress indicator (percentage 0%-100% and localized asset/shader/ready stage labels) in src/ui/ui.js and src/ui/style.js.",
+    "Added Challenge Mode toggle ('Pilgrim (Rescue)' vs 'Hardcore (Classic Death Reset)') persisted in evensong.v2.settings with full classic death-banner and duel-reset flow in src/game.js.",
+    "Added accessible EN / 中文 bilingual toggle in Title, Pause, and Options menus via src/core/i18n.js covering menus, combat hints, touch labels, boss HUD/title cards, and all narrative subtitles.",
+    "Removed all external og/canonical/twitter URLs from index.html and fixed site.webmanifest icons to existing local assets for 100% offline zero-404 execution; guarded JSON.parse in src/dev.js."
+  ],
+  "p1Completed": [
+    "Implemented timed Parry (deflect) combat mechanic in src/chars/player.js and boss poise/hitstop parry reaction in src/chars/boss.js with HUD parry callout.",
+    "Added Boss Trial / Modifier Mode panel ('trial') in src/ui/menus.js and src/core/v2state.js with presets (Parry Practice 2x Window, No-Rescue Duel, Accelerated Aggression, Ascetic Gauntlet) and individual modifier toggles.",
+    "Added Post-Battle Telemetry Debrief & S/A/B/C Rank screen (clear time, hits taken, parries landed, rescue count, active modifiers, personal best) persisted safely in localStorage ('evensong.v2.stats')."
+  ],
+  "filesChanged": [
+    "index.html",
+    "site.webmanifest",
+    "src/core/i18n.js",
+    "src/core/v2state.js",
+    "src/core/loop.js",
+    "src/game.js",
+    "src/chars/player.js",
+    "src/chars/boss.js",
+    "src/cine/cues.js",
+    "src/cine/stage.js",
+    "src/dev.js",
+    "src/ui/hud.js",
+    "src/ui/touch.js",
+    "src/ui/menus.js",
+    "src/ui/ui.js",
+    "src/ui/style.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

@@ -1,0 +1,145 @@
+=== CODE DIGEST: sanjie-bajiaoshan ===
+Files: 82 | Total Bytes: 4258698 (4158.9 KB) | Lines: 6777 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (0.9KB), assets/audio/bgm/title.mp3 (1758.7KB), assets/audio/sfx/click.mp3 (2.9KB), assets/audio/sfx/coin.mp3 (6.0KB), assets/audio/sfx/combo.mp3 (8.2KB), assets/audio/sfx/crit.mp3 (7.2KB), assets/audio/sfx/defeat.mp3 (22.5KB), assets/audio/sfx/encounter.mp3 (13.7KB), assets/audio/sfx/fan1.mp3 (11.5KB), assets/audio/sfx/fan2.mp3 (11.5KB), assets/audio/sfx/fan3.mp3 (13.7KB), assets/audio/sfx/firefx.mp3 (11.5KB), assets/audio/sfx/heal.mp3 (11.5KB), assets/audio/sfx/heavy.mp3 (9.2KB), assets/audio/sfx/hit.mp3 (4.9KB), assets/audio/sfx/ke.mp3 (4.9KB), assets/audio/sfx/levelup.mp3 (11.5KB), assets/audio/sfx/portal.mp3 (11.5KB), assets/audio/sfx/quest.mp3 (5.3KB), assets/audio/sfx/skill.mp3 (9.2KB), assets/audio/sfx/step.mp3 (3.3KB), assets/audio/sfx/telegraph.mp3 (11.5KB), assets/audio/sfx/thud.mp3 (4.9KB), assets/audio/sfx/transform.mp3 (11.5KB), assets/audio/sfx/victory.mp3 (18.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const TAU = Math.PI * 2;
+4: const rand = (a, b) => a + Math.random() * (b - a);
+6: const PALETTE = {
+11: export function createFx(canvas) {
+17:   function resize() {
+25:   function spawn(p) { parts.push({ vx: 0, vy: 0, g: 0, drag: 0.98, life: 0.6, t: 0, size: 4, color: '#fff', shape: 'dot', rot: rand(0, T
+27:   function burst(x, y, { colors = PALETTE.none, count = 18, speed = 320, g = 500, life = 0.55, size = 5, shape = 'dot', spread = TAU, di
+34:   const fx = {
+100:   function drawPart(p) {
+125:   function drawShape(s) {
+181:   function drawWeather(dt) {
+205:   function tick(now) {
+17: const SLOTS = {
+22: const AMBIENT = { huoyan: 'ember', cuiyun: 'leaf', moyundong: 'mist', leiji: 'mist' };
+23: const YIELDS = new Set(['luosha', 'niumowang', 'whitebull']);
+24: const IMPACT = new Set(['damage', 'miss', 'ward', 'heal', 'mp', 'buff', 'resist', 'immune']);
+25: const RESULT = new Set([...IMPACT, 'death', 'phase', 'relief', 'summon', 'field_break', 'revive', 'caught', 'catch_fail', 'rout']);
+26: const relText = (rel, a, d) => (rel === 'ke' ? `${a}克${d}` : rel === 'beike' ? '受克' : '');
+28: export function runBattleView(stage, { state, labels, tutorial = false, canAutoAll = true, onBeat = null }) {
+52:   const last = {}; // 每位伙伴上一回合的指令（给「沿用」用）
+57:   function layout() {
+64:   function place1(u) {
+74:   function pt(id, part = 'chest') {
+85:   function artOf(u, snap) {
+89:   function mount(u, appear = false) {
+107:     const el = { root: rootEl, body, img, hit, hpFill, hpLag, hpText, mpFill, spFill, elBadge, name, tags, pin, art: artOf(u) };
+115:   function paint(id, s) {
+146:   const paintAll = (snap) => { if (snap) for (const id of Object.keys(snap)) if (els.has(id)) paint(id, snap[id]); };
+148:   function setPins() {
+163:   function anim(el, frames, opts) {
+167:   function float(id, text, cls = 'dmg', dy = 0) {
+175:   function stamp(id, text, cls = '') {
+184:   function callout(u, text, sub = '') {
+191:   function quake(power = 4) {
+198:   function log(text) { logLine.textContent = text; logLine.classList.toggle('hidden', !text); }
+199:   const nm = (id) => unitById(state, id)?.name ?? '';
+200:   function warn(text) {
+204:   function refreshChips() {
+216:   function buildOrder(queue, doneIds = new Set(), now = null) {
+229:   async function lunge(actorId, to, onImpact, heavy = false) {
+240:   async function castPose(actorId, el5) {
+246:   function hitReact(id, power = 1, side = 1) {
+253:   function impactFx(e, fxKind, attackEl) {
+270:   async function showImpact(e, action) {
+318:   async function playAfter(e) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1521 readable lines]
+--- [index.html] (24 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="zh-Hans">
+3: <head>
+4:   <meta charset="utf-8">
+5:   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6:   <meta name="theme-color" content="#17110c">
+7:   <title>西游记 · 三借芭蕉扇</title>
+8:   <meta name="description" content="扮孙悟空带队三借芭蕉扇：回合制指令、五行相克、七十二变，亲手扇灭八百里火焰山。">
+9:   <link rel="icon" href="assets/ui/hero.webp">
+10:   <link rel="stylesheet" href="css/base.css">
+11:   <link rel="stylesheet" href="css/world.css">
+12:   <link rel="stylesheet" href="css/battle.css">
+13:   <link rel="stylesheet" href="css/panels.css">
+14: </head>
+15: <body>
+16:   <div id="app">
+17:     <div id="stage"></div>
+18:     <div id="overlay"></div>
+19:   </div>
+20:   <noscript>这款游戏需要开启 JavaScript。</noscript>
+21:   <script type="module" src="js/main.js"></script>
+22: </body>
+23: </html>
+24: 
+--- [js/battle/fx.js] (237 lines, skipped 0 minified lines) ---
+1: // 战斗特效画布：粒子、刀光、冲击环、火水冰风与真扇三段的全屏天气。只画画面，不碰规则。
+2: 
+3: const TAU = Math.PI * 2;
+4: const rand = (a, b) => a + Math.random() * (b - a);
+5: 
+6: const PALETTE = {
+7:   金: ['#fff4b8', '#f2c94c', '#c9902a'], 木: ['#d8ffb0', '#6fcf5f', '#2f8f3e'], 水: ['#e2f6ff', '#6ec6ff', '#2a7fc0'],
+8:   火: ['#fff0a0', '#ff8a3c', '#d93a1c'], 土: ['#f6e1b8', '#c79a5c', '#7d5a34'], none: ['#ffffff', '#ffe9b0', '#d8b46a'],
+9: };
+10: 
+11: export function createFx(canvas) {
+12:   const ctx = canvas.getContext('2d');
+13:   let w = 0, h = 0, dpr = 1, raf = 0, last = 0, alive = true;
+14:   const parts = [], shapes = [];
+15:   let weather = null, flashA = 0, flashColor = '#fff', tint = null, ambient = null;
+16: 
+17:   function resize() {
+18:     const r = canvas.getBoundingClientRect();
+19:     dpr = Math.min(window.devicePixelRatio || 1, 2);
+20:     w = r.width; h = r.height;
+21:     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+22:   }
+23:   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+24: 
+25:   function spawn(p) { parts.push({ vx: 0, vy: 0, g: 0, drag: 0.98, life: 0.6, t: 0, size: 4, color: '#fff', shape: 'dot', rot: rand(0, TAU), spin: 0, fade: 1, grow: 0, add: true, ...p }); }
+26: 
+27:   function burst(x, y, { colors = PALETTE.none, count = 18, speed = 320, g = 500, life = 0.55, size = 5, shape = 'dot', spread = TAU, dir = 0, up = 0 } = {}) {
+28:     for (let i = 0; i < count; i += 1) {
+29:       const a = dir + rand(-spread / 2, spread / 2), v = speed * rand(0.35, 1);
+30:       spawn({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, g, life: life * rand(0.6, 1.2), size: size * rand(0.5, 1.3), color: colors[i % colors.length], shape, spin: rand(-8, 8) });
+31:     }
+32:   }
+33: 
+34:   const fx = {
+35:     resize,
+36:     flash(color = '#fff', a = 0.6) { flashColor = color; flashA = Math.max(flashA, a); },
+37:     tint(color) { tint = color; },
+38:     // 刀光：一道弧形亮痕
+39:     slash(x, y, { el = 'none', big = false, angle = rand(-0.9, -0.3) } = {}) {
+[Slice lines 638..703 of 1521 readable lines]
+375:       await anim(pic, [{ translate: '0 0', opacity: 1 }, { translate: '40% 0', opacity: 0 }], { duration: 420, easing: 'ease-in' });
+376:       pic.remove();
+377:     } else if (e.t === 'summon') {
+378:       const u = unitById(state, e.unit);
+379:       mount(u, true);
+380:       const p = pt(e.unit); fx.fire(p.x, p.y, true); audio.sfx('firefx');
+381:       float(e.unit, '援兵', 'note');
+382:       await wait(320);
+383:     } else if (e.t === 'revive') {
+384:       const el = els.get(e.target);
+385:       el.root.classList.remove('dead', 'gone', 'fallen');
+386:       el.body.style.opacity = 1;
+387:       el.body.getAnimations().forEach((a) => a.cancel());
+388:       paint(e.target, e.snap?.[e.target]);
+389:       const p = pt(e.target); fx.heal(p.x, p.y); audio.sfx('heal');
+390:       float(e.target, '回魂', 'heal');
+391:       await wait(380);
+392:     } else if (e.t === 'caught') {
+393:       const el = els.get(e.target);
+394:       const p = pt(e.target); fx.ring(p.x, p.y, { el: '金', r: 110, life: 0.5, squash: 0.5 }); fx.sparks(p.x, p.y, ['#fff3b0', '#f2c94c', '#fff'], 22);
+395:       audio.sfx('levelup');
+396:       float(e.target, '收服！', 'heal');
+397:       await an
+... [digest truncated at 8.2 KB]

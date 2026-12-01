@@ -1,0 +1,64 @@
+=== CODE DIGEST: wusuo-shanmen ===
+Files: 132 | Total Bytes: 25724628 (25121.7 KB) | Lines: 4214 | Minified: false
+Engines: Three.js (170), glTF / 3D Assets, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=37, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (23.0KB), __origin__/https:/op7418.github.io/0164230b-af7a-44f7-bfb0-8c851d2c6e79 (99.2KB), __origin__/https:/op7418.github.io/0756afb8-a08b-4b5f-89e6-3d64689d3e83 (59.3KB), __origin__/https:/op7418.github.io/088ee695-0702-4c4c-82d1-9690401da140 (40.7KB), __origin__/https:/op7418.github.io/1282d4c1-01e0-47af-bf2c-37c46e3c952a (59.3KB), __origin__/https:/op7418.github.io/14ddbc8c-7b9d-417a-900f-7fff57e28507 (251.2KB), __origin__/https:/op7418.github.io/1b2c484a-4f1e-4c6b-88d0-ab8167f8840f (249.8KB), __origin__/https:/op7418.github.io/1b51cc1b-359a-4da9-8c0f-14b717284fca (99.2KB), __origin__/https:/op7418.github.io/1bfefa59-787c-49dd-a52a-4e989616991b (203.8KB), __origin__/https:/op7418.github.io/1fc596f1-a80a-4ede-9d53-b8fefc9cd7ae (218.3KB), __origin__/https:/op7418.github.io/2048b263-6e71-4e15-bdd8-66a4971229f6 (68.0KB), __origin__/https:/op7418.github.io/2ed4b4f1-ea5f-4107-818b-df34fd2b3166 (112.1KB), __origin__/https:/op7418.github.io/3467045b-6baa-420e-88a7-7cafcbccf5e7 (218.3KB), __origin__/https:/op7418.github.io/3fabc802-db87-4a50-9db7-b4516f59b116 (98.9KB), __origin__/https:/op7418.github.io/4aa9cf6a-ffec-4306-836b-eeccfc13666b (30.7KB), __origin__/https:/op7418.github.io/4b11818c-ebb6-4422-b7ad-227615beece3 (23.3KB), __origin__/https:/op7418.github.io/4dff667c-1e0f-42f0-8a31-2ffe6f980401 (116.2KB), __origin__/https:/op7418.github.io/51ee58db-6994-4c27-8d41-2a44649889e6 (116.2KB), __origin__/https:/op7418.github.io/54515c20-5697-4eff-b633-efdb76f26565 (75.7KB), __origin__/https:/op7418.github.io/553bb399-ea67-4786-9f9d-b5dd07563d64 (203.8KB), __origin__/https:/op7418.github.io/6a640989-6cea-4413-b9b1-3826fb43d3bf (30.7KB), __origin__/https:/op7418.github.io/6acfc6b7-fe47-4e7d-9ba4-47910381d4f6 (249.8KB), __origin__/https:/op7418.github.io/6e8579fa-f934-44b5-a109-fef67603fa43 (183.7KB), __origin__/https:/op7418.github.io/79aaa040-812d-452b-8cd4-bc1e95030caa (98.9KB), __origin__/https:/op7418.github.io/80ba209c-3453-4b3c-ad9c-7595943f3060 (75.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4119 readable lines]
+--- [index.html] (92 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <!--
+3:   雾锁山门 · 歸藏作品
+4:   作者：歸藏（Guizang） https://x.com/op7418
+5:   制作方式：AI 按 guizang-game-skill 的流程完成  https://github.com/op7418/guizang-game-skill
+6:   © 2026 歸藏。游戏内容（美术、模型、配音、配乐、文案）版权归作者所有，未经许可不得转载、改名再发布或用于商业用途。
+7:   Mist-Locked Gate, a work by Guizang (https://x.com/op7418). All game content © 2026 Guizang. Do not re-host, rebrand or redistribute without permission.
+8: -->
+9: <html lang="zh-CN">
+10: <head>
+11: <meta charset="UTF-8">
+12: <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+13: <meta name="author" content="歸藏 Guizang (https://x.com/op7418)">
+14: <meta name="copyright" content="© 2026 歸藏 Guizang">
+15: <title>雾锁山门</title>
+16: <link rel="icon" type="image/png" href="assets/ui/favicon.png">
+17: <link rel="apple-touch-icon" href="assets/ui/favicon.png">
+18: <meta name="apple-mobile-web-app-capable" content="yes">
+19: <meta name="mobile-web-app-capable" content="yes">
+20: <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+21: <meta name="apple-mobile-web-app-title" content="雾锁山门">
+22: <meta name="theme-color" content="#0b0a10">
+23: <style>
+24:   :root { --sat:0px; --sab:0px; --sar:0px; --sal:0px; --ink:#e9e4d6; --dim:#9a958a; --red:#b3261e; --gold:#c9a45c; }
+25:   * { box-sizing:border-box; }
+26:   html,body { margin:0; height:100%; background:#0b0a10; overflow:hidden; color:var(--ink); touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+27:     font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif; user-select:none; -webkit-user-select:none; cursor:crosshair; }
+28:   canvas { display:block; position:fixed; inset:0; width:100%; height:100%; }
+29:   #hud { position:fixed; inset:0; pointer-events:none; transition:opacity .6s; }
+30:   .bar { position:relative; height:3px; background:rgba(233,228,214,.16); }
+31:   .bar > i, .ink > i { position:absolute; left:0; top:0; bottom:0; width:100%; transform-origin:left; }
+32:   .ink { position:relative; -webkit-mask:url(assets/ui/bar.png) left center/100% 100% no-repeat; mask:url(assets/ui/bar.png) left center/100% 100% no-repeat; background:rgba(6,5,9,.6); }
+33:   .ink > i.lag { background:#d8cfae; opacity:.8; transition:transform .5s .3s ease-out; }
+34:   /* bars are drawn, not pasted: bevelled frame, lit fill with a bright leading edge, quarter ticks, pale lag bar */
+35:   .hbw { position:relative; padding:1px; background:linear-gradient(90deg,rgba(201,164,92,.95),rgba(201,164,92,.35) 60%,rgba(201,164,92,.12)); clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%); }
+36:   .hb { position:relative; height:100%; background:linear-gradient(#07060a,#15121b); clip-path:polygon(6.5px 0,calc(100% - 6.5px) 0,100% 50%,calc(100% - 6.5px) 100%,6.5px 100%,0 50%); overflow:hidden; }
+37:   .hb > i { position:absolute; left:0; top:0; bottom:0; width:100%; transform-origin:left; }
+38:   .hb > i.lag { background:#e6dcc0; opacity:.85; transition:transform .45s .35s cubic-bezier(.3,0,.2,1); }
+39:   .hb > i.v { transition:transform .08s linear; }
+40:   .hb > i.v::after { content:""; position:absolute; right:0; top:0; bottom:0; width:5px; background:linear-gradient(90deg,transparent,rgba(255,235,220,.9)); }
+41:   .hb::before { content:""; position:absolute; inset:0; z-index:2; background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.5) calc(25% - 1px) 25%),linear-gradient(rgba(255,255,255,.22),transparent 45%,rgba(0,0,0,.35)); pointer-events:none; }
+42:   #pl { position:absolute; left:30px; bottom:30px; width:min(30vw,380px); filter:drop-shadow(0 2px 5px rgba(0,0,0,.8)); padding-left:34px; }
+43:   #pl::before { content:""; position:absolute; left:2px; top:1px; width:22px; height:22px; transform:rotate(45deg); border:1px solid rgba(201,164,92,.9); background:radial-gradient(circle at 50% 35%,#3a1512,#0b0a10 70%); box-shadow:inset 0 0 0 3px #0b0a10,inset 0 0 0 4px rgba(201,164,92,.4); }
+44:   #hpw { height:14px; } #hp > i.v { background:linear-gradient(#e2563f,#b12a1e 45%,#74140f); }
+45:   #stw { height:7px; width:72%; margin-top:5px; background:linear-gradient(90deg,rgba(169,207,224,.8),rgba(169,207,224,.15)); } #st > i.v { background:linear-gradient(#d6eef6,#7fb4c9); }
+46:   #soulrow { margin-top:7px; font-size:12px; letter-spacing:.18em; color:var(--dim); } #soulrow b { color:#9fe0c0; font-weight:normal; margin-left:6px; }
+47:   #boss { position:absolute; left:50%; top:30px; width:min(54vw,760px); transform:translateX(-50%); opacity:0; transition:opacity 1s; text-align:center; filter:drop-shadow(0 2px 6px rgba(0,0,0,.7)); }
+48:   #boss .name { font-family:"Kaiti SC","STKaiti","KaiTi",serif; font-size:26px; letter-spacing:.35em; padding-left:.35em; }
+49:   #boss .bt { font-size:12px; letter-spacing:.5em; padding-left:.5em; color:var(--dim); margin:2px 0 0; }
+50:   #bhpw { height:12px; margin-top:8px; background:linear-gradient(90deg,rgba(201,164,92,.25),rgba(201,164,92,.95) 50%,rgba(201,164,92,.25)); } #bhp > i.v { background:linear-gradient(#d24a2c,#8e1d14 50%,#5a0f0b); }
+51:   #bpo { width:36%; margin:5px auto 0; } #bpo > i.v { background:#d9c27a; }
+52:   #obj { position:absolute; left:30px; top:26px; font-size:13px; letter-spacing:.2em; color:#c9c4b6; text-shadow:0 1px 4px #000; transition:opacity .8s; padding-left:12px; border-left:1px solid rgba(201,164,92,.7); }
+53:   #skills { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:14px; align-items:flex-end; }
+54:   .sk { position:relative; 
+... [digest truncated at 8.2 KB]

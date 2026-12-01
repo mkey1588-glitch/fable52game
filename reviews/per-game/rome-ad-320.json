@@ -1,0 +1,52 @@
+{
+  "slug": "rome-ad-320",
+  "title": "Rome, AD 320",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 8.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "架构庞大且音效与动态画质俱佳的古罗马城，但镜像缺失15个地标模块致核心建筑留白。",
+  "codeReview": {
+    "architecture": "工程规模宏大，源码完整可读且无混淆（统计共 430 个文件、约 107,722 行，本地清单救回 388 个文件，约 4.20–4.46 MB），使用本地 vendor/three/three.module.js。入口 src/main.js 定义 App 类及 9 级自动画质阶梯 TUNE（通过 tune()/setTune() 动态调节特效、渲染分辨率倍率、细节半径与 MSAA 采样），串联 Shadows、Sky、TerrainMesh 与 Water；src/boot.js 的 boot() 按阶段拉起 City 街区织体、Monuments 地标管理器、StreetLife 与 Figures 群体动画、River 河道舟楫、Weather 天气、Suburb/Flora 郊野植被与 Tour 导览；src/fabric/worker.js 负责在 Web Worker 中按 far/near/close 三级 LOD 异步生成地形地块与古迹几何；src/audio/audio.js 则统领 14 个纯算法合成的 Web Audio 子模块（含 Place 墙体遮挡衰减、Beds 环境底噪、Walkers 步态音与 Spots 集市叫卖）。",
+    "strengths": [
+      "极高水准的流式 LOD 与性能自适应工程：Monuments（src/monuments/manager.js）与 Worker 池按相机距离流式加载远/中/近三层建筑与雕像网格，配合 App.tune() 基于 90 帧中位数耗时平滑升降画质，保障了 63 FPS 流畅帧率。",
+      "全程序化零采样空间音频引擎：无需外部音频文件，由 Web Audio 合成器结合墙壁遮挡射线检测（pl.occ）、室内混响权重与时间/天气变化实时生成罗马城声景，并内置 __audioProbe() 性能探针。"
+    ],
+    "issues": [
+      "镜像资源不完整（partial_assets）：src/monuments/ 目录下仅保留 boats.js、bridge*.js、kit*.js、manager.js 与 upgrade.js，缺失 forum.js、colosseum.js、palatine.js、pantheon 相关（如 valley/fora/caesar/capitol/maxentius/arch/markets/venusroma/theatre/quadriporticus/island/baths）共 15 个地标动态导入模块，导致运行时 Worker 抛出 15 条 TypeError 并产生 30 条 404 请求。",
+      "虽然后台通过 Monuments._request() 的异常捕获防止了整站崩溃，但核心历史地标无法渲染，严重削弱了“穿越古罗马”的核心体验。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测帧率稳定 63 FPS、pixelDiffPct 99.94%、nonBlankPct 100%、无页面主线程报错（pageErrors 为 0），但 Worker 线程因 15 个地标模块缺失触发 15 条动态 import 报错及 30 条 local404s。",
+    "visualAndHud": "01_initial.png 展示典雅的罗马衬线体加载幕布（ROMA anno Domini CCCXX — RAISING THE INSULAE）与左下角 Prompt 查阅入口；02_active.png 呈现正午 13:30（hora VIII diei）的古罗马全城鸟瞰：台伯河蜿蜒穿城、桥梁与成片红瓦公寓楼（insulae）密集铺开、云影投射真实自然，顶部 Places/Overview/Tour 与时间控制栏简洁耐看。然而画面中大竞技场、斗兽场、帕拉蒂尼山与广场区域因模块 404 均呈现大块平坦灰白色空地基座，视觉落差明显。",
+    "gameplayAndFeel": "全景自由飞行、自动环绕、30 秒昼夜循环（Day in 30 s）、地标快捷跳转及声音开关等基础交互顺滑跟手，街区尺度宏阔；但由于最具代表性的 15 处纪念碑式建筑全部缺席，近距离降落探索的回报率大幅下降。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从源站补全 src/monuments/ 下缺失的 15 个地标生成器模块（forum.js、colosseum.js、palatine.js、baths.js 等），消除所有 Worker 404 与城市核心区的灰白留白地块。",
+      "在 Monuments._loadFar() 模块加载失败时增加轻量程序化体块占位或显式状态提示，避免裸露大面积白板底面。"
+    ],
+    "midTermP1": [
+      "补齐构建信息弹窗（Prompt）与界面中的键盘/触控飞行教学引导，提升首次进入街巷尺度漫游的上手效率。",
+      "针对低端核显提供一键禁用高开销远景云影与动态人物数的显式画质开关。"
+    ],
+    "longTermP2": [
+      "围绕既有“街区日常交互+历史事件（斗兽场角斗、广场演说）”脚本框架，开放时间轴书签与考古文献对照解说层。"
+    ]
+  }
+}

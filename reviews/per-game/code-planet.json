@@ -1,0 +1,54 @@
+{
+  "slug": "code-planet",
+  "title": "Code Planet",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "TSL",
+    "WGSL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纯代码 WebGPU 实时生成的完整星球生态，四叉树地形、草海樱花、海洋云层与轨道无缝贯通。",
+  "codeReview": {
+    "architecture": "工程包含 3 个文件（index.html 8.6KB、打包后的 assets/index-B2NxmJML.js 1,088.3KB、assets/index-DjD0iaZZ.css 7.9KB），基于 Three.js WebGPU 后端与 TSL/WGSL 构建。地形系统 hU 采用立方体球面四叉树调度（cH）与 1,024 槽位 LRU 缓存（lH），在 GPU 上以 128x128 分块计算生成 4096x4096 高度/法线图集（generateTile），配合带裙边防裂缝的 33x33 瓦片网格（mU）消除 LOD 接缝；地表着色器 iH 实现草原、金色草甸、樱花、针叶林与裸岩的三平面混合及局部生态区划；草丛与花簇通过 GPU 槽位映射与地形高度重采样着色器（grassSlotCell、grassGroundHeights）大规模实例化渲染，并叠加 QH 多尺度风场晶格、海浪拍岸溯上（runup/shade）与树冠阴影图（DH）；同时内置开场电影运镜导演 gY（从地面草叶一路拉升至外太空轨道）、四语首屏防闪烁本地化（zh/en/ja/ko）及移动端虚拟摇杆 YU。",
+    "strengths": [
+      "从单根草叶、樱花树冠到海洋波浪、体积云与行星大气全程纯代码在浏览器端 GPU 实时生成，资源释放计数 disposeCount=52 显示出良好的缓存与资源管理意识",
+      "开场运镜导演 gY 与尺度自适应飞行速度（贴地漫步至高空跨洲疾驰）自然衔接，配套时间滑块、天气切换（晴/多云/暴风雨）、星球种子分享、拍照截图及静音控制（startSound/sound.mute）产品完成度极高"
+    ],
+    "issues": [
+      "静态分析显示 hasDprClamp=false、hasResizeHandler=false 与 hasVisibilityPause=false，高分屏下缺乏显式像素比封顶与后台切页暂停机制，窗口尺寸变化后的适配亦有隐患",
+      "未压缩 JS 产物体积达 1,088.3 KB，且强依赖浏览器 WebGPU 支持（不支持时回退至提示页 unsupported.title），缺少 WebGL2 兼容分支"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，零 Console Error、零 Page Error 且零 404。实测帧率稳定在 36 fps，pixelDiffPct 达 100%，加载管线在本地顺利完成着色器编译、地形铺设并进入流畅实时渲染。",
+    "visualAndHud": "01_initial.png 展示深邃极简的黑底蓝光行星地平线加载页，进度条与「Compiling shaders…」阶段提示清晰优雅；02_active.png 已切入鲜活的星球地表实景：前景高密度摇曳的黄绿草叶、头顶层叠盛放的粉红樱花枝桠与紫色野花细节丰富，太阳透过枝叶形成柔和眩光与远景云天层次分明（截图中过渡标题字样仍在淡出收尾），界面无冗余遮挡。",
+    "gameplayAndFeel": "从草叶微观视角一键跳过或自然过渡到自由飞行，可沿地表探索不同地貌、拉升冲出大气层俯瞰整颗星球，并通过底部可自动隐藏的控制栏实时调节日出日落时间、天气状态、随机种子与画质档位，兼具技术震撼力与轻量化漫游乐趣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在渲染循环与容器初始化中补齐 devicePixelRatio 上限钳制（如 Math.min(dpr, 2)）、window resize 事件响应与 document.visibilitychange 自动降频/暂停",
+      "为加载淡出遮罩缩短或错开标题文字残留叠化时间，避免进入场景前数帧出现文字与亮部枝叶轻度重影"
+    ],
+    "midTermP1": [
+      "增加地标/生态群落快速传送书签（如樱花林、海岸线、高山、近地轨道），方便玩家直达最具观赏性的风景点",
+      "在控制栏旁增加可选的极简高度与海拔/纬度遥测条，强化从地表飞向太空的尺度跨越感"
+    ],
+    "longTermP2": [
+      "引入渐进式着色器分帧编译或更激进的动态分辨率缩放，将中低端核显的帧率从 36 fps 进一步推向 60 fps",
+      "探索加入可切换的轨道摄影轨道模式或多人异步「星球打卡坐标分享」图鉴功能"
+    ]
+  }
+}

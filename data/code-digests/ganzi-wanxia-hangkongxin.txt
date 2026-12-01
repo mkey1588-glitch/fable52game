@@ -1,0 +1,194 @@
+=== CODE DIGEST: ganzi-wanxia-hangkongxin ===
+Files: 8 | Total Bytes: 538768 (526.1 KB) | Lines: 802 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.3KB), __origin__/ai-game-duel/assets/background.webp (149.9KB), __origin__/ai-game-duel/assets/cloud.png (23.8KB), __origin__/ai-game-duel/assets/player.png (64.5KB), __origin__/ai-game-duel/assets/stamp.png (34.3KB), __origin__/ai-game-duel/assets/title.webp (225.1KB), game.js (25.1KB), style.css (2.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7:   const HUD_H = 58;
+8:   const PLAY_TOP = HUD_H + 34, PLAY_BOTTOM = H - 44;
+9:   const MAX_LIVES = 3;
+10:   const STAMPS_PER_LETTER = 5;
+11:   const LETTERS_PER_BONUS = 4;
+12:   const ROLL_TIME = 0.55, ROLL_COOLDOWN = 2.4;
+13:   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC",sans-serif';
+14:   const BEST_KEY = 'kamaAirmail.best';
+25:   const ASSETS = {
+32:   const img = {};
+33:   function loadImages() {
+44:   function ensureAudio() {
+51:   function beep(freq, dur, type, vol, slideTo) {
+65:   const sfx = {
+79:   const player = { x: 200, y: 320, vx: 0, vy: 0, tilt: 0, invuln: 0, roll: 0, cooldown: 0 };
+85:   const drag = { id: null, lastX: 0, lastY: 0 };
+87:   function announce(text) { live.textContent = text; }
+88:   function rand(a, b) { return a + Math.random() * (b - a); }
+89:   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+91:   function resetGame() {
+101:   function startGame() {
+109:   function togglePause() {
+122:   function gameOver() {
+135:   function syncButtons() {
+145:   function worldSpeed() { return 230 + Math.min(time, 120) * 1.9; }           // px/s
+146:   function cloudInterval() { return Math.max(0.5, 1.35 - time * 0.009); }     // s
+149:   function spawnCloud() {
+172:   function spawnStamps() {
+191:   function popup(text, x, y, color) {
+196:   function tryRoll() {
+203:   function update(dt) {
+216:     const MOVE = 360;
+285:   function comboMul() { return Math.min(5, 1 + Math.floor(streak / 5)); }
+287:   function collectStamp(s) {
+314:   function hitPlayer() {
+326:   function text(str, x, y, size, color, align, weight) {
+338:   function panel(x, y, w, h, alpha) {
+346:   function drawBackground() {
+364:   function drawPlayer() {
+379:   function drawWorld() {
+407:   function drawHUD() {
+454:   function drawTitle() {
+476:   function drawPaused() {
+485:   function drawGameOver() {
+502:   function draw() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 697 readable lines]
+--- [index.html] (29 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="zh-Hant">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+6: <meta name="theme-color" content="#2a1838">
+7: <title>柑仔的晚霞航空信</title>
+8: <link rel="icon" type="image/png" href="../../assets/stamp.png">
+9: <link rel="stylesheet" href="style.css">
+10: </head>
+11: <body>
+12: <main id="stage">
+13:   <div id="frame">
+14:     <canvas id="game" width="960" height="640" tabindex="0" role="img"
+15:       aria-label="柑仔的晚霞航空信：操控坐在紙飛機上的小貓柑仔，收集晚霞郵票並閃避雷雲。"></canvas>
+16:     <div id="topButtons">
+17:       <button id="btnMute" type="button" aria-label="切換音效" aria-pressed="false">音效開</button>
+18:       <button id="btnPause" type="button" aria-label="暫停或繼續遊戲">暫停</button>
+19:     </div>
+20:     <button id="btnDash" type="button" aria-label="翻滾衝刺" hidden>翻滾</button>
+21:   </div>
+22:   <p id="hint">方向鍵／WASD 移動　空白鍵 翻滾　P 暫停　M 靜音　｜　觸控：拖曳移動，點「翻滾」鈕衝刺</p>
+23:   <div id="live" class="sr-only" aria-live="polite"></div>
+24:   <noscript>這個遊戲需要啟用 JavaScript 才能遊玩。</noscript>
+25: </main>
+26: <script src="game.js"></script>
+27: </body>
+28: </html>
+29: 
+--- [game.js] (666 lines, skipped 0 minified lines) ---
+1: /* 柑仔的晚霞航空信 — 單頁 HTML5 Canvas 遊戲（無建置步驟、無外部資源） */
+2: (() => {
+3:   'use strict';
+4: 
+5:   // ---------- 基本設定 ----------
+6:   const W = 960, H = 640;               // 邏輯解析度（3:2，與背景圖同比例）
+7:   const HUD_H = 58;
+8:   const PLAY_TOP = HUD_H + 34, PLAY_BOTTOM = H - 44;
+9:   const MAX_LIVES = 3;
+10:   const STAMPS_PER_LETTER = 5;
+11:   const LETTERS_PER_BONUS = 4;
+12:   const ROLL_TIME = 0.55, ROLL_COOLDOWN = 2.4;
+13:   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC",sans-serif';
+14:   const BEST_KEY = 'kamaAirmail.best';
+15: 
+16:   const canvas = document.getElementById('game');
+17:   const ctx = canvas.getContext('2d');
+18:   const btnPause = document.getElementById('btnPause');
+19:   const btnMute = document.getElementById('btnMute');
+20:   const btnDash = document.getElementById('btnDash');
+21:   const live = document.getElementById('live');
+22:   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+23: 
+24:   // ---------- 素材 ----------
+25:   const ASSETS = {
+26:     player: '../../assets/player.png',
+27:     cloud: '../../assets/cloud.png',
+28:     stamp: '../../assets/stamp.png',
+29:     background: '../../assets/background.webp',
+30:     title: '../../assets/title.webp',
+31:   };
+32:   const img = {};
+33:   function loadImages() {
+34:     return Promise.all(Object.entries(ASSETS).map(([key, src]) => new Promise((resolve, reject) => {
+[Slice lines 292..357 of 697 readable lines]
+262:       }
+263:     }
+264:     clouds = clouds.filter(c => !c.dead);
+265: 
+266:     // --- 郵票 ---
+267:     for (const s of stamps) {
+268:       s.x -= speed * dt;
+269:       const dx = s.x - player.x, dy = s.y - player.y;
+270:       if (!s.taken && dx * dx / (78 * 78) + dy * dy / (56 * 56) < 1) {
+271:         s.taken = true;
+272:         collectStamp(s);
+273:       }
+274:     }
+275:     stamps = stamps.filter(s => !s.taken && s.x > -60);
+276: 
+277:     // --- 特效 ---
+278:     for (const p of popups) { p.life -= dt * 1.1; p.y -= 38 * dt; }
+279:     popups = popups.filter(p => p.life > 0);
+280:     for (const g of ghosts) g.life -= dt * (g.kind === 'cloud' ? 2.4 : 2.2);
+281:     ghosts = ghosts.filter(g => g.life > 0);
+282:     if (shake > 0) shake = Math.max(0, shake - dt);
+283:   }
+284: 
+285:   function comboMul() { return Math.min(5, 1 + Math.floor(streak / 5)); }
+286: 
+287:   function collectStamp(s) {
+288:     streak++; totalStamps++; letterStamps++;
+289:     const pts = 10 * comboMul();
+290:     score += pts;
+291:     sfx.stamp(streak);
+292:     ghosts.push({ kind: 'stamp', x: s.x, y: s.y, life: 1 });
+293:     if (letterStamps >= STAMPS_PER_LETTER) {
+294:       letterStamps = 0; letters++;
+295:       score += 100;
+296:       sfx.letter();
+297:       if (letters % LETTERS_PER_BONUS === 0) {
+298:         if (lives < MAX_LIVES) {
+299:           lives++;
+300:           popup('信件寄出！+100　生命 +1', player.x + 40, player.y - 50, '#ffe27a');
+301:           announce(`寄出第 ${letters} 封信，生命加一。`);
+302:         } else {
+303:           score += 200;
+304:           popup('信件寄出！+100　滿命獎勵 +200', player.x + 40, player.y - 50, '#ffe27a');
+305:         }
+306:       } else {
+307:         popup('信件寄出！+100', player.x + 40, player.y - 50, '#ffe27a');
+308:       }
+309:     } else {
+310:       popup(`+${pts}`, s.x, s.y - 24);
+311:     }
+312:   }
+313: 
+314:   function hitPlayer() {
+315:     lives--;
+316:     streak = 0;
+317:     player.invuln = 2.0;
+318:     shake = reduceMotion ? 0 : 0.35;
+319:     sfx.hit();
+320:     popup('被雷雲電到了！', player.x + 20, player.y - 50, '#ffb3a8');
+321:     if (lives <= 0) gameOver();
+322:     else announce(`被雷雲擊中，剩下 ${lives} 條生命。`);
+323:   }
+324: 
+325:   // ---------- 繪圖 ----------
+326:   function text(str, x, y, size, color, align, weight) {
+[Slice lines 632..697 of 697 readable lines]
+602:     if (e.pointerType === 'mouse') canvas.focus({ preventScroll: true });
+603:     ensureAudio();
+604:     if (state === 'title') { startGame(); return; }
+605:     if (state === 'gameover') { if (overTimer > 0.7) startGame(); return; }
+606:     if (state === 'paused') { togglePause(); return; }
+607:     if (stat
+... [digest truncated at 8.2 KB]

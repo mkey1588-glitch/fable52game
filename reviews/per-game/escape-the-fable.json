@@ -1,0 +1,56 @@
+{
+  "slug": "escape-the-fable",
+  "title": "Escape the Fable",
+  "categories": [
+    "puzzle",
+    "escape-room",
+    "first-person"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r187)",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "工程与谜题生成俱佳的复古 3D 密室，附带求解校验与关卡工坊，堪称网页解谜标杆。",
+  "codeReview": {
+    "architecture": "项目共 25 个未混淆 ES Module 文件（总计 2,442,749 字节、85,192 行，含本地托管的 Three.js r187 `three.module.js` 与 `three.core.js`）。模块职责清晰：`main.js` 管理 `App` 生命周期、URL 哈希路由与背景巡游 `MenuScene`；`generator.js` 的 `generate()` / `build()` 采用“从出口逆向生长锁链树”的程序化生成算法，并借助 `manifest.js` 中的 `checkLevel()` 求解器验证房间 100% 可逃脱，同时叠加 `hidePhoto()` 找茬暗格与 `addAid()` 隐形墨水/放大镜机制；`world.js` 构建房间几何、光影、悬停高亮与动态开启动画；`player.js` 负责第一人称碰撞与视角；`editor.js` 提供完整关卡工坊。",
+    "strengths": [
+      "逆向因果链生成与实时可解性验证：`generator.js` 先生成出口锁具再递归将钥匙、撕裂纸条与密码线索藏入前置容器，并在 `build()` 与 `addAid()` 后多次调用 `checkLevel()` 校验，彻底避免死锁房。",
+      "资源生命周期与防抖控制规范：`World.dispose()` 遍历释放几何体与材质（`disposeCount=13`），`main.js` 在 `setMode()` 切换时先销毁旧模式，`player.js` 对 `PointerLock` 瞬时跳变做了 `Math.abs(movement) > 250` 异常值过滤，并提供鼠标拖拽降级视角。"
+    ],
+    "issues": [
+      "缺少切屏自动暂停（`hasVisibilityPause=false`），玩家切换标签页后 `Game` 计时器仍会继续走表。",
+      "渲染光照开销在软件 WebGL 下偏重：`world.js` 启用了 1024×1024 投射阴影的吊灯 `PointLight` 及最多 3 个额外道具点光源，本地无头试玩帧率为 43 FPS，移动端或核显设备帧率易进一步波动。",
+      "触控交互仅停留在基础适配：`platform` 为桌面端，虽有 `hasTouchSupport=true` 标记，但标题页与第一人称移动仍高度依赖 `WASD` 与指针锁定，缺乏虚拟摇杆与移动端专属交互按键；另外存在 4 处 `innerHTML` 拼接（SVG/文本片段）及 `manifest` 静态扫描器误抓 `three.module.js` 内部路径导致的 20 条假性 404 记录。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 1280×720 WebGL 单画布稳定运行，实测 43 FPS，像素非空白率 100%，点击“Play this room”进入房间后画面变化率达 97.88%，全程 0 个 Console Error、0 个 Page Error 与 0 个运行时本地 404 请求。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 可见美术风格极其统一：标题界面的米白纸质卡片排版考究，右侧实时呈现衣帽架、木衣柜与带时钟表盘的旅行箱；进入“The Double Alibi (The Gumshoe's Office, 1947)”后，绿色条纹壁纸、木地板块纹理、旋转吊扇投影、桌面台灯、鹦鹉笼、保险箱与落地灯营造出浓郁的 1950 年代侦探室氛围。顶部 HUD（已开锁进度 `Locks opened 0/4`、计时、`Notebook (N)`、`Inventory (I)`、`Hint (H)`、`Menu`）与底部 `Pockets empty` 胶囊栏简洁克制、可读性极强。",
+    "gameplayAndFeel": "核心循环围绕“房间探索 -> 符号匹配线索 -> 笔记本推理/道具组合 -> 解锁保险箱与密码轮盘 -> 逃出大门”展开，符号映射（如星、月标识）显著降低了程序化密室的盲目感，渐进式 `Hint (H)` 与笔记本交互批注极大改善心流。指针锁定手感顺滑，但鼠标与键盘组合操作在触屏设备上门槛较高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `main.js` 监听 `visibilitychange` 事件，页面失焦时自动暂停游戏计时与音效，切回时平滑恢复 `last` 时间戳。",
+      "在设置或菜单中增加画质开关（关闭额外点光源动态阴影或将阴影贴图降至 512×512），提升低配设备与无头环境的运行帧率至 60 FPS。"
+    ],
+    "midTermP1": [
+      "为平板与触屏浏览器补充浮层双指/虚拟摇杆及“点击准星交互”快捷按钮，补齐移动端可玩性。",
+      "扩展主题道具库与组合谜题变体，并在结算面板增加每把锁的耗时拆解与推理路径回放。"
+    ],
+    "longTermP2": [
+      "依托已有的 `Editor` 关卡工坊与 `encodeShare()` URL/JSON 分享链路，建设社区密室种子广场与每日挑战排行榜。",
+      "将内置 `innerHTML` 模板片段全部替换为安全的 DOM `createElement` 构造，并支持多语言本地化（含简体中文界面与谜题文本）。"
+    ]
+  }
+}

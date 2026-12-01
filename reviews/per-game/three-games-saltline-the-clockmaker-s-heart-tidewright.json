@@ -1,0 +1,51 @@
+{
+  "slug": "three-games-saltline-the-clockmaker-s-heart-tidewright",
+  "title": "Three Games (Saltline · The Clockmaker's Heart · Tidewright)",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifacts",
+    "Web SPA Shell"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受限于 Claude Artifact 反爬与沙箱鉴权，本地镜像完全无法运行三款游戏本体。",
+  "codeReview": {
+    "architecture": "本地目录仅捕获到 10 个平台壳层文件（总计约 1.22 MB，staticAnalysis.fileCount 为 0、isMinified 为 false），包括带有 data-frame-uuid=\"a64957c8-70ce-4ddb-a52b-839b6ad6122b\" 与 data-frame-uchost 标记的入口 index.html、MXxb36zKgN261ckbGhmNin，以及 __origin__/assets/v1/ 下的 rolldown-runtime-C-a5mgu_.js、frame-shell-CAxGKCKM.js、shared-frame-boot-C8drRm0y.js 与 preload-helper-Du9gyeig.js 等 Claude 沙箱框架脚本，未包含 Saltline、The Clockmaker's Heart 或 Tidewright 的任何游戏源码。",
+    "strengths": [
+      "保留了 Claude Artifact 原始 iframe 沙箱引导壳层与 Rolldown 模块加载器结构，可用于追溯外部嵌入标识（a64957c8-70ce-4ddb-a52b-839b6ad6122b）。",
+      "首页 meta 元数据完整保留了原始分享链接及三款作品的上下文描述，便于后续人工回溯原始地址。"
+    ],
+    "issues": [
+      "受 Cloudflare 验证（/cdn-cgi/challenge-platform/scripts/jsd/main.js）与 Claude 鉴权接口（/api/frame/...、/api/account）阻断，本地离线镜像无法拉取真正的可玩代码。",
+      "运行时触发 Content Security Policy frame-ancestors 违例与多处 404（含 /new），导致页面白屏失效，完全缺失图形渲染、物理循环与音频管线。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，实测 0 FPS、isBlank 为 true、pixelDiffPct 为 2.39%；Console 报告 404 资源加载失败及 frame-ancestors CSP 策略违例，local404s 记录了 /api/frame/、/api/account、/cdn-cgi/challenge-platform/ 与 /new 等 6 条 404 请求。",
+    "visualAndHud": "核验 01_initial.png 可见纯白背景上的 Claude「Page not found」错误页与黑色「Go back home」按钮；02_active.png 点击后跳转至 /new 404，画面退化为左上角纯文本「Not found」，全程未渲染任何游戏画面或 HUD。",
+    "gameplayAndFeel": "由于三款 Fable 5.2 生成游戏的正文脚本未能镜像到本地，无法体验 Saltline、The Clockmaker's Heart 与 Tidewright 的玩法循环、操作手感或视听表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Claude Artifact 导出独立单页 HTML 产物或开源仓库代码，彻底剥离 frame.claudeusercontent.com 沙箱与 /api/frame 鉴权依赖。",
+      "在本地镜像入口补充离线资源打包与 SPA 路由兜底，消除 /api/account 与 /new 的 404 报错。"
+    ],
+    "midTermP1": [
+      "将 Saltline、The Clockmaker's Heart 与 Tidewright 拆分为三个独立的本地可启动子入口，避免合集壳层相互阻塞。",
+      "在独立运行后补全游戏内操作指引、Web Audio 音频反馈与帧率/物理步长保护。"
+    ],
+    "longTermP2": [
+      "搭建脱离第三方闭源宿主（Claude.ai）的标准化静态发布流水线，支持直接构建与离线归档。",
+      "开放三款作品的完整源码与提示词记录，便于复现和二次迭代。"
+    ]
+  }
+}

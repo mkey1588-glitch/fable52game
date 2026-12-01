@@ -1,0 +1,47 @@
+{
+  "slug": "saltline-brawl",
+  "title": "Saltline Brawl",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 6.0,
+    "polishFeel": 6.5,
+    "codeQuality": 7.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "仅 716 行原生 JS 实现扎实清版格斗手感，但美术较为原型化且 AI 与关卡体量尚属 Demo。",
+  "codeReview": {
+    "architecture": "极简紧凑的 3 文件结构（index.html、src/ai.js、src/game.js，总计 716 行 / 33.9 KB，未混淆）。核心逻辑集中在 game.js（960x540 Canvas 2D），涵盖三段连击（jab -> cross -> upper）、空中飞踢、消耗血量的旋风大招（spinPaid）、4 个锁屏波次（WAVES）、可破坏木桶（BARRELS）、受击顿帧（hitstop）、震屏（shake）与 Web Audio 音效；敌人决策被独立抽离至 ai.js 的 chooseEnemyIntent(info)。",
+    "strengths": [
+      "打击反馈链路完整：利用 hitstop 期间保留输入缓冲（pressed 暂不清空）、攻击有效帧窗口（a0..a1）、护甲（armor）与击倒起身无敌帧（inv），以极小代码量做出了正宗清版动作手感。",
+      "工程测试友好：ai.js 接口清晰且隔离了同屏攻击人数上限（attackersNow >= 2），game.js 底部暴露 window.__brawl.step(seconds, input) 支持无头自动化步进评测。"
+    ],
+    "issues": [
+      "src/ai.js 仍留有未完成的 // TODO(you): this is a deliberately plain baseline... 占位注释，行为树过于朴素（Boss 港务长无视冷却无脑返回 attack，小兵缺少包抄站位与防空机制）。",
+      "缺少基础产品化能力：无 Resize/DPR 高分屏适配、无 visibilitychange 自动暂停、无 localStorage 最高分持久化、无静音键与触控/手柄支持。",
+      "音频仅含单次触发的噪声/方波/锯齿波 SFX，缺乏背景音乐与音效防重叠限流。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩状态 playable，960x540 画布满帧运行于 60 FPS，像素变化率 85.28%，Console Errors、Page Errors 与 Local 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示暮色紫橙渐变港口剪影与 SALTLINE BRAWL 标题及底部键位提示；02_active.png 中主角 MARA 位于木板码头，左上角金黄血条配 ×2 生命数、顶部居中 7 位计分牌及中央 STAGE 1 — PIER NINE 提示清晰醒目，但角色与敌人完全由几何矩形/胶囊拼接（limb/pose），表现力偏原型 Demo 水准。",
+    "gameplayAndFeel": "四场锁屏遭遇战搭配 Dock Rat、Gull、带霸体的 Stevedore 及抡铁锚的港务长 Boss 节奏明快，命中小兵攒连击、危急时扣血换旋风清场的风险收益清晰；受限于单一关卡与单调几何画风，通关耗时较短。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "完善 src/ai.js：为敌人加入包抄槽位分配（左右夹击错峰）、针对跳跃玩家的防空反击，以及 Boss 港务长冲锋/重砸后的硬直破绽窗口。",
+      "补充 visibilitychange 暂停、M 键静音、localStorage 最高分记录与画布 DPR 清晰度缩放。"
+    ],
+    "midTermP1": [
+      "扩充第 2、第 3 关（如集装箱货轮甲板与冷库仓库），引入可拾取近战武器（铁管/鱼叉）与投技（近身自动抓投）。",
+      "使用 Web Audio 合成一套低保真合成器摇滚 BGM，并优化角色精灵轮廓与受击闪白帧表现。"
+    ],
+    "longTermP2": [
+      "支持本地双人同屏合作（P1 WASD + P2 方向键或 Gamepad），还原街机《恐龙快打》核心多人乐趣。",
+      "引入多角色选择（如速度型与力量型船员）与无尽码头生存挑战模式。"
+    ]
+  }
+}

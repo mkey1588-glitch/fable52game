@@ -1,0 +1,47 @@
+{
+  "slug": "audio-reactive-dot-surface",
+  "title": "Audio-Reactive Dot Surface",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "托管于 Claude 且受反爬与鉴权门控拦截，本地无法运行或审查核心源码。",
+  "codeReview": {
+    "architecture": "该作品原始地址为 `https://claude.ai/artifact/NVWaNUrJK5woiKXQsAQaPG`。由于目标页面受 Cloudflare 反爬挑战及 Claude SPA 身份鉴权 / CSP `frame-ancestors` 限制，静态代码摘要明确标注无本地可运行源码镜像（`staticAnalysis.fileCount: 0`），仅抓取到外层平台壳页面（10 个外壳相关文件）。",
+    "strengths": [
+      "无本地可审查的音频反应点阵曲面实现源码（仅可确认其为托管在 Claude Artifacts 平台的创意交互作品）。"
+    ],
+    "issues": [
+      "强依赖 `claude.ai` 托管环境与在线登录态，离线镜像及自动化评测浏览器均被 Cloudflare 挑战脚本（`/cdn-cgi/challenge-platform/scripts/jsd/main.js`）与平台路由鉴权直接阻断。",
+      "目标 iframe 沙箱设置了严格的 CSP `frame-ancestors` 策略，本地跨源加载立即触发策略拦截，导致核心应用完全无法脱机分发或存档运行。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 `blocked_antibot`，实测 FPS 为 0，`isBlank` 为 `true`，`pixelDiffPct` 仅 2.39%；触发 6 条本地 404（`/api/frame/...`、`/api/account`、`/cdn-cgi/challenge-platform/...`、`/new`）及两条控制台报错（含 CSP `frame-ancestors` 拦截告警）。",
+    "visualAndHud": "查看 `01_initial.png` 与 `02_active.png`：`01_initial.png` 仅显示 Claude 官方的 `\"Page not found — Claude can help with many things, but finding this page isn't one of them.\"` 提示页；交互后的 `02_active.png` 进一步退化为白底左上角纯文本 `\"Not found\"`，未能渲染任何点阵曲面画面或音频交互控件。",
+    "gameplayAndFeel": "因完全受阻于反爬与鉴权门控页面，无法对音频采集响应、点阵波动效果及任何交互手感做出有效实测。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Claude Artifact 内的前端源码导出为独立自包含的单文件 `index.html`（或完整静态工程），托管至 GitHub Pages、Vercel 等无鉴权静态平台以消除平台封锁。"
+    ],
+    "midTermP1": [
+      "在独立发布版本中为 `Web Audio API` 增加无需外接麦克风即可试玩的内置示例音轨与实时合成器音源，避免浏览器权限弹窗拒绝后画面静止。",
+      "补充参数调节浮层（点阵分辨率、频段映射灵敏度、相机视角与配色主题）。"
+    ],
+    "longTermP2": [
+      "若点阵规模较大，可升级至 WebGL2 `InstancedMesh` 或 GPU 粒子着色器以保证高刷屏幕下的稳定 60+ FPS 表现。"
+    ]
+  }
+}

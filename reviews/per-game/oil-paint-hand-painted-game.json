@@ -1,0 +1,54 @@
+{
+  "slug": "oil-paint-hand-painted-game",
+  "title": "Oil Paint — hand-painted game",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Three.js",
+    "Rapier Physics",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "受限于原托管站 Patch.gg 的 CSP frame-ancestors 门控，本地镜像仅渲染外壳而无法加载游戏本体。",
+  "codeReview": {
+    "architecture": "镜像抓取自 Patch.gg 平台壳页面（39 个文件，约 2.98 MB，272 行，构建产物已高度压缩混淆 `isMinified: true`），外层为 Next.js/Turbopack 应用框架（含 `__origin__/_next/static/chunks/`），真实游戏本体被设计为嵌套在 `https://01a1c846540d77d9862c2911c05bbae2-production.patchusercontent.com/` 域名的独立 iframe 中运行（元信息声明基于 Three.js 渲染每帧约 150 万油画笔触，结合 Rapier 物理）。",
+    "strengths": [
+      "外层平台框架保留了基本的页面响应式缩放（`resize: true`）、失焦监听（`visibilityPause: true`）、触屏事件钩子与静音状态键位控制。",
+      "从 `index.html` 的 Schema.org 元数据可确认作者以 MIT/CC0 开源协议发布在 `git.patch.gg/blendi/oil-paint.git`，具备清晰的社区 Remix 与源码克隆入口。"
+    ],
+    "issues": [
+      "核心游戏受 CSP 门控完全阻断：控制台明确报错 `Framing 'https://01a1c846540d77d9862c2911c05bbae2-production.patchusercontent.com/' violates Content Security Policy directive: \"frame-ancestors https://patch.gg\"`，本地服务器环境下浏览器直接拒绝连接子域 iframe，游戏画布零渲染。",
+      "资源抓取不完整且缺乏音频配置：`manifest` 记录 7 个资源请求返回非 200 状态，静态分析未检测到 Web Audio API（`hasAudioApi: false`）与 DPR 上限钳制（`hasDprClamp: false`）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态标记为 playable_with_warnings（62 FPS 仅反映外层 Next.js 壳页面帧率），0 Page Error 与 0 本地 404，但存在 1 条致命的 CSP `frame-ancestors` 拦截控制台报错。画面未进入实际游戏，文本停留在平台详情与「Loading the demo…」。",
+    "visualAndHud": "查看 01_initial.png 与 02_active.png，两张截图均仅展示了暗色主题的 Patch.gg 平台外框（左侧导航栏 discover/library/create，顶部搜索框，标题「oil paint」、作者「@blendi」、点赞/remix/clone/share 按钮）；中央核心画框内是灰底空白与浏览器连接失败图标，02_active.png 更明确显示「01a1c846540d77d9862c2911c05bbae2-production.patchusercontent.com refused to connect.」，未见任何油画笔触 3D 场景或游戏内 HUD。",
+    "gameplayAndFeel": "由于游戏本体 iframe 被浏览器安全策略直接拦截，本地试玩未能加载出任何可交互的雪山极光或秋日森林漫步场景，无法体验其宣称的「世界空间附着油画笔触」与射击/探索玩法，实际可玩性在当前镜像状态下为零。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从作者公开的开源仓库 `https://git.patch.gg/blendi/oil-paint.git` 直接拉取纯前端源码重新构建，脱离 `patchusercontent.com` 域名的 `frame-ancestors` 限制实现独立可玩部署。",
+      "为独立构建版补充 `window.devicePixelRatio` 钳制（`Math.min(dpr, 2)`）与 `dt` 步长上限保护，确保高分屏下「150 万笔触」渲染仍保持稳定帧率。"
+    ],
+    "midTermP1": [
+      "为雪地与森林场景补充环境风声、雪地/落叶脚步声等 Web Audio 音效，弥补当前静态分析显示缺失音频反馈的短板。",
+      "在独立版界面加入画质档位开关（动态调节单帧笔触密度，兼顾核显与集显笔记本性能）。"
+    ],
+    "longTermP2": [
+      "在现有世界坐标笔触着色方案基础上，增加角色交互物体与明确关卡目标（如收集、解谜或光影射击挑战），强化游戏性而非仅停留在视觉技术 Demo。",
+      "开放笔触大小、颜料厚度与色彩调色盘的实时滤镜工坊功能，打造可截图导出的交互式艺术工具。"
+    ]
+  }
+}

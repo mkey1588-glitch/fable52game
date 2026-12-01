@@ -1,0 +1,55 @@
+{
+  "slug": "giant-leap",
+  "title": "Giant Leap",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "以极简操作承载双星引力跳跃的硬核浪漫小品，物理内核解耦清晰、视听与镜头调度皆达标杆水准。",
+  "codeReview": {
+    "architecture": "全作仅由 index.html（129.5KB，2151行）与 three.min.js（654.2KB）构成，未压缩且分层极其克制。核心物理引擎（T、BODIES、gravity、density、step、predict、steer、recall）以纯 JS 实现并与 Three.js 渲染解耦，tick() 内通过 while (acc >= T.dt) 执行 1/120 秒固定步长积分；渲染层利用自定义 GLSL（GLSL.bakeVert、GLSL.milkyFrag）烘焙银河天空盒与地球大气边缘散射，并配合程序化 3D 噪声纹理（noiseTexture）及 canvasTex 生成月表陨石坑与脚印尘埃。",
+    "strengths": [
+      "双星引力与轨道预测模型（gravity 与 predict）无堆分配设计，且能实时计算“Trajectory locked”黄金抛物线及大气再入气动加热与减速提示。",
+      "镜头系统（camUpdate）会随玩家持燃料瞄准地球自动侧移与俯仰构图，将宇航员、弹道线与地平线升起的地球纳入同一黄金分割画面。",
+      "工程完备性极高：内置自动驾驶测试机器人（wish、botInput）、?sheet= 多时刻截图回归工具、Web Audio 合成器（snd）、双虚拟摇杆触控、DPR 上限与 4.2e6 像素预算动态降档，以及 webglcontextlost/restored 与 localStorage（gl-best、gl-mute）持久化。"
+    ],
+    "issues": [
+      "性能自适应变量 scale 在连续掉帧时只会单向乘以 0.86 降档，缺少帧率恢复后回调分辨率的机制。",
+      "静态分析显示 disposeCount=2、innerHtmlCount=1，虽单局场景长期驻留影响不大，但缺少完整资源销毁封装。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，稳定跑满 62 FPS，像素变化率 pixelDiffPct 达 60.17%，非空白率 65.1%，全程 0 控制台报错、0 页面异常且 0 本地 404。",
+    "visualAndHud": "01_initial.png 呈现出极富呼吸感的瑞士极简排版与月面地平线地球升起构图，金色能量信标光柱与黄蓝旗帜形成清晰视觉引导；02_active.png 进入飞行态后，左上角高度/速度/重力遥测与 0/3 跃迁充能槽、右上角静音与重开图标极度克制，但底部灰色按键提示（WASD walk and turn · SPACE jump）叠加在明亮月表反光区时对比度偏低。",
+    "gameplayAndFeel": "从在月面 0.25g 重力下收集 3 枚能量电池（CELL）逐步解锁推进时长，到走向面向地球一侧触发弹道锁定并长按空格完成地月跨界飞行与落地反推制动，整个闭环仅用方向键与空格即带来惊艳的轨道力学沉浸感与着陆评价反馈（SOFT/FIRM/HARD）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为底部 CAPCOM 字幕与操作提示文字增加半透明深色渐变底衬或微弱投影，解决在明亮月表上方阅读对比度不足的问题。",
+      "在 loop() 的动态分辨率调节中增加帧率稳定后的渐进回升逻辑（并设冷却阈值防抖动）。"
+    ],
+    "midTermP1": [
+      "新增地月往返或“月球环形山挑战站点”可选目标，扩展单次跨星跳跃之外的重玩路径。",
+      "加入起跳角度/再入倾角与燃料余量的复盘统计面板，激励速通玩家优化最短用时。"
+    ],
+    "longTermP2": [
+      "基于已解耦的 BODIES 与 gravity 核心扩展多天体微型太阳系关卡（如小行星带引力弹弓或火星低重力跳跃）。",
+      "增加幽灵轨迹回放与全球最佳着陆速度/耗时排行榜。"
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+=== CODE DIGEST: crosstown-open-world-new-york-early-preview ===
+Files: 390 | Total Bytes: 42756909 (41754.8 KB) | Lines: 135613 | Minified: false
+Engines: Three.js (170), WebAssembly, glTF / 3D Assets, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=214, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=21, eval=false
+File Tree (top 25): index.html (9.7KB), __origin__/https:/nyc.somethingbig.ai/38a186db-73c2-4ccd-bcb0-20a3b8d5f5f4 (1.1KB), __origin__/https:/nyc.somethingbig.ai/5b8419ac-1d14-42ef-9e0d-29c4696af62b (67.3KB), __origin__/https:/nyc.somethingbig.ai/b19d5818-25cb-4ddf-a0c6-904fed4ff608 (0.1KB), assets/build.json (0.2KB), assets/city.json.gz (3207.3KB), assets/dl.json (18.6KB), assets/heli/cockpit/ao.bin (237.6KB), assets/ktx2.json (2.5KB), assets/light/lm9/s2.lo.ktx2.bin (360.5KB), assets/light/lm9/s3.ktx2.bin (4994.9KB), assets/light/lm9/s4.lo.ktx2.bin (354.6KB), assets/light/lm9/slabs.json (0.1KB), assets/light/sky_4k.hdr.dz.bin (7436.0KB), assets/loadtotal.json (0.1KB), assets/modules.json (6.0KB), assets/panels/glass_1.jpg (207.4KB), assets/panels/glass_2.jpg (165.6KB), assets/panels/glass_3.jpg (135.0KB), assets/panels/glass_4.jpg (177.7KB), assets/panels/lightbrick_1.jpg (1014.0KB), assets/panels/lightbrick_2.jpg (263.4KB), assets/panels/lightbrick_3.jpg (344.3KB), assets/panels/lightbrick_4.jpg (191.1KB), assets/panels/loft_3.jpg (979.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..39 of 39 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: window.__CFG = { public: true, bin: true, feedbackUrl: 'https://crosstown-feedback.somethingbig.ai/api/feedback', emsvol: 0, warmearly: 1 };
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: /* ?map=<name> = a second map by one word (downtown lane's ?map=downtown; merge lane, Nov 16: dumbo added). The address is rewritten before any code reads it; an address that already names a city is left alone. Matt's link only. downtown = the nine areas + Union Square to Canal Street (fifteen areas); battery (= downtown19) = Madison Square to the Battery (nineteen areas, downtown lane handoff-d19b), Matt's link only: the public build ignores the word; dumbo = Brooklyn's DUMBO and the two bridges (brooklyn lane handoff-dumbo). */ (function () { try { var M = { downtown: ['city-15.json', 'assets/tiles-15/'], battery: ['city-19.json', 'assets/tiles-19/'], downtown19: ['city-19.json', 'assets/tiles-19/'], dumbo: ['city-dumbo.json', 'assets/tiles-bk/', '-240,-4594'], uptown: ['city-u7s.json', 'assets/tiles-u7k/', '909.76,3480.49', 'assets/hero-u14/'] /* uptown lane (merge lane batch 9, Nov 17): the Upper West and East Sides and Harlem to 125th St (twenty-three areas: handoff-u7h's map with the Apollo's block, city-u7i.json; start at Central Park West and W 72nd St; its own hand-built buildings in assets/hero-u7/); Matt's link only: the public site has none of its files */ }, u = new URL(location.href), q = u.searchParams, m = M[q.get('map')]; /* lead, Nov 18 (Matt: 'Why do we need to add the map=uptown thing? Why shouldn't that just be on it?'): uptown is on the public build too */ if (window.__CFG && window.__CFG.public && (m === M.battery || m === M.downtown19)) m = null;     /* downtown lane handoff-d19b: THE PUBLIC BUILD DOES NOT KNOW ?map=battery (nineteen areas: Matt's link only until he says yes); the lead lifts it by taking this one statement out */      /* the public site has none of these maps' files  */ if (m && !q.has('city')) { q.set('city', m[0]); if (!q.has('tdir')) q.set('tdir', m[1]); if (m[2] && !q.has('spawn')) q.set('spawn', m[2]); if (m[3] && !q.has('hdir')) q.set('hdir', m[3]); history.replaceState(null, '', u); } } catch (e) {} })();
+--- [index.html <script #3>] (1 lines, skipped 0 minified lines) ---
+1: /* lead fast-start, Nov 18: ?faststart=0 = the first load as it was before the fast-start stages (stage 1: the prefetch pool and the code-up-front list off, prefetch=0 modpre=0; stage 2: also the after-ready queue and the late wall relief, road pictures and helicopter skin: lateq, latetex, lateheli, lateground = 0). The address is rewritten before any code reads it; a switch already in the address is left alone. */ (function () { try { var s = location.search; if (/[?&]faststart=0(&|$)/.test(s)) { var add = ''; ['prefetch', 'modpre', 'lateq', 'latetex', 'lateheli', 'lateground'].forEach(function (k) { if (!new RegExp('[?&]' + k + '=').test(s)) add += '&' + k + '=0'; }); if (add) history.replaceState(null, '', location.pathname + s + add + location.hash); } } catch (e) {} })();
+--- [index.html <script #4>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+--- [index.html <script #5>] (1 lines, skipped 0 minified lines) ---
+1: /* lead, Nov 16 (CHIEF 16:09): the three maps as start-screen picks; a pick reloads the page with ?map= (the map is loaded before PLAY) */ (function () { try { var q = new URLSearchParams(location.search), c = q.get('city') || '', cur = c === 'city-15.json' ? 'downtown' : c === 'city-dumbo.json' ? 'dumbo' : c === 'city-u7s.json' ? 'uptown' : c ? null : '', L = [['', 'Midtown'], ['downtown', 'Downtown (new)'], ['dumbo', 'DUMBO and the bridges (new)']], p = document.getElementById('mappick'); L.push(['uptown', 'Uptown and Harlem (new)']);     /* uptown lane: Matt's link only */ L.forEach(function (m, i) { var e = document.createElement(m[0] === cur ? 'b' : 'a'); e.textContent = m[1]; if (m[0] !== cur) { e.href = location.pathname + (m[0] ? '?map=' + m[0] : ''); e.style.color = '#ffd27a'; } p.appendChild(e); if (i < L.length - 1) p.appendChild(document.createTextNode(' \u00b7 ')); }); } catch (e) {} })();
+--- [index.html <script #6>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: // Full screen (public feedback Nov 11: "I couldn't understand how to run this on full screen"): the link on the start screen, and the \ key in game.
+3: (function () { var go = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
+4:   var l = document.getElementById('fslink'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); go(); });
+5:   addEventListener('keydown', function (e) { if (e.code === 'Backslash' && !e.repeat && !(e.target && e.target.closest && e.target.closest('#fbbox'))) go(); }); })();
+6: 
+--- [index.html <script #7>] (1 lines, skipped 0 minified lines) ---
+1: /* What's new on the start screen (player 6b805c); a failure here must never stop the game */ import(new URL('whatsnew.js', (document.querySelector('script[src$="main.js"]') || {}).src || new URL('src/main.js', location.href)).href).then((m) => { const d = document.getElementById('whatsnew'); if (d) { d.innerHTML = m.html(); for (const ev of ['click', 'mousedown', 'keydown', 'wheel']) d.addEventListener(ev, (e) => e.stopPropagation()); } }).catch(() => {});
+--- [node_modules/three/examples/jsm/libs/basis/basis_transcoder.js] (20 lines, skipped 1 minified lines) ---
+1: 
+2: var BASIS = (() => {
+3:   var _scriptName = typeof document != 'undefined' ? document.currentScript?.src : undefined;
+4:   if (typeof __filename != 'undefined') _scriptName ||= __filename;
+5:   return (
+6: function(moduleArg = {}) {
+7:   var moduleRtn;
+8: 
+10: 
+11: 
+12:   return moduleRtn;
+13: }
+14: );
+15: })();
+16: if (typeof exports === 'object' && typeof module === 'object')
+17:   module.exports = BASIS;
+18: else if (typeof define === 'function' && define['amd'])
+19:   define([], () => BASIS);
+20: 

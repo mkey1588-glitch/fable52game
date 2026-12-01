@@ -1,0 +1,54 @@
+{
+  "slug": "brix-84",
+  "title": "BRIX '84",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGL2",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "本地仅保留 Remix 平台外框并停留在加载页，未能进入打砖块与反转剧情本体。",
+  "codeReview": {
+    "architecture": "与 Hoppy Meadow 同属 @0xChuckstock 在 Remix 平台发布的作品，本地为 Next.js + Turbopack 门户页镜像（manifest 68 文件，静态分析 136 文件、约 6.95 MB、1120 行，isMinified: true）。宿主页负责导航、登录态与游戏卡片展示，实际包含「1984 复古打砖块 + 拾取 DEPTH 胶囊进入双结局」的游戏代码托管在外部 Remix 游戏子域中，未落地到本地文件系统。",
+    "strengths": [
+      "门户页基础渲染无异常：宿主页的样式表、Turbopack chunk 与游戏封面图标均完整保留，本地加载过程中未触发 JS 异常或 404。",
+      "外框交互栏结构齐整，包含全屏、静音、收藏与设置快捷按钮布局。"
+    ],
+    "issues": [
+      "游戏本体缺失导致本地不可玩：与同平台作品一样，外部跨源游戏运行帧未能被镜像进本地目录，游戏初始化停滞在 Loading 阶段。",
+      "宿主代码经过压缩混淆，静态分析检出 eval 调用（hasEval: true）及未见 DPR/dt 钳制的框架脚本特征，不利于独立审校与二次维护。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "遥测记录为 playable（62 FPS、nonBlankPct 91.1%、0 Console Error、0 Page Error、0 404），但 pixelDiffPct 为 0，交互注入后画面像素无任何变化。",
+    "visualAndHud": "检查 01_initial.png 与 02_active.png，两张截图完全相同：均为 REMIX 网站框架包裹的彩色渐变背景与中央「Loading... BRIX '84」弹窗卡片（含彩虹砖块图标与静止空进度条），未渲染出任何挡板、弹球或 1984 街机 HUD。",
+    "gameplayAndFeel": "由于本地环境无法从加载界面进入游戏本体，简介中提到的「99 关看似普通的打砖块、警戒线 DEPTH 道具及双结局机制」均无法在本地实际体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从游戏实际托管的独立运行入口拉取纯静态游戏构建包，剥离 Remix 外部网站壳层，使本地能够直接启动打砖块主画布。",
+      "增加资源加载超时检测与错误状态提示，替代无限静止的 Loading 卡片。"
+    ],
+    "midTermP1": [
+      "清理构建脚本中的 eval 动态执行并补充固定步长物理，确保高速弹球穿砖与挡板边缘反弹在不同刷新率下保持一致。",
+      "为双结局与 DEPTH 异常机制增加章节回溯或成就图鉴，提升二周目探索意愿。"
+    ],
+    "longTermP2": [
+      "构建不依赖第三方平台容器的纯 WebGL2 独立发行版本，支持离线缓存与外站直链嵌入。",
+      "将复古打砖块与解谜反转机制产品化为多关卡叙事合集，补充全球速通排行榜与可分享种子。"
+    ]
+  }
+}

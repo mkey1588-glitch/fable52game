@@ -1,0 +1,44 @@
+{
+  "slug": "blackout",
+  "title": "Blackout",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js (Upstream Unmirrored)", "Python", "NumPy", "SciPy"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.0,
+    "codeQuality": 6.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "生产契约与Python音画DSP管线极具工业水准，但本地镜像缺失Web入口与JS源码导致404白屏。",
+  "codeReview": {
+    "architecture": "本地共29个文件（1,479,732字节，3,362行可读代码），但仅镜像了`CONTRACT.md`、`README.md`、`docs/*.jpg`（8张剧照）与`audio/`子系统（`audio/render.py`、`audio/lib/dsp.py`、`audio/lib/sfx.py`、`audio/lib/sfx2.py`及分析/Cue工具脚本）。虽然`README.md`与`CONTRACT.md`详述了基于Three.js r170 (WebGL2)的多通道动画引擎（`index.html`、`src/engine.js`、`src/land*.js`、`src/orrery*.js`、`src/mech*.js`、`src/folk*.js`、`src/fx*.js`及`three-mesh-bvh`碰撞质检工具`tools/qa.mjs`），但上述前端文件在本地`games/blackout/`中均未镜像。",
+    "strengths": [
+      "`audio/lib/dsp.py`与`audio/lib/sfx2.py`实现了一套确定性48kHz浮点立体声DSP与音效引擎（含`midi()`/`hz()`/`pan()`/`env_points()`及`pierce_shatter()`/`implosion()`/`ring_fall()`等剧情定制声效）",
+      "`CONTRACT.md`工程规范极高，完整定义了78.5秒/24fps/34个镜头的`SHOTS`与`CUES`表、部门文件所有权隔离及BVH防穿模质检标准"
+    ],
+    "issues": [
+      "本地镜像严重残缺：缺少`index.html`、`src/`全部WebGL2渲染代码与`vendor/`依赖，导致本地HTTP服务直接返回404",
+      "`audio/README.md`指出管弦乐采样需额外运行`fetch_samples.py`联网下载，离线环境下无法直接重现完整配乐混音"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽标记为`playable_with_warnings`且名义FPS为62，但实质请求`/games/blackout/`返回HTTP 404（`local404s`记录1条），`pixelDiffPct`为0%，页面仅静态输出`File not found in game 'blackout': index.html`。",
+    "visualAndHud": "实测截图`01_initial.png`与`02_active.png`完全一致，均为纯白底黑字错误提示页面（左上角显示`File not found in game 'blackout': index.html`），未渲染任何3D场景、角色或播放控制栏。",
+    "gameplayAndFeel": "由于前端工作台与Three.js场景代码缺失，本地完全无法进行动画播放、时间轴拖拽或镜头查看，实测体验等同于不可运行状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复仓库镜像脚本，从原GitHub仓库`anstapnever/blackout`完整拉取`index.html`、`src/`、`tools/`与`vendor/`目录，消除本地404报错",
+      "核对`tools/check.mjs`与`index.html`的静态资源路径，确保无需构建步骤即可通过本地静态服务器打开时间轴工作台"
+    ],
+    "midTermP1": [
+      "将Python生成的`out/soundtrack.wav`与前端工作台播放器绑定同步（或提供纯Web Audio轻量降级音轨），解决无在线下载采样时的静音问题"
+    ],
+    "longTermP2": [
+      "参考同系列`ryu`或`dragon-of-a-thousand-peaks`，导出免本地Python依赖的单文件离线WebGL播放器`dist/blackout.html`"
+    ]
+  }
+}

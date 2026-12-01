@@ -1,0 +1,53 @@
+{
+  "slug": "firefly-jar-catch-fireflies-before-night-falls",
+  "title": "Firefly Jar — catch fireflies before night falls",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebGL",
+    "glTF / 3D Assets",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "暮色草地与双手捧罐第一人称氛围绝佳的 Three.js 佳作，可惜本地缺失三段环境音。",
+  "codeReview": {
+    "architecture": "开源项目，本地共 38 个文件（约 7.0 MB），结构精致且职责清晰：index.html（9.5 KB）内置手绘 SVG 玻璃罐加载进度器（window.__load 随 20 个步骤逐一亮起 20 只萤火虫）；主引擎 assets/index-CgwI5Jht.js（1036.9 KB）采用 Three.js TSL 节点着色器管线同时兼容 WebGPURenderer 与 WebGLRenderer 回退，并接入 Blender glTF 资产（hands/left.glb、hands/right.glb、Rockingchair_01.gltf、old_tyre.gltf）与橡树皮/草地/木屋顶 PBR 贴图；另附带独立的 45 秒预告片导演模块 assets/director-BzoizG8h.js（7.4 KB，createDirector）。",
+    "strengths": [
+      "情绪与工程高度统一：60 处显式资源释放（disposeCount=60）、AudioContext({latencyHint:'interactive'}) 驱动的程序化音符序列（BN）、requestPointerLock({unadjustedMovement:true}) 搭配 ?nolock 自动化参数，以及极具匠心的 SVG 萤火虫加载动画。",
+      "独立导演模块 director-BzoizG8h.js 实现了基于平滑阻尼与自动寻虫（autopilot / tryCatch）的镜头脚本和离线音频事件渲染管线。"
+    ],
+    "issues": [
+      "本地镜像未落盘 assets/audio/ 目录，导致 crickets.mp3、nightbed.mp3 与 breeze.mp3 全部报 404，夏夜虫鸣、晚风与环境底噪缺失。",
+      "未实现帧时间限幅（dtClamp=false）与固定步长（fixedStep=false），且大面积摇曳草叶实例化渲染在 1280×720 下跑出 51 FPS（静态扫描未见窗口 resize 与自适应降分辨率逻辑）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测 51 FPS、pixelDiffPct 达 99.94%、非空白率 100%，无脚本异常（0 Page Error），仅因本地镜像缺少 assets/audio/ 下 3 个 MP3 产生 1 条资源 404 Console Error。",
+    "visualAndHud": "01_initial.png 为深邃靛蓝夜空下的手绘线条玻璃罐与渐变荧光加载页（Firefly Jar / waiting for dusk…）；02_active.png 视觉表现惊艳——低垂的暖金夕阳、大片随风起伏的草地、挂着旧轮胎秋千的大橡树、右侧白色美式农舍以及空中闪烁的荧光点，前景第一人称双手捧着刻有 MASON 字样的透明玻璃罐极具沉浸感；仅顶部居中的“0 of 20”与“walk up to a firefly, then click it”白字叠加在树冠与亮天交界处对比度略显不足。",
+    "gameplayAndFeel": "围绕“天黑前漫步草地捕捉 20 只萤火虫并在终局放飞”的温柔叙事循环构建，支持 WASD 移动、Shift 奔跑、鼠标视角与触屏虚拟摇杆；接近萤火虫后点击触发 tryCatch 捕捉并伴随程序化音符回响，节奏舒缓治愈、代入感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全镜像中缺失的 assets/audio/crickets.mp3、nightbed.mp3 与 breeze.mp3，恢复完整的夏夜环境音景，消除控制台 404 报错。",
+      "为顶部 HUD 计数与提示文案（#hud、#hint）增加深色半透明胶囊底衬或更强的文字描边阴影，解决亮天/树叶背景下的阅读对比度问题。"
+    ],
+    "midTermP1": [
+      "补充帧间隔限幅（如 Math.min(dt, 0.05)）、窗口 resize 监听与 visibilitychange 暂停，并增加基于帧时的草地密度/DPR 自适应降档以稳住 60 FPS。",
+      "增加 pointerlockerror 事件提示与手动视角灵敏度调节项，提升不同鼠标硬件下的操控稳定性。"
+    ],
+    "longTermP2": [
+      "在现有第一人称手部与玻璃罐模型基础上扩展更多夏夜互动元素（如坐在 Rockingchair_01 摇椅上休息观星、不同种类闪光频率的稀有萤火虫图鉴）。"
+    ]
+  }
+}

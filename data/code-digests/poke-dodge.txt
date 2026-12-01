@@ -1,0 +1,143 @@
+=== CODE DIGEST: poke-dodge ===
+Files: 59 | Total Bytes: 1746701 (1705.8 KB) | Lines: 4324 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=50, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.6KB), assets/index-DGWnafTz.js (799.8KB), assets/index-DHgtMD0Y.css (58.3KB), fonts/PressStart2P-Regular.ttf (115.4KB), icon.svg (0.5KB), manifest.webmanifest (0.4KB), rip/items/band.png (0.3KB), rip/items/bell.png (0.3KB), rip/items/claw.png (0.2KB), rip/items/helmet.png (0.3KB), rip/items/leftovers.png (0.3KB), rip/items/lens.png (0.4KB), rip/items/rock.png (0.3KB), rip/items/sash.png (0.3KB), rip/pokemon/0094-mega/AnimData.xml (6.0KB), rip/pokemon/0094-mega/Attack-Anim.png (27.7KB), rip/pokemon/0094-mega/Hop-Anim.png (18.5KB), rip/pokemon/0094-mega/Idle-Anim.png (13.0KB), rip/pokemon/0094-mega/Shoot-Anim.png (22.2KB), rip/pokemon/0094-mega/Walk-Anim.png (10.1KB), rip/pokemon/0094/AnimData.xml (13.8KB), rip/pokemon/0094/Attack-Anim.png (21.8KB), rip/pokemon/0094/Hop-Anim.png (18.9KB), rip/pokemon/0094/Hurt-Anim.png (5.9KB), rip/pokemon/0094/Idle-Anim.png (10.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4309 readable lines]
+--- [index.html] (68 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="UTF-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+6:   <title>Poké Ball Dodgeball</title>
+7:   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+8:   <link rel="manifest" href="/manifest.webmanifest" />
+9:   <meta name="theme-color" content="#0d0b14" />
+10:   <meta name="mobile-web-app-capable" content="yes" />
+11:   <meta name="apple-mobile-web-app-capable" content="yes" />
+12:   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+13:   <script type="module" crossorigin src="/assets/index-DGWnafTz.js"></script>
+14:   <link rel="stylesheet" crossorigin href="/assets/index-DHgtMD0Y.css">
+15: </head>
+16: <body>
+17:   <!-- Dodgeball weather (rain streaks / harsh sunlight) over the court, under the HUD. -->
+18:   <div id="weather"></div>
+19:   <div id="hud">
+20:     <div id="topbar">
+21:       <div class="pl home"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+22:       <div class="pl home"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+23:       <div class="pl away"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+24:       <div class="pl away"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+25:     </div>
+26:     <!-- Dodgeball: a battle card per Pokémon in place of the top bar (hud.js buildCards). -->
+27:     <div id="cards"></div>
+28:     <!-- TV-style score bar: shows at tip-off, after baskets, late in a quarter and at the buzzer. -->
+29:     <div id="bug">
+30:       <div class="teams">
+31:         <div class="row"><span class="tn" id="n0"></span><b id="s0">0</b></div>
+32:         <div class="row"><span class="tn" id="n1"></span><b id="s1">0</b></div>
+33:       </div>
+34:       <div class="foot"><span id="quarter">1ST QUARTER</span><span id="clock">3:00</span></div>
+35:     </div>
+36:     <div id="callout"></div>
+37:     <!-- Dodgeball: your Mega meter is full. -->
+38:     <div id="mega-ready"><span class="kb-only"></span><span class="touch-only"></span></div>
+39:     <!-- Dodgeball: before -> after banner when a Pokémon Mega Evolves or Dynamaxes. -->
+40:     <div id="evolve"></div>
+41:     <div id="wx"></div>
+42:     <!-- Pokémon battle text: "PIKACHU used VOLT TACKLE!" -->
+43:     <div id="battle"><p></p><span class="more">▼</span></div>
+44:     <!-- The lesson's coach box (tutorial.js). -->
+45:     <div id="coach"></div>
+46:     <div id="debug" hidden></div>
+47:     <!-- Dodgeball throw meter: hold to fill, let go in the green. -->
+48:     <div id="meter" class="meter"><i class="sweet"></i><em></em><b></b></div>
+49:     <!-- Dodgeball: SUPER / WEAK over the Pokémon your throw is aimed at, and the hold clock: a dial that empties beside the ball pointer. -->
+50:     <div id="aimtag" class="aimtag"></div>
+51:     <div id="holdclock"><b></b><span>THROW!</span></div>
+52:     <!-- Touchscreens (dodgeball): a thumbstick that appears under the left thumb, and three buttons. -->
+53:     <div id="touchpad">
+54:       <div id="stick"><i></i></div>
+55:       <button id="tb-pause" aria-label="Pause">II</button>
+56:       <button id="tb-pass">PASS</button>
+57:       <button id="tb-turbo">TURBO</button>
+58:       <button id="tb-mega">MEGA</button>
+59:       <button id="tb-order">ORDER</button>
+60:     </div>
+61:     <div id="hint"><span class="kb-only">HOLD SPACE, LET GO IN THE GREEN · UP/DOWN OR MOUSE AIMS · SPACE CATCH · E DODGE/PASS · SHIFT POWER · Q MEGA · ESC PAUSE</span><span class="touch-only">LEFT THUMB MOVES · HOLD RIGHT, LET GO IN THE GREEN · TAP CATCH · SWIPE DODGE</span></div>
+62:   </div>
+63: 
+64:   <div id="screens" hidden></div>
+[Slice lines 1809..1874 of 4309 readable lines]
+1742: vec3 unpackRGBToNormal( const in vec3 rgb ) {
+1743: 	return 2.0 * rgb.xyz - 1.0;
+1744: }
+1745: const float PackUpscale = 256. / 255.;const float UnpackDownscale = 255. / 256.;const float ShiftRight8 = 1. / 256.;
+1746: const float Inv255 = 1. / 255.;
+1747: const vec4 PackFactors = vec4( 1.0, 256.0, 256.0 * 256.0, 256.0 * 256.0 * 256.0 );
+1748: const vec2 UnpackFactors2 = vec2( UnpackDownscale, 1.0 / PackFactors.g );
+1749: const vec3 UnpackFactors3 = vec3( UnpackDownscale / PackFactors.rg, 1.0 / PackFactors.b );
+1750: const vec4 UnpackFactors4 = vec4( UnpackDownscale / PackFactors.rgb, 1.0 / PackFactors.a );
+1751: vec4 packDepthToRGBA( const in float v ) {
+1752: 	if( v <= 0.0 )
+1753: 		return vec4( 0., 0., 0., 0. );
+1754: 	if( v >= 1.0 )
+1755: 		return vec4( 1., 1., 1., 1. );
+1756: 	float vuf;
+1757: 	float af = modf( v * PackFactors.a, vuf );
+1758: 	float bf = modf( vuf * ShiftRight8, vuf );
+1759: 	float gf = modf( vuf * ShiftRight8, vuf );
+1760: 	return vec4( vuf * Inv255, gf * PackUpscale, bf * PackUpscale, af );
+1761: }
+1762: vec3 packDepthToRGB( const in float v ) {
+1763: 	if( v <= 0.0 )
+1764: 		return vec3( 0., 0., 0. );
+1765: 	if( v >= 1.0 )
+1766: 		return vec3( 1., 1., 1. );
+1767: 	float vuf;
+1768: 	float bf = modf( v * PackFactors.b, vuf );
+1769: 	float gf = modf( vuf * ShiftRight8, vuf );
+1770: 	return vec3( vuf * Inv255, gf * PackUpscale, bf );
+1771: }
+1772: vec2 packDepthToRG( const in float v ) {
+1773: 	if( v <= 0.0 )
+1774: 		return vec2( 0., 0. );
+1775: 	if( v >= 1.0 )
+1776: 		return vec2( 1., 1. );
+1777: 	float vuf;
+1778: 	float gf = modf( v * 256., vuf );
+1779: 	return vec2( vuf * Inv255, gf );
+1780: }
+1781: float unpackRGBAToDepth( const in vec4 v ) {
+1782: 	return dot( v, UnpackFactors4 );
+1783: }
+1784: float unpackRGBToDepth( const in vec3 v ) {
+1785: 	return dot( v, UnpackFactors3 );
+1786: }
+1787: float unpackRGToDepth( const in vec2 v ) {
+1788: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1789: }
+1790: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1791: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1792: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1793: }
+1794: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1795: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1796: }
+1797: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1798: 	return ( viewZ + near ) / ( near - far );
+1799: }
+1800: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1801: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1802: 	
+1803: 		return depth * ( far - near ) - far;
+1804: 	#else
+1805: 		return depth * ( near - far ) - near;
+1806: 	#endif
+[Slice lines 4244..4309 of 4309 readable lines]
+4184: 	float uvStart = samples <= 1.0 ? 0.0 : - 1.0;
+4185: 	
+... [digest truncated at 8.2 KB]

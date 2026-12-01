@@ -1,0 +1,56 @@
+{
+  "slug": "dusk-runner",
+  "title": "Dusk Runner — Rooftop Time Trial",
+  "categories": [
+    "action",
+    "parkour"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "镜之边缘风第一人称 3D 跑酷计时赛，120Hz 物理与空间合批完成度极高。",
+  "codeReview": {
+    "architecture": "采用原生 ES Modules 工程结构，共 60 个文件、10519 行代码（总计约 22.5MB），内置本地 Three.js 核心及后处理 addons、glTF 3D 模型（含 Godot 标准骨骼动画库与空气管道/木箱/丙烷罐）、1K PBR 材质贴图、HDR 天空贴图与自定义字体。核心业务拆分为 game.js（468 行，调度 EffectComposer 泛光管线、120Hz 物理步进与幽灵采样）、level.js（707 行，8 个区段 24 座屋顶关卡与空间分块合批）、player.js（400 行，第一人称跑酷运动学）、actors.js（第一人称手臂与幽灵跑者）与 audio.js（150 行，程序化风噪/低频嗡鸣与动作拟音）。",
+    "strengths": [
+      "game.js 的 frame() 实际实现了 1/120 秒固定物理累加步长（while (acc >= 1 / 120) { runner.tick(1 / 120); ... }），并搭配 player.js 中的土狼时间（coyote 0.12s）、跳跃输入缓冲（buffer 0.12s）、斜坡滑铲加速、蹬墙跑/墙跳、攀爬翻越插值（mantle）与滑索挂载（KeyE），造就丝滑精准的跑酷操作手感。",
+      "level.js 的 emit() 以几何体 UUID、材质 UUID 及 (z/95, x/110) 空间网格划分合批构建 InstancedMesh，在大幅降低 Draw Call 的同时保留视锥剔除；画面经过 ACESFilmicToneMapping、PCFSoftShadowMap 与 UnrealBloomPass 后处理管线呈现出色的黄昏光晕质感。",
+      "内置幽灵竞速机制，每 0.1 秒通过 sampleGhost() 采样坐标、偏航角与动作状态并序列化保存至 localStorage，支持玩家不断挑战个人最佳纪录。"
+    ],
+    "issues": [
+      "未注册 pointerlockerror 事件监听，当浏览器拦截或拒绝指针锁定时缺乏明确错误反馈（虽在 onmousemove 中保留了鼠标按住拖拽视角兜底，但玩家不易察觉）。",
+      "game.js 使用 window.onmouseup 与 window.onmousemove 直接赋值绑定事件，存在被外部脚本覆盖的风险；HTML 初始 canvas#world 未声明默认宽高属性，进入游戏前呈现 300×150 属性直到 initialize() 后通过 resize() 重设。",
+      "源站构建清单曾记录一处 /model.gltf 404（本地试玩已无报错），且完全不支持触控操作（hasTouchSupport 为 false），仅限桌面键鼠游玩。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器试玩稳定运行在 60 FPS，点击「CLICK TO PLAY ↗」后视口渲染为 1280×720（主画布初始属性 300×150、CSS 铺满 1280×720），非空白像素占比 99.9%，交互前后像素变化率 diffPct 达 98.61%，全程 0 Console Error、0 Page Error 且无本地 404，运行状态为 playable。",
+    "visualAndHud": "01_initial.png 首页视觉设计具有高度商业感：插画级黄昏城市屋顶飞跃背景搭配高对比度白色/品红「DUSK RUNNER」粗斜体标题、荧光黄绿主按钮、底部键位提示及右下角「COURSE INTEL」毛玻璃情报卡，专业度出众。02_active.png 进入赛道后，程序化楼宇立面、塔吊剪影、霓虹洋红 Runner's Vision 攀爬引导边与第一人称黑色露指手套双手（createArms）融为一体；左上角计时器 00:04.17、右上角 00/08 检查点进度、右下角实时速度 0 KM/H 与底部操作提示字迹锐利清晰、毫无遮挡。",
+    "gameplayAndFeel": "游戏构建了「八大区段冲刺—跑酷链条衔接—刷新分段纪录—与自身最佳幽灵赛跑」的高重复可玩计时赛体验。Runner's Vision 引导线与每段动态提示降低了高速跑酷迷路率，120Hz 步进保证了极限边缘起跳与墙跳的稳定性；不过目前仅有单一课程 Apex District 且缺乏移动端触控适配。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 game.js 中补充 pointerlockerror 事件监听并在无法锁定指针时弹出拖拽视角提示，同时将 window.onmousemove / onmouseup 改为 addEventListener 避免全局事件覆盖。",
+      "在初始化阶段预先同步 canvas 绘图缓冲区尺寸，并在设置面板增加视角 FOV 滑块与动态模糊/泛光开关以兼容不同性能设备。"
+    ],
+    "midTermP1": [
+      "在现有 Course 01 基础上扩展雨夜霓虹、工业高架等新主题赛道（Course 02/03），并在 HUD 中加入每段 Checkpoints 的实时快慢差值（Split Delta +/-）显示。",
+      "优化幽灵渲染与音频动态混音，让速度线（#streak）与风声滤波随连击加速产生更强烈的速度感递增。"
+    ],
+    "longTermP2": [
+      "接入云端幽灵录像分享与全球分段排行榜，允许玩家下载高手幽灵数据进行异步对抗或通过 WebRTC 开展同屏轻联机竞速。",
+      "开放模块化屋顶赛道 JSON 编辑器，支持玩家自定义放置集装箱、墙壁、管道与滑索并导出分享。"
+    ]
+  }
+}

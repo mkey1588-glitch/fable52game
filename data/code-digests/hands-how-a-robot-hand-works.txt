@@ -1,0 +1,75 @@
+=== CODE DIGEST: hands-how-a-robot-hand-works ===
+Files: 69 | Total Bytes: 38624613 (37719.3 KB) | Lines: 5387 | Minified: false
+Engines: Three.js, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=13, eval=false
+File Tree (top 25): index.html (554.7KB), hands/assets/explainer_preview.mp4 (44.9KB), hands/assets/explainer.jpg (169.9KB), hands/assets/explainer.mp4 (18318.5KB), hands/assets/explainer.vtt (8.6KB), hands/assets/friction_reference.jpg (44.8KB), hands/assets/gestures22_poster.jpg (42.0KB), hands/assets/gestures22.mp4 (223.5KB), hands/assets/hand_01_open.png (231.4KB), hands/assets/hand_02_fist.png (260.8KB), hands/assets/hand_03_holding_bar.png (322.7KB), hands/assets/hand_04_closeup_fingers.png (412.5KB), hands/assets/hand_05_grasp_poster.jpg (37.4KB), hands/assets/hand_05_grasp.mp4 (329.2KB), hands/assets/hand_do_bag.jpg (31.5KB), hands/assets/hand_do_coin.jpg (22.3KB), hands/assets/hand_do_egg.jpg (19.7KB), hands/assets/hand_do_key.jpg (23.4KB), hands/assets/hands/dex51.jpg (34.4KB), hands/assets/hands/dex5s.jpg (62.8KB), hands/assets/hands/dexlink.jpg (26.9KB), hands/assets/hands/eth.jpg (51.5KB), hands/assets/hands/figure02.jpg (66.4KB), hands/assets/hands/isyhand.jpg (71.7KB), hands/assets/hands/leap2.jpg (59.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10:   function go() {
+5: function fingerSim(pull, mode) {
+12:   function pose(qq) {
+17:   function segDist(p, a, b) {
+22:   function hits(qq, o) {
+64: function f(v) { return String(Math.round(v * 10) / 10); }
+65: function fx(v, d) { return (+v).toFixed(d); }
+66: function num(v) { return Math.round(v).toLocaleString('en-US'); }
+67: function rad(d) { return d * Math.PI / 180; }
+68: function ln(x0, y0, x1, y1, col, w, ex) { return '<line x1="' + f(x0) + '" y1="' + f(y0) + '" x2="' + f(x1) + '" y2="' + f(y1) + '" stro
+69: function pth(d, fill, col, w, ex) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (col ? ' stroke="' + col + '" stroke-
+70: function circ(x, y, r, fill, col, w, ex) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + (fill || 'none
+71: function rect(x, y, w, h, fill, col, sw, ex) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(Math.max(0, w)) + '" height=
+72: function tx(x, y, s, o) {
+76: function poly(pts, col, w, ex) { return '<polyline points="' + pts.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '" 
+77: function arrow(x0, y0, x1, y1, col, w, hd) {
+82: function arcPath(cx, cy, r, a0, a1) { // angles in radians, screen coordinates, drawn clockwise from a0 to a1
+86: function capsule(a, b, wd, fill) { // outlined bone: ink stroke under, fill stroke over
+90: function balloon(x, y, s, o) { // drafting balloon: a numbered circle
+94: function axisMark(x, y, r) { // joint axis: circle with dash-dot centre lines
+98: function setup(id, hOf, draw) {
+101:   function render() {
+119:   function pick(e) { var t = e.target.closest && e.target.closest('[data-pick]'); if (t) { st.pick = t.getAttribute('data-pick'); rende
+146: function fingerFig(W, H, pull, mode) { // one drawing of the finger; Fig. 1 and the side-by-side pair both use it
+149:   function X(x) { return ox + x * s; } function Y(y) { return oy - y * s; }
+224: function handTendons(level) { // schematic routes: one line per finger at 6 driven joints, a flexor and an extensor per driven joint ab
+237:     function on(dist) { return [fg.bx + fg.d[0] * dist + fg.n[0] * t.off, fg.by + fg.d[1] * dist + fg.n[1] * t.off]; }
+247: function alongPoints(pts, n) { // n evenly spaced points along a polyline
+259:   function P(p) { return [hx + p[0] * sc, hy + p[1] * sc]; }
+309:   function Pt(a, rr) { return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; }
+361:   function wd(v) { return f(2.5 + 6.5 * v / 40); }
+387: function knuckleDL(deg, mode) { // flat sketch geometry, set so its ends equal our simulated maxima (18.87 mm and 0.38 mm)
+395:   function R(p, a, o) { o = o || [0, 0]; return [o[0] + p[0] * Math.cos(a) - p[1] * Math.sin(a), o[1] + p[0] * Math.sin(a) + p[1] * Mat
+396:   function S(p) { return [ox + p[0] * s, oy + p[1] * s]; }
+472:   function yF(v) { return top + (Math.log10(30) - Math.log10(v)) / (Math.log10(30) + 3) * (pb - top); }
+473:   function xT(v) { return px0 + 14 + (Math.log10(v) + 1) / (Math.log10(300) + 1) * (px1 - px0 - 28); }
+544:   function ax(v) { return A.x + 34 + (v - 2023) / 7 * (A.w - 52); } function ay(v) { return A.y + A.h - v / ymax * A.h; }
+593:   function X(c) { return x0 + (Math.log10(c) - 1) / 6 * (x1 - x0); }
+630:   function go(v) { if (v.preload !== 'auto') v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+643: function pow10(e) { return '10' + String(e).split('').map(function (c) { return SUPS[+c]; }).join(''); }
+644: function big(v) { // exact below a million, then a power of ten
+649: function lsq(key) { var n = DOF.length, sx = 0, sy = 0, sxx = 0, sxy = 0; DOF.forEach(function (d) { sx += d.d; sy += d[key]; sxx += d.
+654:   function X(j) { return L + (j - 1) / 24 * (R - L); }
+655:   function Y(v) { var u = log ? Math.log10(Math.max(1, v)) / top : v / top; return B - Math.max(0, Math.min(1.04, u)) * (B - T); }
+656:   function line(fn, a, b, stp) { var p = []; for (var j = a; j <= b + 1e-9; j += stp) p.push([X(j), Y(fn(j))]); return p; }
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3034 readable lines]
+--- [index.html <script #1>] (19 lines, skipped 0 minified lines) ---
+1: 
+2: /* Visitor counts (owner, 2026-11-16: "do we track how many ppl visit ... lets track"): Google Analytics (same
+3:    property as the landing page) and PostHog, sent straight to PostHog (stormy.ai/api/ph sits behind Cloudflare
+4:    Access, so a public visitor's events never got through). Loaded after the page has loaded, so it never slows
+5:    it down. Our own devices (the stormy.internal flag, localhost, automation) are not counted. */
+6: (function () {
+7:   var internal = false;
+8:   try { internal = localStorage.getItem('stormy.internal') != null || /(^|; )stormy_internal=/.test(document.cookie) || navigator.webdriver || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname); } catch (e) {}
+9:   if (internal) return;
+10:   function go() {
+11:     var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=G-RYR57PYZN0'; document.head.appendChild(g);
+12:     window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', 'G-RYR57PYZN0');
+13:     !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+14:     posthog.init('phc_mKIlBtxSXUC6WzooJ0CH4AX9NxdjqtcuTsYzrXcZDFi', { api_host: 'https://us.i.posthog.com', ui_host: 'https://us.posthog.com', person_profiles: 'identified_only', capture_pageview: true, capture_pageleave: true, autocapture: false, disable_session_recording: true, disable_surveys: true });
+15:     posthog.register({ page: 'hands' });
+16:   }
+17:   if (document.readyState === 'complete') setTimeout(go, 800); else addEventListener('load', function () { setTimeout(go, 800); });
+1
+... [digest truncated at 8.2 KB]

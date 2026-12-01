@@ -1,0 +1,176 @@
+{
+  "slug": "ushiro-no-haniwa",
+  "title": "うしろのハニワ V2",
+  "category": "Puzzle & Casual",
+  "subgenre": "第一人称视线解谜迷宫",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "v2Scores": {
+    "gameplay": 9.1,
+    "visualsAudio": 9.0,
+    "polishFeel": 7.8,
+    "codeQuality": 7.5,
+    "overall": 8.4
+  },
+  "scoreDelta": -0.6,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "3D 渲染与顶层 UI 拆分为双层画布或对 HUD 启用 DPR <= 2 锐化，同时保留 640×360 复古软件光栅",
+      "status": "pass",
+      "evidence": "index.html:32-53,366-369 拆分为底层 #view3d（640×360、image-rendering: pixelated）与顶层透明 #hud；js/game.js:15-17,1357-1361,1403-1407 按 dpr = Math.min(devicePixelRatio || 1, 2) 动态扩容 #hud 并以 ctx.setTransform(dpr, 0, 0, dpr, 0, 0) 渲染；js/render.js 保持 640×360 纯 CPU 软件光栅零回退。实测遥测确认 view3d=640×360、hud=2560×1440（css 1280×720、dpr=2）、稳帧 61 FPS，V2 01_initial.png 对比 V1 文本与按钮边缘锐度显著提升。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "Analyzer 触及 cap = 200000 死局检测上限时在 HUD 给出温和状态标识；补充 visibilitychange 自动暂停",
+      "status": "partial",
+      "evidence": "js/game.js:893-922 实现了左上角 Analyzer 三态指示点（扫描蓝/运行绿/上限琥珀）及触及 200000 上限时的琥珀色胶囊提示（capPaused，点击弹出 capExplain 说明）；js/game.js:413-425 与 js/audio.js:162-163 接入了 visibilitychange 自动 pause、清空 G.queue 及 AU.suspend()。但切回前台时 js/game.js:423 无条件调用 AU.resume() 导致暂停界面下环境音立刻复响；js/game.js:422 与 1388 缺少 dt >= 0 下界钳制可能产生负 dt；js/rules.js:315 触顶时未释放 20 万条目的 ids Map 与 pred 数组。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "抽离关卡 caption 与 UI 实现简体中文 / 日本語 / English 三语切换",
+      "status": "pass",
+      "evidence": "新增 js/i18n.js（751 行）完整抽离 zh/ja/en 三语字典，经脚本校验三语 UI/字幕/图鉴/编辑器键位各 154 项 100% 对齐无缺失，全部 13 个楼层（f1-f9、ex1-ex3、ending）名称与提示全覆盖，并按语种切换字体栈、罗盘方位、document.title 与 <html lang>，支持标题页/HUD/暂停/图鉴/工坊实时切换并持久化。仅存少量边角瑕疵：js/editor.js:453 官方模板下拉硬编码英文 B1F/EX-1，js/rules.js:28,47,52 解析报错仍为硬编码日语。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "增加「听觉视觉化波纹」辅助开关并优化移动端触控方向键与等待（Space）按钮",
+      "status": "partial",
+      "evidence": "js/game.js:105-113,234-247,834-862 实现了可切换且持久化的红/蓝三层边缘波纹（V 键、HUD 〰 按钮、暂停菜单联动）；js/game.js:1041-1084 与 index.html:306-383 增加了带高亮中央 Space 等待键的画布十字操作板及竖屏底部 DOM #touch-dock。但存在明显缺陷：js/game.js:242-245 将正前方隔墙移动（rel.fwd > 0 && rel.lat === 0）错误映射为底部 'B'（身后）波纹；竖屏显示 #touch-dock 时画布内 D-pad 未隐藏造成双操作栏重叠；#touch-dock 66px 按钮塞入 'Space · 等待' 易折行挤压且 fit() 未为 #touch-dock 预留竖向高度。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "内置基于 ASCII 地图格式的可视化地下城关卡编辑器，支持 Analyzer 一键可解性验证与短分享码导入",
+      "status": "fail",
+      "evidence": "虽然 js/editor.js（817 行）已完整编写网格绘制、ASCII 抽屉、Analyzer 异步可解性校验与 H2- RLE/Base64URL 短分享码编解码（全部 12 官方关及预设模板均可无损往返），但主入口存在致命集成崩溃：玩家从标题页或选关页（此时 G.L === null, G.s === null）点击「关卡工坊」进入 G.mode = 'editor' 后，js/game.js:1363-1375 的 render() 漏掉 editor 分支，清空画布后直落 draw3D() -> buildScene() -> R.visKey(null, null) 抛出未捕获 TypeError，直接中断 js/game.js:1396 的 requestAnimationFrame(frame) 主循环，令「立即试玩」和「返回游戏」永久白屏/定格无法恢复；另存在 UTF-8 32 字节硬截断导致 11+ 字中/日文名乱码（js/editor.js:101-102）及修改初始朝向未失效校验结果（js/editor.js:635-639）等缺陷。"
+    },
+    {
+      "id": "P2-2",
+      "tier": "P2",
+      "requirement": "新增 1 种原创机制（如旋转镜面开关/阴风吹灭视野）与 3 个进阶示例关卡",
+      "status": "pass",
+      "evidence": "js/rules.js:10,33-35,60,85-88,217,281 与 js/tex.js:160-245,444-470、js/audio.js:110-115、js/game.js:764-770,787-796 全链路落地「一次性旋转镜开关（K + m/n）」机制，并完整纳入 Analyzer 状态键与悔棋栈；js/levels.js:100-137 新增 ex1（30/42步，1,653状态）、ex2（36/40步，37,730状态）、ex3（43/47步，40,191状态）。经 Node 离线全状态空间验证：三关 100% 可解、par/parGem 完全精确，且移除 K 或移除任一面旋转镜 n/m 均不可解，机制深度与正交性极佳。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 保持了零外部依赖、纯原生 JS 与 UMD 规则模块（浏览器/Node 双端可测）的优秀基因，文件由 7 个增至 9 个（2,042 行 -> 4,727 行），i18n.js、editor.js 抽离边界较清晰且严格避开了 innerHTML 等 XSS 隐患，本地存档也通过 ushiro_no_haniwa_v2 与 ushiro_no_haniwa_workshop_v2 独立隔离未污染 V1 存档。但核心控制器 js/game.js 膨胀至 1,460 行后，状态机管理出现严重失控：render() 漏判 editor 模式直接导致主循环崩溃、caught/clear/pause 模态未清 hits 引发穿透软锁、editor 关闭缺少来源栈导致跳回旧关卡，说明新增多模态 UI 时未重构统一的状态机与事件拦截层，集成回归测试覆盖严重不足。",
+    "highlights": [
+      "双层 Canvas 分离极简高效（index.html:366-369, js/game.js:1357-1361）：底层 #view3d 锁死 640×360 pixelated 软件光栅不增一分像素填充开销，顶层 #hud 启用 DPR <= 2 矢量锐化，实测维持满帧 61 FPS。",
+      "原创「一次性旋转镜开关（K + m/n）」与既有视线规则高度正交（js/rules.js:85-88,217,281）：仅用 1 bit 状态位 s.sw 即驱动动态镜面反射贴图、铜镜背面纹饰、小地图金环状态、石机音效与 Analyzer 精确求解，ex2/ex3 严格依赖先借明镜 n 再踩 K 启暗镜 m 的不可逆顺序博弈。",
+      "零依赖 UMD 多语言与短分享码设计扎实（js/i18n.js, js/editor.js:78-131）：154 个翻译键三语 100% 对齐，H2- RLE+Base64URL 编码可将 11×14 复杂地图压缩至 95 字符内且全 DOM 构造均使用 textContent，零 XSS 风险。",
+      "存档与草稿隔离规范（js/game.js:11, js/editor.js:10）：使用 v2 独立键名，保留原版 f1-f9 与结局地图零改动，确保经典章节 100% 兼容。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "Critical",
+        "location": "js/game.js:1363-1396",
+        "description": "render() 遗漏 G.mode === 'editor' 分支，且 frame() 在 render() 之后才调用 requestAnimationFrame(frame)。首次打开游戏（G.L === null, G.s === null）从标题页或选关页点击「关卡工坊」进入 editor 模式后，下一帧 render() 清空 #hud 并直落 draw3D() -> buildScene() -> R.visKey(null, null)，抛出未捕获 TypeError: Cannot read properties of null (reading 'h')，永久终止游戏主循环。",
+        "impact": "工坊最主要入口（标题页/选关页直进）即刻触发异常并彻底杀停渲染循环；随后无论点击「立即试玩」还是「返回游戏」，画布永久白屏/定格，玩家只能强制刷新页面；即便此前进过楼层，打开工坊后底层仍会在遮罩下白白以 60 FPS 执行软件光栅浪费 CPU。"
+      },
+      {
+        "severity": "High",
+        "location": "js/game.js:1375-1383",
+        "description": "render() 仅在 G.mode === 'rules'（1370 行）重置 hits = []，但在 caught、clear、pause 模式下先执行 drawHUD() 注册工具栏、小地图、死局条与全部 8 个操作键热区，再绘制不阻断背景点击的弹窗。",
+        "impact": "暂停时点击背景仍会触发撤回（直接解除暂停）、重开或向 G.queue 写入幻影移动；更严重的是，在被捕（s.caught >= 0）或通关（s.won === true）界面穿透点击右上角 ☰ 暂停再点「继续探索」，会将 G.mode 切回 'play' 而 R.tick()（js/rules.js:207）直接返回空数组 []，导致角色彻底软锁且每次按键持续空转播放脚步声与污染 undo 栈。"
+      },
+      {
+        "severity": "High",
+        "location": "js/game.js:508,1418-1423",
+        "description": "pauseGo('title') 返回标题页时未清理 G.L / G.s，而 EDITOR.init 的 onClose 仅凭 if (G.L) G.mode = 'play' 跳转，未记录打开工坊前的来源模式。",
+        "impact": "玩家玩过任意楼层退回标题/选关后再打开并关闭工坊，会被强行传送回旧楼层而非返回原界面；若旧楼层已处于 won/caught 状态则直接进入不可操作的软锁界面。"
+      },
+      {
+        "severity": "High",
+        "location": "js/editor.js:101-102,612",
+        "description": "关卡名输入框允许 maxLength = 24，但 encodeCode() 对 UTF-8 字节流直接按 32 字节硬截断（nb.slice(0, 32)），未对齐多字节 UTF-8 字符边界。",
+        "impact": "中/日文字符每字占 3 字节，凡超过 10 字的中日文自定义关卡名在生成并导入 H2- 短分享码时必然在第 11 字中间截断，末尾变为 '??' 乱码（实测 20 字中文名解码为 '地下深处古代铜镜旋转??'）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/game.js:413-425,1388",
+        "description": "visibilitychange 切回前台时无条件执行 AU.resume()，无视刚被自动置入的 G.mode === 'pause' 状态；同时 422 行重置 last = performance.now()，但 1388 行 dt = Math.min(0.05, (ts - last) / 1000 || 0.016) 缺少 Math.max(0, ...) 钳制。",
+        "impact": "切后台再切回时虽停留在暂停菜单，环境嗡鸣与土笛音效却立即恢复播放；若浏览器 rAF 回调时间戳 ts 略早于 visibilitychange 的 performance.now()，dt 将为负值导致 G.time 倒流一帧。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/game.js:234-247",
+        "description": "pushRipple() 仅支持 L/R/B 三个边缘方向，当未注视的红埴轮位于玩家正前方隔墙处移动（rel.fwd > 0 && rel.lat === 0）时，243 行 else 分支错误回落至 side = 'B'（屏幕底边）。",
+        "impact": "在 f3、f6 等绕环迷宫中，静音或听障玩家会在正前方埴轮移动时看到屏幕底部泛起波纹，误判为背后贴脸追击，违背无障碍方位提示初衷。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:306-362, js/game.js:66,1041-1084,1400-1402",
+        "description": "移动端竖屏激活 DOM #touch-dock 后，drawHUD() 仍绘制画布内 304×200 触控方向板；#touch-dock 中央 66×54px 按钮写入 'Space · 等待'/'Space · Wait' 未禁用换行；fit() 未扣除 #touch-dock 高度且 body 设为 overflow: hidden；横屏手机隐藏 #touch-dock 后画布方向键缩至约 34×29px。",
+        "impact": "竖屏出现上下两套重复方向键且画布操作板挤占狭小 3D 视野右下角，等待键文字易折行挤压图标，偏方形竖屏/分屏下底部操作栏会被裁切不可见；横屏手机触控热区偏小易误触。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/game.js:876-891,962-994,1023-1036,1043,1198-1201",
+        "description": "多处 HUD 布局边界冲突：(1) 左上角楼层名 maxW 右界达 x=340，覆盖 x=290..350 的勾玉图标；(2) 2 行长字幕底边达 y=511、右界达 x=1050，与右下角 D-pad（x=958, y=504）重叠，且字幕与图鉴仅渲染前 2 行直接丢弃第 3 行；(3) 左下角埴轮状态卡固定步长 138px 横排无上限。",
+        "impact": "长英文/自定义楼层名压过勾玉图标；2 行教学提示右下角被操作板遮挡；自定义关卡放置 4 尊以上埴轮时状态卡会覆盖快捷键提示、方向键乃至溢出屏幕。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/rules.js:315,327",
+        "description": "Analyzer 在 tid > this.cap 终止（315 行）时未释放 20 万条目的 this.ids Map 与 this.pred 数组；正常完成逆向 BFS（327 行）后也未释放不再使用的 this.pred 与 this.winning。",
+        "impact": "复杂自定义地图触及 200,000 状态上限（实测 15×10 空旷三埴轮房耗时 16.4s）后，数十 MB 死图结构持续滞留堆内存直至切层，增加移动端 OOM 与 GC 卡顿风险。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/editor.js:332,353-366,506-515,635-639, js/game.js:1428-1436",
+        "description": "关卡工坊存在多处交互与校验缺陷：(1) 修改初始朝向 dirSel 未调用 stopVerify() 或重置 verifyState/par；(2) 地图网格仅绑 mousedown/mouseenter 不支持触屏拖拽，且每绘制 1 格即销毁重建全部最多 225 个 DOM 按钮；(3) parseAndValidate 与 decodeCode 未校验 S/X 唯一性，URL ?code= 传入无 S/X 的合法编码时先污染编辑器草稿再在 startCustomFloor 静默抛错。",
+        "impact": "调换起始朝向后仍显示过期的“可通关/最优步数”假结论；移动端无法流畅绘制地图且桌面拖拽掉帧；粘贴含多个 S/X 的 ASCII 地图时编辑视图与实际生效起点不一致。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/game.js:336,430-431,437,461-463",
+        "description": "isFloorUnlocked() 默认直接开放全部 EX 进阶关，而 nextFloor() 仅按 G.floor + 1 < PARSED.length 判定结局；同时通关前 9 层后 save.cleared === CLASSIC_COUNT 令标题页「继续探索」消失。",
+        "impact": "新玩家未打通主线直接通关 EX-3 会意外触发全剧终「安眠之室」并标记 save.finished = true；而顺推完主线 9 层的玩家重开游戏后无法通过标题页「继续探索」衔接 EX-1。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/editor.js:453, js/rules.js:28,47,52,76-80",
+        "description": "editor.js:453 官方模板下拉硬编码英文 'EX-' + (idx - 8) / 'B' + (idx + 1) + 'F'；rules.js:28,47,52 与 editor.js:79-87 抛出的异常信息为硬编码日/英语并直接透出到工坊 UI；rules.js:76-80 的 settledMask 按印记位合并。",
+        "impact": "中/日语环境下工坊下拉与报错偶现跨语种夹杂；自定义关卡放置同印记双埴轮与双台座时，首尊归位会提前熄灭另一空台座的浮空印记并开启石门。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/game.js:704-715,1242-1257 (runtime/UI)",
+        "description": "标题菜单、语言切换胶囊与选关卡片全部手绘于 #hud Canvas（自动化实测 visibleButtons 为空、DOM 文本为空），缺乏语义化 DOM 按钮或 ARIA 映射。",
+        "impact": "键盘 Tab 导航与屏幕阅读器无法访问主界面；同时导致自动化验收脚本未能点击开始游戏与关卡工坊（langClick/startClick/editorClick 均为 null），使 Critical 级工坊崩溃在自动化实测中被完全漏检。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "自动化实测在 1280×720（DPR=2、#hud 2560×1440、#view3d 640×360）下稳定 61 FPS，加载 2,736ms，零 Console Error/Warn、零 404、零外部请求。但需高度警惕：因主菜单全绘于 Canvas，自动化脚本未能进入实机玩法与工坊（startClick/langClick/editorClick 均为 null，三张截图均滞留标题页），因此未能暴露主菜单进工坊即刻崩溃停帧的 Critical 缺陷；离线 Node 压测证实 12 个官方关 Analyzer 均在 1.4s 内完成（最大 ex3 为 40,191 状态），但 15×10 空旷三埴轮自定义图触发 200,000 cap 需耗 16.4s CPU 且泄漏中间图内存。",
+    "visualAndUx": "对比 V1 与 V2 01_initial.png，双层 Retina 画布效果立竿见影：标题衬线字、半透明菜单卡与右上角三语胶囊在 2× DPR 下极为锐利，同时完整保留了 640×360 软件光栅的古坟石砖颗粒感与眨眼逼近氛围，默认根据浏览器语种切至英文并高亮 EN 胶囊。但受限于实测未入局，结合代码几何复核发现局内存在楼层名压勾玉、2 行字幕与 D-pad 重叠、竖屏双方向板重复、以及暂停/结算遮罩点击穿透等显著 UX 缺陷，整体打磨度反较 V1 出现回落。",
+    "gameplayAndFeel": "经典 f1-f9 零回归保留了 V1 极佳的缓动步进与心理博弈手感；V2 原创的「一次性旋转镜开关（K + m/n）」是极具惊艳感的机制拓展——经全状态空间验证，ex1-ex3 不仅步数基准精准，且 ex2/ex3 严格依赖先借明镜 n 再踩 K 切换为暗镜 m 的不可逆抉择，将视线解谜推向新高度。但主菜单工坊崩溃、正前方波纹误报身后、以及 EX-3 提前触发结局破坏了完整游玩闭环。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "【P0 阻断修复】在 js/game.js:1366 增加 if (G.mode === 'editor') return;，并在 frame()（js/game.js:1386）开头提前调度 requestAnimationFrame(frame) 或包裹 try/catch，根治标题/选关进工坊崩溃死循环问题。",
+      "【P0 阻断修复】在 js/game.js:1377-1379 绘制 caught / clear / pause 前强制清空 hits = []，防止穿透点击工具栏或操作板引发状态机软锁。",
+      "【P0 阻断修复】为 openEditor() 新增 G.editorReturn 记录来源模式（title/select/play/pause），并在 EDITOR onClose（js/game.js:1418）按来源恢复而非仅判断 G.L；pauseGo('title') 同步清理 G.L/G.s。",
+      "【P1 必修】修复 js/editor.js:101-102 按完整 Unicode 码点而非裸字节截断 32 字节 UTF-8，彻底消除中/日文关卡名分享码乱码；在 dirSel change（js/editor.js:635）重置校验状态并校验 S/X 数量恰好为 1。",
+      "【P1 必修】修复 visibilitychange（js/game.js:422-423,1388）：仅在非 pause 状态才 AU.resume()，并将 dt 钳制为 Math.max(0, Math.min(0.05, ...))；在 js/rules.js:315,327 及时置空不再使用的 ids/pred/winning 释放内存。",
+      "【P1 必修】修复听觉波纹正前方映射（增加顶边 'T' 或区分前方低权提示而非误报 'B'）；竖屏显示 #touch-dock 时隐藏画布内 D-pad 并调整 fit() 为触控栏预留高度；修正左上角楼层名 maxW（<= 238 - ftagW）与 2 行字幕 Y 轴位置避免与勾玉/D-pad 重叠。"
+    ],
+    "nextIterationV3": [
+      "【架构解耦与无障碍升级】将 js/game.js 拆分为独立 StateMachine、HUDRenderer 与 InputRouter，为标题/选关/工具栏叠加透明语义化 DOM/ARIA 按钮层，同时打通键盘 Tab 无障碍访问与端到端 Playwright 全流程自动回归（覆盖主线、EX 关、工坊试玩与暂停恢复）。",
+      "【工坊 2.0 与社区生态】将网格绘制改为事件委托 + 局部单元格增量更新并全面接入 Pointer Events 支持移动端拖拽；将 Analyzer 迁入 Web Worker 避免复杂地图校验阻塞主线程，并支持导出步数最优化演示回放（Ghost Replay）与 URL 一键挑战好友最优步数。",
+      "【V3 新机制与进阶章节】在现有视线+镜面正交体系上引入「阴风回廊（熄灭提灯缩短 MAX_SIGHT 视距）」或「双色联锁石门」，拆分主线（B1F-B9F -> 结局）与 EX 挑战塔（独立解锁曲线与全星徽章），并在规则引擎中将 settledMask 改为按单个台座/实体精确匹配以支撑多同印记复杂自定义谜题。"
+    ]
+  },
+  "overallVerdict": "双层Retina画布与转镜三进阶关诚意十足，但主菜单进工坊直崩死循环、暂停穿透软锁等状态机硬伤使其暂未达到上线标准。"
+}

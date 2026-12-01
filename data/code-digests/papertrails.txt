@@ -1,0 +1,133 @@
+=== CODE DIGEST: papertrails ===
+Files: 21 | Total Bytes: 20736269 (20250.3 KB) | Lines: 5698 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=68, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.5KB), assets/index-D1PC4J-z.js (1026.3KB), models/assets_meta.json (102.8KB), models/tiles.glb (6003.1KB), models/traveller.glb (83.0KB), textures/art/animals.json (6.7KB), textures/art/animals.png (4511.1KB), textures/art/atlas.json (156.9KB), textures/art/atlas.webp (2846.9KB), textures/art/game_icons.json (2.3KB), textures/art/game_icons.png (1139.9KB), textures/manifest.json (7.5KB), textures/paper/blue_noise.png (48.2KB), textures/paper/card_albedo.png (652.0KB), textures/paper/card_normal.jpg (640.9KB), textures/paper/edge_strip.png (172.1KB), textures/paper/page_albedo.png (603.9KB), textures/paper/page_normal.jpg (625.6KB), textures/paper/paper_rough.png (35.8KB), textures/paper/print_atlas.png (1507.4KB), textures/paper/table_wood.jpg (75.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5676 readable lines]
+--- [index.html] (33 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+6:     <title>Papertrails</title>
+7:     <meta name="description" content="Explore an endless paper world. Wander through handcrafted villages, forests, and winding trails in Papertrails." />
+8:     <link rel="canonical" href="https://xikhar.github.io/papertrails/" />
+9:     <meta property="og:type" content="website" />
+10:     <meta property="og:site_name" content="Papertrails" />
+11:     <meta property="og:title" content="Papertrails" />
+12:     <meta property="og:description" content="Explore an endless paper world. Wander through handcrafted villages, forests, and winding trails." />
+13:     <meta property="og:url" content="https://xikhar.github.io/papertrails/" />
+14:     <meta property="og:image" content="https://xikhar.github.io/papertrails/social-card.jpg" />
+15:     <meta property="og:image:type" content="image/jpeg" />
+16:     <meta property="og:image:width" content="1200" />
+17:     <meta property="og:image:height" content="630" />
+18:     <meta property="og:image:alt" content="A traveller exploring Papertrails, a colorful pop-up paper world." />
+19:     <meta name="twitter:card" content="summary_large_image" />
+20:     <meta name="twitter:title" content="Papertrails" />
+21:     <meta name="twitter:description" content="Explore an endless paper world. Wander through handcrafted villages, forests, and winding trails." />
+22:     <meta name="twitter:image" content="https://xikhar.github.io/papertrails/social-card.jpg" />
+23:     <meta name="twitter:image:alt" content="A traveller exploring Papertrails, a colorful pop-up paper world." />
+24:     <link rel="icon" href="data:," />
+25:     <style>html,body{cursor:none;background:#1c130d;height:100%;margin:0;overflow:hidden}canvas#atlas{cursor:none;touch-action:none;outline:none;width:100%;height:100%;display:block;position:fixed;inset:0}#hint{text-align:center;letter-spacing:.14em;color:#fff0d6c7;text-shadow:0 1px 6px #140a008c;pointer-events:none;-webkit-user-select:none;user-select:none;opacity:0;font:500 13px/1 Georgia,Times New Roman,serif;transition:opacity 1.4s;position:fixed;bottom:4.5vh;left:0;right:0}#hint.on{opacity:1}</style>
+26:     <script type="module" crossorigin src="./assets/index-D1PC4J-z.js"></script>
+27:   </head>
+28:   <body>
+29:     <canvas id="atlas" tabindex="0"></canvas>
+30:     <div id="hint">WASD / click to walk &nbsp;·&nbsp; Shift run &nbsp;·&nbsp; Ctrl slow &nbsp;·&nbsp; Tab map &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view</div>
+31:   </body>
+32: </html>
+33: 
+--- [assets/index-D1PC4J-z.js] (5665 lines, skipped 24 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,rs=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+[Slice lines 2383..2448 of 5676 readable lines]
+2351: 	color = clamp( color, 0.0, 1.0 );
+2352: 	return color;
+2353: }
+2354: vec3 NeutralToneMapping( vec3 color ) {
+2355: 	const float StartCompression = 0.8 - 0.04;
+2356: 	const float Desaturation = 0.15;
+2357: 	color *= toneMappingExposure;
+2358: 	float x = min( color.r, min( color.g, color.b ) );
+2359: 	float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+2360: 	color -= offset;
+2361: 	float peak = max( color.r, max( color.g, color.b ) );
+2362: 	if ( peak < StartCompression ) return color;
+2363: 	float d = 1. - StartCompression;
+2364: 	float newPeak = 1. - d * d / ( peak + d - StartCompression );
+2365: 	color *= newPeak / peak;
+2366: 	float g = 1. - 1. / ( Desaturation * ( peak - newPeak ) + 1. );
+2367: 	return mix( color, vec3( newPeak ), g );
+2368: }
+2369: vec3 CustomToneMapping( vec3 color ) { return color; }`,transmission_fragment:`#ifdef USE_TRANSMISSION
+2370: 	material.transmission = transmission;
+2371: 	material.transmissionAlpha = 1.0;
+2372: 	material.thickness = thickness;
+2373: 	material.attenuationDistance = attenuationDistance;
+2374: 	material.attenuationColor = attenuationColor;
+2375: 	#ifdef USE_TRANSMISSIONMAP
+2376: 		material.transmission *= texture2D( transmissionMap, vTransmissionMapUv ).r;
+2377: 	#endif
+2378: 	#ifdef USE_THICKNESSMAP
+2379: 		material.thickness *= texture2D( thicknessMap, vThicknessMapUv ).g;
+2380: 	#endif
+2381: 	vec3 pos = vWorldPosition;
+2382: 	vec3 v = normalize( cameraPosition - pos );
+2383: 	vec3 n = transformNormalByInverseViewMatrix( normal, viewMatrix );
+2384: 	vec4 transmitted = getIBLVolumeRefraction(
+2385: 		n, v, material.roughness, material.diffuseContribution, material.specularColorBlended, material.specularF90,
+2386: 		pos, modelMatrix, viewMatrix, projectionMatrix, material.dispersion, material.ior, material.thickness,
+2387: 		material.attenuationColor, material.attenuationDistance );
+2388: 	material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );
+2389: 	totalDiffuse = mix( totalDiffuse, transmitted.rgb, material.transmission );
+2390: #endif`,transmission_pars_fragment:`#ifdef USE_TRANSMISSION
+2391: 	uniform float transmission;
+2392: 	uniform float thickness;
+2393: 	uniform float attenuationDistance;
+2394: 	uniform vec3 attenuationColor;
+2395: 	#ifdef USE_TRANSMISSIONMAP
+2396: 		uniform sampler2D transmissionMap;
+2397: 	#endif
+2398: 	#ifdef USE_THICKNESSMAP
+2399: 		uniform sampler2D thicknessMap;
+2400: 	#endif
+2401: 	uniform vec2 transmissionSamplerSize;
+2402: 	uniform sampler2D transmissionSamplerMap;
+2403: 	uniform mat4 modelMatrix;
+2404: 	uniform mat4 projectionMatrix;
+2405: 	varying vec3 vWorldPosition;
+2406: 	float w0( float a ) {
+2407: 		return ( 1.0 / 6.0 ) * ( a * ( a * ( - a + 3.0 ) - 3.0 ) + 1.0 );
+2408: 	
+... [digest truncated at 8.2 KB]

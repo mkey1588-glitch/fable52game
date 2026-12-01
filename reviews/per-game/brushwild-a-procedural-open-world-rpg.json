@@ -1,0 +1,53 @@
+{
+  "slug": "brushwild-a-procedural-open-world-rpg",
+  "title": "Brushwild: a procedural open-world RPG",
+  "categories": [
+    "action",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纯 WebGL2 着色器绘就的钢笔彩铅手绘开放世界 ARPG，美术辨识度与单包完成度极高。",
+  "codeReview": {
+    "architecture": "全项目共 38 个文件（总计约 1.86 MB，主逻辑 `assets/index-CIpl0XNi.js` 经打包压缩并附带独立音频模块 `assets/audio-C38nEeI6.js` 与自托管 `alegreya`、`atkinson-hyperlegible`、`patrick-hand` 字体）。渲染层彻底绕开传统三角网格资产，采用 WebGL2 多渲染目标（MRT：`oLay`、`oGbuf`、`oMark`、`oSheet`）配合自定义 `#include` 着色器分段组装器，将地形、地面、天空、道具 SDF（`propSdf`）与球体投影/接触阴影（`casterShadow`、`casterContact`）统一纳入铅笔排线与纸张肌理合成管线；前端 UI 与 Canvas 2D 图标叠加其上，并通过 `localStorage` 持久化存档、DPR 限制与页面可见性暂停控制资源开销。",
+    "strengths": [
+      "极致的程序化着色器美术管线：用 WebGL2 MRT 缓冲与 SDF 道具着色器实现全屏钢笔勾线加彩铅笔触，无需外部贴图或模型即达成高度统一的绘本级视觉风格。",
+      "移动端与离线兼容性扎实的工程细节：自托管全部多语种网页字体并配置 PWA manifest，具备 DPR 上限限制、窗口 Resize 自适应、标签页切出自动暂停、触摸操作与静音开关。"
+    ],
+    "issues": [
+      "静态扫描显示主循环缺少显式的 `dt` 夹断（`dtClamp=false`）与固定物理步长（`fixedStep=false`），在设备掉帧或切屏恢复瞬时可能引发位移或技能冷却跳变。",
+      "主包逻辑高度压缩且 `disposeCount` 仅 1 处，虽因全屏着色器渲染无需频繁销毁几何体，但后续扩展复杂多阶段副本时缺少细粒度 GPU 资源回收与模块化拆分（非源码仓库外难以二次调试）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率稳定在 49 FPS，像素变化率 `pixelDiffPct` 达 89.46%，有效画面占比 100%，全程零 Console Error、零 Page Error、零本地 404，所有着色器编译与自托管字体均正常加载。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 表现惊艳：初始界面以手绘村落、红蓝黄屋顶木屋、集市摊位为背景，中央羊皮纸卡片清晰呈现标题、副标题与操作提示（点击移动/战斗、WASD 走位、Space 闪避、1–4 与右键技能）；进入角色创建界面后，左侧四张职业卡片（`Warden`、`Emberwright`、`Strider` 及彩蛋般的 `Cyborg Lv 99`）图标与属性排版清晰，右侧实时渲染身着红衣、手执长剑的三头身手绘主角，轮廓光与地面铅笔阴影层次分明。",
+    "gameplayAndFeel": "从标题卡片到职业选择卡片过渡流畅，支持鼠标点击寻路/攻击与 WASD 走位双操作方案，并兼顾触屏玩家；四大职业定位差异明确（如 `Warden` 以怒气/决心机制为核心，自带 `Strike` 与 `Cleave` 起手技，支持多类近战武器与技能树），配合轻快的羊皮纸交互音效，整体动作 RPG 骨架完整、上手门槛低且探索欲望强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `requestAnimationFrame` 主循环入口补充 `dt = Math.min(0.05, rawDt)` 帧间隔夹断，防止高刷屏切换或掉帧时角色位移穿透或技能计时异常。",
+      "在选职卡片与设置面板中补充更直观的新手引导提示（例如高亮技能 1–4 冷却条与闪避无敌帧反馈），并开放画质/排线密度调节以照顾低端核显。"
+    ],
+    "midTermP1": [
+      "扩充生态群落与地下城首领机制，增加带有阶段性机制提示的精英怪与可交互城镇 NPC 任务线，拉长中后期刷宝与技能树构筑深度。",
+      "加入可自定义的快捷键映射与手柄支持，并优化高分屏下 WebGL2 MRT 着色器的半分辨率阴影/排线缓存以将帧率进一步推向 60 FPS。"
+    ],
+    "longTermP2": [
+      "依托已有的程序化种子与城镇/地牢生成架构，探索分享地图种子或异步幽灵镜像挑战模式，放大开放世界重玩价值。",
+      "抽离出独立的可复用钢笔彩铅 SDF 着色器渲染管线包，形成一套轻量级网页端非真实感渲染（NPR）作品模板。"
+    ]
+  }
+}

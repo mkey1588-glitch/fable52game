@@ -1,0 +1,15 @@
+=== CODE DIGEST: the-riemann-hypothesis-a-10-minute-hands-on ===
+Files: 5 | Total Bytes: 330117 (322.4 KB) | Lines: 169 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (15.6KB), course (15.6KB), img/lesson1.jpg (80.7KB), img/lesson2.jpg (165.4KB), lesson1 (45.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..7 of 7 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: for(const b of document.getElementById('lang').children)b.onclick=()=>{document.body.classList.remove('l-both','l-zh','l-en');document.body.classList.add('l-'+b.dataset.l);for(const o of document.getElementById('lang').children)o.classList.toggle('on',o===b);try{localStorage.setItem('lang',b.dataset.l);}catch(e){}};
+3: try{const l=localStorage.getItem('lang');if(l){const b=document.querySelector('#lang [data-l="'+l+'"]');if(b)b.click();}}catch(e){}   /* 语言的选择跨页记住 */
+4: const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}},{threshold:.06});
+5: for(const el of document.querySelectorAll('section,figure,.lesson'))io.observe(el);
+6: 

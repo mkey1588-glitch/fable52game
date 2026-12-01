@@ -1,0 +1,54 @@
+{
+  "slug": "becario-del-universo",
+  "title": "Becario del Universo",
+  "categories": [
+    "puzzle",
+    "casual",
+    "瓦力欧风格",
+    "微游戏合集"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "幽默感十足的「宇宙无薪实习生」13 合 1 极速微游戏，触控体验明快俏皮。",
+  "codeReview": {
+    "architecture": "单文件 49,462 字节（729 行干净 JS），围绕 400 × H 竖屏自适应逻辑画布（asp = clamp(vh/vw, 1.45, 2.3)）构建了完整的类《瓦力欧制造》微游戏循环（title -> memo -> prompt -> play -> result -> over）。内置 13 款差异化微游戏（GAMES 数组中包括快速点击点亮太阳 sol、反向心理测试红按钮 boton、拖拽扔飞撞向恐龙的小行星 asteroide、喂食黑洞 agujero、卡点套环土星 saturno、数月亮等），每 5 关加速一次（时间系数 f = Math.max(.58, 1 - .08 * lvl)）；音效采用纯 Web Audio 五声音阶动感贝斯循环（music()）与合成打击/印章音效。",
+    "strengths": [
+      "极具漫画表现力的纯 Canvas 矢量视觉与幽默叙事：从入职胸牌（「合同 138 亿年 / 工资：谢谢」）、卷宗式「宇宙备忘录」到失败/成功大印章（APROBADO / A RR. HH.）与底部燃烧引线倒计时（drawHUD），全由路径与几何体绘制完成，零图片包体。",
+      "细节体贴且兼顾无障碍：主循环 frame() 做了 50ms dt 钳位，且全面响应系统 prefers-reduced-motion（reduce 标志会削弱屏幕震动、闪屏与多余抖动粒子），并针对移动端优先设计了大容错拖拽判定（如 r + 36 拾取半径）。"
+    ],
+    "issues": [
+      "无头桌面浏览器实测仅 42 FPS（虽设置了 dpr = Math.min(devicePixelRatio, 2.5)，但每帧全屏重绘加 2.5 倍上限在软渲染下负担偏高）；且缺少 visibilitychange 自动暂停机制，在 3–5 秒极速反应关卡中切屏极易直接扣命。",
+      "全游戏仅支持西班牙语文本且依赖 Google Fonts 外链（Bungee / Courier Prime）；代码中残留了 window.claude.hot 开发期热重载钩子（723–725 行）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测稳定运行，无任何控制台报错、页面错误或 404（状态 playable），帧率 42 FPS；1280×720 桌面画布非空白率 100%，像素变化率 37.51%，试玩截图成功从标题工牌推进至第 1 关实际游玩画面。",
+    "visualAndHud": "01_initial.png 居中的竖屏星空舞台展示黄白粗描边「BECARIO DEL UNIVERSO」标题、随微风摆动的工牌（地球笑脸头像）与圆润的黄色「TOCA PARA FICHAR」打卡按钮，四周为深空暗蓝留白；02_active.png 进入「TAREA 01 · ¡CUENTA LAS LUNAS!」，紫色气态巨行星带笑脸居中，四颗卫星沿同心轨道运转，下方是三枚大尺寸黄色数字按钮（4 / 5 / 6），顶部展示 4 颗地球生命图标与关数，底部为燃烧火星的波浪引线进度条，视觉对比强烈、字号饱满。",
+    "gameplayAndFeel": "节奏明快、洗脑循环曲随关卡 root 音调变调拉满紧迫感，13 个微游戏涵盖点击、长按、拖拽、抛投、反向克制与心算，40 关晋升「老板」的目标清晰；不足之处在于桌面横屏游玩时两侧留白过大，且缺少多语言切换导致非西语玩家需要猜图理解部分文字类任务（如申请表/反话按钮）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "添加 visibilitychange 页面失焦自动暂停弹窗与恢复倒计时，同时清理生产代码中的 window.claude.hot 开发钩子并将 DPR 上限稳妥降至 2。",
+      "为 13 个微游戏补全简短直观的图示动作引导（如手指点击/拖拽/禁止动画 Icon）及英/中双语切换开关，彻底消除西语门槛。"
+    ],
+    "midTermP1": [
+      "针对桌面宽屏适配两侧辅助视觉边框（如显示「宇宙办公桌/待办便签」装饰与当前职级进度条），并加入键盘快捷映射（1/2/3 与空格对应多选和点击任务）。",
+      "增加微游戏图鉴练习模式与 Boss 级高难混合微任务（每 10 关一场加长多阶段考核），延长单局爽感曲线。"
+    ],
+    "longTermP2": [
+      "引入主题皮肤包与每日随机种子挑战榜（Daily Shift），支持玩家自定义任务指令与分享搞笑评估报告图（INFORME DE EVALUACIÓN）。",
+      "基于统一的 GAMES 生命周期接口开放社区微游戏扩展规范，持续扩充宇宙实习生荒诞工单库。"
+    ]
+  }
+}

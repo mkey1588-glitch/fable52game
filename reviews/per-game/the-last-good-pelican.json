@@ -1,0 +1,52 @@
+{
+  "slug": "the-last-good-pelican",
+  "title": "The Last Good Pelican",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "Canvas 2D",
+    "Web Audio API",
+    "JavaScript"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "纯手写 Canvas 2D 与 Web Audio 驱动的 60 秒手绘风短片，确定性管线与音画同步达到标杆水准。",
+  "codeReview": {
+    "architecture": "本地完整镜像共 25 个文件（静态分析统计 1,932,902 字节、20,599 行源码），通过 tools/build.mjs 将 src/00-core.js 至 src/90-player.js 按序拼接为可离线运行的单文件 index.html（614.1 KB，与 pelican.html 一致）。核心渲染采用纯时间函数 PEL.render(ctx, t)（60 FPS、人物一拍二 TWOS=12），00-core.js 与 18-paintkit.js 提供确定性哈希噪声（h1/h2/rng/fbm2）、纸张纹理与铅笔水粉笔刷；05-stage.js 统一维护 18 个分镜（PEL.CUTS / PEL.SHOTS）、剧情节拍 PEL.T 与单车运动学 PEL.ride（WR=0.33、GEAR=2.1）；50-sound.js 纯用 Web Audio API 实时合成 D 大调配乐与海浪、钟声、刹车等拟音并严格对齐 PEL.T；90-player.js 负责 DPR 上限钳制（clamp 至 2）、基于渲染耗时的自适应分辨率降档 maxK 与音频时钟主同步 filmTime()。",
+    "strengths": [
+      "零外部依赖与严格确定性：无 CDN、无图片/音频资源、无 Math.random()，所有画面重绘、文字笔画与水粉背景均由种子噪声与几何公式实时生成，任意时间点 seek 均可精确复现。",
+      "音画单一数据源协同：画面分镜、单车踏频、海浪涨落与 Web Audio 合成器共用 05-stage.js 中的时间表与运动学积分表，还内置 90-player.js 的帧耗时自适应降分辨率保护与 ?t=/?frame= 调试定位能力。"
+    ],
+    "issues": [
+      "静态分析指标检测到 hasWebSocket=true 实为审查截图脚本 tools/shoot.mjs 连接 Chrome CDP 的误报；但正片播放器 90-player.js 确实缺少 visibilitychange 切后台自动暂停机制（hasVisibilityPause=false）与触屏手势支持（hasTouchSupport=false）。",
+      "由于画面由音频时钟驱动且 PEL.render 为无状态纯时间函数，未实现基于 deltaTime 的慢帧钳制（hasDeltaClamp=false）；低性能设备在复杂多图层水粉合成阶段仅靠 maxK 步进降档可能出现短暂掉帧。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测稳定 61 FPS，pixelDiffPct 高达 99.97%，nonBlankPct 为 100%，控制台报错、页面异常及本地 404 均为 0，离线启动与全片播放完全流畅。",
+    "visualAndHud": "01_initial.png 展示质感极佳的手绘纸张片头卡：图钉固定的米色画纸左上角标注手写体“no. 52”，中央是系红围巾的鹈鹕骑行蓝绿色单车，下方手写铅笔标题“the last good pelican”与呼吸脉冲提示“click to begin”居中清晰；02_active.png 进入正片首个黎明前海滨小镇远景镜头，钟楼古钟、暖黄亮灯窗口、各家烟囱袅袅白烟、微弱星点与远景飞鸟构成极具绘本张力的水粉手绘画面。",
+    "gameplayAndFeel": "作为 60 秒交互式可定位动画短片，支持点击/空格播放暂停、左右方向键逐帧步进（加 Shift 步进 12 帧）、F 全屏与 R 重播，且点击即无缝解锁 Web Audio 实时配乐；18 个镜头切换克制而富有叙事节奏，机械声效与画面呼吸感高度统一。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 90-player.js 中监听 visibilitychange，页面切入后台时自动调用 pause() 并挂起 AudioContext，避免后台持续占用渲染与音频资源。",
+      "补充触屏端播放控制条与滑动进度条交互，改善移动端/平板端对键盘快捷键（Space/Arrow/F/R）的依赖。"
+    ],
+    "midTermP1": [
+      "在画面角落增加可自动隐藏的极简进度条、静音切换按钮及 18 镜头章节直达索引，方便观众回看特定片段。",
+      "将 18-paintkit.js 的开场背景预烘焙过程拆分为异步切片或微任务，并在片头实时显示精细烘焙百分比。"
+    ],
+    "longTermP2": [
+      "开放片内参数面板（如线条沸腾频率 TWOS、纸张纹理强度与声道独奏 ?solo=music/foley 调试开关），打造纯代码动画教学拆解模式。"
+    ]
+  }
+}

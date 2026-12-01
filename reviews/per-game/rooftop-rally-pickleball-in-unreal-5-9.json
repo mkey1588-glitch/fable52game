@@ -1,0 +1,55 @@
+{
+  "slug": "rooftop-rally-pickleball-in-unreal-5-9",
+  "title": "Rooftop Rally — pickleball in Unreal 5.9",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Unreal Engine 5.9",
+    "WebGPU",
+    "SvelteKit",
+    "Three.js",
+    "Rapier Physics",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "Wavedash 平台路径断裂且缺失 UE5.9 载荷，本地试玩永久卡死在 0% 黑屏。",
+  "codeReview": {
+    "architecture": "本地目录实际抓取的是 Wavedash 托管平台门户的 SvelteKit 壳层（`index.html` 含 `__sveltekit_7hoe2n` 水合脚本与 JSON-LD 元数据，静态统计共 427 个文件、约 6.15 MB、`isMinified: true`）。`index.html` 通过绝对路径 `import(\"/_wvd/immutable/entry/start.B5QVtd9B.js\")` 加载框架入口，但镜像文件被存放在 `__origin__/_wvd/immutable/entry/` 子目录下，且 Unreal Engine 5.9 WebGPU 游戏本体的 WASM/资源包并未成功落盘，导致游戏容器无法初始化。",
+    "strengths": [
+      "宿主页面元数据规范完整：包含完整的 Schema.org `VideoGame` 结构化描述、操作说明（WASD 移动、Shift 奔跑、Z 抽球、X 放小球、C 挑高球）与多端输入标记。",
+      "平台框架具备基础响应式样式与暗黑模式适配，但该工程优点属于宿主站点而非游戏本体代码。"
+    ],
+    "issues": [
+      "资源路径重定向断裂与核心载荷缺失：本地试玩报错 `Failed to fetch dynamically imported module: http://127.0.0.1:3452/_wvd/immutable/entry/start.B5QVtd9B.js`，同时 `payload.CTSFDgMl.js` 与 `_pTwTsog.js` 返回 404，核心 UE5.9 WebGPU 游戏本体未能下载运行。",
+      "平台壳层依赖过重（`partial_assets`），将第三方游戏门户页面（搜索栏、登录、评论、成就、排行榜占位）一并打包且静态检测到 6 处 `innerHTML`，无法脱离原站独立运行。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管试玩遥测标注 `localRunStatus` 为 playable_with_warnings（宿主页面刷新率 63 FPS、页面滚动产生 57.42% pixelDiffPct、nonBlankPct 42.88%），但实际游戏播放器完全未启动：存在动态模块加载异常 Page Error 及多条 404 资源错误，导致游戏区域自始至终停留在「Starting Rooftop Rally… 0%」。",
+    "visualAndHud": "查看 `01_initial.png` 与 `02_active.png` 可见，画面呈现的是 Wavedash 网站白底侧边栏外壳；`01_initial.png` 中央黑色播放器画布仅显示白色文字「Starting Rooftop Rally... 0%」与空进度条；`02_active.png` 仅是模拟交互向下滚动了网页，露出了下方的封面缩略图与英文简介（`Singles pickleball on a toy rooftop court at golden hour...`），全程未出现任何 3D 球场、角色或游戏内 HUD。",
+    "gameplayAndFeel": "由于 Unreal Engine 5.9 WebGPU 核心资源缺失且 SvelteKit 入口模块 404 失败，本地完全无法体验天台匹克球发球、厨房区规则与击球手感；建议仅作失效镜像归档或跳转原站访问。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复离线镜像路径映射，将 `/_wvd/` 路由正确指向本地资源或直接抓取底层独立的 UE5.9 WebGPU 构建目录（去除 Wavedash 门户壳层）。",
+      "在加载器中增加超时与资源缺失错误提示，避免进度条永久卡死在 0% 黑屏却无任何排障指引。"
+    ],
+    "midTermP1": [
+      "针对 UE5.9 WebGPU 导出产物实施分片懒加载与 Brotli 压缩优化，并在不支持 WebGPU 的浏览器上提供明确的兼容性提示页面。",
+      "在进入 3D 球场前补充轻量级交互引导浮层，清晰展示 Z/X/C 三种击球与厨房区禁区规则。"
+    ],
+    "longTermP2": [
+      "将游戏本体与平台社交/排行榜 API 解耦，支持离线单机对战电脑 AI 与本地赛制设置。",
+      "拓展双打模式、多时段天台球场光照主题及在线实时联机匹配。"
+    ]
+  }
+}

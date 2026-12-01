@@ -1,0 +1,51 @@
+{
+  "slug": "childhood-rug-racer",
+  "title": "Childhood Rug Racer",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "童年地毯乐高赛车标杆之作，微距景深与光影极佳，Worker加载与240Hz物理工程扎实。",
+  "codeReview": {
+    "architecture": "全包 14 个文件（约 3.7 MB，5,663 行）。结构精致：index.html 启动独立线程 Worker('./loader.js')（1,339 行，69 KB），利用 OffscreenCanvas（242×53 像素网格 + Bayer 抖动）绘制工地砌墙像素进度条，使主线程编译着色器时加载动画仍丝滑不卡顿；核心包 assets/index-Ebi07fPK.js（4,263 行）基于 Three.js 构建多通道后处理管线（rb：自定义深度缓冲散景景深 Qc、UnrealBloom qr、暗角与 ACES 色调映射 ib），配合 240Hz 固定物理步长（Ve = 1/240）积分循环、动态分辨率缩放（xb，低于 50 FPS 自动降至最低 62%）、轮胎轨迹离屏渲染（ta）、6 条地毯赛道（maps/routes.json）、可撞碎积木的乐高/经典赛车（Yo、qo）及 Canvas 2D 实时小地图（lb.drawMap）。",
+    "strengths": [
+      "启动工程极佳：OffscreenCanvas Worker 动画与 renderer.compileAsync 异步着色器预热协同，彻底消除进场卡顿。",
+      "微距玩具摄影质感出众：基于线性深度的景深着色器（Qc）、动态阴影焦点跟随与自适应分辨率调节兼顾了画质与 60+ FPS 流畅度。"
+    ],
+    "issues": [
+      "在线排行榜接口 /games/api/scores?board=rug%3Aclaude-wild&limit=8 在本地返回 404，缺少 localStorage 本地个人最佳成绩兜底榜单。",
+      "静态扫描显示未监听 visibilitychange 自动暂停比赛（仅在 window blur 时清空按键状态）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "实测稳定跑满 62 FPS，像素变化率高达 98.57%，非空白像素 100%，零 JS 页面异常，仅存在 1 个排行榜 API（/games/api/scores）本地 404 警告，完全不影响核心竞速体验。",
+    "visualAndHud": "01_initial.png 展示俯视地毯主界面，木地板边框与色彩明快的“R U G R A C E R S”积木字母极具童趣，ENTER/L/K 按键提示清晰；02_active.png 进入 3D 赛道发车格，4 辆乐高积木赛车颗粒细节锐利，远景玩具房屋自然虚化，左上角 3rd/4、顶部 LAP 1/3、右上角计时、左下角斜纹 BOOST READY! 能量条与右下角小地图构图紧凑、可读性一流。",
+    "gameplayAndFeel": "具备完整 3 圈竞速、漂移（S+转向）、跳跃（Space）、氮气加速（Shift）、驾驶舱视角切换（C）、复位（R）、车库换肤/选图以及客厅猫咪/皮球/沙发等动态障碍互动，手感爽快且物理反馈丰富。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 /games/api/scores 接口增加 404 容错与 localStorage 本地最快圈速榜回退展示。",
+      "监听 visibilitychange 事件，在玩家切出标签页时自动暂停比赛计时与物理步进。"
+    ],
+    "midTermP1": [
+      "基于已有的 240Hz 确定性物理步长，增加幽灵车（Ghost Lap）时间挑战与录像回放功能。"
+    ],
+    "longTermP2": [
+      "开放简易“自制地毯赛道编辑器”，允许玩家导入图片并在 2D 平面绘制路线样条生成新赛道。"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "maad-maxxing",
+  "title": "MAAD MAXXING",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "Web Audio API",
+    "Web Workers"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.5,
+    "codeQuality": 6.5,
+    "overall": 4.5
+  },
+  "oneLineVerdict": "工程模块划分前沿但硬性锁定 WebGPU 且缺失音频资源清单，本地实测卡死在启动加载条。",
+  "codeReview": {
+    "architecture": "项目由 Vite 构建为 21 个独立产物文件（总计约 2.42 MB，代码经过压缩混淆）。入口 `index.html` 挂载 `#boot`、`#app` 与 `#ui`，主入口 `assets/index-BxE7969Q.js`（855.7 KB）结合 `three.core-BpIcZScr.js`（374.1 KB）和 `CSMShadowNode-B0clKUmU.js`，将物理模拟（`sim-UCYwtnKP.js`）、载具（`vehicles-CCMpVIum.js`）、地形（`terrain-CqSBqI2e.js`）、天空（`sky-DLlOnU1K.js`）、特效（`fx-DXKixpx0.js`）、后处理（`post-CSLc1EEr.js`）、镜头剪辑（`camera-COXT-kVA.js`）、追逐逻辑（`chase-DK_pnU3v.js`）、音效（`audio-DdDqjQKy.js`）以及地形烘焙 Worker（`bake.worker-D7pZFoB1.js`）解耦为异步加载模块。",
+    "strengths": [
+      "模块化与异步解耦思路优异：通过 `Gz()` 动态挂载各核心系统并向 `#bootbar` 汇报加载进度，还专门使用 Web Worker（`bake.worker`）分担程序化地形烘焙计算，且含 288 处 `dispose()` 资源释放调用。",
+      "具备高规格渲染与无障碍意识：采用 Three.js WebGPU 管线与级联阴影（`CSMShadowNode`），并在加载页与设置中考虑了 `prefers-reduced-motion` 及 Esc 切换低闪光冷静模式（Calm Mode）。"
+    ],
+    "issues": [
+      "硬性依赖 WebGPU 且零降级方案：`xF()` 检测到无 `navigator.gpu` 或适配器不可用时直接通过 `$z('webgpu')` 弹窗阻断启动，无任何 WebGL 回退路径；同时 `Zz()` 主动拦截移动端设备。",
+      "本地镜像资源缺失与加载链挂起：`manifest.notes` 显示 13 处资产引用返回非 200，运行时 `audio-DdDqjQKy.js` 中的 `Ft()` 请求 `/audio/manifest.json` 触发 404，`Xz()` 在初始化及 `r.gpuIdle()`/`r.measure(20, 0)` 阶段发生阻塞导致无法完成启动；静态检查亦缺少 `dtClamp`、`dprClamp` 与 `resize` 监听。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态虽标为 `playable_with_warnings`（外壳页面空跑 62 FPS），但 `pixelDiffPct` 为 0%、`/audio/manifest.json` 报 404 且抓包存在 13 个非 200 资产引用，游戏主循环未能成功启动，实际无法进入游玩状态。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 画面完全一致：上下为纯黑电影宽银幕黑边（2.39:1 比例），中间褐色条纹背景上显示停滞于约 60% 位置的 `#bootbar` 加载条与两行文案 `REAL-TIME · IN A BROWSER · NO MODELS · NO TEXTURES`、`FLASHING LIGHTS · PRESS ESC FOR CALM MODE`，未渲染出任何 3D 载具或荒漠追逐场景。",
+    "gameplayAndFeel": "由于本地环境缺少完整 `/audio/` 清单与音频样本且 WebGPU 初始化流程在 `Xz()` 阶段阻塞，玩家无法进入宣传中“电影预告片式高速追逐”的三关卡可玩内容，核心驾驶与镜头剪辑手感在当前构建包中不可体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `audio-DdDqjQKy.js` 中的 `/audio/manifest.json` 及音频文件拉取补充超时与静音空降级（请求失败时跳过音频解码并继续启动主循环），并补齐镜像缺失的音频与静态资源。",
+      "排查 `Xz()` 启动流程中 `r.gpuIdle()` 与 `r.measure()` 在无头/软渲染 Chrome 下的死锁问题，增加初始化超时保护与详细阶段报错提示。"
+    ],
+    "midTermP1": [
+      "增加 WebGL2 回退渲染管线或基础材质兼容层，使不支持 WebGPU 的浏览器与环境仍可降级运行核心玩法。",
+      "补齐 `window.resize` 监听、DPR 限制与帧间隔 `dt` 夹断，避免视口切换或帧率波动引发物理与相机突变。"
+    ],
+    "longTermP2": [
+      "将前 3 关体验扩展为完整的关卡编辑器与镜头脚本回放系统，充分发挥其程序化无模型架构的轻量传播优势。",
+      "针对移动端高通/苹果 GPU 做算力分级预设，逐步解除桌面端独占限制。"
+    ]
+  }
+}

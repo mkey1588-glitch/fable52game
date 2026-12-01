@@ -1,0 +1,54 @@
+{
+  "slug": "midnight-grid",
+  "title": "Midnight Grid",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件纯代码构建 64 街区、警匪追逃与三台合成器电台的硬核沙盒飙车标杆。",
+  "codeReview": {
+    "architecture": "单文件 index.html（676149 字节、978 行，isMinified: false），零外部图片、模型或音频请求。<script #1> 内联 Three.js r128，<script #2> 为 885 行清晰划分为 14 节的 'use strict' IIFE：通过 Buf()/quad()/addBox()/toMesh() 合并城市顶点色建筑网格，结合 CanvasTexture 程序化绘制外墙/夜光窗格/路面与 InstancedMesh 批量实例化树木、路灯及红绿灯，构建出 8×8（64 街区含 2 座公园 PARK=[[3,5],[4,5]]）的完整城市沙盒。",
+    "strengths": [
+      "严谨的仿真与自适应降级：主循环 frame() 实际实现了 dt 钳制（Math.min(.1, ...)）与 60Hz 固定步长累加器（while(acc>=1/60&&n<5){step(1/60);...}，纠正了静态检测误报），并在持续低于 40 FPS 时分 3 档自动降低 pixelRatio 与关闭阴影（qLevel）；碰撞采用街区网格空间索引 colliders[i][j] 与双圆车体冲量模型 collideCars()。",
+      "高完成度 AI 与全合成 Web Audio 系统：同屏驱动 60 辆遵守红绿灯（sigPhase/lightState）的车流、6 辆具备视线检测 los() 与街区寻路 pickWp() 的警车及 56 名会躲避和被撞飞的行人（updatePeds）；initAudio() 纯代码合成带换挡曲线（GEARS）的引擎声、胎噪、警笛与 3 套 16 步音序器电台（NEON 87.9 / LOW TIDE 93.1 / RUSH 101.5）。"
+    ],
+    "issues": [
+      "缺少生命周期与平台持久化细节：未实现 visibilitychange 失焦自动暂停（hasVisibilityPause: false），缺少 localStorage 最长逃脱/最高星级持久化（hasLocalStorage: false），也无移动端触控按键支持（hasTouchSupport: false）。",
+      "玩法长期目标偏单一：除撞车升级 5 星通缉与摆脱追捕外，城市内缺乏计时检查点、飞车特技或金钱/破坏分数循环；此外内联 Three.js r128 使单文件体积偏大（约 660 KB）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测稳定 51 FPS，pixelDiffPct 达 92.17%，nonBlankPct 100%，实现 0 Console Error、0 Page Error 与 0 个 404，首屏点击启动即可流畅运行。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，游戏采用明快利落的低多边形现代都市美术风格，建筑阴影（2048×2048 贴图）与路面标线清晰。01_initial.png 左侧大字「MIDNIGHT GRID」搭配简洁键位说明与高亮黄色「START ENGINE」按钮层次分明；02_active.png 驾驶界面四角 HUD 专业：左下旋转圆形雷达标示街道/公园/绿点/警车，右下双显时速表与当前挡位，右上 5 颗通缉星与 14:26 时钟，顶部居中弹出「NEON 87.9 SYNTHWAVE」切台提示，底部按键栏一目了然。",
+    "gameplayAndFeel": "手刹漂移（Space）结合侧向抓地力衰减与轮胎烟雾粒子带来了爽快的街机过弯手感；碰撞车流或行人触发震屏、撞击音效与通缉星级，警车包抄拦截减速超过 2.6 秒还会触发「BUSTED」抓捕重置，配合 T 键快进时间体验白天与霓虹夜景切换，整体可玩性与完整性极高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 visibilitychange 监听，在标签页切出时自动挂起音频与物理步进，避免返回时状态突跳或背景电台持续发声。",
+      "增加 localStorage 持久化记录最长存活时间、累计逃脱次数与最高通缉悬赏分。"
+    ],
+    "midTermP1": [
+      "加入随机刷新的街区计时检查点挑战、飞车跳台与车辆氮气/耐久条，丰富自由驾驶之外的目标驱动力。",
+      "补充移动端屏幕虚拟方向盘与油门/手刹触控面板，打通移动浏览器试玩体验。"
+    ],
+    "longTermP2": [
+      "解锁多款可切换车型（肌肉车、警车、厢式货车等）与涂装自定义，并利用现有路段图扩展高架桥或环形立交拓扑。",
+      "将 885 行核心逻辑与内联 Three.js 解耦模块化，并加入程序化电台节目播报与 WebRTC 同城多人追逐模式。"
+    ]
+  }
+}

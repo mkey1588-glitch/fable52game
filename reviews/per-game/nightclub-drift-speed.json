@@ -1,0 +1,56 @@
+{
+  "slug": "nightclub-drift-speed",
+  "title": "NightClub: Drift & Speed",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebGL2",
+    "WebAssembly",
+    "glTF",
+    "KTX2",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 3.5,
+    "codeQuality": 5.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "底层采用 Three.js WebGPU/TSL 与 KTX2 压缩流式架构，但本地镜像缺失核心赛道分块资源导致启动即报错无法游玩。",
+  "codeReview": {
+    "architecture": "项目共 86 个文件（17.4MB），主体为 Vite 打包混淆后的产线构建（_app/app-iPb62kIv.js 达 1855.2KB，配套 bootLevel-CyZZCqZd.js 32.1KB），集成 Three.js WebGPU/TSL 节点着色器（WGSL/GLSL 转译路径）与 Basis Universal WASM 转码器（basis_transcoder-VXdx5NbI.wasm 515KB）。资源层规划了多张城市/山道配置（map-utah、map-norway、map-zamosc、map-croatia 与 district-v2）及大量车辆缩略图（car-*.webp）。",
+    "strengths": [
+      "技术栈前瞻性强，在浏览器端引入 WebGPU/TSL 材质体系与 KTX2 GPU 纹理压缩，并配备独立的资源分块（district-v2）与光照探针（probes.bin）加载设计。",
+      "国际化与 UI 包装完成度较高，支持英语、印地语、简体中文、法语、西班牙语与波兰语 6 种语言即时切换，内置完善的技术错误详情折叠面板。"
+    ],
+    "issues": [
+      "本地镜像严重残缺：assets/district-v2/ 仅下载到 district.json、far.glb、kit.glb 与 probes.bin，而运行时动态请求的 chunk_00.glb、chunk_01.glb、chunk_02.glb、chunk_06.glb、chunk_07.glb、chunk_10.glb、lm_c*.ktx2 及 assets/tex/kit__*_atlas.ktx2 全部缺失（共 19 个 local404s），直接抛出 pageErrors：“District chunk chunk_00.glb could not be loaded.”。",
+      "加载器在关键分块 404 后直接阻断进入游戏且无离线降级场景；静态分析亦显示其缺少 Web Audio 合成兜底与触控支持。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测虽标记为 playable_with_warnings（壳层 UI 维持 60 FPS，pixelDiffPct 48.15%，非空白率 82.01%），但点击继续加载赛道时触发 19 次 404 请求与 1 个致命 pageError，导致无法进入 3D 驾驶环节。",
+    "visualAndHud": "01_initial.png 呈现了雨夜霓虹东京风格的语言选择弹窗，主视觉与国旗卡片排版专业；但 02_active.png 画面停留在深色错误拦截页，中央赫然显示“SOMETHING WENT WRONG — The game could not finish loading”与 RELOAD 按钮，实机赛道与车辆 HUD 均未能渲染。",
+    "gameplayAndFeel": "由于核心赛道区块 chunk_00.glb 等资源无法加载，本地环境完全无法体验漂移手刹物理、车辆改装或全球排行榜功能，实际可玩体验处于受阻中断状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全镜像或打包清单中动态加载的 district-v2/chunk_*.glb、lm_c*.ktx2 与 kit__*_atlas.ktx2 贴图集，确保首关无需外网回源即可完整加载。",
+      "为区块流式加载增加局部容错与占位几何降级逻辑，避免单个非关键区块缺失导致整局强制熔断在错误页。"
+    ],
+    "midTermP1": [
+      "将全球排行榜与离线本地计时赛（Ghost/Best Lap localStorage）解耦，在无后端连通环境下仍可正常进行单人漂移挑战。",
+      "增加 WebGL2/WebGPU 渲染后端及显存占用的运行时降级开关，提升中低端核显设备启动成功率。"
+    ],
+    "longTermP2": [
+      "开放更多车辆调校参数与夜间雨天动态音景（轮胎尖啸、涡轮泄压阀等 Web Audio 合成与采样混合）。",
+      "引入移动端触控/重力感应转向方案，扩大浏览器端受众覆盖。"
+    ]
+  }
+}

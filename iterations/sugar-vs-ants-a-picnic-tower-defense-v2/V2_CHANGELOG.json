@@ -1,0 +1,28 @@
+{
+  "slug": "sugar-vs-ants-a-picnic-tower-defense",
+  "title": "Sugar vs. Ants — a picnic tower defense",
+  "version": "v2",
+  "p0Completed": [
+    "Audited all local assets (6 atlas pages, 6 grounds, 50 .m4a samples, KevinSans woff2 fonts) and removed cross-origin preload warning in index.html for zero 404s and zero console errors offline",
+    "Added full document.visibilitychange auto-pause during play, pointer reset, dt spike reset, and paired audio.suspend()/audio.resume() in js/audio.js",
+    "Refactored js/main.js simulation loop to use a clamped 60Hz fixed-timestep accumulator (createTimestepper(1/60, 0.05, 8)) plus adaptive DPR/particle quality scaling (createPerfScaler)",
+    "Added keyboard shortcuts (Enter/Space on title/levels/end, 1/2 for 1x/2x speed, M mute, N early wave, G field guide, Q/W/E spells, S spoon, Shift+1..8 cards) and an accessible DOM Overlay Quick Bar (Play/Pause/Retry, 1x/2x Speed, Early Wave, Field Guide, Mute, EN/中文) without breaking canvas pointer alignment"
+  ],
+  "p1Completed": [
+    "Built an Interactive Candy & Ant Field Guide Modal (js/guide.js) with atlas-rendered canvas sprite thumbnails, category filters, stats, counters, and tactical tips for all 8 candy towers, 13 ant types, and 3 spells",
+    "Added Early-Wave Sugar Bonus rewards (calcEarlyWaveBonus + triggerEarlyWave) granting +10 to +75 sugar & Rush boost, plus persistent campaign stars and per-level/endless high-score tracking under localStorage 'sugarants.v2.save'",
+    "Implemented full EN/中文 bilingual dictionary (js/i18n.js) with 100% key alignment and CJK-aware canvas text wrapping in wrapText()"
+  ],
+  "filesChanged": [
+    "index.html",
+    "js/data.js",
+    "js/audio.js",
+    "js/i18n.js",
+    "js/state.js",
+    "js/guide.js",
+    "js/main.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

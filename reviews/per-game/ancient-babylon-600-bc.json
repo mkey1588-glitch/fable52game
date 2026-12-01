@@ -1,0 +1,49 @@
+{
+  "slug": "ancient-babylon-600-bc",
+  "title": "Ancient Babylon, 600 BC",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifact"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受制于 claude.ai 的反爬与登录态门控，本地无法获取古巴比伦 3D 重建源码并运行。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/CTjrZXVdUgKJ6qJXrvvr28，定位为依据历史文献与建筑图纸重建公元前 600 年巴比伦古城的自由漫游 3D 场景。离线镜像仅抓取到 10 个平台认证外壳文件（1,198,243 字节），本地代码摘要确认未获得任何可运行源码（staticAnalysis.fileCount 为 0）。",
+    "strengths": [
+      "X 平台获 1,164 点赞印证了「AI 自主考据历史图纸并长时运行生成古文明 3D 场景」的题材价值。",
+      "评测清单与静态分析如实记录了 blocked_antibot 门控状态及缺失原因。"
+    ],
+    "issues": [
+      "受 Cloudflare 挑战与 Claude Artifact 登录框拦截，本地离线环境完全缺失 3D 渲染引擎、古建筑几何体及漫游控制代码。",
+      "本地试玩请求引发 6 条 404 错误（包括 /api/frame/5cd045f7-185e-426f-8221-e23b2070ca5d、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new），无法开展工程质量评估。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 blocked_antibot，FPS 为 0，isBlank 为 true，像素变化率 2.39%；控制台报 1 条 404 资源加载失败，伴随 6 条本地 API 与 Cloudflare 脚本 404。",
+    "visualAndHud": "01_initial.png 为 Claude 官方「Page not found」拦截页，02_active.png 为白屏左上角「Not found」文本，未能看到巴比伦城墙、神庙、空中花园或漫游指引 UI。",
+    "gameplayAndFeel": "因未加载任何 WebGL / 3D 场景与碰撞体数据，无法评估自由漫游移动手感、史料建筑细节及渲染性能。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将巴比伦 3D 场景源码从 Claude Artifact 迁移至独立无鉴权静态托管（如 GitHub Pages/Vercel），避免外部访客与评测环境受 Cloudflare 门控阻断。",
+      "若项目依赖外部纹理或历史建筑数据文件，应统一内联或同源打包进发布目录。"
+    ],
+    "midTermP1": [
+      "为自由漫游体验加入导览传送点（如伊什塔尔门、马尔杜克神庙、幼发拉底河岸）与历史考据旁白卡片，兼顾探索感与科普性。"
+    ],
+    "longTermP2": [
+      "将 8 小时自动考据生成的建筑参数沉淀为可版本化的 JSON/glTF 场景管线，并结合实例化渲染与 LOD 策略支撑更大规模古城复原。"
+    ]
+  }
+}

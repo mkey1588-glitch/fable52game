@@ -1,0 +1,54 @@
+{
+  "slug": "light-debris-push-100-000-shards-around-with",
+  "title": "Light & Debris — push 100,000+ shards around with light",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "TSL",
+    "WGSL",
+    "lil-gui"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 6.5,
+    "codeQuality": 8.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "WebGPU 计算着色器驱动 15 万碎片与 WGSL 传送门切景，但后台三世界预热导致本地首屏停留在 1 fps 加载中。",
+  "codeReview": {
+    "architecture": "单文件 HTML（109,935 字节、1,363 行、未压缩），基于 Three.js 0.187.0（three.webgpu.js 与 three.tsl.js）及 lil-gui 0.20.0 构建。物理状态通过 instancedArray 存放在 pos、vel、home、rot、quat 五组 GPU 缓冲中，由 computeUpdate 计算点光源 3D 推力与视线对齐推力（uReach）、回弹弹簧（uReturn）、三角波空间扰动（uDrift）、边界框约束（uBox）、地面反弹及四元数自转。几何体包含岩石、尖刺体、扭曲棒、RoundedBoxGeometry 与挤出齿轮/螺母等十余种程序化造型，并按尺寸切分为 geoTiny/geoLo/geoHi 三级 LOD 实例网格；渲染端使用 TSL 构建 pass、MRT 法线、ssao、godRaysAt 深度射线步进体积光、haloAt 光晕、色散、dof 景深、bloom 泛光及暗角颗粒，并内置 hud/white/alarm 三套视觉主题与自定义 WGSL 传送门切景着色器（ptDist/ptMask/ptRing/ptGlow）。",
+    "strengths": [
+      "十余万级刚体碎片的力学积分、边界碰撞与姿态四元数全部下沉至 WebGPU Compute Shader，CPU 零逐实例矩阵更新",
+      "传送门切景采用自定义 WGSL 噪声边缘与镜头扭曲（ptMask/ptRing），支持通过 getCoalescedEvents 连续采样光标画圈手势触发，配合内外双相机 FOV/景深平滑过渡"
+    ],
+    "issues": [
+      "首帧后第 3 帧触发 buildOther() 在后台同时构造并预编译其余两个主题世界（各 15 万碎片、点光源 6 面阴影贴图、SSAO/DoF/Bloom 及 3 套双世界传送门管线），且 loaded 状态等待 warm === 0 与 24 帧平滑，导致性能不足环境下长时间卡在加载遮罩",
+      "静态检测 disposeCount=0，缺少 GPU 缓冲与渲染管线卸载清理；hasAudioApi=false，全程无交互音效或环境声场反馈；lil-gui 参数面板与提示文案全为日文且无多语言切换"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩虽无 Console Error、Page Error 与 404，但实测帧率仅 1 fps（activeTextSnippet 末尾回升至 8 fps）、像素变化率 diffPct 仅为 0.1%、非空白占比 15.46%。因三世界预热过重，直到截图阶段仍未通过 loaded 门限，未能进入顺畅的实时交互渲染态。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，画面中央始终停留暗背景上的「読み込み中」加载文字，3D 碎片与光柱主体尚未显现；仅右侧日文 lil-gui 调参面板（調整 / 動き / 光 / 見た目 / 個数・画質）清晰可读，hud 主题自带的 FUNTECH 遥测边框仅在底层微弱透出。",
+    "gameplayAndFeel": "从交互设计与源码参数（押す強さ 200、光の届く範囲 4.82、空気の抵抗 0.86）可见其核心体验偏向声光电装置级的光标驱散互动与画圈切景，具备极高的参数可玩性与视觉想象力，但本地高画质（15 万碎片 + 点光源阴影 + SSAO + DoF）硬件门槛过高，实际可玩手感在本次实测中被漫长加载与 1 fps 严重削弱。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "取消首屏启动后立即预建全部三个主题世界的策略，改为仅加载当前主题，在用户点击「見た目を変える」或开始画圈手势时按需懒加载/异步构建次主题",
+      "优化默认画质档位与加载解锁条件：默认降低点光源阴影与 SSAO 采样开销（或以 6 万–9 万碎片作为跨设备默认值），并缩短 loaded 遮罩等待阈值，避免页面长期卡在「読み込み中」"
+    ],
+    "midTermP1": [
+      "接入 Web Audio API 合成随推力速度、碎片碰撞密度与传送门开启进度实时变化的动态声景，补足感官反馈闭环",
+      "为 lil-gui 调参面板与画圈引导提示增加中/英文 i18n 映射，并补充非 WebGPU 环境下的更友好降级预览提示"
+    ],
+    "longTermP2": [
+      "补全 GPU Storage Buffer、RenderPipeline 与几何体/材质的 dispose() 生命周期管理，支持无刷新安全切换碎片数量与画质",
+      "探索增加音乐频谱驱动模式或预设力场模式（吸引/涡旋/爆炸），将技术演示升级为可持续创作的交互视觉工具"
+    ]
+  }
+}

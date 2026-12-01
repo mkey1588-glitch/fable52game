@@ -1,0 +1,53 @@
+{
+  "slug": "night-market-ring",
+  "title": "夜市套圈",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.5,
+    "codeQuality": 6.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "物理感与烟火气兼备的夜市套圈小品，受限于本地模块路径错误暂未渲染。",
+  "codeReview": {
+    "architecture": "全游戏22个文件（约812 KB、1,662行），包含74行index.html、257行29.7 KB的game.js与voice/v00–v07.mp3语音。基于Three.js搭配高强度UnrealBloomPass（0.55）烘托夜市彩灯串与高价值金条/加圈卡辉光；摊位红白条纹布与“套圈 10 元 12 个”招牌由CanvasTexture现场绘制，MAKE表用基础体组合出小黄鸭、香皂、大鹅、电饭煲、金条、电瓶车等11种立式奖品，利用22个复用的TorusGeometry圈池与600粒子Points实现抛掷、弹开及彩纸庆贺特效。",
+    "strengths": [
+      "夜市生态与博弈趣味还原度高：奖品按4排纵深排布，引入随距离增大的风偏（landPoint）、正态分布落点散布（gauss()）、随机漫步大鹅（walk）、左右滑动金条（slide）及老板“脚滑”瞬移防中机制（dodge），策略与节目效果俱佳。",
+      "瞄准反馈直观克制：按住上拖时动态绘制12点抛物线轨迹（dots）与地面落点环（aimRing），当预期无风落点命中底座容差时变绿提示，兼顾手机端直觉与不确定性乐趣。"
+    ],
+    "issues": [
+      "本地镜像importmap指向../vendor/three/引发404，导致game.js模块拉取失败无法渲染；resolve()仅采用XZ平面圆距（d < RING_R - p.r * 0.92）并命中即break，缺乏3D高度套颈或倾斜碰撞物理，且aimRing绿环未反映高波次风偏与高斯离散风险。",
+      "updateParticles()每帧无论粒子是否存活均执行needsUpdate=true上传缓冲区，缺少visibilitychange页面切出暂停处理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩FPS为63、nonBlankPct为100%，状态标记为playable_with_warnings，但实际canvasCount为0、pixelDiffPct为0%；控制台出现/games/vendor/three/...的10次404报错与1次game.js动态导入Page Error，游戏逻辑未执行。",
+    "visualAndHud": "01_initial.png与02_active.png截图中仅可见深色夜空背景（#0d0f1a）和左上角“‹ 游戏厅”返回按钮，未渲染3D摊位、灯泡串与底部手持圆环。由代码推断，HUD设计包含“套到的金额/剩余的圈/连中数”顶部三栏及风向箭头进度条，信息密度适中。",
+    "gameplayAndFeel": "受本地404报错影响未能实机操作，但从输入逻辑（setAim将拖拽位移映射为X轴偏角与Z轴投距）判断，按住上拖瞄准、松手抛出的操作极其贴合移动端竖屏单手体验；连中2个送1圈及清大半摊位补货再送4圈的正反馈机制能够有效延长单局心流。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正index.html中importmap路径使其正确指向本地打包的three模块，恢复WebGL渲染与完整试玩流程。",
+      "优化updateParticles()为脏标记按需上传GPU缓冲，并为aimRing增加代表高斯散射范围的半透明虚线圈以提升瞄准公平感。"
+    ],
+    "midTermP1": [
+      "升级resolve()碰撞判定为简化3D圆环-圆柱/胶囊交叉检测，体现大鹅晃头、酒瓶细颈等不同受击手感与真实卡圈翻倒动画。",
+      "拓展多主题摊位（如盲盒区、活物区、复古家电区）及可购买的特技圈（磁力圈、重型防风圈）。"
+    ],
+    "longTermP2": [
+      "整合夜市嘉年华合集入口，与同系列作品共享金币经济与战利品陈列柜（奖品图鉴收藏系统）。",
+      "加入好友同摊轮流套圈对战或实时弹幕围观排行榜功能。"
+    ]
+  }
+}

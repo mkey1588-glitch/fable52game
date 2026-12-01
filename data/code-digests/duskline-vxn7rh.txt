@@ -1,0 +1,189 @@
+=== CODE DIGEST: duskline-vxn7rh ===
+Files: 1 | Total Bytes: 93215 (91.0 KB) | Lines: 2169 | Minified: false
+Engines: WebGL2, SVG, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (91.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+7: function lerp(a, b, t) { return a + (b - a) * t; }
+8: function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+9: function damp(rate, dt) { return 1 - Math.exp(-rate * dt); }
+10: function hashI(n) {
+17: function hash2(a, b) { return hashI(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ 0x2545f491); }
+18: function Rng(seed) { this.s = seed >>> 0; }
+25: function fmt(n) { return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+27: function setClass(el, cls, on) {
+32: function showErr(msg) {
+65: function newPlayer(s) {
+72: function newDrone() {
+79: function speedAt(t) { return 14 + 23 * (1 - Math.exp(-t / 110)) + 0.04 * t; }
+81: function loadBest() {
+87: function saveBest() {
+95: function auInit() {
+153: function tone(type, f0, f1, dur, vol, at, dest) {
+164: function noise(ftype, f0, f1, q, dur, vol, at, dest) {
+226: function sfx(name, a) {
+231: function musStep(i, t, sd, hot) {
+245: function auTick() {
+264: function setMuted(m) {
+274: function initDom() {
+280: function toast(msg) {
+288: function hudUpdate() {
+313: function showOver() {
+324: function setPaused(b) {
+335: function addSpark(lane, s, y) {
+339: function sparkLine(lane, a, b, y) {
+343: function addBarrier(lane, s, kind) {
+346: function hasEsc(g, l, s, gap) {
+351: function placeTrain(g, l, s, v, mov, ramp, d) {
+378: function genRow(g) {
+432: function genStep() {
+438: function spawnP(kind, x, y, s, vx, vy, vs, life, size, r, g, b, grav) {
+443: function updateParts(dt) {
+456: function debris(o) {
+466: function burst(x, y, s, n, r, g, b) {
+476: function startRun() {
+496: function act(a) {
+511: function laneClear(l) {
+520: function escapeLane(o) {
+530: function caught() {
+541: function hit(o, solid) {
+577: function moveTrains(h) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2002 readable lines]
+--- [index.html <script #1>] (2001 lines, skipped 0 minified lines) ---
+1: 
+2: (function () {
+3: 
+4: /* ============================== helpers ============================== */
+5: var PI = Math.PI;
+6: function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+7: function lerp(a, b, t) { return a + (b - a) * t; }
+8: function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+9: function damp(rate, dt) { return 1 - Math.exp(-rate * dt); }
+10: function hashI(n) {
+11:   n = n | 0;
+12:   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+13:   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+14:   n = n ^ (n >>> 16);
+15:   return (n >>> 0) / 4294967296;
+16: }
+17: function hash2(a, b) { return hashI(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ 0x2545f491); }
+18: function Rng(seed) { this.s = seed >>> 0; }
+19: Rng.prototype.next = function () {
+20:   var t = (this.s = (this.s + 0x6D2B79F5) | 0);
+21:   t = Math.imul(t ^ (t >>> 15), t | 1);
+22:   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+23:   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+24: };
+25: function fmt(n) { return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+26: function $(id) { return document.getElementById(id); }
+27: function setClass(el, cls, on) {
+28:   if (!el) return;
+29:   if (on) el.classList.add(cls); else el.classList.remove(cls);
+30: }
+31: var errShown = false;
+32: function showErr(msg) {
+33:   var e = $('err');
+34:   if (!e) return;
+35:   e.textContent = String(msg);
+36:   e.style.display = 'block';
+37: }
+38: 
+39: /* ============================== constants ============================== */
+40: var LANE_W = 2.5, TRAIN_H = 3.0, CAR_LEN = 17, CAR_GAP = 0.8, RAMP_LEN = 7.5;
+41: var GRAV = 34, JUMP_V = 10.6, SLIDE_T = 0.7, P_H = 1.2, P_HS = 0.55, STEP_TOL = 0.45;
+42: var SPAWN_AHEAD = 300, MOVE_TRIG = 135, DRONE_TIME = 6.5, MAGNET_TIME = 9;
+43: var LIV = [
+44:   [0.10, 0.50, 0.55, 0.96, 0.88, 0.62],
+45:   [0.86, 0.38, 0.14, 0.95, 0.93, 0.88],
+46:   [0.44, 0.30, 0.70, 0.90, 0.90, 0.96],
+47:   [0.74, 0.17, 0.22, 0.96, 0.80, 0.30],
+48:   [0.20, 0.36, 0.74, 1.00, 0.80, 0.25],
+49:   [0.82, 0.79, 0.72, 0.80, 0.26, 0.20]
+50: ];
+51: var BCOL = [
+52:   [0.21, 0.18, 0.29], [0.30, 0.20, 0.22], [0.17, 0.21, 0.31], [0.26, 0.23, 0.26], [0.34, 0.25, 0.24]
+53: ];
+54: var ADCOL = [[0.2, 0.95, 1.0], [1.0, 0.3, 0.75], [1.0, 0.85, 0.25], [0.55, 0.4, 1.0]];
+55: 
+56: /* ============================== state ============================== */
+57: var G = {
+58:   mode: 'menu', paused: false, time: 0, realT: 0, speed: 11, baseSpeed: 11, speedMul: 1,
+59:   s0: 0, dist: 0, score: 0, sparks: 0, best: 0, newBest: false,
+60:   magnet: 0, shield: false, deadT: 0, combo: 0, comboT: 0, overShown: false, cell: 0,
+61:   seed: 1, rng: new Rng(1), p: null, drone: null, obs: [], sp: [], items: [], parts: [], gen: null
+62: };
+63: var fx = { shake: 0, flash: 0, hitstop: 0, danger: 0, fovKick: 0 };
+64: 
+[Slice lines 840..905 of 2002 readable lines]
+840:   '  vN = vec3(dot(aM0.xyz, aNor), dot(aM1.xyz, aNor), dot(aM2.xyz, aNor));',
+841:   '  vL = aPos * sc;',
+842:   '  vLN = aNor;',
+843:   '  vCol = aCol;',
+844:   '  vMisc = aMisc;',
+845:   '  gl_Position = uVP * vec4(w, 1.0);',
+846:   '}'
+847: ].join('\n');
+848: 
+849: var FS_MAIN = PREC + [
+850:   'uniform vec3 uEye;',
+851:   'uniform vec3 uSun;',
+852:   'uniform vec3 uKey;',
+853:   'uniform float uScroll;',
+854:   'uniform float uFogK;',
+855:   'varying vec3 vW;',
+856:   'varying vec3 vN;',
+857:   'varying vec3 vL;',
+858:   'varying vec3 vLN;',
+859:   'varying vec4 vCol;',
+860:   'varying vec4 vMisc;',
+861:   HASH_FN,
+862:   SKY_FN,
+863:   'void main(){',
+864:   '  vec3 N = normalize(vN);',
+865:   '  vec3 base = vCol.rgb;',
+866:   '  float emis = vCol.a;',
+867:   '  vec3 glow = vec3(0.0);',
+868:   '  float mat = vMisc.x;',
+869:   '  vec3 toE = uEye - vW;',
+870:   '  float dist = length(toE);',
+871:   '  vec3 V = toE / max(dist, 0.001);',
+872:   '  if (mat > 0.5) {',
+873:   '    if (mat < 1.5) {',
+874:   '      if (abs(vLN.y) < 0.5) {',
+875:   '        vec2 uv = abs(vLN.x) > 0.5 ? vec2(vL.z, vL.y) : vec2(vL.x, vL.y);',
+876:   '        vec2 g = uv / vec2(2.6, 3.4) + vec2(vMisc.y * 37.0, vMisc.y * 11.0);',
+877:   '        vec2 id = floor(g);',
+878:   '        vec2 f = fract(g);',
+879:   '        float w = step(0.2, f.x) * step(f.x, 0.8) * step(0.26, f.y) * step(f.y, 0.78);',
+880:   '        float r = hash(id + vec2(vMisc.y * 91.0, 3.0));',
+881:   '        float on = step(1.0 - vMisc.z, r);',
+882:   '        vec3 wc = mix(vec3(1.0, 0.74, 0.40), vec3(0.70, 0.88, 1.0), step(0.84, hash(id * 1.7 + vec2(5.0, 5.0))));',
+883:   '        glow = wc * (w * on * (0.5 + 0.5 * r));',
+884:   '        base = mix(base, base * 0.55, w * (1.0 - on));',
+885:   '      }',
+886:   '    } else if (mat < 2.5) {',
+887:   '      if (vLN.y > 0.5) {',
+888:   '        float sa = uScroll - vW.z;',
+889:   '        float lx = abs(fract(vW.x / 2.5 + 0.5) - 0.5) * 2.5;',
+890:   '        float inT = step(abs(vW.x), 3.75);',
+891:   '        float fd = 1.0 - smoothstep(45.0, 130.0, dist);',
+892:   '        float sl = step(0.56, fract(sa / 1.3)) * step(lx, 1.02) * inT;',
+893:   '        float grit = hash(floor(vec2(vW.x * 4.0, sa * 4.0)));',
+894:   '        base *= 0.86 + 0.28 * grit * fd;',
+895:   '        base = mix(base, vec3(0.44, 0.39, 0.41), sl * 0.75 * fd);',
+896:   '        base *= 1.0 - 0.4 * smoothstep(1.16, 1.25, lx) * inT;',
+897:   '      }',
+898:   '    } else if (mat < 3.5) {',
+899:   '      if (abs(vLN.x) > 0.5) {',
+900:   '        float fz = fract(vL.z / 2.1 + 0.5);',
+901:   '        float wn = step(0.1, fz) * step(fz, 0.9);',
+902:   '        base = mix(base, vec3(0.05, 0.06, 0.11), wn);',
+903:   '        glow = vec3(1.0, 0.84, 0.55) * (wn * vMisc.y * 0.8);',
+904:   '      }',
+[Slice lines 1937..2002 of 2002 readable lines]
+1937:     bind(window, 'tou
+... [digest truncated at 8.2 KB]

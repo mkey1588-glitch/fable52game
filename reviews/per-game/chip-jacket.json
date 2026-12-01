@@ -1,0 +1,53 @@
+{
+  "slug": "chip-jacket",
+  "title": "皮衣老黄",
+  "categories": [
+    "策略",
+    "商战"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 4.0,
+    "polishFeel": 3.5,
+    "codeQuality": 7.5,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "386 行浓缩核弹厂 3D 商战与发布会机制，却因父级路径依赖导致本地无法启动。",
+  "codeReview": {
+    "architecture": "源码完全未混淆，共 29 个文件、883,738 字节、1,834 行。除自备 Three.js 与后处理插件及 15 条中文配音（voice/v00.mp3–v14.mp3）外，全部游戏逻辑高度浓缩在 386 行（43.2 KB）的 game.js 与 117 行的 index.html 中。代码结构紧凑清晰：使用竖屏自适应视口（W = Math.round(Math.min(innerWidth, H * 0.62))）挂载 EffectComposer + UnrealBloomPass + OutputPass 渲染管线；程序化建模的「皮衣老黄」站在 512×256 实时市值折线大屏与 4 道加色聚光灯舞台上，前方是 31 格轴向坐标（q, r）六边形市场版图（每格独立 CanvasTexture 动态绘制收益与攻防值），内建 520 粒子缓冲池、10 个行业梗突发事件（EVENTS）及发布会指针停靠小游戏（startKey/stopKey）。",
+    "strengths": [
+      "极高的代码密度与表达力：仅用 386 行可读性极佳的 JS 就同时实现了 3D 角色关节动画、后处理泛光、动态纹理图表、六边形邻接拓扑、AI 对手决策（rivalAct）、自动代打机器人（bot()）、Web Audio 合成音效与 MP3 语音中断优先级调度（say()）。",
+      "竖屏策略交互与基础安全防护到位：支持触摸与桌面快捷键（R/C/T/Space/M），内置 dt 截断（Math.min(0.05, ...)）、DPR 上限钳位（上限 2）、resize 自适应及粒子与发射物材质显式 dispose。"
+    ],
+    "issues": [
+      "致命的跨目录相对导入失效：index.html 的 importmap 使用父级相对路径 '../vendor/three/build/three.module.js'，且入口脚本通过动态拼接 import('./game.js?t=' + Date.now()) 加载。本地镜像路径为 /games/chip-jacket/ 时请求 /games/vendor/three/... 全部 404，同时触发 game.js 动态导入异常，导致页面无法启动。",
+      "状态同步与后台控制不足：缺少 visibilitychange 切屏暂停；refresh() 与 showScreen() 大量使用 innerHTML 字符串拼接（innerHtmlCount 达 16），且在 16:9 桌面宽屏下舞台两侧为空白黑边，缺乏辅助信息展示。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，虽然空白页面循环报告 62 FPS，但 canvasCount 为 0、pixelDiffPct 为 0%。网络日志记录 5 组 /games/vendor/three/... 404 错误，页面抛出 Page Error：「Failed to fetch dynamically imported module: .../game.js?t=...」。",
+    "visualAndHud": "01_initial.png 与 02_active.png 完全一致，画面仅展示 index.html 定义的深绿径向渐变空背景与左上角「‹ 游戏厅」返回胶囊按钮；源码中设计的 3D 核弹厂发布会舞台、六边形科技版图、底部操作面板与市值榜均未成功挂载。",
+    "gameplayAndFeel": "从源码审阅看，12 个季度里平衡「研发换代（降进攻货耗）—扩产备货—挖人提速—抢占 AI/显卡/汽车格子」与发布会「老实/敢吹/封神/翻车」风险博弈的玩法紧凑有趣，非常契合竖屏短局策略节奏；可惜因打包路径问题在本地实际试玩无法进入正片。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 index.html 中的 importmap 修改为同目录相对路径（如 ./vendor/three/build/three.module.js）并将 Three.js 库内置于游戏目录，同时去掉 import('./game.js?t=' + Date.now()) 的时间戳参数以免破坏本地缓存与路径解析。",
+      "补充 visibilitychange 监听，在切换浏览器标签页或手机锁屏时自动暂停动画循环与语音/音效。"
+    ],
+    "midTermP1": [
+      "优化桌面宽屏适配：在保持竖屏主舞台居中的同时，为两侧空闲黑边增加实时战报时间线、各对手公司参数面板或全键盘快捷键提示栏。",
+      "将 refresh() 中的高频 innerHTML 拼接重构为局部 DOM textContent/style 更新，避免排行榜与卡片反复重建节点。"
+    ],
+    "longTermP2": [
+      "扩展多章节商业战役（如芯片短缺周期、多架构路线分支研发）与更高难度且带差异化策略偏好的对手 AI，并开放社区自定义事件词条包。"
+    ]
+  }
+}

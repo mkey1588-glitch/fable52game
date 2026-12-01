@@ -1,0 +1,143 @@
+=== CODE DIGEST: bay-area-through-time ===
+Files: 151 | Total Bytes: 45842240 (44767.8 KB) | Lines: 8693 | Minified: true
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.7KB), __origin__/https:/bay.theojaffee.net/5b0e3ec5-19f1-4a30-92eb-ffc514e4ce40 (479.9KB), assets/buildings-worker-pwN_Q9rd.js (8.8KB), assets/cormorant-garamond-cyrillic-500-italic-C9gO-8KC.woff (15.6KB), assets/cormorant-garamond-cyrillic-500-italic-DVnfXoMy.woff2 (12.4KB), assets/cormorant-garamond-cyrillic-500-normal-CyAY5ZLS.woff2 (12.6KB), assets/cormorant-garamond-cyrillic-500-normal-DkJXBcIH.woff (15.4KB), assets/cormorant-garamond-cyrillic-600-normal-C2atO-64.woff2 (12.7KB), assets/cormorant-garamond-cyrillic-600-normal-FNmA3REe.woff (15.5KB), assets/cormorant-garamond-cyrillic-ext-500-italic-ClXnudBg.woff2 (14.5KB), assets/cormorant-garamond-cyrillic-ext-500-italic-DakTmaFY.woff (18.6KB), assets/cormorant-garamond-cyrillic-ext-500-normal-lsPpqi9g.woff (17.1KB), assets/cormorant-garamond-cyrillic-ext-500-normal-Yta7XZ9C.woff2 (13.8KB), assets/cormorant-garamond-cyrillic-ext-600-normal-BMhMHfrj.woff2 (13.9KB), assets/cormorant-garamond-cyrillic-ext-600-normal-CsIYWmWK.woff (17.2KB), assets/cormorant-garamond-latin-500-italic-DhNIfkTX.woff (32.4KB), assets/cormorant-garamond-latin-500-italic-Y14P-dkT.woff2 (23.4KB), assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2 (22.8KB), assets/cormorant-garamond-latin-500-normal-zIXX3Q-H.woff (30.6KB), assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff (30.6KB), assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2 (22.8KB), assets/cormorant-garamond-latin-ext-500-italic-CalKM9tT.woff (28.2KB), assets/cormorant-garamond-latin-ext-500-italic-CE7zdTnu.woff2 (19.9KB), assets/cormorant-garamond-latin-ext-500-normal-CH1kM7og.woff2 (19.7KB), assets/cormorant-garamond-latin-ext-500-normal-DYeaGGzO.woff (27.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 8651 readable lines]
+--- [index.html] (51 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <title>Bay Area Through Time</title>
+7:     <script type="module" crossorigin src="./assets/index-Cjo4IMuH.js"></script>
+8:     <link rel="stylesheet" crossorigin href="./assets/index-CyMRnaS1.css">
+9:   </head>
+10:   <body>
+11:     <div id="map"></div>
+12: 
+13:     <div id="population">
+14:       <div class="label">Population</div>
+15:       <div id="population-value">—</div>
+16:       <div id="population-area" class="sublabel"></div>
+17:     </div>
+18: 
+19:     <div id="year-label">1769</div>
+20: 
+21:     <!-- debug panel: shown with ?debug -->
+22:     <div id="toolbar" hidden>
+23:       <label><input type="checkbox" id="toggle-quality" /> Data quality</label>
+24:       <select id="events-select"><option value="">Jump to event…</option></select>
+25:     </div>
+26: 
+27:     <div id="legend" hidden></div>
+28: 
+29:     <footer id="controls">
+30:       <button id="play" aria-label="Play">▶</button>
+31:       <button id="story" aria-pressed="false" title="A guided tour through the map's history (about 20 minutes)">Story</button>
+32:       <div id="slider-wrap">
+33:         <div id="event-ticks"></div>
+34:         <input id="slider" type="range" min="1769" max="2026.99" step="0.01" value="1769" aria-label="Year" />
+35:       </div>
+36:       <select id="speed" aria-label="Playback speed">
+37:         <option value="1">1 yr/s</option>
+38:         <option value="3">3 yr/s</option>
+39:         <option value="6" selected>6 yr/s</option>
+40:         <option value="12">12 yr/s</option>
+41:         <option value="25">25 yr/s</option>
+42:       </select>
+43:     </footer>
+44: 
+45:     <div id="info" hidden></div>
+46:     <div id="loading">Loading San Francisco…</div>
+47:     <div id="attribution"></div>
+48: 
+49:   </body>
+50: </html>
+51: 
+--- [assets/buildings-worker-pwN_Q9rd.js] (2 lines, skipped 1 minified lines) ---
+2: 
+--- [assets/index-Cjo4IMuH.js] (8636 lines, skipped 42 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./webgl-BezeJG2V.js","./expression-Bl_GL2tO.js","./webgpu-BxGBmizx.js"])))=>i.map(i=>d[i]);
+4: precision mediump float;
+5: #else
+6: #if !defined(lowp)
+7: #define lowp
+8: #endif
+9: #if !defined(mediump)
+10: #define mediump
+11: #endif
+12: #if !defined(highp)
+[Slice lines 3633..3698 of 8651 readable lines]
+3601:         project_globe_(position_world.xyz),
+3602:         position_world.w
+3603:       );
+3604:     }
+3605:     if (project.coordinateSystem == COORDINATE_SYSTEM_METER_OFFSETS) {
+3606:       let enuMatrix = project_get_orientation_matrix(project.commonOrigin);
+3607:       let metersToCommon = GLOBE_RADIUS / EARTH_RADIUS;
+3608:       let offsetCommon = (enuMatrix * vec3<f32>(-position_world.x, -position_world.y, position_world.z)) * metersToCommon;
+3609:       return vec4<f32>(project.commonOrigin + offsetCommon, position_world.w);
+3610:     }
+3611:   }
+3612:   if (project.projectionMode == PROJECTION_MODE_WEB_MERCATOR_AUTO_OFFSET) {
+3613:     if (project.coordinateSystem == COORDINATE_SYSTEM_LNGLAT) {
+3614:       if (abs(position_world.y - project.coordinateOrigin.y) > 0.25) {
+3615:         return vec4<f32>(
+3616:           project_mercator_(position_world.xy) - project.commonOrigin.xy,
+3617:           project_size_float(position_world.z),
+3618:           position_world.w
+3619:         );
+3620:       }
+3621:     }
+3622:   }
+3623:   if (project.projectionMode == PROJECTION_MODE_IDENTITY ||
+3624:       (project.projectionMode == PROJECTION_MODE_WEB_MERCATOR_AUTO_OFFSET &&
+3625:        (project.coordinateSystem == COORDINATE_SYSTEM_LNGLAT ||
+3626:         project.coordinateSystem == COORDINATE_SYSTEM_CARTESIAN))) {
+3627:     position_world = vec4f(position_world.xyz - project.coordinateOrigin, position_world.w);
+3628:   }
+3629: 
+3630:   return project_offset_(position_world) +
+3631:          project_offset_(project.modelMatrix * vec4<f32>(position64Low, 0.0));
+3632: }
+3633: 
+3634: // Overloaded versions for different input types.
+3635: fn project_position_vec4_f32(position: vec4<f32>) -> vec4<f32> {
+3636:   return project_position_vec4_f64(position, ZERO_64_LOW);
+3637: }
+3638: 
+3639: fn project_position_vec3_f64(position: vec3<f32>, position64Low: vec3<f32>) -> vec3<f32> {
+3640:   let projected_position = project_position_vec4_f64(vec4<f32>(position, 1.0), position64Low);
+3641:   return projected_position.xyz;
+3642: }
+3643: 
+3644: fn project_position_vec3_f32(position: vec3<f32>) -> vec3<f32> {
+3645:   let projected_position = project_position_vec4_f64(vec4<f32>(position, 1.0), ZERO_64_LOW);
+3646:   return projected_position.xyz;
+3647: }
+3648: 
+3649: fn project_position_vec2_f32(position: vec2<f32>) -> vec2<f32> {
+3650:   let projected_position = project_position_vec4_f64(vec4<f32>(position, 0.0, 1.0), ZERO_64_LOW);
+3651:   return projected_position.xy;
+3652: }
+3653: 
+3654: // Transforms a common space position to clip space.
+3655: fn project_common_position_to_clipspace_with_projection(position: vec4<f32>, viewProjectionMatrix: mat4x4<f32>, center: vec4<f32>) -> vec4<f32> {
+3656:   var clipPosition = viewProjectionMatrix * position + center;
+3657:   // deck.gl projection matrices use WebGL's [-w, w] depth range; WebGPU clips z to [0, w].
+3658:   clipPosition.z = (clipPosition.z + clipPosition.w) * 0.5;
+3659:   return clipPosition;
+3660: }
+3661: 
+3662: // Uses the project viewProjectionMatrix and center.
+3663: fn project_common_position_to_clipspace(position: vec4<f32>) -> vec4<f32> {
+3664:   return project_common_position_to_clipspace_with_projection(position, project.viewProjectionMatrix, project.center);
+3665: }
+[Slice lines 8586..8651 of 8651 readable lines]
+8571:     // burning: walls char from the ground up and glow toward the roof line, the roof is
+8572:     // flame (the vertex shader flickers it upward: vFire.
+... [digest truncated at 8.2 KB]

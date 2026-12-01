@@ -1,0 +1,52 @@
+{
+  "slug": "ship-42-catch",
+  "title": "Ship 42 Catch",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件1738行精准复刻星舰筷子回收42秒，兼具三套渲染模式、剖面图与多机位遥测。",
+  "codeReview": {
+    "architecture": "令人惊叹的单文件创意工程杰作，全部逻辑集中在 1 个未混淆的 index.html（145,093 字节，1,737 行），通过 importmap 引入 Three.js 0.160.0 及后处理模块。核心模块划分井然：buildTrajectory() 基于帧测速度节点 VY_KNOTS 进行双 pass 箱式滤波平滑并从捕获点逆向积分出 42 秒六自由度轨迹与姿态四元数；GROUND_GLSL 与 oceanMat 用 fwidth 抗锯齿过程着色器绘制博卡奇卡潮滩、泻湖与海岸碎浪；Beams 实例化构建发射塔、机械臂与随 carriageY()/armAngle() 联动的绞车钢索；hullTextures() 程序生成 2048px 六边形隔热瓦、环焊缝与再入烧蚀变色贴图（含“S42 DON'T PANIC”涂装）；后处理链叠加基于深度缓冲的体渲染云层 CloudPass、UnrealBloomPass 与逐机位调色 gradePass；支持 Visual / Blueprint cut-away（动态剖切面 clipPlane + 防重叠 SVG 引线标注 updateLabels()）/ Thermal IR（铁彩虹热成像着色器）三套渲染模式及 6,000 粒子环形缓冲 PP。",
+    "strengths": [
+      "工程美学与物理复现精度极高：精细还原直播多机位时差（DT_ONB=-1.2s、DT_CROWD=1.45s）、破云空洞、冷气排气曳迹及内部 LOX/CH4 头锥储箱消耗动画，并内置自适应 DPR 降档保护与 prefers-reduced-motion 尊重。",
+      "单文件内完成广电级分屏排版（layout()）、4 通道 Canvas 实时遥测曲线（prepCharts/drawCharts）与 YouTube IFrame API 逐帧同步机制（initVideo/vidTick）。"
+    ],
+    "issues": [
+      "强依赖外网 CDN（cdn.jsdelivr.net 加载 Three.js、fonts.googleapis.com、youtube.com/iframe_api），完全断网或内网受限环境下将无法加载引擎与直播同屏对照。",
+      "HUD 仪表重绘函数 gaugeSvg()、attSvg()、engSvg() 与剖面标注 updateLabels() 在播放期间频繁通过 innerHTML 拼接重写 SVG，存在一定 DOM 垃圾回收开销；且缺少 Web Audio 程序化猛禽发动机轰鸣音效（静音/音频仅依赖 YouTube 播放器）与后台切出暂停。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 52 FPS、pixelDiffPct 27.49%、nonBlankPct 39.47%，consoleErrors、pageErrors 与 local404s 均为 0，整体加载、分屏渲染与时间轴推进运行稳定。",
+    "visualAndHud": "01_initial.png 与 02_active.png 精准呈现广电直播级 16:9 画面框：前 13 秒自动采用“ONBOARD CAMERA（舰体后襟翼云层俯视）+ GROUND CAMERA（远眺双发射塔海平线）”双机位分屏；下方仪表清晰显示速度（393 -> 389 KM/H）、高度（1.5 -> 1.3 KM）、T+22:32:02 至 22:32:05 计时与姿态/猛禽发动机点火环形指示；顶部 Visual/Blueprint/Thermal 与 8 机位按钮、底部带事件节点标记（In cloud、Break-out、Ignition、Lean、Upright、3->2、Catch、Venting）的进度条层次分明，专业感极强。",
+    "gameplayAndFeel": "虽然定位为 3D 事件复现交互可视化而非传统对抗游戏，但提供 8 种机位即时切换（含 Free orbit 自由拖拽环绕与 Side elevation 正交侧视）、三套风格迥异的渲染模式、1/4× 至 1× 变速及逐秒步进、飞行轨迹幽灵线（P 键）与遥测抽屉（T 键），互动探索维度与工程叙事节奏均属一流。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Three.js 核心与字体资源本地化打包，消除对 jsdelivr 与 Google Fonts 的外部强依赖，确保离线归档可独立运行。",
+      "用 Web Audio API 合成猛禽发动机点火轰鸣、跨音速激波与推进剂泄压白噪，使未挂载 YouTube 直播时仍有饱满的视听冲击力。"
+    ],
+    "midTermP1": [
+      "将 updateHUD() 与 updateLabels() 的 SVG 刷新由每帧 innerHTML 重建改为预创建 SVG 节点属性更新（setAttribute/transform），减少 DOM 重排与 GC 抖动。",
+      "补充移动端触控拖拽提示、双指缩放及 visibilitychange 后台自动暂停。"
+    ],
+    "longTermP2": [
+      "扩展“星舰捕获事件库”（对比不同飞行架次轨迹与风场参数），并支持导出高帧率剖面图/热成像对比短视频。"
+    ]
+  }
+}

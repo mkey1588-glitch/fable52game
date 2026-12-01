@@ -1,0 +1,46 @@
+{
+  "slug": "raptor-race",
+  "title": "Raptor Race",
+  "categories": ["action", "runner", "3D"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL", "GLSL", "glTF", "Web Audio API", "PWA"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "手绘质感 GLSL 着色与动态多轨配乐相得益彰，极具电影感的史前森林跑酷佳作。",
+  "codeReview": {
+    "architecture": "由 43 个文件组成（约 12.51 MB），核心脚本 assets/index-DrUW3Mim.js 为未混淆的构建产物（约 5,220 行）。基于 Three.js 打造，内建完整定制着色器系统（Bd）：含分层羽毛绒毛、程序化瞳孔/眨眼虹膜（ROLE_EYE）、树脂琥珀内发光（ROLE_AMBER）、流动溪水（ROLE_WATER）、高度雾与手绘笔触（uBrush）。场景沿着样条路径（Ip）生成 605 米热河森林赛道，植被采用 4 级距离分段（ch=4）动态实例化合批（fh），音频引擎（ym）支持 10 轨分轨录音（music/chase/*.m4a + layers.json）动态分层混音，并在录音缺失时无缝降级至 Web Audio API 程序化弦乐拨奏与鼓组合成。",
+    "strengths": [
+      "顶级审美与细节打磨：小盗龙尾羽与幼雏的骨骼动画、眼神光与眨眼 Shader、蛋壳裂纹渐进表现，以及 605 米关卡分成 9 个情绪与音乐节拍严格同步的段落（含分岔路、潜行空心木与悬崖飞扑结局）。",
+      "音频工程水准出众：录制的 10 轨 m4a 循环通过播放速率微调（tapeLean）与节拍网格锁相（onGrid），并与收集琥珀的五声音阶钟声和声对齐。"
+    ],
+    "issues": [
+      "本地镜像未包含 PWA 的 sw.js，导致页面初始化调用 navigator.serviceWorker.register('sw.js') 时产生 1 条 HTTP 404 控制台报错；此外静态分析显示主循环缺少显式全局 resize 监听与 DPR 上限钳制保护。",
+      "主文件 index-DrUW3Mim.js 将 Three.js 引擎源码与游戏逻辑打包为单一 794KB 文件，且部分调试/查看模式（?mode=close、?mode=bench）直接暴露在暂停菜单底部（标注“Rough test run · build 74”）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头实测状态为 playable_with_warnings，稳定运行在 61 FPS，pixelDiffPct 高达 99.27%，无页面异常（pageErrors=[]）与资源 404（local404s=[]），仅有一条因 sw.js 缺失引发的脚本拉取 404 Console Error。",
+    "visualAndHud": "01_initial.png 展示极具辨识度的粗犷笔刷字体“RAPTOR RACE”主标题与粗犷撕裂感横幅按钮（PLAY / LEVELS / JOURNAL），背景为森林泥土地面，构图饱满。02_active.png 进入热河森林实机跑酷：阳光穿过蕨类与银杏/针叶林投射出柔和光柱与清晰的树影，蓝色恐龙蛋沿棕色小径滚向前方并伴随着金色琥珀光迹，左上角仅保留琥珀计数与 3 颗隐藏发现菱形槽位，右上角暂停按钮，HUD 极度克制且可读性极强。",
+    "gameplayAndFeel": "采用经典三道竖屏跑酷操作（左右换道、上滑跳跃、下滑钻行），围绕“与蛋保持距离（拉远超过 26 米则失败）”制造持续紧迫感，并加入磁吸扇风道具、高低风险分岔路、躲避鹦鹉嘴龙幼崽横穿及结尾飞扑接蛋孵化彩蛋，搭配古生物科普图鉴（Journal）与 3D 特写模式，节奏张弛有度。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在构建发布或镜像部署中补全 sw.js 或在非生产路径下跳过 Service Worker 注册，彻底消除启动 404 报错。",
+      "为画布渲染器补充全局 window.resize 监听与 devicePixelRatio 上限钳制（如 Math.min(dpr, 2)），避免高分屏移动端发热降频。"
+    ],
+    "midTermP1": [
+      "将封面主菜单可见的“LEVELS”与结算页“Next: Gobi”真正实装为第二关（戈壁沙漠生态、新障碍与新物种图鉴），兑现多关卡承诺。",
+      "优化桌面端横屏宽视口下的相机与触控提示文案（当前偏重 iPhone 竖屏提示），补充键位图标提示与音量滑块。"
+    ],
+    "longTermP2": [
+      "基于现有的节拍驱动分轨音频架构，扩展“无尽热河模式”或每日计时挑战，与全球玩家竞速比拼琥珀收集率与完赛时间。",
+      "进一步将科研向的 3D 模型鉴赏模式（?mode=close）独立包装为可交互“古生物博物馆”模式，增强教育传播价值。"
+    ]
+  }
+}

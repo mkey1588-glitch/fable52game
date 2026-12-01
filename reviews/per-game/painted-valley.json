@@ -1,0 +1,53 @@
+{
+  "slug": "painted-valley",
+  "title": "Painted Valley",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Three.js",
+    "Rapier Physics"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "本地仅镜像了 Patch.gg 平台外壳，核心 3D 手绘山谷 iframe 因 CSP frame-ancestors 策略被拦截而无法显示。",
+  "codeReview": {
+    "architecture": "本地目录共含 39 个文件（manifest 总计 4,161,658 字节，staticAnalysis 统计 2,844,607 字节、244 行，isMinified 为 true），但全部为 patch.gg 托管平台的 Next.js / Turbopack 构建产物（index.html 与 _next/static/chunks/*.js）以及 1 张 1920×1080 JPEG 预览图（__origin__/api/v1/projects/blendi/painted-valley/repo/raw）。真正承载 Three.js 手绘山谷与 Rapier Physics 漫游的运行沙盒部署在独立的 patchusercontent.com iframe 子域，未包含在本地镜像中。",
+    "strengths": [
+      "Patch.gg 外壳页具备完整的 Schema.org 软件元信息（MIT / CC0 开源协议、git.patch.gg 仓库指向）与规范的 React/Turbopack 静态资源组织。",
+      "本地外壳具备基本的 resize、visibilitychange 与触控事件监听框架，主页面本身无 JS 运行时崩溃。"
+    ],
+    "issues": [
+      "核心 3D 沙盒资源缺失（manifest 标记 partial_assets，10 项资产返回非 200），且外部 iframe（01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com）强制下发 CSP 指令 frame-ancestors https://patch.gg，在本地镜像域下直接被浏览器拒绝嵌入。",
+      "本地脚本全部经过 Turbopack 压缩混淆，且未包含任何可读的 Three.js 着色器或 Rapier 物理控制器源码，无法进行底层渲染与碰撞逻辑审计。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然外层 Patch.gg 页面在 Chrome 中维持 61 FPS（pixelDiffPct 53.74%、nonBlankPct 58.3%、无 pageError 与本地 404），但控制台抛出阻断性 CSP 错误：Framing 'https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/' violates frame-ancestors https://patch.gg，导致核心游戏视口未能加载。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均清晰呈现 Patch.gg 深色侧栏（PLAY/BUILD/remix/clone/share）与「painted valley @blendi」标题区，但中央主画布区域为空白灰底与浏览器破损文件图标，02_active.png 显示「01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com refused to connect.」，手绘风山谷、白云、瓦顶村落与漫游主角均未渲染。",
+    "gameplayAndFeel": "由于核心 iframe 被 CSP 策略屏蔽，本地试玩中完全无法体验吉卜力风格山谷的步行漫游、视角控制、物理碰撞及场景氛围。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从作者开源仓库（git.patch.gg/blendi/painted-valley.git）直接拉取并构建纯前端静态版本，绕开 patch.gg 平台外壳与 patchusercontent.com 的 CSP frame-ancestors 限制。",
+      "修正本地镜像抓包逻辑，针对 iframe 嵌入型托管作品（如 patch.gg）自动递归抓取内嵌沙盒 URL 的全部 Three.js 与 Rapier WASM 资产。"
+    ],
+    "midTermP1": [
+      "在独立运行版本中补充手绘笔触着色器质量分级、草地密度调节与键盘/手柄漫游指引 HUD，兼顾低配核显帧率。",
+      "加入环境风声、虫鸣与脚步声等 Web Audio 音景（当前 staticAnalysis 显示 hasAudioApi 为 false），增强山谷沉浸感。"
+    ],
+    "longTermP2": [
+      "将手绘平面色块+墨线渲染管线封装为可复用的 Three.js 风格化材质包，支持加载自定义地形高度图与村落预设。"
+    ]
+  }
+}

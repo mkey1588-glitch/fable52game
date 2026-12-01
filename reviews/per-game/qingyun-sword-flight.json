@@ -1,0 +1,45 @@
+{
+  "slug": "qingyun-sword-flight",
+  "title": "青云宗 · 御剑采灵",
+  "categories": ["explore", "racing"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "水墨开篇化彩卷的仙侠御剑佳作，体积云海与镜面湖泊在单文件 2.2 MB 内实现极高水准。",
+  "codeReview": {
+    "architecture": "单文件自包含 HTML（约 2.25 MB，4726 行），内嵌 Three.js r170、多通道后处理管线与程序化仙侠模型/音效系统。核心渲染函数 `du()` 串联了阴影覆写通道 `hr`、平面镜面湖泊反射通道 `kc`（通过 `uMirror = -1` 与 `Vt.scale.y = -1` 翻转场景）、主场景 `Zn`、体积云步进着色器 `Vc`（最多 40 步 raymarch）、径向丁达尔光束 `uu`、泛光模糊 `$c`/`Ts` 及最终合成着色器 `Ps`。",
+    "strengths": [
+      "开场水墨渲染转场（`Ps` 着色器中的 `uInk` 参数）通过 Sobel 边缘墨线、多层宣纸噪点与径向晕染将黑白水墨画无缝过渡为彩色仙境，艺术表现力极强。",
+      "完善的运行守护机制：主循环内建 FPS 监控（连续低于 40 FPS 自动调用 `Uo('low', false)` 降画质）、`visibilitychange` 音频挂起与 `disposeCount=30`，同时原生兼容桌面键鼠与触屏双虚拟摇杆/升降按键。"
+    ],
+    "issues": [
+      "`requestPointerLock()` 缺少 `pointerlockerror` 事件容错处理，在部分沙盒 iframe 或拒绝锁定的环境下未做显式提示降级（虽同时支持鼠标按住拖拽）。",
+      "飞行物理（`Ng()`）与动画更新使用无固定时间步长的指数平滑插值，且全文件打包为单行压缩体量 2.25 MB，未拆分子模块不利于多人协作维护。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态 `playable`，1280×720 下实测 47 FPS，点击「开始御剑」后画面像素变化率高达 96.02%，0 Console Error、0 Page Error、0 本地 404，水墨到彩色的开场转场与物理飞行稳定流畅。",
+    "visualAndHud": "`01_initial.png` 呈现惊艳的黑白水墨山峰与湖面倒影，搭配金色书法「青云宗」标题及半透明深青毛玻璃操作说明卡，双语对照清晰易读；`02_active.png` 切换至晴空云海与桃花峰峦，湖面精准倒映仙门、群山与灵气光球，屏幕上仅保留左上「灵气 0/20」、右上计时器、屏外灵气距离标记及右下「画质 高 / 声音 开」胶囊按钮，层次分明。",
+    "gameplayAndFeel": "围绕「收集 20 道灵气 -> 点亮青云宗山门 -> 穿门通关」展开，具备御剑尾迹 `Og()`、掠水波纹 `Co` 与浮空石撞击击退反馈，但核心循环较为单一，除避让慢速旋转浮空石外缺少加速冲刺、风环或限时挑战机制。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 `pointerlockerror` 监听与优雅降级提示，并增加「重置位置/校准视角」快捷键防止穿模或方向迷失。",
+      "加入剑气冲刺（如消耗灵力槽或冷却技能）与收集灵气时的短暂速度爆发，强化御剑破空的爽快感。"
+    ],
+    "midTermP1": [
+      "在 20 道灵气收集外增加「云海穿环竞速赛道」、多阶段飞行试炼（如限时穿过移动浮岩峡谷）及本地最佳通关记录。",
+      "增加不同御剑外观（青霜剑、金乌剑等）与御剑姿态特写镜头选项。"
+    ],
+    "longTermP2": [
+      "将 4726 行单文件工程拆分为标准 Vite/ES 模块工程，引入鬼影竞速排行榜与多玩家云海同屏御剑漫游模式。"
+    ]
+  }
+}

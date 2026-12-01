@@ -1,0 +1,45 @@
+{
+  "slug": "lumen-reel",
+  "title": "LUMEN REEL ― まわる灯台と三つの海路",
+  "categories": ["puzzle", "strategy", "策略构筑"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "Web Audio API", "Vanilla JS"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "灯塔光学折射搭配轮盘构筑创意独到，海浪声景合成与光束演算精良。",
+  "codeReview": {
+    "architecture": "由 5 个未混淆文件组成，共 106,446 B（1,830 行）：无外部依赖的光学与航路模拟核心 js/sim.js（15.4KB，暴露 window.LR）、程序化音频引擎 js/audio.js（5.9KB，利用 4 秒平滑噪声缓冲与 0.11Hz LFO 低通滤波实时合成起伏海浪声并配合五声音阶旋律）、专用绘制模块 js/render.js（24.0KB）及游戏状态机与工坊系统 js/main.js（57.7KB，含 DPR 钳位与窗口缩放）。支持 localStorage 存档续关与「荒海」高难模式（需光量 ×1.5）。",
+    "strengths": [
+      "极具创造力的光学转轴规则（LR.compute）：将灯室抽象为 3 行×3~4 列转轴，光学组件涵盖增幅火焰（flame）、倍增透镜（lens）、上下折光镜（up/down）、分光棱镜（prism）及越照越强的成长型种火（ember），并支持同排三连「ゾロ目」全局倍乘、海鸥遮挡驱散（GULL_SHOO=3）与五种特性迥异的夜航船只（含需一次性全额照亮的雾船 fog 与跨三航道巨轮 liner）。",
+      "氛围声画合一：纯 Web Audio 合成的潮汐白噪海浪声与柔和五声音阶 BGM 极大地强化了守夜灯塔意境，且「夜明けの工房（黎明工坊）」允许替换、升级、交换与删减转轴格子以构筑强力光路。"
+    ],
+    "issues": [
+      "由于全交互按钮均绘制在 Canvas 内部（V.items 碰撞矩形），标题页主按钮「はじめる」位于偏右坐标 (710, 400, 280, 66)，缺少 DOM 语义化按钮或键盘直接空格开局热键，导致自动化试玩脚本未能命中开始按钮（clickedStart=null），也影响屏幕阅读器可访问性。",
+      "缺少 visibilitychange 切屏暂停处理（hasVisibilityPause=false），切换标签页时 scheduleMusic 定时器与海浪背景音仍会持续运转；js/main.js 达 960 行，海战流程与工坊界面逻辑耦合较紧。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率稳定 61 FPS，1280×720 画布渲染完整（nonBlankPct 100%），0 Console Error 与 0 404。因 Canvas 开始按钮偏右且无 DOM 按钮锚点，自动试玩未能点进战斗，02_active.png 仍停留在标题画面（pixelDiffPct 2.29% 来自星光闪烁、海面波纹与光束脉冲动画），真实核心玩法已通过源码完整核验。",
+    "visualAndHud": "01_initial.png 与 02_active.png 展现出深邃静谧的夜海美学：左侧高耸的红白灯塔灯室直接透明展示 3×3 光学转轴（火焰 +1、蓝色透镜 ×2）并向右射出三道透亮光束；右侧海面点缀着岛屿剪影、新月星空与标有数字「3」的迷航小船，主标题「LUMEN REEL」金色粗体醒目，按钮「はじめる」质感温润。",
+    "gameplayAndFeel": "在「旋转随机性」与「发条微调（nudge / hold 固定轴）」之间取得了出色平衡：照射前先用虚线实时预览各海路最终流明输出，再决定是否消耗发条上下微调一格以抢救濒临触礁的红圈危船或凑出齐排倍率；5 个夜晚渐进解锁第 4 根转轴与巨轮客船，通关后开启 1.5 倍需光量的「荒海」模式延长了重复可玩性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在标题界面绑定 Space/Enter 键直接触发「はじめる」，并为主要交互控件提供透明覆盖的 DOM 语义化按钮或 ARIA 热区，提升键盘党、读屏用户及自动化测试的可达性。",
+      "监听 visibilitychange 事件，在页面隐藏时自动挂起 AudioContext 与音乐调度计时器，避免后台持续消耗音频资源。"
+    ],
+    "midTermP1": [
+      "在标题画面增加 10 秒可交互光路小剧场或支持简体中文/英语本地化切换，帮助海外玩家快速理解「雾船阈值」「海鸥驱散」「ゾロ目倍率」等特色机制。",
+      "将 js/main.js 中的黎明工坊商店渲染逻辑拆分为独立模块，并增加「流明光路计算明细悬停提示（如 1→+1→×2）」，让复杂折光加乘更一目了然。"
+    ],
+    "longTermP2": [
+      "推出「无尽灯塔守夜模式」与特殊天气词缀（如雷暴遮蔽某航道、顺风加速船只），并支持分享通关时最终组装完成的 4 轴光学蓝图。"
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+=== CODE DIGEST: uno-com-escada-a-fiat-uno-with-a ===
+Files: 1 | Total Bytes: 617548 (603.1 KB) | Lines: 8183 | Minified: false
+Engines: WebGPU, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (603.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const WGSL = {};
+9: const SUN_I = 22.0;
+684: const PAINT_COL = vec3f(0.168, 0.275, 0.425);   // azul-claro metálico de estúdio: mais escuro e acinzentado (o sol do jogo é forte)
+1498: const COL_GRASS = vec3f(0.105, 0.165, 0.042);       // grama aparada
+1499: const COL_GRASS_TALL = vec3f(0.165, 0.2, 0.06);     // pontas da grama alta (mais seca)
+1500: const COL_GRASS_ROOT = vec3f(0.04, 0.07, 0.018);    // base das folhas de grama / solo sombreado
+1501: const COL_FOREST = vec3f(0.036, 0.072, 0.02);       // copa da mata
+1502: const COL_DIRT = vec3f(0.12, 0.085, 0.055);
+1503: const COL_GRAVEL = vec3f(0.34, 0.3, 0.24);
+1504: const COL_ASPHALT = vec3f(0.046, 0.046, 0.05);
+1560: const VOGEL_N = 8;
+1872: const VEG_D0 = 90.0;   // início/fim da troca malha → impostor (m)
+1873: const VEG_D1 = 112.0;
+1874: const VEG_U0 = 60.0;   // sub-bosque some entre U0 e U1
+1875: const VEG_U1 = 80.0;
+1876: const VEG_NT = 6.0;
+1877: const VEG_L0 = 26.0;   // folhas individuais encolhem até sumir entre L0 e L1
+1878: const VEG_L1 = 38.0;
+1917: const VEG_SP = array<vec3f, 9>(vec3f(0.92, 0.94, 0.86), vec3f(1.06, 1.0, 0.78), vec3f(0.88, 0.9, 0.88), vec3f(1.12, 1.06, 0.66), vec3f
+1920: const VEG_H = array<f32, 9>(20.5, 12.6, 27.9, 11.7, 8.5, 3.7, 1.8, 0.5, 1.2);   // altura de cada arquétipo (m), ver vegArchetypes()
+2600: const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+2601: const lerp = (a, b, t) => a + (b - a) * t;
+2603: const smooth = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+2608: function m4() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; }
+2609: function m4ident(o) { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; }
+2610: function m4copy(o, a) { o.set(a); return o; }
+2611: function m4mul(o, a, b) { // o = a*b (coluna-maior); o pode ser a ou b
+2624: function m4persp(o, fovy, aspect, near) {
+2629: function m4perspStd(o, fovy, aspect, near, far) {
+2633: function m4ortho(o, l, r, b, t, n, f) {
+2637: function m4lookAt(o, ex, ey, ez, tx, ty, tz, ux, uy, uz) {
+2645: function m4lookAtV(o, v) {
+2653: function m4inv(o, m) {
+2669: function m4translate(o, x, y, z) { m4ident(o); o[12] = x; o[13] = y; o[14] = z; return o; }
+2670: function m4scale(o, x, y, z) { m4ident(o); o[0] = x; o[5] = y; o[10] = z; return o; }
+2671: function m4rotX(o, a) { m4ident(o); const c = Math.cos(a), s = Math.sin(a); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; }
+2672: function m4rotY(o, a) { m4ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+2673: function m4rotZ(o, a) { m4ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
+2675: function m4basis(o, xx, xy, xz, yx, yy, yz, zx, zy, zz, px, py, pz) {
+2680: function m4point(o, oi, m, x, y, z) {
+2683: function m4dir(o, oi, m, x, y, z) {
+2687: function frustumPlanes(o, m, nPlanes) {
+2701: function sphereQ(pl, n) {
+2706: function sphereInFrustum(pl, n, x, y, z, r) {
+2711: function mkRng(seed) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 8105 readable lines]
+--- [index.html <script #1>] (8105 lines, skipped 1 minified lines) ---
+1: 
+2: (()=>{'use strict';
+3: const WGSL = {};
+4: WGSL["atmos"] = `// Atmosfera (espalhamento simples Rayleigh + Mie + ozônio) e nuvens volumétricas, avaliadas na geração do céu.
+5: const RP = 6360e3; const RA = 6440e3;
+6: const BR = vec3f(5.8e-6, 13.6e-6, 33.1e-6); const HR = 8000.0;
+7: const BM = 26e-6; const HM = 1300.0; const GM = 0.78;
+8: const BO = vec3f(0.65e-6, 1.881e-6, 0.085e-6);
+9: const SUN_I = 22.0;
+10: fn raySphere(o: vec3f, d: vec3f, r: f32) -> vec2f { let b = dot(o, d); let c = dot(o, o) - r * r; let h = b * b - c; if (h < 0.0) { return vec2f(1e20, -1e20); } let s = sqrt(h); return vec2f(-b - s, -b + s); }
+11: fn dens(h: f32) -> vec3f { return vec3f(exp(-h / HR), exp(-h / HM), max(0.0, 1.0 - abs(h - 25000.0) / 15000.0)); }
+12: fn optDepth(o: vec3f, d: vec3f, n: i32) -> vec3f {
+13:   let t = raySphere(o, d, RA).y; let dt = t / f32(n); var od = vec3f(0.0);
+14:   for (var i = 0; i < n; i++) { let p = o + d * (f32(i) + 0.5) * dt; od += dens(length(p) - RP) * dt; }
+15:   return od;
+16: }
+17: fn transm(od: vec3f) -> vec3f { return exp(-(BR * od.x + vec3f(BM * 1.11) * od.y + BO * od.z)); }
+18: fn phR(c: f32) -> f32 { return 3.0 / (16.0 * PI) * (1.0 + c * c); }
+19: fn phM(c: f32, g: f32) -> f32 { let g2 = g * g; return (1.0 - g2) / (4.0 * PI * pow(1.0 + g2 - 2.0 * g * c, 1.5)); }
+20: // radiância do céu na direção d (observador a 'alt' m), até a distância tmax (ou infinito). Retorna rgb + transmitância média.
+21: fn atmosphere(d: vec3f, sun: vec3f, alt: f32, tmax: f32) -> vec4f {
+22:   let o = vec3f(0.0, RP + alt, 0.0);
+23:   var t1 = raySphere(o, d, RA).y; let tg = raySphere(o, d, RP - 400.0); if (tg.x > 0.0) { t1 = min(t1, tg.x); }
+24:   t1 = min(t1, tmax);
+25:   const N = 28; var sumR = vec3f(0.0); var sumM = vec3f(0.0); var od = vec3f(0.0); var tp = 0.0;
+26:   for (var i = 0; i < N; i++) {
+27:     // amostras mais densas perto do observador
+28:     let f1 = f32(i + 1) / f32(N); let tn = t1 * f1 * f1; let dt = tn - tp; let p = o + d * (tp + dt * 0.5); tp = tn;
+29:     let h = length(p) - RP; let dn = dens(h); od += dn * dt;
+30:     let ods = optDepth(p, sun, 6); let shadow = step(raySphere(p, sun, RP - 2000.0).x, 0.0) + step(1e19, raySphere(p, sun, RP - 2000.0).x);
+31:     let tr = transm(od + ods) * sat(shadow);
+32:     sumR += tr * dn.x * dt; sumM += tr * dn.y * dt;
+33:   }
+34:   let c = dot(d, sun);
+35:   // termo isotrópico extra ≈ espalhamento múltiplo
+36:   let ms = (BR * sumR + vec3f(BM) * sumM) * 0.035;
+37:   let col = SUN_I * (BR * sumR * phR(c) + vec3f(BM) * sumM * (phM(c, GM) * 0.85 + phM(c, 0.2) * 0.15) + ms);
+38:   let tt = transm(od);
+39:   return vec4f(col, (tt.x + tt.y + tt.z) / 3.0);
+40: }
+41: `;
+42: WGSL["bilat"] = `// Borrão separável sensível à profundidade para (ao, vol); b = z linear passa direto.
+43: #include fsq
+44: @group(0) @binding(0) var t: texture_2d<f32>;
+45: @fragment fn fs(in: FsV) -> @location(0) vec4f {
+46:   let p = vec2i(in.pos.xy); let dim = vec2i(textureDimensions(t)) - 1;
+47:   let c = textureLoad(t, p, 0); var acc = c.rg; var ws = 1.0;
+48:   for (var i = -4; i <= 4; i++) {
+49:     if (i == 0) { continue; }
+50:     let q = clamp(p + vec2i(DIR) * i, vec2i(0), dim); let s = textureLoad(t, q, 0);
+51:     let w = exp(-f32(i * i) / 10.0) * exp(-abs(s.b - c.b) / (0.03 * c.b + 0.03) * 2.0);
+52:     acc += s.rg * w; ws += w;
+53:   }
+54:   return vec4f(acc / ws, c.b, 1.0);
+55: }
+56: `;
+57: WGSL["blit"] = `#include fsq
+58: @group(0) @binding(0) var t: texture_2d<f32>;
+59: @group(0) @binding(1) var s: sampler;
+60: @fragment fn fs(in: FsV) -> @location(0) vec4f { return textureSampleLevel(t, s, in.uv, 0.0); }
+61: `;
+62: WGSL["bloom"] = `// Bloom: cadeia de redução (13 amostras, média de Karis no primeiro nível) e ampliação em tenda 3x3 (aditiva).
+63: #include fsq
+64: @group(0) @binding(0) var t: texture_2d<f32>;
+[Slice lines 3404..3469 of 8105 readable lines]
+3404:   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * HF.w + i, d = HF.d;
+3405:   q[6] = (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + HF.w] * (1 - u) + d[k + HF.w + 1] * u) * v;
+3406: }
+3407: // Zonas de superfície
+3408: // zona a partir de (índice, fração, d). Usado pelos geradores; no laço do jogo use zoneAtQ.
+3409: const _zq = new Float64Array(12);
+3410: function zoneAt(i0, f, d) { _zq[3] = d; _zq[4] = i0; _zq[5] = f; return zoneAtQ(_zq); }
+3411: // zona a partir do registrador (q[3]=d, q[4]=índice, q[5]=fração); devolve inteiro. Não usa números em argumentos.
+3412: function zoneAtQ(q) {
+3413:   const d = q[3], i0 = q[4] | 0, f 
+... [digest truncated at 8.2 KB]

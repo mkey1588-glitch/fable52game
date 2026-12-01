@@ -1,0 +1,56 @@
+{
+  "slug": "robovac-pov-a-lifelike-film-from-a-robot",
+  "title": "Robovac POV: a lifelike film from a robot vacuum's view",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "C++",
+    "Objective-C++",
+    "Metal Raytracing",
+    "Python",
+    "NumPy",
+    "SciPy",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "硬件光追与 240 Hz 动力学的扫地机视角短片源码，拟真度高但缺 Web 构建。",
+  "codeReview": {
+    "architecture": "仓库包含 19 个文件（约 2.02 MB），架构紧凑清晰。src/render.metal（614 行）直接调用 Metal 硬件光线追踪（#include <metal_raytracing>，instance_acceleration_structure），实现 112° 球极投影镜头、窗户传送门采光（portal[4]）及 22 种程序化材质（含约 90 万根地毯纤维与 SDF 恐龙玩具）；src/main.mm（405 行）预烘焙 3D 间照辐照度体素网格（g0..g5），通过 combine() 合成直接与间接光照并执行三尺度眩光 blurSep()、横向色差及高光去饱和（desat）；src/path.h（183 行）以 240 Hz 模拟双轮差速驱动、2 cm 地毯坡度（rugH）、木地板缝隙颠簸（PLANK_W=0.14f）与弹簧悬挂（wn=34.0f, wk=75.0f）；src/audio.py（271 行）使用 SciPy 滤波器与 reverb_ir FFT 卷积合成风机、边刷、麦片碎裂（cereal_crunch）及碰撞声。",
+    "strengths": [
+      "硬件光追加速结构搭配预烘焙 3D 间照网格与窗户传送门采样，在室内大面积间接光场景中兼顾了写实度与收敛速度",
+      "机器人动力学与声音管线同源耦合（timeline.json），地板缝隙、地毯边缘抬升与撞击恐龙的物理震动均有精确音画对齐"
+    ],
+    "issues": [
+      "状态为 source_only_unbuilt，仅可在 Apple Silicon macOS 上配合 Xcode 工具链与 ffmpeg 本地编译渲染，缺少任何浏览器可运行入口",
+      "沙发底部约 7 秒片段因刻意限制自动曝光而整体偏暗；除恐龙玩具外，地面麦片与灰尘对边刷无物理交互，且间接光网格使深阴影接触略显柔和"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 source_only_unbuilt，无浏览器运行时产物（fps 为 0，isBlank 为 true，无前端报错或 404）。",
+    "visualAndHud": "由于属于未构建的离线原生工程，playtest_screenshots 无 01_initial.png 与 02_active.png 截图；从 src/main.mm 与 README 描述可知成品为无 HUD 的 1920x1080 @ 30fps 写实广角机械视角短片，包含镜头眩光、颗粒与暗角特征。",
+    "gameplayAndFeel": "当前版本无法在浏览器中交互试玩；从 src/path.h 路径脚本看，作品通过低矮贴地视角的碰撞震动与沙发底幽闭穿梭营造了极强的机械拟真沉浸感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "增加 Web 端成片播放入口或导出精简版室内场景至 Three.js/WebGL，提供可直接试玩的浏览器漫游版本",
+      "微调沙发底暗部自动曝光下限与局部补光，避免长约 7 秒的低照度片段失去地面纹理可读性"
+    ],
+    "midTermP1": [
+      "为地面麦片圈与浮尘粒增加边刷扫动、弹飞与吸入的简单刚体/粒子物理响应",
+      "根据实际听感人工校音，平衡风机持续底噪与碰撞/清扫事件音的动态范围"
+    ],
+    "longTermP2": [
+      "基于 src/path.h 的差速控制与碰撞探测逻辑，开发面向 Web 端的扫地机器人 SLAM 避障教学交互模拟器",
+      "支持从配置文件导入不同户型平面图，自动生成对应公寓场景与清扫路径短片"
+    ]
+  }
+}

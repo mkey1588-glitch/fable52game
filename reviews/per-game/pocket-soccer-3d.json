@@ -1,0 +1,46 @@
+{
+  "slug": "pocket-soccer-3d",
+  "title": "Pocket Soccer 3D",
+  "categories": ["体育竞技", "足球模拟", "策略"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API", "PWA"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 7.0,
+    "codeQuality": 6.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "规则完备的七人制 3D 掌上足球，但单文件臃肿且缺乏帧间隔钳制与资源释放。",
+  "codeReview": {
+    "architecture": "采用单文件 HTML 架构（1,396,529 字节、1,239 行），`<script #1>` 内嵌 Base64 启动图 `BG_DATA` 与音频数据，`<script #2>` 为 963 行游戏主逻辑，外部依赖 `cdnjs.cloudflare.com` 的 Three.js r128。通过 `ctex()` 在 Canvas 2D 动态绘制球场草皮条纹、看台观众与球衣背号贴图；使用 `makeBody()` 拼接圆柱与球体关节构建 7v7 球员模型；音频由 `initAudio()` 与 Web Audio API 合成（`noiseBuf`、`startCrowd`、`tone`）并叠加语音/音效；进度与名人堂通过 `localStorage` 的 `pocketSoccer3d.v2` 键持久化。",
+    "strengths": [
+      "足球规则与战术系统完整：内置 `FORMS` 阵型切换（2-3-1、3-2-1、2-2-2、1-3-2）、越位/犯规开关、红黄牌（`card()`）、点球大战（`pk`）、换人（`subs`）及 8 支递进 AI 球队（`LEVELS`）。",
+      "移动端与离线体验考虑周全：提供 `manifest.webmanifest` 与图标、虚拟摇杆（`#joyZone`）与三键布局（`#btnA`/`#btnB`/`#btnC`），支持横竖屏视角切换、DPR 上限钳制（`Math.min(devicePixelRatio, 2)`）及 `visibilitychange` 自动存档与暂停。"
+    ],
+    "issues": [
+      "第 1230 行主动调用 `navigator.serviceWorker.register('sw.js')`，但离线镜像包中缺失 `sw.js`，导致本地试玩触发 `A bad HTTP response code (404) was received when fetching the script.` 报错；且 Three.js r128 仍依赖外链 CDN。",
+      "主循环缺少时间步长钳制（`dtClamp=false`）与固定步长物理更新（`fixedStep=false`），高刷屏或切后台瞬间物理穿透风险较高；`disposeCount=0` 且 `innerHTML` 存在 2 处使用（第 1153 行表格拼接），长期多局运行存在显存与代码维护隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器 1280×720 分辨率实测稳定 61 FPS，Canvas 正常渲染（非空白率 97.31%），启动前后像素变化率达 94.31%，无未捕获 Page Error；唯一异常为缺失 `sw.js` 产生的 1 条 404 Console Error。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 为高精度 AI 生成球场草皮与足球特写启动页，斜体粗体 `POCKET SOCCER 3D` 标题与右上角 `SOUND ON` 胶囊按钮清晰醒目；`02_active.png` 展示实时 3D 球场全景，双色条纹草坪、印有 `FABLE 5.2` 与 `ARENA ONE` 的场边广告牌、多层彩色看台与 7v7 球员阴影层次分明，但人物模型偏几何积木风、光照略显平淡。中央 `HALL OF FAME` 弹窗排版干净，黄色 `CONTINUE` 按钮对比度高。",
+    "gameplayAndFeel": "面向触屏设备优化到位，左手拖拽摇杆配合右侧传球/射门/铲球/切换与体力条反馈明确，同时暴露 `window.__game` 便于调试；但未在桌面端提供更直观的键鼠操作提示悬浮层，且试玩脚本点击进入后停留在名人堂弹层，实际盘带对抗中的球权粘滞感仍受非固定物理步长制约。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `requestAnimationFrame` 主循环中增加 `dt = Math.min(dt, 0.05)` 钳制并拆分固定物理步长（如 60Hz），防止掉帧时足球穿模或 AI 瞬移。",
+      "将 Three.js r128 与缺失的 `sw.js` 本地化或优雅降级，消除本地/弱网环境下的 404 脚本报错并实现真正离线可玩。"
+    ],
+    "midTermP1": [
+      "为桌面端补充键盘按键提示（如方向键/WASD + 射门/传球键位映射 HUD）并优化球员受击/铲球时的粒子尘土与镜头震动反馈。",
+      "丰富球场天气与昼夜光照预设，升级球员骨骼朝向平滑插值与门将扑救动画过渡。"
+    ],
+    "longTermP2": [
+      "将 1.24MB 单文件拆分为模块化构建并引入 `BufferGeometry`/`Texture` 回收机制，降低低端机内存占用。",
+      "基于 WebRTC DataChannel 或轻量 WebSocket 房间服探索 1v1 在线联机对战与自定义球队涂装分享。"
+    ]
+  }
+}

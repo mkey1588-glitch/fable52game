@@ -1,0 +1,46 @@
+{
+  "slug": "misremember",
+  "title": "MISREMEMBER",
+  "categories": ["explore"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "以视锥监测与模版缓冲传送门驱动的心理恐怖神作，闭眼穿墙与点头交互极具巧思。",
+  "codeReview": {
+    "architecture": "单文件自包含 HTML（约 11.28 MB，4113 行），集成 Three.js r170、`EffectComposer`（Bloom + OutputPass）、内嵌光烘培房间模型与纹理以及自研「记忆失真」核心引擎。核心模块包括：`Bo` 模版缓冲门户空间管理器（基于 `stencilWrite`/`stencilRef` 实现门后空间无缝切换与动态 `relink()`）、`qu` 视觉漂移调度器（依据视锥检测 `_i`/`zu` 与玩家闭眼状态 `gt` 决定物体何时在视野外发生诡异异变）、盒投影环境反射 `z_`、双晚剧情状态机 `Vu`/`V_` 及空间声场 `Xu()`。",
+    "strengths": [
+      "极具创意的核心交互设计：`Yu()` 追踪鼠标垂直/水平摆动振幅，允许玩家真实「点头/摇头」回答场景便签问题（同时保留 `Y`/`N` 快捷键）；长按空格闭眼（`#lidT`/`#lidB` 眼睑闭合）可穿过仅在睁眼时存在的墙壁，而食品储藏室 `veil: 'seen'` 则要求玩家倒退走入。",
+      "极高的视听拟真与氛围细节：采用房间级烘焙光照贴图与盒投影立方体贴图反射（木地板反光），结合 `Al()` 实时绘制 13/14 刻度异变挂钟与走时腕表、`Gu()` 手写便签纹理及 Web Audio `HRTF` 空间双耳音频（随开门角度跨门道折射衰减并在闭眼时压低高频）。",
+      "本地运行效率惊人，58 FPS 满帧流畅运行，无任何运行时报错或静态资源缺失。"
+    ],
+    "issues": [
+      "目前仅完成计划中五个夜晚的前两晚（*Almost* 与 *Count*），剧情在第二晚结束时明确提示后续内容尚未制作完成，完整度受限。",
+      "无本地进度保存（`hasLocalStorage=false`）、无移动端触控支持（`hasTouchSupport=false`）且缺少切页自动暂停（`hasVisibilityPause=false`）与 `pointerlockerror` 提示处理。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测极其稳定：1280×720 分辨率下达到 58 FPS（本批次最高），像素变化率 100%，0 Console Error、0 Page Error、0 本地 404，模版门户切换与 HRTF 音效无异常。",
+    "visualAndHud": "`01_initial.png` 为极简黑底衬线体开场页，氛围克制压抑；`02_active.png` 进入门厅后画面质感惊艳——复古碎花墙纸、高光木地板、波斯地毯与风景油画在烘焙暖光与动态胶片颗粒加持下宛如实体记忆复现，且完全去除多余 HUD，仅左下角保留极细微的操作提示（局部在深色家具边缘偏暗，但不影响主视野沉浸）。",
+    "gameplayAndFeel": "解谜逻辑紧扣「观测即固化、盲视即流动」的心理恐怖主题：探索餐桌、时钟、全家福与错位门廊时，异常只在视线移开或闭眼瞬间悄然滋生（含 `J_` 背后灵体压迫），配合点头/摇头与倒退入室等反直觉机制，心理压迫感与惊艳度极高，唯一遗憾是流程偏短（仅两晚）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为左下角常驻控制提示增加柔和半透明底衬或在交互几秒后自动淡出，进一步提升文字可读性与纯洁画面感。",
+      "补充 `localStorage` 章节自动存档与 `visibilitychange` 切页暂停/释放指针锁逻辑，防止长流程误操作丢失进度。"
+    ],
+    "midTermP1": [
+      "补完剩余三个夜晚（含第 3–5 晚房间扩展、更多物体锚定道具与多结局收束），将这款原型级杰作推向完整叙事作品。",
+      "补充 `pointerlockerror` 显式引导面板，并探索可选的纯鼠标/虚拟摇杆兼容模式以降低键鼠操作门槛。"
+    ],
+    "longTermP2": [
+      "将 `11.28 MB` 单文件重构为分章节按需加载包（拆分烘焙贴图与房间几何），并加入可调节恐怖强度/光敏辅助模式及多语言字幕支持。"
+    ]
+  }
+}

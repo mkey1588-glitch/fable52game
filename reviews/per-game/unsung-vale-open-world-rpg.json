@@ -1,0 +1,53 @@
+{
+  "slug": "unsung-vale-open-world-rpg",
+  "title": "Unsung Vale — open-world RPG",
+  "categories": [
+    "action",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "纯代码生成巨构奇观与高阶着色器的开放世界原型，虽有路径404仍具惊艳视觉成色。",
+  "codeReview": {
+    "architecture": "全项目共13个文件、17.30MB，以未混淆的Three.js打包脚本（assets/index-vWtKEg3m.js，1.32MB）为核心，配合二进制地形高度场（world/core_h.bin 6.50MB、world/region_h.bin 7.32MB、world/world.json）及角色模型（models/hero.glb 1.61MB）。渲染管线集成了自定义GLSL石板/大理石微表面反射着色器（uPlazas[12]、ign()时间抖动）、TAA（Q.taa）、景深（Q.dof）、四档画质预设（low/medium/high/ultra）及分块地形流式加载（world.stream），代码尾部还内置了fuzz()、reel()、filmStill()与gpuMs()自动化压测工具。",
+    "strengths": [
+      "纯代码程序化构造出极高美术完成度的开放地形、建筑群与巨型圆环奇观，disposeCount达58，资源回收意识突出。",
+      "着色器工程功底扎实，利用帧间随机抖动（ign()）配合TAA实现低开销抛光石面反射，并内置完整GPU耗时剖析器与Fuzz碰撞巡检器。"
+    ],
+    "issues": [
+      "index.html与JS逻辑中多处使用根路径（/assets/...、/models/hero.glb、/audio/manifest.json），导致子路径挂载时本地models/hero.glb与音频清单均报404。",
+      "静态指标缺少dtClamp、fixedStep、dprClamp、resizeHandler及visibilityPause，窗口缩放或高刷屏下帧步长与分辨率控制存在隐患。",
+      "本地镜像缺失/audio/目录且静态检测未发现Web Audio API初始化，音频系统未能正常出声。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测稳定运行在60 FPS，pixelDiffPct达96.73%、nonBlankPct为100%，无JS运行期异常；唯一告警为/models/hero.glb与/audio/manifest.json两处404，不影响3D主场景渲染与交互进入。",
+    "visualAndHud": "01_initial.png呈现克制优雅的深色加载界面（“Casting the evening light”与战斗节奏提示）；02_active.png展示出极具冲击力的程序化山谷全景——巨大同心圆环拱门、飞瀑深潭、石桥、哥特尖塔、樱粉与秋红林木及体积感云层相映成趣，左下角Begin/Settings/Credits排版精致可读。",
+    "gameplayAndFeel": "结合加载提示与代码中的player.spawn/rig/attack/dodge状态机可见，作品定位第三人称节奏型动作探索RPG（连击攒韵律、重击破盾），实景漫游视野开阔、画面连贯度高，但受音频404与人物GLB路径404影响，完整战斗视听反馈在本地环境中有所折损。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将index.html与打包器中的/assets/、/models/hero.glb、/audio/manifest.json统一改为相对路径（./），修复子目录部署404。",
+      "补充dtClamp、window resize自适应与visibilitychange后台暂停，并加上DPR上限钳制以保障高分屏帧率。"
+    ],
+    "midTermP1": [
+      "补齐环境风声、瀑布声与刀剑碰撞音效清单，与现有高水准视觉画面匹配。",
+      "为Settings菜单开放分辨率缩放与TAA/DoF开关，方便中低端核显设备流畅游玩。"
+    ],
+    "longTermP2": [
+      "基于已有的world.stream分块流式底座，扩展多区域任务目标、Boss交互与localStorage进度存档，形成完整探索闭环。"
+    ]
+  }
+}

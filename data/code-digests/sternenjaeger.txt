@@ -1,0 +1,132 @@
+=== CODE DIGEST: sternenjaeger ===
+Files: 1 | Total Bytes: 40508 (39.6 KB) | Lines: 652 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (39.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+25: function persist(){try{localStorage.setItem('sternenjaeger',JSON.stringify(save));}catch(e){}}
+29: function initAudio(){
+38: function tone(f,d,type,vol,f2,delay){
+44: function noise(d,vol,freq){
+69: function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>1
+72: function makeWave(p,n,r){
+74:   function add(d,t,x,y,o){s.push({d:d,t:t,x:x,y:y,o:o||{}});}
+89: function buildWaves(n){
+115: function spawn(t,x,y,o){
+132: function spawnBoss(kind){
+137: function shootAng(x,y,a,sp,r,c){if(eb.length>260)return;eb.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:r||5,c:c||0});}
+138: function shootAt(x,y,sp,off,r,c){shootAng(x,y,Math.atan2(P.y-y,P.x-x)+(off||0),sp,r,c);}
+141: function burst(x,y,n,col,sp,life){
+145: function ring(x,y,max,col,life){rings.push({x:x,y:y,r:4,max:max,life:life,ml:life,c:col});}
+146: function floatText(x,y,txt,col){texts.push({x:x,y:y,txt:txt,life:0.9,c:col||'#fff'});}
+147: function explode(e,big){
+156: function baseWl(n){return Math.min(4,1+Math.floor(n/3));}
+157: function startLevel(n,mode){ // mode: 'new' | 'next' | 'retry'
+173: function nextWave(){
+177: function fire(){
+179:   function a(px,py,ang){pb.push({x:px,y:py,vx:Math.sin(ang)*740,vy:-Math.cos(ang)*740});}
+187: function bomb(){
+193: function mult(){return 1+Math.min(7,Math.floor(combo/5));}
+194: function damage(e,d){
+200: function kill(e){
+222: function hurt(d){
+228: function pick(u){
+235: function levelClear(){
+246: function gameOver(){
+251: function pause(){
+255: function resume(){if(state!=='pause')return;state='play';hideOv();ui(true);touchId=null;}
+256: function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+257: function menu(){
+265: function showOv(h){ov.innerHTML='<div class="card">'+h+'</div>';ov.classList.remove('hide');}
+266: function hideOv(){ov.classList.add('hide');ov.innerHTML='';}
+267: function ui(on){bBomb.classList.toggle('hide',!on);bPause.classList.toggle('hide',!on);bMute.classList.toggle('hide',!on&&state!=='paus
+270: function pollPad(){
+282: function updEnemy(e,dt){
+312: function updBoss(b,dt){
+327: function update(dt){
+399: function initStars(){stars=[];for(var i=0;i<95;i++){var l=i%3;stars.push({x:Math.random()*W,y:Math.random()*1000,l:l});}}
+400: function updStars(dt){var sp=[22,55,120];for(var i=0;i<stars.length;i++){var s=stars[i];s.y+=sp[s.l]*dt;if(s.y>H+4){s.y=-4;s.x=Math.ran
+403: function poly(pts){ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(var i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();
+404: function drawEnemy(e){
+423: function drawBoss(b){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 605 readable lines]
+--- [index.html <script #1>] (604 lines, skipped 0 minified lines) ---
+1: 
+2: (function(){
+3: 'use strict';
+4: var W=480,H=800,TAU=Math.PI*2;
+5: var stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+6: var ov=document.getElementById('ov'),bBomb=document.getElementById('bBomb'),bombN=document.getElementById('bombN');
+7: var bPause=document.getElementById('bPause'),bMute=document.getElementById('bMute');
+8: var FONT="Orbitron,'Segoe UI',system-ui,sans-serif";
+9: var scale=1,dpr=1;
+10: 
+11: var SECT=[
+12: {n:'Lunar-Orbit',hue:210},{n:'Mars-Trümmerfeld',hue:12},{n:'Asteroidengürtel',hue:36},{n:'Jupiter-Station',hue:26,boss:1},
+13: {n:'Europa-Eisfelder',hue:188},{n:'Saturn-Ringe',hue:50},{n:'Titan-Nebel',hue:95},{n:'Uranus-Tor',hue:165,boss:2},
+14: {n:'Neptun-Tiefe',hue:232},{n:'Kuiper-Schwarm',hue:275},{n:'Oortsche Wolke',hue:312},{n:'Mutterschiff',hue:352,boss:3}];
+15: var NL=SECT.length;
+16: var DEF={drone:{hp:20,r:14,sc:50},fighter:{hp:45,r:16,sc:120},kami:{hp:25,r:13,sc:90},heavy:{hp:190,r:26,sc:300},
+17: weaver:{hp:30,r:14,sc:90},mine:{hp:55,r:15,sc:70},rock:{hp:70,r:26,sc:40},rockS:{hp:22,r:13,sc:20}};
+18: var BOSSHP=[0,3000,5500,9000];
+19: var BP={1:['aim','ring','minion'],2:['aim','spiral','ring','minion','fan'],3:['spiral','aim','ring','fan','minion']};
+20: var BCOL=['#ff9a3d','#ff4fd8','#ffe14d'];
+21: 
+22: // ---------- Speicher ----------
+23: var save={unl:1,hi:0,mute:false};
+24: try{var sv=JSON.parse(localStorage.getItem('sternenjaeger')||'null');if(sv&&typeof sv.unl==='number'){save.unl=Math.max(1,Math.min(NL,sv.unl|0));save.hi=sv.hi|0;save.mute=!!sv.mute;}}catch(e){}
+25: function persist(){try{localStorage.setItem('sternenjaeger',JSON.stringify(save));}catch(e){}}
+26: 
+27: // ---------- Ton ----------
+28: var AC=null,master=null,nbuf=null,lastShot=0;
+29: function initAudio(){
+30:   if(AC){if(AC.state==='suspended'){try{AC.resume();}catch(e){}}return;}
+31:   try{
+32:     var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+33:     AC=new C();master=AC.createGain();master.gain.value=save.mute?0:0.5;master.connect(AC.destination);
+34:     nbuf=AC.createBuffer(1,Math.floor(AC.sampleRate*0.6),AC.sampleRate);
+35:     var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+36:   }catch(e){AC=null;}
+37: }
+38: function tone(f,d,type,vol,f2,delay){
+39:   if(!AC||save.mute)return;
+40:   try{var t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+41:   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+42:   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.02);}catch(e){}
+43: }
+44: function noise(d,vol,freq){
+45:   if(!AC||save.mute)return;
+46:   try{var t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;f.type='lowpass';
+47:   f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(80,t+d);
+48:   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+d+0.02);}catch(e){}
+49: }
+50: var sfx={
+51:   shot:function(){if(time-lastShot<0.14)return;lastShot=time;tone(920,0.05,'square',0.025,420);},
+52:   boom:function(big){noise(big?0.55:0.22,big?0.5:0.22,big?900:1600);},
+53:   hurt:function(){noise(0.3,0.4,500);tone(160,0.3,'sawtooth',0.12,50);},
+54:   pick:function(){tone(660,0.08,'triangle',0.12);tone(990,0.1,'triangle',0.12,0,0.07);tone(1320,0.14,'triangle',0.12,0,0.14);},
+55:   bomb:function(){noise(0.8,0.6,2500);tone(90,0.8,'sine',0.3,30);},
+56:   warn:function(){for(var i=0;i<3;i++)tone(440,0.22,'square',0.08,330,i*0.4);},
+57:   win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,0.22,'triangle',0.14,0,i*0.13);});}
+58: };
+59: 
+60: // ---------- Zustand ----------
+61: var state='menu',time=0,lvl=1,sect=SECT[0];
+62: var P={x:240,y:650,hp:100,wl:1,bombs:2,inv:0,cd:0,dead:false,shield:0};
+63: var en=[],pb=[],eb=[],pu=[],parts=[],rings=[],texts=[],stars=[];
+64: var score=0,combo=0,comboT=0,snap={score:0,wl:1};
+[Slice lines 254..319 of 605 readable lines]
+254: }
+255: function resume(){if(state!=='pause')return;state='play';hideOv();ui(true);touchId=null;}
+256: function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+257: function menu(){
+258:   state='menu';ui(false);en=[];pb=[];eb=[];pu=[];
+259:   var g='';for(var i=1;i<=NL;i++)g+='<button class="b" data-a="lv'+i+'"'+(i>save.unl?' disabled':'')+'>'+(i>save.unl?'🔒':i+(SECT[i-1].boss?'☠':''))+'</button>';
+260:   showOv('<h1>STERNENJÄGER</h1><div class="sub">12 SEKTOREN · 3 BOSSE</div>'+
+261:    '<button class="b pri" data-a="lv'+save.unl+'">'+(save.unl>1?'Weiter: Sektor '+save.unl:'Start')+'</button>'+
+262:    '<div class="grid">'+g+'</div>'+(save.hi?'<p>Rekord: '+fmt(save.hi)+'</p>':'')+
+263:    '<div class="keys"><b>Handy/Tablet:</b> Finger ziehen = fliegen, EMP-Knop
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,45 @@
+{
+  "slug": "paper-snow-a-snow-day-game-in-one",
+  "title": "Paper Snow — a snow day game in one HTML file",
+  "categories": ["action"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["WebGL2", "SVG", "Web Audio API", "Single File"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "98KB单文件实现带实时雪地压痕与纸艺材质的WebGL2神作，零报错标杆。",
+  "codeReview": {
+    "architecture": "全作仅 1 个 index.html 文件（100,695 字节 / 98.3 KB，122 行，零外部图片/模型/音频资源），由作者手写极简 WebGL2 引擎（_e）、程序化多面体几何生成器（b0）、GLSL 300 es 着色器、Web Audio 合成器与内联 SVG 剪纸界面构成。核心管线包含 2048×2048（移动端降为 1024）DEPTH_COMPONENT24 3×3 PCF 实时阴影贴图、基于 gl.MAX 混合的 4096×4096 R8 动态雪地轨迹 FBO（记录脚印与滚雪球压痕并实时扰动雪面法线）、6 盏动态点光源、ACES 电影级色调映射以及粒子批处理实例化渲染（drawArraysInstanced）。",
+    "strengths": [
+      "极致的单文件视觉工程：片段着色器内以程序化纤维函数 fib(p)、纸张边缘磨损 vA.x、六角雪花有向距离场 flake(p,k)（配合 SAMPLE_ALPHA_TO_COVERAGE）和微抖动几何（wob）精准还原真实卡纸立体书质感，甚至包含可进入的温馨木屋室内场景（m0）。",
+      "鲁棒性与多端适配极佳：源码人工核验确认帧时间 dt 经 y0(o, .05) 严格钳制在 0.05s 以内，像素比 Mt 限制在最高 2 倍且连续 50 帧超时 24ms 后会自动降档至 1；同时原生支持桌面 PointerLock 鼠标视角、触屏虚拟摇杆与 visibilitychange 失焦暂停。"
+    ],
+    "issues": [
+      "单文件内联代码高度紧凑（大量单字母/双字母变量如 _e、b0、y0），虽利于极限体积控制，但无外部源码映射时不便于第三方协作者直接阅读或二次开发。",
+      "本地测试帧率稳定在 61 FPS 且无任何报错，但在极低端集成显卡上 4096×4096 的 R8 雪地轨迹纹理与全屏纤维着色器仍依赖自动低配开关（?low 或 coarse pointer 降为 2048）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测 61 FPS，pixelDiffPct 为 60.55%，nonBlankPct 为 100%，控制台 0 错误、0 pageErrors、0 local404s，零外部网络依赖即可满帧畅玩。",
+    "visualAndHud": "01_initial.png 构图温暖精致：粉紫晨曦天空下，红、黄、蓝三座积雪剪纸小屋错落有致，松树、栅栏、结冰湖面与主角及橘色小狗相映成趣，雪地上留有清晰脚印，顶部剪纸风 PAPER SNOW 标题与红色 click to play 按钮极具艺术感。02_active.png 进入游玩态后，飘落的六角雪花、堆滚中的雪球、顶部 7 格剪纸图标收集栏（3 个雪球、胡萝卜、2 根树枝、礼帽）、右上角静音钮以及底部撕纸边缘提示条（Esc to release the mouse / WASD to walk, mouse to look around）清晰克制、毫无遮挡。",
+    "gameplayAndFeel": "围绕「拍雪团—滚大雪球—堆砌三段雪人—在小镇及室内搜集胡萝卜/树枝/礼帽—唤醒全镇灯火与飞鸟」构建了治愈且高互动性的探索循环；包含丢雪球物理、雪橇滑行与小狗欢呼交互，手感和视听节奏浑然一体。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在标题或角落提供轻量键位/触控手势图例切换，降低首次游玩的探索门槛（尤其是雪橇交互与进屋开门提示）。",
+      "为静态代码审查或开源仓库补充带注释的未混淆源码分支（GitHub 源码仓若仅放压缩版可同步提供可读模块版）。"
+    ],
+    "midTermP1": [
+      "增加更多雪日小互动（如打雪仗目标靶、堆第二个自由造型雪人或收集隐藏纸艺彩蛋），延长唤醒小镇后的自由漫游乐趣。",
+      "加入日夜光线手动微调或拍照模式（类似内置 __worldTaste 相机预设的 UI 入口），放大其纸艺摄影价值。"
+    ],
+    "longTermP2": [
+      "将该单文件 WebGL2 纸艺材质与动态地形压痕管线抽象为轻量化开源微引擎，衍生四季纸艺小镇系列短篇。"
+    ]
+  }
+}

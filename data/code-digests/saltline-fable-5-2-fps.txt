@@ -1,0 +1,181 @@
+=== CODE DIGEST: saltline-fable-5-2-fps ===
+Files: 1 | Total Bytes: 1423569 (1390.2 KB) | Lines: 6194 | Minified: false
+Engines: Three.js (180), WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=96, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (1390.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5823 readable lines]
+--- [index.html <script #1>] (5844 lines, skipped 22 minified lines) ---
+1: 
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,nw=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 
+8: 				varying vec3 vWorldDirection;
+9: 
+10: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+11: 
+12: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+13: 
+14: 				}
+15: 
+16: 				void main() {
+17: 
+18: 					vWorldDirection = transformDirection( position, modelMatrix );
+19: 
+20: 					#include <begin_vertex>
+21: 					#include <project_vertex>
+22: 
+23: 				}
+24: 			`,fragmentShader:`
+25: 
+26: 				uniform sampler2D tEquirect;
+27: 
+28: 				varying vec3 vWorldDirection;
+29: 
+30: 				#include <common>
+31: 
+32: 				void main() {
+33: 
+34: 					vec3 direction = normalize( vWorldDirection );
+35: 
+36: 					vec2 sampleUV = equirectUv( direction );
+37: 
+38: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+39: 
+40: 				}
+42: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+43: #endif`,g4=`#ifdef USE_ALPHAHASH
+44: 	const float ALPHA_HASH_SCALE = 0.05;
+45: 	float hash2D( vec2 value ) {
+46: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+47: 	}
+48: 	float hash3D( vec3 value ) {
+49: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+50: 	}
+51: 	float getAlphaHashThreshold( vec3 position ) {
+52: 		float maxDeriv = max(
+53: 			length( dFdx( position.xyz ) ),
+54: 			length( dFdy( position.xyz ) )
+55: 		);
+56: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+57: 		vec2 pixScales = vec2(
+58: 			exp2( floor( log2( pixScale ) ) ),
+59: 			exp2( ceil( log2( pixScale ) ) )
+60: 		);
+61: 		vec2 alpha = vec2(
+62: 			hash3D( floor( pixScales.x * position.xyz ) ),
+63: 			hash3D( floor( pixScales.y * position.xyz ) )
+64: 		);
+65: 		float lerpFactor = fract( log2( pixScale ) );
+66: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+67: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+[Slice lines 2445..2510 of 5823 readable lines]
+2448: 	vMapUv = ( mapTransform * vec3( MAP_UV, 1 ) ).xy;
+2449: #endif
+2450: #ifdef USE_ALPHAMAP
+2451: 	vAlphaMapUv = ( alphaMapTransform * vec3( ALPHAMAP_UV, 1 ) ).xy;
+2452: #endif
+2453: #ifdef USE_LIGHTMAP
+2454: 	vLightMapUv = ( lightMapTransform * vec3( LIGHTMAP_UV, 1 ) ).xy;
+2455: #endif
+2456: #ifdef USE_AOMAP
+2457: 	vAoMapUv = ( aoMapTransform * vec3( AOMAP_UV, 1 ) ).xy;
+2458: #endif
+2459: #ifdef USE_BUMPMAP
+2460: 	vBumpMapUv = ( bumpMapTransform * vec3( BUMPMAP_UV, 1 ) ).xy;
+2461: #endif
+2462: #ifdef USE_NORMALMAP
+2463: 	vNormalMapUv = ( normalMapTransform * vec3( NORMALMAP_UV, 1 ) ).xy;
+2464: #endif
+2465: #ifdef USE_DISPLACEMENTMAP
+2466: 	vDisplacementMapUv = ( displacementMapTransform * vec3( DISPLACEMENTMAP_UV, 1 ) ).xy;
+2467: #endif
+2468: #ifdef USE_EMISSIVEMAP
+2469: 	vEmissiveMapUv = ( emissiveMapTransform * vec3( EMISSIVEMAP_UV, 1 ) ).xy;
+2470: #endif
+2471: #ifdef USE_METALNESSMAP
+2472: 	vMetalnessMapUv = ( metalnessMapTransform * vec3( METALNESSMAP_UV, 1 ) ).xy;
+2473: #endif
+2474: #ifdef USE_ROUGHNESSMAP
+2475: 	vRoughnessMapUv = ( roughnessMapTransform * vec3( ROUGHNESSMAP_UV, 1 ) ).xy;
+2476: #endif
+2477: #ifdef USE_ANISOTROPYMAP
+2478: 	vAnisotropyMapUv = ( anisotropyMapTransform * vec3( ANISOTROPYMAP_UV, 1 ) ).xy;
+2479: #endif
+2480: #ifdef USE_CLEARCOATMAP
+2481: 	vClearcoatMapUv = ( clearcoatMapTransform * vec3( CLEARCOATMAP_UV, 1 ) ).xy;
+2482: #endif
+2483: #ifdef USE_CLEARCOAT_NORMALMAP
+2484: 	vClearcoatNormalMapUv = ( clearcoatNormalMapTransform * vec3( CLEARCOAT_NORMALMAP_UV, 1 ) ).xy;
+2485: #endif
+2486: #ifdef USE_CLEARCOAT_ROUGHNESSMAP
+2487: 	vClearcoatRoughnessMapUv = ( clearcoatRoughnessMapTransform * vec3( CLEARCOAT_ROUGHNESSMAP_UV, 1 ) ).xy;
+2488: #endif
+2489: #ifdef USE_IRIDESCENCEMAP
+2490: 	vIridescenceMapUv = ( iridescenceMapTransform * vec3( IRIDESCENCEMAP_UV, 1 ) ).xy;
+2491: #endif
+2492: #ifdef USE_IRIDESCENCE_THICKNESSMAP
+2493: 	vIridescenceThicknessMapUv = ( iridescenceThicknessMapTransform * vec3( IRIDESCENCE_THICKNESSMAP_UV, 1 ) ).xy;
+2494: #endif
+2495: #ifdef USE_SHEEN_COLORMAP
+2496: 	vSheenColorMapUv = ( sheenColorMapTransform * vec3( SHEEN_COLORMAP_UV, 1 ) ).xy;
+2497: #endif
+2498: #ifdef USE_SHEEN_ROUGHNESSMAP
+2499: 	vSheenRoughnessMapUv = ( sheenRoughnessMapTransform * vec3( SHEEN_ROUGHNESSMAP_UV, 1 ) ).xy;
+2500: #endif
+2501: #ifdef USE_SPECULARMAP
+2502: 	vSpecularMapUv = ( specularMapTransform * vec3( SPECULARMAP_UV, 1 ) ).xy;
+2503: #endif
+2504: #ifdef USE_SPECULAR_COLORMAP
+2505: 	vSpecularColorMapUv = ( specularColorMapTransform * vec3( SPECULAR_COLORMAP_UV, 1 ) ).xy;
+2506: #endif
+2507: #ifdef USE_SPECULAR_INTENSITYMAP
+2508: 	vSpecularIntensityMapUv = ( specularIntensityMapTransform * vec3( SPECULAR_INTENSITYMAP_UV, 1 ) ).xy;
+2509: #endif
+2510: #ifdef USE_TRANSMISSIONMAP
+2511: 	vTransmissionMapUv = ( transmissionMapTransform * vec3( TRANSMISSIONMAP_UV, 1 ) ).xy;
+2512: #endif
+[Slice lines 5758..5823 of 5823 readable lines]
+5779:       <div class="m-actions col">
+5780:         <button class="btn primary" data-act="resume">Resume</button>
+5781:         <button class="btn" data-act="settings">Settings</button>
+5782:         <button class="btn" data-act="controls">Controls</button>
+5783:         <button class="btn" data-act="restart">Restart mission</button>
+5784:       </div>
+5785:     </section>
+5786: 
+5787:     <section class="m-screen m-card m-dead" data-s="dead" aria-label="Signal lost">
+5788:       <div class="m-k">Breacher down</div>
+5789:       <h2 class="m-h">Signal lost</h2>
+5790:       <dl class="m-stats"><div><dt>Time survived</dt><dd data-f="dead-time">00:00</dd></div><div><dt>Relays cut</dt><dd data-f="dead-relays">0/3</dd></div></dl>
+5791:       <div class="m-actions col"><button class="btn primary" data-act="retry">Retry</button></div>
+5792:     </section>
+5793: 
+5794:     <section class="m-screen m-card m-debrief" data-s="complete" aria-label="Debrief">
+5795:       <div class="m-k">Berth 4 \xB7 Debrief</div>
+5796:       <h2 class="m-h">Saltline is dark</h2>
+5797:       <div class="m-rating"><span>Rating</span><b data-f="rating">Clean</b></div>
+5798:       <dl class="m-stats">
+5799:         <div><dt>Time</dt><dd data-f="time">00:00</dd></div>
+5800:         <div><dt>Accuracy</dt><dd data-f="acc">0%</dd></div>
+5801:         <div><dt>Machines destroyed</dt><dd data-f="kills">0</dd></div>
+5802:         <div><dt>Retries</dt><dd data-f="retries">0</dd></div>
+5803:       </dl>
+5804:       <div class="m-actions col"><button class="btn primary" data-act="redeploy">Redeploy</button></div>
+5805:     </section>
+5806: 
+5807:     <div class="panel" role="dialog" aria-modal="true" aria-label="Settings and controls" tabindex="-1" hidden>
+5808:       <header class="panel-h">
+5809:         <div class="tabs" role="tablist">
+5810:           <button class="tab" role="tab" data-tab="settings" aria-selected="true">Settings</button>
+5811:           <button class="tab" role="tab" data-tab="controls" aria-selected="false">Controls</button>
+5812:         </div>
+5813:         <button class="btn small" data-act="close-panel">Close</button>
+5814:       </header>
+5815:       <div class="panel-b" data-pane="settings">
+5816:         <div class="row"><label id="l-q">Graphics quality</label>
+5817:           <div class="seg" role="group" aria-labelledby="l-q">${dM.map(U=>`<button data-q="${U}" aria-pressed="false">${U}</button>`).join("")}</div></div>
+5818:         <div class="row"><label for="s-sens">Mouse sensitivity</label><div class="slider"><input id="s-sens" type="range" min="0.2" max="3" step="0.05"><output data-o="sens"></outpu
+... [digest truncated at 8.2 KB]

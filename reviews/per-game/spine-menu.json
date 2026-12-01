@@ -1,0 +1,53 @@
+{
+  "slug": "spine-menu",
+  "title": "Spine Menu",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "HTML5 Video"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.5,
+    "codeQuality": 5.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "实际镜像为商业组件库视频展示页而非交互菜单本体，核心代码受 PRO 付费门控。",
+  "codeReview": {
+    "architecture": "共 75~82 个文件（2.3MB），为 Uberdesigner 站点基于 Next.js + Turbopack 打包的模板详情页镜像。经核查 index.html，左侧核心预览区实际上是一个循环播放远端 MP4 的 <video> 标签（src=\"https://assets.uberdesigner.ai/spine-menu/preview.c9e5b621.mp4\"），仅提供暂停/播放切换，而并非直接在当前页面运行可交互的 WebGL2 SDF 侧边导航源码。",
+    "strengths": [
+      "展示页的排版系统与响应式卡片结构成熟，清楚交代了原组件的设计机制（WebGL2 片段着色器实现带折射边缘的磨砂玻璃 Spine 展开效果 + DOM 文字层叠加 + window.__render(t) 逐帧导出接口）",
+      "内含完整的 JSON-LD 结构化元数据、主题变量切换、滚动与页面可见性监听等常见前端工程规范"
+    ],
+    "issues": [
+      "产品载体错位：镜像抓取的是商业落地页而非可试用的交互组件沙盒，copy prompt 与 download project 按钮均标注 PRO 门控，访客无法实际悬停或点击体验 Spine Menu 动效",
+      "残留 Cloudflare 挑战脚本注入代码，导致运行时请求 /cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b90d90b8dd3f3 必然触发 404 与 ERR_ABORTED",
+      "页面顶部保留了第三方营销横幅（Black Friday 50% off）与站外关联推荐卡片，且缺乏 dprClamp 处理"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行帧率 62 FPS，pixelDiffPct 为 57.56%（主要来自左侧 MP4 视频循环播放），零 Page Error，但控制台存在 1 条来自 Cloudflare /cdn-cgi/ 路径的 404 资源加载错误。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，页面为白底编辑风两栏详情布局：顶部是紫色促销条与 uberdesigner 导航栏，左侧圆角视口播放暖橙渐变背景下的深色磨砂玻璃侧边菜单录像（附白色 pause 按钮），右侧展示标题 spine menu、PRO 徽章、紫色 copy prompt / download project 按钮及详尽英文说明；02_active.png 向下滚动后展示 WHAT YOU GET、WHAT'S INSIDE 与 STACK（REACT、VITE、TYPESCRIPT、WEBGL2）标签卡片。",
+    "gameplayAndFeel": "从视频演示可见原设计的液体融合边角、焦散折射与悬停光流确实非常惊艳，但当前镜像页面本身仅能“看视频和读文案”，几乎没有有效交互功能可玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "剥离营销落地页外壳与失效的 Cloudflare /cdn-cgi/ 注入脚本，直接部署可鼠标悬停/点击展开切换调色板的独立 Spine Menu WebGL2 交互 Demo 页",
+      "清理页面顶部的过期促销横幅与失效 PRO 下载死链，避免给评测与用户带来困惑"
+    ],
+    "midTermP1": [
+      "开放实时参数调试浮窗（菜单项增减、双调色板颜色、玻璃折射率与模糊半径调节），提升开发者的试用参考价值",
+      "为视频预览补充无网络离线兜底封面或轻量 WebGL 实时渲染替代方案"
+    ],
+    "longTermP2": [
+      "将核心 WebGL2 SDF 玻璃菜单抽象为独立开源的 React / Vanilla JS 组件库，剥离站点依赖并发布至 npm",
+      "提供完整的自定义 Shader 玻璃折射主题市场与无障碍键盘导航支持文档"
+    ]
+  }
+}

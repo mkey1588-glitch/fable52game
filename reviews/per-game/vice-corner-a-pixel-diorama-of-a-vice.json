@@ -1,0 +1,50 @@
+{
+  "slug": "vice-corner-a-pixel-diorama-of-a-vice",
+  "title": "Vice Corner: a pixel diorama of a Vice City street corner",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "Vanilla DOM",
+    "Claude Artifact Shell"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "仅抓取到 Claude 托管外壳与反爬挑战脚本，本地零游戏内容且超时。",
+  "codeReview": {
+    "architecture": "本地镜像目录仅包含 2 个文件（共 85.2KB）：index.html（40.8KB）与 __origin__/cdn-cgi/challenge-platform/scripts/jsd/main.js（42.4KB）。实际检查 index.html 源码确认，其内容为 Anthropic Claude Artifact 通用宿主壳页面（标题为 Claude Artifact），通过外链加载 https://assets-proxy.anthropic.com/.../frame-shell-CAxGKCKM.js，并向 /api/frame/c0b4d28c-bae7-44ab-8855-d797f0c05728 请求沙盒内嵌作品本体。",
+    "strengths": [
+      "宿主壳本身包含基本的国际化与加载超时兜底脚本（__framePrebootWatch 在 60 秒后展示重试按钮），并内嵌基础响应式骨架样式。"
+    ],
+    "issues": [
+      "未获取到真实游戏源码：真正的《罪恶都市》街角像素立体画前端代码托管在沙盒 iframe（frame.claudeusercontent.com）及 /api/frame 接口后方，本地镜像完全不含任何像素立体画渲染、网格或交互逻辑。",
+      "反爬门控与强在线耦合：index.html 底部内嵌 Cloudflare 隐形挑战脚本（/cdn-cgi/challenge-platform/scripts/jsd/main.js）且依赖 Anthropic 私有 API 与 CDN 资源，离线/本地环境必然无法鉴权拉取内容。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 broken（FPS=0），触发 Hard timeout 36000ms 硬超时，未能产生任何可渲染界面与实测截图。",
+    "visualAndHud": "无实测截图；结合 index.html DOM 结构可见本地仅停留在 #hdr 灰色骨架占位条与中心 #loading 旋转指示器状态，#frame-slot 内无法加载出像素立体画视图。",
+    "gameplayAndFeel": "由于本地未包含真实游戏内容且受制于 Claude 托管接口与 Cloudflare 挑战门控，完全无法进入拖拽旋转像素街角的体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "停止镜像 claude.ai/artifact 外壳页面，改为直接从原作者公开 GitHub 仓库（https://github.com/cola5939/pixel-dioramas）拉取并构建独立静态版本。",
+      "移除 Cloudflare challenge-platform 与 Anthropic frame-shell 外壳脚本，避免离线运行阻塞。"
+    ],
+    "midTermP1": [
+      "补全独立部署的构建脚本（如 Vite/静态资源内联），确保在无外部代理环境下可秒开预览立体画。",
+      "为像素立体画补充轨道相机阻尼、复位按钮及昼夜/霓虹灯效切换控件。"
+    ],
+    "longTermP2": [
+      "建立基于源码仓库优先（sourceRepoUrl-first）的收录与校验流程，在入库阶段自动识别并拦截仅含第三方平台托管壳与反爬脚本的无效镜像。"
+    ]
+  }
+}

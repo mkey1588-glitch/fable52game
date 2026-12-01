@@ -1,0 +1,44 @@
+{
+  "slug": "kagami",
+  "title": "Kagami",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "镜面反射与8扇区Kuwahara着色极其惊艳的84秒日式机甲决斗动画，工作台流畅但实时版暂缺音频。",
+  "codeReview": {
+    "architecture": "全仓库64个文件、64,173行未压缩源码（另含27.5MB离线成品播放器`dist/kagami.html`），基于Three.js r160 (WebGL2)与Canvas 2D构建。`src/shots.js`定义84秒、24fps共2016帧的40个镜头与`CITY`/`PASS`/`LAKE`/`SKY`四大场景，通过`evalFrame(frame, q)`实现无状态逐帧求值；`src/main.js`使用`guard()`隔离部门异常、以`X-Probe: 1`静默探测模块加载并内置双遍更新确定性校验；核心视觉引擎`src/anime/post.js`（1,154行）集成了`ID`多目标渲染路由（天空/赛璐珞描边/无描边特效/背景油画）、半分辨率镜面反射摄像机（通过`LAYER.MAIN_ONLY`/`LAYER.REFLECT_ONLY`与8组`uRipple`水波，让镜中巨人UTSUTSHI破镜前仅存于倒影中）、8扇区各向异性Kuwahara涂抹与冲击帧（Impact Frames）后处理。",
+    "strengths": [
+      "镜面图层机制（`LAYER.REFLECT_ONLY`）与屏幕空间水波扭曲在创意与工程上高度统一，完美服务于“镜中第三者”叙事诡计",
+      "工作台`src/workbench.js`支持40个分镜按场景色块（`LAKE`/`SKY`/`CITY`/`PASS`）直观分段着色，并给出单帧毫秒级渲染耗时监控"
+    ],
+    "issues": [
+      "浏览器实时工作台无音频输出（`hasAudioApi: false`）：配乐与音效由Python脚本`tools/sound/build.py`离线合成并仅嵌入`dist/kagami.html`视频播放器，访问`index.html`观看时全程静音",
+      "静态检查显示`disposeCount: 0`，缺少`resize`自适应、DPR钳制与后台失焦暂停（`hasVisibilityPause: false`）；同时`01_initial.png`/`02_active.png`显示单帧渲染耗时达43–99ms（约10–23fps实际渲染吞吐）"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为`playable`，浏览器rAF帧率54 FPS，像素变化率`pixelDiffPct`为6.29%，`nonBlankPct`为100%，控制台错误、页面异常与404报错均为0。",
+    "visualAndHud": "实测截图`01_initial.png`构图震撼：巨大橙金落日贴于地平线，两侧厚重积雨云呈桃金受光面与蓝紫暗部，与镜面湖水形成几乎对称的倒影；黑红围巾的SUMI与纯白羽织的YUKI分立左右对峙。底部`#bar`深色控制栏显示`play`按钮、蓝色进度条、`s01 open · LAKE · f 0000 · 0.00 s · lt 0.00/3.50 · 99 ms`及蓝/橙分色40段镜头轨；`02_active.png`运行至`f 0059 · 2.46 s · lt 2.46/3.50 · 43 ms`，`pause`状态激活，水面微澜与角色飘带细腻推进，所有HUD信息清晰醒目。",
+    "gameplayAndFeel": "40个色块分镜条配合键盘快捷键（空格播停、方向键单帧/12帧步进、上下键切镜头、`1`–`4`跳四分之一片长）让检视整部短片的节奏与构图非常顺手；唯独`index.html`工作台缺少声音反馈且高复杂度镜头单帧耗时接近43–99ms。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在`index.html`工作台中接入预渲染音轨（或轻量Web Audio合成同步播放），消除实时预览静音遗憾",
+      "在`src/workbench.js`与`src/main.js`中增加动态缩放开关（如`?s=0.5`按钮）及`visibilitychange`失焦暂停，降低99ms首帧冷启动与持续GPU负载"
+    ],
+    "midTermP1": [
+      "为各场景切换（`CITY`/`PASS`/`LAKE`/`SKY`）和`AnimePost`离屏RenderTarget补充`dispose()`资源回收与窗口`resize`重配逻辑，防止长时间拖拽调试显存累积"
+    ],
+    "longTermP2": [
+      "将镜面巨人层与8扇区Kuwahara着色器抽离为可复用的Three.js开源后处理插件，并增加触控手势支持以适配移动端浏览"
+    ]
+  }
+}

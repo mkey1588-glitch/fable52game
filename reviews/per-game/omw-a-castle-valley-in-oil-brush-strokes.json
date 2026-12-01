@@ -1,0 +1,53 @@
+{
+  "slug": "omw-a-castle-valley-in-oil-brush-strokes",
+  "title": "omw: a castle valley in oil brush strokes",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF / 3D Assets",
+    "WebSocket"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "世界空间附着厚涂油画笔触（Impasto）塑造出惊艳的黑魂风山谷探险，可惜本地镜像缺失全套音频且仅 46 FPS。",
+  "codeReview": {
+    "architecture": "精简高效的多文件 Three.js WebGL 工程（5 个核心文件，约 3499.2 KB，4682 行；`assets/index-BmsftrYX.js` 为未压缩可读源码）。核心美术管线自定义了世界坐标固定的油画笔触着色器（`tBrush` 图集与 `uImpasto` 厚涂斜光浮雕 `rake`），通过 `fwidth` 控制 1 像素抗锯齿边缘并按 `uMin`/`uMax` 自适应远景笔触抽稀，后处理采用限域为 2 像素跨度的定制 FXAA（`FXAA_SPAN = 2.0`）以免抹糊笔触纹理；玩法上包含第一/第三人称切换（V 键）、骑士模型 `knight.glb`、手部精灵（`sword.png` / `torch.png`）、哥布林巡逻 AI、Boss 战「Vorgath, the Ashen Wyrm」及 WebSocket 联机同步。",
+    "strengths": [
+      "独创且严谨的油画渲染数学：贴面笔触（`aNormal.w > 0.5`）与面向相机卡片笔触（billboard dabs）结合基于深度的 `uDepthStep` 偏移，解决了远景 Z-fighting 与视角移动时笔触闪烁（swimming）的问题。",
+      "完整的动作冒险闭环：具备第一/三人称相机碰撞推回（`uC` 射线探测）、挥剑判定（`Wx = {reach:2.3, arc:0.95}`）、Boss 血条与受击/死亡横幅、WebSocket 多人状态插值与「灵魂拾取」交互。"
+    ],
+    "issues": [
+      "本地运行音频完全静默且报错频发：`manifest` 仅抓取 5 个文件，未包含 `/audio/` 目录下的 25 个 `.wav`（草地/碎石脚步声、挥剑、命中、哥布林嘶吼、风声、火把）与 `music.m4a`（共触发 26 次 404），同时 `ws://127.0.0.1:3452/ws` 握手失败 404 导致强制进入单人离线模式。",
+      "未限制帧间时间间隔与高分屏 DPR（`dtClamp: false`、`dprClamp: false`），也未处理 `resize` 与 `visibilitychange` 暂停；全屏海量厚涂笔触在实测中仅维持 46 FPS，对集显设备负担较重。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，实测帧率为 46 FPS（nonBlankPct 93.15%，pixelDiffPct 40.72%），0 Page Error，但控制台存在 26 条 `/audio/*.wav` 与 `music.m4a` 资源 404 报错以及 1 条 WebSocket 连接 404 报错。",
+    "visualAndHud": "01_initial.png 与 02_active.png 视觉冲击力极强：左手高举燃烧跳动粒子火星的火把、右手持长剑，两侧深绿厚涂叶片与前景灌木形成天然画框，远景蜿蜒石子路穿过红顶村庄直指紫金暮云下的哥特式黑色尖顶城堡，完美还原像素画「omw」的油画重制质感。01_initial.png 展示左上角联机状态「Lost the way to the valley. Playing alone.」、底部昵称输入框「your name / a nameless knight」与按键指引；进入游玩后（02_active.png）输入框自动淡出，画面干净沉浸。",
+    "gameplayAndFeel": "支持 WASD 行走、Shift 奔跑、Space 跳跃、左键挥剑与 V 键切换第一/第三人称视角，从林间山谷一路杀向村庄、哥布林营地与城堡大厅的探索路线明确。但因本地 26 个音效文件全部 404，挥剑命中与火把风声完全缺失，加之 46 FPS 的帧率略显吃力，削弱了动作打击感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 `/audio/` 下缺失的 25 个 `.wav` 音效与 `music.m4a`（或利用 Web Audio API 合成基础风声、火把噼啪声与剑击白噪兜底），同时补充 WebSocket 离线降级开关以避免持续报错。",
+      "增加 `dprClamp`（上限 1.5 或 2.0）、`window.resize` 监听、`visibilitychange` 暂停及 `dt` 钳制，并在设置中提供笔触密度/阴影质量调节以将帧率稳至 60 FPS。"
+    ],
+    "midTermP1": [
+      "强化近战战斗反馈：加入格挡/翻滚闪避动作、敌人受击硬直与剑刃拖尾笔触特效，弥补当前挥剑略显单调的体验。",
+      "增加移动端虚拟摇杆与触控适配优化（当前 `touch: false` 在窄屏按钮布局较弱），并加入简易罗盘或路径微光指引玩家前往 Boss 区域。"
+    ],
+    "longTermP2": [
+      "将当前的城堡山谷单关卡扩展为多生态油画秘境（雪原、地下墓穴、城堡塔顶 Boss 决战），充分复用 `tBrush` 厚涂渲染管线。",
+      "支持玩家自定义导入/导出联机房间码（WebRTC P2P 或轻量化中继），复活「与陌生骑士偶遇山谷」的异步共斗乐趣。"
+    ]
+  }
+}

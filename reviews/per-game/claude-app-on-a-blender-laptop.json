@@ -1,0 +1,48 @@
+{
+  "slug": "claude-app-on-a-blender-laptop",
+  "title": "Claude App on a Blender laptop",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifact"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "虽在社交平台热度极高，但因托管于受反爬门控的 Claude Artifact，本地完全无法还原运行。",
+  "codeReview": {
+    "architecture": "该条目指向 claude.ai/artifact/QGWUAjRrzRzZWGcQzSMLfa，原创意为 Blender 4K 渲染房间内笔记本屏幕上的仿 Claude App 交互网页。本地离线镜像抓取了 10 个平台框架文件（1,199,293 字节），但均被 Cloudflare 与 SPA 登录态框架拦截，staticAnalysis.fileCount 为 0，无任何可读或可审计的业务代码。",
+    "strengths": [
+      "X 平台获 7,082 点赞说明「AI 结合 Blender 场景与屏幕内嵌 Web 应用」的跨媒介叙事具有极强传播吸引力。",
+      "静态检测与清单明确标出 External Artifact (Gated) 与 blocked_antibot 状态，准确隔离了平台鉴权障碍。"
+    ],
+    "issues": [
+      "完全无法脱离 claude.ai 会话环境运行，离线包缺少目标 Artifact 的全部 HTML/CSS/JS 与交互逻辑。",
+      "本地沙盒访问触发 6 条 404 错误（包含 /api/frame/bc6c819b-be91-4b08-9a58-17799ff72cf9、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new），无法开展代码质量评估。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 blocked_antibot，FPS 为 0，isBlank 为 true，像素变化率为 2.39%；控制台报 404 资源加载失败，且存在 6 条本地 API 及挑战脚本 404 请求。",
+    "visualAndHud": "实测截图 01_initial.png 显示 Claude 的「Page not found」错误页；02_active.png 仅余白底左上角「Not found」文本，未能展示任何仿 Claude App 界面或 Blender 房间场景内容。",
+    "gameplayAndFeel": "由于核心网页未能镜像到本地，无法体验其模拟对话交互、界面切换或与 3D 渲染画面的联动效果。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Artifact 代码导出为独立单页 HTML 并托管到开放静态域名（如 Vercel、Cloudflare Pages），消除 Cloudflare 挑战与登录壁垒。",
+      "在独立页面中内嵌或联动 Blender 房间交互视图，使观众可直接点击笔记本屏幕进入沉浸体验。"
+    ],
+    "midTermP1": [
+      "若作为 3D 展陈项目发布，可结合 Three.js / glTF 加载轻量化房间模型，并将笔记本贴图替换为交互式 HTML/Canvas 纹理，而非仅展示孤立的屏幕网页。"
+    ],
+    "longTermP2": [
+      "建立从 Blender 场景烘焙（Lightmap + PBR）到 WebGL 实时漫游的自动化管线，让「一条提示词生成的 4K 房间」真正成为浏览器内可自由探索的 3D 空间。"
+    ]
+  }
+}

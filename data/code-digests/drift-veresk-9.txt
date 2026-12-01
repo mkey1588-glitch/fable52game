@@ -1,0 +1,129 @@
+=== CODE DIGEST: drift-veresk-9 ===
+Files: 8 | Total Bytes: 3355595 (3276.9 KB) | Lines: 5834 | Minified: true
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=99, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=true, cam=true, innerHTML=11, eval=true
+File Tree (top 25): index.html (4.6KB), assets/harma_genesis_thumb-Bybfc0XR.jpg (167.9KB), assets/index-DJAhC-wt.js (1822.2KB), assets/livekit-client.esm-BRgiASJy.js (357.6KB), assets/netmode-CFB3dlfV.js (283.4KB), assets/operator-CYQLS-fM.js (587.6KB), en/manifest.webmanifest (0.7KB), icon-180.png (53.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5787 readable lines]
+--- [index.html] (58 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <base href="../">
+5:   <meta charset="utf-8">
+6:   <meta name="viewport" content="width=device-width, initial-scale=1">
+7:   <!-- ПОЛИТИКА СТРАНИЦЫ (ТЗ Ren 15.11, п.2.3). Скрипты: свои файлы и один файл Telegram для Mini App
+8:        (src/main.js грузит его только внутри Telegram). Сеть: свои файлы, ящик rtc.harma.cc и
+9:        петля 127.0.0.1 (приборы на стенде ведут канал в локальный ящик ?api=; до чужого сервера по
+10:        петле не дойти). Стили inline разрешены: их пишет сама игра (innerHTML панелей). Сторож и
+11:        проверка в chromium и webkit: tools/csp_check.mjs. frame-ancestors в метатеге не работает. -->
+12:   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org/js/telegram-web-app.js; connect-src 'self' https://rtc.harma.cc https://net.harma.cc wss://net.harma.cc http://127.0.0.1:* ws://127.0.0.1:*; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+13:   <title>DRIFT. Veresk-9 · A Harma Story</title>
+14:   <!-- карточка ссылки для Telegram и X: строки подставляет сборка из src/episodes/veresk9/strings.js (vite.config.js) -->
+15:   <meta name="description" content="A dead station, three beacons and a funeral bureau contract. A first-person game in your browser. A Harma Story.">
+16:   <meta property="og:type" content="website">
+17:   <meta property="og:site_name" content="DRIFT: A Harma Story">
+18:   <meta property="og:title" content="DRIFT: A Harma Story · Veresk-9">
+19:   <meta property="og:description" content="A dead station, three beacons and a funeral bureau contract. A first-person game in your browser. A Harma Story.">
+20:   <meta property="og:url" content="https://drift.harma.cc/en/">
+21:   <meta property="og:image" content="https://drift.harma.cc/og_en.jpg">
+22:   <meta property="og:image:width" content="1200">
+23:   <meta property="og:image:height" content="630">
+24:   <meta name="twitter:card" content="summary_large_image">
+25:   <meta name="twitter:title" content="DRIFT: A Harma Story · Veresk-9">
+26:   <meta name="twitter:description" content="A dead station, three beacons and a funeral bureau contract. A first-person game in your browser. A Harma Story.">
+27:   <meta name="twitter:image" content="https://drift.harma.cc/og_en.jpg">
+28:   <style>
+29:     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+30:     canvas { display: block; }
+31:     #fps { position: fixed; top: 8px; left: 8px; right: 8px; padding: 5px 8px; font: 600 12px/1.35 ui-monospace, monospace; z-index: 6;
+32:       color: #84cbcd; background: rgba(7, 4, 15, .7); border: 1px solid #d951ef; border-radius: 4px; }
+33:     /* счётчик ?fps=1 на телефоне: внутри safe area (вырез и скругления в альбомной). --sim-*: вставки эмуляции, как у
+34:        сенсорного HUD (src/shell/touchhud.js); на компьютере всё это 0, и счётчик стоит, как стоял */
+35:     #fps { top: max(8px, env(safe-area-inset-top, 0px), var(--sim-t, 0px)); left: max(8px, env(safe-area-inset-left, 0px), var(--sim-l, 0px));
+36:       right: max(8px, env(safe-area-inset-right, 0px), var(--sim-r, 0px)); }
+37:     #err { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; color: #fde467;
+38:       font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+39:     #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 12px; font: 13px/1.3 system-ui, sans-serif;
+40:       color: #cfe2ff; background: rgba(4, 8, 12, .55); border-radius: 4px; pointer-events: none; white-space: nowrap; }
+41:     #err[hidden], #fps[hidden], #hint[hidden] { display: none; }
+42:   </style>
+43:   <script type="module" crossorigin src="./assets/index-DJAhC-wt.js"></script>
+44:   <link rel="modulepreload" crossorigin href="./assets/operator-CYQLS-fM.js">
+45:   <link rel="manifest" href="en/manifest.webmanifest">
+46:   <link rel="apple-touch-icon" href="icon-180.png">
+47:   <meta name="theme-color" content="#000000">
+48:   <meta name="mobile-web-app-capable" content="yes">
+49:   <meta name="apple-mobile-web-app-capable" content="yes">
+50:   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+51:   <meta name="apple-mobile-web-app-title" content="DRIFT">
+52: </head>
+53: <body>
+54:   <div id="fps" hidden>FPS …</div>
+55:   <div id="err" hidden></div>
+56: </body>
+57: </html>
+58: 
+--- [assets/index-DJAhC-wt.js] (5440 lines, skipped 31 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./netmode-CFB3dlfV.js","./operator-CYQLS-fM.js"])))=>i.map(i=>d[i]);
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,NE=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+[Slice lines 2430..2495 of 5787 readable lines]
+2373: 	material.thickness = thickness;
+2374: 	material.attenuationDistance = attenuationDistance;
+2375: 	material.attenuationColor = attenuationColor;
+2376: 	#ifdef USE_TRANSMISSIONMAP
+2377: 		material.transmission *= texture2D( transmissionMap, vTransmissionMapUv ).r;
+2378: 	#endif
+2379: 	#ifdef USE_THICKNESSMAP
+2380: 		material.thickness *= texture2D( thicknessMap, vThicknessMapUv ).g;
+2381: 	#endif
+2382: 	vec3 pos = vWorldPosition;
+2383: 	vec3 v = normalize( cameraPosition - pos );
+2384: 	vec3 n = transformNormalByInverseViewMatrix( normal, viewMatrix );
+2385: 	vec4 transmitted = getIBLVolumeRefraction(
+2386: 		n, v, material.roughness, material.diffuseContribution, material.specularColorBlended, material.specularF90,
+2387: 		pos, modelMatrix, viewMatrix, projectionMatrix, material.dispersion, material.ior, material.thickness,
+2388: 		material.attenuationColor, material.attenuationDistance );
+2389: 	material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );
+2390: 	totalDiffuse = mix( totalDiffuse, transmitted.rgb, material.transmission );
+2391: #endif`,KR=`#ifdef USE_TRANSMISSION
+2392: 	uniform float transmission;
+2393: 	uniform float thickness;
+2394: 	uniform float attenuationDistance;
+2395: 	uniform vec3 attenuationColor;
+2396: 	#ifdef USE_TRANSMISSIONMAP
+2397: 		uniform sampler2D transmissionMap;
+2398: 	#endif
+2399: 	#ifdef USE_THICKNESSMAP
+2400: 		uniform sampler2D thicknessMap;
+2401: 	#endif
+2402: 	uniform vec2 transmissionSamplerSize;
+2403: 	uniform sampler2D transmissionSamplerMap;
+2404: 	uniform mat4 modelMatrix;
+2405: 	uniform mat4 projectionMatrix;
+2406: 	varying vec3 vWorldPosition;
+2407: 	float w0( float a ) {
+2408: 		return ( 1.0 / 6.0 ) * ( a * ( a * ( - a + 3.0 ) - 3.0 ) + 1.0 );
+2409: 	}
+2410: 	float w1( float a ) {
+2411: 		return ( 1.0 / 6.0 ) * ( a *  a * ( 3.0 * a - 6.0 ) + 4.0 );
+2412: 	}
+2413: 	float w2( float a ){
+2414: 		return ( 1.0 / 6.0 ) * ( a * ( a * ( - 3.0 * a + 3.0 ) + 3.0 ) + 1.0 );
+2415: 	}
+2416: 	float w3( float a ) {
+2417: 		return ( 1.0 / 6.0 ) * ( a * a * a );
+2418: 	}
+2419: 	float g0( float a ) {
+2420: 		return w0( a ) + w1( a );
+2421: 	}
+2422: 	float g1( float a ) {
+2423: 		return w2( a ) + w3( a );
+2424: 	}
+2425: 	float h0( float a ) {
+2426: 		return - 1.0 + w1( a ) / ( w0
+... [digest truncated at 8.2 KB]

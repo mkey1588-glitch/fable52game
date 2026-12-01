@@ -1,0 +1,55 @@
+{
+  "slug": "arcfall-artillery-ho7odp",
+  "title": "Arcfall Artillery",
+  "categories": [
+    "shooter",
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API",
+    "PeerJS / WebRTC"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "内容极度丰满的卡通弹道炮击佳作，像素地形破坏与软体/液体渲染令人惊艳。",
+  "codeReview": {
+    "architecture": "全作包含 51 个文件（总计 995KB、4704 行），代码按 01-core.js 至 11-social.js 顺序挂载共享全局作用域，配合 35 张 .webp 精灵图。核心引擎为自研 Canvas 2D 系统（并未使用 Cannon.js）：基于 Uint8Array(W*H) 的 solid 位图实现像素级可破坏地形与落海判定，抛射物采用 DT=1/240 固定微步长子步进碰撞检测；包含 19 台差异化载具（VEH，每台 3 种弹药含超级技能）、基于延迟队列的回合调度（finishTurn）、161 节点弹簧海面（updateSea）、多通道墨线轮廓合并液体系统（drawGoo）、Web Audio 实时程序化音效与多主题旋律合成（MUS），以及基于 PeerJS WebRTC 的房主权威 P2P 联机（05-online.js，通过 mulberry32 seeded 确定性同步世界生成）。",
+    "strengths": [
+      "玩法机制与内容深度远超普通 AI 生成网页游戏：19 种角色技能各异（如掘地、雷击、弹跳、重力牵引、吸血、燃烧、灭火推击、地形建造、隐身换位、回响延迟爆破等），叠加风力、天气系统与回合间局内商店（SHOP/ECON）及 09-zh.js 完整中文翻译。",
+      "视觉与物理细节打磨突出：载具受击/落地具备弹簧果冻形变（updateJelly），液体飞沫（drawGoo）采用先整批画描边再批处理填色与高光的算法呈现融合粘液质感，海面波纹会随物体落水产生实时物理扰动（seaPoke）。",
+      "P2P 联机设计务实：05-online.js 实现了基于快照差分（netSnap）、地形修改事件重放（netWrap）、断线 30 秒 AI 接管与 sessionStorage 座位重连（CID）机制。"
+    ],
+    "issues": [
+      "11 个 JS 文件全量依赖全局变量共享（注释显式说明 share one global scope），耦合度高且不利于树摇优化；开局直接预创建 6 张以上 1280×640 离屏画布（tcv/bcv/pcv/fcv/vcv/ocv）且 disposeCount=0，低端移动设备内存占用偏高。",
+      "05-online.js 将自建 TURN 服务器凭据（166.108.205.130:3478 的 username/credential）硬编码在客户端代码中，存在被盗刷流量风险，且 PeerJS 脚本依赖 unpkg.com 外部 CDN。",
+      "静态资产与社会化功能（排行榜/账号 PIN 存档/WebRTC 信令）高度依赖外部服务，导致本地离线镜像运行状态为 needs_backend_or_media。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器试玩运行于 56 FPS，43 个 Canvas 节点正常创建，像素变化率 22.63%，无任何 Console Error、Page Error 或本地 404，35 份运行时资源均完整加载；因含 P2P 联机及账号系统依赖，runtimeStatus 标记为 needs_backend_or_media。",
+    "visualAndHud": "01_initial.png 与 02_active.png 显示程序化多层山丘背景、亮眼卡通粗描边 UI、底部武器/道具栏（Dart/Scatter/Tempest 与 Dual/Teleport/Repair/Shield）及角度/蓄力条色彩明快、辨识度极佳。但两张截图中画面中央均被“SAVE YOUR PROGRESS?”账户与 PIN 创建弹窗强行遮盖并虚化背景；尽管如此，02_active.png 背景仍可见对战已实际展开，右方出现了清晰的爆炸闪光与“239”伤害数字。",
+    "gameplayAndFeel": "延时队列决定出手顺位（轻击可抢连动、大招与 Dual 推迟下回合）与掘穿岛屿让对手跌海的双赢路径极具策略博弈性，手机横屏触控摇杆、微调角条及按住蓄力按钮逻辑完备；但首屏即弹出强制存档/注册遮罩略微打断了即开即玩的流畅感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将“SAVE YOUR PROGRESS?”弹窗从首次开局强阻塞改为非侵入式右上角角标或首局结束提示，确保用户与自动化试玩进入即直达主战场或快速模式选择。",
+      "立即移除客户端 05-online.js 中硬编码的 TURN 服务器固定账号密码，改为通过轻量签名接口下发短期动态凭据，并将 PeerJS 库本地化打包消除对 unpkg.com 的依赖。"
+    ],
+    "midTermP1": [
+      "按职责将 01-core.js–11-social.js 逐步重构为原生 ES Module，对离屏渲染画布和粒子/Goo 数组增加尺寸复用与显式释放策略，降低移动端内存峰值。",
+      "在“How to play”和初次蓄力阶段补充落点风力偏移辅助预估弧线（仅新手/练习模式可选），降低新玩家上手弹道射击的挫败感。"
+    ],
+    "longTermP2": [
+      "升级联机架构，在保留 P2P 的同时提供轻量 WebSocket 中继回退与匹配大厅列表，完善排位赛反作弊校验（防止伪造客户端快照或金币）。",
+      "开放自定义地形模板/地图编辑器与载具皮肤工坊，结合赛季通行证或每日残局挑战（Challenge）进一步沉淀长线社区生态。"
+    ]
+  }
+}

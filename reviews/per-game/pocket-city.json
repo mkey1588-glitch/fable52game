@@ -1,0 +1,54 @@
+{
+  "slug": "pocket-city",
+  "title": "Pocket City",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Canvas 2D",
+    "Web Workers",
+    "OffscreenCanvas"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "基于 Web Worker + OffscreenCanvas 多线程栅格化的手绘街角图鉴，GIS 细节与季节氛围惊艳。",
+  "codeReview": {
+    "architecture": "项目未混淆（staticAnalysis 统计 5 个核心文件、7,285,485 字节、5,859 行；其中 index.html 达 5,745 行、2,542.7KB）。技术架构极具特色：将内联的 projection、models、engine、shanghaiEngine、singaporeEngine、foliage 与 painter 脚本段拼接为 Blob URL，在 startWorkers() 中依据 CPU 核心数动态拉起 2–5 个 Web Worker，利用 OffscreenCanvas 在 renderFrame() 中并行计算正交投影（camBasis/P()）、3 阶卡通着色（step3/tone）、手绘墨线抖动（WOBBLE/pdR()）及 Path2D 缓存印章（stamp()/stamps Map），再通过 transferToImageBitmap() 回传主画布 #fig 渲染。",
+    "strengths": [
+      "精细的渲染优化策略：stamps 缓存机制将静止建筑栅格化，并与随时间飘动的晾衣绳（laundry）及扶梯踏板（treads）分离合成；同时配备完备的 ResizeObserver、visibilitychange 暂停及主线程 fallback() 回退路径。",
+      "真实城建数据驱动（3DBAG 98 栋建筑、阿姆斯特丹树木名录 43 棵树、OSM 桥渠）结合 streetSimulation/gridHit 车道防碰撞仿真，支持阿姆斯特丹、上海、新加坡等城市及四季/国王节/冰封运河等天气事件切换。",
+      "交互完备度高，覆盖鼠标拖拽旋转、滚轮与双指捏合缩放、键盘方向键/Home/+/- 快捷键以及 Cinematic/Bridge view/Along the quay/Bird's-eye 等机位平滑插值。"
+    ],
+    "issues": [
+      "首次加载完成 1,200ms 后自动弹出「Pocket City and Pocket Nature」模态框（pc-skill-shown），遮挡初始城市景观；且弹窗内 portofino-preview.webp 与 sapa-preview.webp 在本地 404 裂图。",
+      "内含 /api/subscribe 软性邮箱门槛（skill-gate）及外部 /_vercel/insights/script.js、Google Fonts 依赖；回退渲染路径使用 new Function 构造器（静态分析触发 hasEval: true），且存在 10 处 innerHTML 使用。",
+      "旋转镜头时 stamps 缓存失效并需重新执行 compileInk() 正则解析 XML 风格路径标记，导致交互期间 CPU 栅格开销偏高（实测 43 FPS），且全站未集成 Web Audio 环境音效（hasAudioApi 为 false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测运行在 43 FPS，pixelDiffPct 为 19.8%，nonBlankPct 达 100%，无 pageError；但存在 1 条控制台 404 报错与 2 条本地静态资源 404（/games/pocket-city/skill/portofino-preview.webp 与 sapa-preview.webp）。",
+    "visualAndHud": "01_initial.png 与 02_active.png 展现极高水准的出版级街道图鉴美学：左侧米纸质感控制栏清晰列出「Amsterdam · Reguliersgracht × Keizersgracht」经纬度、春夏秋冬筹码、特殊场景下拉框与手绘 SVG 地图图例（Buildings/Registered trees/Bridges/Canals），右侧画布配有指南针、20 m 比例尺与 101% 缩放器。美中不足是中央被自动弹出的 Skill 介绍弹窗占据大半画面，且弹窗顶部两张示范卡片显示为破损图片占位。",
+    "gameplayAndFeel": "作为 3D 街角微缩漫游与创意图鉴工具，旋转观察运河建筑立面、点击图例飞掠聚焦（focusCameras）及切换四季雪景/冰封运河的探索体验极富治愈感；若首次进入不强制弹窗遮挡且加上微风流水环境音，沉浸度会更上一层楼。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "取消首次加载 1.2 秒后自动弹出 #skill 模态框的逻辑，改为由用户主动点击「Get the skill」或左下角入口打开，让首屏直接展示完整城市景观。",
+      "补齐或内联 skill/portofino-preview.webp 与 sapa-preview.webp 资源，修复模态框内的 404 裂图。"
+    ],
+    "midTermP1": [
+      "优化 compileInk() 几何管线：让各图元生成器直接输出结构化 Path2D/指令数组而非先拼接 XML 字符串再正则解析，降低相机旋转时的 CPU 占用以冲击 60 FPS。",
+      "加入温和的城市白噪音与季节环境音（如雨雪声、运河水波与自行车铃声）并接入静音开关。"
+    ],
+    "longTermP2": [
+      "将 Colorfigures 等距矢量引擎与 OSM/3DBAG 数据解析器解耦为独立前端服务或离线 CLI，实现输入任意经纬度即可在浏览器端实时生成可旋转手绘街角。"
+    ]
+  }
+}

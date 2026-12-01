@@ -1,0 +1,164 @@
+=== CODE DIGEST: blackburn-type-d ===
+Files: 11 | Total Bytes: 66884125 (65316.5 KB) | Lines: 4751 | Minified: true
+Engines: Three.js (186), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=111, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (5937.9KB), assets/history/blackburn-blender.jpg (5937.9KB), assets/history/cockpit-2013.jpg (5937.9KB), assets/history/display-2018.jpg (5937.9KB), assets/history/hangar-2023.jpg (5937.9KB), assets/history/old-warden-2018.jpg (5937.9KB), Blackburn_Type_D_cockpit.JPG (5937.9KB), cockpit-2013.jpg (5937.9KB), display-2018.jpg (5937.9KB), hangar-2023.jpg (5937.9KB), old-warden-2018.jpg (5937.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4514 readable lines]
+--- [index.html <script #3>] (4316 lines, skipped 16 minified lines) ---
+2:  * @license
+3:  * Copyright 2010-2026 Three.js Authors
+4:  * SPDX-License-Identifier: MIT
+6: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+7: }`,pM=`void main() {
+8: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+10:  * @license
+11:  * Copyright 2010-2026 Three.js Authors
+12:  * SPDX-License-Identifier: MIT
+14: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+15: #endif`,WM=`#ifdef USE_ALPHAHASH
+16: 	const float ALPHA_HASH_SCALE = 0.05;
+17: 	float hash2D( vec2 value ) {
+18: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+19: 	}
+20: 	float hash3D( vec3 value ) {
+21: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+22: 	}
+23: 	float getAlphaHashThreshold( vec3 position ) {
+24: 		float maxDeriv = max(
+25: 			length( dFdx( position.xyz ) ),
+26: 			length( dFdy( position.xyz ) )
+27: 		);
+28: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+29: 		vec2 pixScales = vec2(
+30: 			exp2( floor( log2( pixScale ) ) ),
+31: 			exp2( ceil( log2( pixScale ) ) )
+32: 		);
+33: 		vec2 alpha = vec2(
+34: 			hash3D( floor( pixScales.x * position.xyz ) ),
+35: 			hash3D( floor( pixScales.y * position.xyz ) )
+36: 		);
+37: 		float lerpFactor = fract( log2( pixScale ) );
+38: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+39: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+40: 		vec3 cases = vec3(
+41: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+42: 			( x - 0.5 * a ) / ( 1.0 - a ),
+43: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+44: 		);
+45: 		float threshold = ( x < ( 1.0 - a ) )
+46: 			? ( ( x < a ) ? cases.x : cases.y )
+47: 			: cases.z;
+48: 		return clamp( threshold , 1.0e-6, 1.0 );
+49: 	}
+50: #endif`,XM=`#ifdef USE_ALPHAMAP
+51: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+52: #endif`,qM=`#ifdef USE_ALPHAMAP
+53: 	uniform sampler2D alphaMap;
+54: #endif`,YM=`#ifdef USE_ALPHATEST
+55: 	#ifdef ALPHA_TO_COVERAGE
+56: 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+57: 	if ( diffuseColor.a == 0.0 ) discard;
+58: 	#else
+59: 	if ( diffuseColor.a < alphaTest ) discard;
+60: 	#endif
+61: #endif`,ZM=`#ifdef USE_ALPHATEST
+62: 	uniform float alphaTest;
+63: #endif`,KM=`#ifdef USE_AOMAP
+64: 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+65: 	reflectedLight.indirectDiffuse *= ambientOcclusion;
+66: 	#if defined( USE_CLEARCOAT ) 
+67: 		clearcoatSpecularIndirect *= ambientOcclusion;
+68: 	#endif
+[Slice lines 1895..1960 of 4514 readable lines]
+1899: 			vec2 shadowMapSize;
+1900: 		};
+1901: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1902: 	#endif
+1903: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1904: 		#if defined( SHADOWMAP_TYPE_PCF )
+1905: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1906: 		#else
+1907: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1908: 		#endif
+1909: 		struct SpotLightShadow {
+1910: 			float shadowIntensity;
+1911: 			float shadowBias;
+1912: 			float shadowNormalBias;
+1913: 			float shadowRadius;
+1914: 			vec2 shadowMapSize;
+1915: 		};
+1916: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1917: 	#endif
+1918: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1919: 		#if defined( SHADOWMAP_TYPE_PCF )
+1920: 			uniform samplerCubeShadow pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1921: 		#elif defined( SHADOWMAP_TYPE_BASIC )
+1922: 			uniform samplerCube pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1923: 		#endif
+1924: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1925: 		struct PointLightShadow {
+1926: 			float shadowIntensity;
+1927: 			float shadowBias;
+1928: 			float shadowNormalBias;
+1929: 			float shadowRadius;
+1930: 			vec2 shadowMapSize;
+1931: 			float shadowCameraNear;
+1932: 			float shadowCameraFar;
+1933: 		};
+1934: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+1935: 	#endif
+1936: 	#if defined( SHADOWMAP_TYPE_PCF )
+1937: 		float interleavedGradientNoise( vec2 position ) {
+1938: 			return fract( 52.9829189 * fract( dot( position, vec2( 0.06711056, 0.00583715 ) ) ) );
+1939: 		}
+1940: 		vec2 vogelDiskSample( int sampleIndex, int samplesCount, float phi ) {
+1941: 			const float goldenAngle = 2.399963229728653;
+1942: 			float r = sqrt( ( float( sampleIndex ) + 0.5 ) / float( samplesCount ) );
+1943: 			float theta = float( sampleIndex ) * goldenAngle + phi;
+1944: 			return vec2( cos( theta ), sin( theta ) ) * r;
+1945: 		}
+1946: 	#endif
+1947: 	#if defined( SHADOWMAP_TYPE_PCF )
+1948: 		float getShadow( sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1949: 			float shadow = 1.0;
+1950: 			shadowCoord.xyz /= shadowCoord.w;
+1951: 			shadowCoord.z += shadowBias;
+1952: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1953: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1954: 			if ( frustumTest ) {
+1955: 				vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1956: 				float radius = shadowRadius * texelSize.x;
+1957: 				float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+1958: 				shadow = (
+1959: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +
+1960: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +
+1961: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 5, phi ) * radius, shadowCoord.z ) ) +
+1962: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 5, phi ) * radius, shadowCoord.z ) ) +
+1963: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )
+[Slice lines 4449..4514 of 4514 readable lines]
+148: 1) Neither the Font Software nor any of its individual components,
+149: in Original or Modified Versions, may be sold by itself.
+150: 
+151: 2) Original or Modified Versions of the Font Software may be bundled,
+152: redistributed and/or sold with any software, provided that each copy
+153: contains the above copyright notice and this license. These can be
+154: included either as stand-alone text files, human-readable headers or
+155: in the appropriate machine-readable metadata fields within text or
+156: binary files as long as those fields can be easily viewed by the user.
+157: 
+158: 3) No Modified Version of the Font Software may use the Reserved Font
+159: Name(s) unless explicit written permission is granted by the corresponding
+160: Copyright Holder. This restriction only applies to the primary font name as
+161: presented to the users.
+162: 
+163: 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+164: Software shall not be used to promote, endorse or advertise any
+165: Modified Version, except to acknowledge the contribution(s) of the
+166: Copyright Holder(s) and the Author(s) or with their explicit written
+167: permission.
+168: 
+169: 5) The Font Software, modified or unmodified, in part or in whole,
+170: must be distributed entirely u
+... [digest truncated at 8.2 KB]

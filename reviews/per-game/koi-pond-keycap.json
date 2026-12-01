@@ -1,0 +1,44 @@
+{
+  "slug": "koi-pond-keycap",
+  "title": "Koi Pond Keycap",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": ["Blender Python", "Cycles", "MP4 Video"],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 5.0,
+    "codeQuality": 5.5,
+    "overall": 5.0
+  },
+  "oneLineVerdict": "纯Python驱动Blender Cycles离线渲染的树脂键帽短片项目，非Web运行时且本地镜像缺失核心脚本。",
+  "codeReview": {
+    "architecture": "本地镜像处于`source_only_unbuilt`状态，共4个文件（`README.md`、`audio/CREDITS.md`、`.gitignore`及10.87MB的`out/deep_sea_keycap_preview.mp4`），无任何HTML/JS/WebGL入口文件，代码行数统计为0。据`README.md`说明，原项目采用Blender 5.2 + Cycles全程序化Python管线（`common.py`、`sim.py`、`keyboard.py`、`keycap.py`、`koi.py`、`pond.py`、`lighting.py`、`shots.py`、`render_film.py`、`post.py`、`sound.py`），在离线CPU环境耗时约13小时渲染出45秒1080p30成片。",
+    "strengths": [
+      "`README.md`模块划分与物理/渲染思路清晰，记录了树脂腔体折射、水面晃动模态与闭合时间函数模拟等实现设计",
+      "`audio/CREDITS.md`版权归属标注规范，完整保留了CC0与CC-BY音效音乐来源"
+    ],
+    "issues": [
+      "作品本质为Blender离线影视渲染工程而非HTML5/WebGL浏览器交互项目，缺少`index.html`及任何浏览器可运行构建产物",
+      "当前工作区镜像不完整，既未同步`README.md`中描述的`src/*.py`程序化建模脚本，也缺少主片`out/koi_keycap.mp4`，仅存附加版预览视频`out/deep_sea_keycap_preview.mp4`"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为`source_only_unbuilt`，FPS为0、`pixelDiffPct`为0、`isBlank`为true，无运行时报错或截图。",
+    "visualAndHud": "无浏览器实测截图（`screenshots`为空），不存在Web HUD界面或Canvas输出。",
+    "gameplayAndFeel": "由于缺少Web运行载体与交互控制层，无法在浏览器中评估帧率稳定性、键帽按压交互手感或镜头浏览体验，仅能视为离线预渲染短片资产。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全仓库镜像或至少在根目录提供内嵌`<video>`播放器的轻量`index.html`展示页，使浏览器访问可直接播放`out/deep_sea_keycap_preview.mp4`与主片",
+      "若需纳入源码代码评审，需重新拉取原仓库`src/*.py`核心程序化建模与模拟脚本"
+    ],
+    "midTermP1": [
+      "使用Three.js或WebGPU移植键帽透明折射材质、水面涟漪高度场与锦鲤游动路径，实现浏览器端可点击按压的实时交互版"
+    ],
+    "longTermP2": [
+      "结合Web Audio合成机械轴体“Thock”触发音效与水波物理反馈，打造支持自定义键帽配色的在线客制化预览工具"
+    ]
+  }
+}

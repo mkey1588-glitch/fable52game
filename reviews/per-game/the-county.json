@@ -1,0 +1,52 @@
+{
+  "slug": "the-county",
+  "title": "The County",
+  "categories": [
+    "策略",
+    "农场模拟"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "地下生长机制与缅因州农场氛围独树一帜，气象着色器与排版质感属本批标杆。",
+  "codeReview": {
+    "architecture": "多文件工程共 12 个文件、3,309,635 字节（约 3.23 MB）、7,182 行（已压缩混淆）。代码模块划分极有章法，拆分出 Three.js 核心（assets/three-CyZQL-Dj.js 563.1 KB）、天气与自然环境模拟（assets/weather-DZEkhp15.js 867.3 KB）、主游戏逻辑（assets/index-BqkGQRiY.js 1.38 MB）、通用组件（kit-iUURzo8w.js 15.1 KB）及 4 套自托管展示字体（League Gothic、Caslon Text 常规/斜体、Big Shoulders Stencil）与胶片颗粒纹理。着色器内置 ihash/vnoise/fbm 噪声与 uSway、uWindDir、uWindAt、uGust、uNight、uSnow 等动态气象 uniform，接入 Web Audio 音景与 localStorage 存档。",
+    "strengths": [
+      "美术、着色器与跨平台工程规范高度成熟：全代码包含高达 82 处 dispose 清理、DPR 钳位（hasDprClamp: true）、visibilitychange 自动暂停、触控兼容、安全区（viewport-fit=cover）及 prefers-reduced-motion 无障碍动画降级支持。",
+      "加载体验与分包设计讲究：首屏渐进式加载提示（Laying out the land / Mixing the light）配合 modulepreload 与字体预加载，消除文字闪烁并自然过渡至 3D 农庄实景。"
+    ],
+    "issues": [
+      "缺乏便捷的全局静音开关：静态分析显示 hasMuteToggle 为 false，玩家在桌面或移动端无法通过快捷键（如 M 键）一键屏蔽背景环境音。",
+      "静态检测未命中 dtClamp 与显式 resize 事件监听，且资源清单中存在 1 条未哈希旧路径 assets/img/grain.png 的非致命 404（实际运行已成功加载带哈希的 assets/grain-CYj6P9km.png）；此外高密度植被与气象渲染使无头软件环境帧率降至 39 FPS。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 Canvas 全屏稳定运行于 39 FPS，nonBlankPct 高达 99.19%；点击「PLAY」后镜头拉升并弹出县农业指导员卡片，像素变化率 pixelDiffPct 达 100%。全程 0 Console Error、0 Page Error、0 本地 404。",
+    "visualAndHud": "01_initial.png 极具电影感：暮色微光下的缅因州红谷仓（推拉门细节考究）、白色双层农舍、木柴堆、白栅栏与柔和摆动的团簇林木，氛围感堪比独立精品；02_active.png 视角拉至高空俯瞰初雪斑驳的耕地与远处森林雾霭，中央弹出仿二十世纪农业公报风格的米黄卡片（「FROM THE COUNTY AGENT: First time on the farm?」），Caslon 衬线与窄体无衬线混排及手指徽标极其考究，可读性与审美均属批次最佳。",
+    "gameplayAndFeel": "「作物长在地下，平时只能凭地上苗情、天气与试挖推测收成，直到收获日才揭晓真实产量」的核心策略设计极具悬念感；结合五年期清偿银行贷款与家庭开销的节奏压力，兼顾即时战略视角调度与农业经营模拟。快捷键（Space 暂停、1–3 倍速、I 打开年鉴）及不打断游戏进程的非侵入式提示系统对桌面和触控玩家都很友好。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在顶部/角落 HUD 及快捷键中补齐一键静音与音量调节（如绑定 M 键），改善办公室或公共场合试玩体验。",
+      "显式核查主循环 dt 上限截断与浏览器窗口 resize 缩放同步，并清理构建产物中遗留的无效旧路径 assets/img/grain.png 引用。"
+    ],
+    "midTermP1": [
+      "针对复杂风场/积雪着色器与树木几何提供「低/中/高」画质降级选项，帮助中低端核显与手机端从 39 FPS 跃升至稳定的 60 FPS。",
+      "增加中文本地化（尤其是年鉴 I 面板、土壤墒情与病虫害专业术语），进一步降低中文玩家的阅读门槛。"
+    ],
+    "longTermP2": [
+      "扩展五年通关后的深度沙盒系统，如增设更多马铃薯经济品种、农机升级折旧、农产品期货波动以及社区农场种子编号分享榜单。"
+    ]
+  }
+}

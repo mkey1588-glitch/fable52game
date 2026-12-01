@@ -1,0 +1,143 @@
+=== CODE DIGEST: er-6-terrain-explorer-a-self-driving-mars ===
+Files: 13 | Total Bytes: 940359 (918.3 KB) | Lines: 4910 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=51, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (26.8KB), apple-touch-icon.png (2.2KB), assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2 (14.4KB), assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2 (14.5KB), assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2 (15.3KB), assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2 (13.0KB), assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2 (13.1KB), assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2 (14.0KB), assets/index-7r2T8rcX.css (22.0KB), assets/index-IUeVgBPd.js (781.9KB), favicon-32.png (0.5KB), favicon.svg (0.2KB), site.webmanifest (0.6KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4606 readable lines]
+--- [index.html] (80 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+6:     <title>ER-6 Terrain Explorer — a rover that drives itself across Mars</title>
+7:     <meta
+8:       name="description"
+9:       content="An interactive engineering sheet: a six-wheel rocker-bogie rover with working suspension, a route planner, a scout rotorcraft, solar wings and a fission reactor, driving itself over Mars in your browser."
+10:     />
+11:     <meta name="theme-color" content="#ebe5d4" />
+12:     <meta name="color-scheme" content="light" />
+13:     <!-- the site's own address is filled in at build time (see vite.config.js): link previews need absolute addresses -->
+14:     <link rel="canonical" href="https://fable-rover.vercel.app/" />
+15:     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+16:     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+17:     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+18:     <link rel="manifest" href="/site.webmanifest" />
+19: 
+20:     <meta property="og:type" content="website" />
+21:     <meta property="og:site_name" content="ER-6 Terrain Explorer" />
+22:     <meta property="og:title" content="ER-6 Terrain Explorer — a rover that drives itself across Mars" />
+23:     <meta
+24:       property="og:description"
+25:       content="An interactive engineering sheet: working rocker-bogie suspension, a route planner, a scout rotorcraft, solar wings and a fission reactor. Watch it find its way over dunes, boulders and ice, or drive it yourself."
+26:     />
+27:     <meta property="og:url" content="https://fable-rover.vercel.app/" />
+28:     <meta property="og:image" content="https://fable-rover.vercel.app/og.jpg" />
+29:     <meta property="og:image:type" content="image/jpeg" />
+30:     <meta property="og:image:width" content="1200" />
+31:     <meta property="og:image:height" content="630" />
+32:     <meta property="og:image:alt" content="A six-wheel exploration rover drawn as an engineering sheet, crossing contoured Mars terrain towards a waypoint flag." />
+33:     <meta name="twitter:card" content="summary_large_image" />
+34:     <meta name="twitter:title" content="ER-6 Terrain Explorer — a rover that drives itself across Mars" />
+35:     <meta
+36:       name="twitter:description"
+37:       content="An interactive engineering sheet: working rocker-bogie suspension, a route planner, a scout rotorcraft, solar wings and a fission reactor."
+38:     />
+39:     <meta name="twitter:image" content="https://fable-rover.vercel.app/og.jpg" />
+40:     <meta name="twitter:image:alt" content="A six-wheel exploration rover drawn as an engineering sheet, crossing contoured Mars terrain towards a waypoint flag." />
+41: 
+42:     <link rel="preload" href="/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2" as="font" type="font/woff2" crossorigin />
+43:     <link rel="preload" href="/assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2" as="font" type="font/woff2" crossorigin />
+44:     <link rel="preload" href="/assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2" as="font" type="font/woff2" crossorigin />
+46:     <script type="module" crossorigin src="/assets/index-IUeVgBPd.js"></script>
+47:     <link rel="stylesheet" crossorigin href="/assets/index-7r2T8rcX.css">
+48:   </head>
+49:   <body>
+50:     <div id="loader" aria-busy="true" aria-label="Loading the ER-6 drawing">
+51:       <div class="ld-frame"></div>
+52:       <div class="ld-sheet">
+53:         <header class="ld-head">
+54:           <div class="ld-id"><small>VEHICLE ID</small><b>ER-6</b><span>TERRAIN EXPLORER</span></div>
+55:           <div class="ld-org">
+56:             <svg viewBox="0 0 64 44" aria-hidden="true">
+57:               <path d="M4 40 L26 6 L38 24 L44 15 L60 40Z" fill="currentColor" />
+58:               <path d="M26 6 L31.5 14.5 L20.6 14.5Z" fill="#e36b24" />
+59:             </svg>
+60:             <span>EXPEDITION<br />DIVISION</span>
+61:           </div>
+62:         </header>
+63:         <div class="ld-sub"><span>GENERAL ARRANGEMENT — PLOTTING SHEET 1 OF 2</span><span class="ld-clock">T+0.00 S</span></div>
+64:         <div class="ld-draw">
+65:     <svg viewBox="0 0 300 160" aria-hidden="true">
+[Slice lines 1934..1999 of 4606 readable lines]
+1856: 	uniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];
+1857: #endif
+1858: #ifdef USE_SHADOWMAP
+1859: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+1860: 		#define SUN_LIGHT_CASCADES 2
+1861: 		#if defined( SHADOWMAP_TYPE_PCF )
+1862: 			uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1863: 		#else
+1864: 			uniform sampler2D sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1865: 		#endif
+1866: 		uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1867: 		uniform vec4 sunShadowCascade[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1868: 		varying vec4 vSunShadowWorldPosition;
+1869: 		varying vec3 vSunShadowWorldNormal;
+1870: 		struct SunLightShadow {
+1871: 			float shadowIntensity;
+1872: 			float shadowBias;
+1873: 			float shadowNormalBias;
+1874: 			float shadowRadius;
+1875: 			vec2 shadowMapSize;
+1876: 		};
+1877: 		uniform SunLightShadow sunLightShadows[ NUM_SUN_LIGHT_SHADOWS ];
+1878: 	#endif
+1879: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1880: 		#if defined( SHADOWMAP_TYPE_PCF )
+1881: 			uniform sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1882: 		#else
+1883: 			uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1884: 		#endif
+1885: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+1886: 		struct DirectionalLightShadow {
+1887: 			float shadowIntensity;
+1888: 			float shadowBias;
+1889: 			float shadowNormalBias;
+1890: 			float shadowRadius;
+1891: 			vec2 shadowMapSize;
+1892: 		};
+1893: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1894: 	#endif
+1895: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1896: 		#if defined( SHADOWMAP_TYPE_PCF )
+1897: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1898: 		#else
+1899: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1900: 		#endif
+1901: 		struct SpotLightShadow {
+1902: 			float shadowIntensity;
+1903: 			float shadowBias;
+1904: 			float shadowNormalBias;
+1905: 			float shadowRadius;
+1906: 			vec2 shadowMapSize;
+1907: 		};
+1908: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1909: 	#endif
+1910: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1911: 		#if defined( SHADOWMAP_TYPE_PCF )
+1912: 			uniform samplerCubeShadow pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1913: 		#elif defined( SHADOWMAP_TYPE_BASIC )
+1914: 			uniform samplerCube pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1915: 		#endif
+1916: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1917: 		struct PointLightShadow {
+1918: 			float shadowIntensity;
+1919: 			float shadowBias;
+1920: 			float shadowNormalBias;
+[Slice lines 4541..4606 of 4606 readable lines]
+4472: sp.x += floor(sp.y) * 0.5;
+4473: float sw = max(f
+... [digest truncated at 8.2 KB]

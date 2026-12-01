@@ -1,0 +1,98 @@
+=== CODE DIGEST: exponential-a-first-person-spaceship-in-the-browser ===
+Files: 32 | Total Bytes: 49028078 (47879.0 KB) | Lines: 624 | Minified: true
+Engines: Three.js, Cannon.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=66, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.4KB), __origin__/https:/exponential.scottsun.io/2e3d8d1e-e085-47c1-9ce1-9ac7ae0835d2 (149.7KB), __origin__/https:/exponential.scottsun.io/600261b1-6b6a-42f0-955f-806818e1d431 (247.4KB), __origin__/https:/exponential.scottsun.io/ee3f9a9f-c61c-4e4d-b2ec-077e05ae286d (703.7KB), assets/boot-uEfk35b-.js (2150.5KB), assets/build.worker-HxMq95yZ.js (915.9KB), assets/index-4nQPJORZ.js (3.6KB), assets/index-CKp4prew.css (6.2KB), assets/painterAtlas.worker-BMOuams7.js (66.1KB), assets/prepare.worker-DEsjaSD9.js (19.4KB), hero.jpg (819.2KB), images/tv.jpeg (518.7KB), logo.png (121.0KB), models/owl.glb (2891.2KB), sounds/music/far-from-home.mp3 (2829.8KB), sounds/music/in-bloom.mp3 (2829.8KB), sounds/music/nocturne-lumen.mp3 (2829.8KB), sounds/music/the-emerald-ascent.mp3 (2829.8KB), sounds/music/the-hall-of-midas.mp3 (2829.8KB), sounds/view-switch.wav (577.6KB), textures/brushed-basecolor.jpg (685.3KB), textures/brushed-normal.jpg (322.8KB), textures/brushed-roughness.jpg (457.6KB), textures/copper-basecolor.jpg (597.1KB), textures/copper-normal.jpg (333.4KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 600 readable lines]
+--- [index.html] (74 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <title>Exponential</title>
+7:     <meta name="description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+8:     <meta name="robots" content="index, follow" />
+9:     <meta name="color-scheme" content="dark" />
+10:     <meta name="theme-color" content="#050302" />
+11:     <link rel="canonical" href="https://exponential.scottsun.io" />
+12:     <link rel="icon" type="image/png" href="/logo.png" />
+13:     <meta property="og:type" content="website" />
+14:     <meta property="og:site_name" content="Exponential" />
+15:     <meta property="og:url" content="https://exponential.scottsun.io" />
+16:     <meta property="og:title" content="Exponential — First-Person WebGPU Spaceship" />
+17:     <meta property="og:description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+18:     <meta property="og:image" content="https://exponential.scottsun.io/og_image.jpeg" />
+19:     <meta property="og:image:type" content="image/jpeg" />
+20:     <meta property="og:image:width" content="1200" />
+21:     <meta property="og:image:height" content="630" />
+22:     <meta property="og:image:alt" content="Inside the warm amber-lit cabin of the Exponential spaceship looking out toward a planet and starry sky" />
+23:     <meta name="twitter:card" content="summary_large_image" />
+24:     <meta name="twitter:title" content="Exponential — First-Person WebGPU Spaceship" />
+25:     <meta name="twitter:description" content="Explore a complete, photorealistic spaceship from the inside out in first-person 3D. Built with WebGPU, physically based lighting, and spatial acoustics." />
+26:     <meta name="twitter:image" content="https://exponential.scottsun.io/og_image.jpeg" />
+27:     <meta name="twitter:image:alt" content="Inside the warm amber-lit cabin of the Exponential spaceship looking out toward a planet and starry sky" />
+28:     <!-- the page's ground before anything else paints; the stylesheet is linked here, not imported from the code,
+29:          so the first paint is already styled rather than waiting for the whole module graph to download -->
+30:     <style>html,body{background:#050302;margin:0}</style>
+31:     <script type="module" crossorigin src="/assets/index-4nQPJORZ.js"></script>
+32:     <link rel="stylesheet" crossorigin href="/assets/index-CKp4prew.css">
+33:   </head>
+34:   <body>
+35:     <canvas id="view" tabindex="0"></canvas>
+36:     <div id="brand" class="wordmark"><img src="/logo.png" alt="" width="30" height="30" /><span>XPONENTIAL</span></div>
+37:     <div id="fps">-- FPS</div>
+38:     <div id="interact" hidden aria-live="polite">
+39:       <div class="keys-row"><kbd data-key="primary">E</kbd><span id="interact-action"></span></div>
+40:       <div class="keys-row choice" id="interact-choice-row"><kbd data-key="prev">←</kbd><span id="interact-choice"></span><kbd data-key="next">→</kbd></div>
+41:     </div>
+42:     <div id="veil">
+43:       <div class="veil-ui">
+44:         <h1 class="wordmark" aria-label="Exponential"><img src="/logo.png" alt="" width="64" height="64" /><span aria-hidden="true">XPONENTIAL</span></h1>
+45:         <div class="meter">
+46:           <div class="track"><s id="bar"></s></div>
+47:           <div class="readout"><p id="hint">STARTING</p><span id="pct">0%</span></div>
+48:         </div>
+49:         <p id="desktop-only" hidden>Teleportation failed. Visit the experience from desktop, Chromium browsers recommended.</p>
+50:       </div>
+51:     </div>
+52:     <div id="pause" hidden>
+53:       <div class="pause-ui">
+54:         <p class="wordmark" aria-label="Exponential"><img src="/logo.png" alt="" width="40" height="40" /><span aria-hidden="true">XPONENTIAL</span></p>
+55:         <p class="label">Paused</p>
+56:         <button id="resume" type="button">Resume</button>
+57:         <p id="pause-hint" aria-live="polite"></p>
+58:         <ul class="keys">
+59:           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
+60:           <li><kbd>Shift</kbd> Run</li>
+61:           <li><kbd>Space</kbd> Jump</li>
+62:           <li><kbd>R</kbd> Outside view</li>
+63:           <li><kbd>E</kbd> Use</li>
+64:         </ul>
+[Slice lines 252..317 of 600 readable lines]
+189: ${e.vars}
+190: 
+191: // codes
+192: ${e.codes}
+193: 
+194: void main() {
+195: 
+196: 	// flow
+197: 	${e.flow}
+198: 
+199: }
+200: `}buildCode(){let e=this.material===null?{compute:{}}:{fragment:{},vertex:{}};this.sortBindingGroups();for(let t in e){let n=`// code
+201: 
+202: `;n+=this.flowCode[t];let r=this.flowNodes[t],i=r[r.length-1];for(let e of r){let r=this.getFlowData(e),a=e.name;a&&(n.length>0&&(n+=`
+203: `),n+=`\t// flow -> ${a}\n\t`),n+=`${r.code}\n\t`,e===i&&t!==`compute`&&(n+=`// result
+204: 	`,t===`vertex`?(n+=`gl_Position = `,n+=`${this.format(r.result,i.getNodeType(this),`vec4`)};`):t===`fragment`&&(e.outputNode.isOutputStructNode||(n+=`fragColor = `,n+=`${this.format(r.result,i.getNodeType(this),this.getOutputType())};`)))}let a=e[t];if(a.extensions=this.getExtensions(t),a.uniforms=this.getUniforms(t),a.attributes=this.getAttributes(t),a.varyings=this.getVaryings(t),a.vars=this.getVars(t,!0),a.structs=this.getStructs(t),a.codes=this.getCodes(t),a.transforms=this.getTransforms(t),a.flow=n,t===`vertex`){let e=this.renderer.backend.extensions;this.object.isBatchedMesh&&e.has(`WEBGL_multi_draw`)===!1&&(a.uniforms+=`
+205: uniform uint nodeUniformDrawId;
+207: `),r=[],i=Math.max(t-6,0),a=Math.min(t+6,n.length);for(let e=i;e<a;e++){let i=e+1;r.push(`${i===t?`>`:` `} ${i}: ${n[e]}`)}return r.join(`
+208: `)}_getShaderErrors(e,t,n){let r=e.getShaderParameter(t,e.COMPILE_STATUS),i=(e.getShaderInfoLog(t)||``).trim();if(r&&i===``)return``;let a=/ERROR: 0:(\d+)/.exec(i);if(a){let r=parseInt(a[1]);return n.toUpperCase()+`
+209: 
+210: `+i+`
+211: 
+212: `+this._handleSource(e.getShaderSource(t),r)}return i}_logProgramError(e,t,n){if(this.renderer.debug.checkShaderErrors){let r=this.gl,i=(r.getProgramInfoLog(e)||``).trim();if(r.getProgramParameter(e,r.LINK_STATUS)===!1){if(typeof this.renderer.debug.onShaderError==`function`)this.renderer.debug.onShaderError(r,e,n,t);else{let a=this._getShaderErrors(r,n,`vertex`),o=this._getS
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,54 @@
+{
+  "slug": "pirate-ship",
+  "title": "Pirate Ship",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "WebSocket"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.0,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "实为模型评测画廊主站，内嵌海盗船纯代码WebGL场景技术密度极高。",
+  "codeReview": {
+    "architecture": "工程规模庞大（58个文件、43.6MB、138,186行未压缩代码）。入口index.html与app.js实为@notjazii的\"Model Tests\"49款AI作品展示站，tests/子目录内完整包含两个纯代码生成的海盗船3D场景：fable-5-2-xhigh-pirate-ship-sunset/index.html(686.4KB)与opus-next-pirate-ship-sunset/index.html。主站app.js以Canvas 2D实现等轴测方块波浪交互(heightAt/toGrid)并用IntersectionObserver按视口启停内嵌iframe；海盗船子页面内置全套Three.js与自定义GLSL，实现2048x2048阴影、水面反射RT、程序化岛屿(Yv)、顶点振翅海鸥(wingRot)与跳跃海豚(spine)及动态分辨率缩放。",
+    "strengths": [
+      "内嵌海盗船场景零外部3D模型依赖，程序化Loft船体/帆索、海浪浮沉、海鸥海豚与炮击(d.fire)表现惊艳",
+      "内建真实GPU基准测试与帧率自适应降级机制(渲染tier切换与0.55~1.0分辨率缩放)，并处理了DPR限制",
+      "主站app.js设计精良，支持明暗主题切换、模型/标签过滤与触控Tap-to-play防误触遮罩"
+    ],
+    "issues": [
+      "目录入口URL直接指向画廊首页而非tests/fable-5-2-xhigh-pirate-ship-sunset/index.html，导致评测首页错位",
+      "app.js的IntersectionObserver在快速滚动离开视口时将iframe.src置为about:blank，引发多达30条net::ERR_ABORTED网络中止告警",
+      "主站依赖外部workers.dev WebSocket在线人数统计与Google Fonts，且整体未发现Web Audio音效(hasAudioApi=false)及资源dispose清理(disposeCount=0)"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地61 FPS流畅运行，0 console/page error，pixelDiffPct达62.64%；但local404s记录了30个tests/*嵌套iframe的net::ERR_ABORTED（系滚动卸载iframe触发）。主站与海盗船子页本地文件均完整可运行。",
+    "visualAndHud": "01_initial.png呈现暖米白编辑风\"Model Tests\"首页与右侧可悬停抬升、点击起波的等轴测方块阵列，统计栏清晰；02_active.png展示了模型跑马灯与整齐的测试卡片网格。但默认截图未直接进入内嵌的海盗船落日3D画布。",
+    "gameplayAndFeel": "首页等轴测方块波浪交互灵敏且具备明暗主题与筛选体验；深入打开tests/fable-5-2-xhigh-pirate-ship-sunset/index.html后可拖拽环绕海盗船、滚轮缩放并用空格键发射舰炮，具备良好的3D场景互动感，唯缺少海浪与炮声效。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将收录入口或默认跳转直接指向tests/fable-5-2-xhigh-pirate-ship-sunset/index.html，避免评测与用户误停留在画廊索引页",
+      "在app.js的IntersectionObserver中增加防抖/延迟卸载，避免快速滚动时频繁触发iframe加载中止ERR_ABORTED"
+    ],
+    "midTermP1": [
+      "为海盗船场景接入Web Audio程序化海浪、风帆鼓动与火炮轰鸣音效，并补充deltaTime钳位与切屏暂停",
+      "为主站WebSocket失败提供静默降级或隐藏离线红点提示，减少离线控制台噪声"
+    ],
+    "longTermP2": [
+      "在Model Tests平台内建立统一的帧率/性能HUD对比面板，方便横向直观比较不同模型生成同一Pirate Ship提示词的渲染开销"
+    ]
+  }
+}

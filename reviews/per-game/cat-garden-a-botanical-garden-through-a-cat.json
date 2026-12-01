@@ -1,0 +1,55 @@
+{
+  "slug": "cat-garden-a-botanical-garden-through-a-cat",
+  "title": "Cat Garden: a botanical garden through a cat's eyes",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "C++",
+    "Objective-C++",
+    "Metal",
+    "Python",
+    "NumPy",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "自研 Metal 路径追踪与 NumPy 拟音的猫眼植物园短片源码，硬核但未构建。",
+  "codeReview": {
+    "architecture": "仓库共 32 个文件（约 2.59 MB），核心为面向上机离线渲染的 C++/Objective-C++ 与 Metal 计算管线。src/render.metal（1,020 行）未调用 Metal 硬件光追库，而是手写基于 CPU binned SAH 构建的双层 BVH 与 Möller–Trumbore 栈遍历，支持约 3.95 亿实例化三角形、Kronecker 低差异 16 spp 采样、高度剪切风场 swayK、植物三瓣透射及温室单次散射雾；src/cat.h（466 行）以 240 Hz 模拟猫眼 POV（PCHIP 样条轨迹、步长驱动步态微颤、二阶弹簧眼动追踪 GazeK 及联动景深）；src/main.mm（316 行）以 GCD 并行执行泛光、色差、眨眼遮罩（PP.blink）与 ACES 色调映射；src/audio.py 与 src/assemble.py 基于事件时间轴合成 5 种地面脚步、7 种鸟鸣及多普勒虫鸣，并执行 8 邻域去噪 despeckle()。",
+    "strengths": [
+      "生物力学级第一视角模拟细腻，通过低机位（10–23 cm）、椭圆光圈散景及弹簧凝视跟踪真实区分“猫眼”与“人蹲姿”",
+      "全流程零外部贴图/模型/音频素材，并以累积缓冲 Alpha 通道样本数校验自动重渲残缺帧，附带 qc_report.txt 与 audio_report.txt 质检闭环"
+    ],
+    "issues": [
+      "属于 source_only_unbuilt 原生项目，强依赖 macOS Apple Silicon、Metal 与 ffmpeg，无法直接在浏览器中运行或交互",
+      "贴地穿行草丛导致光线频繁掠射大量草叶，README 实测 M4 Max 全片渲染耗时达 183.9 分钟；16 spp 浅景深前景易出现帧间沸腾噪点，且 audio_report.txt 显示被仙人掌刺痛的“mrrp”声（+1.3 dB）容易被环境音掩蔽"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 source_only_unbuilt，未提供 Web 构建产物与浏览器可执行入口（fps 为 0，isBlank 为 true，无运行报错或 404）。",
+    "visualAndHud": "因属离线原生源码仓库，playtest_screenshots 目录无 01_initial.png 与 02_active.png 实测截图；从源码及 README 架构可知全片为 1920x1080 @ 30fps 无 UI 遮罩的 110 秒纯摄影机一镜到底画面，包含真实眨眼暗角与镜头起雾效果。",
+    "gameplayAndFeel": "在浏览器端尚不可玩或观看实时交互版本；按源码设计，其核心体验在于连续 110 秒跟随猫的嗅探、扑蝶、饮水惊跳与跃墙晒太阳的沉浸式 POV 叙事节奏。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "构建轻量级 Web 展示壳或 WebGPU/Three.js 降采样实时漫游版本，使该作品可在浏览器中直接预览或交互",
+      "优化音频混音增益配置，提升如仙人掌刺痛叫声等关键叙事音效相对于风声与草叶沙沙声的信噪比"
+    ],
+    "midTermP1": [
+      "引入时域降噪（如 SVGF 或历史帧重投影），消除 16 spp 下浅景深前景蒲公英与枯叶的帧间噪点闪烁",
+      "增加猫身体经过草丛时的局部物理拨草与动态阴影可见性，强化第一视角在场感"
+    ],
+    "longTermP2": [
+      "将 src/cat.h 的多模态动物视听感知与凝视弹簧系统抽离为通用第一视角摄像机插件",
+      "探索将简化版路径追踪管线移植至浏览器 WebGPU 计算着色器，实现交互式植物园探险"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "one-sweep",
+  "title": "One Sweep",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Python",
+    "NumPy",
+    "SciPy",
+    "SoundFile"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 5.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "本地镜像缺失 index.html 与 src 核心代码导致实测 404 报错无法运行，仅留存音频 DSP 管线与契约文档。",
+  "codeReview": {
+    "architecture": "本地实际仅镜像了 34 个文件（1,929,741 字节、3,482 行），包含项目契约 CONTRACT.md（21 KB）、README.md、docs/ 下 8 张分镜静帧 JPG，以及完整的 Python 音频制作子系统 audio/（含 audio/render.py 1,121 行、dsp.py 402 行、sfx.py、sweep_sfx.py、cues_live.json 与 dump_cues.mjs）。然而，原仓库的网页前端入口 index.html、全部 Three.js r170 场景脚本 src/*.js、vendor/ 依赖与 js 质检渲染脚本均未被镜像到本地 games/one-sweep/ 目录。从可读的 audio/render.py 与 CONTRACT.md 可见，原设计规划了 31 个镜头（78.2 秒、24 fps）的多渲染目标（MRT）赛璐璐/Kuwahara 水粉/墨线后处理管线，音频端通过正则解析 src/shots.js 并读取 audio/cues_live.json 中的打击声像与距离参数，以 48 kHz 双精度浮点 DSP 合成 C 小调交响与音效。",
+    "strengths": [
+      "已镜像的音频工程水准颇高：audio/lib/dsp.py 与 audio/render.py 实现了确定性种子采样、基于镜头机位点积计算的声像定位（pan/dist/front）及音画帧对齐（fq），可精准响应 live impacts 节拍。",
+      "CONTRACT.md 展示了清晰的多 Agent 协作规范：明确规定文件所有权、世界状态连续性规则、BVH 穿模检测（tools/qa.mjs）与脚底防滑检测（tools/feet.mjs）标准。"
+    ],
+    "issues": [
+      "严重镜像残缺阻断运行：本地缺少 index.html、src/*.js 与 vendor/，导致 Chrome 访问 /games/one-sweep/ 直接返回 HTTP 404（“File not found in game 'one-sweep': index.html”）；batch_36.json 自动遥测因 404 错误页非全白而误标为 playable_with_warnings（63 FPS），但实际上像素变化率 pixelDiffPct=0%，完全无法观影或交互。",
+      "audio/render.py 在执行时会直接读取缺失的 ../src/shots.js，因此在当前残缺目录结构下连音频渲染脚本也无法直接跑通，且 CC0 管弦乐采样需另行通过 fetch_samples.py 下载。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "虽然 batch_36.json 记录 localRunStatus 为 playable_with_warnings、FPS=63，但结合 local404s（/games/one-sweep/ 状态 404）、pixelDiffPct=0% 及实测截图核验，本地环境因缺失 index.html 而处于完全不可运行报错状态。",
+    "visualAndHud": "01_initial.png 与 02_active.png 两张实测截图均显示纯白背景左上角一行等宽报错文本“File not found in game 'one-sweep': index.html”，无任何 3D 画面或播放器 HUD（仅仓库 docs/*.jpg 中留存原项目渲染静帧可供参考项目原貌）。",
+    "gameplayAndFeel": "由于核心 WebGL2 渲染端未随库镜像，本地完全无法体验 78 秒水豚清洁工对决外星领主的实时漫游/播控与时间轴拖拽功能，实测可玩性与观影体验受阻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即从上游仓库 anstapnever/one-sweep 补全抓取缺失的 index.html、src/、vendor/ 及 tools/ 目录，彻底消除 /games/one-sweep/ 的 404 阻塞。",
+      "修复本地试玩评测管道的误判逻辑：当入口返回 HTTP 404 或出现“File not found”提示文本时，禁止将其标记为 playable_with_warnings。"
+    ],
+    "midTermP1": [
+      "为已下载的 audio/ 管线预先打包轻量级生成的 out/soundtrack.wav 或 Web Audio 回退音轨，让网页端无需额外配置 Python 环境即可音画同步播放。",
+      "在 WORKBENCH 播放器中补充画质降档开关（关闭 Kuwahara 油画滤镜或降低阴影贴图精度），确保中端核显也能流畅播放。"
+    ],
+    "longTermP2": [
+      "将 CONTRACT.md 定义的 BVH 穿模与滑步自动化 QA 流程（qa.mjs/feet.mjs）沉淀为通用 WebGL 短片 CI 质检工具链。"
+    ]
+  }
+}

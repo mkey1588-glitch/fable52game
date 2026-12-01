@@ -1,0 +1,56 @@
+{
+  "slug": "dead-summer-an-open-world-zombie-game",
+  "title": "DEAD SUMMER — an open-world zombie game",
+  "categories": [
+    "action",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF / 3D Assets",
+    "WebAssembly",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "模块化工程典范，程序化音效、骨骼重定向与切顶着色器兼备，61帧流畅可玩。",
+  "codeReview": {
+    "architecture": "项目未混淆且结构高度模块化（共 93 个文件、约 10.5 MB），基于 Three.js r187（Import Map）与 Meshopt WASM 解码器构建，核心源码分为 16 个清晰职责的 ES 模块：`js/main.js`（488 行主循环与自适应分辨率）、`js/world.js`（583 行建筑切顶溶解与麦田轨迹）、`js/entities.js`（333 行骨骼动画重定向与丧尸状态机）、`js/audio.js`（302 行全程序化 Web Audio 引擎）、`js/env.js`、`js/hud.js`、`js/props.js`、`js/batch.js`、`js/tex.js`、`js/weapons.js`、`js/gear.js`、`js/fx.js`、`js/ragdoll.js`、`js/subway.js`、`js/lightpool.js`、`js/logo.js`。",
+    "strengths": [
+      "极高水准的图形与角色管线：`world.js` 通过 `onBeforeCompile` 注入噪波阈值实现进屋屋顶“撕纸烧边”溶解（`mkFade`）；`entities.js` 将 CC0 驱动骨架（`Casual2_Male.gltf`）实时重定向至多套 glTF 模型并叠加夜间冷色边缘光（`addRim`）；`main.js` 串联 `UnrealBloomPass`、移轴景深（`tilt`）与昼夜滤镜，并提供集成显卡自动降档策略（`setQuality`/`applyPR`）。",
+      "零采样文件的全程序化空间音频：`audio.js` 构建 `master -> compressor -> limiter -> soft clip` 母线，维护 24 个带空间定位与距离低通的声部池，并按户外/室内/地铁实时切换程序生成的卷积混响脉冲响应（`SPACES`）。"
+    ],
+    "issues": [
+      "交互与输入覆盖面偏桌面端：静态分析显示 `hasTouchSupport=false` 且未处理触控摇杆，移动设备无法直接游玩。",
+      "主物理与丧尸移动采用可变 `dt`（仅夹断至 0.05s）而非固定物理步长（`fixedStep=false`），同时原始抓取日志曾记录 26 个非关键资源引用返回非 200（本地运行时已由 71 个救援资源补齐，实测零 404）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `playable`，帧率稳定 61 FPS，交互前后画面变化率 `pixelDiffPct` 达 100%，`nonBlankPct` 为 99.83%；全程 0 个 Console Error、0 个 Page Error、0 个本地 404，着色器异步预编译与切换极度顺滑。",
+    "visualAndHud": "实测截图 `01_initial.png` 呈现极具辨识度的斜俯视角末日美式小镇：24 小时便利店（MART - 24H）与加油站顶棚质感扎实，中央 `DEAD SUMMER` 滴血镂空标题与麦穗准星构图出众；进入游戏后的 `02_active.png` 展现了带有温暖暮光与移轴虚化的实时 3D 场景，左上角实时小地图与任务指引（`PHARMACY 50 M`）、右上角时间天数（`19:20 DAY 12`）、左下角五项生理状态条与 `BITTEN 21 H` 状态、底部 8 格装备快捷栏与右下角负重/护甲/噪音读数清晰齐全，仅左下与右下角小字在暗色路面上对比度略偏暗。",
+    "gameplayAndFeel": "游玩循环扎实且细节丰富：支持潜行/奔跑搜索物资、近战撬棍与手枪/霰弹枪/步枪切换与单发装填、头灯电池消耗与弱电闪烁、驾驶皮卡撞击丧尸并触发漂移悬架倾斜、推开铰链门以及深入地下地铁站；瞄准手感带有弹簧阻尼与转身角速度上限，战斗与探索沉浸感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "提高左下角状态标签（`BITTEN 21 H`、`WARM`）和右下角负重/噪音文字的底板对比度，优化暗夜或阴影场景下的 HUD 可读性。",
+      "补充触控设备基础适配（虚拟摇杆与瞄准/交互按键）及首次游玩时的目标引导弹窗，降低上手门槛。"
+    ],
+    "midTermP1": [
+      "将车辆碰撞与投射物判定抽离为固定时间步长（如 60 Hz `fixedStep`），避免高刷新率与低帧率设备间的物理差异。",
+      "围绕“被咬倒计时（`BITTEN 21 H`）”完善解药搜寻主线任务与可存档的营地据点机制。"
+    ],
+    "longTermP2": [
+      "利用现有的 `world.js` 分区网格与地铁多层架构，扩展更多城镇街区（医院、警局、高速公路）与动态尸潮事件。",
+      "增加武器改装台与音频/画质细粒度设置面板，进一步向完整浏览器生存 RPG 演进。"
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+=== CODE DIGEST: ramayana-the-sacred-fires ===
+Files: 13 | Total Bytes: 3844940 (3754.8 KB) | Lines: 873 | Minified: true
+Engines: WebAssembly, WebGPU, SVG
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (68.9KB), __origin__/lamps (0.1KB), Build/build.wasm (14.7KB), Build/fires15.framework.js.br (332.4KB), Build/fires15.loader.js (27.4KB), check.avif (0.3KB), end.webp (273.5KB), fonts/FacultyGlyphic-Regular.woff2 (17.5KB), fonts/InstrumentSans-Medium.woff2 (25.7KB), fonts/InstrumentSans-Regular.woff2 (25.0KB), icon.png (26.1KB), start.webp (265.7KB), stream/music-forest.m4a (2677.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+31:       function margins() {
+38:       function ratio() {
+79:         function has(given) { return { wind: given.indexOf('windArrow') >= 0 && given.indexOf('ropeArrow') >= 0 }; }
+80:         function lessons(given) {
+123:           function thanks() { form.classList.add('sent'); form.querySelector('label').textContent = 'Thank you. You are on the list.'; 
+145:         function n(x) { try { return Number(x).toLocaleString('en-IN'); } catch (e) { return String(x); } }
+146:         function low(s) { s = String(s || ''); return s.charAt(0).toLowerCase() + s.slice(1); }
+147:         function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"'
+148:         function put(el, html) { if (!el) return; el.innerHTML = html; el.hidden = !html; }
+149:         function keep() { try { window.localStorage.setItem('ramayana.diya', JSON.stringify(mine)); } catch (e) {} }
+150:         function draw() {
+186:         function ask(body) {
+192:         function read() { if (!window.fetch || Date.now() - readAt < 120000) return; readAt = Date.now(); ask().then(function (j) { if 
+193:         function send(check) {
+200:         function light() {
+217:       function tell(method, word) { if (instance) instance.SendMessage('Session', method, word); }
+218:       function show(what, title) {
+232:       function capture() {
+238:       function play() {
+246:       function fail(words, detail) {
+259:       function settle() {
+269:       function pause() {
+278:       function resume() {
+401:               function next() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 458 readable lines]
+--- [index.html <script #1>] (457 lines, skipped 0 minified lines) ---
+1: 
+2:     (function () {
+3:       // Who made it and where to follow it, for the closing words. The post offered for sharing carries the game's
+4:       // address, his handle and one tag, and names no one else (Thax, 21 Nov).
+5:       var about = { by: 'Thaxnay', handle: '@thaxnay', link: 'https://x.com/thaxnay', said: 'Thaxnay’s Ramayana, a game by @thaxnay you can play in your browser. #Ramayana' };
+6: 
+7:       var $ = function (id) { return document.getElementById(id); };
+8:       var canvas = $('game'), veil = $('veil'), fill = $('fill'), note = $('note'), root = document.documentElement;
+9:       var query = new URLSearchParams(location.search);
+10:       var testing = false;
+11:       // The page's own screens (opening, pause, closing) are left out when the test hooks are asked for, unless ?start asks for both.
+12:       var shell = !testing || query.has('start');
+13:       // A screen with tiny pixels would have the game draw four times as much for little gain:
+14:       // the picture is capped at about 2.6 million pixels (a 2K screen's worth) unless ?pixels= says otherwise.
+15:       // A phone's graphics chip is asked for less: about a million.
+16:       var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+17:       // A phone or tablet whose browser says it is a computer ("Desktop site" in Chrome on Android, which large tablets ask for
+18:       // by themselves): by its name it was given the keys' display and no touch controls, squeezed into an upright screen
+19:       // (seen in a player's video, 26 Nov 2026: "LMB", "Q", "E", "F" over the objective on a phone). So a device whose
+20:       // only pointer is a finger is taken for a phone whatever it is called. The game decides by the name too, but it
+21:       // also turns its touch controls on when the address has "touch" in it, so that word is added before it starts.
+22:       if (!phone && navigator.maxTouchPoints > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches) {
+23:         phone = true;
+24:         if (location.href.indexOf('touch') < 0) { try { history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'touch' + location.hash); } catch (e) {} }
+25:       }
+26:       var touch = phone || location.href.indexOf('touch') >= 0;          // (as the game decides it: Scripts/UI/TouchControls.cs)
+27:       if (touch) root.classList.add('touch');
+28:       var budget = Number(query.get('pixels')) || (phone ? 1000000 : 2600000);
+29:       // What the device keeps for itself at each edge (a camera notch, the bar to swipe home), as shares of the
+30:       // window: left, right, top, bottom. The game plays upright or on its side and lays its controls out clear of them.
+31:       function margins() {
+32:         var c = getComputedStyle($('keep')), w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+33:         window.safeInsets = [parseFloat(c.paddingLeft) / w || 0, parseFloat(c.paddingRight) / w || 0, parseFloat(c.paddingTop) / h || 0, parseFloat(c.paddingBottom) / h || 0];
+34:       }
+35:       margins();
+36:       window.addEventListener('resize', margins);
+37:       window.addEventListener('orientationchange', function () { setTimeout(margins, 300); });
+38:       function ratio() {
+39:         var own = window.devicePixelRatio || 1, css = Math.max(1, window.innerWidth * window.innerHeight);
+40:         return Math.min(own, Math.sqrt(budget / css));
+41:       }
+42: 
+43:       // ---- the page's screens ----
+44:       // loading: the opening screen while the game arrives.  start: it has arrived and waits for Begin.
+45:       // play: the game runs.  paused, ending: it is held under a screen.  failed: it cannot run.
+46:       var state = 'loading', instance = null, scene = null, waiting = null, locked = false;
+47:       var back = $('back');
+48:       if (back.complete) back.classList.add('in'); else back.addEventListener('load', function () { back.classList.add('in'); });
+49:       if (!shell) root.classList.add('bare');
+50:       var kept = {};
+51:       try { kept = JSON.parse(window.localStorage.getItem('ramayana.progress') || '{}') || {}; } catch (e) {}
+52:       // (anything done in the valley counts too: a relit fire, a found shrine, the opening seen. Without this a visitor
+53:       // with half the valley done was offered only "Begin", and no way to begin again.)
+54:       var returning = !!(kept.scene && (kept.scene !== 'Hub' || kept.forest || kept.flight || (kept.given && kept.given.length)));
+55:       if (returning && (!testing || query.has('start'))) {
+56:         root.dataset.scene = kept.scene;
+57:         var places = { DarkForest: 'in the dark forest', Crag: "on Jatayu's crag", Flight: 'in the flight with Jatayu' };
+58:         if (places[kept.scene]) $('left').textContent = 'You left off ' + places[kept.scene] + '.';
+59:       }
+60:       $('by').textContent = about.by;
+61:       Array.prototype.forEach.call(document.querySelectorAll('a.x'), function (a) { a.href = about.link; a.textContent = about.handle; });
+62:       $('handle').textContent = about.handle; $('handle').href = about.link;
+63:       $('follow').textContent = 'Follow ' + about.handle; $('follow').href = about.link;
+64:       // How to play: the sheet is filled as it is opened, with the controls for where he is (on foot, or on Jatayu) and
+[Slice lines 192..257 of 458 readable lines]
+192:         function read() { if (!window.fetch
+... [digest truncated at 8.2 KB]

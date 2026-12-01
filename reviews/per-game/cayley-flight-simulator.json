@@ -1,0 +1,53 @@
+{
+  "slug": "cayley-flight-simulator",
+  "title": "Cayley flight simulator",
+  "categories": [
+    "racing",
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "以40段升力线涡流与叶素螺旋桨驱动的硬核网页飞模，工程精度与物理拟真度堪称标杆。",
+  "codeReview": {
+    "architecture": "全项目35个未混淆ES模块（2.50MB、87196行含内嵌Three.js），结构极为清晰：js/fdm.js（43.8KB）实现零依赖6自由度气动解算器，包含40段马蹄涡升力线机翼（buildWing、legVel、segVel）、机翼尾流中的12段尾翼、10站叶素动量螺旋桨（buildProp）、失速分离模型（section、kappa）与镜面地面效应；js/main.js（37.5KB）以H=1/240s固定物理步长驱动；js/render.js构建线性HDR（HalfFloatType）渲染管线，支持0.42倍降分辨率光线步进体积云（rtCloud+3x3帐篷滤波合成）、双相机远景/座舱（worldCam/nearCam）与ACES色调映射；js/terrain.js实时流式拉取Terrarium高程与卫星瓦片并计算地球曲率及水面波纹；js/aircraft/*.js涵盖C172S、ASK21、Extra300、SR22等9款机型数据。",
+    "strengths": [
+      "气动物理硬核程度远超一般Web小游戏，失速根部蔓延、不利偏航与螺旋桨P-factor均由涡流与叶素积分自然涌现，且fdm.js零外部依赖可在Node下独立校验。",
+      "渲染与系统解耦优雅：双相机分离消除座舱Z-fighting，HUD支持navigator.keyboard.getLayoutMap()动态按键映射，还内置完整仪表故障注入菜单。"
+    ],
+    "issues": [
+      "高度依赖外部实时数据源（EOxCloudless影像、Mapzen Terrarium S3高程、OpenFreeMap、Open-Meteo气象与OurAirports），离线或断网环境下地形与实时天气会显著退化。",
+      "js/main.js存在7处innerHTML动态拼接，且缺少visibilitychange后台自动暂停机制；主菜单底部鸣谢<a>链接未设隔离，易导致误点跳出模拟页面。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地加载状态为playable，入口页0错误、0本地404且运行在60 FPS（pixelDiffPct=99.88%）。需客观指出的是，自动化试玩脚本在点击交互时误触了顶部/页脚的OpenFreeMap外链导致页面跳转，未能自动进入#fly飞行场景。",
+    "visualAndHud": "01_initial.png展现了极具瑞士平面设计感的极简黑底白字橙色点缀启动面板（CAYLEY大字标题、Cessna 172S 180 hp、Sion LSGS选单、时段/天气/起飞状态切换及醒目的FLY按钮）；02_active.png因脚本误点页脚attribution外链而停留在OpenFreeMap官网介绍页，未截获座舱与三维飞行画面。",
+    "gameplayAndFeel": "从源码主循环与交互设计看，模拟覆盖全键盘操纵（升降/副翼/方向舵/配平/襟翼/油门混合比/定速桨距）、自动驾驶导航耦合（Coupler、VOR/ADF/GPS）及Web Audio引擎声场，硬核模拟深度出色，但对休闲玩家门槛偏高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将启动页#credit中的外部数据鸣谢链接加上target=\"_blank\" rel=\"noopener\"或移入独立About弹窗，彻底杜绝飞行前误触跳出应用。",
+      "补充visibilitychange事件监听，在切出标签页时自动暂停1/240s积分器以防物理状态跳变。"
+    ],
+    "midTermP1": [
+      "为核心基准机场（如Sion LSGS）内置轻量离线兜底DEM与基础地表纹理包，确保断网或第三方图源限流时仍能正常起降。",
+      "将main.js中的toast与列表渲染由innerHTML改为安全的DOM节点构造。"
+    ],
+    "longTermP2": [
+      "增加新手引导航线任务（起落航线五边指引与着陆评分），降低非专业飞友的上手门槛。"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+=== CODE DIGEST: tachyon-sprint ===
+Files: 2 | Total Bytes: 30666 (29.9 KB) | Lines: 60 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.6KB), __origin__/race/v2/config.js (29.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..61 of 61 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: location.replace("../v2/" + location.search + location.hash)
+--- [__origin__/race/v2/config.js] (59 lines, skipped 1 minified lines) ---
+2: // What belongs to one deployment of the game, in one place. A teammate's own
+3: // deployment changes these four and nothing else in the page
+4: // (games/racing/SETUP.md, "Your own deployment"). The values are the owner's:
+5: // with them his page behaves exactly as before they were gathered here.
+6: //   share    the address the Share screen (game.js) and the phone card
+7: //            (index.html) give out
+8: //   count    the player counter (index.html's last script): it sends only from
+9: //            `host` (or with ?count=1), to `capture`, with `key`, the PostHog
+10: //            project's public key. With `key: ''` nothing is sent, ever.
+11: //   xHandle  who "Post on X" names after the result ('' leaves "by ..." out)
+12: //   cdn      where a release's files are served from: `tools/release.py
+13: //            --version v2` makes a release for `<cdn>v2/` (read by release.py
+14: //            from this file; the page itself does not use it)
+15: window.TACHYON_DEPLOY = {
+16:   share: 'https://satyam-fp.github.io/race/',
+17:   count: { host: 'satyam-fp.github.io', capture: 'https://us.i.posthog.com/i/v0/e/', key: 'phc_CAun9nTMtAa6B7tecRUxt2piXvP6Q3LPCddXSDDNKPJy' },
+18:   xHandle: '@_satyam_ai',
+19:   cdn: 'https://dwotvqq4zvox.cloudfront.net/',
+20:   // The leaderboards' server (`<backend>/api/v1/race`); '' shows no board and sends nothing.
+21:   api: 'https://uat4.mixar.app/api/v1/race',
+22: };
+23: 
+24: // Where the game's files come from, and what each is called there.
+25: //
+26: // `base`: '' is the page's own folder (working, and a host that serves the
+27: // folder as it is). A release for a CDN sets it to the CDN's address with a
+28: // slash at its end ('https://dxxxxxxxx.cloudfront.net/sprint/'):
+29: // `tools/release.py --base <address>` writes this file for the release.
+30: // `names`: null, or the release's list of what each file is called there
+31: // (its name with a hash of its content in it, so that it can be kept by a
+32: // browser for a year and a new release fetches only what changed).
+33: //
+34: // Everything the page fetches goes through `assetUrl`: the page's scripts
+35: // and the program (index.html), every `fetch` of a path without a host
+36: // (Bevy's reader of assets, the sounds), and the list of compressed
+37: // pictures (`src/pictures.rs`). Nothing is sent with a request that a CDN
+38: // would refuse (no credentials; `fetch` and module scripts ask with CORS,
+39: // so the CDN must answer `Access-Control-Allow-Origin`).
+40: (() => {
+41:   const config = window.TACHYON = Object.assign({ base: '', names: null }, window.TACHYON);
+42:   const plain = path => String(path).replace(/^\.\//, '');
+43:   window.assetUrl = path => {
+44:     const [file, rest = ''] = plain(path).split(/(?=[?#])/);
+45:     const named = config.names?.[file];
+46:     // A file with its hash in its name needs no question after it to be fresh.
+47:     return config.base + (named ?? file + rest);
+48:   };
+49:   const local = url => typeof url === 'string' && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(url);
+50:   const real = window.fetch;
+51:   window.fetch = function (input, init) {
+52:     if (!local(input)) return real.call(this, input, init);
+53:     const named = !!config.names?.[plain(input).split(/[?#]/)[0]];
+54:     // A named file is what its name says for ever: let the browser's keep answer.
+55:     if (named && init?.cache === 'no-cache') init = { ...init, cache: 'default' };
+56:     return real.call(this, window.assetUrl(input), init);
+57:   };
+58: })();
+59: 

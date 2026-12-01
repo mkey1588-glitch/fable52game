@@ -1,0 +1,53 @@
+{
+  "slug": "bridge-layer-a-bridge-laying-machine-you-can",
+  "title": "Bridge Layer — a bridge-laying machine you can take apart",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebAssembly",
+    "glTF / 3D Assets",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.5,
+    "codeQuality": 6.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "底层架构宏大但因核心配置 bridge-layer.json 404，本地实测完全白屏。",
+  "codeReview": {
+    "architecture": "镜像共含 150 个文件（约 64.3MB），主入口 bridgelayer-lJKJfKmJ.js（64KB）基于 Three.js WebGPU、Meshopt 解码器、SSR/景深后处理节点、18 个自然环境 .glb 及 Web Audio 管线构建，源码内包含 4,370 零件级车辆组装类 Mt、架桥运动规划器 Ht 与结构载荷计算器 Kt。",
+    "strengths": [
+      "原工程架构规格高：拆解了地形/水域着色器、桥梁动力学规划、卡车通行测试与 202 处 GPU 资源 dispose 清理，并具备 DPR 限制与后台暂停逻辑。",
+      "模型与资产管线完备：集成了 Meshopt 压缩解码与物理/环境音频支持，支持高复杂度工业数字孪生展示。"
+    ],
+    "issues": [
+      "关键启动链路阻断：bridgelayer-lJKJfKmJ.js 在构建车辆 Mt 与主 #ui 之前执行 fetch(`${Q}bridgelayer/bridge-layer.json`).then(e=>e.json())；本地镜像缺失 bridge-layer.json 及 crew_3.glb，404 返回 \"Not found\" 文本引发 SyntaxError，且未做 res.ok 校验与异常兜底，直接中断整条初始化流程。",
+      "本地运行时缺少 resize 自适应监听、帧步长钳位与全局静音按钮。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管自动化遥测将状态标记为 playable_with_warnings（帧率 62 FPS），但像素变化率仅 0.78%，控制台持续报错 404 及 SyntaxError: Unexpected token 'N', \"Not found\" is not valid JSON，3D 场景实际未能加载。",
+    "visualAndHud": "实查 01_initial.png 为整屏浅灰蓝底色（#dfe6ee）；02_active.png 除右上角出现一个“Get your digital twin”按钮外，画布区域与核心拆解/河道宽度控制 HUD 全部空白，没有任何车辆、河流或桥梁几何体渲染。",
+    "gameplayAndFeel": "由于核心数据文件 bridge-layer.json 缺失导致异步初始化静默失败，标榜的 4,370 零件拆解、26 米架桥演示与载重测试在本地完全无法体验，当前镜像实质不可玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即补全 /plm/rocket-engine/bridgelayer/bridge-layer.json 与 crew_3.glb 资产，恢复车辆、桥梁与环境加载。",
+      "在 fetch() 链路上增加 response.ok 检查与 try/catch 降级提示界面，禁止因单文件 404 导致全屏静默白屏。"
+    ],
+    "midTermP1": [
+      "补充加载进度条与资源分阶段挂载（先渲染地形与河道，再渐进加载 4,370 零件总成），改善首屏等待体验。",
+      "增加窗口 resize 监听与音频静音开关，完善基础桌面端交互控件。"
+    ],
+    "longTermP2": [
+      "将 64MB 级巨型工业零件资产按 LOD/分块按需流式加载，降低首次打开带宽压力并提升低端 GPU 兼容性。"
+    ]
+  }
+}

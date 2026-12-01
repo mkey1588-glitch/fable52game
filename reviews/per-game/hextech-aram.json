@@ -1,0 +1,45 @@
+{
+  "slug": "hextech-aram",
+  "title": "海克斯大乱斗",
+  "categories": ["动作", "MOBA", "多人对战"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": ["Web 端联机应用（源码不可达）"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "作者自托管站点返回 HTTP 503 服务不可用，无法获取源码与试玩截图，当前处于完全中断状态。",
+  "codeReview": {
+    "architecture": "根据批次元数据与代码摘要核实，该项目托管于作者个人域名 `https://lol.hanyue.io/`，抓取阶段及试玩阶段均返回 `HTTP 503`，`fileCount` 为 0，本地无任何 HTML/JS 源码与资产可供静态审计。从官方标签（`MOBA`、`Multiplayer`、`Fan-made`）及“在冰封的桥上联机大乱斗”的简介推断，其应当依赖服务端房间匹配或状态同步后端，这也是单一源站 503 即导致前端彻底不可用的典型风险点。",
+    "strengths": [
+      "产品定位明确：聚焦单路冰桥（ARAM）快节奏英雄大乱斗，契合浏览器端即开即玩的多人竞技受众需求。"
+    ],
+    "issues": [
+      "源站服务当前完全不可达（`HTTP 503`），缺乏静态资源镜像、CDN 容灾或前端离线演示降级方案。",
+      "依赖作者自托管动态服务且未公开源码仓库，一旦后端进程宕机或配额耗尽，所有玩家均无法进入游戏。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器与抓取器访问 `https://lol.hanyue.io/` 均收到 `HTTP 503`，`runtimeStatus` 为 `broken`，`fps` 为 0，画布数量为 0，无可用试玩截图。",
+    "visualAndHud": "由于目标站点返回 HTTP 503 且未生成 `01_initial.png` 与 `02_active.png` 截图，无法对其画面构图、材质表现及 HUD 可读性进行实测评估。",
+    "gameplayAndFeel": "当前版本无法启动与交互；按官方简介，本作定位桌面端键鼠操作的同人 ARAM 竞技场（未验证触屏支持）。若要提供稳定体验，首要前提是恢复联机服务可用性并补充单机人机练习模式。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "排查并恢复 `https://lol.hanyue.io/` 后端/反向代理服务（解决 HTTP 503），配置进程守护（如 PM2/systemd/容器健康检查）与错误兜底页面。",
+      "将纯前端静态资源托管至高可用 CDN（如 Cloudflare Pages / Vercel），与联机 WebSocket 后端解耦，确保前端大厅在匹配服异常时仍可打开并给出明确状态提示。"
+    ],
+    "midTermP1": [
+      "在无可用在线房间或服务器维护时提供“本地人机对抗（Bot ARAM）”降级玩法，避免用户打开即白屏或报错。",
+      "公开并规范桌面端键鼠技能施法、镜头控制与选人阶段倒计时 HUD 引导。"
+    ],
+    "longTermP2": [
+      "引入多区域房间网关与断线重连/状态快照恢复机制，提升多人同屏团战时的同步稳定性。",
+      "建立自动化拨测监控与战绩回放/观战系统，完善同人社区长线运营。"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "riftline",
+  "title": "Riftline",
+  "categories": [
+    "shooter",
+    "fps"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API",
+    "PeerJS / WebRTC"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "模块划分教科书级清晰的 Three.js 英雄射击：3 段瞬移与时间回溯机制手感爽快。",
+  "codeReview": {
+    "architecture": "工程由 16 个文件构成（总计 881.7KB / 2709 行），采用原生 ES Module 与 importmap 组织，src/ 目录下职责极度清晰：main.js 协调对局与 HUD、world.js 构建 Solace Harbor 海港竞技场与自定义天穹着色器、physics.js 负责 AABB 碰撞与 STEP_UP=0.55 台阶攀爬及射线检测、fighter.js 封装英雄 Vesper 统一仿真（本地玩家与 Bot 共享同一份物理与技能逻辑）、bots.js 实现导航图 BFS 寻路与视距战斗决策、net.js 提供 PeerJS WebRTC P2P 联机及 ?local 参数下的 BroadcastChannel 同域双开测试，另有独立的 viewmodel.js、fx.js、models.js 与纯 Web Audio 合成器 audio.js。",
+    "strengths": [
+      "代码架构与可读性极佳：Bot 与玩家共用 Fighter 类状态机（包含 0.05s 采样率、3 秒位置与血量历史队列用于 Rewind 回溯），避免人机行为与物理规则脱节。",
+      "网络与同步工程务实：RemoteFighter 具备 100ms 缓冲插值（INTERP_DELAY=100、SNAP_RATE=1/20）与角度最短路径插值；Net 类独立定时器心跳检测（1s ping、10s 超时断开）避免后台标签页停帧误判断线。",
+      "渲染参数规范：Three.js 启用 SRGBColorSpace、ACESFilmicToneMapping、PCFSoftShadowMap 及 dpr<=2 限制，并处理了 iframe 内 PointerLock 失败提示（#nolock）。"
+    ],
+    "issues": [
+      "缺少 visibilitychange 切后台自动暂停逻辑（hasVisibilityPause=false），且未提供移动端触屏支持（hasTouchSupport=false），在非桌面环境直接锁死提示。",
+      "在线模式（G.mode==='online'）的 applyHit 命中结算由攻击方客户端直接计算伤害并发送 {t:'hit', d} 给对手执行扣血，缺乏服务端/房主弹道防篡改校验。",
+      "disposeCount 仅 2 次（主要释放角色头顶 CanvasTexture 名牌），重复开局或退出返回主菜单时场景与粒子资源复用/回收不够彻底；物理采用可变 dt 钳制而无固定步长。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测极其流畅，帧率稳定 61 FPS，1280×720 画布 100% 有效渲染，点击 PLAY 进入实战后像素变化率高达 99.64%，Console Error、Page Error 与本地 404 均为 0（抓取日志中 2 个 vendor/dist/*.mjs 503 为 PeerJS 未使用的附属引文）。因包含 WebRTC P2P 联机与多媒体依赖，runtimeStatus 为 needs_backend_or_media。",
+    "visualAndHud": "01_initial.png 展示了简洁高对比度的深蓝卡片大厅：上方详尽列出 Vesper 的 4 个技能（Twin Pistols、3 充能 Shift Skip、E Rewind、Q Tick Charge），下方区分人机练习（可选 Bot 数量与 Easy/Normal/Hard 难度）与 Online Duel（房主建房/5位房间码加入），底部内嵌鼠标灵敏度与反转 Y 轴设置。02_active.png 进入海港对局后画面明快清新（蓝天白云、暖色建筑与蓝色护栏），双手对称白色科幻手枪视角立体，HUD 布局专业清晰（顶栏双方比分与 10 杀赛点、准星下方 3 格瞬移充能条、左下 150/150 分段血条、中下 1% Q 充能环、右下 35/40 弹药与 SHIFT/E 技能冷却图标）。",
+    "gameplayAndFeel": "“高频双枪中近距离输出（11m–30m 伤害衰减）+ 3 段瞬移拉扯 + E 键 3 秒回血回弹脱身 + Q 粘性炸弹”完美复刻经典快节奏英雄决斗循环。Bot 具备按难度分档的反应延迟（0.2s–0.55s）、瞄准抖动、左右横移拉扯与残血回溯意识，单人练习靶场可玩性扎实，但 1v1 对战地图和单一英雄长局后变化会略显单一。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 visibilitychange 监听在练习模式自动触发暂停，并在主循环接入固定时间步长（如 60Hz/120Hz accumulator）确保不同刷新率下跳跃高度与瞬移距离一致。",
+      "将在线模式伤害校验改为由房主或接收端基于发射起点/朝向与时间戳快照回溯复核，减少单方客户端随意上报高额 {t:'hit'} 包的作弊面。"
+    ],
+    "midTermP1": [
+      "基于现有 HERO 配置表扩展 2–3 名新英雄（例如长距离精准步枪手、护盾重装或榴弹控制型）及第 2 张立体多层竞技场地图，释放 Hero Shooter 核心潜力。",
+      "在菜单与局内补充击杀回放/死亡视角镜头切换以及音频音量独立滑块、准星样式自定义选项。"
+    ],
+    "longTermP2": [
+      "为在线联机模式补齐公共房间浏览器与轻量信令/TURN 中继兜底，解决严格企业/校园 NAT 下 PeerJS 直连失败问题，支持 2v2 或 3v3 小队模式。",
+      "增加战绩本地/云端统计与练习赛限时试炼榜（如最快 10 杀速通计时），提升竞技复玩动力。"
+    ]
+  }
+}

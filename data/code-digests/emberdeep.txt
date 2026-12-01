@@ -1,0 +1,172 @@
+=== CODE DIGEST: emberdeep ===
+Files: 27 | Total Bytes: 24852003 (24269.5 KB) | Lines: 6482 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=149, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=true, cam=true, innerHTML=13, eval=false
+File Tree (top 25): index.html (1580.1KB), music/blackhush-1.ogg (807.4KB), music/blackhush-2.ogg (786.2KB), music/bones-1.ogg (812.5KB), music/bones-2.ogg (920.7KB), music/chase-1.ogg (948.6KB), music/chase-2.ogg (896.3KB), music/cinder-1.ogg (926.4KB), music/cinder-2.ogg (875.4KB), music/elevator-1.ogg (851.4KB), music/elevator-2.ogg (873.2KB), music/forest-1.ogg (924.5KB), music/forest-2.ogg (873.5KB), music/frost-1.ogg (900.4KB), music/frost-2.ogg (932.4KB), music/glimmer-1.ogg (890.6KB), music/glimmer-2.ogg (832.8KB), music/hollow-1.ogg (783.3KB), music/hollow-2.ogg (820.8KB), music/lobby-1.ogg (917.0KB), music/lobby-2.ogg (916.7KB), music/moss-1.ogg (877.7KB), music/moss-2.ogg (812.0KB), music/rust-1.ogg (897.1KB), music/rust-2.ogg (942.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 6036 readable lines]
+--- [index.html <script #1>] (6066 lines, skipped 31 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,f8=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 
+7: 				varying vec3 vWorldDirection;
+8: 
+9: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+10: 
+11: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+12: 
+13: 				}
+14: 
+15: 				void main() {
+16: 
+17: 					vWorldDirection = transformDirection( position, modelMatrix );
+18: 
+19: 					#include <begin_vertex>
+20: 					#include <project_vertex>
+21: 
+22: 				}
+23: 			`,fragmentShader:`
+24: 
+25: 				uniform sampler2D tEquirect;
+26: 
+27: 				varying vec3 vWorldDirection;
+28: 
+29: 				#include <common>
+30: 
+31: 				void main() {
+32: 
+33: 					vec3 direction = normalize( vWorldDirection );
+34: 
+35: 					vec2 sampleUV = equirectUv( direction );
+36: 
+37: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+38: 
+39: 				}
+41: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+42: #endif`,g8=`#ifdef USE_ALPHAHASH
+43: 	const float ALPHA_HASH_SCALE = 0.05;
+44: 	float hash2D( vec2 value ) {
+45: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+46: 	}
+47: 	float hash3D( vec3 value ) {
+48: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+49: 	}
+50: 	float getAlphaHashThreshold( vec3 position ) {
+51: 		float maxDeriv = max(
+52: 			length( dFdx( position.xyz ) ),
+53: 			length( dFdy( position.xyz ) )
+54: 		);
+55: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+56: 		vec2 pixScales = vec2(
+57: 			exp2( floor( log2( pixScale ) ) ),
+58: 			exp2( ceil( log2( pixScale ) ) )
+59: 		);
+60: 		vec2 alpha = vec2(
+61: 			hash3D( floor( pixScales.x * position.xyz ) ),
+62: 			hash3D( floor( pixScales.y * position.xyz ) )
+63: 		);
+64: 		float lerpFactor = fract( log2( pixScale ) );
+65: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+66: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+67: 		vec3 cases = vec3(
+[Slice lines 2535..2600 of 6036 readable lines]
+2538: void main() {
+2539: 	vWorldDirection = transformDirection( position, modelMatrix );
+2540: 	#include <begin_vertex>
+2541: 	#include <project_vertex>
+2542: 	gl_Position.z = gl_Position.w;
+2543: }`,vk=`#ifdef ENVMAP_TYPE_CUBE
+2544: 	uniform samplerCube envMap;
+2545: #elif defined( ENVMAP_TYPE_CUBE_UV )
+2546: 	uniform sampler2D envMap;
+2547: #endif
+2548: uniform float flipEnvMap;
+2549: uniform float backgroundBlurriness;
+2550: uniform float backgroundIntensity;
+2551: uniform mat3 backgroundRotation;
+2552: varying vec3 vWorldDirection;
+2553: #include <cube_uv_reflection_fragment>
+2554: void main() {
+2555: 	#ifdef ENVMAP_TYPE_CUBE
+2556: 		vec4 texColor = textureCube( envMap, backgroundRotation * vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );
+2557: 	#elif defined( ENVMAP_TYPE_CUBE_UV )
+2558: 		vec4 texColor = textureCubeUV( envMap, backgroundRotation * vWorldDirection, backgroundBlurriness );
+2559: 	#else
+2560: 		vec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );
+2561: 	#endif
+2562: 	texColor.rgb *= backgroundIntensity;
+2563: 	gl_FragColor = texColor;
+2564: 	#include <tonemapping_fragment>
+2565: 	#include <colorspace_fragment>
+2566: }`,xk=`varying vec3 vWorldDirection;
+2567: #include <common>
+2568: void main() {
+2569: 	vWorldDirection = transformDirection( position, modelMatrix );
+2570: 	#include <begin_vertex>
+2571: 	#include <project_vertex>
+2572: 	gl_Position.z = gl_Position.w;
+2573: }`,yk=`uniform samplerCube tCube;
+2574: uniform float tFlip;
+2575: uniform float opacity;
+2576: varying vec3 vWorldDirection;
+2577: void main() {
+2578: 	vec4 texColor = textureCube( tCube, vec3( tFlip * vWorldDirection.x, vWorldDirection.yz ) );
+2579: 	gl_FragColor = texColor;
+2580: 	gl_FragColor.a *= opacity;
+2581: 	#include <tonemapping_fragment>
+2582: 	#include <colorspace_fragment>
+2583: }`,bk=`#include <common>
+2584: #include <batching_pars_vertex>
+2585: #include <uv_pars_vertex>
+2586: #include <displacementmap_pars_vertex>
+2587: #include <morphtarget_pars_vertex>
+2588: #include <skinning_pars_vertex>
+2589: #include <logdepthbuf_pars_vertex>
+2590: #include <clipping_planes_pars_vertex>
+2591: varying vec2 vHighPrecisionZW;
+2592: void main() {
+2593: 	#include <uv_vertex>
+2594: 	#include <batching_vertex>
+2595: 	#include <skinbase_vertex>
+2596: 	#include <morphinstance_vertex>
+2597: 	#ifdef USE_DISPLACEMENTMAP
+2598: 		#include <beginnormal_vertex>
+2599: 		#include <morphnormal_vertex>
+2600: 		#include <skinnormal_vertex>
+2601: 	#endif
+2602: 	#include <begin_vertex>
+[Slice lines 5971..6036 of 6036 readable lines]
+5997:       float bl=fbm3(q*50.0),scr=smoothstep(0.78,0.84,n3(vec3(q.x*260.0,q.y*22.0,q.z*260.0)));
+5998:       alb*=0.72+0.45*bl;alb=mix(alb,alb*1.5+0.03,scr*0.5*fine);mRough=0.5;
+5999:     }else if(m==4){
+6000:       float br=n3(vec3(q.x*26.0,q.y*420.0,q.z*26.0)),rust=smoothstep(0.6,0.82,fbm3(q*40.0));
+6001:       alb*=0.82+0.28*br*fine;alb=mix(alb,vec3(0.3,0.15,0.07),rust*0.5);mRough=mix(0.32,0.9,rust);mMetal=mix(0.55,0.0,rust);
+6002:     }else if(m==5){
+6003:       float st=n3(vec3(q.x*150.0,q.y*8.0,q.z*150.0));alb*=0.68+0.55*st;mRough=0.42;
+6004:     }else if(m==6){
+6005:       float gr=n3(vec3(q.x*80.0,q.y*6.0,q.z*80.0)),pl=smoothstep(0.42,0.5,abs(fract(atan(q.z,q.x)*1.9+0.5)-0.5));
+6006:       alb*=(0.7+0.36*gr)*(0.72+0.28*pl);mRough=0.78;
+6007:     }else if(m==7){mGlow=1.0;}
+6008:     else if(m==8){mRough=0.12;}
+6009:     else if(m==9){
+6010:       float sp=fbm3(q*60.0),cr=smoothstep(0.035,0.0,abs(n3(q*13.0)-0.5));
+6011:       alb*=0.72+0.45*sp;alb*=1.0-cr*0.5;mRough=0.88;
+6012:     }else if(m==10){
+6013:       float wv=n3(vec3(q.x*40.0,q.y*9.0,q.z*40.0));alb*=0.7+0.5*wv;mRough=1.0;mRim=1.0;
+6014:     }else if(m==11){mRough=0.1;mGlow=0.55;}
+6015:     mCh=m==12?0.9:(m>=13&&m<=15)?1.0:(m==8?0.5:0.0);
+6016:     diffuseColor.rgb=pow(max(alb,vec3(0.0)),vec3(2.2));
+6017:     if(m==7)diffuseColor.rgb*=0.1;
+6018:   }`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+6019:   if(mBump>0.5){ // real bump from a procedural height (metres), so pores, weave and strands catch the light without any triangles
+6020:     vec3 q=vLoc.xyz;int m=int(floor(vLoc.w+0.002));float fn=clamp(1.6-vViewPosition.z*0.45,0.0,1.0);float hh=0.0;
+6021:     if(m==12){hh=0.00012*n3(q*380.0)+mAux*0.0005*(1.0-abs(n3(vec3(q.x*70.0,q.y*330.0,q.z*70.0))*2.0-1.0));} // pores, and creases where the mesh asks for them
+6022:     else if(m==13||m==15){hh=0.0006*(n3(q*160.0)-0.5)+0.0003*fn*mWeave*sin(q.y*1500.0)*sin((q.x+q.z)*1500.0)+0.0005*mEmb;}
+6023:     else if(m==14){hh=0.00045*mHairH;}
+6024:     vec2 dh=vec2(dFdx(hh),dFdy(hh))*fn;
+6025:     vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);
+6026:     float fDet=dot(sX,R1)*faceDirection;
+6027:     vec3 pb=dh.x*R1+dh.y*R2;float pl=length(pb),pm=0.6*abs(fDet);if(p
+... [digest truncated at 8.2 KB]

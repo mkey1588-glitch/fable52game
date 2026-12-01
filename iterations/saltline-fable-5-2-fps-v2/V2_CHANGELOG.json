@@ -1,0 +1,22 @@
+{
+  "slug": "saltline-fable-5-2-fps",
+  "title": "Saltline",
+  "version": "v2",
+  "p0Completed": [
+    "Removed external Google Fonts preconnect/stylesheet links and switched to offline system display/label/mono font stacks with Chinese glyph support (0 external network requests).",
+    "Added SaltlineV2.clampDt(rawDt, 0.05) + fixed physics/spring substeps (1/120s capsule & vertical physics, 0.008s spring integration, 1/60s enemy/fx substeps), document.visibilitychange auto-pause + dt reset, and friendly pointerlockerror HUD fallback notice.",
+    "Added M key global mute shortcut and Settings mute toggle synced with Web Audio master gain and volume slider, plus fixed title SALTLINE watermark overlap with controls legend and radio subtitle block wrapping.",
+    "Added complete EN / 中文 bilingual toggle covering boot messages, main menu, difficulty & settings/controls panels, radio dialogue subtitles, relay prompts, HUD indicators, and debrief screen."
+  ],
+  "p1Completed": [
+    "Added EMP Stun Grenade tactical ability (G key / Touch EMP / Gamepad LB) with difficulty-scaled charges, throw cooldown, passive capacitor recharge, relay-cut +1 resupply, 3D parabolic projectile + blast FX/WebAudio synth, Gull aerial stun, and Hound reactive shield overload.",
+    "Added subtle HUD Relay Directional Pulse compass strip + nearest marker highlight, and Recruit / Operative / Veteran difficulty tiers with persistent per-difficulty best speedrun records in localStorage ('saltline.v2.records') and settings in 'saltline.v2.settings'."
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

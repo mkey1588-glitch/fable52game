@@ -1,0 +1,45 @@
+{
+  "slug": "reel-delve",
+  "title": "REEL DELVE ― まわる迷宮と三人の旅",
+  "categories": ["puzzle", "roguelite", "策略构筑"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "Web Audio API", "Vanilla JS"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "把老虎机转轴与三人地下城编队完美融合，纯逻辑推演架构极其扎实。",
+  "codeReview": {
+    "architecture": "5 个未混淆文件共 97,707 B（1,728 行）：纯规则模拟核心 js/rules.js（14.3KB，UMD 模块化导出 RD_RULES 供浏览器与 Node 共享，内置无副作用纯函数 resolve() 与种子伪随机数 rnd()）、纯矢量美术模块 js/art.js（15.7KB，手绘硬币/魔物/陷阱/宝箱/水晶与三职业 Q 版角色）、Web Audio 音效与步进 BGM（js/audio.js，7.0KB）及交互渲染控制器 js/game.js（57.7KB）。支援 DPR 钳位与窗口缩放。",
+    "strengths": [
+      "纯函数规则层设计堪称标杆：每次拖拽调整转轴或交换英雄站位，系统都能零副作用地调用 R.resolve(run, pos, order) 实时预演三条路线收益（金币、魔力、血量与最大连携），实现「下見（免费预演）→ 拉杆目押 → 魔力微调 → 自动踏破」的严密策略闭环。",
+      "机制协同极富深度：5 条 9 格石制卷轴构成地牢，剑士克魔物、盗贼拆陷阱开宝箱、魔导士采水晶充能魔力；楼梯图标（u/d）还会在行进途中动态交换相邻英雄轨道，B4F/B8F/B12F 关卡大门强制要求 3/4/5 连击破关，营地（camp）可永久向转轴格子种植新图标或升级属性。"
+    ],
+    "issues": [
+      "触控适配缺失（hasTouchSupport=false）：交互重度依赖鼠标拖拽/滚轮拨轴与 W/S/1–5/Space 等键盘快捷键，手机端点击微调与目押停轴手感未做针对性大按钮优化。",
+      "缺少切屏自动暂停（hasVisibilityPause=false）与固定物理步长；此外游戏内密集的日语规则说明（如魔力消耗、门扉惩罚与营地效果）对非日语玩家上手门槛较高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测帧率 61 FPS，1280×720 画布正常渲染（nonBlankPct 99.47%），触发开始后画面由标题顺利进入 B1F 迷宫实局（pixelDiffPct 71.75%），全程 0 Console Error、0 404。",
+    "visualAndHud": "01_initial.png 为暗色调地牢神殿封面，金色衬线大标题与三位特征鲜明的小英雄立于石质转轴前，焦点明确。02_active.png 展示 B1F/12 完整战局：顶部清晰罗列楼层（B1F/12）、下一道封印门预告（次の門: B4F）、5 枚连携指示灯、红心生命与金币/魔力；左侧标注剑士/盗贼/魔導士职能与 ⇅ 换位按钮；中央 5×3 石轴用红绿蓝虚线贯通路径并在图标右上角实时浮现「+1」「2連」「体力-1」「魔力+1」预测角标；右侧实时汇总面板与金色「レバーを引く（拉杆）」主按钮，信息量虽大但分区井然有序。",
+    "gameplayAndFeel": "将传统拉霸机的「目押随机感」转化为「先免费预演布局、拉杆后消耗魔力补救、过关后牌组构筑式改造转轴」的 Roguelite 策略体验，策略深度与反馈爽感兼备；美中不足是前两层教学提示全文字化，首次接触需 1–2 分钟消化规则。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全触控端适配（hasTouchSupport）：在每根卷轴上下增加显式的触控拨动箭头按钮及独立停轴热区，方便平板与手机游玩。",
+      "加入 visibilitychange 切屏暂停处理（尤其在高速目押 spin 阶段切走标签页时自动暂停旋转），并加入简体中文/英语语言切换。"
+    ],
+    "midTermP1": [
+      "为首次游玩的 B1F 提供高光引导步骤（例如高亮演示「先用魔力交换盗贼与剑士位置规避 体力-1」），降低文本阅读负担。",
+      "扩展更多遗物/饰品与特殊地形格（如双倍格、诅咒石板、Boss 特殊机制），丰富二周目构筑流派。"
+    ],
+    "longTermP2": [
+      "引入每日挑战种子（Daily Delve）与无尽深渊模式（B13F+），依托已有纯逻辑 js/rules.js 支持战绩回放与构筑分享。"
+    ]
+  }
+}

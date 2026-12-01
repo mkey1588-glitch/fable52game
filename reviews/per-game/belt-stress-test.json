@@ -1,0 +1,48 @@
+{
+  "slug": "belt-stress-test",
+  "title": "Belt Stress Test",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Claude 反爬、鉴权与 CSP 阻断，本地无法运行小行星带压测。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/FETrKoitcqxPQjbQvZd79C，无公开源代码仓库（sourceRepoUrl 为 null）。本地镜像仅包含 10 个总计 1,190,470 字节的平台外壳与防爬页面文件，staticAnalysis 报告有效游戏代码 fileCount 为 0，无法观测其声称的约 20,000 颗环绕小行星实例化渲染与动态掉帧压测算法。",
+    "strengths": [
+      "清单如实记录了 External Artifact (Gated) 标签与 blocked_antibot 状态，准确暴露了平台门控与 CSP 限制",
+      "“持续添加小行星直至设备跌破 30 FPS”的 GPU 实例化压力测试概念简洁明了，契合浏览器 3D 性能基准测试场景"
+    ],
+    "issues": [
+      "受 Cloudflare 挑战、SPA 登录门控以及 claudeusercontent.com 的 CSP frame-ancestors 策略多重限制，本地无法获取或内嵌运行任何 3D 源码",
+      "试玩期间控制台触发 404 及 CSP 违规报错，并伴随 /api/frame/7341284b-e003-4c91-9fb5-77fbbec57f33、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 等 6 项失败请求"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 blocked_antibot，实测 FPS 为 0、isBlank 为 true、像素变化率 diffPct 仅 2.39%；控制台报资源 404 与 CSP frame-ancestors 拦截错误，另有 6 条本地请求 404/ERR_ABORTED。",
+    "visualAndHud": "01_initial.png 为白底居中显示 Claude 标志与「Page not found」提示的平台拦截页，02_active.png 退化为纯文本 \"Not found\"，完全未见任何小行星带画面或实时 FPS / 岩石计数监控 HUD。",
+    "gameplayAndFeel": "由于压测脚本与 WebGL 画布均未成功加载，本地无法测试 2 万颗小行星环绕帧率、自动增量压测曲线以及相机缩放交互。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将小行星带压测源码从 Claude Artifact 迁移至独立无鉴权静态页面（如 GitHub Pages 或 Vercel）托管，绕开 frame-ancestors 与 Cloudflare 门控",
+      "清除本地缓存目录中残留的 /cdn-cgi 与 SPA 认证外壳文件"
+    ],
+    "midTermP1": [
+      "独立化后为压测工具补充实时帧率折线图、Draw Call / 三角面数统计面板以及目标帧率阈值切换（30 / 60 / 120 FPS）"
+    ],
+    "longTermP2": [
+      "扩展 InstancedMesh 与 WebGPU Compute Shader 同屏渲染对比模式，并提供一键导出设备图形基准评分报告功能"
+    ]
+  }
+}

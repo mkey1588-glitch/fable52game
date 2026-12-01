@@ -1,0 +1,53 @@
+{
+  "slug": "fall-line-downhill-mtb",
+  "title": "Fall Line: downhill MTB",
+  "categories": [
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "WebAssembly",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "Rapier物理与多音轨构建的硬核山地速降原型，本地因贴图404止步下载容错界面。",
+  "codeReview": {
+    "architecture": "镜像包包含Three.js（three.core/three.module）、Rapier WASM刚体物理、KTX2Loader（assets/real/basis/basis_transcoder.wasm）、GLTFLoader（trees.glb、rocks.glb、ferns.glb）、后台场计算Worker（fieldWorker-Dbt5vo3D.js）以及预计算大气散射EXR贴图（irradiance.exr、scattering.exr、transmittance.exr）。着色器模块backdrop-Cm9K7qz9.js实现了侵蚀山谷（bdEroded）与高山锐脊（bdAlpine）及雪线/林线混合算法；音频系统备有棘轮（freehub.ogg）、刹车（brake.ogg）、链条、鸟鸣及林火等多层OGG采样，资源释放调用达566次。",
+    "strengths": [
+      "按需分块加载与断点续传体验设计克制透明，明确告知每条赛道下载体积，并在404中断时保留已缓存部分同时提供“简易外观模式（Ride in the simple look instead）”降级入口。",
+      "结合Rapier WASM物理、大气散射LUT与多音轨拟真声场，技术选型扎实且具备DPR上限钳制、visibilityPause与无障碍选项。"
+    ],
+    "issues": [
+      "本地镜像严重不完整：assets/real/下缺少trail-col.ktx2、forest-col.ktx2、bark-spruce-col.ktx2等28个核心KTX2纹理文件，导致选择高精度模式直接触发404中止。",
+      "代码高度混淆且检出38处innerHTML操作，静态扫描亦缺少dtClamp与fixedStep标记，物理帧率稳定性需进一步核验。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为playable_with_warnings，菜单帧率63 FPS，pixelDiffPct为25.02%、nonBlankPct为100%。点击Alder Fold · Autumn后因28个.ktx2纹理请求返回404，下载流程在报错横幅处中止，未能自动触发简易模式进入实景骑行。",
+    "visualAndHud": "01_initial.png展示出专业感十足的深色选图卡片界面（FALL LINE、EARLY TEST VERSION、Fernhollow/Alder Fold/Sirocco/Ember Ridge四条赛道及季节切换与按键/无障碍按钮）；02_active.png清晰记录了404中断后的容错面板（“The download stopped... Try again / Ride in the simple look instead”），文字层级与对比度良好。",
+    "gameplayAndFeel": "由于测试脚本停留在下载错误提示框未点击简易画质回退按钮，本次本地实测未能实际体验自行车压弯、腾跃、摔车倒流（rewind）等核心速降手感；但从UI文案、多路线枢纽设计与物理/音频架构来看，原型完成度具备较高潜力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全assets/real/与assets/real/trees/、built/下的28个缺失.ktx2压缩纹理，使高画质赛道可本地完整加载。",
+      "当检测到关键资源404时增加一键自动降级或更醒目的默认回退引导，避免玩家卡在错误横幅。"
+    ],
+    "midTermP1": [
+      "为物理主循环补充显式dtClamp与固定时间步长保护，确保低帧设备下Rapier自行车悬挂与碰撞解算稳定。",
+      "审计并收敛38处innerHTML调用，替换为安全DOM更新。"
+    ],
+    "longTermP2": [
+      "在现有27条组合路线与火场/沙丘赛道基础上，加入幽灵车计时竞速与手柄震动反馈，强化速降重玩驱动力。"
+    ]
+  }
+}

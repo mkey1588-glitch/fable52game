@@ -1,0 +1,51 @@
+{
+  "slug": "fly-in-kit-a-flying-mini-game-for",
+  "title": "Fly-In Kit: a flying mini-game for a café",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Python"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零3D引擎手写列式体素城市飞行渲染器，兼具极致复古像素质感与完整商用店铺定制工具链。",
+  "codeReview": {
+    "architecture": "全项目共 28 个文件（总计约 24.39 MB，其中演示视频 `docs/demo.mp4` 占 20.73 MB），核心前端为非压缩的 `index.html`（17.5 KB）、`game.js`（80.4 KB / 1265 行）、`vox.js`（162 行）与配置 `config.json`。`game.js` 彻底绕开 WebGL/3D 引擎，通过 `renderPersp()` 实现列式高度图透视软件渲染，配合 4 级图像金字塔 LOD（`Hl`、`Cl`、`Kl`）、4 次二分查找精确墙面边界、距离雾查找表 `FOGT` 及动态云影缓冲 `SHM`，并与俯视视图 `renderTop()`、`buildCockpit()`/`drawCockpit()` 全像素仪表盘共享同一像素缓冲体系；`vox.js` 以立方体网格构建 `Vox.plane` 与带弧面文字贴图的咖啡杯 `Vox.makeCup()` 并实时计算表面法线与阳光明暗；配套 `kit.py`（373 行）提供 OpenStreetMap 街区数据烘焙、配置校验、品牌色自动衍生、多渠道 QR 码与每日兑换码生成。",
+    "strengths": [
+      "极高水准的纯 Canvas 2D 软件渲染工程：仅凭 `Uint32Array` 帧缓冲与 `Float32Array` 深度缓冲即流畅渲染布鲁克林 DUMBO 7,970 栋建筑、水面高光（`GLINT`）、屋顶品牌标牌（`makeSign()` + mipmap `withMips()`）及条幅拖拽机，且代码结构清晰可读。",
+      "产品化与可复制性极强：从 `config.json` 的三色品牌主题（自动派生 CSS 变量与体素色阶 `RAMP`）到 `kit.py` 一键替换真实商铺坐标与导出静态包，商业落地链路完整。"
+    ],
+    "issues": [
+      "完全缺失音频系统（`hasAudioApi=false`、`hasMuteToggle=false`），飞行引擎声、风噪、拾取咖啡豆与屋顶降落均无声效反馈，削弱了沉浸感与爽感。",
+      "缺少 `visibilitychange` 切屏暂停与显式 DPR 采样上限限制（`hasDprClamp=false`）；此外仓库直接包含 20.73 MB 的 `docs/demo.mp4` 导致镜像体积偏大，且 `game.js` 存在 8 处 `innerHTML` 写入（虽已配合 `esc()` 转义）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，帧率稳定在 50 FPS，`pixelDiffPct` 达 90.51%，有效画面占比 100%，全程零 Console Error、零 Page Error 且零本地 404，核心高度图与像素字体 `Geist Pixel` 均正常加载。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 视觉完成度极高：初始首页以品牌红白蓝条纹与飘浮像素云为底，中央呈现双翼飞机、咖啡豆虚线航线与热气腾腾的体素纸杯，下方清晰给出鼠标转向、点击翻滚、长按加速与空格切换视角的操作指引；进入飞行后 `02_active.png` 展示精致的 `COCKPIT` 驾驶舱内视窗，远景雾化与楼宇光影层次分明，底部三大仪表盘（左为旋转对齐航向的街区雷达图、中为随俯仰滚转联动的地平仪、右为 `NEXT 370 M` 目标距离、`ALT 153` 高度与 5 颗咖啡豆收集进度）以及左下角 `OpenStreetMap` 署名排版极其克制清晰。",
+    "gameplayAndFeel": "支持追尾（`Chase`）、座舱（`Cockpit`）、俯视地图（`Map`）三视角一键切换，兼顾鼠标、键盘（`WASD`/方向键、`Shift` 加速、`R` 翻滚）与触屏虚拟摇杆；围绕 DUMBO 真实街道收集 5 颗咖啡豆并降落店铺屋顶赢取兑换码的短局循环节奏紧凑、目标引导明确，但缺少音效烘托使加速俯冲与触地瞬间的反馈略显单薄。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "接入轻量化 Web Audio API 程序化音效模块（螺旋桨引擎随速度变调、加速气流声、拾取咖啡豆清脆提示音与屋顶成功降落和弦），并补充静音切换按钮。",
+      "在 `game.js` 中补充 `document.visibilitychange` 自动暂停与 `devicePixelRatio` 合理封顶（建议不超过 `2`），同时将 `docs/demo.mp4` 移出默认静态部署清单以大幅瘦身。"
+    ],
+    "midTermP1": [
+      "为街区飞行增加动态风速环、热气流上升柱或屋顶降落评分判定（平稳度/耗时评级），提升二周目刷榜与路线优化乐趣。",
+      "丰富街区生态细节，例如在河面添加动态船只、跨海大桥车流像素点以及昼夜/黄昏光照色盘切换。"
+    ],
+    "longTermP2": [
+      "将 `kit.py` 打包为在线零配置 SaaS 生成器，让任意咖啡馆/线下门店输入地图选点与三原色即可直接预览并导出带每日核销码的小游戏部署包。",
+      "探索多人同屏异步幽灵机（Ghost Replay）挑战，展示当日最快抵达店铺屋顶的顾客飞行轨迹。"
+    ]
+  }
+}

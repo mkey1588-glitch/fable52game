@@ -1,0 +1,54 @@
+{
+  "slug": "portals-endless-worlds",
+  "title": "Portals: Endless Worlds",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Babylon.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "多形态传送门着色器与起始大厅惊艳，但本地缺失部分动态世界脚本致跨界报 404。",
+  "codeReview": {
+    "architecture": "采用原生 ESM 模块化架构（`index.html` 通过 `<script type=\"importmap\">` 映射本地 `./vendor/three/three.module.min.js`），全库共收录 437 个文件（约 28.4 MB），其中 `src/worlds/` 下包含 388 个独立程序化 3D 世界模块，另有 `src/core/` 核心调度（`engine.js`、`portal.js`、`post.js`、`audio.js`、`quality.js`）与 `src/kit/` 生物/植被/特效工具集。`src/core/portal.js` 封装了支持圆/矩形/拱门多形状 SDF（`portalSdf`）与 6 种传送门视觉风格（`ring`、`iris`、`film`、`lens`、`corona`、`flock`）的投影重映射着色器（`uNextPV` 与 `wash()` 泛光消除），以及高达 1,363 处 `dispose` 释放调用以应对数百个世界切换时的显存回收。",
+    "strengths": [
+      "出色的无接缝传送门投影渲染设计：`portal.js` 利用下一世界的投影视图矩阵实时重映射画面并精细控制接近过渡（`uNear`、`uReveal`、`rimLeft()`），有效避免了穿门瞬间的黑屏与泛光过曝。",
+      "极度克制而完善的漫游控制面板：`index.html` 内置速度（`Pace`）、怪诞度（`Earthly–Strange`）、柔缓模式（`Gentle`）、收藏、拍照截图、画廊总览与画质档位等完整功能。"
+    ],
+    "issues": [
+      "本地镜像资源不完整（`partial_assets`）：自动化试玩在后台预加载相邻世界时触发了超过 15 处动态 `import()` 404 错误（包括 `src/worlds/uphill-to-black.js`、`wooden-sea-stage.js`、`the-toppling.js` 及 `src/parts/*.js`、`src/kit/water.js`、`src/kit/interior.js`），导致部分传送门目标世界无法打开。",
+      "静态检查缺少 `dtClamp` 与 `dprClamp` 保护，在高刷新率/高 DPR 显示器下漫游帧步长与像素填充开销缺乏上限兜底；且底层同时残留 Three.js 与 Babylon.js 标签依赖特征，体积偏大。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable_with_warnings`，起始大厅 `_antechamber` 稳定运行在 61 FPS（像素变化率 `pixelDiffPct` 为 39.24%，有效像素占比 58.18%，零 Page Error），但控制台连续出现 10 条 `world failed ... TypeError: Failed to fetch dynamically imported module` 报错与 30 条本地 404 请求，跨世界自动衔接被明显打断。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 清晰展现了起始前厅 `_antechamber` 的金辉日食意象：黑暗星空中悬浮着两轮对称旋转的金色涡旋光球与同心圆环，光束自顶倾泻而下，粒子与体积光感极佳。`02_active.png` 中底部半透明胶囊工具栏图标精致直观（包含暂停、速度条、写实-奇幻滑块、静音、跳过、柔缓模式、红心收藏、拍照、分享、世界画廊、设置与全屏），左上角还会按需展开详尽的实时渲染遥测 JSON（`triangles: 13483`、`calls: 23`、`next: \"lantern-river\"`）。",
+    "gameplayAndFeel": "定位为偏自动漫游/屏保式的“世界穿梭体验”，在起始大厅内的镜头推近与光影呼吸节奏非常舒缓治愈，交互响应迅速；但一旦触发后台预载或点击跳转至缺失模块的世界（如 `alpenglow-horn`、`uphill-to-black`），流程便会被加载失败中断，削弱了宣传中“450+ 无尽传送门连续飞行”的核心体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `engine.js` 的世界队列调度器中增加模块存在性预检或动态加载异常回退机制：当某个 `src/worlds/*.js` 或依赖 part 404 失败时，自动将其从候选池剔除并静默切换至下一个可用世界，防止穿门卡死。",
+      "补齐抓取缺失的 `src/kit/water.js`、`src/kit/interior.js` 及剩余 60 余个世界/部件模块，确保本地离线镜像也能跑通全部随机旅程。"
+    ],
+    "midTermP1": [
+      "为主循环补充 `dt` 夹断与 `Math.min(devicePixelRatio, 2)` 渲染缩放上限，保障高分屏笔记本长时间漫游的散热与帧率稳定。",
+      "将默认展开或调试用的左上角 JSON 遥测浮窗收敛到专门的开发者快捷键（避免遮挡构图），并在底栏补充当前世界名称与作者/灵感来源小字卡片。"
+    ],
+    "longTermP2": [
+      "在纯观光漫游之上增加轻度交互维度（如允许键盘微调飞行偏移、鼠标视差倾斜或穿过特定光环收集旅途印记），提升单世界停留时长。",
+      "为数百个 AI 生成的世界建立构建期静态依赖分析与自动化冒烟测试脚本，杜绝引用失效的 `src/parts/` 或 `src/kit/` 子模块。"
+    ]
+  }
+}

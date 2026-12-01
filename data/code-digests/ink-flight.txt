@@ -1,0 +1,97 @@
+=== CODE DIGEST: ink-flight ===
+Files: 427 | Total Bytes: 6150320 (6006.2 KB) | Lines: 3607 | Minified: true
+Engines: Three.js, Rapier Physics, WebGPU, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (103.6KB), __origin__/__data.json (43.4KB), __origin__/__route.js (0.5KB), __origin__/_wvd/immutable/assets/0.CGd8olpj.css (175.6KB), __origin__/_wvd/immutable/assets/EmailVerificationForm.ChktIeeu.css (1.4KB), __origin__/_wvd/immutable/assets/GamePlayer.ovSO4TME.css (2.7KB), __origin__/_wvd/immutable/assets/PlayerActions.B37QJdbs.css (0.2KB), __origin__/_wvd/immutable/chunks/_MM3y438.js (89.1KB), __origin__/_wvd/immutable/chunks/_pTwTsog.js (1.9KB), __origin__/_wvd/immutable/chunks/_Sts1osw.js (1.4KB), __origin__/_wvd/immutable/chunks/-iV1oxXW.js (21.0KB), __origin__/_wvd/immutable/chunks/35nDT0T2.js (0.8KB), __origin__/_wvd/immutable/chunks/36MMVGo-.js (0.8KB), __origin__/_wvd/immutable/chunks/3hBaBnez.js (0.9KB), __origin__/_wvd/immutable/chunks/42sbT-Fz.js (0.5KB), __origin__/_wvd/immutable/chunks/A9Vwo9eY.js (2.7KB), __origin__/_wvd/immutable/chunks/ab2xuCOr.js (0.9KB), __origin__/_wvd/immutable/chunks/AMuq4f-Z.js (12.0KB), __origin__/_wvd/immutable/chunks/aP-DE_Xl.js (1.5KB), __origin__/_wvd/immutable/chunks/B_zKHXWm.js (0.8KB), __origin__/_wvd/immutable/chunks/B-GnDs6R.js (3.0KB), __origin__/_wvd/immutable/chunks/B-nyMflm.js (2.4KB), __origin__/_wvd/immutable/chunks/B-y6ty2H.js (0.9KB), __origin__/_wvd/immutable/chunks/B0AdRXT1.js (44.0KB), __origin__/_wvd/immutable/chunks/B0FacSMO.js (1.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+14: 							const try_to_resolve = () => {
+2: export const route = {
+13: export const params = {}
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 225 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"WebSite","name":"Wavedash","url":"https://wavedash.com"}
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"Organization","name":"Wavedash","url":"https://wavedash.com","logo":"https://static.wavedash.com/images/logo-square.png","sameAs":["https://bsky.app/profile/wavedash.com","https://discord.wavedash.com/","https://www.facebook.com/wvdsh","https://github.com/wvdsh","https://www.instagram.com/wavedashdotcom/","https://www.linkedin.com/company/wavedashdotcom","https://mastodon.social/@wavedashdotcom","https://substack.com/@wavedashdotcom","https://www.threads.com/@wavedashdotcom","https://www.tiktok.com/@wavedash.com","https://www.twitch.tv/wavedashdotcom","https://x.com/wavedash","https://www.youtube.com/@wavedashdotcom","https://nostter.app/nprofile1qqswfmcjs69exvqrw9jkdd8v47r50ls0ewtdrzrlzz9y7e6fwh9xxms6q09vf","https://medium.com/@wavedash.com","https://farcaster.xyz/wavedash"]}
+--- [index.html <script #4>] (1 lines, skipped 0 minified lines) ---
+1: {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wavedash","item":"https://wavedash.com/"},{"@type":"ListItem","position":2,"name":"Flight Games","item":"https://wavedash.com/games/tags/flight"},{"@type":"ListItem","position":3,"name":"Ink Flight","item":"https://wavedash.com/games/ink-flight"}]}
+--- [index.html <script #5>] (57 lines, skipped 1 minified lines) ---
+1: 
+2: 				{
+3: 					const deferred = new Map();
+4: 
+5: 					__sveltekit_7hoe2n = {
+6: 						base: "",
+7: 						version: "f8b634c7110f7176d0e44cde2306263285f324d9",
+8: 						defer: (id) => new Promise((fulfil, reject) => {
+9: 							deferred.set(id, { fulfil, reject });
+10: 						}),
+11: 						resolve: async (id, fn) => {
+12: 							const [data, error] = fn();
+13: 
+14: 							const try_to_resolve = () => {
+15: 								if (!deferred.has(id)) {
+16: 									setTimeout(try_to_resolve, 0);
+17: 									return;
+18: 								}
+19: 								const { fulfil, reject } = deferred.get(id);
+20: 								deferred.delete(id);
+21: 								if (error) reject(error);
+22: 								else fulfil(data);
+23: 							}
+24: 							try_to_resolve();
+25: 						}
+26: 					};
+27: 
+28: 					const element = document.currentScript.parentElement;
+29: 
+30: 					import("/_wvd/immutable/entry/start.B5QVtd9B.js").then(async (kit) => {
+31: 						kit.init(__sveltekit_7hoe2n);
+32: 						const app = await import("/_wvd/immutable/entry/app.DdJSW6f5.js");
+33: 						kit.start(app, element, {
+34: 							node_ids: [0, 12, 13, 89],
+36: 							form: null,
+37: 							error: null,
+38: 							params: {gameSlug:"ink-flight"},
+39: 							server_route: {
+40: 								id: "/(mainsite)/games/[gameSlug]/(tabs)",
+41: 								errors: [1,11,null,14],
+42: 								layouts: [[true,0],null,[true,12],[true,13]],
+43: 								leaf: [false,89],
+44: 								nodes: {
+45: 									'1': () => import('/_wvd/immutable/nodes/1.C0F0gbq1.js'),
+46: 									'11': () => import('/_wvd/immutable/nodes/11.C8y_nvoG.js'),
+47: 									'14': () => import('/_wvd/immutable/nodes/14.BjPQOvrr.js'),
+48: 									'0': () => import('/_wvd/immutable/nodes/0.BKwICjZh.js'),
+49: 									'12': () => import('/_wvd/immutable/nodes/12.m5hsAkic.js'),
+50: 									'13': () => import('/_wvd/immutable/nodes/13.B3qGE5Ud.js'),
+51: 									'89': () => import('/_wvd/immutable/nodes/89.DzV8xG_7.js')
+52: 								}
+53: 							}
+54: 						});
+55: 					});
+56: 				}
+57: 			
+--- [__origin__/__route.js] (13 lines, skipped 0 minified lines) ---
+1: import('/_wvd/immutable/entry/start.B5QVtd9B.js').then(x => x.load_css(['/_wvd/immutable/assets/0.CGd8olpj.css','/_wvd/immutable/assets/EmailVerificationForm.ChktIeeu.css',]));
+[Slice lines 94..159 of 225 readable lines]
+18: 							"><span class="w-10 shrink-0 text-3xs tracking-widest text-muted-foreground uppercase"> </span> <code class="
+19: 									min-w-0 flex-1
+20: 									[scrollbar-width:none]
+21: 									overflow-x-auto font-mono text-2xs whitespace-nowrap text-foreground
+22: 									[-ms-overflow-style:none]
+23: 									[&amp;::-webkit-scrollbar]:hidden
+24: 								"> </code> <span class="
+25: 									flex shrink-0 items-center gap-1 text-2xs text-muted-foreground transition-colors
+26: 									group-hover:text-foreground
+27: 								"><!></span></button>`),Lt=H(`<ol class="mt-7 space-y-4"><li><div class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">1.</span> <span class="text-foreground">Press the Windows key, type <span class="
+28: 								inline-flex items-center gap-1 rounded-md border border-border/50 bg-secondary px-2 py-0.5
+29: 								text-sm text-secondary-foreground
+30: 							"><!> Graphics settings</span> and open it.</span></div></li> <li><div class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">2.</span> <span class="text-foreground"><!></span></div></li> <li><div class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">3.</span> <span class="text-foreground">Copy your browser's folder below. Paste it into the address bar at the top of the file
+31: 						picker, then press Enter.</span></div> <div class="mt-2 space-y-1"></div></li> <li><div class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">4.</span> <span class="text-foreground">Select the .exe, click Open, then select your browser and set <span class="
+32: 								inline-flex items-center rounded-md border border-border/50 bg-secondary px-2 py-0.5 text-sm
+33: 								text-secondary-foreground
+34: 							">GPU preference &gt; High Performance</span>.</span></div></li> <li><div class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">5.</span> <span class="text-foreground">Restart your browser and return to this page.</span></div></li></ol>`),Rt=H(`<ol class="mt-7 space-y-4"><li class="flex gap-3 text-sm leading-relaxed"><span class="mt-px shrink-0 text-muted-foreground">1.</span> <span class="text-foreground">Open your system or browser GPU setti
+... [digest truncated at 8.2 KB]

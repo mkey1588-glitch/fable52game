@@ -1,0 +1,111 @@
+=== CODE DIGEST: pocket-city ===
+Files: 5 | Total Bytes: 7285485 (7114.7 KB) | Lines: 5859 | Minified: false
+Engines: Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=10, eval=true
+File Tree (top 25): index.html (2542.7KB), __origin__/https:/april-zhu.com/9e8d7eeb-3219-4182-ae44-3bd72e824236 (2020.4KB), _vercel/insights/script.js (4.4KB), buy-tracking.js (4.4KB), pocketcity (2542.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11: const PALS = {
+18: const METAL   = { l:'#eef0f0', m:'#c6ccce', d:'#8f989b' };
+19: const CLEAR   = { l:'#e4f2f4', m:'#c4dfe4', d:'#97b9c0' };
+20: const CERAMIC = { l:'#fbfaf3', m:'#e3e0d2', d:'#bdb8a6' };
+21: const DARK    = { l:'#55504a', m:'#3d3935', d:'#272421' };
+22: const INK = '#231e16';
+23: const SHADOW = '#41538f';
+34: const VIEW_NAMES = ['front', 'left side', 'back', 'right side'];
+35: const TURNS = [0, 2];
+36: const YAW0 = 45, PITCH0 = Math.atan(1/Math.SQRT2) * 180/Math.PI, CAM_K = Math.sqrt(1.5);
+38: const camBasis = (yaw, pitch) => { const t = yaw*Math.PI/180, p = pitch*Math.PI/180, ct = Math.cos(t), st = Math.sin(t), cp = Math.cos(p
+40: const CAM_B0 = camBasis(YAW0, PITCH0);
+43: function setCam(yaw, pitch){ YAW = CAM_LIM == null ? yaw : Math.max(YAW0 - CAM_LIM, Math.min(YAW0 + CAM_LIM, yaw));
+46: const camDot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+49: const yawTurn = ([x,y]) => { const t = (YAW - YAW0)*Math.PI/180, c = Math.cos(t), s = Math.sin(t); return [x*c - y*s, x*s + y*c]; };
+50: const rotXY = (x,y) => [x, y];                                                // kept for old callers
+51: const P0 = (x,y,z) => [(x-y)*C + OX, (x+y)*S - z + OY];                       // raw iso
+52: const P  = (x,y,z) => { const qx = x-RC[0], qy = y-RC[1], qz = z-RCZ, R = CAM_R, D = CAM_D;
+54: const Dv = (x,y,z) => [CAM_K*camDot([x,y,z],CAM_R), CAM_K*camDot([x,y,z],CAM_D)];
+61: const sepOrder = (p, q) => { if (!p.box || !q.box) return 0;
+66: const nearHalf = () => [YAW - 90, YAW + 90], farHalf = () => [YAW + 90, YAW + 270];
+68: const openShell = (A, B, colour, contents = '') => loft(A, B, colour, true) + contents + loft(A, B, colour);
+75: const camRows = () => { const R = CAM_R, D = CAM_D, k = CAM_K;
+80: const dPush = (s, X, Y, st) => { if (st.n++ === 0){ st.x = X; st.y = Y; return s + 'M' + X/pathPrecision + ' ' + Y/pathPrecision; }
+82: const pdR = (rw,pts,close=true)=>{
+84:   const state={n:0,x:0,y:0},amp=WOBBLE*UPX*.26;
+86:   const vertex=(x,y,z)=>{
+101: const pd = (pts, close=true) => pdR(camRows(), pts, close);
+105: const visRow = () => camMix([1, 1, 1]), litRow = () => camMix(L);
+109: const arcUV  = (cu,cv,r,a0,a1,n=7) => { const o=[]; for (let i=0;i<=n;i++){ const a=(a0+(a1-a0)*i/n)*Math.PI/180; o.push([cu+r*Math.cos
+110: const rrUV   = (u0,v0,u1,v1,r,n=7) => r <= 0 ? rectUV(u0,v0,u1,v1) : [...arcUV(u1-r,v0+r,r,-90,0,n), ...arcUV(u1-r,v1-r,r,0,90,n), ...a
+111: const rectUV = (u0,v0,u1,v1) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+112: const ellUV  = (cu,cv,ru,rv,n=24) => Array.from({length:n}, (_,i) => { const a=i/n*2*Math.PI; return [cu+ru*Math.cos(a), cv+rv*Math.sin
+116: const on = (plane, uv) => uv.map(plane);
+119: const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+120: const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+122: const SUN=norm([-.47,-.63,.91]);
+126: const SHADOW_K = 0.85, AZ_MIN = 20, AZ_MAX = 160;
+129: const SHADOW_LEN = 0.45;
+131: function setLight(deg){ const a=deg*Math.PI/180; SH=[SHADOW_K*Math.cos(a), SHADOW_K*Math.sin(a)]; L=norm([-SH[0],-SH[1],1]); }
+132: const LIN = norm([.6,.2,1]);                       // fixed light for interiors / small props
+135: const SOFT = .18;
+136: const step3 = (d, hi, lo, m) => { const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a)/(b - a))); return k*k*(3 - 2*k); 
+139: const tone  = (n,m) => step3(dot(n,SUN),.28,-.30,m);   // exterior, follows the sun
+140: const toneI = (n,m) => step3(dot(n,SUN),.54,-.08,m);   // interior / props
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5538 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: /* old links: #anfu and #amsterdam */(()=>{const h=location.hash.slice(1),q={anfu:'?city=shanghai&view=frontage',amsterdam:'?city=amsterdam'}[h];if(q&&!location.search)history.replaceState(null,'',location.pathname+q)})()
+--- [index.html <script #2>] (8 lines, skipped 0 minified lines) ---
+1: 
+2: (function () {
+3:   var nav = document.querySelector('.az-nav'), b = nav && nav.querySelector('.az-burger');
+4:   if (!b) return;
+5:   b.addEventListener('click', function () { var o = nav.classList.toggle('az-open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+6:   nav.querySelectorAll('.az-links a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('az-open'); b.setAttribute('aria-expanded', 'false'); }); });
+7: })();
+8: 
+--- [index.html <script #3>] (269 lines, skipped 0 minified lines) ---
+1: 
+2: /* ============================================================
+3:    Colorfigures core: projection, shapes, shading, ink, labels, page shell.
+4:    A figure page includes this file (scripts/build.py inlines it), then calls mountFigure({...}).
+5:    See SKILL.md for the drawing contract and conventions.
+6:    One fixed view (front-left-top) and one fixed light (from above, behind the viewer's right shoulder: the front is lit,
+7:    the left side is in shade, and cast shadows fall toward the lower left of the screen).
+8:    ============================================================ */
+9: 
+10: /* ---------- palettes ---------- */
+11: const PALS = {
+12:   mustard: { l:'#f4b829', m:'#d49c1f', d:'#4e4a18' },
+13:   tomato:  { l:'#ef6a4c', m:'#cf5038', d:'#4a2219' },
+14:   mint:    { l:'#93d3b0', m:'#71b693', d:'#1f4034' },
+15:   cobalt:  { l:'#76a0e2', m:'#5a82c6', d:'#1c2948' },
+16:   blush:   { l:'#f3a6bb', m:'#d8869c', d:'#4b2430' },
+17: };
+18: const METAL   = { l:'#eef0f0', m:'#c6ccce', d:'#8f989b' };
+19: const CLEAR   = { l:'#e4f2f4', m:'#c4dfe4', d:'#97b9c0' };
+20: const CERAMIC = { l:'#fbfaf3', m:'#e3e0d2', d:'#bdb8a6' };
+21: const DARK    = { l:'#55504a', m:'#3d3935', d:'#272421' };
+22: const INK = '#231e16';
+23: const SHADOW = '#41538f';
+24: 
+25: /* ---------- projection (x = depth toward viewer-right, y = toward viewer-left, z = up) ---------- */
+26: const C = Math.cos(Math.PI/6), S = Math.sin(Math.PI/6);
+27: let OX = 0, OY = 0;
+28: /* Free orthographic camera (internal names start with CAM_ / cam so they never clash with a figure's own names). YAW turns the viewer around the vertical axis (45° = the classic front-left view),
+29:    PITCH is how far it looks down (35.26° = true isometric). At the defaults P() is exactly the old isometric
+30:    projection, so every figure drawn for it still lines up. Drag the figure to orbit; double-click to reset.
+31:    rotV(n) maps a world direction into the default view's frame, so vis / tone / any "sum of rotV > 0" test keep
+32:    working at every angle: the viewer is always (1,1,1) and the light stays put relative to the viewer. */
+33: let VIEW = 0, RC = [0, 0], RCZ = 0;
+34: const VIEW_NAMES = ['front', 'left side', 'back', 'right side'];
+35: const TURNS = [0, 2];
+36: const YAW0 = 45, PITCH0 = Math.atan(1/Math.SQRT2) * 180/Math.PI, CAM_K = Math.sqrt(1.5);
+37: let YAW = YAW0, PITCH = PITCH0, CAM_R, CAM_U, CAM_V, CAM_D;                       // right, up, toward viewer, screen-down
+38: const camBasis = (yaw, pitch) => { const t = yaw*Math.PI/180, p = pitch*Math.PI/180, ct = Math.cos(t), st = Math.sin(t), cp = Math.cos(p), sp2 = Math.sin(p);
+39:   return { R:[-st,ct,0], U:[-sp2*ct,-sp2*st,cp], V:[cp*ct,cp*st,sp2] }; };   // R x U = V: a true view, not a mirror image
+40: const CAM_B0 = camBasis(YAW0, PITCH0);
+41: // CAM_LIM: how far (deg) the camera may turn either side of the front view; null = all the way round (set per figure)
+42: let CAM_LIM = null;
+43: function setCam(yaw, pitch){ YAW = CAM_LIM == null ? yaw : Math.max(YAW0 - CAM_LIM, Mat
+... [digest truncated at 8.2 KB]

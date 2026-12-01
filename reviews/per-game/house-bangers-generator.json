@@ -1,0 +1,46 @@
+{
+  "slug": "house-bangers-generator",
+  "title": "House Bangers generator",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": ["HTML5", "Web Audio API"],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "虽在社交平台热度极高，但受限于 Claude Artifact 反爬鉴权门控，本地无法提取源码与运行音序器。",
+  "codeReview": {
+    "architecture": "作品托管于 claude.ai/artifact/N6bSgS4ZH5ifFQfg8sm4dv，原设想为在浏览器内基于乐理搜索上千种鼓点/贝斯/合成器律动并编排为 72 小节浩室舞曲的程序化音频工具；但离线镜像仅抓取到平台错误页外壳，code-digest 确认本地无可用源码（staticAnalysis.fileCount=0）。",
+    "strengths": [
+      "从产品定位来看，将算法作曲评分筛选与 72 小节 House 舞曲自动编排结合的创意具备极强传播潜力（xLikes 达 4048）。",
+      "附带原始提示词标注（hasPrompt=true），便于后续复刻其音乐理论生成架构。"
+    ],
+    "issues": [
+      "被 Cloudflare Turnstile/挑战脚本与 claudeusercontent.com CSP frame-ancestors 严格隔离，离线环境无法获取实际 JS 音频合成与音序器代码。",
+      "本地试玩触发 6 个 404 请求（/api/frame/*、/api/account、/cdn-cgi/challenge-platform/*、/new）与控制台加载报错，页面完全停留在报错状态。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 blocked_antibot，实测帧率 0 FPS，isBlank 为 true，pixelDiffPct 仅 2.39%；控制台存在资源 404 与 CSP 拦截错误，AudioWorklet/Web Audio 音序器均未加载。",
+    "visualAndHud": "01_initial.png 为 Claude 平台“Page not found”居中提示页，02_active.png 为纯文本“Not found”；未能呈现多轨钢琴卷帘、BPM 控制或 72 小节编曲时间轴界面。",
+    "gameplayAndFeel": "由于核心代码被托管平台门控阻断，音色预览、节奏型重随与 72 小节浩室舞曲播放功能均完全无法体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "导出独立自包含 HTML 版本并部署至 GitHub Pages 或 Vercel 等开放静态托管，摆脱 claude.ai 鉴权隔离。",
+      "本地还原后重点验证 AudioContext 用户手势解锁逻辑与多轨调度定时器（lookahead scheduler）稳定性。"
+    ],
+    "midTermP1": [
+      "若涉及数千种律动的遗传/打分搜索，将计算迁移至 Web Worker 避免主线程音频爆音或卡顿。",
+      "补充单轨 Mute/Solo、BPM 调节与 WAV/MIDI 导出功能，提升音乐创作工具实用性。"
+    ],
+    "longTermP2": [
+      "扩展除 House 之外的 Techno、UK Garage、Synthwave 等曲风乐理规则包与可视化频谱舞台。",
+      "支持 URL 种子分享，让听众可直接复现同一首生成的 72 小节舞曲。"
+    ]
+  }
+}

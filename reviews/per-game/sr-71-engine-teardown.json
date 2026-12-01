@@ -1,0 +1,52 @@
+{
+  "slug": "sr-71-engine-teardown",
+  "title": "SR-71 engine teardown",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "glTF / 3D Assets",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "硬核且极富美感的 J58 发动机 3D 剖视交互科普，马赫推力分配直观震撼。",
+  "codeReview": {
+    "architecture": "项目共 29 个文件（约 16.4MB），核心围绕 Three.js WebGPU 管线（three.webgpu-OE4T6ry8.js 约 735.9KB）与 glTF 高精模型（airframe.glb 约 11.2MB）构建。主控模块 sr71-kAaAo4dl.js（66.5KB）串联 OrbitControls、RoomEnvironment、HDRLoader、SSRNode 屏幕空间反射及 DepthOfFieldNode 景深节点，并通过 labchrome-yLco68qI.js 与 HTML 模板渲染悬浮仪表与 3D 空间标注 SVG 连线。",
+    "strengths": [
+      "渲染与工程素养扎实：启用 WebGPU 后端与后处理节点（SSRNode、DepthOfFieldNode），支持 DPR 限制、页面切后台暂停（visibilitychange）及多达 201 处 GPU 资源 dispose 释放。",
+      "航空热力学数据映射直观：将马赫数 0–3.2+ 滑杆与激波锥平移（Spike 26 in aft）、6 根旁通管开闭及“进气道 54% / 核心机 17% / 尾喷管 29%”推力柱状图实时联动，并配合 Web Audio 合成引擎声场。"
+    ],
+    "issues": [
+      "静态资源缺失：代码引用的空气动力实验室品牌图 airsup-wordmark.webp 在本地返回 404，导致左上角品牌栏出现裂图。",
+      "健壮性细节不足：源码中缺少窗口 resize 自适应监听、帧步长 dtClamp/fixedStep 钳位与全局静音开关（hasMuteToggle 为 false），且 HUD 存在 7 处 innerHTML 字符串拼接。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测稳定运行在 63 FPS，像素变化率达 74.78%，无页面脚本异常，仅存在 1 个 /plm/rocket-engine/airsup-wordmark.webp 的 404 控制台报错。",
+    "visualAndHud": "01_initial.png 为加载阶段深色底板（#070b14）；02_active.png 完美呈现 80,000 英尺高空巡航视角下的短舱剖视图，压缩机叶片与 3,200°F 加力燃烧室自发光质感极佳。顶部 Plane/Inside/Apart/Heat 标签、左下角 MACH 3.2 读数与右下角推力占比条清晰易读，但左上角 Airsup 图标裂图，且左侧 SPIKE 空间标签在默认视角略微贴边被裁切（显示为 IKE）。",
+    "gameplayAndFeel": "作为互动式 3D 工程科普标杆，单旋钮驱动整套物理与剖切状态切换极其顺滑，4 种观察模式兼具结构拆解与热力学叙事，OrbitControls 拖拽缩放跟手度高，但缺少音频静音按钮与视角复位快捷键提示。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全或内联 airsup-wordmark.webp（或改用 SVG 矢量字标），消除左上角裂图与控制台 404 报错。",
+      "为 WebGL/WebGPU 画布补充 window.resize 响应与 3D SVG 标签的屏幕边缘安全区钳位（避免 SPIKE 标签出界），并加入右上角音频静音开关。"
+    ],
+    "midTermP1": [
+      "增加关键工况节点书签（如起飞 M0.3、跨音速 M1.2、旁通开启 M2.0、巡航 M3.2）一键跳转与流场粒子动画开关。",
+      "在 Heat 模式下补充各截面温度/压强数值浮标与中英文术语双语切换，降低普通读者理解门槛。"
+    ],
+    "longTermP2": [
+      "抽离 labchrome 与 sr71 耦合模板为可复用 PLM 工程剖视组件库，使用声明式 DOM 更新替代 innerHTML 拼接，统一接入时间步长钳位。"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "daedalus",
+  "title": "Daedalus",
+  "categories": [
+    "puzzle",
+    "神话解谜",
+    "策略"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "古希腊机械与神话交织的 30 关精巧谜题合集，视听仪式感与逻辑纯度俱佳。",
+  "codeReview": {
+    "architecture": "单文件 124,539 字节（1,641 行代码，零外部运行依赖）。架构上将「纯逻辑规则引擎」与「视听表现层」彻底解耦：Rules 模块包含 5 套完全独立的回合制/物理推演规则——gear（安提基特拉齿轮啮合）、maze（忒修斯与两步追击牛头怪）、mir（阿基米德灼热镜阵光线追踪）、fly（达芬奇螺旋翼顺风滑行与升降风区）以及 are（竞技场侧背刺潜行与危险格预判 danger()），甚至通过 module.exports = Rules 支持 Node 侧离线可解性验证；视觉层由 #fx Canvas 2D 绘制咬合转动的青铜/铜绿锈斑齿轮（gearSprite 程序化刻画希腊字母刻度与铆钉孔）与攀登背景，配以 SVG 希腊回纹边框和 6 个神殿节点；音频层内置多乐器复调合成配乐（soundtrack() 含颤音人声、钟声、拨弦与低音鼓）。",
+    "strengths": [
+      "极具古典工艺美学的程序化 UI 与 Canvas 协同：标题字符逐字去模糊扫光、希腊回纹路径描边动画（stroke-dashoffset）、齿轮贴图自带随机斑驳锈迹与 24 个希腊字母刻度环，在不加载一张图片的情况下营造出博物馆级神话器械质感。",
+      "谜题引擎扎实且用户体验细心：所有关卡均提供无限撤销（Z/Backspace）、重置（R）、等待（Space）与进度持久化（daedalus.save.v1），同时完整支持 prefers-reduced-motion 无障碍降级。"
+    ],
+    "issues": [
+      "frame(now) 主循环未做 dt 上限钳位（hasDeltaClamp = false）且缺少 visibilitychange 暂停处理，切屏后可能导致背景粒子或计时插值跳变；页面内仍残留 goatcounter.com 外链统计脚本（在本地触发 localhost 控制台警告）。",
+      "全篇纯英文叙事与谜题导语，尚未提供多语言支持；30 个固定关卡打通后缺少步数星级评分（Par Move）或挑战关卡扩展。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测稳定运行在 60 FPS，无页面报错、无 404 请求，仅有一条因本地 localhost 环境触发的 goatcounter 统计提示警告（状态 playable）；试玩点击后从暗金启动环平滑展开至奥林匹斯攀登总览，像素变化率 45.09%。",
+    "visualAndHud": "01_initial.png 呈现极简深邃的暗夜机械仪式感：居中的鎏金齿环内嵌「BEGIN」与「ΔΑΙΔΑΛΟΣ」，暗处可见微弱咬合转动的巨型齿轮背景；02_active.png 展现由海底向奥林匹斯山攀登的竖向神域地图（可见 Apollo 太阳神殿、The Acropolis 雅典卫城与 Athena 神殿、顶部白雪覆盖的 Olympus），黑色神庙徽章与希腊回纹分隔带构图稳重优雅，右上角设有极简金色静音钮，文字字体与对比度极佳。",
+    "gameplayAndFeel": "5 种经典机械与棋盘谜题（齿轮、迷宫、光镜、滑翔、角斗场）各自规则简明却富有深度，6 大神域交替轮换保持新鲜感（每完成 5 关解锁 1 位神祇对话），触控点击/滑动与键盘方向键响应清脆，配合空灵竖琴与钟声音效沉浸感极强。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 frame(now) 中增加 Math.min(0.05, dt) 帧时间钳位与 visibilitychange 自动静音/暂停，并移除或条件禁用生产遗留的 goatcounter 第三方脚本引用。",
+      "为齿轮与镜面等需要精细点击的试炼在移动端增加拖拽吸附高亮与撤销误触防抖，确保小屏单手操作精准。"
+    ],
+    "midTermP1": [
+      "利用内置的纯逻辑 Rules 引擎，为 30 个关卡加入「最佳步数（Par）评价」与官方提示系统（基于 BFS 最短路径预计算下一步方向），卡关时提供温和引导。",
+      "补充简体中文等主流语言本地化，让更多玩家无障碍理解神祇台词与五项机械试炼规则。"
+    ],
+    "longTermP2": [
+      "基于已解耦的 Rules 与字符地图编码（LV），推出「代达罗斯工坊」自定义关卡编辑器与短链分享功能，并增加每日随机挑战谜题。",
+      "面向通关玩家开放五类试炼连续混编的「无尽神谕挑战」模式，进一步释放既有五套规则系统的可玩寿命。"
+    ]
+  }
+}

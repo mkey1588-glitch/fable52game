@@ -1,0 +1,46 @@
+{
+  "slug": "emberhold-xwn1lu",
+  "title": "烬堡 EMBERHOLD",
+  "categories": ["动作", "魂系", "ARPG"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js (0.170.0)", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 5.5,
+    "polishFeel": 6.0,
+    "codeQuality": 7.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "单文件硬核魂系架构与IK动作惊艳，但牢房点光与泛光严重过曝。",
+  "codeReview": {
+    "architecture": "整个项目浓缩于182.1 KB（1722行）的单一index.html文件中，内部按10-core.js至50-game.js清晰划区。渲染端基于Three.js 0.170.0构建了SceneMSAAPass、半分辨率GTAOPass、UnrealBloomPass与自定义胶片调色/受击边缘/色散ShaderPass后处理链，并结合floorMat.onBeforeCompile与reflRT/reflA实现地面湿滑水洼的实时平面倒影；角色端采用程序化几何拼装、关键帧采样（sampleClip/applyPose）及双臂持剑逆向运动学（armIK/swordIK）；音频全由buildAudio在线Web Audio合成。",
+    "strengths": [
+      "动作系统具有纯正魂味：包含输入缓冲（P.buf）、攻击取消窗口、翻滚无敌帧、韧性削减、命中顿帧（G.hs）、武器剑气Trail拖影以及完整的“无名囚室—走廊—石柱厅—灰冕Boss”关卡流。",
+      "单文件渲染与性能优化意识强：具备着色器开机预热、主循环Math.min(.05, raw)时间钳制、软件渲染器自动降级（SOFT判定）与帧耗时超24ms时的动态渲染比例缩放（Q.scale）。"
+    ],
+    "issues": [
+      "严重光源与泛光过曝Bug：进入第1区“无名囚室”时激活vspot('cell', ..., 0x9db8ff, 170)，170超高强度聚光叠加篝火点光（I=26）、火把（I=15）、随身光（I=2.4）、1.25倍环境反射与1.2曝光，导致窄室墙面HDR亮度远超UnrealBloomPass阈值1.1，触发全屏白粉过曝。",
+      "桌面端实测在后处理全开下帧率仅33 FPS；工程上缺少localStorage存档、移动端触控支持、visibilitychange切后台暂停与pointerlockerror处理，且控制台存在1条BufferGeometry.toNonIndexed()冗余警告。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测帧率33 FPS，像素变化率diffPct为100%，0个Console Error、Page Error与本地404，仅1条Three.js几何体非索引警告；性能瓶颈主要源于GTAOPass、平面反射重绘及软件渲染环境下的全屏后处理。",
+    "visualAndHud": "01_initial.png标题画面冷暖光柱穿透尘埃与暗角暗红烘托出极强的暗黑奇幻氛围，按键图例直观清晰；然而点击“开始”进入02_active.png后，起始牢房墙面与主角均被刺眼的白粉色泛光淹没，仅左下角余烬瓶数字3、左上角血耐条与右下角灰烬栏尚可辨识。",
+    "gameplayAndFeel": "具备轻重攻击连段、空格翻滚、Q锁定、R喝药、篝火升级（体魄/耐力/力量）及“lingkigod”光刃彩蛋，打击反馈与镜头震动设计扎实；但33 FPS帧率与起始牢房的过曝盲区会直接阻碍玩家在开局阶段的视角判断与探索欲望。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即下调无名囚室vspot('cell')聚光灯强度（如从170降至20–35）并重校shrine/torch点光与toneMappingExposure，同时提高UnrealBloomPass阈值或限制仅对火焰/光刃高亮度自发光泛光，根除02_active.png过曝白屏。",
+      "在“极致/高/流畅”画质档位外增加首帧软件渲染（SOFT）默认关闭GTAOPass与平面反射的策略，避免低端核显或集显掉帧至33 FPS。"
+    ],
+    "midTermP1": [
+      "补充visibilitychange自动暂停、pointerlockerror容错提示与localStorage篝火进度/加点自动存档。",
+      "为玩家增加盾反/弹反判定以及更多样化的精英怪破防反馈，优化锁敌视角在狭窄走廊撞墙时的拉近平滑度。"
+    ],
+    "longTermP2": [
+      "将单文件按模块拆分构建，为后续扩展第二、第三章节地下城、装备系统与Boss二阶段变招提供清晰工程底座。",
+      "补齐移动端触控虚拟按键方案或手柄Gamepad API完整映射。"
+    ]
+  }
+}

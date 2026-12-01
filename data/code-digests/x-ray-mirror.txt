@@ -1,0 +1,125 @@
+=== CODE DIGEST: x-ray-mirror ===
+Files: 1 | Total Bytes: 2762185 (2697.4 KB) | Lines: 780 | Minified: true
+Engines: Three.js (0.160.0), MediaPipe, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=true, innerHTML=0, eval=false
+File Tree (top 25): index.html (2697.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4: function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ""; }
+5: const DEMO = location.hash === "#demo";            // built-in test scene, no camera needed
+6: const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+8: const MODELS = "https://storage.googleapis.com/mediapipe-models/";
+9: const FACE_MODEL = MODELS + "face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+10: const HAND_MODEL = MODELS + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+11: const META = JSON.parse($("meshmeta").textContent);
+14: const DEFAULTS = { skull: true, brain: false, muscles: false, eyes: true, outline: true, hands: true,
+19: function save() { try { localStorage.setItem("xr_settings", JSON.stringify(S)); } catch (e) {} }
+20: const LAYERS = ["skull", "brain", "muscles", "eyes", "outline", "hands"];
+21: const SLIDERS = ["bright", "real", "feather", "cut", "fs", "fw", "fh", "fd", "fx", "fy", "fz"];
+23: function syncUI() {
+53: const meshes = {};                 // name -> { mesh, layer, xray color, solid color }
+55: const BONES = [[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],[9,10],[10,11],[11,12],[13,14],[14,15],[15,16],[17,18],[18,19],[19,20]];
+57: const VERT = `
+67: const FRAG = `
+96: function makeMat(xray, solid, mode) {
+106: function decodeMeshes() {
+110:   const out = {};
+123: function buildScene() {
+136:   const add = (name, geo, layer, xray, solid, order, parent, mode) => {
+163: function eachMat(fn) {
+167: function applyStyle() {
+178: function resize() {
+192: const head = { found: false, pos: null, quat: null, scl: null, fitS: 1, fitX: 0, fitY: 0, jaw: 0, lms: null };
+194: function initMath() {
+199: const FIT_IDS = Object.keys(META.fit).map(Number);
+201: function updateHead(matrixData, lms, jawOpen) {
+242: const clipState = { on: 0, x: 1, y: 0, w: 0 };
+244: const XRAY_GAIN = { outline: 0.55, muscles: 0.5, cerebrum: 0.36, hindbrain: 0.6, eyes: 0.9 };
+245: function applyLayers() {
+271: function initHandMath() {
+276: function updateHand(rig, lms, isRight) {
+305: function drawHandVeil(g, lms, alpha) {
+328: const LABEL_COLOR = { skull: "#d9f0ff", brain: "#ffc2d6", muscles: "#ffb3aa", eyes: "#fff3a8", hands: "#d9f0ff" };
+329: const HEAD_C = [0, 3.2, -4.8];                    // rough centre of the head, in head coordinates (cm)
+330: const labelState = {};                            // text -> { side, y } so labels glide instead of jumping
+332: function toScreen(v) {                            // head/view-space point -> heads-up layer pixels (mirrored like the picture)
+336: function collectHeadLabels(lens) {
+358: function layoutLabels(g, items, cx, halfWidth, key, splitX) {
+361:   const cols = { left: [], right: [] };
+402: function drawLabels(g, lens) {
+434: function renderFrame(now, faceLms, hands, sides) {
+504: async function loadTrackers() {
+516: function liveLoop() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 621 readable lines]
+--- [index.html <script #3>] (620 lines, skipped 0 minified lines) ---
+1: 
+2: const $ = id => document.getElementById(id);
+3: const statusEl = $("status"), video = $("video"), stage = $("stage");
+4: function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ""; }
+5: const DEMO = location.hash === "#demo";            // built-in test scene, no camera needed
+6: const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+7: const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+8: const MODELS = "https://storage.googleapis.com/mediapipe-models/";
+9: const FACE_MODEL = MODELS + "face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+10: const HAND_MODEL = MODELS + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+11: const META = JSON.parse($("meshmeta").textContent);
+12: 
+13: // ------------------------------ settings ------------------------------
+14: const DEFAULTS = { skull: true, brain: false, muscles: false, eyes: true, outline: true, hands: true,
+15:                    style: "xray", bright: 1, real: 0.12, feather: 0.2, reveal: "whole", cut: 0.5, showdata: false,
+16:                    fs: 1, fw: 1, fh: 1, fd: 1, fx: 0, fy: 0, fz: 0, labels: false };
+17: let S = Object.assign({}, DEFAULTS);
+18: try { Object.assign(S, JSON.parse(localStorage.getItem("xr_settings") || "{}")); } catch (e) {}
+19: function save() { try { localStorage.setItem("xr_settings", JSON.stringify(S)); } catch (e) {} }
+20: const LAYERS = ["skull", "brain", "muscles", "eyes", "outline", "hands"];
+21: const SLIDERS = ["bright", "real", "feather", "cut", "fs", "fw", "fh", "fd", "fx", "fy", "fz"];
+22: 
+23: function syncUI() {
+24:   for (const k of LAYERS) $("L_" + k).checked = S[k];
+25:   for (const b of $("style").children) b.classList.toggle("on", b.dataset.style === S.style);
+26:   for (const k of SLIDERS) $(k).value = S[k];
+27:   for (const k of ["fs", "fw", "fh", "fd"]) $(k + "v").textContent = Math.round(S[k] * 100) + "%";
+28:   for (const k of ["fx", "fy", "fz"]) $(k + "v").textContent = (S[k] > 0 ? "+" : "") + S[k].toFixed(1) + " cm";
+29:   $("featherv").textContent = Math.round(S.feather * 100) + "%";
+30:   $("labels").checked = S.labels;
+31:   $("reveal").value = S.reveal; $("showdata").checked = S.showdata; $("data").hidden = !S.showdata;
+32:   $("cutrow").hidden = S.reveal === "whole";
+33:   $("cutlabel").textContent = S.reveal === "lens" ? "Lens size" : "Cut position";
+34: }
+35: for (const k of LAYERS) $("L_" + k).onchange = e => { S[k] = e.target.checked; save(); };
+36: for (const b of $("style").children) b.onclick = () => { S.style = b.dataset.style; save(); syncUI(); applyStyle(); };
+37: for (const k of SLIDERS) $(k).oninput = e => { S[k] = parseFloat(e.target.value); save(); syncUI(); };
+38: $("labels").onchange = e => { S.labels = e.target.checked; save(); };
+39: $("reveal").onchange = e => { S.reveal = e.target.value; S.cut = 0.5; save(); syncUI(); };
+40: $("showdata").onchange = e => { S.showdata = e.target.checked; save(); syncUI(); };
+41: $("fitreset").onclick = () => { S.fs = S.fw = S.fh = S.fd = 1; S.fx = S.fy = S.fz = 0; save(); syncUI(); };
+42: for (const b of document.querySelectorAll("[data-preset]")) b.onclick = () => {
+43:   const p = b.dataset.preset;
+44:   S.skull = p === "skull" || p === "all"; S.brain = p === "brain" || p === "all";
+45:   S.muscles = p === "muscles" || p === "all"; S.eyes = p !== "brain"; S.outline = true;
+46:   save(); syncUI();
+47: };
+48: syncUI();
+49: 
+50: // ------------------------------ 3D scene ------------------------------
+51: let THREE, renderer, headScene, handScene, cam, ortho, headGroup, jawPivot, baseProj;
+52: let W = 640, H = 480;
+53: const meshes = {};                 // name -> { mesh, layer, xray color, solid color }
+54: const handRigs = [];               // two hands, each: { group, palm, bones[] }
+55: const BONES = [[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],[9,10],[10,11],[11,12],[13,14],[14,15],[15,16],[17,18],[18,19],[19,20]];
+56: 
+57: const VERT = `
+58: uniform mat4 uToHead; uniform float uOrtho;
+59: varying vec3 vN; varying vec3 vV; varying vec3 vL;
+60: void main() {
+61:   vL = (uToHead * vec4(position, 1.0)).xyz;
+62:   vec4 mv = modelViewMatrix * vec4(position, 1.0);
+63:   vN = normalize(normalMatrix * normal);
+64:   vV = uOrtho > 0.5 ? vec3(0.0, 0.0, 1.0) : normalize(-mv.xyz);
+[Slice lines 260..325 of 621 readable lines]
+260:     // x-ray light adds up, so layers with many overlapping surfaces get a lower share
+261:     u.uGain.value = (S.style === "solid" && k !== "outline") ? Math.min(1.25, 0.6 + 0.4 * S.bright) : S.bright * (XRAY_GAIN[k] || 1) * (layer === "outline" ? 1 : share);
+262:     u.uOpacity.value = laye
+... [digest truncated at 8.2 KB]

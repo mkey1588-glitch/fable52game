@@ -1,0 +1,45 @@
+{
+  "slug": "santa-express",
+  "title": "Santa Express: Chimney Panic!",
+  "categories": ["arcade", "action", "3D飞行"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL 2", "Web Audio API", "Vite"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "月夜极光北欧雪村 3D 表现力出众，动态分辨率与资源回收机制成熟。",
+  "codeReview": {
+    "architecture": "基于 Vite 构建的多文件生产包（14 个文件共 822.5KB，含拆分后的 three-core 与 three-renderer 模块及本地化 Barlow / Press Start 2P 字体）。采用双画布架构（背景天空 #sky 与 3D 场景 #world），内置 Low/Medium/High 三档画质设置，可根据帧耗时动态下调渲染分辨率（实测 1280×720 容器内自动渲染为 1152×648）。代码内含 52 处显式资源 dispose 调用，具备 visibilitychange 自动暂停与 Web Audio 程序化音效合成。",
+    "strengths": [
+      "WebGL 工程素养优秀：包含 52 次几何体/材质释放（disposeCount=52）、DPR 上限钳位、三档画质调节与动态分辨率降档机制，兼顾流畅度与视觉上限。",
+      "无障碍与多端适配完善：完整覆盖键盘（A/D/方向键/Space/Esc/P/M）、移动端虚拟按键（#touch-controls）、prefers-reduced-motion 自动跳过开场飞越，以及 aria-live 读屏播报。"
+    ],
+    "issues": [
+      "静态检测显示缺少固定时间步长（hasFixedTimestep=false）、标准 dt 钳位标志（hasDeltaClamp=false）及显式 window resize 监听标志（hasResizeHandler=false），高刷新率显示器下雪橇飞行与礼物下落物理速率可能随帧率波动。",
+      "构建产物为混淆压缩包（isMinified=true），且实测 canvasCount 统计达 14 个（推测包含较多离屏程序化纹理画布），中低端移动设备需留意纹理显存占用。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率稳定 61 FPS，主画布渲染 1152×648（100% 非空白），点击 START FLIGHT 后画面剧烈切换至 3D 飞行视角（pixelDiffPct 高达 91.23%），全程 0 Console Error、0 404。",
+    "visualAndHud": "01_initial.png 极具节日氛围：极光夜空、满月下驾着双驯鹿雪橇飞行的圣诞老人、灯火温暖的北欧雪景小镇与像素风「SANTA EXPRESS」主标题层次分明。02_active.png 进入追尾 3D 飞行视角，顶部紧凑仪表盘清晰展示 SCORE、COMBO ×1 与 0:59 倒计时，目标屋顶烟囱上方悬浮醒目的薄荷绿锁定环与「DROP!」气泡，雪橇拖尾星尘与雪地投影清晰，底部操作提示不遮挡核心视野。",
+    "gameplayAndFeel": "60 秒限时街机循环直觉易懂：左右转向对齐发光烟囱并在判定环变色瞬间按 Space 投递，连击最高叠至 ×5（每件 100×倍率），失误则重置连击。核心投递瞬间反馈爽快，但单局仅有单一赛道与单一礼物类型，中后期玩法变化偏少。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为雪橇物理位移与礼物抛物线重力引入固定时间步长或严格 dt 钳位，并确保窗口 resize 时同步更新相机纵横比与渲染器尺寸。",
+      "在连续失误或烟囱即将飞出视野时补充轻微的投掷轨迹预测光点，降低 3D 纵深透视带来的对齐误判。"
+    ],
+    "midTermP1": [
+      "增加赛道随机事件与变体：如顺风/逆风横风偏移、高分金色大烟囱、需要避让的云层/风筝障碍或短暂减速/磁吸道具。",
+      "补充投递命中时的镜头微震、礼物滑入烟囱的烟花粒子及「差一点（Close!）」边缘判定容错奖励。"
+    ],
+    "longTermP2": [
+      "扩展「全球圣诞夜巡航」多主题关卡（如高山峡谷、海港灯塔镇）与每日同图种子排行榜（Daily Route Seed）。"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "knock-it-off",
+  "title": "Knock It Off",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Astro",
+    "Three.js",
+    "Rapier Physics",
+    "WebAssembly",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.5,
+    "codeQuality": 4.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅保留Astro展示壳与物理库，内嵌猫咪推物关卡入口404无法运行。",
+  "codeReview": {
+    "architecture": "镜像包共 13 个文件（约 6.88 MB），架构与同作者的 `chairmageddon` 一致：顶层 `index.html`（17.2 KB）为 Fowl Labs 的 Astro 包装页，通过 `<iframe src=\"/fable-5-2/demos/knock-it-off/\" sandbox=\"allow-scripts allow-pointer-lock\">` 加载实际 3D 物理游戏。`__origin__/fable-5-2/demos/knock-it-off/vendor/` 中成功保留了 `three.core.js`（1.44 MB）、`three.module.js`（643.5 KB）、`RoundedBoxGeometry.js` 与 `rapier.mjs`（4.24 MB），且静态特征检出 `Web Audio API` 与 15 处 `dispose()` 调用，但真正包含猫咪潜行与桌面推物逻辑的 iframe 子页面未进入镜像。",
+    "strengths": [
+      "技术选型契合桌面物理潜行题材：采用 Three.js 搭配 `RoundedBoxGeometry` 程序化生成桌面物品（无需外部 3D 模型）与 Rapier WASM 物理碰撞，理论上非常适合模拟水杯、书本等桌面物件的细腻倾倒与跌落物理。",
+      "外层 Astro 壳提供了主题切换、一键重开、链接分享与全屏聚焦等完善的网页游乐场交互体验。"
+    ],
+    "issues": [
+      "核心游戏入口缺包阻塞游玩：iframe 指向的 `/games/knock-it-off/fable-5-2/demos/knock-it-off/` 返回 404，实际关卡 HTML 与玩法控制脚本缺失，导致游戏主循环完全无法启动。",
+      "已镜像代码的静态指标显示缺少 `dtClamp`、`fixedStep` 与 `dprClamp` 防护，且高度依赖 `fowllabs.com` 的根目录路径约定，离线直接访问易发生资源路径断链。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `playable_with_warnings`（外层壳页面 60 FPS、`nonBlankPct` 为 97.04%），但 iframe 请求 `/games/knock-it-off/fable-5-2/demos/knock-it-off/` 触发 404 控制台报错，游戏本体未加载，交互前后 `pixelDiffPct` 为 0。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致：顶部为深色 Fowl Labs 导航与 `Knock It Off` 标题工具栏，主体白色 iframe 区域仅在左上角显示报错文字 `File not found in game 'knock-it-off': fable-5-2/demos/knock-it-off/`，无任何 3D 桌面场景或音量警觉 HUD。",
+    "gameplayAndFeel": "由于核心关卡页面缺失，凌晨三点扮演猫咪逐一推落桌面物品并控制噪音不吵醒主人的潜行物理玩法在本地完全无法进入与体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "抓取并补齐 `/fable-5-2/demos/knock-it-off/index.html` 及核心游戏逻辑，将本地镜像入口直接指向可独立运行的关卡页面，解除外层 iframe 路径 404。",
+      "核对 `RoundedBoxGeometry.js` 等 addon 路径映射，确保脱离原站域名前缀后仍可正常通过相对路径加载。"
+    ],
+    "midTermP1": [
+      "在物理循环中增加固定时间步长（`fixedStep`）与帧时间钳制（`dtClamp`），防止物品连续碰撞跌落时噪音判定与物理速度出现帧率相关性偏差。",
+      "补充 `dprClamp` 以限制高分辨率屏幕渲染负载，并完善触屏设备下的按键提示或轻量虚拟操控方案。"
+    ],
+    "longTermP2": [
+      "丰富桌面关卡生态（如厨房台面、书房架、客厅茶几），加入易碎品高噪值惩罚、主人翻身预警视觉提示与连击推落评分。",
+      "支持将程序化 `RoundedBoxGeometry` 关卡直接导出为真正单文件可离线分发的 HTML，兑现“单个 HTML 无需 3D 模型”的传播亮点。"
+    ]
+  }
+}

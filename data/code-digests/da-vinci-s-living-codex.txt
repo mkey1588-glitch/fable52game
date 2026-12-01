@@ -1,0 +1,79 @@
+=== CODE DIGEST: da-vinci-s-living-codex ===
+Files: 1 | Total Bytes: 153641 (150.0 KB) | Lines: 255 | Minified: true
+Engines: Three.js (0.170.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=6, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (150.0KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 214 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: setTimeout(function(){var e=document.getElementById("loading");e&&!window.__codex&&(e.textContent="This page needs WebGL, and a connection to fetch its 3D library.")},9e3);
+--- [index.html <script #4>] (210 lines, skipped 1 minified lines) ---
+1: import*as x from"three";import{LineSegments2 as Ho}from"three/addons/lines/LineSegments2.js";import{LineSegmentsGeometry as qo}from"three/addons/lines/LineSegmentsGeometry.js";import{LineMaterial as Xo}from"three/addons/lines/LineMaterial.js";import{mergeGeometries as jo}from"three/addons/utils/BufferGeometryUtils.js";const se=window.matchMedia("(prefers-reduced-motion: reduce)").matches,R=e=>document.getElementById(e),X=R("stage"),vt=R("gl"),Ae=R("ov"),Mt=R("cap"),he=R("note"),E=Ae.getContext("2d"),ne=new x.WebGLRenderer({canvas:vt,antialias:!0,preserveDrawingBuffer:!0});ne.setPixelRatio(Math.min(window.devicePixelRatio||1,2));const xe=new x.Scene,Y=new x.PerspectiveCamera(30,1,.1,200);(()=>{const n=document.createElement("canvas"),a=n.getContext("2d"),t=at(41);n.width=n.height=176,a.fillStyle="#808080",a.fillRect(0,0,176,176);const r=o=>{for(const s of[-176,0,176])for(const i of[-176,0,176])a.save(),a.translate(s,i),o(),a.restore()};for(let o=0;o<54;o++){const s=t()*176,i=t()*176,d=7+t()*30,l=.06+t()*.13,u=t()<.5?"40,30,12":"255,244,214";r(()=>{const g=a.createRadialGradient(s,i,0,s,i,d);g.addColorStop(0,`rgba(${u},${l})`),g.addColorStop(1,`rgba(${u},0)`),a.fillStyle=g,a.fillRect(s-d,i-d,2*d,2*d)})}a.lineCap="round";for(let o=0;o<170;o++){const s=t()*176,i=t()*176,d=5+t()*40,l=(t()-.5)*.5+(t()<.12?1.2:0),u=.06+t()*.16;a.strokeStyle=t()<.5?`rgba(30,22,8,${u})`:`rgba(255,246,220,${u})`,a.lineWidth=.4+t()*.5,r(()=>{a.beginPath(),a.moveTo(s,i),a.lineTo(s+Math.cos(l)*d,i+Math.sin(l)*d),a.stroke()})}for(let o=0;o<110;o++)a.fillStyle=`rgba(26,18,6,${.12+t()*.25})`,a.beginPath(),a.arc(t()*176,t()*176,.3+t()*.8,0,6.2832),a.fill();document.documentElement.style.setProperty("--brassTex",`url(${n.toDataURL("image/png")})`)})();const C=(e,n=0,a=1)=>Math.min(a,Math.max(n,e)),K=(e,n,a)=>{const t=C((a-e)/(n-e));return t*t*(3-2*t)},ve=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2,U=x.MathUtils.lerp,V=Math.PI*2,Bt=`
+2: float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+3: float vnoise(vec2 p){
+4:   vec2 i = floor(p), f = fract(p);
+5:   vec2 u = f*f*(3.0-2.0*f);
+6:   return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), u.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), u.x), u.y);
+7: }
+8: float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a*vnoise(p); p *= 2.03; a *= 0.5; } return v; }
+9: `,e0="void main(){ gl_Position = vec4(position.xy, 0.9999, 1.0); }",Qo=Bt+`
+10: uniform vec2 uRes; uniform float uDpr, uSeed, uFull; uniform vec4 uSheet; uniform sampler2D uMarks;
+11: float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+12: vec3 desk(vec2 p){
+13:   float g = fbm(vec2(p.x*0.004, p.y*0.07) + 11.0);
+14:   float w = fbm(vec2(p.x*0.0015, p.y*0.012) + 4.0);
+15:   float rings = 0.5 + 0.5*sin(p.y*0.11 + w*26.0 + g*5.0);
+16:   float pores = vnoise(vec2(p.x*0.05, p.y*1.3));
+17:   vec3 c = mix(vec3(0.080, 0.049, 0.028), vec3(0.185, 0.115, 0.062), 0.55*g + 0.45*rings*g);
+18:   return c * (0.88 + 0.16*pores);
+19: }
+20: void main(){
+21:   vec2 P = gl_FragCoord.xy / uDpr;                    // css px from the bottom-left of the stage
+22:   vec2 s0 = uSheet.xy / uDpr, sz = (uSheet.zw - uSheet.xy) / uDpr;
+23:   vec2 p = P - s0, uv = p / sz;
+24:   float md = min(sz.x, sz.y);
+25:   vec2 pp = p / md + uSeed;                           // resolution-independent paper coordinates
+26:   // deckled, slightly wandering edge of a hand-made sheet
+27:   float wav = (fbm(P*0.010 + 3.7 + uSeed) - 0.5)*9.0 + (fbm(P*0.085 + uSeed) - 0.5)*3.2;
+28:   float d = sdBox(p - 0.5*sz, 0.5*sz, 4.0) + wav*uFull;       // < 0 inside
+29:   float n = fbm(pp*3.0), fine = fbm(pp*55.0);
+30:   float fiber = vnoise(vec2(pp.x*380.0, pp.y*7.0));
+31:   vec3 col = vec3(0.930, 0.872, 0.752) * (0.92 + 0.11*n) - 0.035*fine + 0.014*fiber;
+32:   col += (dFdy(fine) - dFdx(fine)) * uDpr * 0.5;              // tooth, lit from the upper left
+33:   // laid lines and chain lines left by the paper-maker's mould
+34:   col *= 1.0 - 0.012*sin(p.y*2.4 + vnoise(p*0.015)*3.0);
+35:   float ch = abs(fract(p.x/(sz.x/13.0) + 0.02*sin(p.y*0.011)) - 0.5);
+36:   col *= 1.0 - 0.032*(1.0 - smoothstep(0.0, 0.018, ch));
+37:   // age: broad stains with tide lines, foxing
+38:   float st = fbm(pp*1.4 + 7.3);
+39:   col = mix(col, col*vec3(0.86, 0.77, 0.62), smoothstep(0.56, 0.78, st)*0.55);
+40:   col *= 1.0 - 0.06*(1.0 - smoothstep(0.0, 0.010, abs(st - 0.585)))*smoothstep(0.35, 0.6, fbm(pp*4.0 + 1.0));
+41:   float fox = smoothstep(0.80, 0.86, fbm(pp*9.0 + 2.1));
+42:   col = mix(col, col*vec3(0.80, 0.66, 0.50), fox*0.35);
+43:   // an old water mark creeping in from one corner
+44:   vec2 wc = (uv - vec2(0.90, 0.10)) * sz / md;
+45:   float wd = length(wc) + 0.10*(fbm(pp*5.0 + 9.0) - 0.5);
+46:   col *= mix(1.0, 0.962, 1.0 - smoothstep(0.235, 0.245, wd));
+47:   col = mix(col, col*vec3(0.78, 0.68, 0.54), (1.0 - smoothstep(0.0, 0.007, abs(wd - 0.24)))*0.5);
+48:   // spatter from the quill
+49:   vec2 cell = floor(p/64.0), cf = fract(p/64.0);
+50:   if (hash(cell + uSeed*17.0) > 0.945) {
+51:     vec2 o = 0.2 + 0.6*vec2(hash(cell + 1.3), hash(cell + 2.7));
+52:     float r = (0.6 + 1.9*hash(cell + 5.1)) / 64.0;
+53:     col = mix(col, vec3(0.23, 0.15, 0.08), (1.0 - smoothstep(r*0.55, r, length(cf - o)))*0.7);
+54:   }
+55:   // two folds
+56:   float cy = (uv.y - 0.475)*sz.y + 4.0*(vnoise(vec2(p.x*0.012, 1.0)) - 0.5);
+57:   col *= 1.0 + 0.045*exp(-(cy - 1.3)*(cy - 1.3)/2.5) - 0.075*exp(-(cy + 1.0)*(cy + 1.0)/2.5) - 0.025*exp(-cy*cy/500.0);
+58:   float cx = (uv.x - 0.335)*sz.x + 4.0*(vnoise(vec2(p.y*0.012, 5.0)) - 0.5);
+59:   col *= 1.0 + 0.04*exp(-(cx + 1.3)*(cx + 1.3)/2.5) - 0.065*exp(-(cx - 1.0)*(cx - 1.0)/2.5) - 0.02*exp(-cx*cx/500.0);
+60:   // writing showing through from the back of the leaf (red), faint marks on this side (green)
+[Slice lines 89..154 of 214 readable lines]
+85: }
+86: float wetEdge(float xs){ return uSolid * (1.0 - smoothstep(0.0, 0.009, abs(xs - uSplitX))); }
+87: void dimDiscard(){ if (uDim > 0.004 && hash(floor(gl_FragCoord.xy) * 0.37 + 3.1) < uDim) discard; }
+88: `,o0="vec3(0.23, 0.15, 0.08)",_={uRes:{value:new x.Vector2(1,1)},uDpr:{value:1},uPaper:{value:null},uHatch:{value:1},uSolid:{value:1},uSplitX:{value:.5}},Yo={value:0},a0=(e,n=Yo)=>({uRes:_.uRes,uDpr:_.uDpr,uPaper:_.uPaper,uHatch:_.uHatch,uSolid:_.uSolid,uSplitX:_.uSplitX,uDim:e,uGlow:n}),We=document.createElement("canvas"),_e=new x.CanvasTexture(We);_e.minFilter=_e.magFilter=x.LinearFilter,_e.generateMipmaps=!1;const tt=new x.ShaderMaterial({uniforms:{uRes:_.uRes,uDpr:_.uDpr,uSheet:{value:new x.Vector4},uMarks:{value:_e},uSeed:{value:0},uFull:{value:1}},vertexShader:e0,fragmentShader:Qo,depthTest:!1,depthWrite:!1}),kt=new x.Scene;kt.add(new x.Mesh(new x.PlaneGeometry(2,2),tt)),kt.children[0].frustumCulled=!1;let ue=null;const n0=new x.Mesh(new x.PlaneGeometry(2,2),new x.ShaderMaterial({uniforms:{uRes:_.uRes,uPaper:_.uPaper},vertexShader:e0,fragmentShader:"uniform vec2 uRes; uniform sampler2D uPaper; void main(){ gl_FragColor = vec4(texture2D(uPaper, gl_FragCoord.xy / uRes).rgb, 1.0);
+... [digest truncated at 8.2 KB]

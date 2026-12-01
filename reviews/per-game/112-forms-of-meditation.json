@@ -1,0 +1,51 @@
+{
+  "slug": "112-forms-of-meditation",
+  "title": "112 Forms of Meditation",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "HTML5",
+    "Claude Artifact SPA"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受限于 Claude 鉴权与反爬门控，离线镜像仅存外壳页面，核心工具无法加载运行。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/H8E7AonW2KFrzdRimaLeXb，离线镜像目录虽包含 10 个文件（1,191,503 字节），但实际有效入口 games/112-forms-of-meditation/index.html 仅为 Claude Artifact 的宿主框架外壳（含 data-frame-uuid=\"82948085-40d5-425e-9e05-ce2a452902ea\"、frame-shell-CAxGKCKM.js 模块预加载以及 Cloudflare window.__CF$cv$params 质询注入脚本），staticAnalysis.fileCount 为 0，本地未抓取到 112 种冥想图解的真实应用源码。",
+    "strengths": [
+      "宿主外壳具备多语言 i18n 检测、明暗主题媒体查询适配（light/dark）及加载超时降级提示机制",
+      "立意面向技术从业者的冥想可视化工具，具备清晰的产品定位与扩展潜力"
+    ],
+    "issues": [
+      "受 Cloudflare 质询及 Claude SPA 动态鉴权门控（/api/frame/ 与 /api/account）阻断，核心应用代码无法离线镜像或本地脱机运行",
+      "脱离 claude.ai 线上运行时后，所有动态资源与接口请求均返回 404，导致工具主界面完全无法渲染"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 blocked_antibot，FPS 为 0，isBlank 为 true，pixelDiffPct 为 2.39%。控制台记录 404 资源加载错误，共产生 6 条 local404s（包括 /api/frame/82948085-40d5-425e-9e05-ce2a452902ea、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new）。",
+    "visualAndHud": "实测截图 01_initial.png 仅呈现 Claude 品牌标识及居中提示“Page not found / Claude can help with many things, but finding this page isn’t one of them.”与“Go back home”按钮；点击交互后 02_active.png 退化为纯白背景左上角黑字“Not found”，未见任何冥想图解 UI 或交互面板。",
+    "gameplayAndFeel": "由于核心业务代码缺失且宿主接口全部 404，无法体验原本面向技术人群的 112 种冥想图解浏览、筛选或引导流程，当前本地环境下属于完全不可用的门控状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从源对话导出独立的单文件 HTML/JS 构建包，彻底剥离对 /api/frame/ 接口、frame-shell 运行时及 Cloudflare 质询脚本的依赖",
+      "在 GitHub Pages 或自托管静态空间提供可公开访问的镜像入口，解决离线可运行性问题"
+    ],
+    "midTermP1": [
+      "为 112 种冥想方法建立结构化标签体系（如呼吸法、注意力锚点、观想、耗时分级）与即时搜索过滤交互",
+      "加入交互式呼吸节奏可视化圆环、正倒计时器与 Web Audio API 温和提示音"
+    ],
+    "longTermP2": [
+      "封装为支持离线缓存的 PWA 冥想工具集，记录本地练习历史与偏好收藏",
+      "开放图解数据结构，允许开发者自定义技术隐喻卡片与团队正念练习模板"
+    ]
+  }
+}

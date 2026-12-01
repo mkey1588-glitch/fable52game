@@ -1,0 +1,45 @@
+{
+  "slug": "hitsuji-ga-ippiki",
+  "title": "ひつじが いっぴき (One Sheep: Koro the Sheepdog's Day)",
+  "categories": ["puzzle", "牧羊模拟", "休闲解谜"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "Web Audio API", "Vanilla JS"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "核心驱赶力学克制而精妙，手绘绘本画风与无外部素材合成音效完成度极高。",
+  "codeReview": {
+    "architecture": "采用 5 个未混淆文件共 79,869 B（1,425 行）的清晰分层架构：纯逻辑核心 js/sim.js（16.5KB，支持 Node 脱离 DOM 运行与 mulberry 确定性随机）、9 关牧场配置 js/levels.js（5.3KB）、纯 Web Audio 程序化音频引擎 js/audio.js（5.2KB，基于五声音阶 PENTA 与 DynamicsCompressor 合成羊叫/犬吠/铃声/水花）、以及 Canvas 2D 渲染与交互控制层 js/game.js（50.2KB）。主循环采用固定 1/60s 物理步进累加器（单帧最多步进 5 次，dt 钳位至 0.1s），夜间关卡利用离屏 light 画布与 destination-out 径向渐变挖洞实现萤火虫手电照明。",
+    "strengths": [
+      "羊群 AI（step）同时融合 Boids 群体内聚/对齐/分离（sepx/sepy）与双态受惊模型：步行（WALK=150, R_WALK=125）使羊群聚拢推进，奔跑（DASH=370, R_DASH=205）则触发 PANIC_SHEEP 慌乱随机偏转四散；山羊（goat）与啃食三叶草（grassAt）的羊只无视步行，必须冲刺惊吓或绕道，机制简洁却派生出丰富关卡解法。",
+      "工程解耦规范：js/sim.js 完全不依赖浏览器 DOM，且 js/game.js 暴露了 window.__hitsuji 调试与自动化验证接口，并利用 localStorage（hitsuji_ga_ippiki_v1）持久化关卡星级与最佳用时。"
+    ],
+    "issues": [
+      "缺少高分屏 DPR 缩放适配（hasDprClamp=false），cv 固定为 1280×720 分辨率再经 fit() CSS 缩放，在 Retina 屏幕上文字与矢量描边略显柔和；同时缺少 visibilitychange 切屏自动暂停（hasVisibilityPause=false），隐藏标签页可能导致关卡计时 S.clock 或累积状态偏差。",
+      "js/game.js 单文件达 814 行承担了全部 UI 绘制、粒子与场景切换，且移动端虽支持 touch 但缺少显式的触控奔跑按钮或双指冲刺引导（按住屏幕拖拽移动易与仅点击操作混淆）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测帧率稳定 61 FPS，1280×720 Canvas 渲染占比 100%，pixelDiffPct 达 43.24%，全程 0 Console Error、0 Page Error、0 本地 404 与外部请求失败，运行极为稳健。",
+    "visualAndHud": "01_initial.png 展示清新温暖的牧场绘本风标题界面：四周树篱边框、左侧睡莲池塘波纹、右下三叶草丛、牧羊犬可罗脚下虚线感知圈及居中丸型「はじめる」按钮，构图舒朗。02_active.png 进入「牧場 1 / 9 あさ はじめの五ひき」，顶部横向分布关卡名、中央「おかえり 0 / 5」大号计数、右上三星评分阈值（★3つは 0:20 まで）与计时器，上方悬浮柔和奶白教学卡片，右侧木栅栏羊圈带「0/5」挂牌，信息层级与可读性极佳。",
+    "gameplayAndFeel": "从晨曦到夜晚的 9 座牧场节奏循序渐进：依次引入窄门、三叶草诱惑、泳池绕行、折线栅栏、倔强山羊、分群入圈及夜间照明。步行聚拢与奔跑惊散的手感反馈直观（配合虚线/橙色虚线感知圈、尘土粒子与声效），仅触控端长按冲刺的易用性仍有打磨空间。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 js/game.js 的 fit() 中引入 Math.min(2, devicePixelRatio) 动态高清画布缩放，并添加 document.visibilitychange 监听以在切屏时自动暂停计时与音频。",
+      "为移动端/触控屏补充右下角显式的「はしる（冲刺）」虚拟按键或双击加速手势提示，解决单指拖拽与长按奔跑的状态耦合问题。"
+    ],
+    "midTermP1": [
+      "补充英文/简体中文多语言切换选项，降低非日语玩家阅读教学卡片与牧场名字的门槛。",
+      "增加牧羊犬「吠叫（Bark）」主动技能（短冷却小范围精确驱赶），并加入三星过关后的「牧羊路线回放」或挑战模式（如限定冲刺次数）。"
+    ],
+    "longTermP2": [
+      "基于纯逻辑层 js/sim.js 与现有 JSON 关卡结构开放牧场关卡编辑器（支持自定义栅栏、池塘、三叶草与羊群配置）并导出分享码。"
+    ]
+  }
+}

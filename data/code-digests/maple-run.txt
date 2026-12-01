@@ -1,0 +1,107 @@
+=== CODE DIGEST: maple-run ===
+Files: 26 | Total Bytes: 14747657 (14402.0 KB) | Lines: 18140 | Minified: true
+Engines: WebAssembly, glTF / 3D Assets, WebGPU
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.9KB), _vercel/insights/script.js (4.4KB), assets/binary-gsplat-worker-IIWrm3lB.js (18.4KB), assets/index-BOMQwnVQ.js (1857.9KB), assets/index-cr2zRlhN.css (16.1KB), characters/beat.vsplat (1198.4KB), characters/conductor.vsplat (1295.7KB), models/train.glb (1390.6KB), motions/gen_caught_3.glb (710.8KB), motions/gen_dodgeL_1.glb (502.5KB), motions/gen_dodgeR_1.glb (502.5KB), motions/gen_hover_2.glb (710.8KB), motions/gen_leap_3.glb (502.5KB), motions/gen_sprint_1.glb (606.5KB), motions/gen_trip_3.glb (606.5KB), motions/gen_wall_1.glb (606.5KB), motions/head_hit.glb (599.6KB), motions/knocked_down.glb (429.6KB), motions/point_forward.glb (467.8KB), motions/roll.glb (412.2KB), motions/run_jump.glb (499.0KB), motions/running.glb (519.8KB), motions/standing_idle.glb (818.1KB), portraits/beat.jpg (41.1KB), portraits/muse.jpg (38.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 18067 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: (() => { const hero = localStorage.getItem('maple.hero'), ids = ['conductor', ...(hero === 'mine' ? [] : [['wukong', 'muse'].includes(hero) ? hero : 'beat'])];
+2:   for (const u of ['models/train.glb', 'motions/standing_idle.glb', 'motions/running.glb', 'motions/gen_sprint_1.glb', ...ids.map((i) => `characters/${i}.vsplat`)]) {
+3:     const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = './' + u; document.head.appendChild(l); } })();
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+--- [index.html <script #3>] (1 lines, skipped 0 minified lines) ---
+1: if (location.hostname.endsWith('.vercel.app')) { const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s); }
+--- [assets/index-BOMQwnVQ.js] (18097 lines, skipped 39 minified lines) ---
+3: `,a+=`@group(${t}) @binding(${n}) var<uniform> ub_${r} : ${i};\n\n`,a}static getTextureShaderDeclaration(e,t){let n=``;return e.textureFormats.forEach(e=>{let r=$r(e.textureDimension,e.sampleType);if(n+=`@group(${t}) @binding(${e.slot}) var ${e.name}: ${r};\n`,e.hasSampler){let r=e.sampleType===2?`sampler_comparison`:`sampler`;n+=`@group(${t}) @binding(${e.slot+1}) var ${e.samplerName}: ${r};\n`}}),e.storageBufferFormats.forEach(e=>{let r=e.readOnly?`read`:`read_write`;n+=`@group(${t}) @binding(${e.slot}) var<storage, ${r}> ${e.name} : ${e.format};\n`}),n}static processVaryings(e,t,n,r){let i=``,a=``,o=``;e.forEach((e,r)=>{let s=e.match(Jr);if(s){let c=s[1],l=s[2];n?t.set(c,r):r=t.get(c),i+=`    @location(${r}) ${e},\n`,n||(a+=`    var<private> ${c}: ${l};\n`,o+=`    ${c} = input.${c};\n`)}}),n?i+=`    @builtin(position) position : vec4f,
+4: `:(i+=`    @builtin(position) position : vec4f,
+5: `,i+=`    @builtin(front_facing) frontFacing : bool,
+6: `,i+=`    @builtin(sample_index) sampleIndex : u32,
+7: `,r.supportsPrimitiveIndex&&(i+=`    @builtin(primitive_index) primitiveIndex : u32,
+8: `));let s=r.supportsPrimitiveIndex?`
+9: 						var<private> pcPrimitiveIndex: u32;
+10: 				`:``,c=r.supportsPrimitiveIndex?`
+11: 								pcPrimitiveIndex = input.primitiveIndex;
+12: 				`:``,l=n?``:`
+13: 						var<private> pcPosition: vec4f;
+14: 						var<private> pcFrontFacing: bool;
+15: 						var<private> pcSampleIndex: u32;
+16: 						${s}
+17: 						${a}
+18: 						
+19: 						// function to copy inputs (varyings) to private global variables
+20: 						fn _pcCopyInputs(input: FragmentInput) {
+21: 								${o}
+22: 								pcPosition = input.position;
+23: 								pcFrontFacing = input.frontFacing;
+24: 								pcSampleIndex = input.sampleIndex;
+25: 								${c}
+26: 						}
+27: 				`;return`
+28: 						struct ${n?`VertexOutput`:`FragmentInput`} {
+29: 								${i}
+30: 						};
+31: 						${l}
+32: 				`}static generateFragmentOutputStruct(e,t){let n=`struct FragmentOutput {
+33: `,r=e=>`color${e>0?e:``}`;for(let i=0;i<t;i++){let t=r(i);e.search(RegExp(`\\.${t}\\s*=`))!==-1&&(n+=`    @location(${i}) ${t} : pcOutType${i},\n`)}return e.search(/\.fragDepth\s*=/)!==-1&&(n+=`    @builtin(frag_depth) fragDepth : f32
+34: `),`${n}};\n`}static floatAttributeToInt(e,t){let n={f32:`f32`,"vec2<f32>":`vec2f`,"vec3<f32>":`vec3f`,"vec4<f32>":`vec4f`}[e]||e;return{f32:t?`i32`:`u32`,vec2f:t?`vec2i`:`vec2u`,vec3f:t?`vec3i`:`vec3u`,vec4f:t?`vec4i`:`vec4u`}[n]||null}static processAttributes(t,n={},r,i,a){let o=``,s=``,c=``;return t.forEach(t=>{let a=ti(t),l=a[0],u=a[1],d=u;if(n.hasOwnProperty(l)){let a=n[l],f=L[a];r.set(f,l);let p=i.getVertexElement(a);if(p){let t=p.dataType;if(t!==6&&t!==7&&!p.normalize&&!p.asInt){let n=t===0||t===2||t===4;u=e.floatAttributeToInt(u,n)}}o+=`    @location(${f}) ${l}: ${u},\n`,s+=`    var<private> ${t};\n`,c+=`    ${l} = ${d}(input.${l});\n`}}),`
+35: 						struct VertexInput {
+36: 								${o}
+37: 								@builtin(vertex_index) vertexIndex : u32,       // built-in vertex index
+38: 								@builtin(instance_index) instanceIndex : u32    // built-in instance index
+39: 						};
+40: 
+41: 						${s}
+42: 						var<private> pcVertexIndex: u32;
+43: 						var<private> pcInstanceIndex: u32;
+44: 
+45: 						fn _pcCopyInputs(input: VertexInput) {
+46: 								${c}
+47: 								pcVertexIndex = input.vertexIndex;
+48: 								pcInstanceIndex = input.instanceIndex;
+49: 						}
+51: `);let i=new Map,a=new Map;if(t=this._preprocess(t,i,a,n,r.stripDefines),t===null)return null;let o=new Map;return i.forEach((e,t)=>{Number.isInteger(parseFloat(e))&&!e.includes(`.`)&&o.set(t,e)}),t=this.stripComments(t),t=this.stripUnusedColorAttachments(t,r),t=this.RemoveEmptyLines(t),t=this.processArraySize(t,o),t=this.injectDefines(t,a),t}static stripUnusedColorAttachments(e,t){if(t.stripUnusedColorAttachments){let t=new Map;if(e.match(Mi)?.forEach(e=>{let n=parseInt(e.charAt(e.length-1),10);t.set(n,(t.get(n)??0)+1)}),Array.from(t.values()).some(e=>e===1)){let n=e.split(`
+52: `),r=[];for(let e=0;e<n.length;e++){let i=n[e].match(Mi);if(i){let e=parseInt(i[0].charAt(i[0].length-1),10);if(e>0&&t.get(e)===1)continue}r.push(n[e])}e=r.join(`
+53: `)}}return e}static stripComments(e){return e.replace(/\/\*[\s\S]*?\*\/|([^\\:]|^)\/\/.*$/gm,`$1`)}static processArraySize(e,t){return e!==null&&t.forEach((t,n)=>{e=e.replace(RegExp(`\\[${n}\\]`,`g`),`[${t}]`)}),e}static injectDefines(e,t){if(e!==null&&t.size>0){let n=e.split(`
+54: `);t.forEach((e,t)=>{let r=new RegExp(t,`g`);for(let t=0;t<n.length;t++)n[t].includes(`#`)||(n[t]=n[t].replace(r,e))}),e=n.join(`
+55: `)}return e}static RemoveEmptyLines(e){return e!==null&&(e=e.split(/\r?\n/).map(e=>e.trim()===``?``:e).join(`
+56: `),e=e.replace(/(\n\n){3,}/g,`
+57: 
+59: #ifndef outType_0
+60: #define outType_0 vec4
+[Slice lines 7588..7653 of 18067 readable lines]
+7599: #include "decodePS"
+7600: #if (GAMMA == SRGB)
+7601: 	fn gammaCorrectInput(color: f32) -> f32 {
+7602: 		return decodeGammaFloat(color);
+7603: 	}
+7604: 	fn gammaCorrectInputVec3(color: vec3f) -> vec3f {
+7605: 		return decodeGamma3(color);
+7606: 	}
+7607: 	fn gammaCorrectInputVec4(color: vec4f) -> vec4f {
+7608: 		return vec4f(decodeGamma3(color.xyz), color.w);
+7609: 	}
+7610: 	fn gammaCorrectOutput(color: vec3f) -> vec3f {
+7611: 		return pow(color + 0.0000001, vec3f(1.0 / 2.2));
+7612: 	}
+7613: #else
+7614: 	fn gammaCorrectInput(color: f32) -> f32 {
+7615: 		return color;
+7616: 	}
+7617: 	fn gammaCorrectInputVec3(color: vec3f) -> vec3f {
+7618: 		return color;
+7619: 	}
+7620: 	fn gammaCorrectInputVec4(color: vec4f) -> vec4f {
+7621: 		return color;
+7622: 	}
+7623: 	fn gammaCorrectOutput(color: vec3f) -> vec3f {
+7624: 		return color;
+7625: 	}
+7626: #endif
+7627: `,k_=`
+7628: #ifdef STD_GLOSS_CONSTANT
+7629: 	uniform material_gloss: f32;
+763
+... [digest truncated at 8.2 KB]

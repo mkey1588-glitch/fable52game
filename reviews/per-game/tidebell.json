@@ -1,0 +1,46 @@
+{
+  "slug": "tidebell",
+  "title": "Tidebell 潮钟",
+  "categories": ["explore"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "深海体积光束、程序化焦散与水下物理声学共振的视听奇迹，单文件工程巅峰之一。",
+  "codeReview": {
+    "architecture": "单文件自包含 HTML（约 3.18 MB，5636 行），集成 Three.js r170、程序化生物与地形构建器及高度定制化的水下渲染管线 `Bh()`。管线包含 4× MSAA 半浮点离屏缓冲 `s`（带深度纹理）、半分辨率 22 步水下体积光柱光线步进 `Dh`、高斯模糊与 4 级 Bloom 金字塔 `c[0..3]`，最终由 `Fh` 进行径向色散、ACES 色调映射、耐压暗角警示 `uPressure` 与唤醒闪光合成。",
+    "strengths": [
+      "`z_()` 在启动时程序化生成 512×512 四通道 Perlin + Voronoi 焦散纹理，结合分块地形 `_x()` 与基于视距的实例化珊瑚/海草剔除 `xx()`/`cull()`，兼顾惊艳海底光影与稳定帧率。",
+      "`md()` 打造了极具空间深度的纯合成水下声景：程序生成 5.5 秒立体声脉冲响应 `ConvolverNode` 水下混响，随下潜深度动态调频的底噪与低音潜流，以及由泛音列 `fl` 驱动的七口潮钟和声与终局鲸歌 `whaleSong()`。",
+      "探索系统循环自洽：通过唤醒潮钟逐步解锁 45m -> 95m -> 无限深潜耐压等级 `hl`，配合 `Q` 声呐扫描最近未唤醒目标及 15 种海洋生物图鉴 `Sn` 本地存档。"
+    ],
+    "issues": [
+      "当前仅支持桌面键鼠（`hasTouchSupport=false`），未针对触屏设备提供虚拟推进与潜浮控件。",
+      "缺少 `visibilitychange` 后台切页暂停机制（`hasVisibilityPause=false`），且 `pd()` 中提示条与图鉴条目拼接使用了少量 `innerHTML` 模板（虽内容源自内置静态表 `Sn`，仍建议统一改用安全 DOM 构建）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测表现优异：1280×720 分辨率下稳跑 50 FPS，像素变化率 `pixelDiffPct` 达 99.33%，非空白率 100%，0 Console Error、0 Page Error、0 本地 404，声画同步与潜航推进响应极佳。",
+    "visualAndHud": "`01_initial.png` 展示出令人屏息的浅海沙地焦散光网与体积蓝绿水雾，中央黄色鳍翼微型潜艇质感细腻，大号白色衬线体 `TIDEBELL` 气势十足；唯一小瑕疵是副标题白色斜体文字与潜艇顶部高亮黄鳍重叠，局部对比度略弱。`02_active.png` 中区域横幅 `SUNLIT SHALLOWS` 排版考究，左下角深度仪与耐压条极简清晰，右上角七枚菱形潮钟刻度与顶部快捷键提示布局克制优雅。",
+    "gameplayAndFeel": "从浅海珊瑚礁、海藻森林、沉船遗迹一路下潜至深渊热泉与合唱圣殿，每口潮钟的唤醒不仅推进主线音阶与终局鲸群回归，还实质扩展最大下潜深度并伴随船壳受压嗡鸣与探照灯开启，探索驱动力与氛围递进拿捏精准。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在标题页副标题区增加轻微深色文字投影或将默认镜头略微下移，避免白色斜体字与潜艇亮部重叠影响可读性。",
+      "补充 `visibilitychange` 自动暂停与音频静音切换同步，并将 `pd()` 内的 `innerHTML` 替换为 `createElement` / `textContent`。"
+    ],
+    "midTermP1": [
+      "增加移动端触屏双摇杆与一键声呐/开关灯按钮，让这款高完成度的水下探索作品覆盖手机玩家。",
+      "为生物图鉴 `logbook` 增加实时 3D 预览缩略图或可点击回放该生物/潮钟的专属声景切片。"
+    ],
+    "longTermP2": [
+      "拓展深渊支线洞穴与海底洋流物理推力区域，引入隐藏声学共鸣谜题及支持拍照滤镜/自由视角的水下摄影模式。"
+    ]
+  }
+}

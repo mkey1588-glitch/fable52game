@@ -1,0 +1,53 @@
+{
+  "slug": "ignition-fighting-game",
+  "title": "IGNITION fighting game",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "主打“倒转 3 秒”机制与多语配音动作捕捉的 3D 格斗佳构，本地因模型路径 404 与弹窗阻挡未能实测对局。",
+  "codeReview": {
+    "architecture": "项目包含 338 个文件（20.8MB），采用高度模块化的 Vite 构建：核心分包涵盖 game-CHOyY1Qh.js（261KB）、battle-3euk2ZCr.js（2.4MB）、chars-CfKOy7ri.js（399KB）、mika-Cz85ao-U.js（191KB）、lighting-BwFK2zcO.js（133KB）、i18n-CliC4cnU.js（72KB）及 audio-CxTMkZ28.js（64KB）。游戏支持日语、英语、简/繁中文与粤语 5 种语言，并为 REN 与 MIKA 分别配备分语种语音包（@en/@zh/@yue）、裁判播报、5 首背景音乐及基于 ACCAD 与 Kyokushin Karate 公开数据集的动作捕捉切片，同时设计了 3 秒时间倒流（rwEl / rewind 音效）与匿名输入遥测记录（IMPROVE OFF）。",
+    "strengths": [
+      "资源管线具备多重降级容错：lighting-BwFK2zcO.js 尝试请求外部 /models/${e}.glb 与 models/${e}.js 失败后，可静默回退至内置程序化角色/人偶网格（chars-CfKOy7ri.js / mannequin），不至于直接崩溃。",
+      "本地化与声效工程极细致，除 5 套界面语言外还提供粤语与普通话独立战斗配音，并内建完整 Web Audio 混音管线与对战回放日志系统。"
+    ],
+    "issues": [
+      "本地镜像存在 12 次 404 请求：由于路径解析差异，/models/ren.glb、/models/mika.glb、/games/ignition-fighting-game/models/ren.js、models/mika.js 与 version.json 均返回 404。",
+      "首屏体验与性能尚有隐患：菜单界面即仅跑出 45 FPS；静态分析显示 hasResizeHandler=false、innerHtmlCount=43，且右上角遥测授权弹窗遮挡背景立绘并分散首次交互焦点。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable_with_warnings，帧率为 45 FPS，像素变化率 pixelDiffPct 29.15%，非空白率 88.15%，无未捕获 pageErrors，但存在 12 条模型与版本文件的本地 404 报错。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展示了极具专业街机格斗卖相的高清主视觉立绘（炎之 REN 与雷之 MIKA 在雨夜港祭对峙）、锐利的“IGNITION // 零界”Logo 与顶部 5 语种切换栏；02_active.png 成功将全界面（含遥测弹窗）无缝切换为繁体中文，但自动化试玩停留在标题界面，未能进入 3D 格斗场验证对局 HUD 与角色渲染表现。",
+    "gameplayAndFeel": "从源码与 UI 文本可确认游戏围绕“可倒转 3 秒重新博弈”核心规则展开，并具备独立训练/录像/回放及双角色动作捕捉招式表；但因本地试玩未越过标题与遥测确认弹窗，实战帧数、受击硬直与倒转手感尚待真机对局进一步实证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 models/ren.glb、models/mika.glb 及 version.json 的相对路径解析与资源随包托管问题，消除启动阶段的 12 个 404 控制台报错。",
+      "调整首次进入的遥测收集（IMPROVE）提示交互位置或改为非模态轻量条，避免遮挡主视觉且确保任意键可直接推进进入选人/对战。"
+    ],
+    "midTermP1": [
+      "排查标题界面帧率停留在 45 FPS 的原因（如背景雨丝粒子、高分辨率贴图或渲染循环设置），并补充 window resize 监听器提升响应性。",
+      "清理代码中的 43 处 innerHTML 赋值，改为安全的 DOM API 构建方式并优化菜单切换动效。"
+    ],
+    "longTermP2": [
+      "围绕“3 秒时间倒流”深化竞技战术深度（如限制倒流次数、新增倒流残影诱骗与在线回放分享链接）。",
+      "扩展角色阵容（在 REN 与 MIKA 之外增加新格斗家）及本地/联机对战匹配大厅。"
+    ]
+  }
+}

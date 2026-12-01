@@ -1,0 +1,54 @@
+{
+  "slug": "mechanical-moon",
+  "title": "Mechanical Moon",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender 4.5 (EEVEE Next)",
+    "NumPy",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.5,
+    "codeQuality": 5.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "Blender EEVEE 程序化机械月球短片源码，创意壮观但含硬编码与缺失素材。",
+  "codeReview": {
+    "architecture": "仓库共 50 个文件、7,346 行源码（含样片 MP4 与剧照共 26.2 MB），基于 Blender 4.5 LTS（EEVEE Next）与 Python 全程序化构建 45 秒（1,350 帧 @ 30fps）机械月球短片。scripts/config.py 定义月球外岩壳（R=100、CRUST_T=6）、金属内壳（HULL_R=94）、中央发条万向节包络（GIMBAL_R=66、CORE_R=7）及 fBm 噪声扰动的裂口场 open_field()；scripts/common.py 用 NumPy 向量化实现确定性 3D 噪声（noise3）；scripts/assemble.py 整合 crust.blend、mech.blend、arch.blend 与 env.blend（缺省时提供 StandInHull 兜底）；scripts/mix_audio.py 读取 audio/manifest.json，依据 11 镜头切点 CUT 构建分段线性包络 env()/steps() 与峰值对齐 hit()，通过 FFmpeg 混音。",
+    "strengths": [
+      "复杂巨构（裂壳、哥特式长廊、万向节发条核心与夜海环境）完全通过 Python 脚本模块化生成并支持多阶段分体组装",
+      "mix_audio.py 基于镜头切点自动生成精确到毫秒的音量包络与转场交叉淡化，音画节奏结构化程度高"
+    ],
+    "issues": [
+      "状态为 source_only_unbuilt，且外部 CC 音乐/音效文件与 audio/manifest.json、中间 .blend 资产均未纳入仓库，导致 mix_audio.py 无法直接复现混音",
+      "render_range.ps1、final_render.ps1、encode.ps1 与 contact.ps1 硬编码了原作者的 Windows 绝对路径（E:\\fable3ddemos\\3ddemo 与 E:\\Apps\\Blender\\blender-4.5.13-windows-x64\\blender.exe），跨平台迁移需手动改写",
+      "scripts/ 目录遗留 _patch_v2.py 至 _patch_v4.py 等多个直接通过字符串替换原地修改 look.py、shots.py 的一次性补丁脚本，可维护性受损"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 source_only_unbuilt，无 Web 运行时入口与浏览器可运行产物（fps 为 0，isBlank 为 true，无前端报错或 404）。",
+    "visualAndHud": "因属未构建的 Blender Python 离线工程，playtest_screenshots 无 01_initial.png 与 02_active.png 截图；根据源码 config.py 与 README 说明，成片为无 HUD 的 1080p 夜景机械奇观短片，核心设计亮点为外冷蓝月光与核心暖金色高能发光体的强对比。",
+    "gameplayAndFeel": "当前在浏览器中不可交互试玩；从 11 个分镜配置（如 01_sea 至 06_rings、07_galleries、11_final）可见全片以海面远景入画再深入月球内部发条长廊的宏大镜头调度为核心。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 _patch_v2.py 至 _patch_v4.py 的改动正式合并回 look.py、shots.py 等源文件并清理补丁脚本",
+      "消除四个 .ps1 脚本中的 E:\\ 绝对路径硬编码，统一改用 common.py 的相对路径 PROJ 并补充 macOS/Linux Shell 入口"
+    ],
+    "midTermP1": [
+      "提供一键下载开源音效脚本或程序化音频兜底方案，使 mix_audio.py 在缺失外部商业/CC 音频时仍可跑通",
+      "导出轻量化 glTF/GLB 模型并在仓库内附带 Three.js 浏览器交互漫游预览页"
+    ],
+    "longTermP2": [
+      "将多阶段脚本重构为单一可传参 CLI（类似 shred-kit 的 build/render/encode 管线），支持自定义月球裂口角度与核心转速",
+      "接入实时 WebGPU/Three.js 渲染管线，让用户可在网页端自由环绕观察机械月球内部结构"
+    ]
+  }
+}

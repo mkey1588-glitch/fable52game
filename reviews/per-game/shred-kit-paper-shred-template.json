@@ -1,0 +1,53 @@
+{
+  "slug": "shred-kit-paper-shred-template",
+  "title": "Shred Kit paper-shred template",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender 5.x",
+    "OpenCV",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.5,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "专为 AI 协同打造的 Blender 碎纸动画模板，工程化出色但依赖本地离线渲染。",
+  "codeReview": {
+    "architecture": "仓库共 32 个文件、2,763 行源码（含样片与无损音效共 24.3 MB）。入口 kit.py（361 行）提供面向人机协同的完整 CLI 流水线（doctor 环境自检、fields 字段说明、set 配置修改、validate 校验、poster 秒级出图、stills 低清四格预览、estimate 耗时预估与 render 全片输出）；scripts/shred.py（1,381 行）在 Blender 5.x 中程序化生成带半透边缘的纸条材质（paper_set）、各向异性车削钢材切刀（steel_material）、26 通道碎纸刀盘与基于高度图防穿模的丝带级联（Stack），并以 --subs 子帧采样合成真实运动模糊；scripts/sound.py 依据渲染生成的 _cues.csv 精确对齐撕纸、坠落与碎纸机音效并混音至 -14 LUFS。",
+    "strengths": [
+      "工程化与防呆校验极强：cmd_validate 内置纸墨对比度检查（>= 4.5:1）、强调色对比检查（>= 2.0:1）及下伸字母重叠预警，AGENTS.md 完整规范了 Agent 交互式引导流程",
+      "支持 preview/draft/final 三档画质与 --social 一键导出 60/30fps 竖屏视频及封面图，实用性突出"
+    ],
+    "issues": [
+      "状态为 source_only_unbuilt，强依赖本地 Blender 5.x、OpenCV、ffmpeg 与独立 GPU（README 标明 RTX 4070 最终渲染约 75 分钟），无法在浏览器端运行或实时预览 3D 碎纸",
+      "镜头路径与四段剪辑结构（H/A/FO/C）完全写死以保证模板稳定性，可定制自由度受限；此外静态分析在 Python 脚本中检出 hasEval 标记，需注意排查动态求值路径"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 source_only_unbuilt，无 Web 可执行构建（fps 为 0，isBlank 为 true，无浏览器控制台错误或 404）。",
+    "visualAndHud": "因属本地 Blender Python CLI 模板套件，playtest_screenshots 无 01_initial.png 与 02_active.png 截图；从 kit.py 与 shred.py 源码可知其输出为 1080x1920 @ 60fps 竖屏循环短片，具备高对比度印刷海报排版、26 条碎纸瀑布与真实物理层叠遮挡。",
+    "gameplayAndFeel": "在浏览器端暂无直接交互预览界面；作为创意生产模板，其命令行体验（validate -> poster -> stills -> estimate -> render）节奏合理，能有效降低 3D 动态海报的试错成本。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "开发基于 WebGL/Three.js 或 Canvas 2D 的浏览器端实时配置器，支持实时预览 brief.json 排版配色与低精度碎纸动态效果",
+      "审查并消除脚本中的潜在 eval/动态执行逻辑，增强自动化模板安全性"
+    ],
+    "midTermP1": [
+      "在保持节奏校准的前提下，开放碎纸条数（当前固定 26 通道）、纸张材质预设与镜头推进曲线参数供进阶用户调节",
+      "提供 Docker 一键镜像，封装 Blender 5.x、Python 依赖与常用字体，降低本地环境配置门槛"
+    ],
+    "longTermP2": [
+      "演进为云端沙盒渲染 Web SaaS，允许创作者在网页端对话修改 brief.json 并按需触发 GPU 队列出片",
+      "扩展更多平面物料物理模板（如折纸展开、热敏小票打印、活字印刷压印）形成创意视频模板矩阵"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+=== CODE DIGEST: hello-jello-draggable-jelly-physics ===
+Files: 43 | Total Bytes: 3202451 (3127.4 KB) | Lines: 5979 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (7.2KB), __origin__/https:/jello.sixfingerpunch.com/881987e3-980e-4af2-add7-39bb21c8c90b (26.3KB), __origin__/https:/jello.sixfingerpunch.com/cf755f92-c61f-4e56-9324-1c3d5cc6dbf8 (5.1KB), boot.js (38.6KB), boot.mp3 (65.9KB), game.css (1.3KB), js/audio.js (10.8KB), js/body.js (33.2KB), js/eyes.js (15.7KB), js/gl.js (5.9KB), js/glb.js (6.0KB), js/math.js (4.2KB), js/render.js (39.7KB), js/sim.js (37.8KB), js/surface.js (8.5KB), js/tools.js (23.4KB), js/world.js (6.3KB), main.js (25.8KB), media/audio/drop.mp3 (35.9KB), media/audio/giggle.mp3 (141.5KB), media/audio/gun-2.mp3 (21.8KB), media/audio/gun.mp3 (21.8KB), media/audio/mallet.mp3 (117.9KB), media/audio/plop.mp3 (117.9KB), media/audio/pop.mp3 (59.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+27: const TAU = Math.PI * 2;
+28: const YELLOW = '#fffc00';
+31: const AWAY = 0.5;       // the disc is gone
+32: const BACK = 0.55;      // the fist sets off from where it went
+33: const HIT = 0.87;       // and lands
+34: const WORDS = 1.17;     // the name slams in under it
+35: const END = 2.75;       // it starts to fade into the page
+36: const FADE = 0.45;
+38: const BEAT = 0.8;                               // the disc's pulse while it waits
+39: const MARK = 2002 / 1934, WORD = 1932 / 758;    // the shapes of sfp.svg and wordmark.svg
+40: const LOUD = 0.8;                               // the sound, against the project's own at 1
+42: const rand = (a, b) => a + Math.random() * (b - a);
+43: const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+44: const mix = (a, b, k) => a + (b - a) * k;
+52: const CSS = `
+83: const PLAY = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45.5" fill="#fffc00" stroke="#000" stroke-width="
+87: async function art(file, width) {
+102: function inked(src) {
+115: function flat(src, colour) {
+127: function start() {
+155:     const pics = {};
+172:     function unmute() {
+199:     function wake() {
+222:     function play() {
+236:     const EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick', 'keydown', 'keyu
+237:     function touch(e) {
+268:     function fit() {
+285:     function out() {
+303:     function cancel() {
+319:     const TINTS = ['#ffffff', '#ffffff', '#d8e4ff', '#fff9b0'];
+321:     function drawStars(dt, speed, alpha) {
+345:     function glint(x, y, size, a) {
+372:     const CHEVRON = [[-0.5, -0.75], [0.5, 0], [-0.5, 0.75], [-0.95, 0.75], [0.05, 0], [-0.95, -0.75]];
+373:     function drawArrows(clock, R, alpha, pulse) {
+409:     const DISC = 1024, DR = 488;
+410:     const RAINBOW = [[0, 'rgba(255,255,255,0)'], [0.035, 'rgba(255,40,140,0.7)'], [0.07, 'rgba(255,170,30,0.85)'], [0.1, 'rgba(255,255,
+417:         const ring = (r0, r1) => { d.beginPath(); d.arc(0, 0, r1, 0, TAU); d.arc(0, 0, r0, 0, TAU, true); };
+479:     const BUTTON = 512;
+495:     function placePlay(x, y, R, squash, roll) {
+522:     function drawShards(x, big) {
+548:     function drawLines(colour, alpha, grow, turn = 0) {
+568:     function stamp(name, x, y, w, h, { turn = 0, alpha = 1, split = 0 } = {}) {
+587:     function drawShine(p) {
+609:     function space(dt, tau) {
+697:     function burst(x, tau) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2463 readable lines]
+--- [index.html] (74 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6: <title>Hello Jello</title>
+7: <!-- The link preview. One line, the same in both descriptions. Make og.jpg with bin/og. -->
+8: <meta name="description" content="A friendly little jelly. Go on, give it a tickle.">
+9: <meta property="og:title" content="Hello Jello">
+10: <meta property="og:description" content="A friendly little jelly. Go on, give it a tickle.">
+11: <meta property="og:type" content="website">
+12: <meta property="og:url" content="https://jello.sixfingerpunch.com/">
+13: <meta property="og:image" content="https://jello.sixfingerpunch.com/og.jpg">
+14: <meta property="og:image:width" content="1200">
+15: <meta property="og:image:height" content="630">
+16: <meta name="twitter:card" content="summary_large_image">
+17: <meta name="theme-color" content="#2a2a2f">
+18: <link rel="icon" href="/sfp.svg" type="image/svg+xml">
+19: <link rel="preconnect" href="https://fonts.googleapis.com">
+20: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+21: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&display=swap">
+22: <link rel="stylesheet" href="/shell.css">
+23: <link rel="stylesheet" href="/game.css">
+24: <!-- Fathom analytics, one site for all of sixfingerpunch.com. It only counts on the live domain. -->
+25: <script src="https://cdn.usefathom.com/script.js" data-site="KJMGTPJG" data-included-domains="jello.sixfingerpunch.com" defer></script>
+26: </head>
+27: <body>
+28: <div id="loader"><div class="mark"><img src="/sfp.svg" alt=""></div><div class="hazard"><i></i></div></div>
+29: <!-- Streamline Sharp Solid. Add more from the same set with the Streamline connector. -->
+30: <svg hidden>
+31:     <symbol id="i-again" viewBox="0 0 24 24"><path d="m17.9141 0.5 -2.4143 0 0 3 -3.0002 0C6.70062 3.5 1.99961 8.20101 1.99961 14c-0.00001 5.5228 4.47715 10 9.99999 10 5.5229 0 10 -4.4772 10 -10l-3 0c0 3.866 -3.134 7 -7 7 -3.86599 0 -7 -3.134 -6.99999 -7 0 -4.14214 3.35786 -7.5 7.49999 -7.5l3.0002 0 0 3 2.4143 0 4.5 -4.5 -4.5 -4.5Z"/></symbol>
+32:     <symbol id="i-share" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M15 5.5C15 3.01472 17.0147 1 19.5 1S24 3.01472 24 5.5 21.9853 10 19.5 10c-1.2579 0 -2.3943 -0.51613 -3.2102 -1.3467l-7.31063 3.4116C8.99295 12.2082 9 12.3533 9 12.5c0 0.0612 -0.00123 0.1222 -0.00366 0.1829l7.12176 2.8487C16.9423 14.5932 18.1513 14 19.5 14c2.4853 0 4.5 2.0147 4.5 4.5S21.9853 23 19.5 23 15 20.9853 15 18.5c0 -0.0613 0.0012 -0.1223 0.0037 -0.1831l-7.12166 -2.8486C7.05784 16.4067 5.84881 17 4.5 17 2.01472 17 0 14.9853 0 12.5S2.01472 8 4.5 8c1.25785 0 2.39418 0.51609 3.21007 1.3466l7.31073 -3.41168C15.007 5.79169 15 5.6466 15 5.5Z"/></symbol>
+33:     <symbol id="i-sound" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M13.0001 2.99983V1.05664L11.4189 2.1861 4.67964 6.99983 2 6.99983H1v9.99997l1 0 2.67964 0 6.73926 4.8138 1.5812 1.1294V2.99983ZM20.75 12c0 -3.17564 -2.5744 -5.75 -5.75 -5.75v-2.5c4.5563 0 8.25 3.69365 8.25 8.25 0 4.5563 -3.6937 8.25 -8.25 8.25v-2.5c3.1756 0 5.75 -2.5744 5.75 -5.75ZM15 10.6709c0.7339 0 1.3289 0.5949 1.3289 1.3289 0 0.7339 -0.595 1.3288 -1.3289 1.3288v2.5c2.1146 0 3.8289 -1.7142 3.8289 -3.8288 0 -2.11466 -1.7143 -3.8289 -3.8289 -3.8289v2.5Z"/></symbol>
+34:     <symbol id="i-mute" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M0 1.41421 22.5859 24.0002l1.4143 -1.4143 -7 -6.9999V1.05672l-1.5813 1.12945 -6.73919 4.81374h-0.26559L1.41421 0 0 1.41421ZM5.00008 15.9999V9.27767L17.0002 21.2778v1.6653l-1.5813 -1.1295 -6.73919 -4.8137 -2.67963 0 -1 0v-1Z"/></symbol>
+35:     <symbol id="i-knife" viewBox="0 0 24 24"><path d="M19.5858 0H21.5v2.21573c0 5.56954 -2.2125 10.91097 -6.1507 14.84927L13 19.4142l-2.8224 -2.8225L5.59 24 0.585815 19l6.000005 -6 1.41421 -1.4142L19.5858 0Z"/></symbol>
+36:     <symbol id="i-gun" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.5 6V0h3v6h-3Zm7.5 4.5h6v3h-6v-3ZM10.5 18v6h3v-6h-3ZM0 10.5h6v3H0v-3ZM8 12c0 -2.20914 1.79086 -4 4 -4 2.2091 0 4 1.79086 4 4 0 2.2091 -1.7909 4 -4 4 -2.20914 0 -4 -1.7909 -4 -4Z"/></symbol>
+37:     <symbol id="i-mallet" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m12.0005 0 12.0001 12.0002 -6.9145 6.9141L5.08594 6.91418 12.0005 0ZM-0.000244141 18.586 6.96478 11.6211l5.41422 5.4142 -6.96503 6
+... [digest truncated at 8.2 KB]

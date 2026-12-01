@@ -1,0 +1,116 @@
+=== CODE DIGEST: gta-shenzhen ===
+Files: 78 | Total Bytes: 78137989 (76306.6 KB) | Lines: 5672 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=57, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (7.6KB), __origin__/https:/gtashenzhen.com/0202f320-c1a8-4f24-b5a7-e9ddcd2387bb (36.7KB), __origin__/https:/gtashenzhen.com/09708440-5613-483e-afca-65a8fee2c00b (225.4KB), __origin__/https:/gtashenzhen.com/0a1a3b56-cba6-4247-9acd-88ad493f62f3 (29.9KB), __origin__/https:/gtashenzhen.com/0f98c643-6c56-4947-944c-8003c9064c62 (42.0KB), __origin__/https:/gtashenzhen.com/23845906-907e-4504-a2ef-25eb703456db (31.5KB), __origin__/https:/gtashenzhen.com/24c2c276-3668-4edf-ab71-b4aa63e10911 (172.5KB), __origin__/https:/gtashenzhen.com/2f33d59f-3a83-429b-bc05-726688b09459 (9.0KB), __origin__/https:/gtashenzhen.com/34c6a260-2403-44b1-9f43-898526a359db (145.0KB), __origin__/https:/gtashenzhen.com/3bfc88df-e23b-4c4e-8c12-ba815bfe5730 (57.7KB), __origin__/https:/gtashenzhen.com/40ef455a-178b-47a0-a331-3184b616ee11 (36.9KB), __origin__/https:/gtashenzhen.com/45267087-b604-43e1-aa97-66ab9685c871 (119.6KB), __origin__/https:/gtashenzhen.com/49083379-1287-4f16-900b-cbee02ff3da8 (31.5KB), __origin__/https:/gtashenzhen.com/4f0e972b-9410-42c0-b57c-99e1bdfeff44 (170.7KB), __origin__/https:/gtashenzhen.com/522db2b1-949c-4f74-a614-755724a7f64e (50.3KB), __origin__/https:/gtashenzhen.com/53dd55b3-2aca-45fd-933a-c49f258fbcad (104.0KB), __origin__/https:/gtashenzhen.com/5796f28e-a20d-4f80-b9f8-2eefc249f297 (159.0KB), __origin__/https:/gtashenzhen.com/5b6202cb-2fd2-4a34-9e09-569c99bcaf7f (191.6KB), __origin__/https:/gtashenzhen.com/5eae3e0e-3be2-4017-96cc-939f98861eac (15.0KB), __origin__/https:/gtashenzhen.com/6022adb9-17a3-4a9f-9e38-771b756a65a1 (48.6KB), __origin__/https:/gtashenzhen.com/60e6ab66-8c7b-4a0c-b35b-f9b563831505 (50.6KB), __origin__/https:/gtashenzhen.com/659a9fb0-6f55-4e20-a798-5dd304166b4b (51.8KB), __origin__/https:/gtashenzhen.com/671c635c-f834-4825-ab0d-044faa163f39 (155.5KB), __origin__/https:/gtashenzhen.com/6f10f07b-f398-4190-b57a-90cb07d860e2 (86.2KB), __origin__/https:/gtashenzhen.com/75144b8e-6b14-42de-96e9-b31c2205cf92 (191.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5651 readable lines]
+--- [index.html] (39 lines, skipped 1 minified lines) ---
+1: <!doctype html>
+2: <html lang="zh-CN">
+3: <head>
+4:   <meta charset="UTF-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:   <link rel="icon" href="data:," />
+7:   <title>GTA Shenzhen</title>
+9:   <script type="module" crossorigin src="/assets/index-BQNgYKyh.js"></script>
+10: </head>
+11: <body>
+12:   <div id="app"></div>
+13:   <div id="loading"><div>正在加载深圳…</div><div id="loadver" style="font-size:11px;margin-top:4px;opacity:.55">v0.5.0</div><div class="bar"><i id="loadbar"></i></div><div id="loadmsg" style="font-size:13px;margin-top:8px;opacity:.85"></div></div>
+14:   <div class="hud" id="title">GTA Shenzhen<small>真实 OSM 路网与楼块 · 路线 D 第 5 轮 · v0.5.0</small></div>
+15:   <div class="hud" id="status"><div id="mode">飞行</div><div id="coord"></div><div id="fps"></div></div>
+16:   <div class="hud" id="near"></div>
+17:   <div id="visor"></div>
+18:   <button id="fpbtn" type="button">🧑‍🚀 切到宇航员第一人称（C）</button>
+19:   <div class="hud" id="cross"></div>
+20:   <div class="hud" id="target"></div>
+21:   <div class="hud" id="prompt"></div>
+22:   <div class="hud" id="marklabel"></div>
+23:   <div class="hud" id="markarrow"></div>
+24:   <div id="search"><h4>搜索地点（只标点，不传送）· 回车选中 · Esc 关闭</h4><input id="searchin" type="text" placeholder="输入地点，例如：创维半导体大厦、腾讯大厦、京基100" autocomplete="off" spellcheck="false" /><div id="searchlist"></div><button id="searchclear" type="button">清除标记</button></div>
+25:   <div class="hud" id="clickhint">点击画面开始（锁定鼠标）</div>
+26:   <div class="hud" id="help">
+27:     <b>F</b> 搜索地点并标点　<b>V</b> 飞行 / 走路切换　<b>WASD</b> 移动　<b>鼠标</b> 转向　<b>Shift</b> 加速<br/>
+28:     飞行：<b>Space/E</b> 上升　<b>Ctrl/Q</b> 下降　<b>N</b> 穿墙开关<br/>
+29:     走路（镜头在角色身后，撞楼会停）：<b>Space</b> 跳　<b>Esc</b> 释放鼠标　<b>H</b> 隐藏界面<br/>
+30:     载具：走到路边的汽车 / 摩托车旁按 <b>E</b> 上车，再按 <b>E</b> 下车（先停稳）　<b>W</b> 油门　<b>S</b> 刹车 / 倒车　<b>A D</b> 转向　<b>Shift</b> 加速　<b>Space</b> 手刹　<b>鼠标</b> 转镜头　连续被撞两次会被甩出车外，倒地后按 <b>W</b> / <b>E</b> 起身<br/>
+31:     <b>T</b> 白天 / 夜景　<b>G</b> 召唤宇航员（头顶出光后从天降落，背对你站定）/ 再按收回<br/>
+32:     落地后直接操控他：<b>鼠标</b> 绕着他转镜头（可转到正面）　<b>按住 B</b> 回头看他的脸　<b>WASD</b> 按镜头方向走（身体转向走的方向）　<b>Shift</b> 跑　<b>Space/E</b> 起飞　<b>Ctrl/Q</b> 下降　<b>V</b> 起飞 / 降落　<b>C</b> 第一人称 / 身后视角<br/>
+33:     <b>鼠标左键</b> 发射光球：前两发各点亮一栋，第三发起每一发都掀起冲击波、连锁引爆全城灯光秀（白天发射会自动入夜）
+34:   </div>
+35:   <div id="minimap"><canvas id="mm" width="440" height="440"></canvas></div>
+36:   <div class="hud" id="credit">v0.5.0 · © OpenStreetMap contributors</div>
+37: </body>
+38: </html>
+39: 
+--- [assets/index-BQNgYKyh.js] (5633 lines, skipped 22 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,so=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+[Slice lines 2373..2438 of 5651 readable lines]
+2336: 		vec3( 1.1271005818144368, - 0.1413297634984383, - 0.14132976349843826 ),
+2337: 		vec3( - 0.11060664309660323, 1.157823702216272, - 0.11060664309660294 ),
+2338: 		vec3( - 0.016493938717834573, - 0.016493938717834257, 1.2519364065950405 )
+2339: 	);
+2340: 	const float AgxMinEv = - 12.47393;	const float AgxMaxEv = 4.026069;
+2341: 	color *= toneMappingExposure;
+2342: 	color = LINEAR_SRGB_TO_LINEAR_REC2020 * color;
+2343: 	color = AgXInsetMatrix * color;
+2344: 	color = max( color, 1e-10 );	color = log2( color );
+2345: 	color = ( color - AgxMinEv ) / ( AgxMaxEv - AgxMinEv );
+2346: 	color = clamp( color, 0.0, 1.0 );
+2347: 	color = agxDefaultContrastApprox( color );
+2348: 	color = AgXOutsetMatrix * color;
+2349: 	color = pow( max( vec3( 0.0 ), color ), vec3( 2.2 ) );
+2350: 	color = LINEAR_REC2020_TO_LINEAR_SRGB * color;
+2351: 	color = clamp( color, 0.0, 1.0 );
+2352: 	return color;
+2353: }
+2354: vec3 NeutralToneMapping( vec3 color ) {
+2355: 	const float StartCompression = 0.8 - 0.04;
+2356: 	const float Desaturation = 0.15;
+2357: 	color *= toneMappingExposure;
+2358: 	float x = min( color.r, min( color.g, color.b ) );
+2359: 	float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+2360: 	color -= offset;
+2361: 	float peak = max( color.r, max( color.g, color.b ) );
+2362: 	if ( peak < StartCompression ) return color;
+2363: 	float d = 1. - StartCompression;
+2364: 	float newPeak = 1. - d * d / ( peak + d - StartCompression );
+2365: 	color *= newPeak / peak;
+2366: 	float g = 1. - 1. / ( Desaturation * ( peak - newPeak ) + 1. );
+2367: 	return mix( color, vec3( newPeak ), g );
+2368: }
+2369: vec3 CustomToneMapping( vec3 color ) { return color; }`,transmission_fragment:`#ifdef USE_TRANSMISSION
+2370: 	material.transmission = transmission;
+2371: 	material.transmissionAlpha = 1.0;
+2372: 	material.thickness = thickness;
+2373: 	material.attenuationDistance = attenuationDistance;
+2374: 	material.attenuationColor = attenuationColor;
+2375: 	#ifdef USE_TRANSMISSIONMAP
+2376: 		material.transmission *= tex
+... [digest truncated at 8.2 KB]

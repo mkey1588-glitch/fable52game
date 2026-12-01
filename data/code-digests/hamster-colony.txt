@@ -1,0 +1,146 @@
+=== CODE DIGEST: hamster-colony ===
+Files: 1 | Total Bytes: 488994 (477.5 KB) | Lines: 4904 | Minified: false
+Engines: Three.js (0.160.0), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=15, eval=false
+File Tree (top 25): index.html (477.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:       const paths = {
+37:       const icon = (n) =>
+2:       const DAY = 140,
+6:       const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+8:       const rand = (a, b) => a + Math.random() * (b - a),
+11:       function seeded() {
+15:       const arand = (a, b) => a + seeded() * (b - a);
+113:       const actionInfo = {
+124:       const enroute = {
+135:       const format2 = (v) => String(v).padStart(2, '0');
+136:       function clockAt(t) {
+145:       function dayText(t) {
+148:       function newResident(id, name, coat, gen, age, x, z, now) {
+171:       function initialState() {
+206:       function loadColony() {
+235:       function note(text, kind = 'activity', symbol = 'paw') {
+236:         const entry = { t: state.t, text, kind, icon: symbol };
+245:       function save() {
+253:       const ageOf = (h) => (state.t - h.born) / DAY;
+254:       const stageOf = (h) =>
+256:       const statusOf = (h) =>
+262:       const wheelPos = { x: -4.38, z: -1.47 },
+266:       const bounds = { x: 6.53, z: 3.55 };
+267:       const slideOrigin = { x: 3.36, z: 1.08 },
+269:       function slideWorld(x, z = 0) {
+279:       function passable(x, z) {
+289:       const CELL = 0.47,
+311:       function nearNode(x, z) {
+324:       function safePoint(x, z) {
+329:       function canWalk(a, b) {
+336:       function pathTo(h, target) {
+366:       function randomPoint() {
+369:       const occupied = (act, id) => state.residents.some((h) => h.id !== id && h.action === act);
+370:       function endPair(h) {
+381:       function findCompanion(h) {
+391:       function socialSpot(h, pal) {
+392:         const reach = (a) => 0.54 + 0.46 * clamp(ageOf(a) / 4, 0, 1);
+409:       function foodSpot(h) {
+424:       function waterQueueSpot(h) {
+447:       function serveQueue() {
+454:       function startAction(h, act) {
+514:       function choose(h) {
+540:       function arrive(h) {
+543:         const durations = {
+615:       function finish(h) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3212 readable lines]
+--- [index.html <script #1>] (75 lines, skipped 0 minified lines) ---
+1: 
+2:       'use strict';
+3:       const $ = (id) => document.getElementById(id);
+4:       const paths = {
+5:         film: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3z"/>',
+6:         box: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/>',
+7:         book: '<path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V6a3 3 0 0 1 2-3Zm-2 15a3 3 0 0 1 3-3h13M8 7h7M8 10h4"/>',
+8:         muted: '<path d="m11 5-5 4H3v6h3l5 4zM16 9l5 6m0-6-5 6"/>',
+9:         sound: '<path d="m11 5-5 4H3v6h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+10:         help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 2c-1.3.8-1.6 1.3-1.6 2.7m0 2.9h.01"/>',
+11:         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+12:         moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
+13:         expand: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/>',
+14:         orbit:
+15:           '<ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/>',
+16:         pause: '<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',
+17:         play: '<path d="m7 4 13 8-13 8Z" fill="currentColor" stroke="none"/>',
+18:         reset: '<path d="M3 5v6h6M4 10a8 8 0 1 1 1 8"/>',
+19:         paw: '<ellipse cx="5.6" cy="9.9" rx="1.6" ry="2.3" transform="rotate(-19 5.6 9.9)"/><ellipse cx="10.1" cy="6.5" rx="1.5" ry="2.3"/><ellipse cx="15.3" cy="6.8" rx="1.5" ry="2.3"/><ellipse cx="19" cy="11" rx="1.5" ry="2.1" transform="rotate(21 19 11)"/><path d="M7.2 16c1.1-1.5 2.1-4.7 5-4.7s3.6 2.7 5 4.5c2.5 4-1.3 5.2-3.8 4q-1.2-.6-2.6 0c-3.1 1.4-6-1-3.6-3.8Z"/>',
+20:         supplies: '<path d="m3 8 3-5h12l3 5v12H3V8Zm0 0h18M9 12h6"/>',
+21:         plus: '<path d="M12 5v14M5 12h14"/>',
+22:         wheat:
+23:           '<path d="m4 21 13-13m-7 8q-6 0-5-6 5 0 5 6Zm4-4q-6 0-5-6 5 0 5 6Zm3-3q-1-5 4-7 2 5-4 7Zm-5 5q5-4 8 0-4 4-8 0Zm-4 4q5-3 8 0-4 4-8 0Z"/>',
+24:         drop: '<path d="M12 2S5 10.4 5 15a7 7 0 0 0 14 0c0-4.6-7-13-7-13Z"/>',
+25:         close: '<path d="m6 6 12 12M18 6 6 18"/>',
+26:         chev: '<path d="m9 6 6 6-6 6"/>',
+27:         arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+28:         pulse: '<path d="M2 12h5l3-7 4 14 3-7h5"/>',
+29:         sprout: '<path d="M12 21v-8M12 16Q3 16 3 7q9 0 9 9Zm0-3q0-10 10-10 0 10-10 10Z"/>',
+30:         leaf: '<path d="M4 18C0 10 10 5 21 4c1 11-7 18-15 13M3 21l13-12"/>',
+31:         tree: '<rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>',
+32:         track: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/>',
+33:         save: '<path d="M7 17H6a4 4 0 0 1-1-8 7 7 0 0 1 13-1 5 5 0 0 1 1 9m-10-2 3 3 5-6"/>',
+34:         clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+35:         heart: '<path d="M12 21 3.9 13C-1.2 6.9 6.5.6 12 7c5.5-6.4 13.2-.1 8.1 6Z"/>'
+36:       };
+37:       const icon = (n) =>
+38:         '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-' + n + '"/></svg>';
+39:       $('symbols').innerHTML =
+40:         '<defs>' +
+41:         Object.entries(paths)
+42:           .map(([n, p]) => '<symbol id="ic-' + n + '" viewBox="0 0 24 24">' + p + '</symbol>')
+43:           .join('') +
+44:         '</defs>';
+45:       document
+46:         .querySelectorAll('[data-ico]')
+47:         .forEach((e) => e.insertAdjacentHTML('afterbegin', icon(e.dataset.ico)));
+48:       const charts = [
+49:         '<path d="M1 18h12v-3h12v-4h13v2h12V8h13v2h12" fill="none" stroke="currentColor" stroke-width="2"/>',
+50:         '<path d="M2 22v-4m7 4v-6m7 6v-3m7 3v-9m7 9v-7m7 7V9m7 13V7m7 15V9m7 13V5m7 17V3m7 19V6" stroke="currentColor" stroke-width="4"/>',
+51:         '<path d="M2 17h22l5-3 4 4 6-10 6 9h29" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+52:         '<g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 16h14V6h15m-15 10h24V8h22M45 16h22"/><circle cx="5" cy="16" r="3"/><circle cx="39" cy="6" r="3"/><circle cx="70" cy="8" r="3"/><circle cx="70" cy="16" r="3"/></g>'
+53:       ];
+54:       const statItems = [
+55:         ['paw', 'Population', 'lime'],
+56:         ['sprout', 'Births', 'aqua'],
+57:         ['leaf', 'Deaths', 'coral'],
+58:         ['tree', 'Generation', 'violet']
+59:       ];
+60:       $('stats').innerHTML = statItems
+61:         .map(
+62:           ([i, n, c], k) =>
+63:             '<div class="stat" style="--tone:var(--' +
+64:             c +
+[Slice lines 1349..1414 of 3212 readable lines]
+402:         motes.frustumCulled = false;
+403:         motes.renderOrder = 5;
+404:         scene.add(motes);
+405:         for (const [x, z] of [
+406:           [-6.73, -3.71],
+407:           [6.61, -3.67]
+408:         ]) {
+409:           const l = new T.PointLight(0xffc582, 0, 7.2, 1.45);
+410:           l.position.set(x, 3.6, z);
+411:           scene.add(l);
+412:           lanterns.push(l);
+413:         }
+414:       }
+415:       function buildTray(p) {
+416:         const steel = '#344f50',
+417:           edge = '#749290',
+418:           wood = '#ab7853';
+419:         for (const x of [-5.95, 5.95])
+420:           for (const z of [-3.25, 3.25]) {
+421:             octobox(p, x, -0.83, z, 1.13, 0.44, 0.9, 0.12, '#304143');
+422:             octobox(p, x, -0.985, z, 1.17, 0.15, 0.94, 0.12, '#273336');
+423:           }
+424:         octobox(p, 0, -0.6, 0, 14.78, 0.36, 8.77, 0.38, steel);
+425:         oct
+... [digest truncated at 8.2 KB]

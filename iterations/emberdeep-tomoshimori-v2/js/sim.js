@@ -1,0 +1,1599 @@
+// EMBERDEEP V2 — simulation. Pure deterministic logic, fixed 1/60s timestep, zero DOM (runs directly in Node).
+(function (root) {
+  'use strict';
+  const EMB = root.EMB || require('./data.js');
+  const T = EMB.T;
+  const TAU = Math.PI * 2;
+  const FIXED_DT = 1 / 60;
+  const ACC_EPS = 1e-9;
+  const GROUP_LAMP = { upper: 'L2', hub: 'L3', fungus: 'L4', archive: 'L5', coretop: 'L6', core: 'L7' };
+
+  function angDiff(a, b) { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+  function hypot(x, y) { return Math.sqrt(x * x + y * y); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function Game(save, seed, opts) {
+    opts = opts || {};
+    this.mode = opts.mode || (save && save.mode) || 'campaign';
+    this.dailyDate = opts.dateStr || (save && save.dailyDate) || EMB.todayDateStr();
+    this.customSeed = !!opts.customSeed;
+    const resolvedSeed = this.mode === 'daily'
+      ? ((seed || EMB.dailySeedFromDate(this.dailyDate)) >>> 0)
+      : ((seed || 12345) >>> 0);
+    this._seed = resolvedSeed || 1;
+    this.seedCode = EMB.seedCode(this._seed);
+    this.shareCode = EMB.formatShareSeed ? EMB.formatShareSeed(this.dailyDate, this._seed, this.customSeed) : this.dailyDate;
+
+    if (this.mode === 'daily') {
+      const built = EMB.buildDailyAbyss(this._seed);
+      this.defs = built.zones;
+      this.mutator = built.mutator;
+      this.maxCharms = 4;
+    } else {
+      this.defs = EMB.buildZones();
+      this.mutator = null;
+      this.maxCharms = 2;
+    }
+
+    this.rng = EMB.makeRng(this._seed);
+    this.flags = {
+      lit: {},
+      lamps: this.mode === 'daily' ? { D1: 1 } : { L1: 1 },
+      chests: {}, crates: {}, cracks: {}, doors: {}, cleared: {}, dead: {},
+      barrels: {}, shrines: {}, brazierRewarded: {}, seenTypes: {}
+    };
+    this.seen = this.defs.map(d => new Uint8Array(d.w * d.h));
+    this.stats = { time: 0, kills: 0, deaths: 0, chests: 0, secrets: 0, barrels: 0, carts: 0, maxChain: 0 };
+
+    const start = this.mode === 'daily' ? EMB.START_DAILY : EMB.START;
+    this.p = {
+      x: start.x, y: start.y, prevX: start.x, prevY: start.y, r: 0.3, face: 0, hp: 14, lvl: 1, xp: 0, cry: 0,
+      forge: { blade: 0, cloak: 0 }, bonusAtk: 0, bonusHp: 0, bonusChain: 0,
+      weapons: ['sword'], wi: 0, charms: [], equipped: [],
+      flasks: 2, flaskMax: 2, flare: 0, hasFlare: false,
+      state: 'idle', t: 0, combo: 0, comboT: 0, inv: 0, rollCd: 0, bufAtk: 0, bufRoll: 0, bufAim: null,
+      kx: 0, ky: 0, safeX: start.x, safeY: start.y, lamp: this.mode === 'daily' ? 'D1' : 'L1',
+      rdx: 0, rdy: 0, hitDone: false, moving: false, trailT: 0,
+      emberBuff: 0, lanternCd: 0, lanternGlow: 0, critReady: 0
+    };
+    this.chain = { count: 0, timer: 0, maxTime: 8.0, best: 0 };
+    this.draft = null;
+    this.recorder = null;
+    this.ev = []; this.hs = 0; this.time = 0;
+    this.ended = false; this.endReady = false;
+    this.dailyOver = false; this.dailyVictory = false; this.score = 0;
+    this.fixedDt = FIXED_DT; this.acc = 0; this.tick = 0; this.maxSubSteps = 8;
+    this._latched = {};
+
+    let zi = start.zone, x = start.x, y = start.y;
+    if (save) {
+      const migrated = EMB.migrateSave ? EMB.migrateSave(save) : save;
+      Object.assign(this.flags, migrated.flags);
+      if (!this.flags.barrels) this.flags.barrels = {};
+      if (!this.flags.shrines) this.flags.shrines = {};
+      if (!this.flags.brazierRewarded) this.flags.brazierRewarded = {};
+      Object.assign(this.p, migrated.p);
+      Object.assign(this.stats, migrated.stats);
+      if (migrated.seen) migrated.seen.forEach((h, i) => { if (this.seen[i]) unhex(h, this.seen[i]); });
+      const lp = this.lampPos(this.p.lamp);
+      if (lp) { zi = lp.zone; x = lp.x; y = lp.y; }
+      this.p.state = 'idle'; this.p.hp = this.maxhp(); this.p.flasks = this.p.flaskMax;
+    }
+    this.enterZone(zi, x, y);
+  }
+  function hex(a) { let s = ''; for (let i = 0; i < a.length; i += 4) s += ((a[i] ? 1 : 0) | (a[i + 1] ? 2 : 0) | (a[i + 2] ? 4 : 0) | (a[i + 3] ? 8 : 0)).toString(16); return s; }
+  function unhex(s, a) { for (let i = 0; i < s.length; i++) { const v = parseInt(s[i], 16); for (let k = 0; k < 4; k++) if (i * 4 + k < a.length) a[i * 4 + k] = (v >> k) & 1; } }
+
+  const G = Game.prototype;
+  G.emit = function (t, o) { const e = o || {}; e.t = t; this.ev.push(e); };
+  G.serialize = function () {
+    const p = this.p;
+    return {
+      v: 2, idFormat: 'coord', mode: this.mode, dailyDate: this.dailyDate,
+      flags: this.flags, stats: this.stats, seen: this.seen.map(hex),
+      p: {
+        lvl: p.lvl, xp: p.xp, cry: p.cry, forge: p.forge,
+        bonusAtk: p.bonusAtk, bonusHp: p.bonusHp, bonusChain: p.bonusChain,
+        weapons: p.weapons, wi: p.wi, charms: p.charms, equipped: p.equipped,
+        flaskMax: p.flaskMax, flare: p.flare, hasFlare: p.hasFlare, lamp: p.lamp
+      }
+    };
+  };
+  G.atk = function () {
+    const p = this.p;
+    let base = 3 + (p.lvl - 1) + p.forge.blade * 2 + (p.bonusAtk || 0);
+    if (this.has('keen')) base *= 1.25;
+    if (p.emberBuff > 0) base *= this.has('ember') ? 1.4 : 1.2;
+    return Math.max(1, Math.round(base));
+  };
+  G.maxhp = function () { return 14 + (this.p.lvl - 1) * 2 + this.p.forge.cloak * 4 + (this.p.bonusHp || 0); };
+  G.weapon = function () { return EMB.WEAPONS[this.p.weapons[this.p.wi]]; };
+  G.has = function (c) { return this.p.equipped.indexOf(c) >= 0; };
+  G.hasSynergy = function (id) {
+    const syn = EMB.SYNERGIES && EMB.SYNERGIES[id];
+    return !!(syn && syn.pair.every(c => this.has(c)));
+  };
+  G.activeSynergies = function () {
+    const out = [];
+    if (!EMB.SYNERGIES) return out;
+    for (const id in EMB.SYNERGIES) if (this.hasSynergy(id)) out.push(id);
+    return out;
+  };
+  G.lampPos = function (id) {
+    for (let i = 0; i < this.defs.length; i++) for (const s of this.defs[i].spawns) if (s.k === 'lamp' && s.lamp === id) return { zone: i, x: s.x + 0.5, y: s.y + 1.7, name: s.name, lamp: s.lamp };
+    return null;
+  };
+  G.groupLit = function (g) {
+    if (g === 'camp') return true;
+    if (this.mode === 'daily') {
+      if (g === 'final') return !!this.flags.cleared[this.z.def.id + '.boss'];
+      return !!this.flags.cleared[this.z.def.id + '.boss'];
+    }
+    if (g === 'final') return !!this.flags.cleared['z2.final'];
+    return !!this.flags.lamps[GROUP_LAMP[g]];
+  };
+  G.roomKey = function (id) { return this.z.def.id + '.' + id; };
+  G.roomLit = function (id) {
+    let n = 0;
+    for (const o of this.z.objs) if (o.k === 'brazier' && o.room === id) { if (!o.lit) return false; n++; }
+    return n > 0;
+  };
+  G.cond = function (c) {
+    const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
+    if (k === 'lit') return this.roomLit(v);
+    if (k === 'clear') return !!this.flags.cleared[this.roomKey(v)];
+    if (k === 'lamps') return v.split(',').every(l => this.flags.lamps[l]);
+    return false;
+  };
+
+  // ------------------------------------------------------------ zone setup
+  G.enterZone = function (zi, x, y) {
+    const prevZone = this.z ? this.z.i : -1;
+    const def = this.defs[zi];
+    const z = this.z = {
+      i: zi, def: def, w: def.w, h: def.h,
+      tiles: new Uint8Array(def.tiles), solid: new Uint8Array(def.w * def.h),
+      objs: [], enemies: [], shots: [], lobs: [], rings: [], fires: [], picks: [], sparks: []
+    };
+    this.arena = null; this.flow = null; this.flowT = 0;
+    for (const s of def.spawns) {
+      if (s.k === 'enemy') continue;
+      const o = { k: s.k, id: s.id, x: s.x, y: s.y, cx: s.x + 0.5, cy: s.y + 0.5, room: s.room, s: s };
+      if (s.k === 'brazier') { o.lit = !s.relight && !!this.flags.lit[s.id]; o.solid = 1; o.snuff = 0; o._sparked = false; }
+      else if (s.k === 'lamp') { o.lit = !!(s.lit || this.flags.lamps[s.lamp]); o.solid = 1; }
+      else if (s.k === 'chest') { o.open = !!this.flags.chests[s.id]; o.hidden = false; o.solid = 1; }
+      else if (s.k === 'crate') { if (this.flags.crates[s.id]) continue; o.solid = 1; }
+      else if (s.k === 'crack') { if (this.flags.cracks[s.id]) continue; o.solid = 2; }
+      else if (s.k === 'barrel') { if (this.flags.barrels[s.id]) continue; o.solid = 1; o.fuse = 0; o.vx = 0; o.vy = 0; o.dead = false; o.prevX = o.cx; o.prevY = o.cy; }
+      else if (s.k === 'cart') { o.solid = 0; o.state = 'ready'; o.pos = 0; o.len = s.len || 8; o.dx = s.dx || 1; o.dy = s.dy || 0; o.sx = s.x + 0.5; o.sy = s.y + 0.5; o.cx = o.sx; o.cy = o.sy; o.prevX = o.sx; o.prevY = o.sy; o.cd = 0; o.hits = []; }
+      else if (s.k === 'shrine') { o.used = !!this.flags.shrines[s.id]; o.hidden = false; o.solid = 1; }
+      else if (s.k === 'door') { o.open = true; o.tiles = s.tiles; o.cx = (s.tiles[0][0] + s.tiles[s.tiles.length - 1][0]) / 2 + 0.5; o.cy = (s.tiles[0][1] + s.tiles[s.tiles.length - 1][1]) / 2 + 0.5; }
+      else if (s.k === 'heart') { o.solid = 1; }
+      z.objs.push(o);
+    }
+    for (const o of z.objs) if ((o.k === 'chest' && !o.open || o.k === 'shrine' && !o.used) && o.s.hidden) o.hidden = !this.cond(o.s.hidden);
+    for (const o of z.objs) if (o.solid && !o.hidden) z.solid[o.y * z.w + o.x] = o.solid;
+    this.refreshDoors(true);
+    this.spawnEnemies();
+    const p = this.p; p.x = x; p.y = y; p.prevX = x; p.prevY = y; p.safeX = x; p.safeY = y; p.kx = p.ky = 0;
+    if (this.mode === 'daily') {
+      p.lamp = 'D' + (zi + 1);
+      this.flags.lamps[p.lamp] = 1;
+      if (prevZone >= 0 && zi > prevZone) {
+        this.score += 120;
+        p.hp = Math.min(this.maxhp(), p.hp + 4);
+        p.flasks = Math.min(p.flaskMax, p.flasks + 1);
+      }
+    }
+    this.markSeen();
+    this.emit('zone', { zone: zi });
+  };
+  G.refreshDoors = function (silent) {
+    const z = this.z;
+    for (const o of z.objs) {
+      if (o.k !== 'door') continue;
+      const m = o.s.mode; let open;
+      if (m === 'seal' || m === 'gate') open = this.cond(o.s.cond);
+      else if (m === 'arena') open = !(this.arena && this.arena.room.id === o.s.arena);
+      else open = !!this.flags.doors[o.id];
+      if (open !== o.open || silent) {
+        o.open = open;
+        for (const t of o.tiles) z.solid[t[1] * z.w + t[0]] = open ? 0 : 2;
+        if (!silent) this.emit('door', { open: open, x: o.cx, y: o.cy, mode: m });
+      }
+    }
+  };
+  G.mk = function (type, x, y, room, extra) {
+    const d = EMB.ENEMIES[type], tier = this.z.def.tier;
+    const hp = d.abs ? d.hp : Math.round(d.hp * EMB.TIER_HP[tier]);
+    const spdMul = this.mutator === 'surge' ? 1.15 : 1;
+    const e = Object.assign({
+      type: type, d: d, x: x + 0.5, y: y + 0.5, prevX: x + 0.5, prevY: y + 0.5, hx: x + 0.5, hy: y + 0.5, r: d.r, hp: hp, maxhp: hp,
+      dmg: d.abs ? d.dmg : Math.round(d.dmg * EMB.TIER_DMG[tier]), spdMul: spdMul,
+      room: room, state: 'idle', t: 0, T: 0,
+      cd: 0.3 + this.rng() * 0.7, aim: 0, face: this.rng() * TAU, kx: 0, ky: 0, stun: 0, flash: 0, aggro: false,
+      wob: this.rng() * TAU, orb: this.rng() * TAU, dir: this.rng() < 0.5 ? 1 : -1, burn: 0, hitP: false, n: 0
+    }, extra || {});
+    this.z.enemies.push(e); return e;
+  };
+  G.spawnEnemies = function () {
+    const z = this.z; z.enemies = []; z.shots = []; z.lobs = []; z.rings = []; z.fires = []; z.sparks = [];
+    for (const s of z.def.spawns) {
+      if (s.k !== 'enemy') continue;
+      const room = z.def.rooms.find(r => r.id === s.room);
+      if (this.flags.dead[s.id]) { if (this.roomLit(s.room)) continue; delete this.flags.dead[s.id]; }
+      this.mk(s.type, s.x, s.y, room, { id: s.id });
+    }
+  };
+
+  // ------------------------------------------------------------ collision helpers
+  G.tile = function (tx, ty) { const z = this.z; if (tx < 0 || ty < 0 || tx >= z.w || ty >= z.h) return T.ROCK; return z.tiles[ty * z.w + tx]; };
+  G.tsolid = function (tx, ty) {
+    const z = this.z; if (tx < 0 || ty < 0 || tx >= z.w || ty >= z.h) return true;
+    const i = ty * z.w + tx, t = z.tiles[i]; return t === T.ROCK || t === T.SHELF || z.solid[i] > 0;
+  };
+  G.blocked = function (x, y, r, pit) {
+    const x0 = Math.floor(x - r), x1 = Math.floor(x + r), y0 = Math.floor(y - r), y1 = Math.floor(y + r);
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (this.tsolid(i, j)) return true;
+    if (pit && this.tile(Math.floor(x), Math.floor(y)) === T.PIT) return true;
+    return false;
+  };
+  G.move = function (e, dx, dy, pit, room) {
+    let hit = false;
+    let nx = e.x + dx;
+    if (room) nx = clamp(nx, room.x + e.r, room.x + room.w - e.r);
+    if (!this.blocked(nx, e.y, e.r, pit)) e.x = nx; else hit = true;
+    let ny = e.y + dy;
+    if (room) ny = clamp(ny, room.y + e.r, room.y + room.h - e.r);
+    if (!this.blocked(e.x, ny, e.r, pit)) e.y = ny; else hit = true;
+    return hit;
+  };
+  G.los = function (x0, y0, x1, y1) {
+    const d = hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.3);
+    for (let i = 1; i < n; i++) {
+      const tx = Math.floor(x0 + (x1 - x0) * i / n), ty = Math.floor(y0 + (y1 - y0) * i / n);
+      const z = this.z, idx = ty * z.w + tx, t = this.tile(tx, ty);
+      if (t === T.ROCK || t === T.SHELF || z.solid[idx] === 2) return false;
+    }
+    return true;
+  };
+  G.roomOf = function (x, y) { const z = this.z, i = z.def.roomAt[Math.floor(y) * z.w + Math.floor(x)]; return i >= 0 ? z.def.rooms[i] : null; };
+  G.markSeen = function () {
+    const p = this.p, z = this.z, seen = this.seen[z.i], pr = this.roomOf(p.x, p.y);
+    const px = Math.floor(p.x), py = Math.floor(p.y);
+    for (let j = py - 8; j <= py + 8; j++) for (let i = px - 8; i <= px + 8; i++) {
+      if (i < 0 || j < 0 || i >= z.w || j >= z.h) continue;
+      const d = hypot(i - px, j - py), ri = z.def.roomAt[j * z.w + i];
+      if (d <= 3.2 || (d <= 8 && pr && ri >= 0 && z.def.rooms[ri] === pr)) seen[j * z.w + i] = 1;
+    }
+  };
+
+  // ------------------------------------------------------------ render interpolation snapshot & input replay RLE
+  G.snapshotPrev = function () {
+    const p = this.p, z = this.z;
+    p.prevX = p.x; p.prevY = p.y;
+    for (let i = 0; i < z.enemies.length; i++) { const e = z.enemies[i]; e.prevX = e.x; e.prevY = e.y; }
+    for (let i = 0; i < z.shots.length; i++) { const s = z.shots[i]; s.prevX = s.x; s.prevY = s.y; }
+    for (let i = 0; i < z.picks.length; i++) { const q = z.picks[i]; q.prevX = q.x; q.prevY = q.y; }
+    for (let i = 0; i < z.objs.length; i++) {
+      const o = z.objs[i];
+      if (o.k === 'barrel' || o.k === 'cart') { o.prevX = o.cx; o.prevY = o.cy; }
+    }
+  };
+
+  const REPLAY_BITS = { attack: 1, roll: 2, flare: 4, flask: 8, interact: 16, swap: 32, lantern: 64 };
+  function quantizeInp(inp) {
+    if (!inp) return { mx: 0, my: 0, qmx: 0, qmy: 0, bits: 0, qaim: null };
+    const qmx = Math.round(clamp(inp.mx || 0, -1, 1) * 1000);
+    const qmy = Math.round(clamp(inp.my || 0, -1, 1) * 1000);
+    let bits = 0;
+    if (inp.attack) bits |= 1;
+    if (inp.roll) bits |= 2;
+    if (inp.flare) bits |= 4;
+    if (inp.flask) bits |= 8;
+    if (inp.interact) bits |= 16;
+    if (inp.swap) bits |= 32;
+    if (inp.lantern) bits |= 64;
+    const qaim = (inp.attack && inp.aim !== undefined && inp.aim !== null) ? Math.round(inp.aim * 1000) : null;
+    const out = { mx: qmx / 1000, my: qmy / 1000, qmx: qmx, qmy: qmy, bits: bits, qaim: qaim };
+    if (bits & 1) { out.attack = true; out.aim = qaim === null ? undefined : qaim / 1000; }
+    if (bits & 2) out.roll = true;
+    if (bits & 4) out.flare = true;
+    if (bits & 8) out.flask = true;
+    if (bits & 16) out.interact = true;
+    if (bits & 32) out.swap = true;
+    if (bits & 64) out.lantern = true;
+    return out;
+  }
+  function decodeReplayFrame(qmx, qmy, bits, qaim) {
+    const inp = { mx: qmx / 1000, my: qmy / 1000 };
+    if (bits & 1) { inp.attack = true; inp.aim = (qaim === null || qaim === undefined) ? undefined : qaim / 1000; }
+    if (bits & 2) inp.roll = true;
+    if (bits & 4) inp.flare = true;
+    if (bits & 8) inp.flask = true;
+    if (bits & 16) inp.interact = true;
+    if (bits & 32) inp.swap = true;
+    if (bits & 64) inp.lantern = true;
+    return inp;
+  }
+  G.startRecording = function (opts) {
+    opts = opts || {};
+    this.recorder = {
+      v: 3, mode: this.mode, dateStr: this.dailyDate, seed: this._seed, customSeed: !!this.customSeed,
+      startDraft: !!opts.startDraft, rle: [], draftPicks: [], ops: [], totalTicks: 0
+    };
+  };
+  G._recordTick = function (q) {
+    const rec = this.recorder;
+    if (!rec) return;
+    rec.totalTicks++;
+    const rle = rec.rle;
+    const last = rle.length ? rle[rle.length - 1] : null;
+    if (last && last[1] === q.qmx && last[2] === q.qmy && (last[3] || 0) === q.bits && (last[4] === undefined ? null : last[4]) === q.qaim) {
+      last[0]++;
+    } else if (q.bits === 0) {
+      rle.push([1, q.qmx, q.qmy]);
+    } else if (q.qaim === null) {
+      rle.push([1, q.qmx, q.qmy, q.bits]);
+    } else {
+      rle.push([1, q.qmx, q.qmy, q.bits, q.qaim]);
+    }
+  };
+  G.exportReplay = function () {
+    if (!this.recorder) return null;
+    return JSON.parse(JSON.stringify(this.recorder));
+  };
+
+  // ------------------------------------------------------------ main update (fixed 1/60s accumulator)
+  const ONE_SHOT_KEYS = ['attack', 'roll', 'flare', 'flask', 'interact', 'swap', 'lantern'];
+  G.latchInput = function (inp) {
+    if (!inp) return;
+    for (let i = 0; i < ONE_SHOT_KEYS.length; i++) {
+      const k = ONE_SHOT_KEYS[i];
+      if (inp[k]) this._latched[k] = true;
+    }
+    if (inp.attack && inp.aim !== undefined) this._latched.aim = inp.aim;
+    else if (inp.attack && this._latched.aim === undefined) this._latched.aim = undefined;
+  };
+  G.clearLatch = function () {
+    this._latched = {};
+    this.acc = 0;
+  };
+  G.step = function (inp) {
+    if (this.ended || this.draft) return false;
+    const dt = this.fixedDt;
+    let stepInp = inp || {};
+    if (this.recorder) {
+      const q = quantizeInp(stepInp);
+      this._recordTick(q);
+      stepInp = q;
+    }
+    this.tick++;
+    if (this.hs > 0) {
+      // Preserve player inputs received during hitstop so rolls/attacks/flasks are NEVER eaten
+      if (inp) {
+        this.latchInput(stepInp);
+        if (stepInp.attack) { this.p.bufAtk = 0.2; this.p.bufAim = stepInp.aim === undefined ? null : stepInp.aim; }
+        if (stepInp.roll) this.p.bufRoll = 0.16;
+      }
+      this.hs -= dt;
+      if (this.hs < ACC_EPS) this.hs = 0;
+      return true;
+    }
+    this.snapshotPrev();
+    this.time += dt; this.stats.time += dt;
+    if (this.chain.timer > 0) {
+      this.chain.timer -= dt;
+      if (this.chain.timer <= ACC_EPS) { this.chain.timer = 0; this.chain.count = 0; }
+    }
+    this.updatePlayer(dt, stepInp);
+    this.updateTraps(dt);
+    this.updateArena(dt);
+    this.updateFlow(dt);
+    this.updateEnemies(dt);
+    this.updateHazards(dt);
+    this.updatePicks(dt);
+    this.updatePrompt();
+    this.seenT = (this.seenT || 0) - dt; if (this.seenT <= 0) { this.seenT = 0.12; this.markSeen(); }
+    // stairs
+    const p = this.p;
+    if (p.state !== 'dead') for (const o of this.z.objs) if (o.k === 'stairs' && Math.floor(p.x) === o.x && Math.floor(p.y) === o.y) { const to = o.s.to; this.enterZone(to[0], to[1], to[2]); break; }
+    return true;
+  };
+  G.update = function (dt, inp) {
+    this.ev.length = 0;
+    if (this.ended || this.draft) return 0;
+    this.latchInput(inp);
+    const clamped = clamp(dt || 0, 0, 0.1);
+    this.acc += clamped;
+    let steps = 0;
+    const baseMx = inp && inp.mx ? inp.mx : 0;
+    const baseMy = inp && inp.my ? inp.my : 0;
+    while (this.acc + ACC_EPS >= this.fixedDt && steps < this.maxSubSteps) {
+      this.acc = Math.max(0, this.acc - this.fixedDt);
+      if (this.hs > 0) {
+        // Keep _latched intact during hitstop; also refresh action buffers immediately
+        if (this._latched.attack) { this.p.bufAtk = 0.2; this.p.bufAim = this._latched.aim === undefined ? null : this._latched.aim; }
+        if (this._latched.roll) this.p.bufRoll = 0.16;
+        this.step(null);
+      } else {
+        const stepInp = { mx: baseMx, my: baseMy };
+        const lat = this._latched;
+        for (const k in lat) { stepInp[k] = lat[k]; delete lat[k]; }
+        this.step(stepInp);
+      }
+      steps++;
+      if (this.ended || this.draft) { this.acc = 0; break; }
+    }
+    return steps;
+  };
+
+  // ------------------------------------------------------------ player
+  G.updatePlayer = function (dt, inp) {
+    const p = this.p;
+    if (p.inv > 0) { p.inv -= dt; if (p.inv < ACC_EPS) p.inv = 0; }
+    if (p.rollCd > 0) { p.rollCd -= dt; if (p.rollCd < ACC_EPS) p.rollCd = 0; }
+    if (p.bufAtk > 0) { p.bufAtk -= dt; if (p.bufAtk < ACC_EPS) p.bufAtk = 0; }
+    if (p.bufRoll > 0) { p.bufRoll -= dt; if (p.bufRoll < ACC_EPS) p.bufRoll = 0; }
+    if (p.emberBuff > 0) { p.emberBuff -= dt; if (p.emberBuff < ACC_EPS) p.emberBuff = 0; }
+    if (p.lanternCd > 0) { p.lanternCd -= dt; if (p.lanternCd < ACC_EPS) p.lanternCd = 0; }
+    if (p.lanternGlow > 0) { p.lanternGlow -= dt; if (p.lanternGlow < ACC_EPS) p.lanternGlow = 0; }
+    if (p.critReady > 0) { p.critReady -= dt; if (p.critReady < ACC_EPS) p.critReady = 0; }
+    if (p.comboT > 0) { p.comboT -= dt; if (p.comboT <= ACC_EPS) { p.comboT = 0; p.combo = 0; } }
+    if (inp.attack) { p.bufAtk = 0.2; p.bufAim = inp.aim === undefined ? null : inp.aim; }
+    if (inp.roll) p.bufRoll = 0.16;
+    let mx = inp.mx || 0, my = inp.my || 0; const ml = hypot(mx, my);
+    if (ml > 1) { mx /= ml; my /= ml; }
+    p.moving = false;
+    // knockback
+    if (Math.abs(p.kx) + Math.abs(p.ky) > 0.05) { this.move(p, p.kx * dt, p.ky * dt, true); const k = Math.exp(-9 * dt); p.kx *= k; p.ky *= k; }
+    const st = p.state;
+    const moveSpd = 4.7 * (this.has('swift') ? 1.18 : 1) * (p.emberBuff > 0 ? 1.15 : 1);
+    const rollCdVal = 0.2 * (this.has('swift') ? 0.65 : 1);
+    if (st === 'idle') {
+      if (ml > 0.1) { this.move(p, mx * moveSpd * dt, my * moveSpd * dt, true); p.face = Math.atan2(my, mx); p.moving = true; }
+      if (this.tile(Math.floor(p.x), Math.floor(p.y)) === T.FLOOR && !this.nearPit(p.x, p.y)) { p.safeX = p.x; p.safeY = p.y; }
+      if (p.bufRoll > 0 && p.rollCd <= 0) this.startRoll(mx, my, ml);
+      else if (p.bufAtk > 0) this.startAttack();
+      else if (inp.flare) {
+        if (p.hasFlare && p.flare >= 100) this.doFlare();
+        else this.doLanternSpark();
+      }
+      else if (inp.lantern) this.doLanternAction();
+      else if (inp.flask) { if (p.flasks > 0 && p.hp < this.maxhp()) { p.state = 'drink'; p.t = 0; this.emit('drink'); } else this.emit('deny'); }
+      else if (inp.swap && p.weapons.length > 1) { p.wi = (p.wi + 1) % p.weapons.length; p.combo = 0; this.emit('swap', { w: p.weapons[p.wi] }); }
+      else if (inp.interact) this.interact();
+    } else if (st === 'attack') {
+      const w = this.weapon(); p.t += dt;
+      if (p.t < w.wu + 0.06) this.move(p, Math.cos(p.face) * w.lunge * dt, Math.sin(p.face) * w.lunge * dt, true);
+      else if (ml > 0.1) this.move(p, mx * 0.9 * dt, my * 0.9 * dt, true);
+      if (!p.hitDone && p.t >= w.wu) { p.hitDone = true; this.doHit(w); }
+      if (p.hitDone && p.t >= w.wu + w.cancel) {
+        if (p.bufRoll > 0 && p.rollCd <= 0) { p.comboT = 0; p.combo = 0; this.startRoll(mx, my, ml); }
+        else if (p.bufAtk > 0 && p.combo < w.combo) { p.comboT = 0.4; this.startAttack(mx, my, ml); }
+      }
+      if (p.state === 'attack' && p.t >= w.wu + w.rc + (p.combo >= w.combo && w.combo > 1 ? 0.12 : 0)) { p.state = 'idle'; p.comboT = p.combo >= w.combo ? 0.001 : 0.38; }
+    } else if (st === 'roll') {
+      p.t += dt;
+      this.move(p, p.rdx * 8.8 * dt, p.rdy * 8.8 * dt, false);
+      if (this.has('trail')) { p.trailT -= dt; if (p.trailT <= 0) { p.trailT = 0.05; this.z.fires.push({ x: p.x, y: p.y, r: 0.6, life: 1.3, dmg: Math.max(1, Math.round(this.atk() * 0.6)) }); } }
+      const onPit = this.tile(Math.floor(p.x), Math.floor(p.y)) === T.PIT;
+      if (p.t + ACC_EPS >= 0.3 && (!onPit || p.t + ACC_EPS >= 0.4)) {
+        p.state = 'idle'; p.rollCd = rollCdVal;
+        // Synergy: Flashstep Blaze (swift + trail) primes a guaranteed burning crit on next melee strike
+        if (this.hasSynergy('flashstep') && !onPit) p.critReady = 2.6;
+        if (onPit) { p.state = 'fall'; p.t = 0; this.emit('fall', { x: p.x, y: p.y }); }
+      }
+    } else if (st === 'hurt') {
+      p.t += dt; if (p.t + ACC_EPS >= 0.2) p.state = 'idle';
+    } else if (st === 'drink') {
+      p.t += dt; if (ml > 0.1) { this.move(p, mx * 1.6 * dt, my * 1.6 * dt, true); p.face = Math.atan2(my, mx); p.moving = true; }
+      if (p.t + ACC_EPS >= 0.55) { const h = Math.ceil(this.maxhp() * 0.55); p.flasks--; p.hp = Math.min(this.maxhp(), p.hp + h); p.state = 'idle'; this.emit('heal', { n: h, x: p.x, y: p.y }); }
+    } else if (st === 'flare') {
+      p.t += dt; if (p.t + ACC_EPS >= 0.28) p.state = 'idle';
+    } else if (st === 'fall') {
+      p.t += dt;
+      if (p.t + ACC_EPS >= 0.65) { p.x = p.safeX; p.y = p.safeY; p.prevX = p.x; p.prevY = p.y; p.state = 'idle'; p.kx = p.ky = 0; p.inv = 1.2; p.hp = Math.max(1, p.hp - 2); this.emit('hurt', { n: 2, x: p.x, y: p.y, fall: true }); }
+    } else if (st === 'dead') {
+      p.t += dt;
+      if (this.mode === 'daily') {
+        if (p.t >= 2.2 && !this.ended) {
+          this.ended = true; this.dailyOver = true; this.dailyVictory = false;
+          this.emit('daily_end', { victory: false, floor: this.z.i + 1, score: this.score });
+        }
+      } else if (p.t >= 2.6) {
+        this.respawn();
+      }
+    }
+  };
+  G.nearPit = function (x, y) {
+    const tx = Math.floor(x), ty = Math.floor(y);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (this.tile(tx + i, ty + j) === T.PIT) return true;
+    return false;
+  };
+  G.startRoll = function (mx, my, ml) {
+    const p = this.p;
+    if (ml > 0.1) { p.rdx = mx / ml; p.rdy = my / ml; p.face = Math.atan2(my, mx); } else { p.rdx = Math.cos(p.face); p.rdy = Math.sin(p.face); }
+    p.state = 'roll'; p.t = 0; p.bufRoll = 0; p.inv = Math.max(p.inv, 0.3); p.trailT = 0; this.emit('roll', { x: p.x, y: p.y });
+  };
+  G.startAttack = function () {
+    const p = this.p, w = this.weapon();
+    p.combo = (p.comboT > 0 && p.combo < w.combo) ? p.combo + 1 : 1;
+    let a = p.bufAim;
+    if (a === null || a === undefined) {
+      a = p.face; let best = 1e9;
+      for (const e of this.z.enemies) {
+        if (e.dead || e.air || e.state === 'spawn') continue;
+        const d = hypot(e.x - p.x, e.y - p.y); if (d - e.r > w.range + 0.9) continue;
+        const ea = Math.atan2(e.y - p.y, e.x - p.x); if (Math.abs(angDiff(ea, p.face)) > 1.25) continue;
+        if (d < best) { best = d; a = ea; }
+      }
+      if (best > 1e8) for (const o of this.z.objs) {
+        if (o.hidden || o.dead) continue;
+        const hitable = (o.k === 'brazier' && !o.lit) || o.k === 'crate' || o.k === 'barrel' || (o.k === 'cart' && o.state === 'ready') || (o.k === 'chest' && !o.open) || o.k === 'crack';
+        if (!hitable) continue;
+        const d = hypot(o.cx - p.x, o.cy - p.y); if (d > w.range + 0.7) continue;
+        const ea = Math.atan2(o.cy - p.y, o.cx - p.x); if (Math.abs(angDiff(ea, p.face)) > 1.3) continue;
+        if (d < best) { best = d; a = ea; }
+      }
+    }
+    p.face = a; p.state = 'attack'; p.t = 0; p.hitDone = false; p.bufAtk = 0;
+  };
+  G.inArc = function (x, y, r, w) {
+    const p = this.p, d = hypot(x - p.x, y - p.y);
+    if (d - r > w.range) return false;
+    if (d < r + 0.45) return true;
+    return Math.abs(angDiff(Math.atan2(y - p.y, x - p.x), p.face)) <= w.arc / 2 + Math.asin(Math.min(1, r / d)) * 0.6;
+  };
+  G.doHit = function (w) {
+    const p = this.p, fin = w.combo > 1 && p.combo >= w.combo;
+    const isCrit = p.critReady > 0 && this.hasSynergy('flashstep');
+    const finMul = fin ? (this.has('keen') ? 1.75 : 1.5) : 1;
+    const dmg = Math.max(1, Math.round(this.atk() * w.mult * finMul * (isCrit ? 1.8 : 1)));
+    let hits = 0, blockedHit = false;
+    this.emit('swing', { x: p.x, y: p.y, a: p.face, w: w.id, fin: fin || isCrit });
+    for (const e of this.z.enemies) {
+      if (e.dead || e.air || e.state === 'spawn') continue;
+      if (!this.inArc(e.x, e.y, e.r, w) || !this.los(p.x, p.y, e.x, e.y)) continue;
+      const r = this.hitEnemy(e, dmg, Math.atan2(e.y - p.y, e.x - p.x), w.kb * (fin || isCrit ? 1.8 : 1), { hammer: w.hammer, power: w.power + (fin ? 1 : 0) + (isCrit ? 1 : 0), melee: true, burst: isCrit });
+      if (r === 1) {
+        hits++;
+        if (isCrit && this.tile(Math.floor(e.x), Math.floor(e.y)) === T.FLOOR) {
+          this.z.fires.push({ x: e.x, y: e.y, r: 0.75, life: 1.8, dmg: Math.max(1, Math.round(this.atk() * 0.7)) });
+        }
+      } else if (r === 2) blockedHit = true;
+    }
+    if (isCrit && hits > 0) {
+      p.critReady = 0;
+      this.emit('crit', { x: p.x + Math.cos(p.face) * 0.9, y: p.y + Math.sin(p.face) * 0.9 });
+    }
+    // Iterate snapshot since crate/crack/barrel may splice z.objs
+    const objs = this.z.objs.slice();
+    for (const o of objs) {
+      if (o.hidden || o.dead) continue;
+      if (o.k === 'brazier' && !o.lit) { if (this.inArc(o.cx, o.cy, 0.4, w) && this.los(p.x, p.y, o.cx, o.cy)) this.ignite(o); }
+      else if (o.k === 'crate') { if (this.inArc(o.cx, o.cy, 0.45, w)) this.breakCrate(o); }
+      else if (o.k === 'barrel') { if (this.inArc(o.cx, o.cy, 0.5, w) && this.los(p.x, p.y, o.cx, o.cy)) this.hitBarrel(o, Math.atan2(o.cy - p.y, o.cx - p.x), false); }
+      else if (o.k === 'cart' && o.state === 'ready') { if (this.inArc(o.cx, o.cy, 0.6, w)) this.launchCart(o); }
+      else if (o.k === 'chest' && !o.open) { if (this.inArc(o.cx, o.cy, 0.45, w)) this.openChest(o); }
+      else if (o.k === 'crack') {
+        if (this.inArc(o.cx, o.cy, 0.5, w)) {
+          if (w.hammer) this.breakCrack(o);
+          else { this.emit('clink', { x: o.cx, y: o.cy }); this.sayKey(p.weapons.indexOf('hammer') >= 0 ? 'msg.crackNeedHammerHave' : 'msg.crackNeedHammer'); }
+        }
+      } else if (o.k === 'door' && !o.open && o.s.mode === 'oneway') { if (this.inArc(o.cx, o.cy, 0.6, w)) this.tryDoor(o); }
+    }
+    if (hits) {
+      this.hs = w.hammer ? 0.09 : fin ? 0.075 : 0.045;
+      if (p.hasFlare) p.flare = Math.min(100, p.flare + (6 + 3 * Math.min(hits, 3)) * (this.has('tempo') ? 1.6 : 1) * (w.hammer ? 1.6 : 1));
+    }
+    if (blockedHit && !hits) { p.kx -= Math.cos(p.face) * 5; p.ky -= Math.sin(p.face) * 5; }
+  };
+
+  // returns 0 no effect, 1 damaged, 2 blocked by guard
+  G.hitEnemy = function (e, dmg, ang, kb, o) {
+    if (e.dead) return 0;
+    o = o || {};
+    e.aggro = true;
+    if (e.type === 'shell' && o.melee && e.stun <= 0 && e.state !== 'rec' && Math.abs(angDiff(e.face, ang + Math.PI)) < 1.15) {
+      if (!o.hammer) { this.emit('clang', { x: e.x, y: e.y, a: ang }); if (!this.flags.seenTypes.guard) { this.flags.seenTypes.guard = 1; this.sayKey('msg.guardClang'); } return 2; }
+      e.stun = 1.8; e.state = 'chase'; this.emit('guardbreak', { x: e.x, y: e.y });
+    } else if (e.type === 'shell' && o.hammer && e.stun <= 0) {
+      e.stun = 1.8; e.state = 'chase'; this.emit('guardbreak', { x: e.x, y: e.y });
+    }
+    let shroud = false;
+    if (e.type === 'eater' && e.shroud) { dmg = Math.max(1, Math.round(dmg * 0.25)); shroud = true; }
+    e.hp -= dmg; e.flash = 0.14;
+    const m = e.d.mass; e.kx += Math.cos(ang) * kb / m; e.ky += Math.sin(ang) * kb / m;
+    if ((o.power || 0) > e.d.poise + (e.state === 'wind' || e.state === 'atk' ? 1 : 0) && e.state !== 'spawn' && !(e.armor > 0)) { if (e.state !== 'stag' || o.power >= 2) { e.state = 'stag'; e.t = 0; e.T = o.power >= 2 ? 0.5 : 0.28; } }
+    if (o.stun) e.stun = Math.max(e.stun, e.d.boss ? o.stun * 0.5 : o.stun);
+    this.emit('dmg', { x: e.x, y: e.y, n: dmg, a: ang, heavy: (o.power || 0) >= 2, shroud: shroud, burst: !!o.burst });
+    if (e.hp <= 0) this.kill(e, ang);
+    return 1;
+  };
+  G.kill = function (e, ang) {
+    if (e.dead) return;
+    e.dead = true; this.stats.kills++;
+    this.score += e.d.boss ? 250 : e.d.elite ? 80 : 15;
+    const p = this.p;
+    if (e.id) this.flags.dead[e.id] = 1;
+    this.emit('kill', { x: e.x, y: e.y, type: e.type, r: e.r, a: ang || 0, boss: !!e.d.boss });
+    let xp = e.d.xp, cry = e.d.cry;
+    if (!e.d.abs) { xp = Math.round(xp * (1 + this.z.def.tier * 0.9)); cry = Math.round(cry * (1 + this.z.def.tier * 0.6)); }
+    if (this.mutator === 'surge') { xp = Math.round(xp * 1.4); cry = Math.round(cry * 1.4); }
+    if (e.minion) { xp = 2; cry = 1; }
+    this.drop(e.x, e.y, 'xp', xp, 3 + this.z.def.tier * 2); this.drop(e.x, e.y, 'cry', cry, 3 + this.z.def.tier);
+    if (this.has('leech') && p.hp < this.maxhp() && p.state !== 'dead') { p.hp++; this.emit('leech', { x: p.x, y: p.y }); }
+    if (e.type === 'brood' && !p.hasFlare) { p.hasFlare = true; p.flare = 100; this.emit('item', { item: 'flare' }); }
+  };
+  G.drop = function (x, y, k, total, unit) {
+    while (total > 0) {
+      const v = Math.min(unit, total); total -= v;
+      const a = this.rng() * TAU, s = 2 + this.rng() * 4;
+      this.z.picks.push({ x: x, y: y, prevX: x, prevY: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, k: k, v: v, t: 0 });
+    }
+  };
+  G.updatePicks = function (dt) {
+    const p = this.p, R = this.has('magnet') ? 9 : 3.4, pk = this.z.picks;
+    for (let i = pk.length - 1; i >= 0; i--) {
+      const o = pk[i]; o.t += dt;
+      const dx = p.x - o.x, dy = p.y - o.y, d = hypot(dx, dy) || 0.001;
+      if (o.t > 0.35 && p.state !== 'dead' && (d < R || o.k === 'xp' || this.tile(Math.floor(o.x), Math.floor(o.y)) !== T.FLOOR)) {
+        const s = Math.min(16, 5 + o.t * 14); o.vx = dx / d * s; o.vy = dy / d * s;
+        if (d < 0.4) {
+          pk.splice(i, 1);
+          if (o.k === 'xp') this.gainXp(o.v);
+          else { const v = this.has('magnet') ? Math.ceil(o.v * 1.25) : o.v; p.cry += v; this.emit('pick', { k: 'cry', v: v }); }
+          continue;
+        }
+      } else { const k = Math.exp(-5 * dt); o.vx *= k; o.vy *= k; }
+      const nx = o.x + o.vx * dt, ny = o.y + o.vy * dt;
+      if (o.t > 0.35 || !this.tsolid(Math.floor(nx), Math.floor(ny))) { o.x = nx; o.y = ny; } else { o.vx = 0; o.vy = 0; }
+    }
+  };
+  G.gainXp = function (v) {
+    const p = this.p; p.xp += v; this.emit('pick', { k: 'xp', v: v });
+    while (p.xp >= EMB.xpNeed(p.lvl)) {
+      p.xp -= EMB.xpNeed(p.lvl); p.lvl++; p.hp = this.maxhp();
+      this.emit('lvl', { lvl: p.lvl, x: p.x, y: p.y });
+      for (const e of this.z.enemies) { if (e.dead || e.air) continue; const d = hypot(e.x - p.x, e.y - p.y); if (d < 2.6) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.kx += Math.cos(a) * 9 / e.d.mass; e.ky += Math.sin(a) * 9 / e.d.mass; } }
+    }
+  };
+  G.sayKey = function (key, params) {
+    const sig = key + (params ? JSON.stringify(params) : '');
+    if (this.lastSay === sig && this.time - this.lastSayT < 3.5) return;
+    this.lastSay = sig; this.lastSayT = this.time;
+    this.emit('msg', { key: key, params: params || null });
+  };
+  G.say = function (text) {
+    if (this.lastSay === text && this.time - this.lastSayT < 3.5) return;
+    this.lastSay = text; this.lastSayT = this.time;
+    this.emit('msg', { text: text });
+  };
+
+  // ------------------------------------------------------------ lantern / flare / traps / chain-ignite
+  G.doLanternAction = function () {
+    const p = this.p;
+    if (p.hasFlare && p.flare >= 100) { this.doFlare(); return; }
+    this.doLanternSpark();
+  };
+  G.doLanternSpark = function () {
+    const p = this.p;
+    if (p.lanternCd > 0) { this.emit('deny'); return; }
+    p.lanternCd = 2.4; p.lanternGlow = 2.2;
+    const R = 2.15;
+    this.emit('lantern_spark', { x: p.x, y: p.y, r: R });
+    const objs = this.z.objs.slice();
+    for (const o of objs) {
+      if (o.hidden || o.dead) continue;
+      const d = hypot(o.cx - p.x, o.cy - p.y);
+      if (d <= R) {
+        if (o.k === 'brazier' && !o.lit) this.ignite(o);
+        else if (o.k === 'barrel') this.hitBarrel(o, Math.atan2(o.cy - p.y, o.cx - p.x), false);
+      }
+    }
+    const dmg = Math.max(1, Math.round(this.atk() * 0.5));
+    for (const e of this.z.enemies) {
+      if (e.dead || e.air || e.state === 'spawn') continue;
+      if (hypot(e.x - p.x, e.y - p.y) - e.r <= 1.8) this.hitEnemy(e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 7, { power: 1, stun: 0.35, burst: true });
+    }
+  };
+  G.doFlare = function () {
+    const p = this.p, R = 3.1; p.flare = 0; p.state = 'flare'; p.t = 0; p.inv = Math.max(p.inv, 0.55);
+    this.emit('flare', { x: p.x, y: p.y, r: R });
+    const dmg = Math.round(this.atk() * 2.6);
+    for (const e of this.z.enemies) {
+      if (e.dead || e.air || e.state === 'spawn') continue;
+      const d = hypot(e.x - p.x, e.y - p.y);
+      if (d - e.r <= R) this.hitEnemy(e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 12, { power: 3, stun: 1.0, burst: true });
+    }
+    const z = this.z;
+    z.shots = z.shots.filter(s => hypot(s.x - p.x, s.y - p.y) > R + 0.3);
+    z.lobs = z.lobs.filter(s => hypot(s.tx - p.x, s.ty - p.y) > R + 0.3);
+    const objs = z.objs.slice();
+    for (const o of objs) {
+      if (o.hidden || o.dead) continue;
+      if (o.k === 'brazier' && !o.lit && hypot(o.cx - p.x, o.cy - p.y) <= R) this.ignite(o);
+      else if (o.k === 'barrel' && hypot(o.cx - p.x, o.cy - p.y) <= R) this.hitBarrel(o, Math.atan2(o.cy - p.y, o.cx - p.x), true);
+    }
+    this.hs = 0.1;
+  };
+  G.ignite = function (o) {
+    if (o.lit) return;
+    o.lit = true; o.snuff = 0; o._sparked = false;
+    if (!o.s.relight) this.flags.lit[o.id] = 1;
+    this.emit('ignite', { x: o.cx, y: o.cy });
+    const pyro = this.has('pyro');
+    const wildfire = this.hasSynergy('wildfire');
+    const R = 2.5 * (pyro ? 1.35 : 1) * (wildfire ? 1.15 : 1);
+    const dmg = Math.round((5 + this.p.lvl * 2 + this.z.def.tier * 3) * (pyro ? 1.4 : 1) * (wildfire ? 1.25 : 1));
+    for (const e of this.z.enemies) {
+      if (e.dead || e.air || e.state === 'spawn') continue;
+      const d = hypot(e.x - o.cx, e.y - o.cy);
+      if (d - e.r <= R) this.hitEnemy(e, e.d.boss ? dmg * 2 : dmg, Math.atan2(e.y - o.cy, e.x - o.cx), 10, { power: 3, stun: 1.1, burst: true });
+    }
+    // Ignite nearby oil barrels & chain-spark nearby unlit braziers (Wildfire synergy extends leap to 13.5 tiles across Campaign & Daily rooms!)
+    const sparkDist = wildfire ? 13.5 : 4.4;
+    const objs = this.z.objs.slice();
+    for (const b of objs) {
+      if (b === o || b.hidden || b.dead) continue;
+      const d = hypot(b.cx - o.cx, b.cy - o.cy);
+      if (b.k === 'barrel' && d <= R + 0.3) this.hitBarrel(b, Math.atan2(b.cy - o.cy, b.cx - o.cx), true);
+      else if (b.k === 'brazier' && !b.lit && !b._sparked && b.room === o.room && d <= sparkDist) {
+        b._sparked = true;
+        this.z.sparks.push({ x: o.cx, y: o.cy, x0: o.cx, y0: o.cy, tx: b.cx, ty: b.cy, target: b, t: 0, T: Math.min(0.55, 0.24 + d * 0.03) });
+      }
+    }
+    // Brazier chain-ignite bonus — strictly awarded on FIRST ignition per brazier (blocks infinite relight farming in Boss 5!)
+    const p = this.p;
+    const firstLight = !this.flags.brazierRewarded[o.id];
+    if (firstLight) {
+      this.flags.brazierRewarded[o.id] = 1;
+      const maxT = 8.0 + (this.has('ember') ? 4.0 : 0) + (this.mutator === 'blazing' ? 3.0 : 0) + (p.bonusChain || 0);
+      this.chain.count = this.chain.timer > 0 ? this.chain.count + 1 : 1;
+      this.chain.timer = maxT; this.chain.maxTime = maxT;
+      if (this.chain.count > this.chain.best) this.chain.best = this.chain.count;
+      if (this.chain.count > this.stats.maxChain) this.stats.maxChain = this.chain.count;
+      const c = this.chain.count, blazing = this.mutator === 'blazing';
+      if (c >= 2) {
+        this.score += Math.round(c * 30 * (wildfire ? 1.25 : 1));
+        this.emit('chain', { count: c, x: o.cx, y: o.cy });
+        if (c === 2) {
+          this.drop(o.cx, o.cy, 'cry', 10, 5);
+          if (p.hasFlare) p.flare = Math.min(100, p.flare + (blazing ? 40 : 25));
+          p.emberBuff = Math.max(p.emberBuff, 5.5);
+          this.sayKey('msg.chain2');
+        } else if (c === 3) {
+          this.drop(o.cx, o.cy, 'cry', 20, 5);
+          const h = blazing ? 5 : 3;
+          if (p.state !== 'dead') { p.hp = Math.min(this.maxhp(), p.hp + h); this.emit('heal', { n: h, x: p.x, y: p.y }); }
+          if (p.hasFlare) p.flare = Math.min(100, p.flare + (blazing ? 60 : 40));
+          p.emberBuff = Math.max(p.emberBuff, 7.5);
+          for (const e of this.z.enemies) { if (!e.dead && !e.air && e.state !== 'spawn' && hypot(e.x - o.cx, e.y - o.cy) - e.r <= 3.6) this.hitEnemy(e, dmg, Math.atan2(e.y - o.cy, e.x - o.cx), 11, { power: 3, stun: 1.0, burst: true }); }
+          this.sayKey('msg.chain3');
+        } else {
+          this.drop(o.cx, o.cy, 'cry', 35, 7);
+          const h = blazing ? 8 : 5;
+          if (p.state !== 'dead') { p.hp = Math.min(this.maxhp(), p.hp + h); this.emit('heal', { n: h, x: p.x, y: p.y }); }
+          if (p.hasFlare) p.flare = 100;
+          p.emberBuff = Math.max(p.emberBuff, 10.0);
+          for (const e of this.z.enemies) { if (!e.dead && !e.air && e.state !== 'spawn' && hypot(e.x - o.cx, e.y - o.cy) - e.r <= 5.0) this.hitEnemy(e, Math.round(dmg * 1.4), Math.atan2(e.y - o.cy, e.x - o.cx), 13, { power: 3, stun: 1.4, burst: true }); }
+          this.sayKey('msg.chain4', { n: c });
+        }
+      }
+    } else if (o.s.relight && p.hasFlare) {
+      // Relighting snuffed Boss braziers restores light & suppresses Boss shroud + modest flare energy, with zero score/heal/crystal farming
+      p.flare = Math.min(100, p.flare + 8);
+    }
+    if (o.room && !o.s.relight && this.roomLit(o.room)) {
+      this.score += 60;
+      this.drop(o.cx, o.cy, 'cry', 15, 5);
+      this.drop(o.cx, o.cy, 'xp', 15, 5);
+      this.emit('roomlit', { room: o.room, x: o.cx, y: o.cy });
+      this.refreshDoors();
+    }
+  };
+  G.hitBarrel = function (o, ang, immediate) {
+    if (o.dead) return;
+    if (o.solid) { this.z.solid[o.y * this.z.w + o.x] = 0; o.solid = 0; }
+    if (immediate) {
+      o.fuse = o.fuse > 0 ? Math.min(o.fuse, 0.08) : 0.08;
+    } else {
+      o.fuse = o.fuse > 0 ? Math.min(o.fuse, 0.12) : 0.36;
+      o.vx = Math.cos(ang) * 7.6; o.vy = Math.sin(ang) * 7.6;
+    }
+    this.emit('barrel_fuse', { x: o.cx, y: o.cy });
+  };
+  G.explodeBarrel = function (o) {
+    if (o.dead) return;
+    o.dead = true; this.flags.barrels[o.id] = 1; this.stats.barrels++;
+    if (o.solid) { this.z.solid[o.y * this.z.w + o.x] = 0; o.solid = 0; }
+    const idx = this.z.objs.indexOf(o); if (idx >= 0) this.z.objs.splice(idx, 1);
+    const pyro = this.has('pyro');
+    const wildfire = this.hasSynergy('wildfire');
+    const R = 2.7 * (pyro ? 1.35 : 1) * (wildfire ? 1.15 : 1);
+    const dmg = Math.round((10 + this.p.lvl * 3 + this.z.def.tier * 6) * (pyro ? 1.4 : 1) * (wildfire ? 1.25 : 1) * (this.mutator === 'volatile' ? 1.25 : 1));
+    this.score += 25;
+    this.emit('barrel_boom', { x: o.cx, y: o.cy, r: R });
+    for (const e of this.z.enemies) {
+      if (e.dead || e.air || e.state === 'spawn') continue;
+      if (hypot(e.x - o.cx, e.y - o.cy) - e.r <= R) {
+        this.hitEnemy(e, dmg, Math.atan2(e.y - o.cy, e.x - o.cx), 13, { power: 3, stun: 1.0, burst: true, hammer: true });
+      }
+    }
+    // Gentle self-damage only if standing right on top of the barrel without rolling
+    const p = this.p;
+    if (hypot(p.x - o.cx, p.y - o.cy) < 1.05 && p.state !== 'roll') this.hurt(1, o.cx, o.cy);
+    // Lingering oil fires (strictly on solid FLOOR tiles — never floating over pits/walls)
+    const fireDmg = Math.max(2, Math.round(this.atk() * 0.7));
+    if (this.tile(Math.floor(o.cx), Math.floor(o.cy)) === T.FLOOR) {
+      this.z.fires.push({ x: o.cx, y: o.cy, r: 0.85, life: 3.0, dmg: fireDmg });
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = k * TAU / 3 + 0.4;
+      const fx = o.cx + Math.cos(a) * 0.9, fy = o.cy + Math.sin(a) * 0.9;
+      if (this.tile(Math.floor(fx), Math.floor(fy)) === T.FLOOR) {
+        this.z.fires.push({ x: fx, y: fy, r: 0.65, life: 2.4, dmg: fireDmg });
+      }
+    }
+    // Chain interactions with nearby objects
+    const objs = this.z.objs.slice();
+    for (const b of objs) {
+      if (b.hidden || b.dead) continue;
+      const d = hypot(b.cx - o.cx, b.cy - o.cy);
+      if (b.k === 'brazier' && !b.lit && d <= R + 0.35) this.ignite(b);
+      else if (wildfire && b.k === 'brazier' && !b.lit && !b._sparked && b.room === o.room && d <= 10.5) {
+        b._sparked = true;
+        this.z.sparks.push({ x: o.cx, y: o.cy, x0: o.cx, y0: o.cy, tx: b.cx, ty: b.cy, target: b, t: 0, T: Math.min(0.5, 0.22 + d * 0.03) });
+      }
+      else if (b.k === 'barrel' && d <= R + 0.45) this.hitBarrel(b, Math.atan2(b.cy - o.cy, b.cx - o.cx), true);
+      else if (b.k === 'crate' && d <= R) this.breakCrate(b);
+      else if (b.k === 'crack' && d <= R) this.breakCrack(b);
+      else if (b.k === 'cart' && b.state === 'ready' && d <= R) this.launchCart(b);
+    }
+    this.hs = Math.max(this.hs, 0.06);
+  };
+  G.launchCart = function (o) {
+    if (o.state !== 'ready') { this.sayKey('msg.cartCooldown'); return false; }
+    o.state = 'rolling'; o.pos = 0; o.hits = [];
+    this.stats.carts++;
+    this.emit('cart_launch', { x: o.cx, y: o.cy, dx: o.dx, dy: o.dy });
+    return true;
+  };
+  G.updateTraps = function (dt) {
+    const z = this.z;
+    // Barrels with active fuses
+    const objs = z.objs.slice();
+    for (const o of objs) {
+      if (o.dead) continue;
+      if (o.k === 'barrel' && o.fuse > 0) {
+        if (Math.abs(o.vx) + Math.abs(o.vy) > 0.08) {
+          const nx = o.cx + o.vx * dt, ny = o.cy + o.vy * dt;
+          if (!this.blocked(nx, ny, 0.35, false)) { o.cx = nx; o.cy = ny; }
+          else { o.vx = 0; o.vy = 0; o.fuse = Math.min(o.fuse, 0.06); }
+          // Barrels knocked into a pit plunge and detonate/destroy instead of hovering over pits
+          if (this.tile(Math.floor(o.cx), Math.floor(o.cy)) === T.PIT) {
+            this.emit('pitfall', { x: o.cx, y: o.cy, r: 0.45 });
+            this.explodeBarrel(o);
+            continue;
+          }
+          const fr = Math.exp(-5 * dt); o.vx *= fr; o.vy *= fr;
+          for (const e of z.enemies) {
+            if (!e.dead && !e.air && hypot(e.x - o.cx, e.y - o.cy) < e.r + 0.45) {
+              o.vx = 0; o.vy = 0; o.fuse = Math.min(o.fuse, 0.04); break;
+            }
+          }
+        }
+        o.fuse -= dt;
+        if (o.fuse <= ACC_EPS) this.explodeBarrel(o);
+      } else if (o.k === 'cart') {
+        if (o.state === 'rolling') {
+          o.pos += 13.5 * dt;
+          o.cx = o.sx + o.dx * o.pos; o.cy = o.sy + o.dy * o.pos;
+          const dmg = 14 + this.p.lvl * 3 + z.def.tier * 7;
+          const ang = Math.atan2(o.dy, o.dx);
+          for (const e of z.enemies) {
+            if (e.dead || e.air || e.state === 'spawn' || o.hits.indexOf(e) >= 0) continue;
+            if (hypot(e.x - o.cx, e.y - o.cy) < e.r + 0.62) {
+              o.hits.push(e);
+              this.hitEnemy(e, dmg, ang, 14, { power: 4, stun: 1.5, hammer: true, burst: true });
+              this.emit('cart_hit', { x: e.x, y: e.y });
+              this.score += 20;
+            }
+          }
+          for (const b of z.objs.slice()) {
+            if (b === o || b.hidden || b.dead) continue;
+            const d = hypot(b.cx - o.cx, b.cy - o.cy);
+            if (b.k === 'crate' && d < 0.75) this.breakCrate(b);
+            else if (b.k === 'barrel' && d < 0.95) this.hitBarrel(b, ang, true);
+            else if (b.k === 'brazier' && !b.lit && d < 1.1) this.ignite(b);
+          }
+          const nx = Math.floor(o.cx + o.dx * 0.45), ny = Math.floor(o.cy + o.dy * 0.45);
+          const nt = this.tile(nx, ny);
+          const blockedAhead = nt === T.ROCK || nt === T.SHELF || z.solid[ny * z.w + nx] === 2;
+          if (o.pos >= o.len || blockedAhead) {
+            o.pos = Math.min(o.pos, o.len);
+            o.cx = o.sx + o.dx * o.pos; o.cy = o.sy + o.dy * o.pos;
+            o.state = 'cooldown'; o.cd = 4.2;
+            this.emit('cart_crash', { x: o.cx, y: o.cy });
+            for (const e of z.enemies) {
+              if (!e.dead && !e.air && e.state !== 'spawn' && hypot(e.x - o.cx, e.y - o.cy) - e.r <= 1.8) {
+                this.hitEnemy(e, Math.round(dmg * 0.7), Math.atan2(e.y - o.cy, e.x - o.cx), 11, { power: 3, stun: 1.0, burst: true });
+              }
+            }
+            for (const b of z.objs.slice()) {
+              if (b === o || b.hidden || b.dead) continue;
+              const d = hypot(b.cx - o.cx, b.cy - o.cy);
+              if (b.k === 'barrel' && d <= 1.8) this.hitBarrel(b, ang, true);
+              else if (b.k === 'brazier' && !b.lit && d <= 1.6) this.ignite(b);
+            }
+          }
+        } else if (o.state === 'cooldown') {
+          o.cd -= dt;
+          if (o.cd < 1.5 && o.cd > 0) {
+            o.pos = o.len * (o.cd / 1.5);
+            o.cx = o.sx + o.dx * o.pos; o.cy = o.sy + o.dy * o.pos;
+          }
+          if (o.cd <= ACC_EPS) {
+            o.state = 'ready'; o.cd = 0; o.pos = 0; o.cx = o.sx; o.cy = o.sy;
+          }
+        }
+      }
+    }
+    // Flying chain-ignite sparks
+    for (let i = z.sparks.length - 1; i >= 0; i--) {
+      const sp = z.sparks[i];
+      sp.t += dt;
+      const f = clamp(sp.t / sp.T, 0, 1);
+      sp.x = sp.x0 + (sp.tx - sp.x0) * f;
+      sp.y = sp.y0 + (sp.ty - sp.y0) * f;
+      if (sp.t >= sp.T) {
+        z.sparks.splice(i, 1);
+        if (sp.target && !sp.target.lit) this.ignite(sp.target);
+      }
+    }
+  };
+
+  // ------------------------------------------------------------ 3-pick build draft (independent deterministic RNG per seed + sourceId)
+  G.openDraft = function (sourceId) {
+    const p = this.p;
+    const salt = EMB.hashStr(String(sourceId || 'default') + '|' + (this.z ? this.z.def.id : ''));
+    const drng = EMB.makeRng(((this._seed ^ salt) >>> 0) || 1);
+    const pool = [];
+    // Unowned weapons
+    const weaponCandidates = ['spear', 'hammer'].filter(w => p.weapons.indexOf(w) < 0);
+    if (weaponCandidates.length) {
+      const w = weaponCandidates[Math.floor(drng() * weaponCandidates.length)];
+      pool.push({ kind: 'weapon', ref: w });
+    }
+    // Unowned charms
+    const charmCandidates = Object.keys(EMB.CHARMS).filter(c => p.charms.indexOf(c) < 0);
+    for (let i = charmCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(drng() * (i + 1));
+      const tmp = charmCandidates[i]; charmCandidates[i] = charmCandidates[j]; charmCandidates[j] = tmp;
+    }
+    for (let i = 0; i < Math.min(3, charmCandidates.length); i++) {
+      pool.push({ kind: 'charm', ref: charmCandidates[i] });
+    }
+    // Boons
+    const boonIds = ['blade', 'cloak', 'flask', 'crystals', 'emberCore'];
+    if (!p.hasFlare) boonIds.unshift('flare');
+    for (let i = boonIds.length - 1; i > 0; i--) {
+      const j = Math.floor(drng() * (i + 1));
+      const tmp = boonIds[i]; boonIds[i] = boonIds[j]; boonIds[j] = tmp;
+    }
+    for (const b of boonIds) pool.push({ kind: 'boon', ref: b });
+
+    // Pick 3 distinct choices cleanly: prefer at least 1 charm if available
+    const choices = [];
+    const charmsInPool = pool.filter(x => x.kind === 'charm');
+    const othersInPool = pool.filter(x => x.kind !== 'charm');
+    if (charmsInPool.length) choices.push(charmsInPool.shift());
+    const rem = charmsInPool.concat(othersInPool);
+    for (let i = rem.length - 1; i > 0; i--) {
+      const j = Math.floor(drng() * (i + 1));
+      const tmp = rem[i]; rem[i] = rem[j]; rem[j] = tmp;
+    }
+    while (choices.length < 3 && rem.length) {
+      const cand = rem.shift();
+      if (!choices.some(c => c.kind === cand.kind && c.ref === cand.ref)) choices.push(cand);
+    }
+    this.draft = { source: sourceId || null, choices: choices };
+    this.emit('draft', { source: sourceId || null, choices: choices });
+    return this.draft;
+  };
+  G.chooseDraft = function (idx) {
+    if (!this.draft || idx < 0 || idx >= this.draft.choices.length) return false;
+    const c = this.draft.choices[idx], p = this.p;
+    if (c.kind === 'weapon') {
+      if (p.weapons.indexOf(c.ref) < 0) { p.weapons.push(c.ref); p.wi = p.weapons.length - 1; p.combo = 0; }
+    } else if (c.kind === 'charm') {
+      if (p.charms.indexOf(c.ref) < 0) {
+        p.charms.push(c.ref);
+        if (p.equipped.length < this.maxCharms) p.equipped.push(c.ref);
+      }
+    } else if (c.kind === 'boon') {
+      if (c.ref === 'blade') p.bonusAtk += 3;
+      else if (c.ref === 'cloak') { p.bonusHp += 6; p.hp = this.maxhp(); }
+      else if (c.ref === 'flask') { p.flaskMax++; p.flasks++; }
+      else if (c.ref === 'flare') { p.hasFlare = true; p.flare = 100; }
+      else if (c.ref === 'crystals') { p.cry += 70; this.gainXp(35); }
+      else if (c.ref === 'emberCore') { p.bonusAtk += 2; p.bonusHp += 4; p.hp = Math.min(this.maxhp(), p.hp + 4); p.bonusChain = (p.bonusChain || 0) + 2; }
+    }
+    if (this.draft.source) {
+      this.flags.shrines[this.draft.source] = 1;
+      const sh = this.z.objs.find(o => o.id === this.draft.source);
+      if (sh) sh.used = true;
+    }
+    this.score += 50;
+    if (this.recorder) this.recorder.draftPicks.push([this.tick, idx]);
+    this.draft = null;
+    this.emit('draft_pick', { choice: c });
+    return true;
+  };
+
+  G.breakCrate = function (o) {
+    if (o.dead) return;
+    o.dead = true; this.flags.crates[o.id] = 1; this.z.solid[o.y * this.z.w + o.x] = 0;
+    const idx = this.z.objs.indexOf(o); if (idx >= 0) this.z.objs.splice(idx, 1);
+    this.emit('crate', { x: o.cx, y: o.cy });
+    this.drop(o.cx, o.cy, 'cry', 3 + Math.floor(this.rng() * 3) + this.z.def.tier * 2, 2);
+  };
+  G.breakCrack = function (o) {
+    if (o.dead) return;
+    o.dead = true; this.flags.cracks[o.id] = 1; this.z.solid[o.y * this.z.w + o.x] = 0;
+    const idx = this.z.objs.indexOf(o); if (idx >= 0) this.z.objs.splice(idx, 1);
+    this.emit('crack', { x: o.cx, y: o.cy }); this.hs = 0.1;
+  };
+  G.openChest = function (o) {
+    if (o.open || o.hidden) return;
+    o.open = true; this.flags.chests[o.id] = 1; this.stats.chests++;
+    const p = this.p, it = o.s.item, i = it.indexOf(':'), k = i < 0 ? it : it.slice(0, i), v = it.slice(i + 1);
+    const room = this.z.def.rooms.find(r => r.id === o.room); if (room && room.secret) this.stats.secrets++;
+    this.emit('chest', { x: o.cx, y: o.cy });
+    if (k === 'weapon') { if (p.weapons.indexOf(v) < 0) p.weapons.push(v); p.wi = p.weapons.indexOf(v); p.combo = 0; }
+    else if (k === 'charm') { if (p.charms.indexOf(v) < 0) p.charms.push(v); if (p.equipped.length < this.maxCharms && p.equipped.indexOf(v) < 0) p.equipped.push(v); }
+    else if (k === 'flask') { p.flaskMax++; p.flasks++; }
+    else if (k === 'crystal') { this.drop(o.cx, o.cy + 0.6, 'cry', +v, 6); this.drop(o.cx, o.cy + 0.6, 'xp', 30, 6); return; }
+    this.drop(o.cx, o.cy + 0.6, 'cry', 20 + this.z.def.tier * 15, 5);
+    this.emit('item', { item: it });
+  };
+  G.tryDoor = function (o) {
+    const p = this.p, s = o.s.side;
+    const ok = s === 'e' ? p.x > o.cx : s === 'w' ? p.x < o.cx : s === 'n' ? p.y < o.cy : p.y > o.cy;
+    if (ok) { this.flags.doors[o.id] = 1; this.refreshDoors(); this.sayKey('msg.onewayOpen'); }
+    else this.sayKey('msg.onewayLocked');
+  };
+  G.nearest = function () {
+    const p = this.p; let best = null, bd = 1.6;
+    for (const o of this.z.objs) {
+      if (o.hidden || o.dead) continue;
+      let ok = false;
+      if (o.k === 'lamp') ok = true;
+      else if (o.k === 'chest') ok = !o.open;
+      else if (o.k === 'shrine') ok = !o.used;
+      else if (o.k === 'cart') ok = o.state === 'ready';
+      else if (o.k === 'door') ok = !o.open && (o.s.mode === 'oneway' || o.s.mode === 'gate' || o.s.mode === 'seal');
+      else if (o.k === 'heart') ok = true;
+      if (!ok) continue;
+      const d = hypot(o.cx - p.x, o.cy - p.y) - (o.k === 'door' ? 0.5 : o.k === 'heart' ? 0.9 : 0);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  };
+  G.updatePrompt = function () {
+    const o = this.p.state === 'dead' ? null : this.nearest(); this.prompt = null;
+    if (!o) return;
+    let key = null;
+    if (o.k === 'lamp') key = this.arena ? null : o.lit ? 'prompt.rest' : 'prompt.lightLamp';
+    else if (o.k === 'chest') key = 'prompt.openChest';
+    else if (o.k === 'shrine') key = 'prompt.shrine';
+    else if (o.k === 'cart') key = 'prompt.launchCart';
+    else if (o.k === 'door') key = 'prompt.inspect';
+    else if (o.k === 'heart') {
+      const doneKey = this.mode === 'daily' ? this.z.def.id + '.boss' : 'z2.final';
+      key = this.flags.cleared[doneKey] ? 'prompt.heart' : null;
+    }
+    if (key) this.prompt = { key: key, x: o.cx, y: o.cy, o: o };
+  };
+  G.interact = function () {
+    const o = this.nearest(); if (!o) return;
+    if (o.k === 'lamp') {
+      if (this.arena) return;
+      if (!o.lit) { o.lit = true; this.flags.lamps[o.s.lamp] = 1; this.emit('lamp', { id: o.s.lamp, x: o.cx, y: o.cy, name: o.s.name, group: o.s.group }); this.refreshDoors(); }
+      this.rest(o.s.lamp, true);
+    } else if (o.k === 'chest') this.openChest(o);
+    else if (o.k === 'shrine') { if (!o.used) this.openDraft(o.id); }
+    else if (o.k === 'cart') this.launchCart(o);
+    else if (o.k === 'door') {
+      const m = o.s.mode;
+      if (m === 'oneway') this.tryDoor(o);
+      else if (m === 'gate') this.sayKey('msg.gateLocked');
+      else if (o.s.cond && o.s.cond.indexOf('lit') === 0) this.sayKey('msg.sealLocked');
+      else this.sayKey('msg.sealed');
+    } else if (o.k === 'heart') {
+      const doneKey = this.mode === 'daily' ? this.z.def.id + '.boss' : 'z2.final';
+      if (this.flags.cleared[doneKey]) {
+        this.ended = true;
+        if (this.mode === 'daily') {
+          this.dailyOver = true; this.dailyVictory = true;
+          this.score += 500 + this.p.hp * 15;
+          this.emit('daily_end', { victory: true, floor: this.defs.length, score: this.score });
+        } else {
+          this.emit('ending');
+        }
+      }
+    }
+  };
+  G.rest = function (lamp, menu) {
+    const p = this.p; p.lamp = lamp; p.hp = this.maxhp(); p.flasks = p.flaskMax;
+    if (this.mode !== 'daily') this.spawnEnemies();
+    this.emit('rest', { lamp: lamp, menu: !!menu });
+  };
+  G.warp = function (lamp) {
+    const lp = this.lampPos(lamp);
+    if (!lp) return;
+    this.enterZone(lp.zone, lp.x, lp.y); this.rest(lamp, false); this.emit('warp');
+  };
+  G.buy = function (kind) {
+    const p = this.p, f = EMB.FORGE[kind], lv = p.forge[kind];
+    if (lv >= f.cost.length || p.cry < f.cost[lv]) return false;
+    p.cry -= f.cost[lv]; p.forge[kind]++;
+    if (kind === 'cloak') p.hp = this.maxhp();
+    if (this.recorder) this.recorder.ops.push([this.tick, 'buy', kind]);
+    this.emit('forge', { kind: kind }); return true;
+  };
+  G.toggleCharm = function (c) {
+    const p = this.p, i = p.equipped.indexOf(c);
+    if (i >= 0) p.equipped.splice(i, 1); else { if (p.equipped.length >= this.maxCharms) return false; p.equipped.push(c); }
+    if (this.recorder) this.recorder.ops.push([this.tick, 'charm', c]);
+    return true;
+  };
+  G.selectWeapon = function (i) {
+    const p = this.p;
+    if (i < 0 || i >= p.weapons.length) return false;
+    p.wi = i; p.combo = 0;
+    if (this.recorder) this.recorder.ops.push([this.tick, 'w', i]);
+    return true;
+  };
+  G.hurt = function (dmg, fx, fy) {
+    const p = this.p;
+    if (p.inv > 0 || p.state === 'dead' || p.state === 'fall') return false;
+    const bulwark = this.hasSynergy('bulwark');
+    if (this.has('iron')) dmg = Math.max(1, dmg - 1);
+    if (bulwark && dmg >= 4) dmg = Math.max(1, dmg - 1);
+    p.hp -= dmg; p.inv = 0.9;
+    const a = Math.atan2(p.y - fy, p.x - fx); p.kx = Math.cos(a) * 9; p.ky = Math.sin(a) * 9;
+    this.emit('hurt', { n: dmg, x: p.x, y: p.y });
+    this.hs = 0.08;
+    if (p.hp <= 0) { p.hp = 0; p.state = 'dead'; p.t = 0; this.stats.deaths++; this.emit('die', { x: p.x, y: p.y }); return true; }
+    p.state = 'hurt'; p.t = 0; p.combo = 0;
+    if (this.has('retort')) {
+      const rRad = bulwark ? 3.8 : 2.4;
+      this.emit('retort', { x: p.x, y: p.y, r: rRad });
+      const d2 = Math.round(this.atk() * (bulwark ? 2.1 : 1.6));
+      for (const e of this.z.enemies) { if (e.dead || e.air || e.state === 'spawn') continue; if (hypot(e.x - p.x, e.y - p.y) - e.r <= rRad) this.hitEnemy(e, d2, Math.atan2(e.y - p.y, e.x - p.x), 12, { power: 3, stun: 0.7, burst: true, hammer: bulwark }); }
+      if (bulwark) {
+        for (const o of this.z.objs.slice()) {
+          if (o.hidden || o.dead) continue;
+          const d = hypot(o.cx - p.x, o.cy - p.y);
+          if (o.k === 'barrel' && d <= rRad) this.hitBarrel(o, Math.atan2(o.cy - p.y, o.cx - p.x), true);
+          else if (o.k === 'brazier' && !o.lit && d <= rRad) this.ignite(o);
+        }
+      }
+    }
+    return true;
+  };
+  G.respawn = function () {
+    const p = this.p, lp = this.lampPos(p.lamp);
+    p.state = 'idle'; p.inv = 1; p.combo = 0;
+    this.enterZone(lp.zone, lp.x, lp.y); this.rest(p.lamp, false); this.emit('respawn');
+  };
+
+  // ------------------------------------------------------------ arena
+  G.updateArena = function (dt) {
+    const p = this.p, z = this.z;
+    if (!this.arena) {
+      if (p.state === 'dead') return;
+      const r = this.roomOf(p.x, p.y);
+      if (r && r.arena && !this.flags.cleared[this.roomKey(r.id)] && p.x > r.x + 1.3 && p.x < r.x + r.w - 1.3 && p.y > r.y + 1.3 && p.y < r.y + r.h - 1.3) {
+        this.arena = { room: r, wave: -1, t: 0.5 };
+        this.refreshDoors();
+        this.emit('arena', { boss: !!r.boss, room: r.id });
+      }
+      return;
+    }
+    const A = this.arena;
+    const alive = z.enemies.some(e => e.wave && !e.dead);
+    if (alive) return;
+    A.t -= dt; if (A.t > 0) return;
+    A.wave++;
+    if (A.wave < A.room.waves.length) {
+      for (const w of A.room.waves[A.wave]) this.mk(w[0], w[1], w[2], A.room, { wave: true, aggro: true, state: 'spawn', T: 0.8 });
+      A.t = 0.9;
+      if (A.room.boss) this.emit('boss', { type: A.room.waves[A.wave][0][0] });
+    } else {
+      this.flags.cleared[this.roomKey(A.room.id)] = 1; this.arena = null;
+      for (const o of z.objs) if ((o.k === 'chest' || o.k === 'shrine') && o.hidden && this.cond(o.s.hidden)) { o.hidden = false; z.solid[o.y * z.w + o.x] = 1; this.emit('reveal', { x: o.cx, y: o.cy }); this.unstick(); }
+      if (A.room.id === 'final' || (this.mode === 'daily' && z.i === 4 && A.room.id === 'boss')) { for (const o of z.objs) if (o.k === 'brazier') o.lit = true; z.shots = []; z.rings = []; z.lobs = []; }
+      this.refreshDoors();
+      this.emit('cleared', { room: A.room.id, boss: !!A.room.boss, dailyFloor: this.mode === 'daily' ? z.i + 1 : 0 });
+    }
+  };
+
+  G.unstick = function () {
+    const p = this.p; if (!this.blocked(p.x, p.y, p.r, false)) return;
+    for (let r = 0.3; r < 3; r += 0.3) for (let k = 0; k < 8; k++) { const x = p.x + Math.cos(k * 0.785) * r, y = p.y + Math.sin(k * 0.785) * r; if (!this.blocked(x, y, p.r, true)) { p.x = x; p.y = y; return; } }
+  };
+  // ------------------------------------------------------------ flow field
+  G.updateFlow = function (dt) {
+    this.flowT -= dt; if (this.flowT > 0) return; this.flowT = 0.15;
+    const p = this.p, r = this.roomOf(p.x, p.y);
+    if (!r) { this.flow = null; return; }
+    const w = r.w, h = r.h, d = new Int16Array(w * h).fill(-1), z = this.z;
+    const sx = Math.floor(p.x) - r.x, sy = Math.floor(p.y) - r.y;
+    const q = [sx + sy * w]; d[sx + sy * w] = 0;
+    for (let qi = 0; qi < q.length; qi++) {
+      const c = q[qi], cx = c % w, cy = (c - cx) / w;
+      for (let k = 0; k < 4; k++) {
+        const nx = cx + (k === 0 ? 1 : k === 1 ? -1 : 0), ny = cy + (k === 2 ? 1 : k === 3 ? -1 : 0);
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h || d[nx + ny * w] >= 0) continue;
+        const gi = (ny + r.y) * z.w + nx + r.x;
+        if (z.tiles[gi] !== T.FLOOR || z.solid[gi]) continue;
+        d[nx + ny * w] = d[c] + 1; q.push(nx + ny * w);
+      }
+    }
+    this.flow = { r: r, d: d };
+  };
+  G.steer = function (e) {
+    const p = this.p, f = this.flow;
+    let dx = p.x - e.x, dy = p.y - e.y; const dl = hypot(dx, dy) || 1;
+    if (!f || f.r !== e.room || e.d.fly) return [dx / dl, dy / dl];
+    if (dl < 2.2 && this.los(e.x, e.y, p.x, p.y)) return [dx / dl, dy / dl];
+    const r = f.r, tx = Math.floor(e.x) - r.x, ty = Math.floor(e.y) - r.y;
+    if (tx < 0 || ty < 0 || tx >= r.w || ty >= r.h) return [dx / dl, dy / dl];
+    const cur = f.d[tx + ty * r.w]; let best = cur < 0 ? 1e9 : cur, bx = 0, by = 0, found = false;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      if (!i && !j) continue; const nx = tx + i, ny = ty + j;
+      if (nx < 0 || ny < 0 || nx >= r.w || ny >= r.h) continue;
+      const v = f.d[nx + ny * r.w]; if (v < 0) continue;
+      if (i && j && (f.d[tx + i + ty * r.w] < 0 || f.d[tx + (ty + j) * r.w] < 0)) continue;
+      const vv = v + (i && j ? 0.4 : 0);
+      if (vv < best) { best = vv; bx = nx; by = ny; found = true; }
+    }
+    if (!found) return [dx / dl, dy / dl];
+    const gx = bx + r.x + 0.5 - e.x, gy = by + r.y + 0.5 - e.y, gl = hypot(gx, gy) || 1;
+    return [gx / gl, gy / gl];
+  };
+
+  // ------------------------------------------------------------ enemies
+  function set(e, s, Tm) { e.state = s; e.t = 0; e.T = Tm || 0; e.hitP = false; }
+  G.touch = function (e, extra) {
+    const p = this.p;
+    if (!e.hitP && hypot(p.x - e.x, p.y - e.y) < e.r + p.r + 0.12 + (extra || 0)) { if (this.hurt(e.dmg, e.x, e.y)) e.hitP = true; }
+  };
+  G.updateEnemies = function (dt) {
+    const p = this.p, z = this.z, pr = this.roomOf(p.x, p.y), alive = p.state !== 'dead';
+    for (const e of z.enemies) {
+      if (e.dead) continue;
+      e.flash -= dt; e.wob += dt;
+      const room = e.room, fly = !!e.d.fly;
+      if (Math.abs(e.kx) + Math.abs(e.ky) > 0.05 && !e.air) {
+        this.move(e, e.kx * dt, e.ky * dt, false, room); const k = Math.exp(-8 * dt); e.kx *= k; e.ky *= k;
+      }
+      if (!fly && !e.air && !e.d.boss && this.tile(Math.floor(e.x), Math.floor(e.y)) === T.PIT && Math.abs(e.kx) + Math.abs(e.ky) < 3 && e.state !== 'atk') {
+        this.emit('pitfall', { x: e.x, y: e.y, r: e.r }); this.kill(e, 0); continue;
+      }
+      if (e.state === 'spawn') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); continue; }
+      if (e.stun > 0) { e.stun -= dt; if (e.state === 'wind' || e.state === 'atk') set(e, 'chase'); continue; }
+      if (e.armor > 0) e.armor -= dt;
+      if (e.state === 'stag') { e.t += dt; if (e.t >= e.T) { set(e, 'chase'); e.armor = e.d.elite ? 3 : 1.3; e.cd = Math.min(e.cd, 0.25); } continue; }
+      const dx = p.x - e.x, dy = p.y - e.y, dist = hypot(dx, dy), toP = Math.atan2(dy, dx);
+      const same = alive && pr === room;
+      if (!e.aggro) {
+        if (same && dist < 6.8 && this.los(e.x, e.y, p.x, p.y)) { e.aggro = true; set(e, 'chase'); this.emit('aggro', { x: e.x, y: e.y, type: e.type }); if (!this.flags.seenTypes[e.type]) this.flags.seenTypes[e.type] = 1; }
+        else {
+          const hx = e.hx - e.x, hy = e.hy - e.y, hl = hypot(hx, hy);
+          if (hl > 0.3) this.move(e, hx / hl * e.d.speed * 0.6 * dt, hy / hl * e.d.speed * 0.6 * dt, !fly, room);
+          continue;
+        }
+      }
+      if (!same && !e.wave && (e.state === 'chase' || e.state === 'idle')) { e.aggro = false; e.state = 'idle'; continue; }
+      if (e.state === 'idle') set(e, 'chase');
+      e.cd -= dt;
+      this['ai_' + e.type](e, dt, dist, toP, room);
+    }
+    for (let i = 0; i < z.enemies.length; i++) {
+      const a = z.enemies[i]; if (a.dead || !a.aggro || a.air || a.state === 'atk') continue;
+      for (let j = i + 1; j < z.enemies.length; j++) {
+        const b = z.enemies[j]; if (b.dead || !b.aggro || b.air || b.state === 'atk') continue;
+        const dx = b.x - a.x, dy = b.y - a.y, d = hypot(dx, dy), m = a.r + b.r;
+        if (d < m && d > 0.001) { const s = (m - d) * 0.5 * Math.min(1, dt * 10), ux = dx / d, uy = dy / d; if (!a.d.boss) this.move(a, -ux * s, -uy * s, !a.d.fly, a.room); if (!b.d.boss) this.move(b, ux * s, uy * s, !b.d.fly, b.room); }
+      }
+    }
+    for (let i = z.enemies.length - 1; i >= 0; i--) if (z.enemies[i].dead) z.enemies.splice(i, 1);
+  };
+  G.walk = function (e, dt, mul, room) { const s = this.steer(e); this.move(e, s[0] * e.d.speed * (e.spdMul || 1) * mul * dt, s[1] * e.d.speed * (e.spdMul || 1) * mul * dt, !e.d.fly, room); e.face = Math.atan2(s[1], s[0]); };
+
+  G.ai_blob = function (e, dt, dist, toP, room) {
+    if (e.state === 'chase') {
+      this.walk(e, dt, 1, room);
+      if (dist < 1.9 && e.cd <= 0 && this.los(e.x, e.y, this.p.x, this.p.y)) { set(e, 'wind', 0.5); e.aim = toP; }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.t < e.T - 0.18) e.aim = toP;
+      if (e.t >= e.T) { set(e, 'atk', 0.22); this.emit('lunge', { x: e.x, y: e.y }); }
+    } else if (e.state === 'atk') {
+      e.t += dt; this.move(e, Math.cos(e.aim) * 9.5 * dt, Math.sin(e.aim) * 9.5 * dt, true, room); this.touch(e);
+      if (e.t >= e.T) { set(e, 'rec', 0.85); e.cd = 0.5 + this.rng() * 0.5; }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+  G.ai_flit = function (e, dt, dist, toP, room) {
+    const p = this.p;
+    if (e.state === 'chase') {
+      e.orb += dt * 1.3 * e.dir;
+      const tx = p.x + Math.cos(e.orb) * 3.3, ty = p.y + Math.sin(e.orb) * 3.3, dx = tx - e.x, dy = ty - e.y, dl = hypot(dx, dy) || 1;
+      if (this.move(e, dx / dl * e.d.speed * (e.spdMul || 1) * dt, dy / dl * e.d.speed * (e.spdMul || 1) * dt, false, room)) e.dir = -e.dir;
+      if (e.cd <= 0 && dist < 5.2 && this.los(e.x, e.y, p.x, p.y)) { set(e, 'wind', 0.6); e.aim = toP; }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.t < e.T - 0.22) e.aim = toP;
+      if (e.t >= e.T) { set(e, 'atk', 0.42); this.emit('dive', { x: e.x, y: e.y }); }
+    } else if (e.state === 'atk') {
+      e.t += dt; const hit = this.move(e, Math.cos(e.aim) * 11.5 * dt, Math.sin(e.aim) * 11.5 * dt, false, room); this.touch(e);
+      if (e.t >= e.T || hit) { set(e, 'rec', 0.8); e.cd = 1.5 + this.rng() * 1.2; }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+  G.ai_spitter = function (e, dt, dist, toP, room) {
+    const p = this.p;
+    if (e.state === 'chase') {
+      if (dist < 3.6) { this.move(e, -Math.cos(toP) * e.d.speed * (e.spdMul || 1) * dt, -Math.sin(toP) * e.d.speed * (e.spdMul || 1) * dt, true, room); }
+      else if (dist > 6.5) this.walk(e, dt, 1, room);
+      e.face = toP;
+      if (e.cd <= 0 && dist < 9) { set(e, 'wind', 0.55); }
+    } else if (e.state === 'wind') {
+      e.t += dt; e.face = toP;
+      if (e.t >= e.T) {
+        this.z.lobs.push({ x0: e.x, y0: e.y, tx: p.x, ty: p.y, t: 0, T: 0.95, r: 1.05, dmg: e.dmg, src: e });
+        this.emit('spit', { x: e.x, y: e.y }); set(e, 'rec', 0.5); e.cd = 2.3 + this.rng() * 0.8;
+      }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+  G.ai_shell = function (e, dt, dist, toP, room) {
+    if (e.state === 'chase') {
+      const d = angDiff(toP, e.face); e.face += clamp(d, -2.4 * dt, 2.4 * dt);
+      const s = this.steer(e); this.move(e, s[0] * e.d.speed * (e.spdMul || 1) * dt, s[1] * e.d.speed * (e.spdMul || 1) * dt, true, room);
+      if (e.cd <= 0 && dist < 7.5 && Math.abs(d) < 0.3 && this.los(e.x, e.y, this.p.x, this.p.y)) { set(e, 'wind', 0.75); e.aim = e.face; }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.t < 0.4) { const d = angDiff(toP, e.face); e.face += clamp(d, -1.5 * dt, 1.5 * dt); e.aim = e.face; }
+      if (e.t >= e.T) { set(e, 'atk', 0.8); e.hits = []; this.emit('charge', { x: e.x, y: e.y }); }
+    } else if (e.state === 'atk') {
+      e.t += dt;
+      const ox = e.x, oy = e.y, vx = Math.cos(e.aim) * 9.5 * dt, vy = Math.sin(e.aim) * 9.5 * dt;
+      this.move(e, vx, vy, false, room);
+      const moved = hypot(e.x - ox, e.y - oy);
+      this.touch(e, 0.05);
+      for (const o of this.z.enemies) { if (o === e || o.dead || o.air || o.d.boss || e.hits.indexOf(o) >= 0) continue; if (hypot(o.x - e.x, o.y - e.y) < o.r + e.r + 0.1) { e.hits.push(o); this.hitEnemy(o, e.dmg * 3, e.aim, 12, { power: 3, burst: true }); } }
+      // Shell charge can detonate barrels on contact!
+      for (const b of this.z.objs.slice()) { if (b.k === 'barrel' && !b.dead && hypot(b.cx - e.x, b.cy - e.y) < e.r + 0.65) this.hitBarrel(b, e.aim, true); }
+      if (this.tile(Math.floor(e.x), Math.floor(e.y)) === T.PIT && e.t > 0.08) e.overPit = true;
+      if (moved < hypot(vx, vy) * 0.5) { e.stun = 2.3; set(e, 'chase'); e.cd = 1; this.emit('crash', { x: e.x, y: e.y }); }
+      else if (e.t >= e.T) { set(e, 'rec', 1.0); e.cd = 1.4; }
+      if (e.state !== 'atk' && this.tile(Math.floor(e.x), Math.floor(e.y)) === T.PIT) { this.emit('pitfall', { x: e.x, y: e.y, r: e.r }); this.kill(e, 0); }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+  G.sweep = function (e, range, arc) {
+    const p = this.p, d = hypot(p.x - e.x, p.y - e.y);
+    this.emit('sweep', { x: e.x, y: e.y, a: e.aim, r: range, arc: arc });
+    if (d <= range + p.r && Math.abs(angDiff(Math.atan2(p.y - e.y, p.x - e.x), e.aim)) <= arc / 2) this.hurt(e.dmg, e.x, e.y);
+  };
+  G.ai_knight = function (e, dt, dist, toP, room) {
+    const ph2 = e.hp < e.maxhp * 0.5;
+    if (e.state === 'chase') {
+      this.walk(e, dt, 1, room); e.face = toP;
+      if (e.cd <= 0) {
+        if (dist < 2.3) { set(e, 'wind', 0.6); e.aim = toP; e.atk = 'sweep'; e.n = ph2 ? 2 : 1; }
+        else if (dist < 7 && this.los(e.x, e.y, this.p.x, this.p.y)) { set(e, 'wind', 0.6); e.aim = toP; e.atk = 'lunge'; }
+      }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.t < e.T - 0.2) { e.aim = toP; e.face = toP; }
+      if (e.t >= e.T) {
+        if (e.atk === 'sweep') { this.sweep(e, 2.4, 2.9); e.n--; if (e.n > 0) { set(e, 'wind', 0.42); e.aim = toP; } else { set(e, 'rec', 0.9); e.cd = 0.6; } }
+        else { set(e, 'atk', 0.34); this.emit('dive', { x: e.x, y: e.y }); }
+      }
+    } else if (e.state === 'atk') {
+      e.t += dt; this.move(e, Math.cos(e.aim) * 12.5 * dt, Math.sin(e.aim) * 12.5 * dt, true, room); this.touch(e, 0.15);
+      if (e.t >= e.T) { set(e, 'rec', 0.85); e.cd = 0.7; }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+  G.ai_brood = function (e, dt, dist, toP, room) {
+    const ph2 = e.hp < e.maxhp * 0.5;
+    const sp = e.sp || 0;
+    if (!e.air && ((sp === 0 && e.hp < e.maxhp * 0.7) || (sp === 1 && e.hp < e.maxhp * 0.38))) {
+      e.sp = sp + 1;
+      for (let i = 0; i < 3; i++) { const a = e.wob + i * 2.1; const m = this.mk('blob', Math.floor(clamp(e.x + Math.cos(a) * 2.2, room.x + 1, room.x + room.w - 2)), Math.floor(clamp(e.y + Math.sin(a) * 2.2, room.y + 1, room.y + room.h - 2)), room, { wave: true, aggro: true, state: 'spawn', T: 0.7, minion: true }); m.hp = m.maxhp = 6; }
+      this.emit('roar', { x: e.x, y: e.y });
+    }
+    if (e.state === 'chase') {
+      const hop = Math.max(0, Math.sin(e.wob * 5)); this.walk(e, dt, 0.4 + hop * 1.2, room);
+      if (e.cd <= 0) {
+        if (dist < 3 && e.alt) { set(e, 'wind', 0.65); e.aim = toP; e.alt = false; }
+        else { set(e, 'jump', 1.0); e.air = true; e.alt = true; e.jumps = 0; this.emit('jump', { x: e.x, y: e.y }); }
+      }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.t < e.T - 0.2) e.aim = toP;
+      if (e.t >= e.T) { set(e, 'atk', 0.3); this.emit('lunge', { x: e.x, y: e.y, big: true }); }
+    } else if (e.state === 'atk') {
+      e.t += dt; this.move(e, Math.cos(e.aim) * 10 * dt, Math.sin(e.aim) * 10 * dt, true, room); this.touch(e);
+      if (e.t >= e.T) { set(e, 'rec', 1.1); e.cd = 0.8; }
+    } else if (e.state === 'jump') {
+      e.t += dt; const s = Math.min(6.2 * dt, dist); e.x = clamp(e.x + Math.cos(toP) * s, room.x + e.r, room.x + room.w - e.r); e.y = clamp(e.y + Math.sin(toP) * s, room.y + e.r, room.y + room.h - e.r);
+      if (e.t >= e.T) set(e, 'fallw', 0.5);
+    } else if (e.state === 'fallw') {
+      e.t += dt;
+      if (e.t >= e.T) {
+        e.air = false; this.emit('slam', { x: e.x, y: e.y });
+        if (dist < e.r + 0.7) this.hurt(e.dmg + 1, e.x, e.y);
+        this.z.rings.push({ x: e.x, y: e.y, rad: e.r, speed: 6.5, maxR: 6, dmg: e.dmg, hit: false });
+        e.jumps = (e.jumps || 0) + 1;
+        if (ph2 && e.jumps < 2) { set(e, 'rec', 0.55); e.again = true; } else { set(e, 'rec', 1.9); e.again = false; e.cd = 0.9; }
+      }
+    } else if (e.state === 'rec') {
+      e.t += dt;
+      if (e.t >= e.T) { if (e.again) { e.again = false; set(e, 'jump', 0.9); e.air = true; this.emit('jump', { x: e.x, y: e.y }); } else set(e, 'chase'); }
+    }
+  };
+  G.ai_eater = function (e, dt, dist, toP, room) {
+    const z = this.z, ph2 = e.hp < e.maxhp * 0.5;
+    const brs = z.objs.filter(o => o.k === 'brazier' && o.room === room.id);
+    let lit = 0; for (const b of brs) if (b.lit) lit++;
+    e.shroud = lit < 2 && e.state !== 'scorch';
+    e.lit = lit;
+    for (const b of brs) if (b.snuff > 0) { b.snuff -= dt; if (b.snuff <= 0 && b.lit) { b.lit = false; this.emit('snuff', { x: b.cx, y: b.cy }); } }
+    if (e.state === 'scorch') {
+      e.t += dt; if (e.t >= e.T) { set(e, 'roar', 0.9); this.emit('roarwind', { x: e.x, y: e.y }); }
+      return;
+    }
+    if (e.state === 'roar') {
+      e.t += dt;
+      if (e.t >= e.T) {
+        for (const b of brs) if (b.lit) { b.lit = false; this.emit('snuff', { x: b.cx, y: b.cy }); }
+        z.rings.push({ x: e.x, y: e.y, rad: e.r, speed: 8, maxR: 11, dmg: e.dmg, hit: false });
+        this.emit('roar', { x: e.x, y: e.y, big: true }); set(e, 'chase'); e.cd = 1.2; e.snuffT = 9;
+      }
+      return;
+    }
+    if (lit >= 4) { set(e, 'scorch', 4.6); e.stun = 0; this.emit('scorch', { x: e.x, y: e.y }); this.sayKey('msg.eaterScorch'); return; }
+    e.snuffT = (e.snuffT === undefined ? 7 : e.snuffT) - dt;
+    if (e.snuffT <= 0 && lit > 0) {
+      const l = brs.filter(b => b.lit && b.snuff <= 0);
+      if (l.length) { const b = l[Math.floor(this.rng() * l.length)]; b.snuff = 1.3; this.emit('snuffwarn', { x: b.cx, y: b.cy }); }
+      e.snuffT = ph2 ? 6.5 : 9;
+    }
+    if (e.state === 'chase') {
+      this.walk(e, dt, ph2 ? 1.15 : 1, room); e.face = toP;
+      if (e.cd <= 0) {
+        if (dist < 2.6) { set(e, 'wind', 0.62); e.aim = toP; e.atk = 'sweep'; e.n = ph2 ? 2 : 1; }
+        else { e.k = ((e.k || 0) + 1) % 2; if (e.k === 0) { set(e, 'wind', 0.75); e.atk = 'burst'; e.n = ph2 ? 2 : 1; } else { set(e, 'wind', 0.55); e.aim = toP; e.atk = 'dash'; e.n = ph2 ? 3 : 2; } }
+      }
+    } else if (e.state === 'wind') {
+      e.t += dt; if (e.atk !== 'burst' && e.t < e.T - 0.2) { e.aim = toP; e.face = toP; }
+      if (e.t >= e.T) {
+        if (e.atk === 'sweep') { this.sweep(e, 2.9, 3.0); e.n--; if (e.n > 0) { set(e, 'wind', 0.45); e.aim = toP; } else { set(e, 'rec', 0.95); e.cd = 0.5; } }
+        else if (e.atk === 'burst') {
+          const N = 12, off = e.n % 2 ? 0 : Math.PI / N;
+          for (let i = 0; i < N; i++) { const a = off + i * TAU / N; z.shots.push({ x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(a) * 4.6, vy: Math.sin(a) * 4.6, r: 0.24, dmg: e.dmg - 2, life: 4 }); }
+          this.emit('burst', { x: e.x, y: e.y }); e.n--;
+          if (e.n > 0) set(e, 'wind', 0.5); else { set(e, 'rec', 1.0); e.cd = 0.6; }
+        } else { set(e, 'atk', 0.36); this.emit('dive', { x: e.x, y: e.y }); }
+      }
+    } else if (e.state === 'atk') {
+      e.t += dt; this.move(e, Math.cos(e.aim) * 13 * dt, Math.sin(e.aim) * 13 * dt, true, room); this.touch(e, 0.1);
+      if (e.t >= e.T) { e.n--; if (e.n > 0) { set(e, 'wind', 0.42); e.aim = toP; } else { set(e, 'rec', 1.1); e.cd = 0.6; } }
+    } else if (e.state === 'rec') { e.t += dt; if (e.t >= e.T) set(e, 'chase'); }
+  };
+
+  // ------------------------------------------------------------ hazards
+  G.updateHazards = function (dt) {
+    const p = this.p, z = this.z;
+    for (let i = z.lobs.length - 1; i >= 0; i--) {
+      const l = z.lobs[i]; l.t += dt;
+      if (l.t >= l.T) {
+        z.lobs.splice(i, 1); this.emit('splash', { x: l.tx, y: l.ty, r: l.r });
+        if (hypot(p.x - l.tx, p.y - l.ty) < l.r + p.r * 0.5) this.hurt(l.dmg, l.tx, l.ty);
+        for (const e of z.enemies) { if (e.dead || e.air || e === l.src || e.d.boss || e.state === 'spawn') continue; if (hypot(e.x - l.tx, e.y - l.ty) < l.r + e.r * 0.5) this.hitEnemy(e, l.dmg * 3, Math.atan2(e.y - l.ty, e.x - l.tx), 8, { power: 3, burst: true }); }
+        for (const b of z.objs.slice()) { if (b.k === 'barrel' && !b.dead && hypot(b.cx - l.tx, b.cy - l.ty) < l.r + 0.5) this.hitBarrel(b, 0, true); }
+      }
+    }
+    for (let i = z.rings.length - 1; i >= 0; i--) {
+      const r = z.rings[i]; r.rad += r.speed * dt;
+      const d = hypot(p.x - r.x, p.y - r.y);
+      if (!r.hit && Math.abs(d - r.rad) < 0.35 && p.state !== 'roll') { if (this.hurt(r.dmg, r.x, r.y)) r.hit = true; }
+      if (r.rad >= r.maxR) z.rings.splice(i, 1);
+    }
+    for (let i = z.shots.length - 1; i >= 0; i--) {
+      const s = z.shots[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      const t = this.tile(Math.floor(s.x), Math.floor(s.y));
+      if (s.life <= 0 || t === T.ROCK || t === T.SHELF) { z.shots.splice(i, 1); continue; }
+      if (hypot(p.x - s.x, p.y - s.y) < s.r + p.r * 0.8) { if (this.hurt(s.dmg, s.x - s.vx, s.y - s.vy)) z.shots.splice(i, 1); }
+    }
+    for (let i = z.fires.length - 1; i >= 0; i--) {
+      const f = z.fires[i]; f.life -= dt; if (f.life <= 0) { z.fires.splice(i, 1); continue; }
+      for (const e of z.enemies) {
+        if (e.dead || e.air || e.state === 'spawn' || e.burn > this.time) continue;
+        if (hypot(e.x - f.x, e.y - f.y) < f.r + e.r) { e.burn = this.time + 0.45; this.hitEnemy(e, f.dmg, 0, 0, { power: 0, burst: true }); }
+      }
+    }
+  };
+
+  // ------------------------------------------------------------ Deterministic RLE Replay Runner
+  EMB.createReplayRunner = function (replay) {
+    if (!replay || !Array.isArray(replay.rle)) return null;
+    const g = new Game(null, replay.seed, { mode: replay.mode || 'daily', dateStr: replay.dateStr, customSeed: !!replay.customSeed });
+    if (replay.startDraft) g.openDraft('daily.start');
+    const rle = replay.rle;
+    const picks = (replay.draftPicks || []).slice();
+    const ops = (replay.ops || []).slice();
+    let rleIdx = 0, runRem = rle.length ? rle[0][0] : 0, pickPtr = 0, opPtr = 0, curTick = 0, acc = 0;
+
+    function applyPendingMeta() {
+      while (g.draft && pickPtr < picks.length && picks[pickPtr][0] <= g.tick) {
+        g.chooseDraft(picks[pickPtr][1]);
+        pickPtr++;
+      }
+      while (opPtr < ops.length && ops[opPtr][0] <= g.tick) {
+        const op = ops[opPtr++];
+        if (op[1] === 'buy') g.buy(op[2]);
+        else if (op[1] === 'charm') g.toggleCharm(op[2]);
+        else if (op[1] === 'w') g.selectWeapon(op[2]);
+      }
+    }
+    function nextInput() {
+      while (rleIdx < rle.length && runRem <= 0) {
+        rleIdx++;
+        if (rleIdx < rle.length) runRem = rle[rleIdx][0];
+      }
+      if (rleIdx >= rle.length) return null;
+      const entry = rle[rleIdx];
+      runRem--;
+      return decodeReplayFrame(entry[1], entry[2], entry[3] || 0, entry.length > 4 ? entry[4] : null);
+    }
+    function stepTick() {
+      applyPendingMeta();
+      if (g.ended || curTick >= replay.totalTicks) return false;
+      const inp = nextInput();
+      if (!inp) return false;
+      g.step(inp);
+      curTick++;
+      applyPendingMeta();
+      return true;
+    }
+    function update(dt, speed) {
+      g.ev.length = 0;
+      const mul = speed || 1;
+      acc += clamp(dt || 0, 0, 0.1) * mul;
+      let steps = 0;
+      const maxS = Math.ceil(8 * mul);
+      while (acc + ACC_EPS >= FIXED_DT && steps < maxS) {
+        acc = Math.max(0, acc - FIXED_DT);
+        if (!stepTick()) { acc = 0; break; }
+        steps++;
+      }
+      g.acc = acc / mul;
+      return steps;
+    }
+    function runAll() {
+      applyPendingMeta();
+      while (stepTick()) { }
+      return g;
+    }
+    function isDone() {
+      return g.ended || curTick >= replay.totalTicks || rleIdx >= rle.length;
+    }
+    return { g: g, stepTick: stepTick, update: update, runAll: runAll, isDone: isDone, progress: () => replay.totalTicks ? Math.min(1, curTick / replay.totalTicks) : 1 };
+  };
+
+  EMB.REPLAY_BITS = REPLAY_BITS;
+  EMB.FIXED_DT = FIXED_DT;
+  EMB.Game = Game;
+  EMB.angDiff = angDiff;
+  if (typeof module !== 'undefined') module.exports = EMB;
+})(typeof window !== 'undefined' ? window : globalThis);

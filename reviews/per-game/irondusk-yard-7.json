@@ -1,0 +1,53 @@
+{
+  "slug": "irondusk-yard-7",
+  "title": "IRONDUSK — Yard 7",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "GLSL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零外部依赖的 93.5KB 单文件 WebGL2 惊艳之作，在浏览器中手搓完整现代后处理管线与扎实的波次枪战。",
+  "codeReview": {
+    "architecture": "全作收敛于单个 index.html（93.5KB，1424行），不依赖任何第三方 3D 库。渲染器 R 与网格构造器 MB 直接基于 WebGL2 原生管线搭建：启动期通过 TEXGEN_FS 在 GPU 端程序化生成材质纹理数组，主循环依次完成 SHADOW_VS/SHADOW_FS（2048/4096 深度阴影贴图）、几何通道、SSAO_FS 与 AOBLUR_FS 环境光遮蔽、VOL_FS 体积光雾、LIGHT_FS 光照合成、PART_VS/PART_FS 深度测试粒子、TAA_FS 时域抗锯齿、DOWN_FS/UP_FS 泛光金字塔及 FINAL_FS 色调映射。",
+    "strengths": [
+      "单文件内手写完整现代渲染管线（阴影、SSAO、体积光、TAA、Bloom）并支持 1–4 档内部分辨率即时切换及 FPS < 40 自动降档。",
+      "枪械与战斗手感打磨到位：包含腰射与机瞄（g.ads）视野缩放、动态准星扩散、后坐力/呼吸摆动、曳光弹与火花粒子，以及带视线遮挡判定（rayWorld/raySphere）和提前量预瞄的无人机 AI。",
+      "纯 Web Audio API 合成（AU.shot、AU.boom、AU.ric、AU.zap、AU.humG）支持基于方位角的立体声声像与距离衰减。"
+    ],
+    "issues": [
+      "静态分析显示 disposeCount=0、hasVisibilityPause=false、hasMuteToggle=false、hasLocalStorage=false 及 hasTouchSupport=false，缺少资源释放、切后台自动暂停、静音开关与最高分本地持久化。",
+      "HUD.banner() 使用了 innerHTML（innerHtmlCount=2）；且指针锁定虽在 startPlay() 中捕获异常降级为 G.noLock=true，但缺少更明确的屏幕提示引导。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable，稳定运行于 61 FPS，像素变化率 pixelDiffPct 高达 98.46%，非空白率 98.97%，无任何控制台报错、页面异常或 404。",
+    "visualAndHud": "01_initial.png 展现出极具电影感的黄昏工业集装箱堆场：斜射体积光束、地面水渍高光反射、硬朗的集装箱投影与带光学瞄具的 MK-7 步枪第一人称模型质感出众，DEPLOY 部署界面简洁利落；02_active.png 进入 WAVE 01 实战后，左下角生命值、右下角 29 / ∞ 弹药及顶部波次读数清晰，但屏幕中央白色“WAVE 1 / 3 hostiles inbound”横幅在明亮夕阳天空背景下略显发白偏淡。",
+    "gameplayAndFeel": "WASD 移动、Shift 冲刺、右键开镜与左键点射响应干脆，弹壳火花与命中反馈（hitmarker 闪烁及击杀爆炸）节奏紧凑，波次推进能持续制造掩体穿梭与压枪的爽快感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为波次横幅（#banner）增加深色半透明胶囊背景或阴影描边，避免在逆光天空区域文字对比度下降。",
+      "补充 M 键静音切换、visibilitychange 失焦自动暂停（防止切标签后被无人机击杀），并将 HUD.banner 改为 textContent 消除 innerHTML 拼接。"
+    ],
+    "midTermP1": [
+      "接入 localStorage 保存最高波次、最高分与命中率战绩，并在结算界面展示命中统计。",
+      "增加武器切换（如霰弹枪或半自动射手步枪）与场景可破坏油桶/弹药补给箱，丰富掩体博弈。"
+    ],
+    "longTermP2": [
+      "补充移动端点触虚拟摇杆与开火按键适配，并为 WebGL 资源建立统一销毁清理生命周期以支持多关卡切换。",
+      "引入更丰富的敌兵类型（如护盾无人机或地面炮塔）与昼夜时间动态推进（真正呼应副标题“Hold the perimeter until dark”）。"
+    ]
+  }
+}

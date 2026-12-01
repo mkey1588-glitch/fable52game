@@ -1,0 +1,23 @@
+{
+  "slug": "go-for-launch",
+  "title": "Go for Launch",
+  "version": "v2",
+  "p0Completed": [
+    "Added Cockpit.dispose() and explicitly zeroed old offscreen body/glowCv canvas dimensions (width=0; height=0) before reallocating on resize, plus pagehide canvas/AudioContext cleanup",
+    "Enhanced document.visibilitychange and window.blur handlers to clear held keys/pointers, stop speech/voice synthesis, suspend/resume Snd AudioContext cleanly, and auto-pause active flights",
+    "Added live EN / 中文 bilingual toggle (#langBtn, Game.toggleLang) with 200 aligned I18N dictionary keys and full radio/briefing/alert/cockpit/debrief translation plus CJK-aware CRT text wrapping and synthesized radio voice support",
+    "Added optional CADET interactive instrument spotlight overlay ('?' HUD button and F1/? hotkey) highlighting the active panel, target switch/key, and localized step instructions"
+  ],
+  "p1Completed": [
+    "Added Emergency Fault Drill & Custom Stage Jump selector (#drill modal) supporting direct jump to any of the 8 mission phases, randomized in-flight anomaly injection, and standalone drills (bus_drop, cabin_leak, new thruster_stuck, and random)",
+    "Added Post-Flight Blackbox Telemetry & S/A/B/C/F Astronaut Rating card saved to localStorage ('goforlaunch.v2.records') with flight time, fuel margin, master alarm count, touchdown velocity, and JSON export/history viewer (#records)",
+    "Extracted testable core state, sanitization, adaptive quality PerfMonitor, i18n dictionaries, and rating logic into v2/core.js and added standalone Node verification suite test/verify.mjs"
+  ],
+  "filesChanged": [
+    "index.html",
+    "v2/core.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

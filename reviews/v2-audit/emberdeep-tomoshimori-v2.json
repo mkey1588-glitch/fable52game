@@ -1,0 +1,183 @@
+{
+  "slug": "emberdeep-tomoshimori",
+  "title": "EMBERDEEP ― 燈守りの坑道 V2",
+  "category": "Action & Adventure",
+  "subgenre": "2D 俯视角地牢 ARPG",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.6,
+    "visualsAudio": 8.2,
+    "polishFeel": 7.8,
+    "codeQuality": 8.0,
+    "overall": 8.2
+  },
+  "scoreDelta": -0.3,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "js/sim.js 改造为固定时间步长累加器（1/60s），保持零 DOM 依赖与多刷新率确定性",
+      "status": "partial",
+      "evidence": "js/sim.js:7-8,62-63,257-319 实现了 FIXED_DT=1/60、ACC_EPS=1e-9、dt 钳位 0.1s、maxSubSteps=8 与 latchInput/clearLatch，test/sim.test.js 实测零 DOM 且 30/60/120/144Hz 5秒结果按位一致；但 js/sim.js:275-279 在顿帧(hs>0)时提前 return，而 js/sim.js:312-314 已清空 _latched，导致顿帧期间按下的翻滚/攻击/油瓶被静默吞掉；且渲染层缺少 acc/fixedDt 位置插值，120/144Hz 下相机平滑与 60Hz 角色步进存在微抖动。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "js/main.js 补齐 visibilitychange 自动暂停（切回菜单）",
+      "status": "partial",
+      "evidence": "js/main.js:280-289 已监听 visibilitychange，切后台时执行 clearInputs()（含 keys/pressed/mouse/resetTouch/g.clearLatch）、在 S.mode==='play' 时调用 openPause(true) 并调用 A.suspend()（js/audio.js:21），切回前台时重置 last 并调用 A.resume()（js/audio.js:22 对齐 nextBeat）；但切回前台时未判断 S.mode==='menu' 即无条件 A.resume()，叠加 js/main.js:1033 每帧无条件 A.tick()，导致仍停留在暂停菜单时战斗鼓点/BGM 已恢复播放；且 window.blur（js/main.js:279）仅清输入不自动暂停。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "js/render.js 粒子池 R.P 消除高频 splice(i, 1)，改为尾交换或固定容量池",
+      "status": "pass",
+      "evidence": "js/render.js:5-11,40-51,165-184 预分配 MAX_P=800 固定容量对象池 P_POOL（满容环形覆盖 pOverwrite），R.update() 采用 while 循环 O(1) 尾交换（双向置换保持对象引用唯一不别名化），并同步将 R.slashes/nums/rings/flashes 全部改为 swapRemove()，js/render.js 全文件已彻底消除 splice 调用。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "抽离文本表实现简体中文 / 日语 / 英文三语切换",
+      "status": "partial",
+      "evidence": "新增 js/i18n.js（979 行）实现 zh/ja/en 三语 1:1 键齐备（test/sim.test.js 第 8 项通过），支持顶栏按钮/U 键/暂停菜单实时热切换、重绘已打开菜单并持久化至 emberdeep.lang.v2（01_initial.png 英文切至 02_gameplay.png 中文实测生效）；但存在多处布局与文本瑕疵：js/main.js:747-749 的 emberBuff 固定 174px 底框在英文 'Ember Surge +40% 10.0s' 下文本溢出，index.html:20-30 顶栏语言胶囊遮挡全景地图标题（js/main.js:700）并在 03_feature.png 移动端横屏紧压主标题，js/main.js:925 每日结算第 6 行错将连锁标签与原始 emoji 陷阱数配对。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "新增移动端横屏虚拟摇杆与攻击/翻滚/提灯快捷触控键",
+      "status": "partial",
+      "evidence": "index.html:62-278 与 js/main.js:96-252 落地了带 14% 死区和 setPointerCapture 的虚拟摇杆、攻击（含长按连段）/翻滚/双态提灯闪火/油瓶（含数量角标）/换武/上下文互动 6 键与顶栏地图/装备/暂停快捷条及竖屏横放提示；但存在明显触控缺陷：进入卡片/构筑/菜单模式时 CSS 立即将 #touch-ui 设为 display:none（index.html:70）却未调用 resetTouch()（js/main.js:162,991-997），长按摇杆或攻击键切模式易丢失 pointerup 导致卡死奔跑/连挥；js/main.js:156 将 innerWidth<=960 强判为触控设备会误伤桌面分屏窗口；js/sim.js:552-557 提灯键靠近交互物时会被 nearest() 劫持。"
+    },
+    {
+      "id": "P1-3",
+      "tier": "P1",
+      "requirement": "矿道房间新增 2 种环境互动机关（如燃油桶、矿车/滚石陷阱）与火盆点燃连锁奖励",
+      "status": "partial",
+      "evidence": "js/sim.js:599-795 与 js/render.js:347-392,669-688 完整实现了燃油桶（击飞/引信/爆炸范围预警/残留火池/破墙破箱/敌我联动）与铁轨矿车（互动或击打发射/沿轨碾压破盾/引爆油桶/4.2s 绞盘复位）2 种机关及火盆 2/3/4+ 阶连锁奖励（矿晶/炽焰强化/回血/烈焰震波/闪火充能）；但存在严重数值漏洞：最终 Boss（z2.final 与每日第 5 层）4 座 relight:true 火盆被吹灭后可反复重燃（js/sim.js:625-656,1280,1288），无限叠加 chain.count 刷分/刷血/刷矿晶；此外 js/sim.js:618 的 d<=4.4 火盆自动飞火在全战役 0 处触发（最近火盆间距 7.00 格），且燃油桶击飞忽略坑洞（js/sim.js:731）可悬空燃烧。"
+    },
+    {
+      "id": "P2-1",
+      "tier": "P2",
+      "requirement": "新增每日随机种子深渊模式（Daily Seed）、3 选 1 护符/装备构筑与 Node 确定性回归测试脚本",
+      "status": "partial",
+      "evidence": "js/data.js:308-449、js/sim.js:811-883、js/main.js:499-578,906-941 与 test/sim.test.js 实现了 5 层 4 词缀每日深渊、4 槽护符构筑（新增 4 护符+6 赐福）、3 选 1 卡片界面及 10/10 通过的零 DOM Node 测试；但存在 4 项高危缺陷：1) 实测 30 天（150 层）每日深渊出现 88 只怪物刷入油桶/火盆实心格内永久卡死，及 24 次矿车与宝箱重叠、59 次矿车与木箱重叠（含今日 2026-11-25 种子 #F1A2）；2) openDraft() 复用主流程共享 this.rng（js/sim.js:36,817-845），打碎 1 个木箱即改变同日祭坛 3 选 1 结果；3) 护符扩至 10 种后装备菜单（js/main.js:481-495）无滚动，11+ 项溢出面板、12+ 项超出 720px 画布不可点击；4) 战役插入机关导致 V1 旧存档 127/133 物体 ID 错位（js/data.js:114-116）。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 延续了 V1 优秀的零外部素材与 sim/render/audio/main 四层解耦基因，代码量从 6 文件 2219 行扩充至 9 文件 5344 行（新增 js/i18n.js、package.json、test/sim.test.js）。纯仿真层 js/sim.js 仍保持严格零 DOM 与 Node 可测性，渲染粒子池改造也非常干练。但架构扩张中暴露出三处工程失控：1) js/main.js 从 447 行膨胀至 1064 行，耦合了 DOM 触控控制器、Canvas 全套菜单/构筑卡片/小地图/结算页、HUD 排版与主循环状态机，且旧式固定高度 drawMenu 未适配内容扩容；2) js/data.js 沿用全局递增计数 this.n++ 生成实体 ID，缺乏稳定坐标/语义 ID 设计，导致向战役插入机关直接破坏 V1 存档兼容，同时 buildDailyAbyss 缺少房间占位冲突矩阵校验；3) 确定性随机数未按子系统分流（关卡/构筑池/战斗 AI 混用同一 this.rng），使每日种子构筑确定性在真实游玩中失效。",
+    "highlights": [
+      "js/render.js:5-11,40-51,165-184 的固定容量 800 粒子池（P_POOL）与 O(1) 尾交换回收写得非常扎实：双向交换保持池内对象引用不别名化、零运行时 GC 分配，且同步将 slashes/nums/rings/flashes 全部替换掉 splice。",
+      "js/sim.js:7-8,257-319 与 test/sim.test.js:29-109 将固定步长累加器（1/60s）下沉至纯仿真层，零 DOM 即可在 Node 中以毫秒级速度回归验证 30/60/120/144Hz 一致性、18 帧翻滚无敌帧与跨坑跃迁。",
+      "js/sim.js:665-795 的双环境机关形成了高质量涌现交互：燃油桶支持击飞、碰撞敌墙提前引爆、火池持续灼烧、破除裂缝岩壁、连锁引爆其他油桶与火盆，且能被铁壳冲锋、吐息弹幕、矿车与闪火多途径触发。",
+      "js/i18n.js（979 行）三语词典结构规整、键集合 100% 严格对齐，js/main.js:111-136 的 syncDomI18n 实现了切换语言时同步刷新 DOM 触控按钮与已打开 Canvas 菜单文案，且存档键（emberdeep.save.v2 / daily.v2 / lang.v2）与 V1 隔离写入避免覆写污染。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "js/data.js:358-401",
+        "description": "每日深渊程序化生成器缺少占位冲突检测：矿车起终点（trackY=ry+1 或 ry+rh-2，startX=rx+1 或 rx+rw-2）直接与固定坐标木箱（rx+rw-2, ry+1）和宝箱（rx+rw-2, ry+rh-2）重合；怪物生成（392 行）仅避开前 2 座火盆，未避开第 3 座火盆（rx+8, ry+6）与全部实心燃油桶（z.solid=1）。对连续 30 天（150 层）实测发现 88 只怪物刷入实心格永久无法移动（79 次压油桶、9 次压火盆）、24 次矿车与宝箱重叠、59 次矿车与木箱重叠；今日种子 2026-11-25 (#F1A2) 第 1 层 (21,16) 与第 5 层 (46,17) 即复现卡死怪物，第 1/3 层复现矿车压箱。",
+        "impact": "玩家在每日深渊几乎每局都会遇到卡死不动的怪物、矿车从实心宝箱穿模停驻或交互目标重叠，严重破坏关卡观感与挑战公正性。"
+      },
+      {
+        "severity": "High",
+        "location": "js/main.js:464,481-495",
+        "description": "drawMenu() 将面板高度硬上限设为 h=Math.min(580, 146+items.length*44+74)（MENU_Y=104，底边 y=684，y0=210）且无滚动/分页机制。V2 将护符由 6 种扩至 10 种，openEquip() 最多生成 3 武器 + 10 护符 + 关闭 = 14 行，openLamp() 最多 10 行：10 项时描述文本（y=678）即与页脚（y=670）重叠；11 项时条目冲出面板底框（694>684）；12-14 项时后续护符与关闭按钮彻底落出 720px 画布底边（y=738..826）且无法点击。",
+        "impact": "战役中后期（6 宝箱+3 祭坛）或每日深渊收集 8 个以上护符后，装备界面底部护符与关闭按钮不可见且无法通过鼠标/触屏操作。"
+      },
+      {
+        "severity": "High",
+        "location": "js/data.js:114-116",
+        "description": "MB.prototype.put() 使用房间/区域共享自增计数器（this.id + '.' + k + (this.n++)）生成实体 ID。V2 在 buildZones() 中间插入了燃油桶、矿车与祭坛，导致战役 3 个区域共 127/133 个既有实体 ID 发生偏移（z0: 51/57、z1: 57/57、z2: 19/19，如 z0.crate7→z0.crate10、z1.brazier5→z1.brazier6）。但 js/main.js:7,35,71 仍直接读取 emberdeep.save.v1 旧存档并按 ID 恢复 flags.lit/chests/cracks/doors/dead。",
+        "impact": "老玩家从 V1 存档点击「继续冒险」时，已点亮火盆、已开宝箱、已破暗门与单向近道会静默重置或错位映射到其他物体，甚至出现重复领取油瓶或近道重锁。"
+      },
+      {
+        "severity": "High",
+        "location": "js/sim.js:36,811-855",
+        "description": "openDraft() 直接调用主仿真共享的 this.rng 抽取 3 选 1 武器/护符/赐福（817/823/833/845 行），而该 RNG 同时被木箱掉晶（890 行）、掉落散射（509 行）和敌人 AI 冷却（1157/1172/1186 行）消耗。在 2026-11-25 种子下实测：直接开营地祭坛给出 [ember, flare, blade]，先打碎营地 1 个木箱再开同一祭坛即变为 [iron, cloak, crystals]，违背界面承诺的「同日 3 选 1 构筑池完全确定」（js/i18n.js:292,886）。",
+        "impact": "每日深渊无法实现真正公平的同种子构筑复盘与竞速比拼，轻微操作差异即导致整局构筑池洗牌。"
+      },
+      {
+        "severity": "High",
+        "location": "js/sim.js:625-656,1280,1288",
+        "description": "终局 Boss 吞火者房（z2.final 与每日第 5 层 d4.boss）的 4 座火盆标记为 relight:true（js/data.js:300,431-433）。每当 Boss 吹灭火盆（1280/1288 行）玩家重新点燃时，G.ignite() 仍无上限累加 chain.count（5x、6x、8x…）并重复发放 c*30 积分、35 矿晶、+5/+8 生命回复与 100% 闪火充能，实测 2 轮重燃即刷至 chain=8、1050 分。",
+        "impact": "玩家可在每日深渊第 5 层刻意拖延 Boss 战无限刷取每日最高分并近乎永生回血满能量，彻底破坏每日挑战积分榜与终局战平衡。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:275-279,312-314",
+        "description": "G.update() 在每次固定步进前将 _latched 中的一次性输入全部取出并删除（312-314 行），随后调用 G.step(stepInp)；但 G.step() 在顿帧期间（this.hs > 0，275-279 行）直接递减 hs 并提前 return，未将输入写入 p.bufAtk/p.bufRoll。Node 实测在 hs=0.05s 期间触发 roll 后角色保持 idle 且 bufRoll=0。",
+        "impact": "每次重击/大锤命中（hs=0.09s）、油桶爆炸（hs=0.06s）或受击（hs=0.08s）瞬间按下的翻滚、连击或喝药会被静默吞掉，损害类魂动作手感。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:162,165-170,991-997",
+        "description": "当玩家在移动端按住虚拟摇杆（touch.pid 非空）或长按攻击键（touch.atkHold=true）时触发宝箱卡片、祭坛 3 选 1、暂停或大灯菜单，updateTouchVisibility() 会移除 body.mode-play 使 #touch-ui 立刻变为 display:none（index.html:70），但全程未在模式切换时调用 resetTouch()（仅在 blur/visibilitychange 中调用）。",
+        "impact": "移动端元素隐藏期间丢失 pointerup 事件会导致关闭弹窗返回游戏后角色持续朝单方向自动奔跑或无限挥刀，必须重新点按摇杆/攻击键才能解除。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:151-158,753-754,787",
+        "description": "isTouchEnvironment() 将 window.innerWidth <= 960 直接判定为触控环境（156 行），未要求任何触屏能力检测；一旦激活 touch-active，不仅在无触屏桌面半屏窗口强行覆盖虚拟摇杆和 6 个圆形触控键、关闭桌面按键引导（787 行），还将 260×64 武器 HUD 移至 wy=344（754 行，画布垂直中段 48%-57%）。",
+        "impact": "桌面用户分屏游玩或缩小浏览器窗口时画面被无效触控控件遮挡且丢失操作提示，移动端武器栏也占据了左侧主视野黄金区域。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/main.js:279-289,1033",
+        "description": "切回前台时 visibilitychange 回调无条件执行 A.resume()（287 行），且主循环 1033 行每帧无条件调用 A.tick()，未检查当前是否处于 S.mode==='menu'（自动暂停态）；此外 window.blur（279 行）仅清输入未调用 openPause(true)。",
+        "impact": "玩家切回标签页时虽停在自动暂停界面，但战斗鼓点与 BGM 立刻继续播放；多显示器 Alt-Tab 失焦（document.hidden 仍为 false）时战斗不会暂停，玩家会被怪打死。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:20-30; js/main.js:700,746-759",
+        "description": "顶部固定语言栏 #top-bar（top:8px，高约 32px，z-index:30）全状态常驻画面正中：实测 03_feature.png（693×390 移动横屏）中其底边已紧压 EMBERDEEP 主标题发光边缘；在全景地图模式（drawFullMap，js/main.js:700，标题 y=56）下桌面端与移动端均直接与区域标题重叠遮挡。此外英文模式下 emberBuff 固定 174px 背景框（747-749 行）装不下 'Ember Surge +40% 10.0s' 导致文字溢出，260px 武器框（756-758 行）对 'Miner\\'s Great Hammer' 也极为局促。",
+        "impact": "破坏全屏地图和移动端标题画面的视觉层次，英文环境下部分 HUD 文本越界出框。"
+      },
+      {
+        "severity": "Medium",
+        "location": "js/sim.js:618-621,731",
+        "description": "js/sim.js:618 规定同房间距离 <=4.4 格的未燃火盆会自动发射飞火连锁（z.sparks），但静态遍历战役全部 3 个区域显示任意两座火盆最近距离为 7.00 格（z2.final），战役中 0 处可触发，每日深渊 450 个房间中也仅 32 处触发；同时 js/sim.js:731 燃油桶移动碰撞检测传入 pit=false，被击飞入坑洞的燃油桶会悬停在 T.PIT 上方引爆并生成浮空火焰。",
+        "impact": "精心绘制的火盆飞火传递演出在整条主线流程形同虚设，燃油桶悬空过坑也违背物理直觉。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/main.js:1017-1022; js/render.js:162-163",
+        "description": "固定 1/60s 步进下渲染层直接读取离散的 g.p.x/y（未按 alpha=g.acc/g.fixedDt 做上一帧状态插值），而 R.update(dt, g) 按显示刷新率平滑插值相机 R.cam；此外 js/main.js:1018 单次 g.update(dt) 可能连续跑 2-3 个子步才调用一次 drain()，且 EMB.debug.bot.step() 按渲染帧而非固定步长调用。",
+        "impact": "在 120Hz/144Hz 高刷屏上移动时角色相对相机存在轻微 60Hz 微抖动；低帧率单帧多子步拾取宝箱/踩楼梯会多推进 1-2 步后才切出弹窗，自动化 bot 在不同帧率下无法保持完全确定。"
+      },
+      {
+        "severity": "Low",
+        "location": "js/sim.js:552-557; js/main.js:925",
+        "description": "移动端 #btn-lantern 触发 doLanternAction()（js/sim.js:552-557），在闪火未满时优先执行 if (this.nearest()) this.interact()，导致靠近门/矿车/大灯时无法直接用提灯引火点燃旁边火盆或油桶（尽管已有独立 #btn-interact 键）；另 js/main.js:925 每日结算表格第 6 行左栏写最大连锁文案、右栏却填油桶/矿车数量与原始 emoji（💥/⛏），语义错配且跨平台字体渲染不统一。",
+        "impact": "移动端战斗中贴近机关使用提灯易误触发交互；每日结算面板最后一行读数令人困惑。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "自动化实测（v2-playtest-results.json）表现稳健：初始 60 FPS、终态 61 FPS（画布 1280×720，移动端 693×390），加载 2697ms，全程 0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、0 弹窗异常，移动端同样 0 报错。Node 回归测试 test/sim.test.js 实测 10/10 项全通过，但用例偏重 happy-path（测试 1 仅在整数对齐时间点发恒定输入、测试 9 仅在 0 帧调用 openDraft），漏测了顿帧吞输入、游玩后祭坛 RNG 漂移、每日深渊刷怪占位冲突、V1 旧存档 ID 偏移及 relight 火盆无限刷分等关键边界。visibilitychange 虽成功派发，但因自动化流程停留在开场文字过场（startClick 为 null，02_gameplay.png 仍处 intro 态）未能实机触发战斗内自动暂停。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2（01_initial.png / 02_gameplay.png / 03_feature.png）：V2 标题画面成功整合了「每日深渊挑战」入口与当日种子徽章（2026-11-25 · #F1A2），顶部三语切换胶囊视觉质感不错且点击「中文」即刻生效（02_gameplay.png 过场切为简体中文并持久化 emberdeep.lang.v2）。但 V1 原本极其克制清爽的构图在 V2 出现多处 UX 倒退：1) 03_feature.png（693×390 移动横屏）中顶栏语言胶囊比例偏大，底边紧压 EMBERDEEP 标题发光区；2) 顶栏常驻覆盖全景地图标题；3) 护符扩容至 10 种后装备菜单无滚动条导致底部溢出画布；4) 英文 HUD 炽焰强化胶囊溢框；5) 触控 UI 仅在 mode-play 显现且缺少模式切换 resetTouch 保护。",
+    "gameplayAndFeel": "玩法维度是 V2 最大亮色：燃油桶击飞引爆+火池、铁轨矿车碾压破盾与火盆 2/3/4 阶连锁奖励把原本偏单一的近战推进改造成极具爽感的环境连锁 ARPG，4 枚新护符（爆燃/疾风/锐刃/余烬）与 3 选 1 祭坛构筑也为战役和 5 层每日深渊带来了明确流派分化。但手感与平衡被 4 个硬伤拖累：顿帧期间吞掉缓存翻滚/攻击输入直接伤及高强度战斗节奏；每日深渊频繁出现卡死在油桶里的怪与压在宝箱上的矿车；第 5 层吞火者重燃火盆可无限刷分刷血；共享 RNG 破坏同日祭坛构筑确定性。修平这些漏洞后，玩法体验可稳上 9.0+。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "【阻断项-每日深渊防重叠】改造 js/data.js:352-402，为每个房间建立 Set/Uint8Array 占位表（标记火盆/轨道全段/油桶/障碍/木箱/宝箱），确保矿车轨道与箱/宝箱错行、怪物仅生成在无实心物且非轨道起点格，并在 test/sim.test.js 新增 100 天种子全图无卡怪/无重叠断言。",
+      "【阻断项-装备与大灯菜单滚动】重构 js/main.js:464-496 的 drawMenu()/menuInput()，为超过 8 项的菜单增加视窗裁剪（ctx.clip）、滚动偏移 scrollTop 与滚轮/方向键跟随滚动，彻底解决 10+ 护符溢出面板与画布底边问题。",
+      "【阻断项-V1 存档兼容】将 js/data.js:114-116 的实体 ID 从易偏移的自增序号改为基于类型与坐标的稳定 ID（或为 V1 旧存档编写一次性坐标映射迁移表，将 emberdeep.save.v1 转换为 v2 稳定 ID），并在 test/sim.test.js 增加 V1 存档迁移单测。",
+      "【阻断项-每日构筑独立 RNG & 禁刷分】在 js/sim.js:811 openDraft(sourceId) 中改用 EMB.makeRng(this._seed ^ hash(sourceId)) 独立确定性流，使同日每个祭坛构筑池不受战斗消耗 RNG 影响；在 js/sim.js:625-656 限制 relight:true 火盆不再重复叠加积分/矿晶或设单房奖励上限，堵死第 5 层无限刷分漏洞。",
+      "【P0 手感与暂停修复】在 js/sim.js:275-279 顿帧早退前仍将 stepInp.attack/roll 写入 p.bufAtk/p.bufRoll 或保留 _latched 至顿帧结束；在 js/main.js:287 仅于非暂停态恢复音频并在 A.tick() 跳过 S.mode==='menu'，同时在 window.blur 触发自动暂停；在模式离开 play 时强制调用 resetTouch() 并将 isTouchEnvironment() 移除无条件 innerWidth<=960 规则。",
+      "【UI 排版修补】在 S.mode==='map' 或移动端标题屏自动收起/角落化 #top-bar，将 js/main.js:747 emberBuff 框改用 measureText 动态宽度，修正 js/main.js:925 每日结算表第 6 行的键值配对与纯矢量图标绘制。"
+    ],
+    "nextIterationV3": [
+      "基于 js/sim.js 纯逻辑确定性优势，升级每日深渊为完整「输入流录像（Input Replay）+ 幽灵回放 + 种子分享码」系统，支持一键导出/回放通关录像并校验防作弊分数，同时拆分 js/main.js 为 ui-hud.js / ui-menus.js / touch-controller.js 以降低单文件维护复杂度。",
+      "补齐固定步长渲染插值（保存实体的 prevX/prevY 并按 alpha=g.acc/g.fixedDt 插值绘制）与自定义键位/手柄（Gamepad API）支持，并将火盆连锁机制深化为可主动触发的「油桶泼油导火索」与战役可触发的火盆飞火链（调整间距或由油桶作为中继导火点）。",
+      "扩展每日深渊关卡拓扑（从当前线性 3 房升级为分支路线/秘室/风险回报祭坛），增加护符两两共鸣羁绊（如爆燃+余烬、疾风+追火）与 Boss 阶段专属机制提示及二周目灾厄词缀，构筑长线 Roguelite 重玩深度。"
+    ]
+  },
+  "overallVerdict": "V2玩法扩容诚意足，粒子池与双机关手感惊艳；但每日深渊卡怪、装备栏溢出与存档ID错位等隐患多，须修复后再发。"
+}

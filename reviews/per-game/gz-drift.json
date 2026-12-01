@@ -1,0 +1,56 @@
+{
+  "slug": "gz-drift",
+  "title": "广州漂移",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 5.5,
+    "polishFeel": 4.5,
+    "codeQuality": 7.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码湿地反射与漂移外卖设计扎实，但本地镜像因importmap路径404无法启动。",
+  "codeReview": {
+    "architecture": "多文件未压缩 ES 模块架构（26 个文件共 895.9 KB），核心划分为玩法/音频/状态机 game.js（29.5 KB）与场景/着色器/后处理 world.js（56.5 KB），并包含 10 条普通话/粤语配音 MP3 音频与 Three.js 后处理插件。赛道基于 Catmull-Rom 闭合样条串联猎德大桥、珠江新城、广州塔等 8 个广州地标分区（ZNAME）。",
+    "strengths": [
+      "渲染管线极具匠心：world.js 实现了镜像相机与 mirrorRT 离屏渲染的真实雨夜湿地路面反射（roadMat GLSL）、EffectComposer + UnrealBloomPass + 自定义径向速度色差（grade）后处理，并通过 Batch 类合并 InstancedMesh。",
+      "具备实用的动态分辨率降级机制 lowerQuality()（当连续 80 帧平均帧耗 > 24ms 时自动沿 QL 阶梯下调像素比），兼顾不同性能设备。",
+      "玩法与本土化音频结合紧密：围绕漂移三段蓄力喷射（LVT）、取餐/送达光门与撞击洒汤扣费（S.intact）构建风险收益循环，内置 132 BPM Web Audio 电子伴奏与粤语语音触发系统。"
+    ],
+    "issues": [
+      "致命本地部署/镜像路径缺陷：index.html 中的 importmap 将 three 映射为 ../vendor/three/build/three.module.js，在本地镜像路径 /games/gz-drift/ 下解析为 /games/vendor/three/... 并全部返回 404，导致 game.js 动态导入报错而游戏完全无法启动。",
+      "缺少 visibilitychange 切屏暂停机制与主循环显式 dt 固定步长，切出再切回易产生瞬间倒计时或音乐步进异常。",
+      "存在 4 处 innerHTML 拼接及依赖独立目录静态资源加载的脆弱性。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩记录虽标为 playable_with_warnings（空循环上报 63 FPS），但实测未能成功启动游戏：页面抛出 14 次 /games/vendor/three/... 本地 404 及关键 Page Error（Failed to fetch dynamically imported module: game.js），有效像素占比 nonBlankPct 仅 0.56%，pixelDiffPct 为 0%。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均显示为全黑空白背景，画面中仅渲染出左上角平台外壳自带的「‹ 游戏厅」返回按钮，游戏自身的 WebGL 画布、标题界面、小地图与 HUD 均未能初始化显示。",
+    "gameplayAndFeel": "由于本地环境脚本模块加载中断，无法完成实机操作体验；仅从 game.js 源码可确认其已实现自动加速、A/D 转向、空格按住漂移/松开喷射、擦身而过加分（near miss）、送餐完整度扣钱与手机左半屏滑动转向等完整逻辑，但当前本地构建处于不可游玩状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即修复 index.html 中的 importmap 相对路径或将 __origin__/everyday-game/vendor 下的 Three.js 文件重映射/打包进当前游戏目录，打通本地运行。",
+      "在 import('./game.js') 失败时增加可视化的错误兜底提示层，避免黑屏卡死。",
+      "补充 visibilitychange 自动暂停逻辑，防止切屏导致 24 秒初始配送倒计时直接耗尽。"
+    ],
+    "midTermP1": [
+      "使用 Vite 或 Rollup 将 ES 模块与 Three.js 后处理依赖打包为自包含发布物，彻底杜绝跨目录相对路径引用断裂。",
+      "基于实际真机实测微调漂移入弯角偏转（S.yaw -= inp.steer * .16）与防撞无敌时间（S.inv = 1.2），平衡窄路擦车判定与洒汤惩罚曲线。"
+    ],
+    "longTermP2": [
+      "扩充广州多区域夜晚支线订单（如限时双单派送、避雨棚抄近道）及更多电鸡改装涂装。",
+      "增加赛道段位计时赛与地区排行榜，打造更具传播性的城市文化竞速名片。"
+    ]
+  }
+}

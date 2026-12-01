@@ -1,0 +1,153 @@
+=== CODE DIGEST: starship-dogfight ===
+Files: 23 | Total Bytes: 32551780 (31788.8 KB) | Lines: 4150 | Minified: false
+Engines: Rapier Physics, WebAssembly, glTF / 3D Assets
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.0KB), __origin__/https:/starshipdogfight.netlify.app/0c217bd4-e5d6-494a-960a-ffa9a95425f5 (261.6KB), __origin__/https:/starshipdogfight.netlify.app/436ac19b-83d7-407d-a4a0-be983be387d6 (1345.2KB), __origin__/https:/starshipdogfight.netlify.app/58d42fb8-e409-4bbb-a958-2ef339571f68 (670.5KB), __origin__/https:/starshipdogfight.netlify.app/5b5bbb67-4c65-474d-a3b2-6a765b42d543 (620.1KB), __origin__/https:/starshipdogfight.netlify.app/60d5a7cc-e333-4630-bfc0-31aeb42afa23 (182.1KB), __origin__/https:/starshipdogfight.netlify.app/891925b2-afcb-4725-913f-804c0789cb56 (1372.0KB), assets/audio/music/combat.mp3 (749.4KB), assets/audio/sfx/death.mp3 (40.9KB), assets/audio/sfx/empty.mp3 (8.6KB), assets/audio/sfx/explosion.mp3 (22.5KB), assets/audio/sfx/hit.mp3 (11.9KB), assets/audio/sfx/laser.mp3 (10.2KB), assets/audio/sfx/missile.mp3 (16.8KB), assets/audio/sfx/pickup.mp3 (13.5KB), assets/audio/sfx/rock.mp3 (24.1KB), assets/audio/sfx/wave.mp3 (20.9KB), assets/index-DoNjpOS3.css (13.5KB), assets/index-Du9ZjQKi.js (2800.2KB), assets/models/asteroid.glb (2628.7KB), assets/models/gunship.glb (2878.8KB), assets/models/hero.glb (2800.8KB), assets/textures/nebula-backdrop.png (15295.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4129 readable lines]
+--- [index.html] (19 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5: <!-- This site is hosted on Netlify. Anyone can build and deploy a site
+6:      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=dade728d-c58f-45a3-bf33-f6c4961bc9ac
+7:      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+8:     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+9:     <title>Starship Dogfight Arena</title>
+10:     <link rel="preconnect" href="https://fonts.googleapis.com" />
+11:     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+12:     <script type="module" crossorigin src="./assets/index-Du9ZjQKi.js"></script>
+13:     <link rel="stylesheet" crossorigin href="./assets/index-DoNjpOS3.css">
+14:   </head>
+15:   <body>
+16:     <div id="app"></div>
+17:   </body>
+18: </html>
+19: 
+--- [assets/index-Du9ZjQKi.js] (4129 lines, skipped 21 minified lines) ---
+2:  * @license
+3:  * Copyright 2010-2024 Three.js Authors
+4:  * SPDX-License-Identifier: MIT
+6: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+7: }`,rS=`void main() {
+8: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+10: 
+11: 				varying vec3 vWorldDirection;
+12: 
+13: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+14: 
+15: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+16: 
+17: 				}
+18: 
+19: 				void main() {
+20: 
+21: 					vWorldDirection = transformDirection( position, modelMatrix );
+22: 
+23: 					#include <begin_vertex>
+24: 					#include <project_vertex>
+25: 
+26: 				}
+27: 			`,fragmentShader:`
+28: 
+29: 				uniform sampler2D tEquirect;
+30: 
+31: 				varying vec3 vWorldDirection;
+32: 
+33: 				#include <common>
+34: 
+35: 				void main() {
+36: 
+37: 					vec3 direction = normalize( vWorldDirection );
+38: 
+39: 					vec2 sampleUV = equirectUv( direction );
+40: 
+41: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+42: 
+43: 				}
+45: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+46: #endif`,yS=`#ifdef USE_ALPHAHASH
+47: 	const float ALPHA_HASH_SCALE = 0.05;
+48: 	float hash2D( vec2 value ) {
+[Slice lines 1734..1799 of 4129 readable lines]
+1718: 		};
+1719: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1720: 	#endif
+1721: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1722: 		uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1723: 		struct SpotLightShadow {
+1724: 			float shadowIntensity;
+1725: 			float shadowBias;
+1726: 			float shadowNormalBias;
+1727: 			float shadowRadius;
+1728: 			vec2 shadowMapSize;
+1729: 		};
+1730: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1731: 	#endif
+1732: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1733: 		uniform sampler2D pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1734: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1735: 		struct PointLightShadow {
+1736: 			float shadowIntensity;
+1737: 			float shadowBias;
+1738: 			float shadowNormalBias;
+1739: 			float shadowRadius;
+1740: 			vec2 shadowMapSize;
+1741: 			float shadowCameraNear;
+1742: 			float shadowCameraFar;
+1743: 		};
+1744: 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
+1745: 	#endif
+1746: 	float texture2DCompare( sampler2D depths, vec2 uv, float compare ) {
+1747: 		return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );
+1748: 	}
+1749: 	vec2 texture2DDistribution( sampler2D shadow, vec2 uv ) {
+1750: 		return unpackRGBATo2Half( texture2D( shadow, uv ) );
+1751: 	}
+1752: 	float VSMShadow (sampler2D shadow, vec2 uv, float compare ){
+1753: 		float occlusion = 1.0;
+1754: 		vec2 distribution = texture2DDistribution( shadow, uv );
+1755: 		float hard_shadow = step( compare , distribution.x );
+1756: 		if (hard_shadow != 1.0 ) {
+1757: 			float distance = compare - distribution.x ;
+1758: 			float variance = max( 0.00000, distribution.y * distribution.y );
+1759: 			float softness_probability = variance / (variance + distance * distance );			softness_probability = clamp( ( softness_probability - 0.3 ) / ( 0.95 - 0.3 ), 0.0, 1.0 );			occlusion = clamp( max( hard_shadow, softness_probability ), 0.0, 1.0 );
+1760: 		}
+1761: 		return occlusion;
+1762: 	}
+1763: 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1764: 		float shadow = 1.0;
+1765: 		shadowCoord.xyz /= shadowCoord.w;
+1766: 		shadowCoord.z += shadowBias;
+1767: 		bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1768: 		bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1769: 		if ( frustumTest ) {
+1770: 		#if defined( SHADOWMAP_TYPE_PCF )
+1771: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1772: 			float dx0 = - texelSize.x * shadowRadius;
+1773: 			float dy0 = - texelSize.y * shadowRadius;
+1774: 			float dx1 = + texelSize.x * shadowRadius;
+1775: 			float dy1 = + texelSize.y * shadowRadius;
+1776: 			float dx2 = dx0 / 2.0;
+1777: 			float dy2 = dy0 / 2.0;
+1778: 			float dx3 = dx1 / 2.0;
+1779: 			float dy3 = dy1 / 2.0;
+1780: 			shadow = (
+1781: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 ), shadowCoord.z ) +
+1782: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy0 ), shadowCoord.z ) +
+[Slice lines 4064..4129 of 4129 readable lines]
+4058:         <div class="meter"><div class="label"><span>◆ Shield</span><span id="shieldv">100</span></div><div class="bar shield"><i id="shieldbar"></i></div></div>
+4059:         <div class="meter"><div class="label"><span>▣ Hull</span><span id="hullv">100</span></div><div class="bar hull"><i id="hullbar"></i></div></div>
+4060:         <div class="meter"><div class="label"><span>⚡ Boost</span><span id="boostv">100</span></div><div class="bar boost"><i id="boostbar"></i></div></div>
+4061:         <div class="label" style="margin-top:8px">▶ Missiles</div><div id="missiles"></div>
+4062:       </div>
+4063:       <div id="combo"><div class="x">x2</div><div class="t">COMBO</div></div>
+4064:       <div id="alert"></div>
+4065:       <div id="notifs"></div>
+4066:       <div id="markers"></div>
+4067:       <div id="lead"></div>
+4068:       <div id="popups"></div>
+4069: 
+... [digest truncated at 8.2 KB]

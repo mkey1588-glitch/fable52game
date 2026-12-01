@@ -1,0 +1,54 @@
+{
+  "slug": "coloured-pencil",
+  "title": "Coloured Pencil",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "Turbopack",
+    "React",
+    "Three.js",
+    "Rapier Physics"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅镜像 Patch.gg 详情页外壳，彩铅小镇演示框架被 CSP 拒绝连接。",
+  "codeReview": {
+    "architecture": "本地目录共 39 个文件（约 2.93 MB，isMinified 为 true，manifest 状态为 partial_assets 且有 6 个资源非 200）。实际内容仅为 patch.gg/blendi/coloured-pencil 作品详情页（index.html 110.8 KB 与 Next.js/Turbopack 平台 chunks）。index.html 的 JSON-LD 声明了开源仓库 git.patch.gg/blendi/coloured-pencil.git，而可玩 Demo 通过 iframe 指向外部地址 https://01a1d389c82672598693dd0e9991fc66-production.patchusercontent.com/；本地 staticAnalysis 显示 Three.js (0)，说明彩铅笔触着色器与 Rapier 小镇源码并未镜像下来。",
+    "strengths": [
+      "宿主页面完整保留了作品描述、许可证（MIT / CC0）与外部开源 Git 仓库索引，架构信息透明可溯源。",
+      "平台框架层包含 resize 监听、页面失焦暂停与基础触控事件支持，并内置了 17 处资源清理调用。"
+    ],
+    "issues": [
+      "核心 Demo iframe 位于受 CSP frame-ancestors https://patch.gg 保护的 patchusercontent.com 域下，本地离线预览被浏览器直接拦截拒绝连接。",
+      "缺少 6 个镜像资源文件，且静态分析显示未启用 DPR 上限钳制（hasDprClamp）、固定时间步长（hasFixedTimestep）及 Web Audio 音频接口。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态记录为 playable_with_warnings（62 FPS、pixelDiffPct 53.72%、nonBlankPct 58.28%），但 Console 报错 Framing 'https://01a1d389c82672598693dd0e9991fc66-production.patchusercontent.com/' violates 'frame-ancestors https://patch.gg'，导致游戏完全未能加载。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，仅可见 Patch.gg 黑色侧边导航栏（discover/library/create/toolbox/analytics/blender）与「coloured pencil @blendi mit, cc0 · 1.2K views · 1 remix」标题栏；中央大型游戏预览框为浅灰空白，仅在 02_active.png 显示破损页面图标与「...patchusercontent.com refused to connect.」，无法看到彩铅速写本或海港小镇画面。",
+    "gameplayAndFeel": "由于 Three.js + Rapier Demo 容器未成功连通，彩铅笔触着色表现与小镇步行交互手感均无法进行实际评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接从开源仓库 git.patch.gg/blendi/coloured-pencil.git 拉取源码并在本地构建静态包，替换当前依赖 patchusercontent.com 的外部 iframe。",
+      "补齐镜像缺失的 6 个资源文件，并消除本地预览时的 CSP frame-ancestors 拦截报错。"
+    ],
+    "midTermP1": [
+      "在独立运行的 Three.js 渲染循环中补全 DPR 上限钳制（如 Math.min(devicePixelRatio, 2)）与 deltaTime 钳制，防止高分屏下的非真实感后处理过度消耗 GPU。",
+      "引入基于 Web Audio API 的海港环境声、木地板/石板路脚步声与铅笔涂抹 UI 音效。"
+    ],
+    "longTermP2": [
+      "将彩铅笔触后处理管线抽离为可配置参数的独立 Three.js 着色器示例模块，提供纸张纹路、铅笔硬度和排线密度实时调参面板。",
+      "在海港小镇漫游切片基础上增加轻度收集、角色对话或速写拍照任务，提升可玩深度。"
+    ]
+  }
+}

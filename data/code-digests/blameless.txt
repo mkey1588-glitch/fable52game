@@ -1,0 +1,148 @@
+=== CODE DIGEST: blameless ===
+Files: 34 | Total Bytes: 1198291 (1170.2 KB) | Lines: 4720 | Minified: false
+Engines: Three.js (187), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=43, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.2KB), api/hit (0.1KB), assets/voice/ack.ogg (10.3KB), assets/voice/act2.ogg (9.1KB), assets/voice/act3.ogg (10.8KB), assets/voice/boss.ogg (25.9KB), assets/voice/bossDead.ogg (17.1KB), assets/voice/budget25.ogg (12.3KB), assets/voice/budget50.ogg (11.9KB), assets/voice/call.ogg (33.3KB), assets/voice/clear.ogg (6.3KB), assets/voice/combo.ogg (8.8KB), assets/voice/dead.ogg (21.3KB), assets/voice/hot.ogg (8.5KB), assets/voice/hotfix.ogg (11.2KB), assets/voice/phase3.ogg (15.8KB), assets/voice/rate.ogg (6.8KB), assets/voice/rollback.ogg (6.1KB), assets/voice/shield.ogg (18.5KB), assets/voice/shieldDown.ogg (15.9KB), assets/voice/sudo.ogg (18.7KB), assets/voice/sudoReady.ogg (6.2KB), assets/voice/w1.ogg (24.4KB), assets/voice/w2.ogg (24.3KB), assets/voice/w3.ogg (21.5KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4512 readable lines]
+--- [index.html] (50 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <title>BLAMELESS</title>
+6: <meta name="viewport" content="width=device-width, initial-scale=1">
+7: <meta name="description" content="An on-call shooter. 03:07, the pager goes off, prod is down and nobody else is awake.">
+8: <meta property="og:type" content="website">
+9: <meta property="og:title" content="BLAMELESS: an on-call shooter">
+10: <meta property="og:description" content="03:07. The pager goes off, prod is down and nobody else is awake. Built by an AI from one prompt.">
+11: <meta property="og:image" content="https://blameless.petruha.ge/assets/og.jpg">
+12: <meta name="twitter:card" content="summary_large_image">
+13: <meta name="theme-color" content="#000000">
+14: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M3 4l4 4-4 4M9 12h4' stroke='%2338ff87' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+15: <link rel="stylesheet" href="style.css">
+16: </head>
+17: <body>
+18: <canvas id="gl"></canvas>
+19: <div id="hud" hidden>
+20:   <div id="feed"></div>
+21:   <div id="inc">
+22:     <div id="inc-title"></div>
+23:     <div id="inc-bar" class="bar"><i></i></div>
+24:     <div id="boss" hidden><span id="boss-name"></span><div id="boss-bar" class="bar"><i></i></div></div>
+25:   </div>
+26:   <div id="top-right">
+27:     <div id="clock"></div>
+28:     <div id="score"></div>
+29:     <div id="combo"></div>
+30:     <canvas id="radar" width="132" height="132"></canvas>
+31:   </div>
+32:   <div id="budget"><label>ERROR BUDGET</label><div id="budget-bar" class="bar"><i></i></div><span id="budget-val"></span></div>
+33:   <div id="abilities">
+34:     <div id="ab-dash" class="ab"><b>SHIFT</b><span>dash</span><i></i></div>
+35:     <div id="ab-rollback" class="ab"><b>Q</b><span>rollback</span><i></i></div>
+36:     <div id="ab-sudo" class="ab"><b>F</b><span>sudo</span><i></i></div>
+37:   </div>
+38:   <div id="weapons"></div>
+39:   <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i><div id="hitm"></div><div id="limit">429 TOO MANY REQUESTS</div></div>
+40:   <div id="dmg"></div>
+41:   <div id="big"></div>
+42:   <div id="sub"></div>
+43:   <div id="hint"></div>
+44: </div>
+45: <div id="screen"></div>
+46: <div id="fps" hidden></div>
+47: <script type="module" src="game.js"></script>
+48: </body>
+49: </html>
+50: 
+--- [game.js] (4475 lines, skipped 15 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Ef=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,Gf=`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+[Slice lines 1895..1960 of 4512 readable lines]
+1846: #if NUM_SPOT_LIGHT_MAPS > 0
+1847: 	uniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];
+1848: #endif
+1849: #ifdef USE_SHADOWMAP
+1850: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+1851: 		#define SUN_LIGHT_CASCADES 2
+1852: 		#if defined( SHADOWMAP_TYPE_PCF )
+1853: 			uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1854: 		#else
+1855: 			uniform sampler2D sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+1856: 		#endif
+1857: 		uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1858: 		uniform vec4 sunShadowCascade[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+1859: 		varying vec4 vSunShadowWorldPosition;
+1860: 		varying vec3 vSunShadowWorldNormal;
+1861: 		struct SunLightShadow {
+1862: 			float shadowIntensity;
+1863: 			float shadowBias;
+1864: 			float shadowNormalBias;
+1865: 			float shadowRadius;
+1866: 			vec2 shadowMapSize;
+1867: 		};
+1868: 		uniform SunLightShadow sunLightShadows[ NUM_SUN_LIGHT_SHADOWS ];
+1869: 	#endif
+1870: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+1871: 		#if defined( SHADOWMAP_TYPE_PCF )
+1872: 			uniform sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1873: 		#else
+1874: 			uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+1875: 		#endif
+1876: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+1877: 		struct DirectionalLightShadow {
+1878: 			float shadowIntensity;
+1879: 			float shadowBias;
+1880: 			float shadowNormalBias;
+1881: 			float shadowRadius;
+1882: 			vec2 shadowMapSize;
+1883: 		};
+1884: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+1885: 	#endif
+1886: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+1887: 		#if defined( SHADOWMAP_TYPE_PCF )
+1888: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1889: 		#else
+1890: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+1891: 		#endif
+1892: 		struct SpotLightShadow {
+1893: 			float shadowIntensity;
+1894: 			float shadowBias;
+1895: 			float shadowNormalBias;
+1896: 			float shadowRadius;
+1897: 			vec2 shadowMapSize;
+1898: 		};
+1899: 		uniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];
+1900: 	#endif
+1901: 	#if NUM_POINT_LIGHT_SHADOWS > 0
+1902: 		#if defined( SHADOWMAP_TYPE_PCF )
+1903: 			uniform samplerCubeShadow pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1904: 		#elif defined( SHADOWMAP_TYPE_BASIC )
+1905: 			uniform samplerCube pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];
+1906: 		#endif
+1907: 		varying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];
+1908: 		struct PointLightShadow {
+1909: 			float shadowIntensity;
+1910: 			float shadowBias;
+[Slice lines 4447..4512 of 4512 readable lines]
+4407:   vec2 m = smoothstep(vec2(0.0), vec2(0.004, 0.006), uv) * smoothstep(vec2(0.0), vec2(0.004, 0.006), 1.0 - uv);
+4408:   gl_FragColor = vec4(col * m.x * m.y * uFade, 1.0);
+4410:  ____  _        _    __  __ _____ _     _____ ____ ____
+4411: | __ )| |      / \  |  \/  | ____| |   | ____/ ___/ ___|
+4412: |  _ \| |     / _ \ | |\/| |  _| | |   |  _| \___ \___ \
+4413: | |_) | |___ / ___ \| |  | | |___| |___| |___ ___) |__) |
+4414: |____/|_____/_/   \_\_|  |_|_____|_____|_____|____/____/ `;function Dd(){let i={hud:st("hud"),feed:st("feed"),incTitle:st("inc-title"),incBar:st("inc-bar").firstElementChild,boss:st("boss"),bossName:st("boss-name"),bossBar:st("boss-bar").firstElementChild,clock:st("clock"),score:st("score"),combo:st("combo"),radar:st("radar"),budget:st("budget"),budgetBar:st("budget-bar").firstElementChild,budgetVal:st("budget-val"),ab:[st("ab-dash"),st("ab-rollback"),st("ab-sudo")],weapons:st("weapons"),cross:st("cross"),hitm:st("hitm"),limit:st("limit"),dmg:st("dmg"),big:st("big"),sub:st("sub"),hint:st(
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,149 @@
+=== CODE DIGEST: robot-hand-on-a-spiral-staircase ===
+Files: 14 | Total Bytes: 47908 (46.8 KB) | Lines: 1238 | Minified: false
+Engines: Three.js, React, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=1, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.5KB), package.json (0.7KB), scripts/browser.ts (3.7KB), scripts/e2e.ts (10.8KB), src/demo/App.tsx (4.9KB), src/demo/byCategory.ts (0.4KB), src/demo/Gallery.tsx (4.1KB), src/demo/galleryStyles.ts (1.8KB), src/demo/main.tsx (0.2KB), src/steel/hudStore.ts (1.7KB), src/steel/SteelDemo.tsx (14.1KB), src/steel/styles.ts (3.4KB), tsconfig.json (0.2KB), vite.config.ts (0.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: export const VANILLA_URL = process.env.VANILLA_URL ?? 'http://localhost:5301/';
+4: export const HIDE_SUBGROUPS = Boolean(process.env.NO_SUBGROUPS);
+5: export const R3F_URL = process.env.R3F_URL ?? 'http://localhost:5199/';
+11: function instrumentPage(hideSubgroups: boolean) {
+21:   const probe = { rafMs: 0, liveDevices: 0, liveBufferBytes: 0 };
+74: export const readProbe = (page: Page) => page.evaluate(() => ({ ...(window as unknown as { __probe: Probe }).__probe }));
+76: export async function launch(): Promise<Browser> {
+80: export async function openPage(browser: Browser, url: string, consoleProblems: string[], prepare?: (page: Page) => Promise<void>) {
+5: const KNOWN_WARNINGS = [/THREE\.Clock: This module has been deprecated/];
+6: const SCENE_TIMEOUT_MS = 30_000;
+7: const LEAK_TOLERANCE_BYTES = 1 << 20;
+9: const VIEWER_URL = process.argv.includes('--vanilla') ? VANILLA_URL : R3F_URL;
+12: const check = (ok: boolean, what: string) => {
+17: const stat = (page: Page, key: string) => page.evaluate((k) => document.querySelector(`[data-stat="${k}"]`)?.textContent ?? '', key);
+20: async function waitForSimTime(page: Page, seconds: number) {
+29: async function readSceneTitles(page: Page) {
+35: async function waitForTitle(page: Page, scene: string) {
+43: async function switchScene(page: Page, scene: string) {
+49: async function findGrabbablePoint(page: Page) {
+53:       const point = { x: box.x + box.width * x, y: box.y + box.height * y };
+64: async function allScenes(page: Page) {
+91: async function controls(page: Page) {
+116: async function compareToggle(page: Page) {
+128: async function solverControls(page: Page) {
+146: async function collisionView(page: Page) {
+165: async function foldPanel(page: Page) {
+175: async function gallery(page: Page) {
+199: async function unsupported(browser: Awaited<ReturnType<typeof launch>>) {
+9: const ASSETS_BASE = `${import.meta.env.BASE_URL}assets`;
+10: const DEFAULT_SCENE = 'bolt_sweep';
+12: function tuningFrom(q: URLSearchParams): SolverTuning {
+22: function setQuery(flags: Record<string, string | number | null | undefined>) {
+31: const optionalNumber = (q: URLSearchParams, key: string) => (q.has(key) ? parseFloat(q.get(key)!) : undefined);
+32: const optionalFlag = (q: URLSearchParams, key: string) => (q.has(key) ? q.get(key) !== '0' : undefined);
+33: const flagValue = (flag: boolean | undefined) => (flag === undefined ? null : Number(flag));
+34: const PLAIN_TITLE = 'Steel WebGPU';
+36: export function App() {
+60:     const onPopState = () => {
+72:   const pick = (name: string) => {
+87:   const retuned = (next: SolverTuning) => {
+4: export function byCategory(scenes: SceneEntry[]): [string, SceneEntry[]][] {
+16: export function Gallery({ scenes, current, assetsBase, onPick, onClose }: GalleryProps) {
+22:     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+31:     const status = { open: true, pumping: false };
+3: export const galleryStyles = {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 679 readable lines]
+--- [index.html] (24 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1" />
+6:     <link rel="icon" href="data:," />
+7:     <title>Steel Demos</title>
+8:     <style>
+9:       html,
+10:       body,
+11:       #root {
+12:         margin: 0;
+13:         height: 100%;
+14:         background: #1d2125;
+15:         overflow: hidden;
+16:       }
+17:     </style>
+18:   </head>
+19:   <body>
+20:     <div id="root"></div>
+21:     <script type="module" src="/src/demo/main.tsx"></script>
+22:   </body>
+23: </html>
+24: 
+--- [scripts/browser.ts] (92 lines, skipped 0 minified lines) ---
+1: import { chromium, type Browser, type Page } from 'playwright-core';
+2: 
+3: export const VANILLA_URL = process.env.VANILLA_URL ?? 'http://localhost:5301/';
+4: export const HIDE_SUBGROUPS = Boolean(process.env.NO_SUBGROUPS);
+5: export const R3F_URL = process.env.R3F_URL ?? 'http://localhost:5199/';
+6: 
+7: /**
+8:  * Runs in the page before any script: times every requestAnimationFrame callback (main-thread work per frame)
+9:  * and tracks live GPU buffer bytes and devices, so a test can tell whether anything outlives its device.
+10:  */
+11: function instrumentPage(hideSubgroups: boolean) {
+12:   if (hideSubgroups) {
+13:     // Forces the engine's no-subgroup path, as on Safari or Firefox without the feature.
+14:     const features = Object.getOwnPropertyDescriptor(GPUAdapter.prototype, 'features')!.get!;
+15:     Object.defineProperty(GPUAdapter.prototype, 'features', {
+16:       get(this: GPUAdapter) {
+17:         return new Set([...features.call(this)].filter((f) => f !== 'subgroups'));
+18:       },
+19:     });
+20:   }
+21:   const probe = { rafMs: 0, liveDevices: 0, liveBufferBytes: 0 };
+22:   Object.assign(window, { __probe: probe });
+23:   const raf = window.requestAnimationFrame.bind(window);
+24:   window.requestAnimationFrame = (cb) =>
+25:     raf((t) => {
+26:       const start = performance.now();
+27:       cb(t);
+28:       probe.rafMs += performance.now() - start;
+29:     });
+30:   const buffersOf = new WeakMap<GPUDevice, Map<GPUBuffer, number>>();
+31:   const ownerOf = new WeakMap<GPUBuffer, GPUDevice>();
+32:   const requestDevice = GPUAdapter.prototype.requestDevice;
+33:   GPUAdapter.prototype.requestDevice = async function (this: GPUAdapter, desc?: GPUDeviceDescriptor) {
+34:     const device = await requestDevice.call(this, desc);
+35:     buffersOf.set(device, new Map());
+36:     probe.liveDevices++;
+37:     return device;
+38:   };
+39:   const createBuffer = GPUDevice.prototype.createBuffer;
+[Slice lines 285..350 of 679 readable lines]
+167:   const hidden = !(await page.locator('[data-stat="time"]').isVisible());
+168:   await page.reload();
+169:   await waitForSimTime(page, 0.2);
+170:   const remembered = await page.getByRole('button', { name: 'Show panel' }).isVisible();
+171:   await page.getByRole('button', { name: 'Show panel' }).click();
+172:   check(hidden && remembered && (await page.locator('[data-stat="time"]').isVisible()), 'the panel folds to its title, stays folded on reload, and unfolds');
+173: }
+174: 
+175: async function gallery(page: Page) {
+176:   await page.getByRole('button', { name: 'Menu' }).click();
+177:   const dialog = page.getByRole('dialog', { name: 'Scene gallery' });
+178:   check(await dialog.isVisible(), 'Menu opens the scene gallery');
+179:   await page.waitForFunction(
+180:     () => {
+181:       const thumb = document.querySelector<HTMLCanvasElement>('[role="dialog"] canvas');
+182:       if (!thumb) return false;
+183:       // Sampling through a throwaway canvas keeps Chrome from warning about repeated getImageData on the thumbnail.
+184:       const probe = document.createElement('canvas').getContext('2d')!;
+185:       probe.drawImage(thumb, thumb.width / 2, thumb.height / 2, 1, 1, 0, 0, 1, 1);
+186:       return probe.getImageData(0, 0, 1, 1).data[3] > 0;
+187:     },
+188:     undefined,
+189:     { timeout: SCENE_TIMEOUT_MS },
+190:   );
+191:   check(true, 'gallery renders scene previews');
+192:   const sections = await dialog.locator('h3').allTextContents();
+193:   check(sections.length > 1 && sections.includes('Robot manipulation'), `gallery groups scenes by category (${sections.join(', ')})`);
+... [digest truncated at 8.2 KB]

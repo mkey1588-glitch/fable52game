@@ -1,0 +1,156 @@
+=== CODE DIGEST: fall-line-downhill-mtb ===
+Files: 176 | Total Bytes: 36868942 (36004.8 KB) | Lines: 13704 | Minified: true
+Engines: Three.js (0), Rapier Physics, WebAssembly, glTF / 3D Assets, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=566, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=38, eval=false
+File Tree (top 25): index.html (84.6KB), assets/atmosphere/irradiance.exr (2.2KB), assets/atmosphere/scattering.exr (3998.4KB), assets/atmosphere/transmittance.exr (27.3KB), assets/audio/body.ogg (17.9KB), assets/audio/brake.ogg (57.1KB), assets/audio/chain.ogg (51.7KB), assets/audio/clunk.ogg (7.3KB), assets/audio/dirt.ogg (18.0KB), assets/audio/fire/ash.ogg (17.9KB), assets/audio/fire/blaze.ogg (89.1KB), assets/audio/fire/crackle.ogg (92.1KB), assets/audio/fire/gust.ogg (89.4KB), assets/audio/fire/roar.ogg (91.8KB), assets/audio/fire/snap.ogg (17.1KB), assets/audio/fire/torch.ogg (71.3KB), assets/audio/fire/treefall.ogg (66.0KB), assets/audio/forest-air.ogg (288.3KB), assets/audio/forest-birds.ogg (720.5KB), assets/audio/freehub-fast.ogg (38.4KB), assets/audio/freehub.ogg (67.0KB), assets/audio/metal.ogg (27.8KB), assets/audio/music/manifest.json (0.6KB), assets/audio/rattle.ogg (97.0KB), assets/audio/rock.ogg (5.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 675 readable lines]
+--- [assets/backdrop-Cm9K7qz9.js] (489 lines, skipped 1 minified lines) ---
+1: import{Ct as e,G as t,Hn as n,It as r,Jn as i,Mn as a,Pn as o,Qt as s,Un as c,W as l,_r as u,fr as d,ft as f,h as p,ir as ee,l as m,m as te,mr as h,pr as g,u as _,zt as ne}from"./three.core-Xv2swFyl.js";import{n as re}from"./sky-B3-657z2.js";import{n as ie}from"./BufferGeometryUtils-qCo5Ep-6.js";var v=`
+2: float bdHash(vec2 p) {
+3:   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+4:   p3 += dot(p3, p3.yzx + 33.33);
+5:   return fract((p3.x + p3.y) * p3.z);
+6: }
+7: // Value in -1..1, and its derivative.
+8: vec3 bdNoised(vec2 x) {
+9:   vec2 i = floor(x);
+10:   vec2 f = x - i;
+11:   vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+12:   vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+13:   float a = bdHash(i);
+14:   float b = bdHash(i + vec2(1.0, 0.0));
+15:   float c = bdHash(i + vec2(0.0, 1.0));
+16:   float d = bdHash(i + vec2(1.0, 1.0));
+17:   float k1 = b - a;
+18:   float k2 = c - a;
+19:   float k4 = a - b - c + d;
+20:   return vec3(-1.0 + 2.0 * (a + k1 * u.x + k2 * u.y + k4 * u.x * u.y),
+21:     2.0 * du * vec2(k1 + k4 * u.y, k2 + k4 * u.x));
+22: }
+23: float bdNoise(vec2 x) {
+24:   vec2 i = floor(x);
+25:   vec2 f = x - i;
+26:   f = f * f * (3.0 - 2.0 * f);
+27:   return -1.0 + 2.0 * mix(mix(bdHash(i), bdHash(i + vec2(1.0, 0.0)), f.x),
+28:     mix(bdHash(i + vec2(0.0, 1.0)), bdHash(i + vec2(1.0, 1.0)), f.x), f.y);
+29: }
+30: const mat2 BD_TURN = mat2(0.8, -0.6, 0.6, 0.8);
+31: // Slopes damp the finer octaves: the look of eroded ground (smooth valleys, sharp crests).
+32: float bdEroded(vec2 p, int octaves) {
+33:   float a = 0.0;
+34:   float b = 1.0;
+35:   vec2 d = vec2(0.0);
+36:   for (int i = 0; i < 14; i++) {
+37:     if (i >= octaves) break;
+38:     vec3 n = bdNoised(p);
+39:     d += n.yz;
+40:     a += b * n.x / (1.0 + dot(d, d));
+41:     b *= 0.5;
+42:     p = BD_TURN * p * 2.0;
+43:   }
+44:   return a;
+45: }
+46: // Ridged and eroded: sharp alpine crests with gullies falling from them.
+47: float bdAlpine(vec2 p, int octaves) {
+48:   float a = 0.0;
+49:   float b = 0.5;
+50:   float w = 1.0;
+51:   vec2 d = vec2(0.0);
+52:   for (int i = 0; i < 14; i++) {
+53:     if (i >= octaves) break;
+54:     vec3 n = bdNoised(p);
+55:     float r = 1.0 - abs(n.x);
+56:     r *= r;
+57:     d += n.yz * w * (1.0 - abs(n.x));
+58:     a += b * r * w / (1.0 + 0.35 * dot(d, d));
+59:     w = clamp(r * 1.7, 0.0, 1.0);
+60:     b *= 0.5;
+61:     p = BD_TURN * p * 2.03 + 3.1;
+62:   }
+63:   return a;
+64: }
+[Slice lines 283..348 of 675 readable lines]
+283:   
+284:   float treeLine = uSeason.z + 220.0 * big + 120.0 * midN;
+285:   float forest = (1.0 - smoothstep(treeLine - 120.0, treeLine + 60.0, alt))
+286:     * (1.0 - smoothstep(0.4, 0.6, slope + 0.12 * midN - 0.08 * (1.0 - crest)));
+287:   
+288:   
+289:   float belts = smoothstep(0.3, 0.62, 0.5 + 0.42 * bdNoise(q / 340.0 + 21.0) + 0.18 * bdNoise(q / 95.0 + 5.0)
+290:     + 0.35 * (crest - 0.5) - 0.45 * smoothstep(treeLine - 650.0, treeLine, alt)
+291:     + 0.28 * (1.0 - smoothstep(250.0, treeLine - 500.0, alt)));
+292:   forest *= mix(1.0, belts, uSeason.y);
+293:   forest = max(forest, wooded * mix(1.0, 0.55 + 0.45 * belts, uSeason.y));
+294:   float rock = smoothstep(0.3, 0.55, slope + 0.12 * small + 0.1 * crest);
+295:   float snowLine = uSeason.x + 260.0 * big + 90.0 * midN - 160.0 * (1.0 - crest);
+296:   
+297:   float snow = smoothstep(snowLine - 60.0, snowLine + 160.0, alt)
+298:     * (1.0 - smoothstep(0.32, 0.55, slope + 0.14 * small + 0.08 * midN + 0.12 * crest));
+299:   
+300:   float strata = 0.5 + 0.5 * sin(g.y / 23.0 + 3.0 * big + 1.5 * small);
+301:   
+302:   snow = max(snow, uSeason.y * (1.0 - smoothstep(0.5, 0.74,
+303:     slope + 0.3 * (strata - 0.5) * smoothstep(0.25, 0.5, slope) + 0.1 * small - 0.05 * crest)));
+304:   vec3 rockCol = mix(vec3(0.10, 0.10, 0.10), vec3(0.23, 0.225, 0.22), strata * 0.6 + 0.4 * bdSaturate(alt / 3500.0));
+305:   rockCol *= 0.85 + 0.3 * (0.5 + 0.5 * small);
+306:   
+307:   vec3 meadow = mix(vec3(0.06, 0.075, 0.03), vec3(0.105, 0.09, 0.055), uSeason.w);
+308:   meadow = mix(meadow, vec3(0.17, 0.165, 0.155), smoothstep(0.1, 0.5, slope + 0.3 * small) * 0.7);
+309:   vec3 ground = mix(meadow, rockCol, rock);
+310: 
+311:   
+312:   vec2 cell = g.xz / 9.0;
+313:   vec2 ci = floor(cell);
+314:   float nearest = 9.0;
+315:   float crownLight = 0.0;
+316:   float kind = 0.0;
+317:   float crowns = 1.0 - smoothstep(1.2, 3.2, foot);
+318:   if (crowns > 0.0) {
+319:     for (int y = -1; y <= 1; y++) {
+320:       for (int x = -1; x <= 1; x++) {
+321:         vec2 o = ci + vec2(float(x), float(y));
+322:         vec2 c = o + vec2(bdHash(o), bdHash(o + 17.0)) * 0.8 + 0.1;
+323:         vec2 r = cell - c;
+324:         float dd = dot(r, r);
+325:         if (dd < nearest) {
+326:           nearest = dd;
+327:           crownLight = dot(normalize(vec3(r.x, 0.55, r.y)), uSunDir);
+328:           kind = bdHash(o + 41.0);
+329:         }
+330:       }
+331:     }
+332:   }
+333:   float crownShape = smoothstep(0.45, 0.05, nearest);
+334:   
+335:   float conifer = smoothstep(0.38, 0.62, 0.5 + 0.38 * bdNoise(q / 520.0 + 9.0) + 0.22 * bdNoise(q / 140.0 + 2.0)
+336:     + 0.3 * bdSaturate((alt - 500.0) / 900.0) + 0.12);
+337:   vec3 needle = vec3(0.018, 0.034, 0.022);
+338:   vec3 leafA = mix(vec3(0.05, 0.07, 0.025), vec3(0.20, 0.10, 0.04), uSeason.w);
+339:   vec3 leafB = mix(vec3(0.06, 0.08, 0.03), vec3(0.24, 0.18, 0.055), uSeason.w);
+340:   vec3 larch = mix(vec3(0.04, 0.06, 0.03), vec3(0.30, 0.22, 0.07), uSeason.w);
+341:   
+342:   vec3 bare = vec3(0.2, 0.2, 0.21);
+343:   leafA = mix(leafA, bare, uSeason.y);
+344:   leafB = mix(leafB, bare * 1.08, uSeason.y);
+345:   larch = mix(larch, bare * 0.92, uSeason.y);
+346:   float highWood = smoothstep(treeLine - 520.0, treeLine - 200.0, alt);
+347:   vec3 broad = mix(leafA, leafB, smoothstep(0.3, 0.7, kind));
+[Slice lines 610..675 of 675 readable lines]
+127: vec3 Uncharted2Helper(const in vec3 x){return((x*(A*x+C*B)+D*E)/(x*(A*x+B)+D*F))-E/F;}vec3 Uncharted2ToneMapping(vec3 color){color*=toneMappingExposure;return clamp(Uncharted2Helper(color)/Uncharted2Helper(vec3(whitePoint)),0.0,1.0);}
+128: #endif
+129: void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){
+130: #if TONE_MAPPING_MODE == 2 || TONE_MAPPING_MODE == 3
+131: outputColor=vec4(Reinhard2ToneMapping(inputColor.rgb),inputColor.a);
+132: #elif TONE_MAPPING_MODE == 4
+133: outputColor=vec4(Uncharted2ToneMapping(inputColor.rgb),inputColor.a);
+134: #else
+135: outputColor=vec4(toneMapping(inputColor.rgb),inputColor.a);
+136: #endif
+138: #include <packing>
+139: #include <dithering_pars_fragment>
+140: #define packFloatToRGBA(v) packDepthToRGBA(v)
+141: #define unpackRGBAToFloat(v) unpackRGBAToDepth(v)
+142: #
+... [digest truncated at 8.2 KB]

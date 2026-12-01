@@ -1,0 +1,53 @@
+{
+  "slug": "office-smash",
+  "title": "怒砸办公室",
+  "categories": [
+    "puzzle",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 6.0,
+    "codeQuality": 6.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "单文件Three.js解压砸物爽游，音效反馈足但本地因依赖路径404未渲染。",
+  "codeReview": {
+    "architecture": "全项目共22个文件（约803.5 KB、1,663行），核心逻辑收敛于75行index.html与257行、32.3 KB的未混淆ES模块game.js中，并附带voice/index.json及v00–v07.mp3中文配音。渲染管线基于Three.js WebGLRenderer（开启PCFSoftShadowMap与2048x2048阴影贴图），经EffectComposer串联RenderPass、UnrealBloomPass与OutputPass；场景以基础几何体程序化拼装5个办公房间（ROOMS）及20类可破坏物件（THINGS），利用SMAX=900的InstancedMesh（shardM）和PMAX=1500的Points（pPoints）驱动碎片与尘埃粒子，音频由Web Audio API动态压缩器与材料映射sfx函数实时合成。",
+    "strengths": [
+      "销毁手感链路完整：hit()结合短时命中顿帧（stop）、屏幕震动（shake）、球棒挥击（bat）、闪光环（flash）与按材质区分的Web Audio合成音效（glass/wood/metal/water等），配合连砸倍率与RAGE_HITS=18的暴走范围波及，爽感节奏明确。",
+      "破坏依赖与资源约束清晰：通过blocked()强制先砸完桌面（desk）与置物架（shelf）上的物品才允许砸毁主体家具，并内置window.__smash自动化调试与代打接口，代码紧凑易读。"
+    ],
+    "issues": [
+      "模块路径可移植性问题：index.html中的importmap指向../vendor/three/build/three.module.js，本地镜像将vendor存于__origin__/everyday-game/vendor/下却未重写映射，导致浏览器请求/games/vendor/...全部404并引发game.js动态加载失败。",
+      "GPU资源释放与判定精度不足：newRoom()每次调用THINGS[kind].make()重建几何体与材质，而clearRoom()仅执行scene.remove(t.g)，game.js自身未调用dispose()（静态统计的18处dispose来自vendor后处理库），长局存在显存累积风险；strike()采用ray.ray.distanceToPoint()球面阈值判定而非包围盒射线检测，且pGeo属性每帧无条件置needsUpdate=true，缺少visibilitychange后台暂停。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩虽记录FPS为63、nonBlankPct达100%，但实际状态为playable_with_warnings且核心游戏未启动：canvasCount为0、pixelDiffPct为0%，页面捕获10条/games/vendor/three/...的404网络错误及1条Failed to fetch dynamically imported module: .../game.js的Page Error，initialTextSnippet仅含“‹ 游戏厅”。",
+    "visualAndHud": "实测01_initial.png与02_active.png完全一致，仅呈现深青灰渐变背景与左上角“‹ 游戏厅”返回胶囊按钮，Three.js画布与游戏内#hud/#screen均未渲染。结合源码可知，游戏设计为竖屏比例（Math.min(innerWidth, H * 0.62)）搭配顶部三栏损失/目标/连砸数据卡及时间/怒气双进度条，但本次本地环境未能实际呈现。",
+    "gameplayAndFeel": "由于本地运行时脚本加载中断，实际游玩交互无法在无头浏览器中触发。基于game.js机制分析，支持pointerdown点砸与pointermove长按横扫一路破坏，拥有工位、茶水间、会议室、财务室、老板办公室5张循环房间与暴走清屏节奏，适合移动端单指划屏，但缺少音量按钮UI（仅键盘KeyM静音）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复index.html中importmap路径以适配独立托管目录（将../vendor/改为相对当前包或打包内置），并补充页面可见性暂停（visibilitychange）与移动端静音按钮。",
+      "改造THINGS构造与clearRoom()流程，缓存共享Geometry/Material或对销毁组递归调用dispose()，同时将pGeo的needsUpdate改为仅在存在活跃粒子时更新。"
+    ],
+    "midTermP1": [
+      "将strike()的点线距离判定升级为基于Box3或精确碰撞体的射线检测，防止前后景物件误触；为多HP大件（如保险柜、老板椅）增加裂纹反馈与阶段掉落。",
+      "扩展道具种类与随机事件（如保安提前巡逻警报、金条宝箱连击奖励），丰富5间办公室循环后的中后期变数。"
+    ],
+    "longTermP2": [
+      "将everyday-game系列共用的Three.js后处理、Web Audio合成器与语音播放器抽离为公共SDK包，消除多游戏重复代码。",
+      "引入每日限定办公室挑战榜与自定义房间摆设UGC玩法，增强社区分享与复玩粘性。"
+    ]
+  }
+}

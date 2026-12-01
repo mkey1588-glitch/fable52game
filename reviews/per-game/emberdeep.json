@@ -1,0 +1,46 @@
+{
+  "slug": "emberdeep",
+  "title": "Emberdeep",
+  "categories": ["动作", "地牢探索", "肉鸽", "多人联机"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API", "WebRTC", "WebSocket"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "功能完备的WebRTC联机3D地牢探索，着色器质感细腻但单包体量偏重。",
+  "codeReview": {
+    "architecture": "全项目共27个文件（总计约24.3 MB，6481行主入口），核心逻辑与Three.js、后处理模块共同打包进1.58 MB的单文件index.html中，外部仅按生物群系挂载26个.ogg背景音轨（如lobby、elevator、stonework、cinder、frost、chase等各1/2轨）。渲染管线通过onBeforeCompile向标准材质注入fbm3与n3程序化噪声及基于dFdx/dFdy的高度凹凸法线扰动（覆盖锈蚀、织物与毛孔细节），同时集成了WebRTC P2P直连、WebSocket信令、语音/文字聊天（getUserMedia）、移动端触控界面与window.__game调试接口。",
+    "strengths": [
+      "程序化GLSL材质细节丰富，无需大量外部贴图即可在暗调地牢中呈现石砖纹理、金属锈斑与微表面起伏，且具备149处显式资源dispose释放与DPR限制。",
+      "联机与交互完备度高，自带免中心服务器的WebRTC房间联机与语音文字通信，支持visibilitychange自动暂停及移动端#tFlash/#tJump触控按钮。"
+    ],
+    "issues": [
+      "index.html将Three.js与全部游戏代码打包为超长单行代码块（部分单行超过100–200 KB），不利于浏览器分块缓存与源码级排障维护。",
+      "静态检测未发现pointerlockerror失败回退监听及显式帧时间dt钳制/固定步长循环，高刷新率或切屏恢复时存在移动速度与视角锁定异常风险；24 MB音频包在弱网下首屏拉取负担较重。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测帧率61 FPS，像素变化率diffPct达91.5%，Console Error、Page Error与本地404均为0；遥测记录canvasCount为2且primaryCanvas读取到300x150辅助画布，但主3D画布#gl以1280x720全屏正常渲染。",
+    "visualAndHud": "01_initial.png展示简洁的暖橙色进度条加载界面（提示“Opening the entrance hall”）；02_active.png进入3D中央中庭大厅，红色长地毯正对“DOOR SIMULATOR”升降梯入口，两侧对称排布Floor Archive、Mob Archive与Glitch Archive展厅，棋盘地砖与拱顶冷暖光影对比清晰，标识牌可读性良好。",
+    "gameplayAndFeel": "围绕“火把燃尽前收集3枚碎片破除封印并随钟声下潜”的紧张节奏展开，融入类似木头人的苍白雕像凝视机制与多人伪装者玩法，同时内置支持触控的手机端按键布局，桌面与移动端均具备可玩性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在指针锁定逻辑中补充pointerlockerror事件容错提示，并为rAF主循环增加dt上限钳制（如Math.min(0.05, dt)）以防止切后台跳帧。",
+      "在中庭大厅补充更直观的图文交互指引，帮助首次进入的新手快速理解碎片收集与雕像对抗规则。"
+    ],
+    "midTermP1": [
+      "将26个.ogg音轨改为按当前地牢层生物群系懒加载与预解码队列，显著降低首屏与早期楼层的网络流量消耗。",
+      "在HUD中增强火把剩余燃时长短、附近碎片方位听觉/视觉辅助提示与语音聊天状态指示。"
+    ],
+    "longTermP2": [
+      "将打包后的index.html拆分为独立ES模块与公共Three.js依赖以利用HTTP长期缓存，提升二次打开速度。",
+      "为WebRTC P2P联机完善房主迁移、断线重连与基础状态校验，并拓展大厅档案室的图鉴成就解锁玩法。"
+    ]
+  }
+}

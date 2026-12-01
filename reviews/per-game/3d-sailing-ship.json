@@ -1,0 +1,47 @@
+{
+  "slug": "3d-sailing-ship",
+  "title": "3D Sailing Ship",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Three.js (External Artifact Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受Claude Artifact反爬与鉴权门控阻断，无本地可运行源码与画面。",
+  "codeReview": {
+    "architecture": "静态分析显示有效游戏源码fileCount为0、totalBytes为0，本地仅存11个无法离线脱离平台运行的claude.ai SPA壳与Cloudflare防护文件，且该条目没有GitHub开源仓库(sourceRepoUrl为null)。",
+    "strengths": [
+      "摘要与标签准确标记了External Artifact (Gated)与blocked_antibot状态，未掩盖不可镜像事实"
+    ],
+    "issues": [
+      "原链接claude.ai/artifact/7ge282etTXSS4edGFTFa85被Cloudflare反爬与SPA鉴权iframe严格拦截，离线环境无法获取任何Three.js代码",
+      "缺少独立托管链接或公开源代码仓库备份，导致评测完全受阻"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为blocked_antibot，FPS为0、isBlank判定为true；/api/frame/...、/api/account、/cdn-cgi/challenge-platform/scripts/jsd/main.js及/new共6项请求全部404或ERR_ABORTED，diffPct仅2.4%。",
+    "visualAndHud": "01_initial.png呈现白底Claude\"Page not found\"错误界面，02_active.png进一步退化为左上角\"Not found\"纯文本，未能渲染出任何3D帆船或海面像素。",
+    "gameplayAndFeel": "由于作品代码未成功获取，本地完全无法进行任何场景漫游、帆船操控或视角交互评测。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "联系作者或从公开分享渠道将Artifact源码导出为独立的单页HTML或GitHub Pages托管，移除claude.ai鉴权门控",
+      "在游戏目录中剔除无效的Cloudflare challenge缓存文件以免干扰后续批量试玩"
+    ],
+    "midTermP1": [
+      "独立化发布后补充基础OrbitControls与相机预设快捷键，并在首屏提供控制提示浮层"
+    ],
+    "longTermP2": [
+      "增加程序化海浪浮力响应与风向调帆交互，使纯Three.js帆船演示进化为轻量化航海沙盒"
+    ]
+  }
+}

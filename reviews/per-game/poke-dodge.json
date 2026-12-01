@@ -1,0 +1,54 @@
+{
+  "slug": "poke-dodge",
+  "title": "Poke Dodge",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "GLSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 5.5,
+    "polishFeel": 5.5,
+    "codeQuality": 6.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "NBA Jam 风味的 2v2 宝可梦躲避球创意十足，但本地镜像缺失大量精灵与音效资源且实测仅 12 FPS。",
+  "codeReview": {
+    "architecture": "项目共 59 个文件（1.7MB），核心逻辑打包在未压缩混淆的 assets/index-DGWnafTz.js（799.8KB，4254行）中。采用 Three.js 构建 3D 球场舞台，默认开启 224p 复古像素渲染模式（mg=224、hg=true，支持 P 键切换），并注入自定义 GLSL 观众席噪点抖动着色器（crowdHash、uExcite）营造场边欢呼动效。玩法表 Ml 涵盖了关都与城都 24 支 NBA 梗战队，融合属性克制、携带道具（rip/items/*.png）、蓄力投掷甜区（sweet）与 Mega/极巨化变身；音频模块内置基于 AudioContext 的程序化芯片音合成器（Zm()、Xh()），作为外部 MP3 缺失时的兜底。",
+    "strengths": [
+      "玩法融合颇具想象力：将街机体育的 2v2 传球/拦截/暴扣节奏与宝可梦种族值、属性克制（SUPER/WEAK）及道具系统有机结合。",
+      "音频系统（fh() 与 Zm()）具备异常捕获与合成器自动降级能力，即使 22 个语音与音效 MP3 全部 404 也不会阻塞主循环崩溃。"
+    ],
+    "issues": [
+      "本地资源镜像严重不完整（共 30 个 local404s）：仅收录了 6 套精灵目录（0094、0094-mega、0143、0323、0323-mega、0324），其余 8 只选人界面展示的宝可梦 AnimData.xml（如 0693、0009、0107、0437、0135、0257、0586、0068）及 22 个 /audio/vo、/audio/sfx、/audio/types 音频文件全部 404。",
+      "性能与工程规范存在明显短板：本地实测帧率跌至 12 FPS；静态分析亦指出缺少 resize 监听、DPR 限制与 localStorage 战绩存储（主循环 Bv 虽有 Math.min(zv.getDelta(), 1/30) 步长钳制，但未解决渲染瓶颈）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 playable_with_warnings，像素变化率 pixelDiffPct 达 98.78%、非空白率 100%，无页面致命异常，但伴随 30 次资源 404 报错且实测帧率仅 12 FPS，流畅度严重受限。",
+    "visualAndHud": "01_initial.png 的“POKé BALL DODGE”复古球场标题界面像素风格纯正，观众席与木地板球场氛围感浓厚；02_active.png 进入选队画面后，24 支战队列表与底部 SPEED/ARM/POWER/BULK 能力条排版复古考究，但因对应精灵 AnimData.xml 与贴图 404，双方 4 个宝可梦立绘框全为空白纯紫/纯灰方块，视觉完整度受损。",
+    "gameplayAndFeel": "由于测试停留在选人界面且全局仅 12 FPS，高频闪避与蓄力条卡位（hold space, let go in the green）在本地当前帧率下难以获得爽快手感；在补全精灵与音频资源前，仅有限的 6 只内置精灵可正常显示动画。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "排查并修复导致实测 12 FPS 的渲染性能瓶颈（例如核查每帧纹理重上传、冗余阴影 Pass 或离屏 224p 缩放开销），优先恢复至 60 FPS。",
+      "补齐选队列表内所有 24 支队伍宝可梦的 rip/pokemon/*/AnimData.xml 与精灵帧图集，或为缺失 ID 提供默认占位精灵/剪影提示而非空白框。"
+    ],
+    "midTermP1": [
+      "补全 /audio/vo/ 与 /audio/sfx/ 核心解说与击球音效文件，或强化内置 Web Audio 合成器以覆盖属性技能与裁判哨声。",
+      "补充 window resize 监听与 devicePixelRatio 上限钳制，改善不同窗口比例与高分屏下的清晰度与性能。"
+    ],
+    "longTermP2": [
+      "加入 localStorage 赛季锦标赛存档、战绩统计与秘密作弊码（如代码中的 MAX/SHN/BIG/MEW）图鉴系统。",
+      "探索 WebRTC 本地/在线 2v2 双人联机对战与道馆天梯排行榜。"
+    ]
+  }
+}

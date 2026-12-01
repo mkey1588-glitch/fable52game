@@ -1,0 +1,147 @@
+=== CODE DIGEST: shutterpine ===
+Files: 4 | Total Bytes: 855136 (835.1 KB) | Lines: 4708 | Minified: true
+Engines: Three.js, glTF / 3D Assets, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=57, resize=false, visibilityPause=true, pointerLock=true (errHandler=true), touch=false, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (0.8KB), assets/GLTFLoader-CD-G1nNq.js (44.4KB), assets/index-DOWngWOe.js (773.6KB), assets/index-DQe-wSjd.css (16.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4678 readable lines]
+--- [index.html] (19 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <meta name="description" content="SHUTTERPINE — Some things only exist on film. A first-person narrative mystery." />
+7:     <title>SHUTTERPINE</title>
+8:     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1a22'/%3E%3Cpath d='M16 4l7 12h-4l5 9H8l5-9H9z' fill='%23d9c9a3'/%3E%3C/svg%3E" />
+9:     <script type="module" crossorigin src="./assets/index-DOWngWOe.js"></script>
+10:     <link rel="stylesheet" crossorigin href="./assets/index-DQe-wSjd.css">
+11:   </head>
+12:   <body>
+13:     <div id="app">
+14:       <canvas id="game-canvas"></canvas>
+15:       <div id="ui"></div>
+16:     </div>
+17:   </body>
+18: </html>
+19: 
+--- [assets/index-DOWngWOe.js] (4686 lines, skipped 29 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,Ba=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+14: 	}
+15: 	float getAlphaHashThreshold( vec3 position ) {
+16: 		float maxDeriv = max(
+17: 			length( dFdx( position.xyz ) ),
+18: 			length( dFdy( position.xyz ) )
+19: 		);
+20: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+21: 		vec2 pixScales = vec2(
+22: 			exp2( floor( log2( pixScale ) ) ),
+23: 			exp2( ceil( log2( pixScale ) ) )
+24: 		);
+25: 		vec2 alpha = vec2(
+26: 			hash3D( floor( pixScales.x * position.xyz ) ),
+27: 			hash3D( floor( pixScales.y * position.xyz ) )
+28: 		);
+29: 		float lerpFactor = fract( log2( pixScale ) );
+30: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+31: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+32: 		vec3 cases = vec3(
+33: 			x * x / ( 2.0 * a * ( 1.0 - a ) ),
+34: 			( x - 0.5 * a ) / ( 1.0 - a ),
+35: 			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )
+36: 		);
+37: 		float threshold = ( x < ( 1.0 - a ) )
+38: 			? ( ( x < a ) ? cases.x : cases.y )
+39: 			: cases.z;
+40: 		return clamp( threshold , 1.0e-6, 1.0 );
+41: 	}
+42: #endif`,alphamap_fragment:`#ifdef USE_ALPHAMAP
+43: 	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+44: #endif`,alphamap_pars_fragment:`#ifdef USE_ALPHAMAP
+45: 	uniform sampler2D alphaMap;
+46: #endif`,alphatest_fragment:`#ifdef USE_ALPHATEST
+[Slice lines 1964..2029 of 4678 readable lines]
+1946: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +
+1947: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +
+1948: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 5, phi ) * radius, shadowCoord.z ) ) +
+1949: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 5, phi ) * radius, shadowCoord.z ) ) +
+1950: 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )
+1951: 				) * 0.2;
+1952: 			}
+1953: 			return mix( 1.0, shadow, shadowIntensity );
+1954: 		}
+1955: 	#elif defined( SHADOWMAP_TYPE_VSM )
+1956: 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1957: 			float shadow = 1.0;
+1958: 			shadowCoord.xyz /= shadowCoord.w;
+1959: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+1960: 				shadowCoord.z -= shadowBias;
+1961: 			#else
+1962: 				shadowCoord.z += shadowBias;
+1963: 			#endif
+1964: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1965: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1966: 			if ( frustumTest ) {
+1967: 				vec2 distribution = texture2D( shadowMap, shadowCoord.xy ).rg;
+1968: 				float mean = distribution.x;
+1969: 				float variance = distribution.y * distribution.y;
+1970: 				#ifdef USE_REVERSED_DEPTH_BUFFER
+1971: 					float hard_shadow = step( mean, shadowCoord.z );
+1972: 				#else
+1973: 					float hard_shadow = step( shadowCoord.z, mean );
+1974: 				#endif
+1975: 				
+1976: 				if ( hard_shadow == 1.0 ) {
+1977: 					shadow = 1.0;
+1978: 				} else {
+1979: 					variance = max( variance, 0.0000001 );
+1980: 					float d = shadowCoord.z - mean;
+1981: 					float p_max = variance / ( variance + d * d );
+1982: 					p_max = clamp( ( p_max - 0.3 ) / 0.65, 0.0, 1.0 );
+1983: 					shadow = max( hard_shadow, p_max );
+1984: 				}
+1985: 			}
+1986: 			return mix( 1.0, shadow, shadowIntensity );
+1987: 		}
+1988: 	#else
+1989: 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1990: 			float shadow = 1.0;
+1991: 			shadowCoord.xyz /= shadowCoord.w;
+1992: 			#ifdef USE_REVERSED_DEPTH_BUFFER
+1993: 				shadowCoord.z -= shadowBias;
+1994: 			#else
+1995: 				shadowCoord.z += shadowBias;
+1996: 			#endif
+1997: 			bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1998: 			bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1999: 			if ( frustumTest ) {
+2000: 				float depth = texture2D( shadowMap, shadowCoord.xy ).r;
+2001: 				#ifdef USE_REVERSED_DEPTH_BUFFER
+2002: 					shadow = step( depth, shadowCoord.z );
+2003: 				#else
+2004: 					shadow = step( shadowCoord.z, depth );
+2005: 				#endif
+2006: 			}
+2007: 			return mix( 1.0, shadow, shadowIntensity );
+2008: 		}
+2009: 	#endif
+2010: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+[Slice lines 4613..4678 of 4678 readable lines]
+4616: (one more line, in fresh blue ink)
+4618: ADA: This is Ranger Ada Moss. My power's out. Three fuses went walking.
+4619: ADA: Find them. Bring them to the box at the foot of the tower.
+4620: ADA: And keep that camera handy. You are not alone on this ridge.`}},{hint:`It is hunting now. Raise the camera and look behind you — it cannot move while it is in the frame. The flash drives it back.`,secs:12}]},{id:`towerBase`,on:`enter:towerBase`,unless:[`interact:fusebox`],actions:[{say:[[`Peter`,`The tower. Dark all the way up. Where is she?`]]}]},{id:`f1`,on:`pickup:fuse1`,actions:[{say:[[`Ada`,`That's one. Nobody's used that shed since… well. A while.`]]}]},{id:`f2`,on:`pickup:fuse2`,actions:[{say:[[`Ada`,`Careful by the generator. It likes things that hum. And it loves a flashlight.`]]}]},{id:`f3`,on:`pickup:fuse3`,actions:[{say:[[`Ada`,`The old truck. I always meant to drive that back down.`]]}]},{id:`allfuses`,on:`objective:fuses`,actions:[{wait:4},{say:[[`Ada`,`That's all three. Come home, Peter. The box is at the foot of the stairs.`]]}]},{id:`power`,on:`interact:fusebox`,actions:[{sound:`power`},{wait:1.2},{show:`cabLamp`},{show:`beacon`},{show:`yardLamp`},{say:[[`Ada`,`Lights. Oh — I'd forgotten what they look like.`],[`Ada`,`Come up. The logbook's on the desk. Your sister signed it.`]]},{journal:{id:`r_2`,type:`radio`,title:`Radio — power restored`,text:`ADA: That's all three. Come home, Peter.
+4621: ADA: Lights. Oh — I'd forgotten what they look like.
+4622: ADA: Come up. The logbook's on the desk. Your sister 
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,138 @@
+=== CODE DIGEST: vice-86-open-world-driving-in-a-neon ===
+Files: 259 | Total Bytes: 8298024 (8103.5 KB) | Lines: 60957 | Minified: false
+Engines: Three.js, Rapier Physics, WebAssembly, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=true, dprClamp=true, disposeCount=26, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.6KB), r/9d646599b896/design/map/layout.json (118.6KB), r/9d646599b896/src/audio/dsp/ambience.js (24.3KB), r/9d646599b896/src/audio/dsp/engine.js (39.2KB), r/9d646599b896/src/audio/dsp/fx.js (7.6KB), r/9d646599b896/src/audio/dsp/garage.js (8.3KB), r/9d646599b896/src/audio/dsp/index.js (2.6KB), r/9d646599b896/src/audio/dsp/kernel.js (15.0KB), r/9d646599b896/src/audio/dsp/road.js (13.0KB), r/9d646599b896/src/audio/dsp/synth.js (13.5KB), r/9d646599b896/src/audio/dsp/tables.js (6.2KB), r/9d646599b896/src/audio/dsp/voices.js (15.6KB), r/9d646599b896/src/audio/dsp/world.js (19.5KB), r/9d646599b896/src/audio/host.js (5.6KB), r/9d646599b896/src/audio/index.js (8.7KB), r/9d646599b896/src/audio/spatial.js (6.3KB), r/9d646599b896/src/core/ids.js (3.8KB), r/9d646599b896/src/core/math.js (13.9KB), r/9d646599b896/src/core/mesh.js (13.3KB), r/9d646599b896/src/game/automation.js (7.1KB), r/9d646599b896/src/game/autopilot.js (7.4KB), r/9d646599b896/src/game/camera.js (19.6KB), r/9d646599b896/src/game/clock.js (13.8KB), r/9d646599b896/src/game/drivers.js (29.4KB), r/9d646599b896/src/game/effects.js (9.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11:       function advance(text) {
+15:       function round(value) { return Math.round(value * 1000) / 1000; }
+7:       function report(text) {
+9: export function defineAmbience(K) {
+12:   const MIX = {
+25:   class Breaker {
+51:   class Gull {
+99:   class Cricket {
+123:   class Drone {
+142:   class Frog {
+185:   class CityWash {
+247:   class Neon {
+271:   const BELL_PARTIALS = [1, 2.76, 5.40, 8.93];
+272:   class Harbour {
+329:   class Aircraft {
+362:   class Ambience {
+34: export function defineEngine(K) {
+37:   const GUIDES = 4;                // parallel guides in a silencer
+41:   const WRITTEN_IDLE = 1000, WRITTEN_REDLINE = 7500;
+42:   const MAX_REDLINE = 20000;       // no engine in a car turns faster; anything above is a broken caller
+45:   const RPM_INERTIA = 0.04, RPM_RISE = 16000, RPM_FALL = 10000;   // seconds, rpm per second
+46:   const LOAD_ATTACK = 0.04, LOAD_RELEASE = 0.07, THROTTLE_INERTIA = 0.03;
+49:   const HEADER_SPEED = 520, HEADER_HEAT = 150, PIPE_SPEED = 450, PIPE_HEAT = 120, TAIL_SPEED = 400, TAIL_HEAT = 90;
+56:   const steepen = (x) => (x > 0 ? x / (1 + 0.22 * x) : x / (1 - 0.55 * x));
+59:   class ExhaustPath {
+139:   class Chuff {
+163:   class Engine {
+4: export function defineFx(K) {
+9:   const FDN_LENGTHS = [1423, 1637, 1873, 2141, 2399, 2687, 2971, 3251];
+10:   const DIFFUSER_LENGTHS = [211, 337, 149, 271];
+13:   class Allpass {
+23:   class Reverb {
+82:   class Compressor {
+110:   class Limiter {
+8: export function defineGarage(K) {
+11:   const MAINS_HZ = 60;             // the game is set in Florida
+12:   const DOOR_SECONDS = 3.2;        // travel of the door from the floor to fully raised, as the picture shows it
+13:   const SLATS_PER_SECOND = 9;      // slats that pass the guide rollers at full motor speed
+15:   const MIX = {
+25:   class RoomTone {
+64:   class RollerDoor {
+133:   class Garage {
+17: export const DEFINITIONS = [
+22: export function createDsp() {
+23:   const K = {};
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1484 readable lines]
+--- [index.html <script #1>] (24 lines, skipped 0 minified lines) ---
+1: 
+2:     // The loading screen is on screen before any module has run, so the measurement that
+3:     // src/ui/type.js makes (fitDisplayType: how wide the display face that resolved is, and the
+4:     // --squeeze / --cell it implies) is made here as well, for the first paint. Keep the two the
+5:     // same; test/ui/type.test.mjs compares them.
+6:     (function () {
+7:       var root = document.getElementById('ui');
+8:       var probe = document.createElement('span');
+9:       probe.className = 'ui__probe';
+10:       root.appendChild(probe);
+11:       function advance(text) {
+12:         probe.textContent = text;
+13:         return probe.getBoundingClientRect().width / (100 * text.length);
+14:       }
+15:       function round(value) { return Math.round(value * 1000) / 1000; }
+16:       var caps = advance('HAMBURGEVONS');
+17:       var squeeze = caps > 0.62 ? round(Math.max(0.72, 0.58 / caps)) : 1;
+18:       var figures = advance('0123456789');
+19:       var cell = figures > 0 ? round(Math.min(0.6, Math.max(0.5, figures * squeeze + 0.03))) : 0.5;
+20:       root.removeChild(probe);
+21:       root.style.setProperty('--squeeze', String(squeeze));
+22:       root.style.setProperty('--cell', String(cell));
+23:     })();
+24:   
+--- [index.html <script #2>] (4 lines, skipped 0 minified lines) ---
+1: 
+2:     // Browsers without ES modules cannot run the game; say so instead of loading for ever.
+3:     document.querySelector('.loading__label').textContent = 'This browser is too old to run the game';
+4:   
+--- [index.html <script #3>] (21 lines, skipped 0 minified lines) ---
+1: 
+2:     // If the game's entry module (or anything it imports) fails to load or parse, no game code runs
+3:     // to report it. Until the UI has started (it marks #ui with data-screen), put the failure on
+4:     // the loading screen. After that, errors are the game's to handle.
+5:     (function () {
+6:       var ui = document.getElementById('ui');
+7:       function report(text) {
+8:         if (ui.hasAttribute('data-screen')) return;
+9:         ui.querySelector('.loading__label').textContent = 'Could not start: ' + text;
+10:         ui.querySelector('.loading').classList.add('is-failed');
+11:       }
+12:       window.addEventListener('error', function (event) {
+13:         var target = event.target;
+14:         if (target && target.tagName === 'SCRIPT') report('a game file failed to load (' + (target.getAttribute('src') || 'script') + ')');
+15:         else if (event.message) report(event.message);
+16:       }, true);
+17:       window.addEventListener('unhandledrejection', function (event) {
+18:         report(event.reason && event.reason.message ? event.reason.message : String(event.reason));
+19:       });
+20:     })();
+21:   
+--- [r/9d646599b896/src/audio/dsp/ambience.js] (433 lines, skipped 0 minified lines) ---
+1: // The city's own sound, by district and hour: surf and gulls, insects and frogs, the wash of
+2: // distant traffic, neon hum, the harbour, aircraft, wind in the palms.
+3: //
+4: // Each layer is a small generator with a level in 0..1 computed from the district profile
+5: // (tables.js), the hour, the weather and the distance to the shore. A layer whose level is zero
+6: // costs nothing. The car's own speed masks the quiet layers, as it does in life.
+7: // Packaging rules: see the header of kernel.js.
+8: 
+9: export function defineAmbience(K) {
+10:   const { P, PROFILE, Rng, Pink, Svf, OnePole, Wander, Ping, Ramp, sat, clamp, smoothstep, coef, sin1, saw, pulse } = K;
+11: 
+12:   const MIX = {
+[Slice lines 623..688 of 1484 readable lines]
+137:    * time it takes to fall by 20 dB.
+138:    */
+139:   class Chuff {
+140:     constructor(seed) { this.rng = new Rng(seed); this.band = new Svf(); this.env = 0; this.decay = 0; this.rise = 0; this.attack = 0; this.beat = 0; this.rate = 0; this.slowing = 1; }
+141:     start(hz, q, seconds, level, flutterHz, sr) {
+142:       this.band.set(hz, q, sr); this.env = level; this.decay = Math.exp(-2.3 / (seconds * sr));
+143:       this.rise = 0; this.attack = 1 / (0.004 * sr);
+144:       this.beat = 0.25; this.rate = flutterHz / sr; this.slowing = Math.exp(-0.9 / (seconds * sr));
+145:     }
+146:     get active() { return this.env > 1e-5; }
+147:     next() {
+148:       if (this.env <= 1e-5) { this.env = 0; return 0; }
+149:       if (this.rise < 1) this.rise = Math.min(1, this.rise + this.attack);
+150:       let breath = 1;
+151:       if (this.rate > 0) {
+152:         this.beat += th
+... [digest truncated at 8.2 KB]

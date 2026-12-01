@@ -1,0 +1,54 @@
+{
+  "slug": "kumiko-launch-film",
+  "title": "Kumiko Launch Film",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Astro",
+    "HTML5 Canvas 2D",
+    "HTML5 Video",
+    "SVG",
+    "CSS3"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "Astro与Canvas 2D构建的交互演示兼宣传片，61FPS零报错，惟视频藏于浮窗。",
+  "codeReview": {
+    "architecture": "站点共含 36 个文件、约 4.88 MB（其中 video/kumiko-trailer.mp4 约 4.19 MB、video/kumiko-trailer-loop.mp4 约 105.7 KB，并自托管 Geist、Geist Mono、Instrument Serif 与 Caveat 字体）。前端由 Astro + Vite 构建为模块化压缩产物，核心渲染与窗口模拟引擎位于 _astro/desk.BkufCUMI.js（34.7 KB）：封装桌面合成器类 B（逻辑宽度 LW=1600、32:9 超宽比例，移动端自动切换 lite 模式 1100 宽与 1.6 比例，resize() 限制 devicePixelRatio <= 2），内置 u() 六种自适应分屏算法（focus、halves、thirds、studio、stack、columns）、y()/arrow() 的 ⌃⌥ 方向键状态机、zoneAt()/enableDrag() 的 QWE/ASD/ZXC 九宫格拖拽吸附、L() 程序化绘制 10 款桌面应用（含语法着色 P() 与文本换行缓存 D）、离屏网格渐变壁纸缓存 _wall 与 1/18 缩采样隐私模糊 drawWin()，以及基于 IntersectionObserver 的全局 rAF 调度器 U()。_astro/home.ctNnnt-N.js（11.5 KB）编排首屏 #heroMon 自动脚本演出与 #playMon 交互沙盒（关键词意图匹配 v()、快照撤销 snapshot()/restore() 与 Share-safe/Meeting/Focus 开关）；_astro/Trailer.astro_astro_type_script_index_0_lang.CiT5SpnU.js 负责右下角 #trailer 循环预览浮窗与 <dialog id=\"film\"> 懒加载完整 46 秒宣传片。",
+    "strengths": [
+      "核心视觉、字体与交互沙盒零外部运行时依赖，借助 IntersectionObserver 门控全局 rAF 循环 U() 及 #try 区块懒初始化，并尊重 prefers-reduced-motion 与 navigator.connection.saveData，空闲功耗与加载开销控制出色。",
+      "desk.BkufCUMI.js 仅 34.7 KB 即在 Canvas 2D 中高保真还原 10 款 macOS 应用窗口、菜单栏、Dock 与四次方缓动动画，结合 DPR <= 2 钳制、壁纸离屏缓存与 document.fonts.ready 度量缓存清理，渲染锐利且帧率稳健。"
+    ],
+    "issues": [
+      "产品形态与 animation 赛道定位存在错位：实际抓取的是 Kumiko 官网着陆页（usekumiko.app），46 秒宣传片 kumiko-trailer.mp4 仅缩在右下角 212px 浮窗 #trailer 中，需主动点击才会打开 <dialog id=\"film\">，首屏默认突出的是定价倒计时与交互桌面演示而非影片主舞台。",
+      "窗口内页缺乏离屏缓存且存在外链退化风险：drawWin() 在非模糊状态下每帧直接调用 L() 全量重绘所有可见窗口的矢量与文本，多窗口动画叠加高分屏时存在重复光栅化开销；Launch.astro_astro_type_script_index_0_lang.DyFveyuv.js 在 localhost 下跳过 /api/v1/launch 且硬编码 Black Friday 截止时间戳 1796083199000，页脚 Product Hunt、MacPip 等第三方徽章仍指向外链域名，离线环境易出现外链图片失效。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable，帧率稳定在 61 FPS，像素变化率 pixelDiffPct 达 65.49%，非空白像素占比 nonBlankPct 为 99.35%（isBlank: false），consoleErrors、pageErrors 与 local404s 均为空数组，运行时零报错、零缺图，36 个本地资产与补齐的 2 个运行时资源协同正常。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 实测画面来看：01_initial.png 呈现高水准浅色编辑风排版，顶部红点促销条配毛玻璃圆角导航栏，Instrument Serif 大标题以蓝色斜体强调 asking.，辅以 Caveat 手写体折扣标注与红色 SVG 动态删除线，右下角带“watch it with sound ↓”手写引导的黑色视频缩略浮窗辨识度极高；02_active.png 下滚后展示 32:9 超宽曲面显示器硬件边框，屏内渐变壁纸、macOS 菜单栏、彩虹流光命令条（Review PR 482 an 与 ⌥ Space 键帽）以及 Notes、Editor、Browser PR、Terminal、Slack 五窗口和底部 Dock 层次清晰、文字锐利。不过 02_active.png 也反映出顶部 sticky 导航条 nav.top 在滚动经过首屏按钮区时会直接压住 Buy for €7.20 与 Download for Mac 按钮文字，产生短暂视觉遮挡。",
+    "gameplayAndFeel": "就互动体验而言，首屏 #heroMon 的自动化指令演出（自动打字、展开 .kplan 布局方案并平滑分屏）配合 #try 区的 #playMon 沙盒带来了远超普通落地页的交互深度：支持鼠标拖拽触发 QWE/ASD/ZXC 九宫格吸附、悬停时按 ⌃⌥+方向键连续循环分屏、Share screen 实时离屏模糊私密窗口、Join a call 联动顶部摄像头绿灯与通话分栏，以及 Undo 快照回退；但若从“Launch Film 宣传片”视角审视，有声正片必须手动点击右下角浮窗才能展开模态框播放，核心影片的入口与沉浸感偏弱。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "增设“影院模式”直达入口或支持通过 URL 参数（如 ?play=film）首屏自动弹出 #film 视频播放器，并补充音量记忆与字幕轨道，避免核心宣传片被埋在右下角浮窗中。",
+      "修复 nav.top 在滚动经过首屏 CTA 按钮时的半透明重叠遮挡（提高导航背板不透明度或调整首屏底部间距），并清理静态镜像中过期的 Black Friday 硬编码倒计时文案。"
+    ],
+    "midTermP1": [
+      "为 desk.BkufCUMI.js 中的窗口静态内容区域引入按窗口 ID 与尺寸键控的离屏 Canvas 缓存，仅在缩放、切页或光标闪烁时局部刷新，降低 60 FPS 多窗口动画的绘制耗时。",
+      "扩展 #playMon 交互沙盒的自然语言意图词库与提示预设，并补充移动端触控拖拽及手势分屏交互，替代当前小屏下仅首屏静态图或首次交互才激活的保守策略。"
+    ],
+    "longTermP2": [
+      "完成页脚第三方徽章与 /api/v1/launch 接口降级数据的完全本地化，同时将窗口合成器 B 与应用绘制器 L 抽离为独立的“Canvas 2D 产品交互演示引擎”组件。",
+      "打通视频时间轴与 Canvas 桌面模拟器的双向同步，使宣传片播放到对应镜头时用户可随时暂停并直接接管当前桌面窗口布局进行试用，实现“可交互宣传片”形态升级。"
+    ]
+  }
+}

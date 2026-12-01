@@ -1,0 +1,80 @@
+=== CODE DIGEST: the-waking-river ===
+Files: 61 | Total Bytes: 60196135 (58785.3 KB) | Lines: 61930 | Minified: false
+Engines: Three.js (160), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=2, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (5.3KB), __origin__/https:/rivergame-kappa.vercel.app/013b4111-3e96-427d-a89d-452b364ead42 (195.3KB), __origin__/https:/rivergame-kappa.vercel.app/1db8cf94-83c8-4203-b72d-bf7a0b6fb84d (204.3KB), __origin__/https:/rivergame-kappa.vercel.app/4b878639-3099-4817-8613-78cf9635c488 (294.7KB), __origin__/https:/rivergame-kappa.vercel.app/5aa0bd8a-91f9-483a-a1d0-d64171477c79 (498.8KB), __origin__/https:/rivergame-kappa.vercel.app/8a13cd2e-d20d-48ae-9f8a-64557e3b413e (1211.0KB), __origin__/https:/rivergame-kappa.vercel.app/93a60ad5-4f53-4045-95dc-4add78f0af56 (464.0KB), __origin__/https:/rivergame-kappa.vercel.app/9718b5c8-7bdd-421b-bd66-9f2a1a2db683 (400.7KB), __origin__/https:/rivergame-kappa.vercel.app/a98bac30-9247-480d-afc0-e8c5cddb0ef7 (483.8KB), __origin__/https:/rivergame-kappa.vercel.app/f510e156-7570-4df2-a003-f36c2501e0a0 (233.1KB), assets/bow_lantern.glb (2404.3KB), assets/branch_bow.glb (3282.1KB), assets/court_arch.glb (4639.1KB), assets/court_colonnade.glb (1706.7KB), assets/court_statue.glb (3672.1KB), assets/gorge_bridge.glb (2071.5KB), assets/gorge_cliff.glb (1761.8KB), assets/gorge_maple_far.glb (942.3KB), assets/gorge_maple.glb (2777.2KB), assets/grotto_mushrooms_far.glb (390.8KB), assets/grotto_mushrooms.glb (1091.6KB), assets/grotto_root_arch.glb (1645.4KB), assets/heroine.glb (6926.2KB), assets/leaf_boat.glb (5454.8KB), assets/lotus_lantern_far.glb (362.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11: export const TABLE = {
+30: const ALIAS = { leafboat: 'leaf_boat', reed_clump: 'marsh_reeds', dead_tree: 'marsh_willow', ruin_arch: 'court_arch', ruin_column: 'cour
+34: const fileOf = (name) => TABLE[name]?.file || name;
+35: export const decimationHint = (name) => 1;
+39: export const STAND_INS = new Set();
+41: async function tryGLB(url) { try { return await loader.loadAsync(url); } catch (e) { return null; } }
+42: export async function loadGLTF(name) {             // raw gltf (scene + animations) or null; used by hero.js for skinned clips
+48: function fit(obj, size, by = 'y') {
+56: export function standIn(name) {
+59:   const box = (w, h, d, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, 0); g.add(m); };
+65: export async function loadAsset(name, opts = {}) {
+15: export function makeCameraRig(SHOTS, anchors, LEN) {
+17:   const shotAt = (t) => { let s = shots[0]; for (const x of shots) if (t >= x.t0 - 1e-9) s = x; return s; };
+18:   const toWorld = (v, space, fr, lk) => {
+22:   const keyAt = (keys, u, field) => { if (keys.length === 1) return keys[0][field];
+25:   const target = (fo, A, q, qs, fr, lk) => Array.isArray(fo) ? toWorld(fo, qs, fr, lk) : fo === 'q' ? q.clone() : (A[fo] || A.hero).clon
+26:   function camAt(t) {
+39:   const cutClamp = (t, tc) => { const s = shotAt(tc); return Math.min(Math.max(t, s.t0, 0), Math.min(s.t1, LEN) - 1e-4); };
+44:     const pr = (v) => { const w = v.clone().project(P); return [+((w.x + 1) / 2).toFixed(3), +((1 - w.y) / 2).toFixed(3)]; };
+45:     const bw = (v) => new THREE.Vector3(...v).applyQuaternion(fr.quat).add(fr.pos), T = FIN.TREE || new THREE.Vector3();
+7: const SUN = new THREE.Vector3(.35, .9, .25).normalize();
+9: function columnsOf(pr) {
+19: const MARBLE = (bowl) => ({
+31: export function marble(ctx, mat, bowl = false) { if (mat.userData.e1) return; mat.userData.e1 = 1; patch(ctx, mat, { ...MARBLE(bowl), un
+33: export const bowlTime = (ctx, i) => { const sh = ctx.SHOTS.shots.find(x => x.name.startsWith('07')) || { t0: 15 }; return sh.t0 + .35 + 
+35: export function build(ctx, g, { arch, cols, stat, stone, mos, bowls, ARCH, road }) {
+110: export function update(ctx, t) {
+7: export const KT = { value: 0 };                 // film time, set by the running world's fx update
+8: const FRONT = 4, BOWK = .03;
+9: export const lin = (h, k = 1) => { const c = col(h).multiplyScalar(k); return new THREE.Vector3(c.r, c.g, c.b); };
+18: export function sprites(ctx, o) {
+39: export function wakeTimer(ctx, world) {
+43:   const tOfS = (s) => { if (s <= S[0]) return t0 - (S[0] - s) / v0; if (s >= S[N - 1]) return 1e3; let a = 0, b = N - 1; while (b - a > 
+44:   const f = (pos) => { const pc = ctx.look.pathCoords(world, pos.x, pos.z); return tOfS(pc.s + FRONT - BOWK * pc.lat * pc.lat); };
+49: export function rings(ctx, list, { color = '#ffffff', order = 2, w = .035, name = 'rings' } = {}) {
+59: export function fires(ctx, list, { order = 3, name = 'fires', glow = 1 } = {}) {
+75: export function lotusFx(ctx, road, WT, { gateT = -1e3 } = {}) {
+101: export function makeBird({ span = 1.7, emissive = '#ffe6c0', wingGlow = .9, bodyGlow = .3 } = {}) {
+104:   const add = (geo, mat, p, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.frustumCulled = false; par.add(m)
+109:   const panel = (l, c0, c1) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float
+121: export function patch(ctx, mat, { vhead = '', vbody = '', fhead = '', fmap = '', femis = '', uniforms = {} } = {}) {
+141: export function meanLum(tex) { try { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2
+6: export const TEXT = 'Made with Claude Fable 5.2';
+10: export const fontReady = (async () => { try { const f = new FontFace('Cormorant Garamond', 'url(fonts/CormorantGaramond-VF.ttf)', { weig
+12: function layer(blur, x0, yb, font) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 793 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+--- [src/assets.js] (74 lines, skipped 0 minified lines) ---
+1: // GLB assets by name from _work/41/tripo/web/<name>.glb (served as ../tripo/web/ from ride/). Web-ready copies (stage D1): textures webp
+2: // (hero/near 2048, heroine 4096, far 1024), far props decimated; list + true sizes in tripo/web/ASSETS_WEB_READY.
+3: // loadAsset(name, { far }) -> Promise<Object3D>, fitted to TABLE[name].size (height drives the scale, base at y = 0, centred in x/z).
+4: // Missing file -> a stand-in box of the right size and colour (userData.standIn = true).
+5: // far: true tries <name>_far.glb first (exists for marsh_reeds, gorge_maple, grotto_mushrooms, lotus_lantern).
+6: // Old Stage B names (reed_clump, ruin_arch, ...) are aliases of the Tripo names (TABLE[old].file).
+7: import * as THREE from 'three';
+8: import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+9: 
+10: // size [x, y, z] in metres = true bbox after fitting (y = target height from TRIPO_PROMPTS.md); tris = triangles in the web file
+11: export const TABLE = {
+12:   heroine:          { size: [.94, 1.72, .45],   color: '#c9d6b0', tris: 86020 },             // A-pose bbox (arms out)
+13:   branch_bow:       { size: [.36, 1.45, .15],   color: '#6a4a2a', tris: 79997 },
+14:   leaf_boat:        { size: [4.2, 2.26, 1.24],  color: '#e8e0d0', tris: 149998, length: 4.2 },  // long axis = file X (hero.js turns it to +z)
+15:   bow_lantern:      { size: [.16, .35, .15],    color: '#e0b060', tris: 40004 },
+16:   lotus_lantern:    { size: [.45, .17, .43],    color: '#8a9a6a', tris: 7998, farTris: 2994 },
+17:   world_tree_dead:  { size: [36.6, 40, 18.2],   color: '#e8e2d4', tris: 149998 },
+18:   marsh_reeds:      { size: [1.74, 2.2, 1.45],  color: '#9a8a50', tris: 12002, farTris: 2994 },
+19:   marsh_waymarker:  { size: [1.13, 3.2, 1.05],  color: '#7a6a4a', tris: 50000 },
+20:   marsh_willow:     { size: [8.75, 9, 6.86],    color: '#6a7a4a', tris: 40000 },
+21:   court_arch:       { size: [11.66, 18, 6.0],   color: '#e8e4da', tris: 99
+... [digest truncated at 8.2 KB]

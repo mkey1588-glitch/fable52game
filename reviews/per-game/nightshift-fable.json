@@ -1,0 +1,59 @@
+{
+  "slug": "nightshift-fable",
+  "title": "NIGHTSHIFT: Survive the Midnight",
+  "categories": [
+    "racing",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "WebAssembly",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "融合WASM物理、音轨合成与PBR雨夜渲染的标杆级网页赛车，仅少量UI叠字待修。",
+  "codeReview": {
+    "architecture": "由 Vite 工程化打包的 28 文件项目（总计 16.1 MB），明确拆分为 Three.js 渲染块（three-BuFZTjLb.js）、Rapier WASM 物理引擎（rapier-Ct8Isipz.js）、主业务逻辑（main-CP4ZQMcJ.js 590.5 KB）、GLB 车辆模型及多套 WebP PBR 贴图（asphalt/concrete/metal 的 albedo、normal 与 rough）。世界以 220 m 为区块流式生成高速与隧道，音频采用独立线程的 AudioWorklet 八缸物理引擎合成器（EngineProcessor）。",
+    "strengths": [
+      "顶级网页视听工程：自定义 NsFilm 后期着色器实现高动态对数色调映射、胶片颗粒与受损红边脉冲；雨雾粒子着色器（uSprayShutter）基于镜头相对速度实时拉伸水花；AudioWorklet 按八缸点火序列（FIRING = [0,4,2,6,3,7,1,5]）合成逼真声浪。",
+      "严格物理规范与资源管理：集成 Rapier WASM 固定时间步长（fixedStep=true）刚体碰撞，包含 124 处显式 dispose 调用、DPR 钳位、visibilitychange 暂停以及源码实存的 resize 监听（静态分析因模板字符串语法误判为 false）。",
+      "画面品质分级策略清晰（按质量档位动态控制交通流上限 trafficMax/oncomingMax、各向异性过滤、体积效果与胶片颗粒）。"
+    ],
+    "issues": [
+      "完全面向桌面端设计，未提供移动端触控虚拟按键（尽管静态启发式误检 touch=true，FAQ 已说明仅支持键盘与手柄）。",
+      "爬取镜像日志显示曾出现 7 条 assets/assets/ 路径 404（幸得 23 项运行时资源抢救成功，本地运行未受阻，但反映资源基址配置存在冗余前缀风险）。",
+      "未实现外层 delta time 硬钳位（hasDeltaClamp=false），虽然内部采用固定物理步长，仍建议防护休眠唤醒后的大 delta 堆积。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测流畅稳定在 59 FPS，pixelDiffPct 达 80.54%，零 Console 错误、零 Page Error 与零本地/外链运行时 404。",
+    "visualAndHud": "01_initial.png 呈现出近乎主机级的雨夜湿地反光与黑色跑车建模细节（红色刹车卡钳质感突出），但加载完成状态的「NIGHTSHIFT / READY 100%」提示与菜单文字叠压在车身中部，略显杂乱。02_active.png 实机画面极其震撼：路灯在湿沥青上的拉长倒影、城市夜景轮廓、尾灯拉丝与飞溅水雾极具沉浸感；唯右下角「S BRAKE / A D STEER」按键提示与「NITRO」氮气槽存在轻微文字重叠。",
+    "gameplayAndFeel": "围绕车流穿行、近距离擦身（Near Miss）连击倍增、4 秒一次氮气爆发与油罐车连环事故规避构建了高肾上腺素的无尽高速循环。搭配 Rapier 物理碰撞、档位切换反馈（GEAR 3 / 143 KM/H）、手刹漂移与标准手柄支持，高速穿梭的车速感与碰撞打击感俱佳。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复主菜单阶段加载文字「NIGHTSHIFT READY 100%」未完全淡出及游戏内右下角 NITRO 能量条与按键提示重叠的 CSS 布局问题。",
+      "在驱动主循环外层补充 delta time 上限钳位，防止长时间切屏或锁屏恢复后物理子步循环卡顿。",
+      "规范打包构建中的资源公共路径（base path），避免出现冗余的 assets/assets/ 嵌套请求。"
+    ],
+    "midTermP1": [
+      "补充可选的极简移动端触控转向/氮气交互方案或明确的前端设备拦截引导，改善移动访问体验。",
+      "在无尽高速公路基础上增加动态天气阶段切换（如暴雨倾盆、浓雾路段、多车连环事故封路预警）及车辆损伤外观形变。"
+    ],
+    "longTermP2": [
+      "加入多款可解锁车辆与夜间车库性能改装，配合 localStorage/云端连击最高分与距离排行榜提升长线留存。",
+      "探索幽灵车挑战与分段检查点计时模式，从纯粹无尽生存拓展出更多竞速目标。"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "ryu",
+  "title": "Ryu",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "完成度极高的76秒WebGL2动画短片标杆：手绘Kuwahara着色、防穿模解算与全合成音画开箱可播。",
+  "codeReview": {
+    "architecture": "全仓库117个文件、67,991行未压缩代码（含`dist/ryu.html`与`dist/ryu_lite.html`单文件版），基于Three.js r160 (WebGL2)打造。`src/main.js`采用纯时间函数`pose(t)`架构（76秒、24fps、1824帧、30个镜头，覆盖`island`/`shrine`/`paddies`/`town`/`sea`/`storm`/`sky`场景组）；`src/pipeline.js`构建了10阶段多通道卡通渲染管线（角色阴影、海面镜像反射、4x MSAA MRT主通道、背景各向异性Kuwahara油画滤镜`PAINT_FS`、前景卡通描边`INK_FS`、大气散射与体积光柱`ATMOS_FS`、特效叠加、UnrealBloom与高调胶片调色`GRADE_FS`）；`src/keeper-contacts.js`为`clawd.glb`吉祥物与扫帚提供段对体防穿模求解器；`src/audio.js`与`audio-*.js`通过`OfflineAudioContext`无采样全合成配乐并标准化至-14 LUFS / -2.4 dBTP。",
+    "strengths": [
+      "电影级手绘动画工程化程度极高：角色二拍一（`onTwos` 12fps）与水效三拍一（`onThrees` 8fps）精准复刻赛璐珞动画节奏，且每帧严格幂等支持随机帧跳转渲染",
+      "音画全栈闭环且调试能力完备：支持`?t=`/`?f=`/`?shot=`/`?cam=`/`?debug=id|depth|normal|mask|raw`等URL参数，并完整处理了`MUS_DB`/`WORLD_DB`分镜动态响度与门控闪避"
+    ],
+    "issues": [
+      "`staticAnalysis`及`src/main.js`显示画布固定按`1920/scale × 1080/scale`创建，缺少窗口`resize`自适应监听、DPR钳制（`hasDprClamp: false`）及页面失焦暂停（`hasVisibilityPause: false`）",
+      "`src/ui.js`未提供音轨静音按钮（`hasMuteToggle: false`），且`samples: 4` MSAA加上多遍Kuwahara后处理导致实测`02_active.png`界面实时帧率仅约`18 fps`；117个文件规模下仅检测到12处`dispose`调用"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为`playable`，浏览器rAF统计60 FPS，像素变化率`pixelDiffPct`达33.51%，`nonBlankPct`为100%，控制台错误、页面异常与404请求均为0。",
+    "visualAndHud": "实测截图`01_initial.png`展现极具吉卜力/新海诚韵味的夏日晴海孤岛：深蓝海面泛起条状高光与倒影，中央翠绿山峰经Kuwahara笔触化处理呈现柔和手绘质感，高耸的奶油白积雨云带有清透的淡紫阴影。底部半透明渐变控制栏（`#mc-bar`）排布清晰，精确显示播放键`▶`、时间码`0.00 s · f0`、镜头说明与`01`–`30`分段进度条；`02_active.png`推进至`1.79 s · f43`，按钮切换为`❚❚`，海岛明显拉近构图，当前镜头`01`以橙色游标（`#ffb070`）高亮并实测显示`18 fps`，所有文字在高对比深色渐变底上清晰可读。",
+    "gameplayAndFeel": "作为互动观影工作台，点击播放、时间轴拖拽及键盘快捷键（空格播放/暂停、方向键逐帧/逐秒、`[`/`]`切换镜头、`H`隐藏HUD、`F`全屏）响应干脆；唯一遗憾是默认`scale=2`下实时渲染仅18fps，连续播放在中低端GPU上略有掉帧感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在`src/ui.js`控制栏补充一键静音开关（`M`键）与渲染分辨率倍率切换下拉框（`scale=2` / `scale=3` / `scale=1`），让实时帧率可一键拉升至24fps以上",
+      "为`src/main.js`补充`resize`监听、`visibilitychange`后台自动暂停渲染以及更完整的部门`dispose()`释放链路"
+    ],
+    "midTermP1": [
+      "根据实时帧耗时动态降级Kuwahara采样半径（`paint.radius`）或关闭4x MSAA，实现类似`dragon-of-a-thousand-peaks`的`autoScale`自适应稳帧机制"
+    ],
+    "longTermP2": [
+      "进一步将`index.html`在线调试器与`dist/ryu.html`离线音画合流播放器能力统一，让用户在工作台实时播放时也能即时收听Web Audio合成音轨"
+    ]
+  }
+}

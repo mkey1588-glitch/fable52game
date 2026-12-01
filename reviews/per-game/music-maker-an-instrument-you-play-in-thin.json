@@ -1,0 +1,53 @@
+{
+  "slug": "music-maker-an-instrument-you-play-in-thin",
+  "title": "Music Maker — an instrument you play in thin air",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "MediaPipe",
+    "Canvas 2D",
+    "Web Audio API",
+    "MediaRecorder",
+    "lamejs"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "功能完备的隔空拉弦音乐工作站，物理建模音色、分轨导出与鼠标降级体验俱全，仅手势追踪依赖摄像头与在线模型。",
+  "codeReview": {
+    "architecture": "单一 index.html 文件体量 320,560 字节（313.0 KB）、3,429 行（isMinified=false），内置完整 lamejs 1.2.1 MP3 编码器与自研音乐引擎。手势识别基于 jsDelivr/Google Storage 加载的 @mediapipe/tasks-vision@0.10.14 HandLandmarker（双手捏合拉弦、指尖扫弦拨奏、单手悬空 FX 垫 moveFx），同时提供等效的 initPointer 鼠标/触控回退方案以及 #demo 脚本化虚拟双手自测流程（runDemo）。音频引擎涵盖 24 种乐器（含 ksBuffer Karplus-Strong 拨弦物理建模）、6 种风格步进鼓组（BEATS）、8 轨循环录音器（MAX_LAYERS=8）、OfflineAudioContext 离线多轨 WAV+ZIP 分轨导出（exportStems/zipBlob）及 MediaRecorder 16:9/9:16 音视频录制。",
+    "strengths": [
+      "音频工程能力极其扎实：ksBuffer 实现了分数延迟与西塔琴琴桥打品（buzz）建模，exportStems 甚至能离线并行渲染纯节拍与各循环轨并打包成无压缩 ZIP",
+      "交互兜底设计周到，未开启摄像头时用户可一键进入鼠标模式或通过 #demo 触发自动演示"
+    ],
+    "issues": [
+      "核心隔空手势玩法强依赖浏览器摄像头授权（getUserMedia）及在线拉取 MediaPipe WASM 与 hand_landmarker.task 模型，无头/离线环境下停留在引导弹窗（localRunStatus 为 needs_backend_or_media）",
+      "静态检测显示缺少 dprClamp 与 visibilityPause 后台暂停，且 lamejs 源码与业务代码同处 3,429 行单文件中，阅读与调试略显臃肿"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测达 62 FPS，nonBlankPct 为 72.2%，零 Console/Page Error、零本地 404；因自动化测试未授予摄像头权限，弹窗保持打开，点击底部 Play 按钮后仅引起 0.81% 的像素变化（pixelDiffPct），运行状态标记为 needs_backend_or_media。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，暗黑工作室风格界面专业清晰：中央“String Mirror”引导卡列出 Stretch/Choose/Play 三步操作，高亮黄色“Start camera”与灰色“Play with the mouse instead”对比明确；顶部集成调性/音阶/比例/录制/预设菜单，底部 02_active.png 显示点击 Play 后按钮变为绿色 Stop、Kick 部件点亮且右侧 16 步进 LED 指示灯开始走位。",
+    "gameplayAndFeel": "虽然本地无摄像头无法直接测试隔空双指捏合拉弦的手势精准度，但从其鼠标回退引擎与鼓组步进逻辑来看，弦线拖拽创建、扫弦发声与鼓机循环叠加闭环完整，具备极高的音乐创作可玩性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 Canvas 2D DPR 钳制与 visibilitychange 后台暂停；当检测无摄像头设备时自动高亮“Play with the mouse instead”或提供一键播放 #demo 示例曲目入口",
+      "将 MediaPipe WASM 与 hand_landmarker.task 模型文件提供本地离线缓存/托管选项，减少首次加载等待"
+    ],
+    "midTermP1": [
+      "在鼓组与循环录音器中加入摇摆度（Swing）、节拍器预备拍音量调节及 Web MIDI 键盘输入/输出支持",
+      "优化双手快速交叉扫弦时的手势去抖阈值与视觉粒子反馈"
+    ],
+    "longTermP2": [
+      "将 lamejs、Karplus-Strong 合成器与手势状态机拆分为独立 ES 模块，并升级至 AudioWorklet 以获得更低延迟的实时物理弦建模"
+    ]
+  }
+}

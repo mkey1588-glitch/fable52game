@@ -1,0 +1,129 @@
+=== CODE DIGEST: thermal ===
+Files: 1 | Total Bytes: 1255888 (1226.5 KB) | Lines: 2709 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1226.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+21: const TAU = Math.PI * 2;
+23: const MAXI = 24000;                  // draw items per frame
+24: const MAXF = 4000;                   // slices in the air at once
+25: const SUNX = -0.848, SUNY = 0.53;    // direction toward the low afternoon sun (world space)
+26: const SUNE = 0.42;                   // tan of the sun's elevation
+27: const FLY = 0.62;                    // flight time of one slice
+28: const SEA = LH;                      // height of the water surface
+29: const WORLD_W = 6000, WORLD_H = 4800;
+30: const CLOUDBASE = 104;
+35: const PAL = [null,
+75: const TL0 = 66, TL1 = 67, TL2 = 68;
+77: const YL0 = 72, YL1 = 73;
+78: const BR0 = 74, BR1 = 75, BR2 = 76;
+79: const NPAL = 76;
+80: const RAMPS = [[E0, E1, E2, E3, E4], [Y0, Y1, Y2, Y3, Y4], [G0, G1, G2, G3, G4], [T0, T1, T2, T3, T4], [S0, S1, S2, S3, S4],
+83: const LIGHT = new Uint8Array(NPAL + 1), DARK = new Uint8Array(NPAL + 1);
+84: const PALRGB = [];
+85: const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+88: function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+89: function lerp(a, b, t) { return a + (b - a) * t; }
+90: function smooth(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+91: function frac(x) { return x - Math.floor(x); }
+92: function rnd(a, b) { return a + Math.random() * (b - a); }
+93: function angDiff(a, b) { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+94: function hash2(x, y) {
+99: function vnoise(x, y) {
+105: function fbm(x, y, oct) {
+110: function ridged(x, y, oct) {
+115: function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+116: function initPalette() {
+125: function sprite(img, sx, sy, w, h, px, py) { return { img: img, sx: sx, sy: sy, w: w, h: h, px: px, py: py, one: false, under: null }; 
+132: function buildStack(w, h, n, vox, opt) {
+206: function mkSprite(w, h, fn) {
+218: const GLYPH = {
+223: function textW(s, sc) { return s.length * 4 * sc - sc; }
+224: function drawText(ctx, s, x, y, sc, col, shadow) {
+241: function catmull(p, sub) {
+255: function polyline(pts, sub, reach) {
+257:   const ps = { p: p, n: n, reach: reach, len: new Float32Array(n + 1), grid: new Map(), d: 0, side: 0, u: 0, total: 0 };
+270: function polyDist(ps, x, y) {
+288: const RIVER = polyline([[5320, 640], [4900, 860], [4520, 1040], [4120, 1130], [3720, 1060], [3330, 1300], [3060, 1740], [2860, 2040], [
+290: const RIDGE_L = polyline([[3900, 1430], [3990, 1950], [3890, 2500], [3970, 3050], [4120, 3420]], 8, 420);   // the long cliff ridge
+291: const RIDGE_W = polyline([[800, 2020], [840, 2420], [960, 2800], [1160, 3160]], 8, 420);                    // the west downs
+292: const ROADS = [
+299: const LAUNCH = { x: 780, y: 1560, h: 50 };
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2693 readable lines]
+--- [index.html <script #1>] (2693 lines, skipped 1 minified lines) ---
+1: 
+2: 'use strict';
+3: /* =====================================================================
+4:    THERMAL  -  a sprite-stacked hang glider game
+5:    The whole world is flat slices. The land is a pile of thick contour
+6:    layers with real height, trees are stacked discs baked into the same
+7:    layers, buildings, clouds, birds and the glider are stacks of their
+8:    own. One camera angle turns every slice. The world is dealt in from a
+9:    swirl of loose slices ahead of the glider and lifts away behind.
+10:    ===================================================================== */
+11: 
+12: // ---------------------------------------------------------------- constants
+13: const K = 2;                         // buffer pixels per world unit on the ground
+14: const YS = 0.6;                      // vertical squash of the ground plane
+15: const ZP = 2;                        // buffer pixels per world unit of height
+16: const LH = 2;                        // thickness of one land layer in world units
+17: const LP = LH * ZP;                  // ... and in buffer pixels
+18: const CS = 32;                       // size of one land tile in world units
+19: const CP = CS * K;                   // ... and in pixels
+20: const CW = CP + 2;                   // tile cell with a one pixel apron so tiles overlap
+21: const TAU = Math.PI * 2;
+22: const NB = 360;                      // z buckets, one per buffer pixel of height
+23: const MAXI = 24000;                  // draw items per frame
+24: const MAXF = 4000;                   // slices in the air at once
+25: const SUNX = -0.848, SUNY = 0.53;    // direction toward the low afternoon sun (world space)
+26: const SUNE = 0.42;                   // tan of the sun's elevation
+27: const FLY = 0.62;                    // flight time of one slice
+28: const SEA = LH;                      // height of the water surface
+29: const WORLD_W = 6000, WORLD_H = 4800;
+30: const CLOUDBASE = 104;
+31: 
+32: let BW = 640, BH = 480, AX = 320, AY = 290;
+33: 
+34: // ---------------------------------------------------------------- palette (for the built stacks)
+35: const PAL = [null,
+36:   '#2a1d17', '#4a3324', '#6e4d31', '#96704a', '#c09a66',            // 1-5   earth
+37:   '#6a5220', '#9a7a2a', '#c9a23a', '#e6c75a', '#f6e596',            // 6-10  straw
+38:   '#1a3324', '#27522f', '#3f7d3a', '#6aa846', '#a8d267',            // 11-15 green
+39:   '#12262c', '#1b3d40', '#2a5c52', '#44826a', '#7ab28c',            // 16-20 pine
+40:   '#2b2a33', '#4c4a55', '#77747c', '#a5a2a3', '#d4d0c8',            // 21-25 stone
+41:   '#8fa3c4', '#bccbe0', '#e6edf6', '#ffffff',                       // 26-29 white
+42:   '#3a2414', '#5f3d20', '#8a5c30', '#b78548',                       // 30-33 wood
+43:   '#15151c', '#272936', '#404559', '#69708a',                       // 34-37 iron
+44:   '#b02a18', '#f06a1a', '#ffc23a', '#fff4bd',                       // 38-41 light
+45:   '#5a1f1c', '#8e2f24', '#c04a2e', '#e2744a',                       // 42-45 roof tile
+46:   '#1f2a44', '#34466e', '#5370a8',                                  // 46-48 slate
+47:   '#d8283c', '#8e1830',                                             // 49-50 red
+48:   '#e0a878', '#a8704c',                                             // 51-52 skin
+49:   '#6b5f3e', '#978a5c', '#c2b685',                                  // 53-55 canvas
+50:   '#1f5f8a', '#3d8fba', '#8fd0e0',                                  // 56-58 water, glass
+51:   '#a8946c', '#d9c8a0', '#f4ead0',                                  // 59-61 plaster
+52:   '#3ad0c0',                                                        // 62    glint
+53:   '#a8480c', '#e8781a', '#ffa838',                                  // 63-65 orange
+54:   '#0c5a66', '#149aa0', '#5fd6cc',                                  // 66-68 teal
+55:   '#5a1c66', '#9a30a0', '#d86ad0',                                  // 69-71 magenta
+56:   '#d8a800', '#ffe040',                                             // 72-73 yellow
+57:   '#7d1d2a', '#b8323a', '#e0564a'                                   // 74-76 barn red
+58: ];
+59: const E0 = 1, E1 = 2, E2 = 3, E3 = 4, E4 = 5;
+60: const Y0 = 6, Y1 = 7, Y2 = 8, Y3 = 9, Y4 = 10;
+61: const G0 = 11, G1 = 12, G2 = 13, G3 = 14, G4 = 15;
+62: const T0 = 16, T1 = 17, T2 = 18, T3 = 19, T4 = 20;
+63: const S0 = 21, S1 = 22, S2 = 23, S3 = 24, S4 = 25;
+64: const N0 = 26, N1 = 27, N2 = 28, N3 = 29;
+[Slice lines 1131..1196 of 2693 readable lines]
+1131:   const layers = [];
+1132:   for (let lyr = 0; lyr < 2; lyr++) {
+1133:     const vars = [];
+1134:     for (let v = 0; v < 3; v++) {
+1135:       const cv = mk(fw, fh), cg = cv.getContext('2d'), id = cg.createImageData(fw, fh), d = id.data;
+1136:       for (let fy = 0; fy < fh; fy++) for (let fx = 0; fx < fw; fx++) {
+1137:         const x = (fx + 0.5) / 
+... [digest truncated at 8.2 KB]

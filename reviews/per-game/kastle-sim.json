@@ -1,0 +1,50 @@
+{
+  "slug": "kastle-sim",
+  "title": "Kastle Sim",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)",
+    "SPA"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Claude SPA 鉴权门控阻断，本地仅获 404 壳页，迷你模块合成器无法运行。",
+  "codeReview": {
+    "architecture": "原链接指向 claude.ai/artifact/8yKUbL5KQgvfqcWH6UgZrq（xLikes 467），定位于浏览器端模拟 Bastl Kastle 口袋半模块化合成器。由于与同作者作品同样托管于 Claude Artifact，本地离线镜像仅抓到 10 个外层壳文件（1,210,938 字节），staticAnalysis.fileCount 为 0，kastle-sim.txt 代码摘要确认无任何可运行本地源码，跳线（Patch Cable）矩阵与振荡器 DSP 算法均无法审阅。",
+    "strengths": [
+      "题材选型极具极客吸引力，Bastl Kastle 的跳线逻辑与旋钮交互天然契合 Web Audio API 创意工具赛道（X 获赞 467）。",
+      "外层宿主架构沿用 Claude 官方沙盒体系，运行时与宿主环境隔离。"
+    ],
+    "issues": [
+      "被 Cloudflare 挑战脚本（/cdn-cgi/challenge-platform/scripts/jsd/main.js）与 Claude 登录态鉴权框架彻底拦截，离线镜像无法获取 Artifact 内部脚本。",
+      "本地试玩环境触发 frame-ancestors CSP 报错以及 /api/frame/...、/api/account?parts=identity、/new 等多处 404，导致工具完全无法启动。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 blocked_antibot：FPS 为 0，isBlank 为 true，pixelDiffPct 为 2.39%；控制台存在 404 及 CSP frame-ancestors 阻断错误，6 项本地接口/脚本请求失败，合成器本体未加载。",
+    "visualAndHud": "01_initial.png 显示 Claude 白色“Page not found”错误提示页及“Go back home”按钮；02_active.png 在交互后变为纯白页左上角“Not found”文本，未渲染任何虚拟面板、旋钮或跳线插孔。",
+    "gameplayAndFeel": "无法进入应用界面，未能实测虚拟跳线插拔手感、LFO/OSC 调制响应及音频引擎延迟表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将源码从 claude.ai Artifact 迁出为独立静态仓库或公开托管站（如 GitHub Pages / Vercel），消除第三方登录与反爬门控。",
+      "自包含全部前端资源并移除对 Claude 私有 /api/frame 接口的依赖，保证本地开箱即用。"
+    ],
+    "midTermP1": [
+      "基于 AudioWorklet 实现高精度相位调制/波形折叠合成引擎，避免主线程 ScriptProcessorNode 断音，并加入虚拟示波器反馈。",
+      "提供 5-8 套经典 Bastl Kastle 跳线预设（如工业噪波、故障鼓点、环境无人机音色）方便新手快速上手。"
+    ],
+    "longTermP2": [
+      "支持 Web MIDI 外部时钟同步、跳线快照 URL 分享以及音频直接录制导出 WAV。"
+    ]
+  }
+}

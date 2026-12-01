@@ -1,0 +1,54 @@
+{
+  "slug": "impossible-spaces",
+  "title": "Impossible Spaces",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "Next.js",
+    "React",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "外层patch.gg壳可加载，但核心3D传送门iframe被CSP拦截无法游玩。",
+  "codeReview": {
+    "architecture": "本地镜像为patch.gg平台的Next.js/Turbopack打包壳（39个文件、约2.61MB，代码高度压缩），真正的Three.js+Rapier物理非欧几里得传送门场景托管在外部子域patchusercontent.com并通过iframe嵌入，未剥离平台外壳。",
+    "strengths": [
+      "外层Next.js平台界面具备完善的响应式布局、快捷键搜索及房间预设参数说明结构",
+      "原作品元数据(JSON-LD)完整记录了MIT/CC0开源协议、Git仓库地址与传送门递归深度配置思路"
+    ],
+    "issues": [
+      "核心场景iframe因命中CSP指令\"frame-ancestors https://patch.gg\"在本地跨域拒绝连接，完全无法加载WebGL内容",
+      "资源镜像不完整(partial_assets)，6处外部缩略图(thumbs/rooms/*.webp)与运行包未能本地化",
+      "静态分析显示打包代码缺少deltaTime钳位(hasDeltaClamp=false)与DPR限制，且存在6处innerHTML及无音频支持"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率61 FPS、pixelDiffPct为53.41%，但Console明确报错CSP frame-ancestors拦截了01a1c7def6e1776ea7c9571fbfea6609-production.patchusercontent.com，所谓运行表现仅来自外层网页壳重绘，实际3D传送门引擎未启动。",
+    "visualAndHud": "01_initial.png与02_active.png均只展示patch.gg黑色侧边栏与顶部搜索框，中央游戏画布区为浅灰空白并显示浏览器崩溃页图标及\"refused to connect\"提示，下方的房间选择与\"Views deep 5\"说明仅作静态文本存在。",
+    "gameplayAndFeel": "从页面说明可知原作为可跨洞口穿行、投球与切换7种空间房间(tunnel/hut/corridor等)的3D物理实验，但本地环境下完全无法进入画布交互，无实质游玩手感可言。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接从原仓库git.patch.gg/blendi/impossible-spaces.git拉取纯Three.js+Rapier源码并独立构建，绕开patch.gg的CSP iframe限制",
+      "补齐rooms/*.webp缩略图与缺失静态资源，消除partial_assets状态"
+    ],
+    "midTermP1": [
+      "为传送门渲染与Rapier物理步进补充固定时间步长(fixedTimestep)与dt钳位，防止高刷或切屏穿透",
+      "接入基础空间音效（穿门回响与抛球碰撞音）增强非欧空间沉浸感"
+    ],
+    "longTermP2": [
+      "将多递归传送门Stencil/RenderTarget系统封装为可配置关卡编辑器，允许玩家自定义连接任意洞口打造解谜关卡"
+    ]
+  }
+}

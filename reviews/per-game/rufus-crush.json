@@ -1,0 +1,52 @@
+{
+  "slug": "rufus-crush",
+  "title": "Rufus Crush",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebAssembly",
+    "WebGL2",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "Rust/WASM驱动的千关离线三消，PWA完备但受限于404脚本及竖屏黑边。",
+  "codeReview": {
+    "architecture": "项目极为精炼，仅7个文件（约2,609 KB），核心为Rust基于macroquad/miniquad编译而成的2,431 KB单文件rufus-crush.wasm，搭配1,777行engine.js WebGL2/Audio运行时胶水层、93行rufus.js自定义插件桥及manifest.webmanifest PWA清单。rufus.js通过miniquad_add_plugin向WASM暴露localStorage读写（rufus_save/rufus_load，含隐私模式容错）、震动反馈（rufus_vibrate）、刘海屏安全区测量（#safe env(safe-area-inset-*)）以及劫持包装window.AudioContext实现visibilitychange切后台自动静音恢复。",
+    "strengths": [
+      "离线PWA与移动端工程细节扎实：单WASM包体积控制得当且零外部网络依赖，rufus.js专门处理了iOS/移动端Safari音频上下文挂起唤醒（pointerdown/touchend/keydown触发resume）、切屏静音以及WASM动态内存切片解码（.slice()规避TextDecoder在可增长Shared/WASM内存上的限制）。",
+      "加载体验友好：index.html在WASM下载初始化期间提供CSS弹跳网球加载动画与错误兜底文案，并通过rufus_ready钩子平滑淡出卸载。"
+    ],
+    "issues": [
+      "rufus.js第90行强制注册navigator.serviceWorker.register('sw.js')，但本地镜像缺失sw.js文件，导致控制台固定出现1条404报错（A bad HTTP response code (404) was received when fetching the script.）。",
+      "engine.js默认将high_dpi设为false（dpi_scale恒返回1.0），高分屏下画布清晰度受限，且全游戏UI均由Rust绘制于单张#glcanvas内（DOM文本与SVG为0），既不利于无障碍读屏也使自动化点击难以精准命中PLAY按钮。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩稳定运行于61 FPS，1280x720 WebGL2主画布渲染正常（nonBlankPct达99.99%），无Page Error且无游戏内素材404，仅因缺失sw.js触发1条Console Error。因界面无DOM按钮导致clickedStart为null，脚本居中点击触发了标题页宠物抚摸彩蛋，pixelDiffPct达21.2%。",
+    "visualAndHud": "01_initial.png展现精致的美式卡通2D美术风格：骨头造型“RUFUS CRUSH”标题牌、憨态可掬的黑色拉布拉多Rufus、草地栅栏与阳光射线层次清晰，绿色PLAY与蓝色NORMAL难度按钮对比度高。02_active.png可见居中点击后画面周围漂浮着网球、骨头与毛绒玩具，右下角实时统计“boops: 2”。但在1280x720横屏桌面下，两侧留出大面积纯绿空白边栏，缺乏背景装饰适配。",
+    "gameplayAndFeel": "结合官方档案与标题页元素可知，游戏提供Easy/Normal/Hard三档步数难度与1,036道以Rufus日常生活为线索的关卡（前36关手工绘制+后续28天共1,000关循环），支持滑动或双点交换消除，标题页“Tap Rufus. Go on.”交互彩蛋极具亲和力，整体非常适合手机竖屏离线消遣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐sw.js离线缓存脚本或在注册前探测文件存在性，彻底消除404 Console Error；在engine.js中开启high_dpi支持并将DPR上限钳制在2，提升Retina屏渲染锐度。",
+      "为1280x720等宽屏桌面端增加居中手机边框或延伸草地/公园全景背景，替代当前略显单调的纯绿两侧填充。"
+    ],
+    "midTermP1": [
+      "通过透明DOM语义层或键盘快捷键映射暴露PLAY/难度/选关入口，改善桌面端键盘体验与无障碍可读性。",
+      "在前36关之外的1,000个程序化关卡中引入周期性主题机制轮换（如水坑障碍、飞盘特殊消除道具），缓解长线重复感。"
+    ],
+    "longTermP2": [
+      "在Rust层扩充Rufus互动养育小窝（消耗关卡通关星数解锁项圈、玩具与皮肤），放大IP情感羁绊。",
+      "增加每日统一随机种子挑战关与本地/社交分享战绩卡片，提升留存与口碑传播。"
+    ]
+  }
+}

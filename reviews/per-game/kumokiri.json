@@ -1,0 +1,56 @@
+{
+  "slug": "kumokiri",
+  "title": "KUMOKIRI",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Phaser",
+    "Rapier Physics",
+    "React",
+    "WebAssembly",
+    "WebGPU",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "受限于 Crayon 平台外壳与接口 400 报错，本地停留在黑屏 Logo 界面。",
+  "codeReview": {
+    "architecture": "该作品镜像自 Crayon 平台（`app.usecrayon.ai`），包体规模庞大（静态分析 421 个文件 / 约 23.46 MB；清单记录挽救 105 个文件）。目录与资源分析显示其包含了完整的 Crayon 编辑器与运行壳模块（如 `assets/index-BLmOuI_J.js`、`assets/assets-DkXGm9aX.js` 1.38 MB、`ChatTurn-CkBflgrW.js`、`CodeStreamWorkspace-E7P8wsCF.js`、`remoteBackend-yxwfbP3r.js`、`gameModules-Bt8ALZtu.js`），以及 `__origin__/assetlibrary/models/*.glb` 通用 3D 素材库，底层依赖 `Three.js (0.184.0)`、Rapier WASM、Phaser 与 React。",
+    "strengths": [
+      "底座框架具备较完备的浏览器运行防护：静态指标命中 `dtClamp`、`dprClamp`、`resize` 监听、`visibilityPause`、`disposeCount`（213 次）以及静音切换。",
+      "集成现代 Web 3D/物理技术栈（Three.js 0.184.0 + Rapier + glTF 资产管线），平台内建资源桥接与关卡覆盖加载机制。"
+    ],
+    "issues": [
+      "强依赖 Crayon 平台 API 导致本地无法拉起游戏：运行时发起的平台接口请求返回 HTTP 400（`Failed to load resource: status of 400`），使游戏模块无法从 `play/0cd7624e-...` 初始化。",
+      "壳重于核与潜在隐患：整个镜像包达 23.46 MB 且混杂大量编辑器/对话流代码；静态分析检测到 `fixedStep` 缺失、`pointerLock` 未配 `pointerlockerror` 处理、存在 `eval` 与 31 处 `innerHTML`。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 `playable_with_warnings`（61 FPS），但 `nonBlankPct` 仅为 0.25%、`pixelDiffPct` 为 0%，控制台存在资源加载 400 错误，实际并未进入任何可交互游戏循环。",
+    "visualAndHud": "实测截图 `01_initial.png` 与 `02_active.png` 完全一致，均为纯黑背景中央仅显示灰色的“crayon”平台品牌标志，无任何游戏场景、角色、血条或 HUD 元素渲染。",
+    "gameplayAndFeel": "由于 Crayon 壳在启动阶段即因接口 400 阻塞，云上石柱披风滑翔、居合斩杀云灵与三守护者 Boss 战等核心动作体验均未能在本地呈现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Crayon 平台导出独立的纯前端游戏构建产物，剥离对 `app.usecrayon.ai` 远程 API（导致 400 报错）与编辑器 UI 模块的运行时依赖。",
+      "补充 `pointerlockerror` 错误回调与引导提示，防止第一/三人称鼠标锁定失败时无响应。"
+    ],
+    "midTermP1": [
+      "为 Rapier 物理与披风滑翔/挥砍判定引入 `fixedStep` 固定步长更新，保证不同刷新率下的动作手感一致。",
+      "清理未使用的 `__origin__/assetlibrary/models/*.glb` 与 `ChatTurn` 等平台编辑器分片，将包体从 23 MB 大幅瘦身。"
+    ],
+    "longTermP2": [
+      "移除构建产物中的 `eval` 使用并重构 `innerHTML` 渲染逻辑为纯 React 状态驱动视图。",
+      "围绕“水墨武士一刀流”核心机制打造独立加载页、训练桩与多阶段守护者挑战模式。"
+    ]
+  }
+}

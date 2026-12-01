@@ -1,0 +1,55 @@
+{
+  "slug": "ballpoint",
+  "title": "Ballpoint",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender",
+    "Cycles",
+    "NumPy",
+    "SciPy",
+    "Pillow",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "硬核微距物理模拟的圆珠笔书写 Blender Cycles 源码，数学建模精细但无音频与网页运行时。",
+  "codeReview": {
+    "architecture": "本地共镜像 11 个文件（总计 70,781 字节、1,629 行源码），全部为离线 Python 与 Blender 4.5 LTS 脚本，无 index.html 或预设媒体预览。管线按严格依赖顺序拆分：tools/hand.py 使用向心 Catmull-Rom（catmull）生成“Fable 5.2”连笔中心线，并依据三分之二次幂律（v ~ curvature^-1/3）、最小急动度提笔弧线与 960 Hz 采样生成时间轨迹 assets/hand.npz；tools/paper.py 在 40.96 mm 无缝图块上以 5 微米/纹素精度铺设数十万根纤维素纸纤维并压光；tools/ink.py 逐纹素模拟钢珠接触纸峰转移油墨、30 微米压痕（DEPTH=30.0）与高速断墨条纹；tools/rig.py 通过四元数积分（quat_mul）求解笔尖钢珠真实滚动与跟拍对焦曲线；tools/build.py 组装 work/pen.blend；tools/render.py 调度 Cycles 渲染；tools/finish.py 对 16-bit PNG 执行暖白纸面色调、高光晕影（halation）、横向色差、暗角与传感器噪点后处理。",
+    "strengths": [
+      "微距物理细节考究至极：从书写动力学三分之二次幂律、5 µm 纸纤维起伏决定墨迹边缘破损，到钢珠四元数纯滚动积分与 16-bit 全流程无损色彩管理（finish.py 直接通过 ffmpeg 读取 rgb48le 避免 8-bit 量化带），工程严谨度极高。",
+      "代码结构精炼清晰：全项目仅 1,629 行却完整覆盖书写轨迹、纸张几何、墨水物理、摄影机运镜与电影级胶片级联调色，注释准确说明物理量纲（毫米/微米坐标系）。"
+    ],
+    "issues": [
+      "属于未构建离线工程（source_only_unbuilt），需安装 Blender 4.5 LTS、约 6 GB 磁盘空间及数小时 Cycles 光追渲染才能产出画面，仓库内甚至未附带示例静帧或成品视频，浏览器端完全无法运行。",
+      "尽管作品定位为“圆珠笔微距 ASMR”，但源码中完全没有任何声音合成或音频混音模块（hasAudioApi=false，无纸笔摩擦沙沙声生成脚本），与 ASMR 主题定位存在明显缺口。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 source_only_unbuilt，本地无前端页面与可执行构建产物，浏览器试玩 FPS=0、pixelDiffPct=0%、isBlank=true，无运行期截图。",
+    "visualAndHud": "无 playtest_screenshots 实测截图，仓库亦未包含 docs 预览图；程序本身面向 Blender Cycles 离线 1920×1080 序列帧渲染，不含任何网页 HUD 或界面。",
+    "gameplayAndFeel": "无交互式网页玩法体验；从源码参数设计来看，22 秒镜头由特写钢珠起步、平稳跟随书写轨迹并在落笔后 0.4 秒拉远俯瞰“Fable 5.2”全貌，同时焦点由笔尖顺滑过渡到字迹，镜头节奏颇具微距电影感，唯独缺失同期声效使 ASMR 沉浸感打了折扣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "基于 tools/hand.py 输出的 960 Hz 速度与笔压曲线（vel/press），用 Python/SciPy 补充程序化 ASMR 音效合成脚本（纸纤维摩擦高频噪声、落笔轻叩与提笔空切声），补全核心卖点。",
+      "在仓库中附带一段低码率预览 MP4 或关键帧联系表（及可选静态 HTML 展示页），方便无 Blender 环境的用户直接查看效果。"
+    ],
+    "midTermP1": [
+      "编写单命令流水线驱动脚本（自动串联 hand -> paper -> ink -> build -> render -> finish），并支持自定义任意文字或 SVG 路径输入替换硬编码的 STROKES。",
+      "增加低采样快速预览预设（如 480p / 16 spp），缩短开发者本地验证周期。"
+    ],
+    "longTermP2": [
+      "将 5 µm 纸张高度场与笔迹贴图导入 WebGL2 / Three.js 实时微距着色器管线，实现网页端实时可交互写字与灯光角度调节。"
+    ]
+  }
+}

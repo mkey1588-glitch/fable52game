@@ -1,0 +1,111 @@
+=== CODE DIGEST: silicon-seduction ===
+Files: 3 | Total Bytes: 739859 (722.5 KB) | Lines: 4542 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=70, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (8.6KB), assets/prototype-DGFD1cv9.js (692.1KB), assets/prototype-vPHl7oH0.css (21.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4528 readable lines]
+--- [index.html] (108 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+5:   <meta name="theme-color" content="#07090a"><meta name="description" content="Four secrets. One flight home. A satirical browser stealth game.">
+6:   <title>Silicon Seduction</title>
+7:   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0907'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia' font-style='italic' font-size='34' fill='%23e2c48a'%3ESi%3C/text%3E%3C/svg%3E">
+8:   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+9:   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap">
+10:   <script type="module" crossorigin src="../assets/prototype-DGFD1cv9.js"></script>
+11:   <link rel="stylesheet" crossorigin href="../assets/prototype-vPHl7oH0.css">
+12: </head>
+13: <body>
+14:   <main class="game-shell">
+15:     <canvas id="world" aria-label="Overhead stealth game. Drag to move the CEO; on a keyboard use W A S D or the arrow keys."></canvas>
+16:     <div class="vignette" aria-hidden="true"></div>
+17:     <div class="flash" id="flash" aria-hidden="true"></div>
+18:     <div class="in-game" id="game-interface" hidden>
+19:       <header class="stage-header">
+20:         <div><span class="stage-number" id="stage-number">01 / 07</span><span id="stage-name">Expo floor</span></div>
+21:         <div class="header-buttons"><button class="icon-button" id="mute" aria-label="Mute sound">♪</button><button class="icon-button" id="pause" aria-label="Pause game">Ⅱ</button></div>
+22:       </header>
+23:       <section class="noir-bar" aria-label="Secrets, AI Index and score">
+24:         <div class="noir-secrets"><span class="hud-label">SECRETS</span><div class="noir-coins" id="secret-chips" aria-hidden="true"></div><span class="sr-only" id="secrets">4/4</span></div>
+25:         <div class="market">
+26:           <div class="market-head"><span class="hud-label">AI INDEX</span><b id="market-price">$4.20T</b><em id="market-change">+0.00%</em></div>
+27:           <canvas id="market-chart" width="360" height="90" aria-hidden="true"></canvas>
+28:           <div class="temptation-line"><span>TEMPTATION</span><div class="meter"><div id="temptation-fill"></div></div><span id="temptation-value">0%</span></div>
+29:         </div>
+30:         <div class="noir-score"><span class="hud-label">SCORE</span><b id="score">0</b><i id="chip-count">◆ 0/5</i></div>
+31:       </section>
+32:       <div class="mission"><span id="mission-text">Recover passport</span><strong id="mission-arrow">↖</strong></div>
+33:       <div id="edge-arrows" class="edge-arrows" aria-hidden="true"></div>
+34:       <div id="bubbles" class="bubbles" aria-live="polite"></div>
+35:       <div id="floaters" class="floaters" aria-hidden="true"></div>
+36:       <div id="objective-marker" class="objective-marker" hidden></div>
+37:       <div id="decoy-marker" class="decoy-marker" hidden></div>
+38:       <div id="boss-notice" class="boss-notice" hidden></div>
+39:       <div id="danger-feedback" class="danger-feedback" hidden></div>
+40:       <div id="room-title" class="room-title" aria-hidden="true"><span id="room-title-area"></span><b id="room-title-name"></b></div>
+41:       <div id="toast" class="toast" role="status"></div>
+42:       <button id="offer" class="offer-button" hidden><span class="offer-eyebrow" id="offer-eyebrow">APPROACH TO TRADE</span><span id="offer-text">Cloak <i>·</i> 1 secret</span><span class="offer-effect" id="offer-effect"></span></button>
+43:       <div id="escape" class="escape-offer" hidden>
+44:         <p class="escape-eyebrow">CAUGHT · ONE WAY OUT</p>
+45:         <button id="escape-pay" class="primary escape-pay"><span>Give up a secret<small id="escape-detail">Slip away</small></span><span>➚</span></button>
+46:         <button id="escape-decline" class="text-button">Let her win</button>
+47:       </div>
+48:       <div class="action-area">
+49:         <div class="gadget-dock" aria-label="Gadgets">
+50:           <button class="gadget evade" id="evade" title="Free breakaway. Flick quickly, press Space, or tap. Recovers in 4.6 seconds."><span class="cooldown" id="evade-cooldown"></span><span class="gadget-icon">➚</span><span class="gadget-name">Breakaway</span><span class="charge" id="evade-charge">FREE</span></button>
+51:           <button class="gadget" data-gadget="cloak" disabled><span class="gadget-icon">◇</span><span class="gadget-name">Cloak</span><span class="charge">0</span></button>
+52:           <button class="gadget" data-gadget="decoy" disabled><span class="gadget-icon">◎</span><span class="gadget-name">Decoy</span><span class="charge">0</span></button>
+53:           <button class="gadget" data-gadget="shield" disabled><span class="gadget-icon">⬡</span><span class="gadget-name">Shield</span><span class="charge">0</span></button>
+54:         </div>
+55:       </div>
+56:       <div class="drag-origin" id="drag-origin" hidden><span id="drag-stick"></span></div>
+57:     </div>
+58: 
+59:     <section class="screen intro-screen" id="intro">
+60:       <div class="intro-top"><span class="brand-mark">Si</span><span>A VERY EXPENSIVE ESCAPE</span><button class="icon-button intro-mute" id="intro-mute" aria-label="Mute sound">♪</button></div>
+61:       <div class="intro-copy">
+62:         <p class="eyebrow">FOUR SECRETS · SEVEN ROOMS · ONE FLIGHT HOME</p>
+63:         <h1>Silicon<br><em>Seduction</em></h1>
+64:         <div class="title-rule"></div>
+[Slice lines 1901..1966 of 4528 readable lines]
+1794: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1795: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1796: }
+1797: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1798: 	return ( viewZ + near ) / ( near - far );
+1799: }
+1800: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1801: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1802: 	
+1803: 		return depth * ( far - near ) - far;
+1804: 	#else
+1805: 		return depth * ( near - far ) - near;
+1806: 	#endif
+1807: }
+1808: float viewZToPerspectiveDepth( const in float viewZ, const in float near, const in float far ) {
+1809: 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
+1810: }
+1811: float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1812: 	
+1813: 	#ifdef USE_REVERSED_DEPTH_BUFFER
+1814: 		return ( near * far ) / ( ( near - far ) * depth - near );
+1815: 	#else
+1816: 		return ( near * far ) / ( ( far - near ) * depth - far );
+1817: 	#endif
+1818: }`,premultiplied_alpha_fragment:`#ifdef PREMULTIPLIED_ALPHA
+1819: 	gl_FragColor.rgb *= gl_FragColor.a;
+1820: #endif`,project_vertex:`vec4 mvPosition = vec4( transformed, 1.0 );
+1821: #ifdef USE_BATCHING
+1822: 	mvPosition = batchingMatrix * mvPosition;
+1823: #endif
+1824: #ifdef USE_INSTANCING
+1825: 	mvPosition = instanceMatrix * mvPosition;
+1826: #endif
+1827: mvPosition = modelViewMatrix * mvPosition;
+1828: gl_Position = projectionMatrix * mvPosition;`,dithering_fragment:`#ifdef DITHERING
+1829: 	gl_FragColor.rgb = dithering( gl_FragColor.rgb 
+... [digest truncated at 8.2 KB]

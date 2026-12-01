@@ -1,0 +1,45 @@
+{
+  "slug": "xiyou-x-a-journey-to-the-west-tower",
+  "title": "Xiyou X: a Journey to the West tower defense",
+  "categories": ["strategy"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Cannon.js", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "水墨西游美术极具卖相且规则分层清晰，但本地镜像缺失分包导致无法进战。",
+  "codeReview": {
+    "architecture": "工程共61个文件（约31.9 MB，44,451行），核心入口 index.html 体积高达 3.0 MB 并处于压缩内联状态（isMinified=true），同时辅以外部模块 js/tdline.js、js/tdline-rules.js、js/ult_climax.js、js/devil_kitty_logic.js 与大量水墨风格 WebP/PNG 角色及特效图集（assets/art/menu-v5/、battle-hd/、kuanggong-ground/）。其中 js/tdline-rules.js（291行）独立封装了天兵塔防数值、飞妖命中门（R.blockFlyer）、阵型与返还公式（R.refund），支持浏览器与 Node 单元测试共用。",
+    "strengths": [
+      "启动兜底与异常保护极为周全：index.html 顶部内建 XY_fail、XY_bar 与聊天软件内置浏览器 UA 检测，出现加载或脚本故障时给出清晰中文提示并保护玩家开局资源。",
+      "数值规则解耦良好：js/tdline-rules.js 将造价 R.BASE_COST、升阶倍率、对空过滤与波次飞妖配置集中收敛为纯函数规则模块，且项目具备完整的 dtClamp、dprClamp、visibilityPause 与触控/静音支持。"
+    ],
+    "issues": [
+      "静态镜像缺失 chunks/ 目录（manifest 记录 38 个资源非 200），点击进入关卡时请求 chunks/ui-2a9eaa702de4.js 及 ?retry=1 均返回 404（ERR_ABORTED），导致核心战斗界面无法加载。",
+      "index.html 内联打包体积过大（约3 MB）、外部依赖 cdn.jsdelivr.net 且静态扫描显示 disposeCount=0 与 7 处 innerHTML 注入，长期维护与二次打包成本较高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，菜单阶段运行流畅达 61 FPS，pixelDiffPct 为 90.48%，nonBlankPct 为 99.91%，无未捕获 pageErrors；但进入关卡阶段因 chunks/ui-2a9eaa702de4.js 404 而中断，无法实测局内塔防战斗。",
+    "visualAndHud": "01_initial.png 展现出极高质量的国风水墨视觉包装：师徒五人（沙悟净、孙悟空、唐僧、猪八戒、白龙马）立绘气势十足，朱红「开始取经 / 护送唐僧走到关口」主按钮与底部 9 位角色头像栏、本地存档统计排布醒目。02_active.png 则显示点击开局后触发的半透明宣纸风容错弹窗：「关卡素材载入失败，未消耗召唤或开局资源。已完成的部分会保留。」及「重新载入」「暂不进入」按钮，信息层级与反馈十分得体。",
+    "gameplayAndFeel": "从源码规则与菜单结构可见其包含八关卡、五难度、抽卡养成与角色大招等完整塔防框架，但受限于本地缺失战斗 UI chunk，实际布阵、技能释放与波次对抗手感目前无法在本地环境中完成验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 chunks/ 下的动态分包脚本（尤其是 ui-2a9eaa702de4.js 等关卡 UI 资源），并解除对外部 cdn.jsdelivr.net 的运行时依赖以实现离线可玩。",
+      "修复 manifest 中遗漏的其余非 200 艺术与音频资源引用，确保 8 个关卡全流程可进入。"
+    ],
+    "midTermP1": [
+      "将 3 MB 的单文件内联 index.html 拆分为标准 ES 模块与按需加载的资源清单，降低首屏解析阻塞。",
+      "排查 Canvas 离屏纹理与临时 DOM 节点生命周期（补齐纹理/音频资源清理与安全文本渲染，减少 innerHTML 使用）。"
+    ],
+    "longTermP2": [
+      "基于 js/tdline-rules.js 已有纯规则层构建自动化平衡性压测与关卡编辑器，打磨高难度波次节奏与多端横屏适配。"
+    ]
+  }
+}

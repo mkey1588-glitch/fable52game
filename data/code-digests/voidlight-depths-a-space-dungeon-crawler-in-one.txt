@@ -1,0 +1,10 @@
+=== CODE DIGEST: voidlight-depths-a-space-dungeon-crawler-in-one ===
+Files: 1 | Total Bytes: 164805 (160.9 KB) | Lines: 1 | Minified: true
+Engines: SVG
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (160.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..2 of 2 readable lines]
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: (async()=>{try{let t=document.getElementById('z').textContent,b=new Uint8Array(130472),a=0,k=0,j=0,i=0,c,d,s;for(;i<t.length;i+=2){c=t.charCodeAt(i)-35;d=t.charCodeAt(i+1)-35;a|=((c>24?c-1:c)*91+(d>24?d-1:d))<<k;k+=13;while(k>7){b[j++]=a;a>>=8;k-=8}}t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text();s=document.createElement('script');s.type='module';s.textContent=t;document.body.appendChild(s)}catch(e){t=document.getElementById('fatal');t.style.display='block';t.textContent='VOIDLIGHT DEPTHS needs a current browser.'}})()

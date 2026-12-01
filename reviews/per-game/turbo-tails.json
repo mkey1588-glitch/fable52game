@@ -1,0 +1,53 @@
+{
+  "slug": "turbo-tails",
+  "title": "Turbo Tails",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF / 3D Assets",
+    "Web Audio API",
+    "WebRTC"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "Three.js 卡丁车标杆：4 条精致赛道、漂移特技与 WebRTC 联机俱全。",
+  "codeReview": {
+    "architecture": "共 6 个文件（约 28.2 MB），除 music/ 下 5 首带精确 loopStart/loopEnd 循环点的 MP3 外，全部逻辑与资产均内联在 5395 行的 index.html（18.4 MB）中。虽因单行 Base64 资源块过大导致自动化静态摘要误判为空，实读源码确认其内置 Three.js r187（WebGLRenderer、EffectComposer、UnrealBloomPass、GLTFLoader、DRACOLoader）、window.ASSETS 内 58 组 Base64 GLB 模型（6 台角色赛车 kart_bunny/fox/frog/koala/panda/penguin_r13a 及飞艇、摩天轮、灯塔等）、Web Audio API 锯齿+方波双振荡器引擎合成器，以及基于 PeerJS（0.peerjs.com）与 RTCPeerConnection 的房间码多人联机。",
+    "strengths": [
+      "美术、音效与玩法体系一体化程度极高：自带 Coral Cove、Thunder Temple、Magma Peak、Sky Castle 4 条大地图与 Grand Prix 杯赛模式，支持金币提速、跳跃漂移充能、空中特技、道具箱、2D Canvas 小地图与实时名次榜。",
+      "工程细节考虑周全：内置 Math.min(window.devicePixelRatio||1, ...) 设备分级 DPR 夹逼、visibilitychange 监听、localStorage 关卡进度记录、完整的响应式触控虚拟摇杆/按钮与丰富的角色气泡反馈。"
+    ],
+    "issues": [
+      "单文件内联约 17 MB 的 window.ASSETS Base64 GLB 数据块，显著推高了首屏 HTML 下载与 JS 解析耗时，且完全无法复用浏览器的分文件 HTTP 强缓存。",
+      "多人模式强依赖第三方公共信令服务器 0.peerjs.com 与默认公共 STUN/TURN，国内网络或公共节点波动时容易建房失败；此外界面内嵌 YouTube 订阅引导弹窗（#sub）略打断游戏心流。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable，稳定跑满 60 FPS，pixelDiffPct 高达 99.58%、非空白率 100%，且全程 0 Console Error、0 Page Error、0 本地 404，开箱即用表现极佳。",
+    "visualAndHud": "01_initial.png 为简洁明快的深蓝渐变引擎调校进度条（TURBO TAILS / TUNING THE ENGINES）；02_active.png 展现出令人惊艳的卡通海岛全景——珊瑚湾赛道龙门架、海滨摩天轮、灯塔、高空飞艇与热气球、动态海面着色器以及分层粉绿植被色彩明快，前景的半透明深蓝“HOW TO WIN”规则卡排版清晰；activeTextSnippet 亦证实选角（Mimi THE KITTEN）、名次、时速与 3 圈 HUD 已正常渲染。",
+    "gameplayAndFeel": "围绕“吃金币提速 + 漂移/飞跃特技蓄涡轮 + Shift 喷射超车 + 道具对抗”的经典卡丁车循环构建，6 名动物车手具备差异化转向参数（steer/turn），配合程序化双振荡器引擎声浪与带循环点的分区 BGM，整体可玩性与产品完成度在同类网页作品中处于第一梯队。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 window.ASSETS 中的 58 个 Base64 GLB 拆分为按赛道/角色按需异步加载的独立二进制 .glb 文件（配合 DRACO 压缩与内容哈希缓存），把首屏 HTML 体积从 18 MB 降至 1 MB 以内。",
+      "降低或后置 YouTube 订阅导流弹窗（#sub）的触发频率，避免打断刚完成首局后的重开节奏。"
+    ],
+    "midTermP1": [
+      "自建或支持可配置的轻量 WebSocket/WebRTC 信令服务与备用 TURN 配置，提升房间码联机成功率并加入断线重连兜底。",
+      "为物理与 AI 车辆更新补上显式固定步长累加器，确保不同刷新率显示器（60Hz/120Hz）下漂移手感和圈速完全一致。"
+    ],
+    "longTermP2": [
+      "开放本地幽灵车计时挑战与赛后多圈分段数据面板，结合已有的 4 主题模块资产扩展社区自定义赛道生成器。"
+    ]
+  }
+}

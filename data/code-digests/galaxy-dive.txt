@@ -1,0 +1,83 @@
+=== CODE DIGEST: galaxy-dive ===
+Files: 1 | Total Bytes: 37222 (36.3 KB) | Lines: 369 | Minified: false
+Engines: Three.js (0.160.0), WebGL
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=1, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (36.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3:   function main() {
+6:     const DPR = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2, LOOK = { exposure: 1.0, bloom: 0.085, glow: 1.0, dust: 1.0,
+7:     const size = () => { const w = innerWidth * DPR, h = innerHeight * DPR, m = Math.min(1, 1920 / Math.max(w, h)) * quality; W = Math.ma
+12:       const R = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul
+13:       const G = () => { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); };
+14:       const h2 = (x, y) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177);
+15:       const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf 
+17:       const fbm = (x, y) => (0.5 * vn(x, y) + 0.25 * vn(x * 2.03 + 11.3, y * 2.03 + 4.1) + 0.125 * vn(x * 4.1 + 2.7, y * 4.1 + 9.9) + 0.
+18:       const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+21:       const WIND = 3.27, R0 = 0.05, ARM0 = [0, Math.PI, Math.PI * 0.5, Math.PI * 1.5];           // 17° pitch; two grand arms + two weak
+22:       const armA = (r, a) => ARM0[a] + WIND * Math.log(r / R0) + 0.5 * (fbm(Math.log(r) * 1.7 + a * 17.3, a * 3.1) - 0.5);
+23:       const armSig = (r) => 0.028 + 0.045 * r;
+24:       const gammaR = (h) => -h * Math.log(Math.max(1e-9, R() * R()));
+25:       const lum = (alpha, lmin, cap) => Math.min(cap, lmin * Math.pow(Math.max(1e-9, R()), -1 / alpha));
+26:       const TEMP = [[0, 1.0, 0.5, 0.28], [0.25, 1.0, 0.71, 0.46], [0.45, 1.0, 0.89, 0.72], [0.6, 1.0, 0.97, 0.93], [0.8, 0.76, 0.85, 1.0
+27:       const temp = (t) => { let i = 0; while (i < TEMP.length - 2 && t > TEMP[i + 1][0]) i++; const a = TEMP[i], b = TEMP[i + 1], k = Ma
+28:       class Buf { constructor(n, s) { this.a = new Float32Array(n * s); this.n = 0; this.s = s; }
+30:       const star = (buf, x, y, z, t, L) => { const c = temp(t); buf.push([x, y, z, c[0], c[1], c[2], L]); };
+31:       const sprite = (buf, x, y, z, r, g, b, e, size, aspect = 1) => buf.push([x, y, z, r, g, b, e, size, R() * TAU, aspect, R()]);
+35:       const hero = (x, y, z, t, L) => star(heroS, x, y, z, t, L);
+47:       const BAR = armA(0.11, 0);
+56:       const young = (x, z, sy) => { const L = lum(1.2, 0.04, 90), t = L > 35 ? (R() < 0.12 ? 0.04 : 0.86 + 0.14 * R()) : 0.56 + 0.44 * R
+94:       function spline(keys) {
+103:       const key = (vals, f = (v) => v) => spline(KT.map((t, i) => [t, f(vals[i])]));
+108:       const camPos = (t) => { const rho = Math.exp(kRho(t)), ph = kPhi(t); return [rho * Math.cos(ph), Math.exp(kY(t)), rho * Math.sin(
+126:       const ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFac
+127:       const MUL = { ...ADD, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor };
+132:         const vp = (x, y, p, s) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf)
+147:       function points(buf, order, inf, parent = scene) {
+158:       const spFS = (body) => `uniform sampler2D uNoise; uniform float uGain, uWisp; varying vec2 vUv; varying vec4 vCol; varying float 
+161:       function sprites(buf, order, fs, gain, wisp, blend, near, parent = scene) {
+168:       const GLOW = "gl_FragColor = vec4(vCol.rgb * vCol.a * g * vFade * uGain, 1.0);", DUST = "gl_FragColor = vec4(exp(-vCol.a * g * vF
+195:       const RT = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.Li
+199:       const QVS = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+200:       const pass = (fs, uniforms, extra = {}) => new THREE.ShaderMaterial({ vertexShader: QVS, fragmentShader: fs, uniforms, depthTest:
+215:       const blit = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qscene, qcam); };
+223:     function resize() {
+233:     const HOME = () => ({ az: -0.5, el: 0.55, ld: Math.log(2.6 * Math.max(1, 0.95 / (innerWidth / innerHeight))), tx: 0, tz: 0 });
+238:     const touched = () => { lastInput = performance.now(); hint.classList.add("off"); };
+239:     const goHome = () => { goal = HOME(); diving = false; };
+242:     function flyTo(x, y) {                             // where the pointer's ray meets the plane of the disk
+256:     const release = (e) => {
+268:     function frame(now) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 310 readable lines]
+--- [index.html <script #1>] (309 lines, skipped 0 minified lines) ---
+1: 
+2:   const $ = (id) => document.getElementById(id);
+3:   function main() {
+4:     // internal render size: the window in device pixels (≤ 1920 on the long side), times an adaptive quality factor
+5:     let W, H, quality = 1;
+6:     const DPR = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2, LOOK = { exposure: 1.0, bloom: 0.085, glow: 1.0, dust: 1.0, hii: 1.0, psf: 0.85 };
+7:     const size = () => { const w = innerWidth * DPR, h = innerHeight * DPR, m = Math.min(1, 1920 / Math.max(w, h)) * quality; W = Math.max(320, Math.round(w * m)); H = Math.max(240, Math.round(h * m)); };
+8:     size();
+9: 
+10:       // ---------- deterministic randomness + noise ----------
+11:       let seed = 20261109;
+12:       const R = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+13:       const G = () => { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); };
+14:       const h2 = (x, y) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+15:       const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+16:         const a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+17:       const fbm = (x, y) => (0.5 * vn(x, y) + 0.25 * vn(x * 2.03 + 11.3, y * 2.03 + 4.1) + 0.125 * vn(x * 4.1 + 2.7, y * 4.1 + 9.9) + 0.0625 * vn(x * 8.3 + 5.5, y * 8.3 + 1.2)) / 0.9375;
+18:       const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+19: 
+20:       // ---------- the galaxy model (disk in the XZ plane, visible radius ≈ 1) ----------
+21:       const WIND = 3.27, R0 = 0.05, ARM0 = [0, Math.PI, Math.PI * 0.5, Math.PI * 1.5];           // 17° pitch; two grand arms + two weak ones
+22:       const armA = (r, a) => ARM0[a] + WIND * Math.log(r / R0) + 0.5 * (fbm(Math.log(r) * 1.7 + a * 17.3, a * 3.1) - 0.5);
+23:       const armSig = (r) => 0.028 + 0.045 * r;
+24:       const gammaR = (h) => -h * Math.log(Math.max(1e-9, R() * R()));
+25:       const lum = (alpha, lmin, cap) => Math.min(cap, lmin * Math.pow(Math.max(1e-9, R()), -1 / alpha));
+26:       const TEMP = [[0, 1.0, 0.5, 0.28], [0.25, 1.0, 0.71, 0.46], [0.45, 1.0, 0.89, 0.72], [0.6, 1.0, 0.97, 0.93], [0.8, 0.76, 0.85, 1.0], [1, 0.56, 0.69, 1.0]];
+27:       const temp = (t) => { let i = 0; while (i < TEMP.length - 2 && t > TEMP[i + 1][0]) i++; const a = TEMP[i], b = TEMP[i + 1], k = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k]; };
+28:       class Buf { constructo
+... [digest truncated at 8.2 KB]

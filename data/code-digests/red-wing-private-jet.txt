@@ -1,0 +1,121 @@
+=== CODE DIGEST: red-wing-private-jet ===
+Files: 43 | Total Bytes: 10218082 (9978.6 KB) | Lines: 11436 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=28, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=28, eval=false
+File Tree (top 25): index.html (556.3KB), assets/rw-ao-uv.bin (913.5KB), assets/rw-cabin.bin (2291.1KB), assets/rw-concrete.jpg (140.2KB), assets/rw-deck.jpg (102.8KB), assets/rw-leather.jpg (145.3KB), assets/rw-lm.jpg (819.8KB), assets/rw-map.jpg (459.7KB), assets/rw-sky.jpg (121.0KB), assets/rw-skystrip.jpg (186.8KB), assets/rw-walnut.jpg (137.6KB), components/flight-plan.html (69.3KB), globe-redwing.html (63.8KB), img/av-1.jpg (90.3KB), img/av-2.jpg (116.6KB), img/av-3.jpg (80.8KB), img/av-4.jpg (123.2KB), img/clouds.jpg (172.2KB), img/ob-alps.jpg (374.7KB), img/ob-coffee.jpg (312.9KB), img/ob-divan.jpg (392.3KB), img/ob-lunch.jpg (259.0KB), img/ob-shower.jpg (253.2KB), img/ob-suite.jpg (374.3KB), img/ob-work.jpg (271.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6:   const fit = () => { wrap.style.scale = Math.min(1, (innerWidth - 32) / W); };
+16:   const pt = ([a, b]) => a.toFixed(1) + 'px ' + b.toFixed(1) + 'px';
+19:   const pre = () => { if (window.__rwPreStop) return;
+32:     const open = () => { loader.classList.add('split'); start(); setTimeout(() => loader.classList.add('gone'), 1000); };
+13: const SHOT = QS.has('shot');
+16: const LAND = true;
+17: const SCROLL = false;
+20: const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+21: const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+22: const lerp = (a, b, t) => a + (b - a) * t;
+23: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+24: const DEG = Math.PI / 180;
+29: const XRAY_OFF = -17.5;
+31: const SYS = {
+41: const cabinU = { value: 1 }, cabinFillU = { value: 0 };
+44: const U = {
+51: function grid(nu, nv, fn, { wrapV = false, wrapU = false, flip = false } = {}) {
+67:   const weld = (a, b) => {
+76: function cap(pts, dir) {
+93: function lathe(profile, seg = 64, { smooth = true, flip = false } = {}) {
+99: function tube(pts, r = 0.03, seg = 0, rad = 6) {
+107: const NOISE = /* glsl */`
+113: const JET_VERT = /* glsl */`
+125: const JET_FRAG_HEAD = /* glsl */`
+131: function jetShader(frag, uniforms = {}, opts = {}) {
+139: function ghost(sys, { base = 0.16, rimK = 1.1, col = null, u = null } = {}) {
+147: function flow(sys, len, { speed = 1.2, gap = 1.6, k = 1 } = {}) {
+157: function solidGhost(sys, hex, alpha = 0.52) {
+172: function lineMat(sys, k = 0.8, hex = null) {
+177: function glassMat(front, gu = 40, gv = 24) {
+204: const SKIN_KEYS = new Map();
+206: const TRI_GLSL = /* glsl */`
+211: const BUMP_GLSL = /* glsl */`
+218: function skin({ color = 0xf3f2ee, rough = 0.3, metal = 0, cc = 1, ccr = 0.05, liv = '', map = null, side = THREE.FrontSide, cut = true,
+242: const ASSET = {
+257: const CABIN = {
+266: const AIRFRAME_AO = {
+280: const NAVY = 'vec3(0.012,0.022,0.05)', GOLD = 'vec3(0.80,0.58,0.27)';
+281: const MAG = 'vec3(0.56,0.008,0.022)', VIO = 'vec3(0.075,0.006,0.010)';   // livery: hot magenta wave with a violet underside
+282: const addSkin = (parent, geo, mat, gu, gv, name) => {
+286: const solid = (parent, geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; if (name) m.name
+289: function fus(x) {
+307: function fuselageTexture() {
+311:   const Vy = (y, port) => { const phi = Math.acos(clamp(-y / RF, -1, 1)) / (2 * Math.PI); return (1 - (port ? 1 - phi : phi)) * H; };
+314:   const seam = (x, y0 = 0, y1 = H) => { g.beginPath(); g.moveTo(X(x), y0); g.lineTo(X(x), y1); g.stroke(); };
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4068 readable lines]
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: window.JETLI_LAND=1;document.documentElement.classList.add('is-loading')
+--- [index.html <script #3>] (43 lines, skipped 0 minified lines) ---
+1: 
+2: (() => {
+3:   const wrap = document.getElementById('tp-wrap'), loader = document.getElementById('loader');
+4:   if (!wrap) return;
+5:   const W = 600, H = 228, P = 452;
+6:   const fit = () => { wrap.style.scale = Math.min(1, (innerWidth - 32) / W); };
+7:   fit(); addEventListener('resize', fit);
+8:   // the count drives the perforation; both faces show the same number
+9:   const cnt = document.getElementById('loader-count'), twin = wrap.querySelector('.tp-b .tp-count');
+10:   new MutationObserver(() => { const v = +cnt.textContent || 0; twin.textContent = v; wrap.style.setProperty('--p', v / 100); })
+11:     .observe(cnt, { childList: true, characterData: true, subtree: true });
+12:   // one jagged edge shared by both halves, so they fit
+13:   const edge = []; let x = 0;
+14:   for (let y = 0; y <= H; y += 5 + Math.random() * 4) { x = Math.max(-4, Math.min(4, x + (Math.random() - .5) * 5)); edge.push([P + x, y]); }
+15:   edge.push([P + x, H]);
+16:   const pt = ([a, b]) => a.toFixed(1) + 'px ' + b.toFixed(1) + 'px';
+17:   const left = ['0 0', ...edge.map(pt), '0 ' + H + 'px'], right = [...edge.map(pt), W + 'px ' + H + 'px', W + 'px 0'];
+18:   const t0 = performance.now();
+19:   const pre = () => { if (window.__rwPreStop) return;
+20:     const v = Math.floor(90 * (1 - Math.exp(-(performance.now() - t0) / 800)));
+21:     if (String(v) !== cnt.textContent) cnt.textContent = v; window.__rwPre = v; requestAnimationFrame(pre); };
+22:   requestAnimationFrame(pre);
+23:   let done = false;
+24:   // ?nointro (and anything else that calls start() directly): no tear, just go
+25:   new MutationObserver(() => { if (!done && loader.classList.contains('out') && !loader.classList.contains('gone')) loader.classList.add('gone'); })
+26:     .observe(loader, { attributes: true, attributeFilter: ['class'] });
+27:   setTimeout(() => { if (window.__app && window.__app.ready) return;
+28:     loader.classList.add('out', 'gone'); document.documentElement.classList.remove('is-loading'); document.body.classList.add('ready'); }, 8000);
+29:   window.__rwTear = (start) => {
+30:     if (done) return; done = true;
+31:     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+32:     const open = () => { loader.classList.add('split'); start(); setTimeout(() => loader.classList.add('gone'), 1000); };
+33:     if (reduce) { loader.classList.add('gone'); start(); return; }
+34:     setTimeout(() => wrap.classList.add('tug'), 60);                // a beat on 100, then the pull
+35:     setTimeout(() => {
+36:       wrap.querySelector('.tp-a .tp-face').style.clipPath = 'polygon(' + left.join(',') + ')';
+37:       wrap.querySelector('.tp-b .tp-face').style.clipPath = 'polygon(' + right.join(',') + ')';
+38:       wrap.classList.add('torn');
+39:       requestAnimationFrame(() => requestAnimationFrame(() => { wrap.classList.add('fly'); setTimeout(open, 60); }));
+40:     }, 230);
+41:   };
+42: })();
+43: 
+--- [index.html <script #4>] (3509 lines, skipped 1 minified lines) ---
+1: 
+2: import * as THREE from 'three';
+3: import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+4: import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+5: import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+6: import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+7: import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+8: import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+9: import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+10: 
+11: /* ───────────────────────── basics ───────────────────────── */
+12: const QS = new URLSearchParams(location.search);
+13: const SHOT = QS.has('shot');
+14: if (QS.has('noui')) document.body.classList.add('noui');
+15: // scroll film: no interface; the page scroll drives the tour (scroll.html, or ?scroll on index.html)
+16: const LAND = true;
+17: const SCROLL = false;
+18: let EXPLORE = false && (!!window.JETLI_EXPLORE || QS.has('explore')); if (EXPLORE) document.documentEleme
+... [digest truncated at 8.2 KB]

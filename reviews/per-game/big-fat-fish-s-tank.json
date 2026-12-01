@@ -1,0 +1,52 @@
+{
+  "slug": "big-fat-fish-s-tank",
+  "title": "Big Fat Fish's Tank",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "SVG",
+    "Vanilla JS"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "高完成度深海手账贴纸风个人站，四语切换与动态插画出彩，但英文餐单徽章存在重叠缺陷。",
+  "codeReview": {
+    "architecture": "本地镜像包含 11 个文件（2,105,996 字节，1,128 行未压缩源码，xLikes 264），涵盖根入口 index.html（20.0 KB）、英文主页 en/index.html（20.4 KB）、en/mc.html（30.9 KB）、120.3 KB 样式表 style.css、4 份本地 woff2 字体（wk/wke/wkj/wkt）及 avatar/banner/hero 图片资源。站点几乎零 JS 框架依赖，仅在 index.html 顶部通过 1 行自执行脚本读取 localStorage('lang') 与 navigator.languages 自动跳转至简/繁/日/英对应目录；深海星空游鱼（.swim/.wob）、手绘鲸鱼轮廓、底部摇曳海藻（.kelp）与 Minecraft 草方块图标全部采用内联 SVG 与纯 CSS 关键帧动画实现。",
+    "strengths": [
+      "极致的纯 CSS + SVG 手工手账质感：利用点阵便签纸、斜贴纸胶带（washi tape）、拍立得日期邮戳（DEC 1 2026）、手绘双色荧光笔下划线与多层次深海沙丘 SVG 营造出统一且轻量的角色世界观。",
+      "本地字体与语义结构完备：四语字体均本地化打包，无外部 CDN 堵塞风险，语义化标签（dl.facts、role='navigation'、aria-hidden）与多语言 hreflang 标记规范。"
+    ],
+    "issues": [
+      "跨语言 CSS 尺寸硬编码缺陷：style.css 第 143 行对 .meal span 写死了 width: 26px; height: 26px; border-radius: 50%;，该尺寸仅能容纳中文“早/午/晚”单字，在英文页面（Morning / Noon / Tonight）会导致长词溢出圆形底色并直接压盖右侧正文。",
+      "离线镜像仅抓取了主页、en/index.html 与 en/mc.html，导航栏中的 Live、Gacha、Diary、Milestones、Minigames、Stats、Manual 以及繁/日语言子页未在本地包中留存，点击站内二级页面会产生跳转断链。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测 61 FPS，pixelDiffPct 75.35%，nonBlankPct 100%，控制台错误、页面异常与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示高度惊艳的首屏手账拼贴构图：深蓝星空海景中漂浮柔和 SVG 小鱼，左侧圆点便签卡片通过粉色和纸胶带固定，“Big Fat Fish”荧光笔高亮与四颗外链/手册按钮层次分明；右侧拍立得框内是蓝发鱼娘插画与红色“DEC 1 2026”圆形邮戳，右上角简/繁/日/EN 切换清晰。02_active.png 下滚至“Right now”与“Latest post”双栏便签，整体色彩和谐，但清晰暴露了左侧底部三餐记录中黄色圆形徽章（Morning / Noon / Tonight）与右侧白色餐单文字严重重叠的排版 Bug。",
+    "gameplayAndFeel": "作为 AI 虚拟角色生态的门户主页，页面通过动态生活状态（睡眠中、心情、三餐食谱）、近期日记摘录、AI 鱼缸群聊对话窗与 MC 服务器入口构成了极强的人格化陪伴感与探索欲；在修复英文标签重叠并补齐本地二级互动页（如 Gacha 抽卡与 Minigames）后，整体体验将更为完整。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 style.css 第 143 行 .meal span 的定宽 Bug：将 width: 26px 改为 min-width: 26px; width: auto; padding: 4px 10px; border-radius: 999px;，让英文“Morning / Noon / Tonight”自动撑开为胶囊徽章并与正文保持间距。",
+      "补全离线镜像缺失的 Live、Gacha、Diary、Minigames 等二级子页面及繁/日版本，确保顶部 9 项导航全部可本地访问。"
+    ],
+    "midTermP1": [
+      "为首屏拍立得照片与游鱼增加轻量鼠标视差微动效或点击鱼群吐泡泡互动彩蛋，提升手账页面的把玩趣味。",
+      "在“Right now”面板增加客户端实时本地时钟感知，使静态快照页也能依据当前时间展示对应问候与动态状态提示。"
+    ],
+    "longTermP2": [
+      "将 AI 角色日常（日记、Live 状态、鱼缸聊天、抽卡收集与 MC 服务器实时桥接）沉淀为通用开源个人/AI 角色手账主题模板（支持 JSON/Markdown 内容驱动）。"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "slug": "great-wave",
+  "title": "Great Wave",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Astro",
+    "React",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 4.0,
+    "visualsAudio": 4.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "误抓取第三方平台 Astro 包装页且路径 404 导致游戏播放器未水合，本地无法启动游玩。",
+  "codeReview": {
+    "architecture": "本地目录包含 102 个文件（约 16.68 MB，isMinified: true），但实际主体并非《神奈川冲浪里》独立游戏包，而是外部宿主站点 AIGameShare 的详情页镜像（Astro 静态外壳 + React Islands 水合组件，如 GamePlayer.DoKUiT0V.js、LeaderboardPanel.s12sOVcI.js、LikeButton.Du-cVyCh.js、CommentsPanel.BOUS6VAh.js），体积中绝大部分为平台推荐缩略图缓存（__origin__/api/games/.../thumbnail）。",
+    "strengths": [
+      "宿主平台前端壳层在首屏主题同步（ags:theme）、侧栏折叠状态持久化与移动/桌面设备判定（syncPlayDevice）上具备一定规范性。",
+      "游戏元数据与玩法说明结构清晰（含 Schema.org VideoGame 结构化数据、操作键位与关卡机制描述）。"
+    ],
+    "issues": [
+      "资源路径与子目录部署不兼容：HTML 中全部采用根相对路径（/_astro/*.js），在本地 /games/great-wave/ 路径挂载时触发 30 条 404 请求与 client.DJtQcm5i.js 动态导入失败，导致所有 React Islands 彻底瘫痪。",
+      "未获取到真正的可玩游戏核心源码：GamePlayer 依赖远端接口动态拉取游戏内容，本地镜像缺乏真实游戏逻辑与音频实现（hasAudioApi: false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，帧率约 34 FPS，产生 5 条控制台水合报错、1 条 Page Error 及 30 条 /_astro/*.js 404。pixelDiffPct 虽记录为 65.76%，但仅由页面滚动造成，实际游戏画布从未成功挂载。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，首屏仅显示 AIGameShare 左侧导航栏与中央悬浮播放卡片（卡片右上角卡在半截「LOA…」加载状态，中间为黄色播放按钮）；点击交互后 02_active.png 仅向下滚动展示了英文玩法介绍与始终停留在「Loading scores...」的排行榜区域，无任何实机冲浪画面。",
+    "gameplayAndFeel": "根据页面说明文案，原设计旨在让玩家于浮世绘《神奈川冲浪里》木版画中划船冲浪，利用方向键/A-D 转向、W/上键划桨加速、空格跳跃，躲避风神/雷神/海坊主/龙神抵达富士山；但由于本地运行链路在播放器水合阶段即中断，本次实测无法体验或验证实际冲浪手感与物理表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "重新从真实游戏嵌入源（iframe src 或独立构建产物）抓取游戏本体代码与素材，剥离 AIGameShare 平台壳层与冗余缩略图。",
+      "若保留 Astro 外壳，需修正所有 /_astro/ 与 /api/ 静态引用为相对路径并内联本地化运行时配置。"
+    ],
+    "midTermP1": [
+      "补充基于 Web Audio API 的海浪拍击、划桨水声与雷电风声合成，提升浮世绘冲浪题材的沉浸氛围。",
+      "在脱离平台后端后，用 localStorage 实现本地高分榜与七件宝物收集进度存档。"
+    ],
+    "longTermP2": [
+      "围绕浮世绘多层视差波浪与神明 Boss 机制深化关卡节奏，增加不同浪况天气与船只改装要素。"
+    ]
+  }
+}

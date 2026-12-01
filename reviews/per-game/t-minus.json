@@ -1,0 +1,55 @@
+{
+  "slug": "t-minus",
+  "title": "T-Minus",
+  "categories": [
+    "策略",
+    "多人合作"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "WebRTC",
+    "WebSocket",
+    "Web Audio API",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 7.0,
+    "codeQuality": 6.5,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "四人航天任务协作架构完整且 UI 质感突出，但缺失本地音频与部分立绘资产。",
+  "codeReview": {
+    "architecture": "应用由 16 个文件构成，总计 2,380,713 字节（约 2.32 MB）、131 行（Vite 构建产物，已压缩混淆）。代码按 4 个玩家工位进行了路由/代码分割（assets/Station-3JdTv02O.js、Station-B-BWN-ke.js、Station-DbRe4BEO.js、Station-DjK7PXIk.js 与 FacilityArt-D6esZpfz.js），主包 assets/index-CdkMn2aD.js（546.4 KB）集成 WebRTC SDP/ICE 候选解析与 WebSocket 信令支持，实现免注册房间码联机；另含自托管字体集与主视觉图 title-earth-HXz_59q4.webp，支持单人 localStorage 存档、Web Audio 音量控制与静音切换。",
+    "strengths": [
+      "工位模块化与联机机制构思清晰：将任务规划、硬件采购、科研推进与公关传播四大职能拆分为独立懒加载 Station 分块，并依托浏览器原生 WebRTC 实现无需账号的 1–4 人弹性协作（支持少人补位与单人游玩）。",
+      "基础界面生命周期处理规范：具备 resize 适配、visibilitychange 暂停、触控交互支持以及加载失败时的平滑降级提示（音乐加载失败时界面仍可流畅操作而不崩溃）。"
+    ],
+    "issues": [
+      "静态资源路径与资产完整度严重受损：本地试玩共触发 7 个 /audio/*.mp3 404（confirmation、attention、completion、setback、launch、music、achievement）；且构建清单显示 19 个静态引用失效，包括 15 张角色立绘（duarte.webp、feld.webp 等返回 404/503）以及 /assets/assets/Station-*.js 的重复前缀动态路径错误。",
+      "root 绝对路径强耦合：index.html 采用 /fonts/fonts.css 与 /assets/... 根路径引用，且静态检查提示缺失 dtClamp 与 DPR 钳位，子目录部署与非标准环境移植成本偏高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable_with_warnings，无头浏览器运行帧率达 63 FPS，页面由 DOM 与 7 个 SVG 矢量图标构成（canvasCount 为 0），nonBlankPct 为 50.81%。点击「New game」进入任务挑选页面后像素变化率 pixelDiffPct 达 68.88%，无 Page Error，但 Console 报错 1 次（源于 7 个 /audio/*.mp3 的本地 404 请求）。",
+    "visualAndHud": "01_initial.png 展现出极富 NASA 航天控制中心氛围的高级感界面：深空黑底配合高精度地球轨道卫星插画（顶部诚实标注 AI-GENERATED IMAGE），左侧「New game / Join game」按钮高对比易点，底部横向清晰排布四大工位图标与实时 Effects/Music 滑块；02_active.png 进入「Your next mission.」选关页，三档难度目的地卡片（气象卫星、月球冰钻着陆器、火星轨道器+着陆器）与代号输入框排版严谨，仅右下角出现「Music could not load. Reload to retry.」黄色警示。",
+    "gameplayAndFeel": "主流程丝滑，单人与多人开局入口直白明确，四大工位分工与递进式任务目标让 NASA Space Apps 主题拥有很强的策略协同感。受制于本地镜像缺失音频文件与 /assets/assets/ 双重前缀导致部分工位静态子块和角色头像拉取失败，实际深层工位协作与音效氛围打了折扣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 Vite 构建配置的 base 路径与动态导入路径，消除 /assets/assets/ 重复前缀引用，并将缺失的 7 个 /audio/*.mp3 音效音乐与全部角色 .webp 立绘补齐打包进发布产物。",
+      "为缺失的音频或立绘资源增加静默降级策略（例如立绘加载失败显示矢量徽章占位、音频自动切至 Web Audio 基础提示音），去除底部「Reload to retry」异常提示。"
+    ],
+    "midTermP1": [
+      "补全 WebGL/Canvas 动效循环中的 dtClamp 与 DPR 上限控制，同时优化单人模式下同时操作四个工位的快捷切换栏与跨工位待办提醒。",
+      "针对多端联机场景增加 WebRTC 连接状态诊断面板与本地模拟多工位测试入口，方便玩家离线体验完整协作流程。"
+    ],
+    "longTermP2": [
+      "引入可配置 TURN 中继降级通道提升复杂校园网/企业网下的 P2P 联机成功率，并开放自定义任务载荷、预算与发射窗口剧本编辑器。"
+    ]
+  }
+}

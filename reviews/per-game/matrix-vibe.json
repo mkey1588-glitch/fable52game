@@ -1,0 +1,53 @@
+{
+  "slug": "matrix-vibe",
+  "title": "Matrix Vibe",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "以全程序化雨夜矩阵都市、体积云与 6-DOF 音爆飞行为亮点的赛博漫游佳作，仅片头加载渐显节奏偏慢。",
+  "codeReview": {
+    "architecture": "项目共 8 个文件、总计 763,583 字节（约 745.7 KB），采用 Vite 构建拆分为主循环 `assets/index-DtLqnizS.js`（12.8 KB）、导览与着色器模块 `assets/tours-BZ38cLVI.js`（59.6 KB）、Three.js 与界面运行时 `assets/ui-CG_CU-7t.js`（558.1 KB）及 `sky/galaxy.jpg`、`sky/moon.jpg`、`sky/stars.bin` 等天空资产。核心入口程序化生成 64x64x64 3D 体积噪声纹理 `uNoise3` 与 256x256 云层覆盖纹理 `uCover`，通过 `be()` 驱动 6-DOF 飞行物理、碰撞震动 `q.shake` 与横滚倾角，并在 `De()` 中集成动态分辨率降档（FPS < 48 时逐步将 `i.quality` 下调至最低 0.55）。`tours-BZ38cLVI.js` 实现了 `Ne.film`、`Pe.city`、`Pe.train`、`Pe.wave`、`Pe.sky`、`Fe.loop` 等 6 条导览路线，并内置 SDF 人物光线步进（`person(vec3 p)`）与片假名矩阵代码雨 Canvas 叠层。",
+    "strengths": [
+      "程序化渲染与大气层次极丰富：结合高空 3D 噪声云层 `ye()`、暴雨/闪电光照 `uFlashPos`/`uFlashDir`、玻璃/湿地面镜面反射及色差故障后处理，无大型外部模型仍具电影感。",
+      "飞行手感与交互反馈完整：支持指针锁定（`requestPointerLock`）+ WASD/QE/Shift 加速 + 子弹时间（`KeyF`）+ 超过马赫 0.92 触发音爆，且同时提供触屏虚拟摇杆（`stick`/`knob`）与移动端快捷按钮。"
+    ],
+    "issues": [
+      "构建产物为压缩混淆包（`isMinified: true`），缺乏源码映射不利于二次维护；且未注册 `pointerlockerror` 监听，仅在 `requestPointerLock().catch(() => {})` 中静默吞掉权限失败。",
+      "未实现 `[1]`–`[6]` 状态开关（雨、车流、故障、代码密度、音效、音乐）的 `localStorage` 持久化；静态分析未检出显式 `resize` 标记与独立 `dt` 保护封装，且片头打字机演出耗时约 4.5 秒，导致首屏进入真实 3D 场景较慢。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，初始帧率 61 FPS，激活并进入 `CINEMATIC` 漫游后帧率维持在 50 FPS，像素变化率 `pixelDiffPct` 达 66.97%，`consoleErrors`、`pageErrors` 与 `local404s` 均为 0。初始画面 `nonBlankPct` 仅 2.53%，反映出片头打字遮罩占用较长时间。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 可见：初始帧为纯黑终端屏幕中央闪烁绿色荧光字样 `Wake up now█`；进入活跃帧后绿色等距网格地面、线框建筑骨架与雨夜雾气逐步展开，左上角 `FPS 50 / SEED CDD5E7DC / MACH 0.00 / CINEMATIC`、右上角 6 枚方框快捷键开关（`[1] RAIN ON` 至 `[6] MUSIC ON`）及底部半透明操作提示栏排版克制清晰，具有极强的黑客帝国终端美学辨识度，但淡出中的 `Wake up now...` 在 `02_active.png` 中仍略遮挡画面中心视野。",
+    "gameplayAndFeel": "定位为高氛围 3D 自由飞行与电影化巡游场景。`Space` 弹射、`Shift` 冲刺加速、`F` 子弹时间慢放、闪电雷鸣配合 `C` 电影运镜与 `R` 切换随机种子，带来了爽快的超音速穿梭与黑客氛围体验；但缺乏可探索地标目标、任务指引或可交互室内节点触发入口，游玩循环以视听漫游为主。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "加快首屏打字机开场节奏或允许任意按键/点击立即跳过 `intro` 遮罩，避免前 3–4 秒黑屏影响第一印象与留存。",
+      "补充 `document.addEventListener('pointerlockerror', ...)` 提示反馈与 `localStorage` 记忆 `[1]`–`[6]` 视听开关偏好，并优化城市区块预生成以缓解过渡帧从 61 FPS 掉至 50 FPS 的抖动。"
+    ],
+    "midTermP1": [
+      "将 `tours-BZ38cLVI.js` 中隐藏的 `train`、`loop`（走廊与楼梯间 SDF 人物）等电影片段接入可见 UI 导览菜单，而不仅依赖 `?tour=` URL 参数触发。",
+      "增加地标信标导航（如高塔闪电引雷点、地铁站入口）与隐藏“红蓝药丸/母体故障”收集挑战，为自由飞行提供轻量探索目标。"
+    ],
+    "longTermP2": [
+      "开放开源未混淆构建流水线与 Seed 分享短链功能，支持玩家自定义色调主题（经典绿/金黄/赛博洋红）与相机录制导出。",
+      "扩展为多人同屏异步飞行幽灵轨迹或低延迟 WebRTC 编队巡游模式，强化社区共创与社交传播。"
+    ]
+  }
+}

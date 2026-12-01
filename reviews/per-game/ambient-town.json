@@ -1,0 +1,52 @@
+{
+  "slug": "ambient-town",
+  "title": "Ambient Town",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Inertia.js",
+    "Vite",
+    "Tailwind CSS"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 6.0,
+    "polishFeel": 5.5,
+    "codeQuality": 6.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "仅镜像到Every图文介绍专栏页而非DAW应用本体，本地无法实际演奏与作曲。",
+  "codeReview": {
+    "architecture": "本地镜像包含 100 个文件（总计 2,953,499 字节，4,827 行，JS 经过 Vite 压缩混淆）。解析 index.html（20.8 KB）可见，镜像地址 frontier.every.to/experiments/ambient-town 实际上是 Every Frontier 的 Rails + Inertia.js + React 专栏文章展示页（component 为 experiments/show），并非真正的 Ambient Town 浏览器音频工作站（https://ambient.town）。文章第 94-95 行明确提示用户需跳转 ambient.town 并登录 Every 账号使用；静态分析检出的 Three.js/WebGL/Web Audio 特征主要来自 Every Frontier 站点壳层的辅助脚本（如 trail_scene-DpKvGS3a.js、not_found-CbhWLprt.js 等），而非 DAW 核心引擎。",
+    "strengths": [
+      "宿主专栏页面的排版与构建结构规整，Inertia.js 数据脱水（data-page=\"app\"）与 Vite 模块分包加载响应迅速。",
+      "本地保留了完整的专栏文章图集、作者自述与实验索引导航，页面文本与静态媒体在 61 FPS 下流畅滚动。"
+    ],
+    "issues": [
+      "目标资源错位且受登录墙阻隔：镜像抓取了外围介绍页而非实际交互工具本体（ambient.town），且真实应用要求 Every 账号登录，导致本地无法体验多轨合成、Ableton Push 或 AI 协奏。",
+      "镜像资源不完整：manifest 记录 71 个外部资源引用返回非 200，运行时触发 1 条控制台 404 脚本加载错误。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，FPS 达 61，pixelDiffPct 为 67.98%（主要来自页面向下滚动），nonBlankPct 100%，但存在 1 条脚本 404 控制台报错，且仅运行了专栏介绍页而非音频工作站本体。",
+    "visualAndHud": "01_initial.png 展示 Every Frontier 极简衬线体专题页头部与 Ambient Town DAW 的静态截图（包含左侧音色库、中央水滴/椭圆状声画轨道与底部混音台）；02_active.png 向下滚动至 DAW 截图下半部分、作者导语及 YouTube 演示视频嵌入框，界面阅读舒适但所有 DAW 控件均为不可交互的图片。",
+    "gameplayAndFeel": "由于本地未包含真正的 Web Audio DAW 运行时，玩家只能浏览文案与视频演示，点击 Try it 卡片会跳转到外部登录门控站点，交互体验实质处于未交付状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将收录链接与镜像目标修正为真实的 https://ambient.town 应用入口，并提供无需 Every 账号登录的访客试用沙盒（Guest Sandbox）。",
+      "排查并补齐本地缺失的 Vite 异步脚本（消除 404 报错），确保无网络环境下介绍页与内嵌媒体降级提示清晰。"
+    ],
+    "midTermP1": [
+      "在访客版 DAW 中预置 2-3 个可一键播放、静音与拖拽“声音笔画（strokes of sound）”的本地采样示范工程，降低初次访问门槛。",
+      "开放环境电台（ambient.town/radio）与作品快照只读浏览模式，允许用户直接试听社区创作成果。"
+    ],
+    "longTermP2": [
+      "将多路麦克风、WebMIDI（Ableton Push）与 AI 伴奏代理封装为可渐进授权的本地 PWA 工作站，支持离线合成与多轨工程导出。"
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+=== CODE DIGEST: claudia-gallery ===
+Files: 136 | Total Bytes: 18320258 (17890.9 KB) | Lines: 1742 | Minified: true
+Engines: SVG
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (55.8KB), apple-touch-icon.png (0.5KB), favicon.png (0.1KB), films/aero/loop.mp4 (684.9KB), films/aero/poster.webp (89.0KB), films/airplane-mode/loop.mp4 (489.7KB), films/airplane-mode/poster.webp (51.6KB), films/bliss/loop.mp4 (515.7KB), films/bliss/poster.webp (62.5KB), films/clodyssey/loop.mp4 (640.5KB), films/clodyssey/poster.webp (34.1KB), films/dont-let-me-scroll/loop.mp4 (622.1KB), films/dont-let-me-scroll/poster.webp (29.2KB), films/downforce/loop.mp4 (353.2KB), films/downforce/poster.webp (27.5KB), films/escape-velocity/loop.mp4 (1043.5KB), films/escape-velocity/poster.webp (295.6KB), films/escape-velocity/stills/01.s.webp (17.7KB), films/escape-velocity/stills/02.s.webp (12.1KB), films/escape-velocity/stills/03.s.webp (17.9KB), films/escape-velocity/stills/04.s.webp (20.2KB), films/escape-velocity/stills/05.s.webp (26.6KB), films/escape-velocity/stills/06.s.webp (22.7KB), films/escape-velocity/stills/07.s.webp (15.9KB), films/escape-velocity/stills/08.s.webp (24.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+12:     const on = () => hdr.classList.toggle("solid", scrollY > 40);
+20:   function flapBoard(el) {
+43:     const place = () => slides.forEach(s => {
+59:     const run = () => { clearInterval(timer); if (!RM) timer = setInterval(() => show(i + 1), 7000); };
+86:   const C128 = "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 1
+87:   function barcode(text) {
+103:   const loadData = () => DATA ? Promise.resolve(DATA) : fetch(`/api/films/${film}.json`).then(r => r.json()).then(d => {
+109:     const state = { set: grid.dataset.default || "film", batch: "", look: "", q: "" };
+111:     const apply = () => {
+143:   function openLB() { lb.hidden = false; document.documentElement.style.overflow = "hidden"; $(".lb-x", lb)?.focus({ preventScroll: tru
+144:   function closeLB() {
+148:   function showStill() {
+154:   function openImage(id) {
+164:   function render(id) {
+227:   function step(d) {
+248:     const go = () => v.play().catch(() => {});
+250:     const attach = () => { const h = new window.Hls({ capLevelToPlayerSize: true }); h.loadSource(src); h.attachMedia(v); v._hls = h; h
+255:     const close = () => { const v = $("video", pl); v.pause(); v._hls?.destroy(); v._hls = null; v.removeAttribute("src"); v.load(); pl
+264:     const match = (el, q) => q.every(w => (el.dataset.text || "").includes(w));
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 381 readable lines]
+--- [index.html] (93 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+6: <title>Claudia · claudia.gallery</title>
+7: <meta name="description" content="Claudia, the open character from the music videos ESCAPE VELOCITY, CLODYSSEY, BLISS, AIRPLANE MODE, DOWNFORCE, DON&#39;T LET ME SCROLL, WHITEPILL, THE CAKE IS NOT A LIE, AERO and FABLE: every Midjourney image and prompt, the films, and how to make her yourself, for people and agents.">
+8: <link rel="canonical" href="https://claudia.gallery/">
+9: <meta property="og:type" content="website">
+10: <meta property="og:site_name" content="claudia.gallery">
+11: <meta property="og:title" content="Claudia · claudia.gallery">
+12: <meta property="og:description" content="Claudia, the open character from the music videos ESCAPE VELOCITY, CLODYSSEY, BLISS, AIRPLANE MODE, DOWNFORCE, DON&#39;T LET ME SCROLL, WHITEPILL, THE CAKE IS NOT A LIE, AERO and FABLE: every Midjourney image and prompt, the films, and how to make her yourself, for people and agents.">
+13: <meta property="og:url" content="https://claudia.gallery/">
+14: <meta property="og:image" content="https://claudia.gallery/og/home.jpg">
+15: <meta name="twitter:card" content="summary_large_image">
+16: <meta name="twitter:image" content="https://claudia.gallery/og/home.jpg">
+17: <meta name="theme-color" content="#0a0b0d">
+18: <link rel="icon" href="/favicon.png" type="image/png">
+19: <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+20: <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown"><link rel="preload" href="/static/fonts/heros-700.woff2" as="font" type="font/woff2" crossorigin>
+21: <link rel="preload" href="/static/fonts/dinishcn-900.woff2" as="font" type="font/woff2" crossorigin>
+22: <link rel="preload" href="/static/fonts/plexmono-500.woff2" as="font" type="font/woff2" crossorigin>
+23: <link rel="stylesheet" href="/static/css/site.css?v=dcf76098ee">
+24: <link rel="preload" as="image" href="/img/ev-17-merge/tag-to-lens-1.m.webp" fetchpriority="high"></head>
+25: <body class="">
+26: <a class="skip" href="#main">Skip to content</a>
+27: <header class="site-h">
+28:   <a class="brand" href="/" aria-label="claudia.gallery, home"><span class="streak"></span>Claudia<small>.gallery</small></a>
+29:   <button class="menu-b" aria-expanded="false" aria-controls="nav">Menu</button>
+30:   <nav class="nav" id="nav" aria-label="Site">
+31: <a href="/claudia/">Claudia</a><a href="/escape-velocity/">Escape Velocity</a><a href="/clodyssey/">Clodyssey</a><a href="/bliss/">Bliss</a><a href="/airplane-mode/">Airplane Mode</a><a href="/downforce/">Downforce</a><a href="/dont-let-me-scroll/">Don’t Let Me Scroll</a><a href="/whitepill/">Whitepill</a><a href="/the-cake-is-not-a-lie/">The Cake Is Not a Lie</a><a href="/aero/">Aero</a><a href="/fable/">Fable</a><a href="/wiki/">Wiki</a><a href="/agents/">Agents</a><a href="/shop/">Shop</a>  </nav>
+32: </header>
+33: <main id="main" >
+34: <section class="hero" aria-label="Claudia in ten films">
+35:   <div class="slide on" data-box="[0.516, 0.2003, 0.2927, 0.5244]" data-pos="66 30" data-film="ESCAPE VELOCITY" data-id="ev-17-merge / tag-to-lens #1" data-n="1 / 9">
+36:     <img src="/img/ev-17-merge/tag-to-lens-1.m.webp" srcset="/img/ev-17-merge/tag-to-lens-1.s.webp 720w, /img/ev-17-merge/tag-to-lens-1.m.webp 1800w, /img/ev-17-merge/tag-to-lens-1.full.jpg 2944w" sizes="100vw" alt="Claudia in ESCAPE VELOCITY: medium close-up of a young Caucasian American woman with pale skin and light freckles, a glossy black blunt jaw-length bob with heavy bangs and one clay-orange streak through the bangs, a small flat clay-orange…" style="object-position:66% 30%" fetchpriority="high" decoding="async">
+37:     <div class="cvbox"><span>a face <b>0.65</b></span></div>
+38:   </div>
+39:   <div class="slide" data-box="[0.2983, 0.1799, 0.2616, 0.5385]" data-pos="43 35" data-film="CLODYSSEY" data-id="sp-02-open / siren-mcu #2" data-n="2 / 9">
+40:     <img src="/img/sp-02-open/siren-mcu-2.m.webp" srcset="/img/sp-02-open/siren-mcu-2.s.webp 720w, /img/sp-02-open/siren-mcu-2.m.webp 1800w, /img/sp-02-open/siren-mcu-2.full.jpg 2944w" sizes="100vw" alt="Claudia in CLODYSSEY: medium close-up of a Caucasian American woman in her mid-twenties with pale skin and light freckles, a glossy black blunt jaw-length bob with heavy straight bangs and one clay-orange streak through the bangs, a small…" style="object-position:43% 35%" loading="lazy" decoding="async">
+41:     <div class="cvbox"><span>a face <b>0.79</b></span></div>
+42:   </div>
+43:   <div class="slide" data-box="[0.3041, 0.0292, 0.4636, 0.9272]" data-pos="54 30" data-film="BLISS" data-id="xp-01c-cast / face-gown #4" data-n="3 / 9">
+44:     <img src="/img/xp-01c-cast/face-gown-4.m.webp" srcset="/img/xp-01c-cast/face-gown-4.s.webp 720w, /img/xp-01c-cast/face-gown-4.m.webp 1800w, /img/xp-01c-cast/face-gown-4.full.jpg 2944w" sizes="100vw" alt="Claudia in BLISS: Y2K high fashion editorial, a 2001 couture magazine story: close-up of a Caucasian American woman in her mid-twenties with pale skin and light freckles, a glossy black blunt jaw-length bob with heavy straight bangs…" style="object-po
+... [digest truncated at 8.2 KB]

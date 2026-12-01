@@ -1,0 +1,53 @@
+{
+  "slug": "red-clay-chase-a-police-chase-on-red",
+  "title": "Red Clay Chase: a police chase on red dirt roads",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "纯代码放样敞篷跑车、实时环境反射与 5 星警匪围堵的零素材诚意之作，视听与爽感俱佳。",
+  "codeReview": {
+    "architecture": "项目共 13 个未混淆文件（约 1.07 MB、5690 行代码，`isMinified: false`），除内置 `js/three.min.js` 外全部业务逻辑模块化拆分：`js/car.js`（358 行）利用三次样条曲线（`spline`、`section`、`bodyGeometry`）纯代码放样出带引擎盖隆起与双驼峰的流线型敞篷跑车；`js/world.js`（609 行）生成全长 3.6 km（`N=1800, DS=2`）的环形起伏道路，含弯道倾角（`bank`）、立交桥（`SO`）、河桥（`SB`）、3 条分岔支路（`FORKS`）与层理状红土路堑；`js/main.js`（1428 行）封装了动态云层天空着色器（`SKY_FRAG`）、PMREM 环境贴图（`makeEnv`）、注入 `onBeforeCompile` 的实时立方体贴图车身反射（`G.dynRefl`）、胎痕/烟尘/速度尘埃粒子及 Web Audio API 枪声合成器（`G.synthShot` 含山谷回声延迟）；`js/game.js`（843 行）实现 5 星通缉升级表（`LV` 调控贴身挤撞、追尾、急刹别车与开火）、2D SAT 刚体碰撞（`sat`/`resolve`）与示踪弹轨迹（`TR`）。",
+    "strengths": [
+      "零外部美术与音频素材却达到极高视听完成度：参数化放样车体配合实时 Cubemap 菲涅尔反射、程序化红土纹理、阳光阴影及多段噪声过滤+回声延迟合成枪声/警笛，整体质感远超同类代码生成作品。",
+      "工程细节周全：具备 `dtClamp`、`dprClamp`、`resize` 适配、`visibilityPause`、静音切换、`localStorage` 存档与移动端难度自适应（`soft()`、`survive()`），并零 `innerHTML` 注入。"
+    ],
+    "issues": [
+      "缺乏固定物理步长（`hasFixedTimestep: false`）：车辆动力学与 SAT 刚体碰撞直接依赖可变渲染帧率 `dt` 推进，低帧率或掉帧波动时撞击冲量与手刹漂移稳定性会受影响。",
+      "`js/main.js` 单文件膨胀至 1428 行（将渲染、反射、天气、音频与驾驶循环混杂），且目前仅有一条环形公路和有限的民用车型，长线重玩深度偏单薄。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 下以 61 FPS 满帧运行，nonBlankPct 73.9%，pixelDiffPct 达 92.93%，0 Console Error、0 Page Error 与 0 404，开场与实机驾驶切换迅速流畅。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png` 视觉表现力出众：`01_initial.png` 采用电影宽银幕黑边开场镜头，展示驾驶红跑车的墨镜男女角色（副驾金发女郎探身挥手）驰骋在绿树木栅栏环绕的乡间公路上，「RED CLAY CHASE / PRESS ANY KEY」居中清晰（仅车身后上方隐约透出淡灰色 `LOADING` 字样略微干扰）；进入 `02_active.png` 后黑边退去，追尾视角下车牌「RDC 482」与四出排气细节清晰，车漆实时反射蓝天白云，右侧是纹理逼真的层理状红土陡坡与护栏。HUD 极其克制干净：顶部居中罗盘（`SE / S / SW`）、右上角 5 颗星通缉等级（1 星亮起）、左下角圆角矩形小地图、右下角简洁血条与「66 MPH」时速表。",
+    "gameplayAndFeel": "5 星通缉递增设计节奏紧凑：1 星轻度伴随擦碰，4 星警车开始前车急刹别车（`brake-check`），5 星全火力围剿并启动 60 秒（触屏 45 秒）极限生存倒计时，搭配 3 条分岔小路（高坡路、河谷路、蜿蜒后路）提供摆脱路线策略。手刹甩尾与撞击火花、挡风玻璃受击红晕反馈干脆利落，唯独缺少开局 3 秒轻量化按键提示（需进菜单查看）。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为车辆物理与 `sat`/`resolve` 碰撞解算引入 120 Hz 固定步长累加器（`fixedStep`），消除掉帧导致的穿模与冲量抖动。",
+      "修复开场画面中微弱残余的「LOADING」文字叠层，并在进入追逐前 3 秒显示半透明渐隐的按键/手刹操作指引。"
+    ],
+    "midTermP1": [
+      "将 `js/main.js` 拆分为独立的渲染管线、音频合成器与玩家车辆控制模块；丰富警车路障钉刺带、直升机探照灯等高星通缉事件。",
+      "利用 `js/world.js` 现有参数化路网能力新增 2–3 种地貌赛道（如红土峡谷捷径、夜间暴雨公路），并加入本地最佳生存时间/摧毁警车数榜单。"
+    ],
+    "longTermP2": [
+      "增加多款可解锁复古车型（肌肉车、皮卡）与差异化悬挂/极速参数，并扩展可破坏路边木栅栏与植被物理交互。",
+      "探索多人异步幽灵车竞速或基于 WebSocket 的合作逃亡模式。"
+    ]
+  }
+}

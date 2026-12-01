@@ -1,0 +1,53 @@
+{
+  "slug": "rider",
+  "title": "骑手",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.0,
+    "polishFeel": 5.5,
+    "codeQuality": 8.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "外卖叙事与着色器管线野心勃勃，但本地镜像路径断裂导致首屏黑屏。",
+  "codeReview": {
+    "architecture": "项目共 81 个文件（约 1.43 MB、2488 行未混淆源码），采用原生 ES Module 划分为 index.html、game.js（电动车压弯与姿态插值）、world.js（5×5 街区程序化 GLSL 天空/湿滑积水地面着色器及 EffectComposer + UnrealBloomPass + OutputPass 后处理）、sim.js（12 分钟昼夜外卖派单与心情经济）、traffic.js（30 辆实例化 AI 车流与 28 秒红绿灯周期）及 hazards.js（交警查车、学校限速抓拍、施工围挡与路边开门），并配套 voice/voice_sys/voice_npc 共 74 段 MP3 语音与 Web Audio 电机/雨声合成。",
+    "strengths": [
+      "零贴图纯着色器城市渲染极具巧思：world.js 的 skyMat 与 groundMat 在片段着色器内实时计算 FBM 云层、闪电、星空、路面磨损、斑马线及雨天水洼涟漪（ring()）与平面反射（tRefl）。",
+      "玩法系统与人文质感结合紧密：sim.js 的 makeOffer() 引入随准点率收紧时限的平台算法（save.algo）、7 种交付突发状况（HANDOFF）与分级语音优先队列（say()），hazards.js 精细还原了交警流动查车（moveCops()）与鬼探头开门。"
+    ],
+    "issues": [
+      "部署路径强耦合导致启动失败：index.html 的 importmap 使用相对路径 ../vendor/three/build/three.module.js，在本地镜像 /games/rider/ 挂载下解析为 /games/vendor/... 触发 404，导致 game.js 动态导入报错并使游戏逻辑完全未能运行。",
+      "工程健壮性存在隐患：缺少页面失焦自动暂停（hasVisibilityPause: false）；sim.js 第 60 行直接用 innerHTML 拼接通知卡片；game.js 每帧无条件调用 camera.updateProjectionMatrix() 并线性遍历 world.lamps 寻找最近路灯，且未采用固定时间步物理积分。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器记录为 playable_with_warnings（帧率 63 FPS、nonBlankPct 88.13%），但实际发生 1 条致命 Page Error（Failed to fetch dynamically imported module: game.js）及 2 条对 /games/vendor/three/build/three.module.js 的 404 请求，pixelDiffPct 为 0%，表明主循环未能真正进入运行态。",
+    "visualAndHud": "实测截图 01_initial.png 与 02_active.png 均呈全黑画面，仅左上角渲染了用于返回大厅的「‹ 游戏厅」按钮；虽在 index.html 与 world.js 中可见完整的顶栏、手机接单卡、小地图（360×360 Canvas）与后处理辉光管线定义，但因模块加载中断均未能呈现在本地实测画面中。",
+    "gameplayAndFeel": "从已核验的 game.js 与 sim.js 源码看，核心循环围绕 10:30–22:30 全天跑单展开，支持电门压弯（lean）、湿滑甩尾（me.slip）、电量续航与换电站补能，兼顾键盘（WASD/Y/N/Tab）与触屏拖拽/双键，但在本地镜像未修复 importmap 前无法产生任何实际操控反馈。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 index.html 中 importmap 的相对路径或将其与 vendor/three 资源一同打包至 ./vendor/ 目录下，同时去除 import('./game.js?t=' + Date.now()) 以恢复正常加载。",
+      "为 sim.js 与 game.js 补充 document.visibilitychange 自动暂停计时与音频挂起，并将 sim.js:60 的 innerHTML 替换为安全的 textContent/DOM 节点构造。"
+    ],
+    "midTermP1": [
+      "引入固定物理时间步长累加器取代仅限幅 0.05s 的可变步长，并缓存 camera.fov 变化阈值与路灯空间网格索引，避免每帧重复计算投影矩阵。",
+      "围绕已有的电量与心情系统扩展换电策略选择、电动车改装升级及多天气高峰冲单挑战任务。"
+    ],
+    "longTermP2": [
+      "基于 5×5 街区生成器拓展多城区风貌预设，支持自定义外卖路线与跨玩家单日配送效率榜。",
+      "借助已具备的 74 段中文方言/系统语音架构深化剧情事件链，打造具备轻叙事重播价值的独立模拟作品。"
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+=== CODE DIGEST: go-for-launch ===
+Files: 1 | Total Bytes: 215001 (210.0 KB) | Lines: 2656 | Minified: false
+Engines: Three.js, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (210.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+6: const lerp = (a, b, t) => a + (b - a) * t;
+7: const sstep = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+8: const rnd = (a, b) => b === undefined ? Math.random() * (a === undefined ? 1 : a) : a + Math.random() * (b - a);
+10: function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]
+11: function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+12: function hash1(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+13: function vnoise(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash1(i), hash1(i + 1), u); }
+15: const EASE = t => t * t * (3 - 2 * t), LIN = t => t, EIN = t => t * t, EOUT = t => 1 - (1 - t) * (1 - t);
+17: const DIFFS = [
+22: const SWITCHES = [
+26: const SW = { GUID: 0, COMM: 1, PROP: 2, ELEC: 3, LIFE: 4, HYD: 5, RCS: 6, RADAR: 7 };
+27: const PADKEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyS', 'KeyD'];
+30: const Store = {
+38: function newShip() {
+64: const G = {
+71: function tw(obj, key, to, dur, ease, log) {
+73:   const t = { obj, key, from: obj[key], to, dur: Math.max(0.0001, dur), t: 0, done: false, ease: ease || EASE, log: !!log };
+76: function updateTweens(dt) {
+89: class Script {
+112: const Input = {
+126: function flipSwitch(n) { S.sw[n] = S.sw[n] ? 0 : 1; Snd.switchClick(); }
+127: function hurt(res, amt, why, raw) {
+4: const Snd = {
+16:     const loop = (buf, rate) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate || 1; s.s
+17:     const filt = (type, f, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q;
+4: const WHO = {
+12: const POOL = {
+22: const _bags = {};
+23: function pickNR(key) { let b = _bags[key]; if (!b || !b.length) b = _bags[key] = shuffle(POOL[key].slice()); return b.pop(); }
+24: function garble(text, p) { let o = ''; for (const ch of text) o += (ch !== ' ' && Math.random() < p) ? pick(['░', '▒', '·', '·']) : ch; 
+26: const Radio = {
+6: const TK = {};
+7: const Tasks = {
+10: function T(kind, inst, o) { return new Task(kind, inst, o || {}).start(); }
+11: function genSeq(len) { const s = []; while (s.length < len) { const k = pick(PADKEYS); if (k !== s[s.length - 1]) s.push(k); } return s;
+13: class Task {
+4: const WIN = { x: 372, y: 28, w: 856, h: 368, r: 46 };
+5: function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r)
+6: function mix3(a, b, c3, t) { const p = t < 0.5 ? [a, b, t * 2] : [b, c3, (t - 0.5) * 2]; return [lerp(p[0][0], p[1][0], p[2]) | 0, lerp(p
+9: const View = {
+104:       const feat = (f, col, isCr) => {
+116:       const band = (f, fn) => {
+6: const L = {
+21: const INST = {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2481 readable lines]
+--- [index.html <script #1>] (134 lines, skipped 0 minified lines) ---
+1: 
+2: 'use strict';
+3: // ───────────────────────── GO FOR LAUNCH · core ─────────────────────────
+4: const W = 1600, H = 900, TAU = Math.PI * 2;
+5: const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+6: const lerp = (a, b, t) => a + (b - a) * t;
+7: const sstep = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+8: const rnd = (a, b) => b === undefined ? Math.random() * (a === undefined ? 1 : a) : a + Math.random() * (b - a);
+9: const pick = a => a[Math.floor(Math.random() * a.length)];
+10: function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+11: function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+12: function hash1(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+13: function vnoise(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash1(i), hash1(i + 1), u); }
+14: const pad2 = n => String(Math.floor(n)).padStart(2, '0');
+15: const EASE = t => t * t * (3 - 2 * t), LIN = t => t, EIN = t => t * t, EOUT = t => 1 - (1 - t) * (1 - t);
+16: 
+17: const DIFFS = [
+18:   { id: 'cadet', name: 'CADET', time: 1.5, dmg: 0.7, score: 0.8, assist: 2, dbl: false, desc: 'Longer windows. Lit switches. One thing at a time.' },
+19:   { id: 'pilot', name: 'PILOT', time: 1.0, dmg: 1.0, score: 1.0, assist: 1, dbl: true, desc: 'The flight as written. Two calls at once late on.' },
+20:   { id: 'commander', name: 'COMMANDER', time: 0.75, dmg: 1.3, score: 1.35, assist: 0, dbl: true, desc: 'Short windows. No hints. Mistakes cost more.' },
+21: ];
+22: const SWITCHES = [
+23:   { id: 'GUID', call: 'Guidance' }, { id: 'COMM', call: 'Comms' }, { id: 'PROP', call: 'Propulsion' }, { id: 'ELEC', call: 'Electrical' },
+24:   { id: 'LIFE', call: 'Life support' }, { id: 'HYD', call: 'Hydraulics' }, { id: 'RCS', call: 'RCS' }, { id: 'RADAR', call: 'Radar' },
+25: ];
+26: const SW = { GUID: 0, COMM: 1, PROP: 2, ELEC: 3, LIFE: 4, HYD: 5, RCS: 6, RADAR: 7 };
+27: const PADKEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyS', 'KeyD'];
+28: const keyName = c => c.replace('Key', '').replace('Digit', '');
+29: 
+30: const Store = {
+31:   get(k, d) { try { const v = localStorage.getItem('gfl.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+32:   set(k, v) { try { localStorage.setItem('gfl.' + k, JSON.stringify(v)); } catch (e) { } },
+33: };
+34: const Settings = Object.assign({ diff: 1, sound: true, voice: 'synth' }, Store.get('settings', {}));
+35: 
+36: // ── ship state ──
+37: let S = null;
+38: function newShip() {
+39:   return {
+40:     hull: 100, o2: 100, fuel: 100, course: 100,
+41:     disp: { hull: 100, o2: 100, fuel: 100, course: 100 }, hitFx: { hull: 0, o2: 0, fuel: 0, course: 0 },
+42:     leak: 0, fuelLeak: 0, emerg: 0,
+43:     met: -45, metRate: 0, alt: 0, vel: 0, vs: 0, g: 1, thrust: 0, vac: 0, wind: 0, hum: 0.45, hiss: 0, shake: 0, zeroG: 0,
+44:     altUnit: 'km', prog: 0, dv: 0,
+45:     sw: [0, 0, 0, 0, 0, 0, 0, 0], swLed: [0, 0, 0, 0, 0, 0, 0, 0], swAnim: [0, 0, 0, 0, 0, 0, 0, 0],
+46:     ann: {}, master: false, alarmLight: 0, flicker: 0, busB: true, radioOut: false, radioWeak: false, los: false,
+47:     chip: null, bpm: 66, hb: 0, psi: 5.0, volts: 28.4, engStage: 0, towerOn: true, phase: '', mfd: 'pad',
+48:     att: { x: 0, y: 0 }, pitch: 0, land: null, sites: null, landHaz: 0,
+49:     light: { r: 1, g: 0.96, b: 0.88, shaft: 0.34, sr: 255, sg: 236, sb: 200 }, hatch: 0,
+50:     view: {
+51:       sky: 0, starA: 0, roll: 0, rollV: 0, cloudA: 1, cloudV: 0, cloudY: 0, towerA: 1, towerY: 0, arm: 0, steam: 0, flash: 0, jett: -1,
+52:       sunA: 0, sunX: 0.8, sunY: 0.2,
+53:       earth: { on: false, cx: 0.5, top: 1.3, r: 2600, rot: 0, rotV: 0.012 },
+54:       moon: { on: false, cx: 0.62, top: 0.3, r: 8, rot: 0.3, rotV: 0 },
+55:       surf: { a: 0, hy: 1.5, alt: 15000, scroll: 0, speed: 0, lat: 0, rocks: 0 }, dust: 0,
+56:     },
+57:     pumpLv: 0, pumpStroke: 0, needle: 0.5, needleDisp: 0.5, syncLabel: 'BUS A VOLTS', pumpLabel: 'CABIN REPRESS',
+58:     burn: { on: false, label: 'ENGINES SAFE', val: '' }, thrDisp: 0, btn: {},
+59:     items: [], sig: 1,
+60:   };
+61: }
+62: 
+63: // ── global game record ──
+64: const G = {
+[Slice lines 1042..1107 of 2481 readable lines]
+161:   k: 0, body: null, glowCv: null,
+162:   build(k) {
+163:     this.k = k;
+
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,54 @@
+{
+  "slug": "tidemark",
+  "title": "潮汐战线 Tidemark",
+  "categories": [
+    "策略",
+    "战棋"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "Iframe Shell",
+    "CSS3",
+    "Vanilla JS"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 2.5,
+    "polishFeel": 4.5,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "《高级战争》式战棋壳包装精致，但本地镜像缺失游戏本体文件导致仅显示黑屏。",
+  "codeReview": {
+    "architecture": "本地镜像仅下载到 1 个入口壳文件 index.html（8,526 字节、73 行），属于 dsh-game-store.com 平台的游戏托管外框。该壳页面通过 <iframe id='f'> 挂载真实游戏入口，并利用 location.hostname 动态拼接路径：线上主站指向 tidemark.play.dsh-game-store.com/v/dsh-game-tidemark@1.0.11/game/index.html，而本地或非官网域名则回退至 /_play/tidemark/game/index.html。由于镜像抓取器未深入递归托管子域名中的 game/ 目录，本地完全缺少战棋核心逻辑与素材。",
+    "strengths": [
+      "外框交互设计十分细致：顶部胶囊菜单栏支持按住左端图标自由拖拽（含 4px 拖动防误触阈值、setPointerCapture 及 localStorage 坐标记忆）、自动隐藏模式以及移动端防误触拦截（首次点击仅唤醒菜单，第二次才触发按钮）。",
+      "全屏与按键隔离考虑周全：进入全屏时尝试调用 navigator.keyboard.lock(['Escape']) 并通过底部提示区分「短按 Esc 取消操作、长按 Esc 退出全屏」，同时使用 CSS env(safe-area-inset-*) 适配移动端刘海屏。"
+    ],
+    "issues": [
+      "本地镜像严重不完整：本地试玩请求 /_play/tidemark/game/index.html 直接返回 404，导致 33 个兵种、29 位指挥官与六幕战役等全部核心代码和像素资产在本地均无法运行与审计。",
+      "iframe 沙盒安全配置存在控制台警告：sandbox 同时开启 allow-scripts 与 allow-same-origin 触发浏览器沙盒逃逸风险提示，且同时声明 allow 与 allowfullscreen 导致优先级冲突警告；此外游戏图标强依赖外部 cdn.jsdelivr.net。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，虽然页面外壳刷新率报告 63 FPS，但 canvasCount 为 0、nonBlankPct 仅 3.38%、pixelDiffPct 仅 3.75%；网络监测明确记录 /_play/tidemark/game/index.html 返回 404，Console 存在 1 条资源加载失败错误与 2 条 iframe sandbox/allow 警告。",
+    "visualAndHud": "01_initial.png 仅在纯黑背景顶部中央展示一枚圆角胶囊浮动条（「潮汐战线 | 全屏 | ✓ 自动隐藏 | 手册 | 回到游戏页」）及其下方黄色操作说明气泡；02_active.png 随着菜单栏自动隐藏，整个 1280×720 视口沦为 100% 纯黑画面，完全看不到任何战棋地图、兵种或战斗 HUD。",
+    "gameplayAndFeel": "由于内嵌游戏主体未能在本地加载，无法在本地实测回合制战棋操控、触屏/键盘/手柄响应及同屏多人体验；仅外层浮动工具栏的拖拽、悬停显隐和全屏提示条表现正常，对玩家而言本地版本处于不可游玩状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在镜像抓取或分发打包阶段，按壳脚本中的真实子域名规则抓取 tidemark.play.dsh-game-store.com/v/dsh-game-tidemark@1.0.11/game/ 下全部静态资源并改写为相对路径（如 ./game/index.html），同步本地化 jsDelivr 图标。",
+      "清理 iframe 属性冲突：移除冗余的 allowfullscreen 属性（仅保留 allow），并根据同源打包方式移除引发警告的 allow-same-origin 与 allow-scripts 组合。"
+    ],
+    "midTermP1": [
+      "为外壳增加 iframe 加载超时或 404 错误回退页面（提示玩家检查网络或前往源站试玩），避免在子页面缺失时呈现整片纯黑画布。",
+      "在本体资源补全后，针对其标称的移动端战棋定位复核小屏棋盘缩放、回合确认误触防护及手动存档稳定性。"
+    ],
+    "longTermP2": [
+      "构建真正独立可离线运行的单包发布产物（如解耦 dsh-game-store 平台壳或提供标准 ZIP 发行包），便于镜像归档与多端分发。",
+      "基于开源仓库迭代异步联机对战房间、地图工坊导出分享与战棋 AI 难度分级系统。"
+    ]
+  }
+}

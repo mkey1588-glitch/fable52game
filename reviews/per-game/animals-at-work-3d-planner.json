@@ -1,0 +1,56 @@
+{
+  "slug": "animals-at-work-3d-planner",
+  "title": "Animals at Work — 3D planner",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "PBR 材质与物理手感拉满的 3D 电子手帐，折纸翻页、撕贴纸与合成音频极具匠心。",
+  "codeReview": {
+    "architecture": "多文件工程共 96 个文件（8.4MB），主逻辑集中于 index.html 内联 ESM 脚本（1056 行未压缩），通过 importmap 引入 Three.js 0.160.0、OrbitControls、RoomEnvironment 与 RoundedBoxGeometry，并配合 12 张月历插画 illustrations/01..12.jpg、54 张常规贴纸 stickers/、26 张 ins 贴纸与苹果和纸胶带贴图构建完整手帐宇宙。",
+    "strengths": [
+      "材质工艺卓越：采用 MeshPhysicalMaterial（transmission=1, ior=1.5, attenuationColor）配合手绘层厚贴图 layerCv、程序扰动法线 wobbleNormal 与焊接边条，逼真还原软质半透咖啡色 PVC 活页夹与金属六孔环",
+      "全链路真实物理与细节交互：外挂亚克力小老鼠与金属铃铛按世界坐标系加速度驱动双自由度单摆；bendFlip 驱动 36 段曲面翻页越过铁环；drawPeel 实时计算折线对称镜像绘制贴纸掀开背胶与阴影；tapePiece 依据固定随机种子生成连续咬合锯齿撕口",
+      "纯代码合成 Web Audio 声景：bellAt 多非谐波正弦泛音+滚珠噪声还原铜铃清脆响声，rip 模拟连续胶粘撕裂微响，并配有 Fmaj7-Em7-Dm7-Cmaj7 四小节低通滤波生成式轻音乐"
+    ],
+    "issues": [
+      "贴纸加载循环写死 INSN = 36 请求 stickers-ins/ins01..36，而目录内仅存在 ins01.webp 至 ins26.webp，导致运行时触发 20 次 404 资源请求（.webp 与回退 .png 各 10 次）",
+      "主循环 frame() 每帧执行高开销物理材质与阴影贴图渲染，实测帧率降至 48 FPS，且缺少页面不可见暂停（visibilitychange）与材质/几何体 dispose() 释放",
+      "Three.js 依赖外部 cdn.jsdelivr.net CDN，且贴纸剥离、胶带拉取等强依赖指针精确拖拽操作，小屏移动端容错空间有限"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率 48 FPS，pixelDiffPct 达 30.94%，非空白率 99.94%，零 Page Error；唯一控制台报错源于缺失 stickers-ins/ins27..36 产生的 20 条 404。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，柔和米色桌面与斜向柔光阴影衬托出通透立体的咖啡色 PVC 封面、烫白猫猫线稿与 2027 印记，左上角亚克力老鼠挂件与铜铃随视角旋转自然摆动；右侧粉透玻璃风 ins 贴纸夹、卷曲苹果胶带与木质猫印章质感统一，底部深棕胶囊工具栏（打开封面、翻月、书写模式、备份/恢复、轻音乐开关）排版克制清晰。唯一小瑕疵是上方引导提示文字与弹出的贴纸条在窄视口下存在轻微重叠。",
+    "gameplayAndFeel": "翻封展开三折页面、书写模式一键平视锁定点击日期输入手写体、贴纸先掀角再撕下并支持 Alt 选下层与 Shift+右键压底，以及拿起木印章带惯性倾斜连盖，整套手帐体验已臻独立产品级水准。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 INSN 修正为 26 或补齐 ins27..36.webp 素材，彻底消除启动阶段 20 个 404 报错",
+      "增加页面 visibilitychange 暂停与静止闲置降帧策略（无动画/无拖拽时降低重绘频率），改善笔记本发热与续航",
+      "调整顶部操作引导栏与贴纸条的纵向安全间距，避免 01_initial/02_active 中出现的遮挡重叠"
+    ],
+    "midTermP1": [
+      "将 Three.js 依赖本地化打包离线运行，并支持导出单月高清手帐长图 PNG/PDF 分享",
+      "为手机竖屏增加“单页聚焦”与双指缩放防误触模式，优化移动端贴纸撕贴体验"
+    ],
+    "longTermP2": [
+      "增加多本手帐年份/主题封面与内页版式（周计划/方格手账）切换，延长工具的长期留存生命周期",
+      "支持用户上传本地图片自动生成白边模切贴纸与自定义木印章，并接入云端或 WebDAV 加密备份同步"
+    ]
+  }
+}

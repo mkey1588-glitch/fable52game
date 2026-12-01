@@ -1,0 +1,54 @@
+{
+  "slug": "riemann-hypothesis-live",
+  "title": "Riemann Hypothesis, live",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "Canvas 2D",
+    "Vanilla JavaScript"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "零外部库的 414 行单文件数学生动课堂，在浏览器端实时算出并验证 102 个黎曼零点。",
+  "codeReview": {
+    "architecture": "全作仅由单个 `games/riemann-hypothesis-live/index.html`（30,883 B，414 行）构成，未引入任何第三方库。脚本内从头实现复数运算（`C`、`add`、`sub`、`mul`、`div`、`npow`）、12 项伯努利数 Euler-Maclaurin `zeta(s)` 求值器、Riemann-Siegel `theta(t)` 与 Hardy `Zt(t)`。页面启动时在客户端现场扫描 `t ∈ [10, 240]` 并通过 46 次二分迭代精确定位临界线 `Re(s) = 1/2` 上全部 102 个零点，再利用辐角原理 `countStrip(T)`（600 步长积分）验证带内总零点数以确认 `OFF_LINE = 0`，同时预计算 `spiral`（24,000 个采样点）及 Chebyshev 素数阶梯显式公式逼近误差 `approx`/`err`。",
+    "strengths": [
+      "代码高度凝练而严谨，数学公式与实时 Canvas 2D 渲染耦合流畅：`drawLand()` 使用 `Float32Array` `LAND` 与画家算法排序实现可自由拖拽旋转（`yaw`/`tilt`）的 `|ζ(s)|` 等距方块地形。",
+      "教学交互设计巧妙：`drawSpiral()` 在零点穿越处通过 `pulse(T)` 触发平滑减速与放大脉冲；`drawPrimes()` 允许拖动滑块 `#pk` 直观对比不同数量零点波叠加对真实素数阶梯 `ψ(x)` 的逼近误差。",
+      "完全离线自足，零外部依赖、零网络请求与零运行时告警。"
+    ],
+    "issues": [
+      "`ctx(c)` 函数直接读取 `window.devicePixelRatio || 1` 未做上限钳制（`dprClamp=false`），在超高分屏设备上每帧重绘会分配过大画布像素。",
+      "主循环 `loop()` 未监听 `visibilitychange` 事件，标签页切至后台时动画仍会持续请求重绘。",
+      "首次加载时同步计算 `LAND`（约 1,008×21 网格 `zeta()`）与 24,000 点 `spiral`，在低端移动设备上可能带来短暂首帧阻塞。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测帧率稳定在 61 FPS，`nonBlankPct` 达 100%，`pixelDiffPct` 为 8.72%，全程零 Console Error、零 Page Error 与零 404 请求。",
+    "visualAndHud": "观察 `01_initial.png` 与 `02_active.png`：暖米色学术出版物风格卡片布局极佳，左侧列出 `LESSON 01~03` 课程导航，中央舞台顶部以红/绿胶囊实时展示 `ZEROS FOUND`、`ON THE LINE ½` 与 `OFF THE LINE` 计数及当前 `t` 值，下方附临界带条形总览、播放/重置按钮与进度滑块。两张截图对比可见 3D `|ζ(s)|` 地形已响应交互旋转至近俯视角度，同时播放状态切换为暂停（`t = 13.170` -> `t = 9.569`），所有数学标注清晰易读。",
+    "gameplayAndFeel": "三段式课程引导（临界带地形 -> 复平面螺线过零点 -> 零点波重建素数）层层递进，拖拽旋转地形、点击底部临界带任意位置跳转 `t` 及空格键控制播放等交互直觉且顺手，兼具科普趣味与硬核数值真实感。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `ctx(c)` 中将像素比限制为 `Math.min(window.devicePixelRatio || 1, 2)`，并补充 `visibilitychange` 后台暂停逻辑以降低功耗。",
+      "仅在画布尺寸实际变化时重设 `canvas.width/height`，避免每帧查询 `getBoundingClientRect()` 触发布局抖动。"
+    ],
+    "midTermP1": [
+      "在 Lesson 01 与 Lesson 02 中为已标出的红旗零点增加点击直跳或悬停高亮功能，方便用户逐一检验特定零点坐标。",
+      "将初始化阶段的 `zeta()` 预计算移入 Web Worker 或分片调度，进一步优化中低端设备首屏响应。"
+    ],
+    "longTermP2": [
+      "加入可选的 Web Audio 谐波音高反馈（随 `|ζ(s)|` 谷值或零点叠加发声），增强时间巡游时的多感官沉浸感。",
+      "支持用户自定义调节 `T_MAX` 搜索区间或切换非临界线 `Re(s) ≠ 1/2` 的反例对比视图，深化几何直观理解。"
+    ]
+  }
+}

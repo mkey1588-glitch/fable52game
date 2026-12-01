@@ -1,0 +1,154 @@
+=== CODE DIGEST: hanford-reach ===
+Files: 3 | Total Bytes: 737442 (720.2 KB) | Lines: 5624 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=70, resize=false, visibilityPause=true, pointerLock=true (errHandler=false), touch=false, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.0KB), assets/index-D2bNE8ls.css (2.3KB), assets/index-DRhHGW_I.js (715.9KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5605 readable lines]
+--- [index.html] (52 lines, skipped 0 minified lines) ---
+1: <!DOCTYPE html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6:     <title>Hanford Reach</title>
+7:     <script type="module" crossorigin src="./assets/index-DRhHGW_I.js"></script>
+8:     <link rel="stylesheet" crossorigin href="./assets/index-D2bNE8ls.css">
+9:   </head>
+10:   <body>
+11:     <!-- The game draws into this canvas. Everything else on the page is UI. -->
+12:     <canvas id="game"></canvas>
+13: 
+14:     <!-- Shown while the world is being generated, then fades out. -->
+15:     <div id="loading">
+16:       <div class="loading-inner">
+17:         <h1>HANFORD REACH</h1>
+18:         <p id="loading-status">waking the valley&hellip;</p>
+19:         <div class="loading-bar"><div id="loading-fill"></div></div>
+20:       </div>
+21:     </div>
+22: 
+23:     <!-- Click-to-start overlay. Browsers only allow pointer lock from a click. -->
+24:     <div id="start" class="hidden">
+25:       <div class="start-inner">
+26:         <h2>Ready</h2>
+27:         <p>Click to look around</p>
+28:       </div>
+29:     </div>
+30: 
+31:     <!-- In-game heads-up display. -->
+32:     <div id="hud" class="hidden">
+33:       <div id="controls">
+34:         <div class="row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>move</span></div>
+35:         <div class="row"><kbd>Shift</kbd><span>run</span></div>
+36:         <div class="row"><kbd>Space</kbd><span>jump</span></div>
+37:         <div class="row"><kbd>Mouse</kbd><span>look</span></div>
+38:         <div class="row"><kbd>Esc</kbd><span>release cursor</span></div>
+39:         <div class="row"><kbd>H</kbd><span>hide this</span></div>
+40:         <div class="row"><kbd>V</kbd><span>first / third person</span></div>
+41:         <div class="row"><kbd>[</kbd><kbd>]</kbd><span>mouse speed</span></div>
+42:         <div class="row"><kbd>Q</kbd><span>change quality</span></div>
+43:         <div class="row"><kbd>F3</kbd><span>performance</span></div>
+44:       </div>
+45:       <div id="stats" class="hidden"></div>
+46:       <div id="toast" class="faded"></div>
+47:       <div id="reticle" class="hidden"></div>
+48:     </div>
+49: 
+50:   </body>
+51: </html>
+52: 
+--- [assets/index-DRhHGW_I.js] (5570 lines, skipped 19 minified lines) ---
+2: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+3: }`,ca=`void main() {
+4: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+6: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+7: #endif`,alphahash_pars_fragment:`#ifdef USE_ALPHAHASH
+8: 	const float ALPHA_HASH_SCALE = 0.05;
+9: 	float hash2D( vec2 value ) {
+10: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+11: 	}
+12: 	float hash3D( vec3 value ) {
+13: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+[Slice lines 2354..2419 of 5605 readable lines]
+2303: 	}
+2304: 	vec4 textureBicubic( sampler2D sampler, vec2 uv, float lod ) {
+2305: 		vec2 fLodSize = vec2( textureSize( sampler, int( lod ) ) );
+2306: 		vec2 cLodSize = vec2( textureSize( sampler, int( lod + 1.0 ) ) );
+2307: 		vec2 fLodSizeInv = 1.0 / fLodSize;
+2308: 		vec2 cLodSizeInv = 1.0 / cLodSize;
+2309: 		vec4 fSample = bicubic( sampler, uv, vec4( fLodSizeInv, fLodSize ), floor( lod ) );
+2310: 		vec4 cSample = bicubic( sampler, uv, vec4( cLodSizeInv, cLodSize ), ceil( lod ) );
+2311: 		return mix( fSample, cSample, fract( lod ) );
+2312: 	}
+2313: 	vec3 getVolumeTransmissionRay( const in vec3 n, const in vec3 v, const in float thickness, const in float ior, const in mat4 modelMatrix ) {
+2314: 		vec3 refractionVector = refract( - v, normalize( n ), 1.0 / ior );
+2315: 		vec3 modelScale;
+2316: 		modelScale.x = length( vec3( modelMatrix[ 0 ].xyz ) );
+2317: 		modelScale.y = length( vec3( modelMatrix[ 1 ].xyz ) );
+2318: 		modelScale.z = length( vec3( modelMatrix[ 2 ].xyz ) );
+2319: 		return normalize( refractionVector ) * thickness * modelScale;
+2320: 	}
+2321: 	float applyIorToRoughness( const in float roughness, const in float ior ) {
+2322: 		return roughness * clamp( ior * 2.0 - 2.0, 0.0, 1.0 );
+2323: 	}
+2324: 	vec4 getTransmissionSample( const in vec2 fragCoord, const in float roughness, const in float ior ) {
+2325: 		float lod = log2( transmissionSamplerSize.x ) * applyIorToRoughness( roughness, ior );
+2326: 		return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );
+2327: 	}
+2328: 	vec3 volumeAttenuation( const in float transmissionDistance, const in vec3 attenuationColor, const in float attenuationDistance ) {
+2329: 		if ( isinf( attenuationDistance ) ) {
+2330: 			return vec3( 1.0 );
+2331: 		} else {
+2332: 			vec3 attenuationCoefficient = -log( attenuationColor ) / attenuationDistance;
+2333: 			vec3 transmittance = exp( - attenuationCoefficient * transmissionDistance );			return transmittance;
+2334: 		}
+2335: 	}
+2336: 	vec4 getIBLVolumeRefraction( const in vec3 n, const in vec3 v, const in float roughness, const in vec3 diffuseColor,
+2337: 		const in vec3 specularColor, const in float specularF90, const in vec3 position, const in mat4 modelMatrix,
+2338: 		const in mat4 viewMatrix, const in mat4 projMatrix, const in float dispersion, const in float ior, const in float thickness,
+2339: 		const in vec3 attenuationColor, const in float attenuationDistance ) {
+2340: 		vec4 transmittedLight;
+2341: 		vec3 transmittance;
+2342: 		#ifdef USE_DISPERSION
+2343: 			float halfSpread = ( ior - 1.0 ) * 0.025 * dispersion;
+2344: 			vec3 iors = vec3( ior - halfSpread, ior, ior + halfSpread );
+2345: 			for ( int i = 0; i < 3; i ++ ) {
+2346: 				vec3 transmissionRay = getVolumeTransmissionRay( n, v, thickness, iors[ i ], modelMatrix );
+2347: 				vec3 refractedRayExit = position + transmissionRay;
+2348: 				vec4 ndcPos = projMatrix * viewMatrix * vec4( refractedRayExit, 1.0 );
+2349: 				vec2 refractionCoords = ndcPos.xy / ndcPos.w;
+2350: 				refractionCoords += 1.0;
+2351: 				refractionCoords /= 2.0;
+2352: 				vec4 transmissionSample = getTransmissionSample( refractionCoords, roughness, iors[ i ] );
+2353: 				transmittedLight[ i ] = transmissionSample[ i ];
+2354: 				transmittedLight.a += transmissionSample.a;
+2355: 				transmittance[ i ] = diffuseColor[ i ] * volumeAttenuation( length( transmissionRay ), attenuationColor, attenuationDistance )[ i ];
+2356: 			}
+2357: 			transmittedLight.a /= 3.0;
+2358: 		#else
+2359: 			vec3 transmissionRay = getVolumeTransmissionRay( n, v, thickness, ior, modelMatrix );
+2360: 			vec3 refractedRayExit = position + transmissionRay;
+2361: 			vec4 ndcPos = projMatrix * viewMatrix * vec4( refractedRayExit, 1.0 );
+2362: 			vec2 refractionCoords = ndcPos.xy / ndcPos.w;
+2363: 			refractionCoords += 1.0;
+2364: 			refractionCoords /= 2.0;
+2365: 			transmittedLight = getTransmissionSample( refractionCoords, roughness, ior );
+2366: 			transmittance = diffuseColor * volumeAttenuation( length( transmissionRay ), attenuationColor, attenuationDistance );
+2367: 		#endif
+[Slice lines 5540..5605 of 5605 readable lines]
+5503:       uniform float fogDensity;
+5504:       varying vec3 vWorld;
+5505: 
+5506:       // Small value-noise pair, used for the ripple normals.
+5507:       float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+5508:       float vnoise(vec2 p) {
+5509:         vec2 i = floor(p), f = fract(p);
+5510:         f = f * f * (3.0 - 2.0 * f);
+5511:         return mix(mix(hash(i), hash(i + vec2(1,0)), f.x),
+5512:                    mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+5513:       }
+5514: 
+5515:      
+... [digest truncated at 8.2 KB]

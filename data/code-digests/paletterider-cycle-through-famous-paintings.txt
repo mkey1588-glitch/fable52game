@@ -1,0 +1,154 @@
+=== CODE DIGEST: paletterider-cycle-through-famous-paintings ===
+Files: 8 | Total Bytes: 4500800 (4395.3 KB) | Lines: 4760 | Minified: true
+Engines: Three.js (180), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=76, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (38.2KB), assets/BufferGeometryUtils-0BJIkcVP.js (522.8KB), assets/index-rhEreR-b.js (208.3KB), assets/swiss-DQ3MS07E.js (23.8KB), cafe-terrace-at-night.jpg (942.7KB), castle-and-sun.jpg (988.9KB), jungfrau-isenfluh.jpg (657.9KB), water-lily-pond.jpg (1012.8KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4334 readable lines]
+--- [index.html] (214 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+6:     <title>PaletteRider</title>
+7:     <link rel="preconnect" href="https://fonts.googleapis.com" />
+8:     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+9:     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+10:     <style>
+11:       :root {
+12:         --ink: #eaf6f4;
+13:         --dim: #9fc2c4;
+14:         --glow: #7dffc8;
+15:         --gold: #ffd27a;
+16:         --panel: rgba(6, 16, 28, 0.62);
+17:       }
+18:       * { box-sizing: border-box; }
+19:       /* --app-h is the part of the screen actually visible (set by main.js); on phones it excludes the browser's own bars */
+20:       html, body { margin: 0; height: var(--app-h, 100%); overflow: hidden; background: #02060c; }
+21:       body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
+22:       canvas { display: block; }
+23: 
+24:       #hud { position: fixed; inset: 0; pointer-events: none; display: none; }
+25:       #hud.on { display: block; }
+26:       .chip {
+27:         position: absolute; top: 16px; padding: 8px 14px; border-radius: 12px;
+28:         background: var(--panel); backdrop-filter: blur(6px);
+29:         border: 1px solid rgba(125, 255, 200, 0.18);
+30:       }
+31:       .chip small { display: block; font-size: 10px; letter-spacing: 0.18em; color: var(--dim); text-transform: uppercase; }
+32:       .chip b { font-size: 24px; font-weight: normal; font-variant-numeric: tabular-nums; }
+33:       #c-score { left: 16px; }
+34:       #c-carry { left: 50%; transform: translateX(-50%); text-align: center; }
+35:       #c-carry b { color: var(--gold); }
+36:       #c-time { right: 16px; text-align: right; }
+37: 
+38:       #map {
+39:         position: absolute; left: 16px; bottom: 18px; width: 170px; height: 170px; border-radius: 50%;
+40:         background: var(--panel); pointer-events: auto; cursor: pointer;
+41:         box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 6px 20px rgba(0, 0, 0, 0.45);
+42:       }
+43:       #map.big {
+44:         left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%);
+45:         width: min(84vw, 84vh); height: min(84vw, 84vh); background: rgba(10, 6, 8, 0.88);
+46:       }
+47: 
+48:       #compass {
+49:         position: absolute; top: 84px; left: 50%; transform: translateX(-50%);
+50:         display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px;
+51:         background: var(--panel); border: 1px solid rgba(255, 210, 122, 0.25);
+52:         font-size: 13px; letter-spacing: 0.08em;
+53:       }
+54:       #arrow, #arrowS { display: inline-block; font-size: 20px; color: var(--gold); transition: transform 0.08s linear; }
+55:       #goalS { color: var(--gold); font-size: 16px; }
+56:       .sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.25); }
+57:       #dist, #distS { color: var(--dim); font-variant-numeric: tabular-nums; }
+58: 
+59:       /* key caps, used by the controls bar and the opening brief */
+60:       kbd {
+61:         display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px;
+62:         font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ink);
+63:         border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.35); border-bottom-width: 3px;
+64:         background: rgba(255, 255, 255, 0.07); transition: background 0.08s, transform 0.08s, color 0.08s;
+[Slice lines 1820..1885 of 4334 readable lines]
+1608: 		return vec4( 1., 1., 1., 1. );
+1609: 	float vuf;
+1610: 	float af = modf( v * PackFactors.a, vuf );
+1611: 	float bf = modf( vuf * ShiftRight8, vuf );
+1612: 	float gf = modf( vuf * ShiftRight8, vuf );
+1613: 	return vec4( vuf * Inv255, gf * PackUpscale, bf * PackUpscale, af );
+1614: }
+1615: vec3 packDepthToRGB( const in float v ) {
+1616: 	if( v <= 0.0 )
+1617: 		return vec3( 0., 0., 0. );
+1618: 	if( v >= 1.0 )
+1619: 		return vec3( 1., 1., 1. );
+1620: 	float vuf;
+1621: 	float bf = modf( v * PackFactors.b, vuf );
+1622: 	float gf = modf( vuf * ShiftRight8, vuf );
+1623: 	return vec3( vuf * Inv255, gf * PackUpscale, bf );
+1624: }
+1625: vec2 packDepthToRG( const in float v ) {
+1626: 	if( v <= 0.0 )
+1627: 		return vec2( 0., 0. );
+1628: 	if( v >= 1.0 )
+1629: 		return vec2( 1., 1. );
+1630: 	float vuf;
+1631: 	float gf = modf( v * 256., vuf );
+1632: 	return vec2( vuf * Inv255, gf );
+1633: }
+1634: float unpackRGBAToDepth( const in vec4 v ) {
+1635: 	return dot( v, UnpackFactors4 );
+1636: }
+1637: float unpackRGBToDepth( const in vec3 v ) {
+1638: 	return dot( v, UnpackFactors3 );
+1639: }
+1640: float unpackRGToDepth( const in vec2 v ) {
+1641: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1642: }
+1643: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1644: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1645: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1646: }
+1647: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1648: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1649: }
+1650: float viewZToOrthographicDepth( const in float viewZ, const in float near, const in float far ) {
+1651: 	return ( viewZ + near ) / ( near - far );
+1652: }
+1653: float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1654: 	return depth * ( near - far ) - near;
+1655: }
+1656: float viewZToPerspectiveDepth( const in float viewZ, const in float near, const in float far ) {
+1657: 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
+1658: }
+1659: float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
+1660: 	return ( near * far ) / ( ( far - near ) * depth - far );
+1661: }`,Nu=`#ifdef PREMULTIPLIED_ALPHA
+1662: 	gl_FragColor.rgb *= gl_FragColor.a;
+1663: #endif`,Bu=`vec4 mvPosition = vec4( transformed, 1.0 );
+1664: #ifdef USE_BATCHING
+1665: 	mvPosition = batchingMatrix * mvPosition;
+1666: #endif
+1667: #ifdef USE_INSTANCING
+1668: 	mvPosition = instanceMatrix * mvPosition;
+1669: #endif
+1670: mvPosition = modelViewMatrix * mvPosition;
+1671: gl_Position = projectionMatrix * mvPosition;`,Ou=`#ifdef DITHERING
+1672: 	gl_FragColor.rgb = dithering( gl_FragColor.rgb );
+[Slice lines 4269..4334 of 4334 readable lines]
+236:     vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+237:     float x0 = mod(i.x, per), x1 = mod(i.x + 1.0, per);
+238:     return mix(mix(hash(vec2(x0, i.y)), hash(vec2(x1, i.y)), f.x), mix(hash(vec2(x0, i.y + 1.0)), hash(vec2(x1, i.y + 1.0)), f.x), f.y);
+239:   }
+240:   void main(){
+241:     vec3 d = normalize(vDir);
+242:     float h = clamp(d.y, 0.0, 1.0);
+243:     // No grid here: the sky is long, soft strokes of different lengths that rise and dip
+244:     // as they cross it, the way a loaded brush is dragged, with no hard edges between them.
+245:     float u = atan(d.z, d.x) / 6.28318 + 0.5;            // once round the horizon
+246:     float v = asin(clamp(d.y, -1.0, 1.0)) / 1.5708;      // horizon to zenith
+247:     float drift = pn(vec2(u * 10.0, v * 5.0), 10.0);
+248:     float haze = pn(vec2(u * 22.0 +
+... [digest truncated at 8.2 KB]

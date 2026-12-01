@@ -1,0 +1,79 @@
+=== CODE DIGEST: promptronic-3000 ===
+Files: 203 | Total Bytes: 3201205 (3126.2 KB) | Lines: 22447 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=43, eval=true
+File Tree (top 25): index.html (1.1KB), api/modules (1.1KB), assets/__sheet-DZq0W5Z0.js (1.9KB), assets/__ui_io-DG_zcD1x.js (1.6KB), assets/808-B8Kt58Zj.js (17.8KB), assets/acid-prism-CHZ1HDEn.js (1.4KB), assets/acid-prism-CQ0lViEC.js (1.5KB), assets/additive-D02dlW3N.js (34.0KB), assets/adsr-Wn1KzCxK.js (26.9KB), assets/atten-Ck-dmVp2.js (10.1KB), assets/bundle-D56To0-0.js (2.2KB), assets/cascade-CycaeRwx.js (17.2KB), assets/cascade-gong-DegR3Isb.js (1.1KB), assets/cascade-gong-DnzYVOXQ.js (2.9KB), assets/chamber-CI4tZuQk.js (14.0KB), assets/chord-BfVd3XCZ.js (41.0KB), assets/clock-CtgS2Y3g.js (24.2KB), assets/complex-BFpeGbFe.js (37.7KB), assets/compressor-De1GMUJh.js (12.3KB), assets/corrosion-D9-tNDFj.js (15.7KB), assets/default-BusMPD5R.js (1.9KB), assets/default-CgU231H-.js (1.3KB), assets/delay-CN74PIc3.js (25.8KB), assets/drive-CF2a_BKU.js (12.2KB), assets/ensemble-CapwNObv.js (24.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+2: const TWO_PI = 6.283185307179586
+4: const BD_PUNCH = 0.55       // kick pitch-env depth (the "thump")
+5: const HH_TUNE  = 1          // hat metallic pitch
+6: const SD_NOISE_DECAY = 0.22 // snare noise snap — fast crack, fixed character
+203:       const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+274:       const speck = (x, y, i) => (((x * 7 + y * 13 + i * 5) * 2654435761) >>> 0) % 100
+3: function kit(root, h) {
+5:   const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); return c 
+10:   const A = (hex, a) => hex.slice(0, 7) + Math.round((a < 0 ? 0 : a > 1 ? 1 : a) * 255).toString(16).padStart(2, '0')
+12:   const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+14:   const denorm = (id, n) => { const p = P(id); n = clamp(n, 0, 1); return p.curve === 'exp' ? p.min * Math.pow(p.max / p.min, n) : p.min
+16:   const set = (id, v) => { h.set(id, v); touched.add(id) }
+17:   const place = (port, dir, x, y) => { const j = h.jack(port, dir); if (j) { root.appendChild(j); j.style.left = x + 'px'; j.style.top =
+19:   const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+24:   const sgn = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d)
+26:   const snapSemi = (oct, e) => { if (e && (e.shiftKey || e.metaKey || e.ctrlKey)) return oct; const s = oct * 12, r = Math.round(s); ret
+29:   const tip = { text: '', x: 0, y: 0, life: 0 }
+30:   const say = (text, x, y) => { tip.text = text; tip.x = x; tip.y = y; tip.life = 1 }
+31:   const st = { active: null, hover: null }
+32:   const find = (x, y) => zones.find(z => z.hit(x, y)) || null
+69:   const rr = (c, x, y, w, hh, r) => { c.beginPath(); c.roundRect(x, y, w, hh, r) }
+71:   function slab(c, title, micro) {
+101:   function screen(c, x, y, w, hh) {
+110:   function glass(c, x, y, w, hh) {
+116:   function plate(c, x, y, w, hh, label, hot) {
+125:   function artBand(c, fy0, fy1, x, y, w, hh, alpha) {
+131:   function glyph(c, x, y, w, hh, fn, col, lw = 1.2) {
+138:   function slim(x, y, w, id, label, fmt, opt = {}) {
+139:     const z = { cursor: 'ew-resize', hit: (px, py) => px > x - 6 && px < x + w + 6 && py > y - 13 && py < y + 8, start() {} }
+160:   function drawTip(c, dt) {
+172:   function run(bg, draw, fps = 30) {
+262:       const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+263:       const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+264:       const sg = (v, d = 2) => (v >= 0 ? '+' : '-') + Math.abs(v).toFixed(d)
+265:       const note = () => { const n = 60 + h.get('pitch') * 12, m = R(n); return [NOTE[(m % 12 + 12) % 12] + (Math.floor(m / 12) - 1), R
+288:       const compute = () => { // mirrors tick(): slope from tilt, odd/even weighting (fundamental untouched)
+296:       const N = () => clamp(R(h.get('n')), 1, 32)
+297:       const edgeX = () => BX + N() * 3 - 1
+302:       const commit = () => { for (const id of touched) h.set(id, h.get(id), true); touched.clear() }
+303:       const pull = (x, y, e) => {
+326:       const FMAX = Math.pow(32, 1.15), rx = (n, str) => R(Math.pow(n, 1 + str) / FMAX * (rs.w - 1))
+398:     const X = (n, str) => BX + Math.pow(n / 32, 1 + str) * BW // log-ish spacing that bends with stretch
+402:     function compute() { // mirrors tick(): slope from tilt, odd/even weighting (fundamental untouched)
+410:     const edgeX = () => { const N = Math.round(h.get('n')), s = h.live('stretch'); return N < 32 ? (X(N, s) + X(N + 1, s)) / 2 : X(32, 
+415:     const edge = { cursor: 'col-resize', reset: ['n'],
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1393 readable lines]
+--- [index.html] (20 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4:   <meta charset="utf-8" />
+5:   <meta name="viewport" content="width=device-width, initial-scale=1" />
+6:   <title>PROMPTRONIC 3000</title>
+7:   <meta name="description" content="PROMPTRONIC 3000: the Agentic Promptable Infinite Modular Synthesizer. A modular synth in your browser that AI agents can patch and build modules for." />
+8:   <link rel="preconnect" href="https://fonts.googleapis.com" />
+9:   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+10:   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;700&family=Major+Mono+Display&family=Michroma&family=Orbitron:wght@500;800&family=Rubik+Mono+One&family=Silkscreen&family=Space+Grotesk:wght@400;600;800&family=Syncopate:wght@400;700&family=Syne:wght@600;800&family=VT323&display=swap" rel="stylesheet" />
+11:   <link rel="icon" type="image/png" href="favicon.png" />
+12:   <link rel="apple-touch-icon" href="icon-192.png" />
+13:   <script type="module" crossorigin src="/assets/index-HzGtoJ_5.js"></script>
+14:   <link rel="stylesheet" crossorigin href="/assets/index-CHWlmNs8.css">
+15: </head>
+16: <body>
+17:   <div id="app"></div>
+18: </body>
+19: </html>
+20: 
+--- [assets/__sheet-DZq0W5Z0.js] (2 lines, skipped 0 minified lines) ---
+1: const e="Catalogue sheet",y=[{id:"s_808",type:"808",x:40,y:40},{id:"s_additive",type:"additive",x:464,y:40},{id:"s_adsr",type:"adsr",x:728,y:40},{id:"s_chord",type:"chord",x:992,y:40},{id:"s_clock",type:"clock",x:1416,y:40},{id:"s_complex",type:"complex",x:1680,y:40},{id:"s_delay",type:"delay",x:1944,y:40},{id:"s_ensemble",type:"ensemble",x:40,y:480},{id:"s_fm4",type:"fm4",x:184,y:480},{id:"s_function",type:"function",x:528,y:480},{id:"s_funes",type:"funes",x:872,y:480},{id:"s_lfo",type:"lfo",x:1256,y:480},{id:"s_looper",type:"looper",x:1480,y:480},{id:"s_lpf",type:"lpf",x:1864,y:480},{id:"s_lpg",type:"lpg",x:40,y:920},{id:"s_midi",type:"midi",x:184,y:920},{id:"s_mixer",type:"mixer",x:408,y:920},{id:"s_noise",type:"noise",x:692,y:920},{id:"s_orrery",type:"orrery",x:876,y:920},{id:"s_output",type:"output",x:1240,y:920},{id:"s_prism",type:"prism",x:1404,y:920},{id:"s_quant",type:"quant",x:1708,y:920},{id:"s_reverb",type:"reverb",x:1932,y:920},{id:"s_scope",type:"scope",x:40,y:1360},{id:"s_seq8",type:"seq8",x:344,y:1360},{id:"s_spectra",type:"spectra",x:748,y:1360},{id:"s_turing",type:"turing",x:1052,y:1360},{id:"s_vca",type:"vca",x:1356,y:1360},{id:"s_vco",type:"vco",x:1500,y:1360},{id:"s_vox",type:"vox",x:1764,y:1360},{id:"s_wavetable",type:"wavetable",x:40,y:1800},{id:"s_atten",type:"atten",x:384,y:1800},{id:"s_compressor",type:"compressor",x:548,y:1800},{id:"s_corrosion",type:"corrosion",x:812,y:1800},{id:"s_drive",type:"drive",x:1036,y:1800},{id:"s_euclid4",type:"euclid4",x:1200,y:1800},{id:"s_panner",type:"panner",x:1624,y:1800},{id:"s_pattern",type:"pattern",x:1768,y:1800},{id:"s_pluck",type:"pluck",x:40,y:2240},{id:"s_spring",type:"spring",x:304,y:2240},{id:"s_thermionic",type:"thermionic",x:528,y:2240},{id:"s_touch",type:"touch",x:792,y:2240},{id:"s_xenorand",type:"xenorand",x:976,y:2240}],t=[],s={name:e,modules:y,cables:
+... [digest truncated at 8.2 KB]

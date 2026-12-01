@@ -1,0 +1,53 @@
+{
+  "slug": "ganzi-wanxia-hangkongxin",
+  "title": "柑仔的晚霞航空信",
+  "categories": [
+    "action",
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 4.5,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码兼顾无障碍与触控，但硬编码路径导致本地镜像全图 404 无法开玩。",
+  "codeReview": {
+    "architecture": "项目由 8 个文件、802 行未混淆代码构成（含 index.html、style.css、game.js 及 5 张图片素材），核心逻辑集中于 665 行的 game.js IIFE 模块内。代码采用 960×640（3:2）逻辑分辨率并内置 DPR 上限钳位（Math.min(dpr, 2)）缩放、Web Audio API 振荡器音效合成、localStorage 最高分持久化，以及基于 ARIA live 区域的屏幕阅读器状态播报与 prefers-reduced-motion 动效减缓适配。",
+    "strengths": [
+      "游戏循环与核心机制代码编写规范：update(dt) 做了 0.05s dt 钳位，采用略小于贴图的宽容椭圆碰撞公式降低挫败感，设计了「收集 5 张邮票寄信、每 4 封回血或加分、0.55s 无敌翻滚冲散雷云得 30 倍连击分」的正向街机循环。",
+      "多端适配与无障碍细节到位：同时支持键盘 WASD/方向键、Pointer Events 相对位移拖拽、第二指轻点或实体「翻滾」按钮触发冲刺，并在 window blur 与 visibilitychange 时自动清键暂停。"
+    ],
+    "issues": [
+      "存在致命的资源路径耦合缺陷：game.js 第 25 行 ASSETS 硬编码加载 '../../assets/player.png' 等跨两级目录的相对路径，在本地镜像环境（图片实际存放于 __origin__/ai-game-duel/assets/）下全部请求 /assets/*.png 返回 404；且 loadImages() 使用 Promise.all 一旦单张图加载失败即直接进入 state = 'error' 死锁界面，缺乏 Canvas 2D 矢量兜底绘制。",
+      "音频系统仅有 beep 合成的 6 组基础音效（stamp、letter、hit、roll、puff、over），缺少背景音乐，且 letter/over 多音符序列采用 setTimeout 而非 AudioContext.currentTime 精准调度，暂停或帧率波动时易发生节奏偏移。",
+      "未做固定物理步长处理，且在错误状态下无法跳过或进入降级可玩模式，导致试玩完全受阻。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩中主画布渲染尺寸为 1014×676，帧率维持在 61 FPS，非空白像素占比 100%，但像素变化率 diffPct 仅 2.93%；控制台捕获 404 Resource Error 及「圖片載入失敗： ../../assets/player.png」错误日志，5 张贴图全部本地 404，运行状态为 playable_with_warnings。",
+    "visualAndHud": "审阅 01_initial.png 与 02_active.png 可见，两张截图均完全停留在深紫色（#2a1838）错误兜底页，画面中央醒目显示白色繁体中文报错「圖片載入失敗，請確認 assets 資料夾後重新整理」，仅右上角「音效開」按钮与底部「方向鍵 / WASD 移動 空白鍵 翻滾...」提示框正常呈现（02_active.png 中画布周边多出黄色聚焦边框）。因核心美术素材全部 404，无法实际观测晚霞港町背景、小猫纸飞机与雷云的视觉表现。",
+    "gameplayAndFeel": "受图片加载阻塞影响，本地试玩无法真正进入标题页与飞行局内体验。从源码逻辑审阅来看，其移动加速插值（dt * 11）、倾斜角动画及触控拖曳 1.15x 放大系数设计合理，双端操控体验潜力良好，只要修复资源路径或加入程序化降级图形即可立即恢复可玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 game.js 中 ASSETS 的路径解析策略（改用相对当前页面同级 ./assets/ 目录或自动探测回退路径），并在 loadImages() 失败时不再阻塞主流程，而是回退至 Canvas 2D 矢量图形绘制纸飞机、邮票与雷云确保游戏必定可玩。",
+      "同步检查 index.html 的 favicon 路径，消除独立部署与镜像打包时的 404 报错。"
+    ],
+    "midTermP1": [
+      "将 sfx.letter 与 sfx.over 中的 setTimeout 改造为基于 audioCtx.currentTime 的精确音符调度，并增加轻快的 Web Audio 合成黄昏港町循环 BGM。",
+      "在现有钻洞躲避与翻滚吹散机制上增加阵风气流带、磁铁吸邮票道具与阶段性 Boss 暴风云波次。"
+    ],
+    "longTermP2": [
+      "引入「航空信图鉴」收集系统，每寄出一定数量信件解锁不同港町收件人明信片故事与纸飞机涂装。",
+      "接入本地/云端每日相同种子挑战赛模式与战绩明信片图片导出分享功能。"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "jerusalem-at-passover",
+  "title": "Jerusalem at Passover",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 8.5,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "26模块源码工程水准极高，惜本地所有 GLB 与高度图为空文件导致加载超时崩溃。",
+  "codeReview": {
+    "architecture": "未混淆的高质量模块化 ES 架构，js/ 目录下共有 26 个清晰拆分的模块（总计 10,579 行），涵盖 main.js 主循环、world.js 瓦片批处理与 DetailLod、nav.js 三态导航（Overview/Walk/Fly）、atmosphere.js 八时段 GLSL 天空穹顶、collision.js（结合 three-mesh-bvh 0.8.3）、tour.js 历史导览与 places.js 空间标注。采用 Three.js 0.170.0 与 Khronos NeutralToneMapping。",
+    "strengths": [
+      "罕见的工业级 Web3D 工程素养：实现了空闲分帧预热 BVH 碰撞树（collider.warm）、低矮门楣自动弯腰穿过姿态（POSTURES / STOOPED）、WebGL 上下文丢失自动状态恢复（webglcontextlost）、帧率自适应缩放 resScale 及完整的 PointerLock 错误处理。",
+      "严谨的史学可视化设计：支持图层变体互斥规划（planLayers）与“学术推测结构”紫色着色对比（tintOn），兼顾可信度标识与漫游可读性。"
+    ],
+    "issues": [
+      "本地几何与地形资产全部损毁：实查 assets/ 目录，terrain.glb、temple_mount.glb、city_fabric.glb 等所有 .glb 模型以及 heightmap.bin、instances.json 均为 0 字节空文件，导致无法构建任何 3D 地形与建筑。",
+      "重度外链依赖且缺少音频：index.html 通过 importmap 从 cdn.jsdelivr.net 拉取 Three.js 与 three-mesh-bvh，loader.js 亦从 CDN 加载 Draco 解码器；同时全作未集成 Web Audio API 环境声或脚步声（hasAudioApi 为 false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 broken（FPS=0），触发 Hard timeout 36000ms 硬超时；无可用运行截图，主要受限于 0 字节空资产解析阻塞与 CDN 依赖等待。",
+    "visualAndHud": "因运行时超时中断未产出实际渲染截图，无法评估实景画面。但从 index.html 与 js/ui.js 结构可知，其内置了顶栏模式切换、Final Week 导览抽屉、Places 搜索、Layers 推测着色面板及小地图控件，结构完整且具备无障碍属性。",
+    "gameplayAndFeel": "源码设计了高自由度的全城飞越、街头步行、自动弯腰穿巷与“最后一周”时间线导览机制，但由于本地 3D 模型和高度图为空文件且页面硬超时，实际完全无法进入游玩或漫游。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "重新完整拉取 assets/ 下全部 .glb 模型、heightmap.bin 与 instances.json（替换当前的 0 字节空文件），并将 Three.js、three-mesh-bvh 与 Draco 解码器本地化。",
+      "在 loader.js 的 fetchBytes() 中增加字节数为 0 的显式校验与单资源加载超时机制，避免因空文件或网络卡死导致界面无限等待。"
+    ],
+    "midTermP1": [
+      "接入 Web Audio API 补充古代街市远景声场、脚步材质反馈（石板/泥土）及导览翻页微音效，补齐听觉沉浸感。",
+      "在加载屏提供最小化预览降级模式（当部分历史建筑加载失败时仍允许基于纯地形和路网进入游览）。"
+    ],
+    "longTermP2": [
+      "引入渐进式流式区块卸载与压缩 KTX2 纹理，控制大规模历史城市在移动端浏览器中的显存峰值。"
+    ]
+  }
+}

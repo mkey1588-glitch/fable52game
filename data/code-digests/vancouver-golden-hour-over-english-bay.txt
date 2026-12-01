@@ -1,0 +1,104 @@
+=== CODE DIGEST: vancouver-golden-hour-over-english-bay ===
+Files: 6 | Total Bytes: 2065825 (2017.4 KB) | Lines: 1286 | Minified: true
+Engines: Canvas 2D
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (12.2KB), _webly/a.js (9.1KB), _webly/api/send (0.0KB), draw.js (83.3KB), view.jpg (939.6KB), view.webp (973.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+19: function place(){var r=rootOf.call(d);if(!r)return;
+27: function soon(){var t=now();if(t-last>200){last=t;place()}}
+28: function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)
+29: function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+31: function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(
+16: function R() {
+22: const rr = (a, b) => a + (b - a) * R();
+23: const ri = (a, b) => Math.floor(rr(a, b + 1));
+24: const pick = (arr) => arr[Math.floor(R() * arr.length)];
+25: const gauss = () => (R() + R() + R() + R() - 2) / 1.2;
+26: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+27: const lerp = (a, b, t) => a + (b - a) * t;
+28: const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+31: function hash2(x, y) {
+36: function vnoise(x, y) {
+43: function fbm(x, y, oct) {
+50: function hex(c) {
+55: function jc(c, amt, a) {
+62: function mix(c1, c2, t) {
+68: const PAPER = [236, 225, 204];
+90: function makeMask(lo, hi, floor) {
+100: const TOOLS = {
+114: function layer(tool, fn, opt) {
+133: function mark(g, x1, y1, x2, y2, w, color, a) {
+148: function streak(g, x1, y1, x2, y2, w, color, a) {
+165: function wobPoly(pts, amp, step) {
+178: function tracePoly(g, pts) {
+185: function hatch(g, pts, o) {
+210: function sketchLine(g, pts, w, color, a, amp) {
+223: function scribble(g, cx, cy, rx, ry, w, color, a, turns) {
+234: const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+237: const HOR = 1150;            // far shoreline under the mountains
+238: const SKY = [[0, '#8ea6cc'], [300, '#aab6d8'], [540, '#cfbdd6'], [740, '#ecc4c4'], [900, '#f6cfa6'], [1040, '#f9dc9a'], [1160, '#f5c07c
+239: function ramp(stops, v) {
+245: function skyCol(x, y) {
+271: function makeCloud(cx, base, w, h, n) {
+285: const CLOUDS = [
+307: function cloudClip(g, c) { // keep the base flat-ish and wobbly
+312: function drawCloud(c) {
+378: function ridgeFn(cps, rough, sd) {
+390: function ridgePoly(fn, bottom) {
+395: function litAt(fn, x, y) {
+405: function mainCol(x, y) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1258 readable lines]
+--- [index.html <script #1>] (44 lines, skipped 1 minified lines) ---
+1: (function(w,d,CSS,HTML,HOST,REPORT,MADE){"use strict";
+2: if(w.__weblyBadge)return;try{Object.defineProperty(w,"__weblyBadge",{value:1})}catch(e){return}
+3: function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+4: var N=Node.prototype,E=Element.prototype,H=HTMLElement.prototype,Ev=Event.prototype,C=CSSStyleDeclaration.prototype,R=ShadowRoot.prototype,
+5: append=N.appendChild,parentOf=G(N,"parentNode"),lastOf=G(E,"lastElementChild"),rootOf=G(Document.prototype,"documentElement"),
+6: make=Document.prototype.createElement,all=Document.prototype.querySelectorAll,del=E.remove,names=E.getAttributeNames,unset=E.removeAttribute,
+7: set=E.setAttribute,has=E.hasAttribute,closest=E.closest,attach=E.attachShadow,inner=Object.getOwnPropertyDescriptor(R,"innerHTML").set,
+8: at=R.elementFromPoint,top=Document.prototype.elementFromPoint,box=E.getBoundingClientRect,matches=E.matches,active=G(R,"activeElement"),win=G(HTMLIFrameElement.prototype,"contentWindow"),styleOf=G(H,"style"),prop=C.setProperty,getProp=C.getPropertyValue,cssText=G(C,"cssText"),
+9: show=H.showPopover,hide=H.hidePopover,focus=H.focus,on=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener,
+10: target=G(Ev,"target"),stop=Ev.stopImmediatePropagation,prevent=Ev.preventDefault,
+11: every=w.setInterval,MO=w.MutationObserver,watch=MO&&MO.prototype.observe,open=w.open,now=Date.now,Sheet=w.CSSStyleSheet,
+12: ORIGIN=new URL(REPORT).origin;
+13: var host=make.call(d,"webly-badge"),st=styleOf.call(host),want,sr,overlay=null,frame=null,watched=null,mo,last=0,saved="";
+14: function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+15: restyle();if(show)set.call(host,"popover","manual");
+16: sr=attach.call(host,{mode:"closed"});
+17: var sheet=null;try{sheet=new Sheet();sheet.replaceSync(CSS);sr.adoptedStyleSheets=[sheet]}catch(e){sheet=null}
+18: inner.call(sr,(sheet?"":"<style>"+CSS+"</style>")+HTML);
+19: function place(){var r=rootOf.call(d);if(!r)return;
+20: var x=all.call(d,"webly-badge,#webly-badge,#webly-report");for(var i=0;i<x.length;i++)if(x[i]!==host)del.call(x[i]);
+21: if(parentOf.call(host)!==r||lastOf.call(r)!==host)append.call(r,host);
+22: var n=names.call(host);for(i=0;i<n.length;i++)if(n[i]!=="style"&&n[i]!=="popover")unset.call(host,n[i]);
+23: if(cssText.call(st)!==want)restyle();
+24: if(show&&!overlay){if(!has.call(host,"popover"))set.call(host,"popover","manual");var up=false;try{up=matches.call(host,":popover-open")}catch(e){}
+25: var b=box.call(host);if(!up||(b.width&&top.call(d,b.left+b.width/2,b.top+b.height/2)!==host)){try{hide.call(host)}catch(e){}try{show.call(host)}catch(e){}}}
+26: if(mo&&r!==watched){watched=r;watch.call(mo,r,{childList:true})}}
+27: function soon(){var t=now();if(t-last>200){last=t;place()}}
+28: function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)),"overflow",saved)}
+29: function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+30: if(m.type==="close")close();else if(m.type==="height"&&m.height>0)prop.call(styleOf.call(frame),"height",Math.min(m.height,w.innerHeight-32)+"px")}
+31: function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(overlay,"aria-modal","true");set.call(overlay,"aria-label","Report this page");
+32: frame=make.call(d,"iframe");set.call(frame,"src",REPORT+(REPORT.indexOf("?")<0?"?":"&")+"embed=1");set.call(frame,"title","Report this page");
+33: append.call(overlay,frame);append.call(sr,overlay);var s=styleOf.call(rootOf.call(d));saved=getProp.call(s,"overflow");prop.call(s,"overflow","hidden");
+34: on.call(w,"message",msg);try{focus.call(frame)}catch(e){}}
+35: on.call(w,"click",function(e){if(target.call(e)!==host)return;stop.call(e);prevent.call(e);if(!e.isTrusted)return;
+36: var el=(e.detail===0&&active.call(sr))||at.call(sr,e.clientX,e.clientY),a=el&&closest.call(el,"a,.r");if(!a)return;
+37: if(a===overlay)return close();var flag=has.call(a,"data-r");
+38: if(flag&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button))return report();
+39: open.call(w,flag?REPORT:MADE,"_blank","noopener")},true);
+40: on.call(w,"keydown",function(e){if(overlay&&e.key==="Escape")close();soon()},true);
+41: on.call(d,"securitypolicyviolation",function(e){if(overlay&&String(e.blockedURI).indexOf(ORIGIN)===0){close();open.call(w,REPORT,"_blank","noopener")}},true);
+42: on.call(w,"pointerdown",soon,true);on.call(w,"scroll",soon,true);on.call(d,"DOMContentLoaded",place);on.call(w,"load",place);
+43: if(MO){mo=new MO(place);watch.call(mo,host,{attributes:true})}
+--- [index.html <script #2>] (12 lines, skipped 0 minified lines) ---
+1: 
+2: // The picture above is a snapshot of the drawing. On big screens, draw it live in JavaScript too once the page has loaded.
+3:
+... [digest truncated at 8.2 KB]

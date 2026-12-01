@@ -1,0 +1,53 @@
+{
+  "slug": "christmas-cards-interactive-christmas-cards",
+  "title": "Christmas Cards: interactive Christmas cards",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "Next.js",
+    "React",
+    "WebGL",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "Three.js 驱动的厚涂手绘立体圣诞贺卡，光影粒子与触碰反馈极富温度。",
+  "codeReview": {
+    "architecture": "本地镜像包含 44 个文件（3,676,385 字节），基于 Next.js 静态导出构建（xLikes 485）。pages/christmas-cards-7d7f5b8ea0a0e6c2.js 声明了 4 张贺卡（window-cat、snowy-cottage、golden-fawn、lantern-cat）的场景、油画纹理、立体浮雕剪裁（motifs/lifted）与交互热点（movers、taps、glows、snowfall、smoke、fireflies）；核心渲染引擎位于 3822-48cb107b8ef24f8c.js 模块 9965，结合 Canvas 2D 离屏纹理合成与 Three.js WebGL（含 PMREMGGXConvolution、ACES_FILMIC_TONE_MAPPING 及后处理泛光 ec.strength），驱动折叠贺卡的 3D 翻开动画、动态指针斜射光（rake）与局部物理摇曳。",
+    "strengths": [
+      "资源生命周期与帧率控制严谨：引擎内建 ResizeObserver 自适应画布，主循环以 Math.min((e-tn)/1e3, .05) 钳制帧步长，并通过 80 处 dispose() 调用及 unmount 清理函数彻底释放几何体、纹理与后处理通道；静态分析同时验证具备 DPR 限制与后台可见性暂停机制。",
+      "弹簧阻尼与局部交互细腻：通过弹性阻尼函数 eJ 驱动贺卡开合（th/lay）、悬停倾斜与拖曳旋转，每张卡的猫尾、猫耳、围巾、烛火、星芒、树枝落雪均设有独立碰撞区（taps）与冒泡爱心/星尘粒子。"
+    ],
+    "issues": [
+      "虽在静态特征里带有静音相关标记，但实际未集成 Web Audio API 环境音效（缺少壁炉微响、风铃或翻页纸声，感官尚缺听觉闭环）。",
+      "页面仍保留外部 Google Analytics（gtag.js）、typingmind.com/logo.png 外链图标及 Google Fonts 依赖；此外 4 张贺卡内容硬编码在 bundle 中，暂不支持自定义祝福语或分享链接参数。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable，桌面实测稳跑 61 FPS，pixelDiffPct 为 22.52%，nonBlankPct 达 100%，控制台错误、页面异常与本地 404 均为 0。",
+    "visualAndHud": "01_initial.png 展示第一张“First Snow”立体贺卡：厚涂冷压水彩纸纹理上，系红围巾的小猫在烛光与一品红旁仰望窗外飘雪，左上角 TypingMind 徽章与作者署名克制清爽，底部悬浮磨砂玻璃药丸导航栏集成 4 张倾斜缩略图、进度细条、翻开贺卡按钮（O 键）与播放/暂停键。02_active.png 捕捉到卡片上下切换过渡态（顶部露出的“Home for Christmas”粉红小屋与雪人，以及下方进场的月夜冬枝卡），立体折痕投影与纸张质感极其逼真。",
+    "gameplayAndFeel": "作为互动节日卡片体验，悬停移动即可实时改变油画表面的高光方向，点击蜡烛/月亮/星星会触发耀斑绽放，轻点猫咪或树枝会抖落积雪并冒出爱心，拖拽边缘或按 O 键可翻开内页阅读 Caveat 手写体祝福语，整体手感温润顺滑。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将左上角 typingmind.com/logo.png 与外链字体全面本地化，并支持通过 URL 参数开关统计脚本以实现彻底离线无外联。",
+      "利用 Web Audio API 合成轻柔的八音盒/风铃音符与纸张翻折沙沙声，在点击光源和翻开内页时提供细腻听觉反馈，并补齐底部静音按钮。"
+    ],
+    "midTermP1": [
+      "开放内页祝福语自定义编辑器，支持用户修改三行手写文案并生成带 URL Query 参数的专属可分享贺卡链接。",
+      "在悬停热点时增加极轻的微光提示或首次引导微动效，降低“隐藏可点击部位（如猫耳、礼物盒）”的发现门槛。"
+    ],
+    "longTermP2": [
+      "将多层深度浮雕与油画光影管线抽离为通用 WebGL 立体绘本/贺卡 SDK，支持创作者上传原画与蒙版图即可一键发布交互卡片。"
+    ]
+  }
+}

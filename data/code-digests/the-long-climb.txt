@@ -1,0 +1,108 @@
+=== CODE DIGEST: the-long-climb ===
+Files: 8 | Total Bytes: 127108 (124.1 KB) | Lines: 1669 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (15.8KB), js/era1/data.js (17.0KB), js/era1/sim.js (38.6KB), js/games.js (9.3KB), js/heart.js (6.0KB), js/main.js (10.9KB), js/ui.js (5.1KB), js/world.js (21.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+4:   const SEC_PER_DAY = 1.5;            // real seconds per in-game day while roaming
+5:   const SALARY = 3000, FOUNDER = 1500, RENT = 5000, HIRE_FEE = 8000;
+8:   const PHASES = {
+12:   function fresh() {
+17:   const get = () => S;
+18:   function newRun() { S = fresh(); save(); }
+19:   function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(fresh(), JSON.parse(j)); return true; } } catc
+20:   function hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+21:   function save() { try { if (S && !S.dead) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+22:   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
+25:   function dateStr(day) { const d = new Date(START + (day == null ? S.day : day) * 864e5); return d.toLocaleDateString('en-US', { month:
+26:   const building = () => S.phase === 'nv1' || S.phase === 'riva';
+27:   const company = () => !['idea', 'raise'].includes(S.phase);
+28:   function req() { return S.phase === 'nv1' ? (S.arch === "quad" ? 2200 : 1800) : S.phase === "riva" ? 1500 + S.reqMod : 1; }
+29:   function burnWeek() { return company() ? S.team * SALARY + 3 * FOUNDER + RENT : 1050; }
+30:   function runway() { return S.cash / burnWeek(); }
+31:   function moraleF() { return .4 + S.morale / 100; }
+32:   function rates() {
+37:   function bugRisk() { const b = S.bugs; return b < 3 ? 'Low' : b < 9 ? 'Medium' : b < 18 ? 'High' : 'Severe'; }
+38:   function bugText() { return S.flags.emulator ? Math.round(S.bugs) + ' known' : bugRisk() + ' (est.)'; }
+39:   const toast = (msg, kind) => S.queue.push({ toast: msg, kind });
+42:   function tickDay(opts) {
+69:   function collapse() {
+77:   function advance(days, opts) { for (let i = 0; i < days && !S.dead; i++) tickDay(opts); save(); }
+78:   function realtime(dt) { acc += dt; while (acc >= SEC_PER_DAY && !S.dead) { acc -= SEC_PER_DAY; tickDay(); } }
+79:   function die(reason) { if (S.dead) return; S.dead = reason; wipe(); }
+82:   function maybeEvent() {
+88:   function eventActions(id) {
+89:     const E = {
+114:   function objective() {
+128:   function setPhase(p) { S.phase = p; LC.World.setMood(p); LC.World.syncNPCs(S); save(); }
+130:   function foundersTalk() {
+157:   function resignLSI() {
+169:   function found() {
+177:   function vcActions(id) {
+190:   function pitch(id) {
+208:   function bridge(id) {
+222:   function archChoice() {
+231:   function officeActions() {
+254:   function manage() {
+256:     const render = () => {
+285:   function puzzle() {
+295:   function tapeout() {
+310:   function nv1Ships() {
+324:   function layoffs() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1179 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: if(typeof THREE==='undefined')document.getElementById('tbox').innerHTML='<h2>three.js failed to load</h2><p>Check your internet connection and reload.</p>';
+--- [index.html <script #2>] (8 lines, skipped 0 minified lines) ---
+1: 
+2: /* Loads the chosen era (?era=N) plus the shared engine, in order. Bump V after changing any js file. */
+3: (function () {
+4:   var V = 29, era = Math.max(1, Math.min(3, parseInt(new URLSearchParams(location.search).get('era'), 10) || 1));
+5:   var files = ['js/era' + era + '/data.js', 'js/world.js', 'js/era' + era + '/sim.js', 'js/games.js', 'js/ui.js', 'js/heart.js', 'js/main.js'];
+6:   (function next(i) { if (i >= files.length || typeof THREE === 'undefined') return; var s = document.createElement('script'); s.src = files[i] + '?v=' + V; s.onload = function () { next(i + 1); }; document.body.appendChild(s); })(0);
+7: })();
+8: 
+--- [js/era1/data.js] (215 lines, skipped 0 minified lines) ---
+1: /* The Long Climb · Era 1 (1993–1997) — all story data lives here. Dramatized; verify facts before publishing. */
+2: window.LC = window.LC || {};
+3: LC.DATA = {
+4:   /* x,z = centre; w,d,h = size. Doors face +z. */
+5:   locations: {
+6:     home:    {name:"Home", sub:"Jensen & Lori's house · San Jose", x:-115, z:105, w:14, d:12, h:6, col:0xd8c7a3, kind:'house'},
+7:     dennys:  {name:"Denny's", sub:"East San Jose", x:35, z:100, w:18, d:12, h:5, col:0xeeeeee, kind:'diner'},
+8:     lsi:     {name:"LSI Logic", sub:"Milpitas · your current employer", x:115, z:35, w:30, d:20, h:14, col:0x6f8fb5, kind:'office'},
+9:     nvidia:  {name:"NVIDIA", sub:"First office · Sunnyvale", x:-35, z:-40, w:24, d:18, h:9, col:0x2f3a40, kind:'nvidia'},
+10:     sequoia: {name:"Sequoia Capital", sub:"Sand Hill Road", x:-120, z:-110, w:18, d:14, h:8, col:0x8a6e4b, kind:'vc'},
+11:     sutter:  {name:"Sutter Hill Ventures", sub:"Sand Hill Road", x:-45, z:-120, w:16, d:12, h:7, col:0x7d6a58, kind:'vc'},
+12:     angel:   {name:"Valley Angels", sub:"Small angel investors (fictional)", x:-125, z:-40, w:12, d:10, h:6, col:0x9a8a70, kind:'vc'},
+13:     ikos:    {name:"IKOS Systems", sub:"Hardware emulators", x:40, z:-120, w:20, d:16, h:8, col:0x7a7f8a, kind:'office'},
+14:     airport: {name:"San Jose Airport", sub:"International departures", x:120, z:125, w:36, d:20, h:10, col:0xcfd6dc, kind:'airport'},
+15:     expo:    {name:"Expo Hall", sub:"Trade show floor", x:115, z:-115, w:34, d:24, h:12, col:0x4a3f6b, kind:'expo'}
+16:   },
+17: 
+18:   /* Hint NPCs: talking to them unlocks journal hints that matter later. */
+19:   npcs: [
+20:     {id:'regular', name:"Diner regular", x:44, z:111, shirt:0x8a4b2f, hint:'ref',
+21:      lines:["Sand Hill Road money? Those folks bet on people more than plans.","A phone call from someone they already trust is worth more than any slide."]},
+22:     {id:'assistant', name:"Sand Hill assistant", x:-110, z:-98, shirt:0x4b5e8a, hint:'vc',
+23:      lines:["Between us? Sequoia loves a huge, honest vision and a team that has shipped before.","Sutter Hill is different. They want a tight plan: where the money goes, and proof you won't waste it building your own factory."]},
+24:     {id:'gamedev', name:"Game developer", x:-30, z:52, shirt:0x2e8b57, hint:'dx',
+25:      lines:["Everyone's talking about Microsoft's 3D plans for Windows 95.","Word is it'll be built on triangles. If your chip draws something else, good luck getting games."]},
+26:     {id:'salesman', name:"Old salesman", x:108, z:140, shirt:0x6b6b6b, hint:'sega',
+27:      lines:["Twenty years selling to Japanese companies taught me one thing.","Never hide bad news from them. The truth told straight earns respect. A promise you can't keep ends the relationship."]},
+28:     {id:'engineer', name:"LSI engineer", x:128, z:50, shirt:0x3f6f9f, hint:'emu',
+29:      lines:["Can't afford a second run of silicon? Then simulate the whole chip before you build it.","IKOS sells hardware emulators. Expensive, but cheaper than dying."]},
+30:     {id:'reporter', name:"Tech reporter", x:104, z:-98, shirt:0xa04060, hint:'window',
+31:      lines:["The window for PC 3D cards is closing fast.","Whoever ships a fast chip that works with DirectX first takes the market. Everyone else is a footnote."]}
+32:   ],
+33:   hints: {
+34:     ref:"Investors bet on people. A trusted reference (your boss at LSI?) could change a pitch.",
+35:     vc:"Sequoia values vision + a proven team. Sutter Hill values a tight plan and no fab.",
+36:     dx:"Microsoft's Windows 3D standard will be built on triangles.",
+37:     sega:"With Sega: tell the truth, even when it's bad news. Never threaten.",
+38:     emu:"An IKOS emulator finds bugs before tape-out. Expensive but may save the company.",
+39:     window:"The 3D market window is closing. Ship RIVA 128 before the deadline."
+40
+... [digest truncated at 8.2 KB]

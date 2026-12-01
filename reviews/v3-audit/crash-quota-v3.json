@@ -1,0 +1,173 @@
+{
+  "slug": "crash-quota",
+  "title": "Crash Quota V3",
+  "category": "Racing & Flying",
+  "subgenre": "3D 车辆形变破坏德比",
+  "v2Grade": "B",
+  "v3Grade": "S",
+  "releaseDecision": "SHIP",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "v2Scores": {
+    "gameplay": 9.2,
+    "visualsAudio": 8.8,
+    "polishFeel": 8.3,
+    "codeQuality": 8.9,
+    "overall": 8.8
+  },
+  "v3Scores": {
+    "gameplay": 9.4,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.1,
+    "codeQuality": 9.3,
+    "overall": 9.2
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] world.dispose() 闭包重赋值失效与 minimap 悬挂引用",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/game/kit.js:246 为空间索引挂载 queryColliders.clear()；src/game/world.js:1111-1131 与 src/game/world-harbor.js:689-709 在 dispose() 中清理空间哈希、直接覆写 worldObj.queryColliders = emptyQuery（清空 out 并返回 0）、置空 H/surf 并清空 11 个内部数组；src/ui/minimap.js:341-346 新增 clearWorld() 并在 src/main.js:181 switchMap() 中通过 ui.clearMinimap() 调用。test/verify.mjs Suite 2 与独立 Node 复验确认双图 dispose 后 queryColliders 恒返回 0 且无异常。"
+    },
+    {
+      "bugRef": "[High] 暴雨港口 2 号跳台 Gantry Rail Vault 被龙门吊支腿阻挡",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/game/world-harbor.js:123 将 Gantry Alley 跨路龙门吊北移至 (76, -68)（spanX=12.6, spanZ=6.5，最靠近跳台的支腿在 (88.6, -74.5)），并将 2 号跳台移至 (94.0, -106)（world-harbor.js:209），其 18m 入口助跑走廊 x∈[90.2,97.8], z∈[-101,-83] 与支腿完全分离。test/verify.mjs Suite 1 对 Bashwell 3 座 + Stormharbor 5 座跳台全部执行 SAT OBB 碰撞断言零阻挡，且独立 120s 港口 AI 压测 5 台原型车跑满 1.53–2.31 圈、0 卡死、0 NaN。"
+    },
+    {
+      "bugRef": "[High] 沙盒/无尽模式全清 40 假人后 12 秒空场真空期与赏金难触发",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/game/dummies.js:1157-1207 扩展 respawnGoneDummies(..., { forceAll })，forceAll:true 时立即复活全部非 alive（fly/down/gone）假人并全量重置姿态与避障状态；src/game/game.js:107,384-391,422-427,695-710 引入独立 waveDummyHits 计数器将常规 gone 补员与 40 假人全清波次解耦。test/verify.mjs Suite 3（1 秒内速清）与独立慢清复测（等待 16 秒触发补员后再补满 40 击）均立刻触发 Wave 2、+3,000 赏金与 remaining===40，零空场断连。"
+    },
+    {
+      "bugRef": "[High] 标题页地图卡片文字右溢出裁切与移动端 .map-pills 未单列折行",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "style.css:3146-3147,3190-3214 为 .pill 增加 min-width:0 与 overflow:hidden，取消 .pill-map .pill-title 不当 nowrap 并在 .pill-top 启用 flex-wrap:wrap，同时精简中文副题为「暴雨港口撞击场」（src/sys/i18n.js:91）；style.css:3794-3797 在 @media (max-width: 759px) 同步将 .mode-pills 与 .map-pills 降为单列。v3-playtest-results.json 实测 6 个地图卡片节点 maxRightOverflowPx 全部为 0，01_initial.png 与 04_mobile.png 肉眼核验零裁切溢出。"
+    },
+    {
+      "bugRef": "[Medium] 高速侧撞墙体/边界 ≥2° 角度盲区导致不掉门",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/game/vehicle.js:539-544,555-560 在墙体与外墙边界碰撞中均引入侧向法线投影 sideProj = -(nx*cy - nz*sy)，|sideProj|>0.72 时将接触点按 42%/58% 向车体侧腹中心混合；vehicle.js:682-683,734,753,764-785 以 isSideNormal 阻断车头/车尾误判并稳定路由至 leftDoor/rightDoor 与轮毂损毁。test/verify.mjs Suite 4 及独立 0°/2°/5°/10°/15°/20°/25°/30° 墙体+边界全角扫描均 100% 掉门且 engine 误伤为 0。"
+    },
+    {
+      "bugRef": "[Medium] 多语言缺失、全界面中英混杂及暂停页沙盒扣时误导",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "新增完整双语字典 src/sys/i18n.js（648 行）与顶部一键语言切换按钮（src/ui/ui.js:190,430-554）；src/ui/ui.js:430-446,1128 新增 paintLegendCosts(activeMode === 'sandbox') 在标题/暂停键位表与局内 HUD 提示栏动态切换「免费 / FREE」与「−3 s / −8 s」。01_initial.png、02_gameplay.png、03_feature.png 与 04_mobile.png 实测中英切换完整统一（仅剩触控踏板字面量等极少量 Low 边角词）。"
+    },
+    {
+      "bugRef": "[Medium] 生产界面常驻 .perf-stamp 调试条与每 1.5s 轮询 gl.getError()",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/ui/ui.js:304 为 .perf-stamp 默认添加 hidden；src/main.js:29,59,132-142,479-485 改为仅 ?perf=1 或按 F9 才启用，且彻底移除 gl.getError()（改读 view.renderer.contextLost 显示 GL:OK/LOST）。全库 grep 零 getError() 调用，v3-playtest-results.json 录得 perfStampHiddenInProd:true，4 张实测截图均无调试黑条。"
+    },
+    {
+      "bugRef": "[Medium] 车库界面左右方向键硬拦截导致无法横向导航顶部地图切换按钮",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/ui/ui.js:1178-1187 将车库左右键 stepCar() 拦截严格限定为 (!focusEl || focusEl === refs.garageLaunchBtn)，焦点移至顶部地图按钮、车型页签、返回/语言按钮或右侧改装件面板后自动交由通用空间焦点 move('left'/'right') 导航。"
+    },
+    {
+      "bugRef": "[Medium] 标题底栏 SOUND/MUSIC 折行孤字与车库顶栏压皮卡车顶 / .car-id 栏过窄",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "主 CTA 精简为「选车出击 / START SHIFT」（i18n.js:40,351），style.css:1383-1409 为 .title-actions .best 与 .toggles 加 nowrap，01_initial.png 恢复单行清爽横排；src/view.js:265-273 拉远并抬高车库展厅机位（radius=7.8, height=2.62, lookY=-0.30），style.css:1418,3294-3298,3458-3462 收紧 .garage-subbar 药丸高至 28px、1120px 以下自动隐藏 .car-tabs 并将 .car-id 放宽至 minmax(14em,1.15fr)，03_feature.png 车体留白与三行简介构图均衡。"
+    },
+    {
+      "bugRef": "[Medium] 倒计时阶段暂停误显结算按钮与非菜单态 switchMap() 空指针风险",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/main.js:278-286 严格按 game.state==='racing' 计算 canEndShift 并在 src/ui/ui.js:1129 控制 btnEndShift 显隐，main.js:442-455 非 racing 态兜底走 resume() 保留倒计时数字；src/main.js:176,191-196 在 switchMap() 中检测 wasInRace，若局内/暂停态被外部调用则自动 startRace() 重建对局而不留空 game。"
+    },
+    {
+      "bugRef": "[Low] 后置引擎车 TAILGATER 黑烟发射点错置车头 & 龙门吊支腿硬编码橙色",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "src/game/game.js:184-186,247,566 新增 engineLocalZ(v)，对 body==='wedge'（TAILGATER）改为车尾 -halfLength*0.56 发射黑烟与火花；src/game/world-harbor.js:111,127 注入 legColor 并由 src/art/world-art.js:1427 读取 s.legColor || '#e85d12'，02_gameplay.png 右侧黄色龙门吊支腿配色已完全一致。"
+    },
+    {
+      "bugRef": "[Low] respawnGoneDummies() 未重置路径/避障/动画权重且未经 resolveStatic() 校验",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "src/game/dummies.js:1179-1202 复活时执行 resolveStatic(world, d) 校正落点，并重置 pathIndex/pathDir/stuck/detour/sidesteps/quat/flat 及 d.anim 全部 8 个动画通道。test/verify.mjs Suite 3 逐一断言 40 名假人 splay/tumble/stuck/detour 均为 0。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "完整中英双语 i18n 字典与顶部实时切换",
+      "status": "pass",
+      "evidence": "新增 src/sys/i18n.js（648 行）覆盖标题、三模式、双地图、车库简介/属性/改装工坊、局内 HUD/地表/损毁标签/Toast、暂停键位（动态区分沙盒免费）、结算与错误页，test/verify.mjs Suite 5 验证 zh/en 递归键与数组长度 100% 对齐；src/main.js:35,374-386 持久化至 crash-quota-v2-fable:settings；01_initial.png/04_mobile.png（简体中文）与 02_gameplay.png/03_feature.png（English）实测切换即时且无混杂。"
+    },
+    {
+      "feature": "进阶物理破坏：前后轮损毁爆胎拉偏漂移 + 可二次撞击残骸",
+      "status": "pass",
+      "evidence": "src/game/vehicle.js:96-98,214-216,252,262-290,342-357,787-814 落地四轮独立损毁与爆胎机制（实测 2 次侧撞墙或车对车 T-bone 均可自然触发 tyreBlown 事件，产生转向拉偏 pullAsym、后轮低抓地甩尾、轮毂下沉 0.065m 缩扁、持续轮毂火星 game.js:521-522 及 HUD 爆胎×n 警示，按 F 修复即恢复）；新增零 GC 固定 24 槽残骸模块 src/game/debris.js（229 行）并在 game.js:269-277,306-315 与 view.js:607-613 接入地面物理弹跳、平躺与二次冲撞击飞（debrisPunt +75 分/+4 氮气），test/verify.mjs Suite 6 通过。"
+    },
+    {
+      "feature": "轻量班次生涯与 3D 展台实时改装工坊（防撞杠 / 雨地赛事胎 / 实验涂装）",
+      "status": "pass",
+      "evidence": "src/game/config.js:378-435 实现 CAREER 经济（初始 600 CR、局末按 25% 得分保底 60 CR 结算并独立持久化在 crash-quota-v2-fable:career）与 buildConfiguredCarSpec()；src/art/car-art.js:160-198,614-644 为 3 项改装均实装 3D 几何/轮毂/涂装变化（重型防撞杠钢管护栏 +25% ramPower / -28% 车头受创 / +15 HP；雨地赛事胎加宽沟槽青色轮辐 +62% 湿滑/积水抓地补偿与 +35% 抗爆胎；4 套实验双色涂装+机盖双条纹）；src/ui/ui.js:178-186,595-625 与 src/main.js:81-87,339-369 支持未解锁 3D 预览（发车自动剥离不白嫖）、实时刷新对比条，且 src/view.js:143-164 以单槽 playerModKit 杜绝改装切换 GPU 泄漏。03_feature.png 清晰呈现 3D RIG UPGRADES 面板与 600 CR 余额。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "High",
+    "summary": "test/verify.mjs（277 行）在独立 Node 进程 924ms 内全部通过（exitCode 0，零外部端口依赖），全仓 27 个 JS/MJS 文件 node --check 零语法错误。Suite 1–6 为货真价实的物理/几何/状态机/网格回归断言（双图 8 跳台 SAT 18m 走廊净空、dispose 空间索引归零、双模式 40 假人零真空复活、0°/10°/20° 墙体+边界掉门、中英字典递归对齐、爆胎拉偏+二次击飞残骸+全改装网格有限性）。诚实缺陷：① Suite 7（test/verify.mjs:252-274）退化为对 main.js/ui.js/minimap.js 的静态正则字符串匹配；② Suite 6a（196-197 行）通过手动写死 blownTyres[0]=true 而非真实碰撞触发爆胎，且未断言防撞杠减伤与雨地胎湿滑物理；③ 未内置浏览器端 Playwright 自动化脚本（由全局 V3 Playtest 补齐验证）。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V3 在 V1/V2 零第三方依赖原生 WebGL2 + 纯 JS 确定性 60Hz 仿真骨架之上完成了极高质量的收口与扩展：新增 src/sys/i18n.js（648 行）、src/game/debris.js（229 行）与 test/verify.mjs（277 行），总规模 30 文件 27,711 行。核心仿真层保持零 DOM/零 WebGL 耦合与零 GC 对象池复用，CPU/GPU/小地图/音频四条资源释放链路彻底闭环，生产态移除了所有 gl.getError() 同步查询且零外网 CDN 请求，存档统一隔离于 crash-quota-v2-fable: 前缀下（settings/best/career），innerHTML 仅消费静态模板与受控字典无 XSS 风险，工程洁净度已重回并比肩 V1 标杆水准。",
+    "highlights": [
+      "零泄漏全链路资源清理（src/game/kit.js:246、src/game/world.js:1111-1131、src/game/world-harbor.js:689-709、src/ui/minimap.js:341-346、src/view.js:146-164）：空间哈希表、世界数组、小地图双画布与 3D 改装单槽 playerModKit 均在切图/切换改装时确定性销毁。",
+      "零 GC 可二次碰撞残骸物理池（src/game/debris.js:12-228）：24 槽预分配刚体面板带重力、旋转积分、静态墙体反弹、自动平躺与二次高速冲撞击飞事件（debrisPunt），与现有 instanced cube 管线无缝合批绘制（src/view.js:607-613）。",
+      "无白嫖 3D 实时改装预览架构（src/main.js:81-87,208,339-369 & src/art/car-art.js:158-199,614-644）：余额不足点击改装件可在 3D 旋转展台与 4 维属性对比条实时预览模型与数值，发车 startRace() 自动清空 previewing 仅装载已购装备。",
+      "物理精准的角度容错侧撞与解耦波次机制（src/game/vehicle.js:539-560,682-815 & src/game/game.js:384-427,695-710）：法线侧向投影彻底消除 2°–30° 墙体/边界侧撞掉门盲区，waveDummyHits 解耦设计同时保证了常规防冷场补员与 40 人全清波次赏金零真空复活。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Low",
+        "location": "src/game/game.js:262-277 & src/game/fx.js:405-413",
+        "description": "partDetached 事件触发时同时执行了 fx.emit('doorPanel'/'bumperPanel')（内含 1 块完整尺寸装饰门/杠碎块，存活 5.5s）与 spawnDebris(debris, ...)（物理可撞门/杠面板，存活 22s），导致单次拆件瞬间同时飞出两块同尺寸门板或保险杠。",
+        "impact": "拆件瞬间出现轻微的“双份残影门/杠”视觉重复，但不影响二次撞击得分、物理稳定性或内存池上限。"
+      },
+      {
+        "severity": "Low",
+        "location": "src/sys/input.js:486-489, src/ui/ui.js:119,543 & src/main.js:379,519",
+        "description": "极少量边角文案未接入 i18n：① 触屏踏板按钮及键位说明触屏图仍写死英文 DRIFT/BOOST/BRAKE/GAS；② 局内切视角 Toast 拼接英文相机 ID（如「视角：CHASE」）；③ 结算页若先切换下局地图（后台重建 attract 局）再切换语言，统计明细行保留原语言。",
+        "impact": "中文模式下局部触控按钮和视角提示残留少量英文词，属轻微本地化收口瑕疵。"
+      },
+      {
+        "severity": "Low",
+        "location": "src/art/car-art.js:828-844,974-984",
+        "description": "装配重型防撞杠后若正面重撞仍触发前保险杠脱落（vehicle.js:743 保留 35% 概率系数），deformCarMesh() 仅坍缩 ranges.frontBumper 顶点区间而未纳入后追加的 addBullbar 网格，前杠消失后防撞杠仍悬于车鼻前方。",
+        "impact": "极重度车头损毁时的轻微几何视觉脱节，不影响碰撞判定与按 F 修复还原。"
+      },
+      {
+        "severity": "Low",
+        "location": "style.css:3289-3298,3767-3775 & test/verify.mjs:196,252-274",
+        "description": "390px 极窄竖屏移动端车库页中 .garage-subbar .map-pills-compact 保持 inline-flex 且未允许换行，与绝对定位在 top:+48px 的 .lang-btn 在英文长地图名下存在轻微顶栏拥挤风险；同时自带 test/verify.mjs Suite 7 仅靠源码正则检查、Suite 6a 手动置位 blownTyres 而未测试碰撞自然爆胎。",
+        "impact": "不影响 390×844 标题页（已实测无溢出）及核心驾驶/改装操作，属窄屏细节与单测完备度微瑕。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "独立执行 node --check（全仓通过）与 node test/verify.mjs（7/7 套件 924ms 全绿，无外部端口依赖）。Chrome V3 实机遥测（v3-playtest-results.json）录得加载 2491ms、首帧与终帧均稳锁 62 FPS，0 Console Error、0 Console Warning、0 Page Error、0 Local 404、0 外部请求、0 弹窗、0 移动端报错；成功验证生产态隐藏 .perf-stamp（perfStampHiddenInProd:true）、标题页全部地图卡片 0px 溢出、真实点击 LAUNCH SHIFT 进入暴雨港口实机驾驶，以及 visibilitychange 切后台立即触发 PAUSED 自动暂停；存档严格隔离于 crash-quota-v2-fable: 前缀。",
+    "visualAndResponsive": "对比 V2 与 V3 实测截图实现脱胎换骨的视觉收口：01_initial.png 彻底消灭 V2 暴雨港口卡片文字右裁切与中英混杂，底部 SOUND/MUSIC 恢复 V1 单行横排且最高分标签不再孤字折行，右下角调试黑条消失；03_feature.png 车库展台机位拉远留白充足，新增右侧 3D RIG UPGRADES 面板与 600 CR 余额布局利落不遮车身、不撞右箭头；02_gameplay.png 实机进入暴雨港口驾驶，黄色龙门吊支腿与横梁配色统一、WET QUAY · 82% 地表与小地图清晰锐利；04_mobile.png 在 390×844 竖屏下三模式与双地图均干净单列堆叠、顶部语言键不压 Logo，零遮挡溢出。",
+    "gameplayAndPolish": "V3 玩法深度与破坏爽感全面兑现设计上限：三模式 + 双地图差异化地表摩擦已完全扫清跳台阻挡与 12s 假人真空期两大体验堵点；0°–30° 高速侧撞墙体与护栏稳定撕门并结合四轮爆胎拉偏甩尾、地面可二次击飞残骸形成连锁破坏反馈；3 项 3D 改装件既在展台所见即所得又实打实改变冲撞减伤与港口湿滑操控（雨地胎积水侧滑削减实测显著），整体手感紧致、帧率如丝顺滑。"
+  },
+  "finalVerdict": "V2十二项缺陷全数根治且三大V3升级扎实落地，零报错稳锁62FPS，准予正式SHIP；仅余拆件双板与触屏英文标签等极轻微瑕疵。",
+  "nextSteps": [
+    "V3.1 轻量抛光：移除 src/game/fx.js:406,411 中与 debris.js 重叠的门/杠装饰主块（仅保留小金属片、玻璃与火花），避免拆件瞬间出现双板视觉重复。",
+    "V3.1 本地化收尾：将 src/sys/input.js:486-489 触屏踏板标签、src/ui/ui.js:119 触屏图例及 src/main.js:519 视角 Toast 接入 i18n.js，并在结算页缓存原始统计数据以便切图后仍可实时重译。",
+    "V3.1 测试与窄屏加固：为 .garage-subbar .map-pills-compact 补充窄屏 flex-wrap 规则，并将 test/verify.mjs Suite 6 扩展覆盖真实碰撞自然爆胎与防撞杠/雨地胎数值断言。",
+    "V4 演进方向：依托现有斜坡高度场管线新增第 3 张多层立体试验场（立交/螺旋停车楼），并加入回放镜头或班次挑战成就勋章体系。"
+  ]
+}

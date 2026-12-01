@@ -1,0 +1,52 @@
+{
+  "slug": "fieldnote-crm-dashboard",
+  "title": "Fieldnote CRM dashboard",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "Vanilla JS",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件实现极高完成度的 SaaS CRM 原型，筛选、抽屉动画、⌘K 自然语言解析与 Copilot 流式交互俱佳。",
+  "codeReview": {
+    "architecture": "整个应用浓缩在单个可读的 index.html 文件中（684,768 字节、7,438 行，isMinified=false），不依赖构建工具或外部前端框架，仅使用原生 JS、CSS 变量主题（支持 localStorage 'fn-theme' 暗黑模式）与内联 SVG 图标。核心模块涵盖：客户列表渲染（renderRows/rowHtml/enrichingHtml）、带全屏扩展动画的右侧详情抽屉（AccountDrawer/setFull/initTabs）、⌘K 自然语言筛选解析器（nlParse，支持 fit/touch/arr/stage/owner/sort 词法着色）及流式 AI Copilot（answer/chunks/AIFLAG 行高亮）。",
+    "strengths": [
+      "微交互与无障碍细节极其考究：抽屉支持 Escape/Tab 焦点锁定、标签指示条平滑位移、新增客户时的骨架屏闪烁（enrichingHtml）及 11 格匹配度条逐级入场动画",
+      "虽然采用模板字符串拼接 DOM（innerHtmlCount=86），但关键文本字段统一经过 esc() HTML 转义，且 nlParse 正则解析与高亮镜像层同步精准"
+    ],
+    "issues": [
+      "全量样式、图标、模拟数据（DETAILS/fvRng）与业务逻辑耦合在 7,438 行单文件中，长期维护成本偏高",
+      "静态指标显示未接入 visibilitychange 后台暂停，且页面右下角常驻深色设计师自荐浮窗（dejvdesign.com），在窄屏下可能遮挡底部行数据"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测达到 63 FPS，pixelDiffPct 高达 80.76%，nonBlankPct 为 100%，零 Console/Page Error、零 404，稳定可运行（playable）。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，界面达到一线现代 SaaS 水准：左侧边栏、顶部多维分段筛选胶囊、客户表格（12 家示例企业、红黄绿三色 Fit score 刻度条、Stage 标签与负责人头像）层次清晰；02_active.png 点击 Resend 行后右侧滑出 Account 5 / 12 详情抽屉，ARR、阶段进度条、Fit 细分项及底部 Ask Copilot/Draft email 按钮排布克制且可读性极高。",
+    "gameplayAndFeel": "作为概念级交互仪表盘，每一步点击、排序、筛选、抽屉上下条切换（prev/next）和 Copilot 流式输出都有细腻的阻尼与反馈节奏，是创意工具与前端动效打磨的标杆案例。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为右下角个人作品宣传浮窗记忆关闭状态（localStorage）并缩小默认占位，避免遮挡表格末尾行",
+      "补充 visibilitychange 暂停与更全面的 prefers-reduced-motion 动画降级覆盖"
+    ],
+    "midTermP1": [
+      "将 7,438 行单文件拆分为模块化 ES 组件，并把新增客户、批注与活动日志持久化到 localStorage/IndexedDB",
+      "在 Board 看板与 Forecast 视图中增加拖拽改阶段及实时 ARR 汇总图表"
+    ],
+    "longTermP2": [
+      "将 nlParse 与模拟 Copilot 引擎对接真实 LLM Function Calling 与企业数据丰富化 API，升级为可部署的轻量 CRM"
+    ]
+  }
+}

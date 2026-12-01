@@ -1,0 +1,57 @@
+{
+  "slug": "shuttle-strike",
+  "title": "Shuttle Strike",
+  "categories": [
+    "sports",
+    "puzzle",
+    "第一人称体育",
+    "体感交互"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": [
+    "Three.js (0.160.0)",
+    "MediaPipe",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "融合 MediaPipe 摄像头手势追踪与 240Hz 羽毛球物理的第一人称体育佳作。",
+  "codeReview": {
+    "architecture": "单文件 71,314 字节（1,107 行清晰模块化结构），通过 CDN importmap 引入 Three.js 0.160.0 与 @mediapipe/tasks-vision。渲染层采用 HDR EffectComposer（4× MSAA + UnrealBloomPass + 自定义暗角/胶片颗粒 ShaderPass + ACESFilmicToneMapping），搭建了带地面倒影（floorGlow）、动态计分大屏（paintScreen）、多段式广告牌与可动人类对手（makeHuman + POSE 状态机 + 奔跑/凝视球路动画 animateOpponent）的锦标赛场馆；物理层以 H = 1/240 秒固定微步长积分羽毛球重力与空气阻力（K = 0.16），并用线段到球拍中心距离 segDist 判定挥拍击球；音频使用纯 Web Audio 滤波白噪声合成击球声 thwack 与观众欢呼 cheer。",
+    "strengths": [
+      "创新的浏览器端零上传手势映射方案：pollHand 将指节连线向量（lm[5]→lm[17]）映射为球拍翻腕角 hand.roll，并通过带滞回与防抖的握拳/张掌状态机（高速挥拍期间忽略误判）稳定实现高远球、扣杀（SMASH）、平抽（DRIVE）与网前小球（DROP）。",
+      "贴心的硬件降级与性能自适应：当检测到无摄像头（NotFoundError）或宿主禁用权限（window.NO_CAM）时可无缝切换鼠标/触屏模式，且主循环内建 perf 动态分辨率阶梯降级机制（连续 90 帧平均帧耗时超 1/50 秒则自动下调 DPR）。"
+    ],
+    "issues": [
+      "重度依赖外部 CDN（cdn.jsdelivr.net 加载 Three.js 与 MediaPipe WASM/手部模型，fonts.googleapis.com 加载字体），一旦 CDN 受限或离线即无法运行；摄像头主入口在无媒体设备的自动化环境会触发 needs_backend_or_media 状态。",
+      "缺失 visibilitychange 暂停与 localStorage 战绩存储；此外玩家站位完全由自动跑位接管（player 自动追踪预测落点），削弱了羽毛球步法与预判博弈深度。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测渲染帧率 54 FPS，无控制台与页面错误，但因自动化环境无物理摄像头，点击「Play with webcam ✋」后触发 NotFoundError 并停留在开局卡片提示可用鼠标继续游玩（状态 needs_backend_or_media，像素变化率 2.4%）。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均展示深蓝半透明卡片居于虚化的 3D 羽毛球赛场之上，顶部可见发光体育馆记分牌、绿色标准单打场地与对侧裁判席；卡片内 GRIP / SWING / SHOTS / PAUSE / FOOTWORK 说明图文并茂，Easy / Normal / Hard 难度条与黄色高亮「Play with webcam」及「Play with mouse」按钮层级清晰，摄像头不可用时的灰色错误提示条反馈明确、不破坏布局。",
+    "gameplayAndFeel": "借助 240Hz 物理子步与高/中/低拍位区分，击球瞬间的速度感、球体尾迹（trailPts）与网前落点标记反馈相当真实；但第一人称视角下缺少地面来球落点投影圈辅助，高速来球时对「挥拍击球时机」的纵深判断门槛较高，且鼠标模式与摄像头模式在首屏按钮权重上略偏向后者。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在启动页默认根据 navigator.mediaDevices.enumerateDevices 预检摄像头可用性：无摄像头时将「Play with mouse」设为默认主推高亮按钮，避免新用户误触报错。",
+      "补充 visibilitychange 自动暂停比赛与 localStorage 胜负记录/最佳连拍统计，并在羽毛球飞向己方半场时增加地面动态落点光环，显著改善第一人称纵深判断手感。"
+    ],
+    "midTermP1": [
+      "新增「手动+半自动步法」可选模式（允许 WASD 或方向键微调接球站位并触发扑球/鱼跃救球），释放双人/多局 21 分赛制选项。",
+      "将 Three.js 与 MediaPipe 核心包提供本地静态兜底镜像与加载进度条，降低弱网环境下首次加载模型卡顿风险。"
+    ],
+    "longTermP2": [
+      "扩展双打模式或基于 WebRTC 的好友跨屏联机对战，并引入发球规则细分（单双打发球区轮换、界外鹰眼回放慢镜）。",
+      "增加赛后挥拍热区与球路落点分布统计面板，借助现有物理采样数据辅助玩家复盘技术动作。"
+    ]
+  }
+}

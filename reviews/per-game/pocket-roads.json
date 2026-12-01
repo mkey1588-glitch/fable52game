@@ -1,0 +1,56 @@
+{
+  "slug": "pocket-roads",
+  "title": "Pocket Roads: Midnight Pass",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "模块化ES6架构清澈、兼顾真实玩具车校准模式的阿尔卑斯计时赛，视听手感俱佳。",
+  "codeReview": {
+    "architecture": "结构极其清澈的 22 文件标准 ES6 模块化工程（核心业务分拆为 src/game.js 14.6 KB、src/world.js 15.3 KB、src/route.js 1.1 KB、src/car.js 1.0 KB、src/audio.js 2.5 KB），配合 coupe.glb 模型与 WebP 天空/路面噪点/云杉贴图。全长 3.2 km 阿尔卑斯山路采用 160 m 分块 InstancedMesh 批次构建并按里程可见性剔除，物理循环采用 1/60s 子步迭代。",
+    "strengths": [
+      "创意且工程化的双模式相机控制：除常规虚拟车模式外，独创物理玩具车校准模式（Calibrate），通过直接偏移投影矩阵 camera.projectionMatrix.elements[8..9] 并隐藏隧道顶盖（this.overhead），让玩家把真玩具车摆在平板屏幕上方驱动山路在车底流动。",
+      "高效紧凑的自定义 GLSL 路面着色器（roadFragment）：单次片元计算同时呈现路面湿地反射、车灯照射锥、尾灯刹车红光、车身投影及阿尔卑斯明洞画廊（GALLERY）内部暖光照明。",
+      "工程规范优秀：DPR 钳位至 1.65、外层 0.16s 步长上限搭配 1/60s 物理子步、完整 visibilitychange/blur 自动暂停以及简洁有力的 Web Audio 换挡与风噪合成器（MotorAudio）。"
+    ],
+    "issues": [
+      "静态检测 disposeCount 为 0：由于单局 3.2 km 山路区块在初始化时一次性建完并通过可见性剔除复用，单局内无内存增长，但缺乏页面销毁时的显式 GPU 资源释放。",
+      "爬取阶段存在 5 条资源相对路径 404 记录（如 src/alpine-sky.webp 等，本地运行时零报错）；另存在 2 处 records() 的 innerHTML 弹窗拼接。",
+      "本地无头探针记录 canvasCount 为 0（与实际截图正常渲染的 WebGL 画布不符，可能与探针采集时机或容器挂载方式相关），且尚未完成真实 iPad 触控多指实机验证。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测跑出 61 FPS，pixelDiffPct 为 60.64%，nonBlankPct 为 86.35%，运行时 Console、Page Error 与本地/外链 404 均为 0（遥测字段 canvasCount 误报为 0，实际画面渲染完整）。",
+    "visualAndHud": "01_initial.png 与 02_active.png 展现出极富工业设计美感的汽车仪表盘 UI：深炭灰底栏配七段式橙红 SVG 速度数字（000 KM/H）、右上角实时路线轨迹图（ROUTE TRACE）、两侧圆形双拇指虚拟方向盘与油门刹车滑块，排版精准不挡主路。黄昏阿尔卑斯山景、护栏反光桩、弯道指示箭头与明洞光影氛围细腻。",
+    "gameplayAndFeel": "围绕 3.2 公里山路 4 个检查点展开计时赛（金牌 ≤ 1:55、银牌 ≤ 2:15），撞击护栏、雪糕筒或路障会大幅减速并追加 +2 秒罚时，路线曲率会直接作用于横向漂移离心力（drift = curvature * v * v * 0.32）。转向阻尼柔顺且具备碰撞顿挫震动与蜂鸣，非常适合平板双手握持的轻拟真计时体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充 World 销毁时的显式 GPU 资源 dispose 流程，并修复工程内冗余静态资源路径引用。",
+      "在真实 iPad/Android 平板横屏浏览器上进行多点触控压力测试，验证左右双圆形控件（steer-pad 与 pedal-pad）同时快速滑动的指针捕获稳定性。"
+    ],
+    "midTermP1": [
+      "拓展多条风格迥异的山地计时赛段（如雪夜发卡弯、清晨沿海盘山路）及幽灵车影子（Ghost Car）对比功能，增强金牌冲刺动力。",
+      "为物理玩具车模式增加视角高度微调与环境光压暗选项，提升实景桌面投影摆拍与把玩的对比度。"
+    ],
+    "longTermP2": [
+      "开放自定义赛段参数与弯道种子生成器，搭配本地/云端个人最佳分段计时（Split Times）分析。",
+      "考虑适配 WebXR 或摄像头 AR 识别定位实体玩具车位置，将物理车互动体验进一步深化。"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "slug": "blackburn-type-d",
+  "title": "Blackburn Type D",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "航空博物馆策展级 3D 历史飞行体验，交互模型鉴赏与人文叙事融合极佳。",
+  "codeReview": {
+    "architecture": "项目基于 Three.js r186 构建并内联至 5.8 MB 的单文件 index.html（isMinified: true），内含 glTF 飞机与城市资产、Web Audio 引擎合成、Canvas 2D 战术地图及 EN/RU 双语界面，另有 10 个历史档案图文件（实测发现本地镜像因 SPA 回退导致各 .jpg 文件均呈 5.8 MB 副本，使总目录体积膨胀至约 65.3 MB）。静态分析确认其具备 111 处资源 dispose() 调用、DPR 限制、失焦暂停、静音切换、触控虚拟摇杆及 localStorage 存档。",
+    "strengths": [
+      "交互式 3D 藏品级展台与飞行无缝衔接：起飞前可 360° 缩放审视 1912 年布莱克本 D 型单翼机，并支持一键切换「Fabric（亚麻蒙皮）」与「Airframe（内部木梁框架）」透视形态。",
+      "工程生命周期规范度高：显式包含大量几何/材质释放（disposeCount=111）、设备像素比钳制、页面不可见自动暂停与本地进度保存。"
+    ],
+    "issues": [
+      "资产打包与镜像冗余严重：单页高度内联使 index.html 达 5.8 MB，且历史档案图路径受服务端 SPA 回退影响被重复镜像成 10 个 5.8 MB 文件，造成首屏下载与磁盘占用过重。",
+      "时间步与窗口响应缺少显式保护：静态分析显示主循环缺少 dt 钳制与固定物理步长（dtClamp=false, fixedStep=false），也未挂载标准 resize 监听（依赖容器尺寸重排，测试画布锁定为 896×655）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，运行帧率达 62 FPS，画布尺寸 896×655，0 Console/Page Error 与 0 本地 404，nonBlankPct 为 100%。点击「Start flight」后画面由机库展台进入空中巡航，pixelDiffPct 高达 91.08%。",
+    "visualAndHud": "01_initial.png 呈现出堪比专业数字博物馆的左右分栏版式：米白档案纸色调与衬线字体排版、左侧亚麻翼面与木制起落架钢索细节纤毫毕现，支持三种起飞点（Tower district / In the air / Runway）选择；02_active.png 切换为全宽追尾视角的低空飞行画面，木质单翼机正飞越带钟楼（EXCHANGE）与 GRAND HOTEL 的爱德华式砖石街区及田野树篱，前方橙色 1 号历史圆环极具指引感，底部黑底仪表板（空速 79 km/h、离地 54 m、航向 002°、油门 76%）与右下高可读性战术小地图布局克制而优雅。",
+    "gameplayAndFeel": "简化但顺手的航空动力学模型配合 4 个空中历史圆环，将飞行探索与百年老飞机的真实档案照片及章节故事（Flight History 标签页）有机结合；键盘俯仰/滚转/油门/方向舵与移动端左下虚拟摇杆、底部油门滑块适配周全，节奏舒缓治愈。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复历史照片静态路径与打包拆分，消除 SPA 回退导致的 5.8 MB 重复大文件，使首屏加载体积降至 10 MB 以内。",
+      "在飞行物理步进前增加 Math.min(0.05, dt) 上限保护与 window resize 自适应画布重算。"
+    ],
+    "midTermP1": [
+      "强化 50 hp 转子引擎的声学分层与螺旋桨风切音，并在低空掠楼或着陆触地时增加微震动与尘土粒子反馈。",
+      "为跑道起降（Runway）模式补充进近下滑道指引、接地平顺度评分及风速挑战。"
+    ],
+    "longTermP2": [
+      "扩展「Flight archive」系列机库，引入同期其他早期木构航空器并支持机翼结构剖面标注交互。",
+      "增加自由航拍模式与历史航线挑战回放分享。"
+    ]
+  }
+}

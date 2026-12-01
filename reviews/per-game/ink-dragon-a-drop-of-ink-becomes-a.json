@@ -1,0 +1,54 @@
+{
+  "slug": "ink-dragon-a-drop-of-ink-becomes-a",
+  "title": "Ink Dragon: a drop of ink becomes a dragon",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "source_only_unbuilt",
+  "techStack": [
+    "Python",
+    "Blender",
+    "Cycles",
+    "OpenVDB",
+    "NumPy",
+    "FFmpeg"
+  ],
+  "scores": {
+    "gameplay": 5.0,
+    "visualsAudio": 6.5,
+    "polishFeel": 5.5,
+    "codeQuality": 7.0,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "基于 Python 拉格朗日墨片与 OpenVDB 体积生成的 Blender 水墨神龙短片管线，算法扎实但属未构建离线源码。",
+  "codeReview": {
+    "architecture": "本地共镜像 23 个文件（总计 17,379,557 字节，主要为 14.99 MB 的成片 media/ink_dragon_1080p30.mp4 与 1.73 MB 的联系表 media/contact_sheet.png，代码共 4,190 行），无 index.html 前端页面。核心仿真与成片管线位于 scripts/：ink/film.py 通过单调三次插值 pchip(KNOTS) 控制 45 秒成片时间与 12.6 秒仿真时间的变速映射，并以 int16 量化函数 quant/dequant 压缩存储拉格朗日墨水控制网格，串联 Surface、Plume、Film、Dissolve 类；ink/dragon.py 使用 SdfBox 构建龙头、鹿角（Catmull-Rom 链条）、利齿及约 1,200 条游丝墨片组成的龙体；shots.py 定义 14 个镜头与逐镜头体素精度；assemble.py 整合 Cycles 渲染帧与 fill_missing.py/match_fill.py 运动补偿插值帧并交由 ffmpeg 调色压制。",
+    "strengths": [
+      "存储与算力优化精巧：用 int16 量化坐标网格（Q_LO/Q_SPAN）大幅压缩仿真缓存体积，并对 1,350 帧中的 357 帧过渡帧采用运动补偿插值加局部细节匹配（match_fill.py）替代全量 Cycles 渲染，在保证首尾无缝循环的同时显著节省渲染时间。",
+      "水墨造型物理感强：结合涡环流场平流墨片与高精度有向距离场（head_v5 SDF 体素 0.10 mm）雕刻东亚神龙细节，并配合闭式水面波纹模型 surface_model.py 与实拍参数化玻璃杯布景。"
+    ],
+    "issues": [
+      "属于离线 Blender 5.2.3 Cycles + OpenVDB Python 工程（source_only_unbuilt），仓库未包含前端展示页 index.html，也未附带 VDB 缓存与原始渲染序列帧，浏览器端无法直接交互运行。",
+      "音效与配乐依赖外部下载（audio/CREDITS.md 列出的 Freesound/OpenGameArt 资源未随库内置），且缺少一键校验外部依赖（pyopenvdb、Blender 版本、ffmpeg）的环境自检脚本。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 source_only_unbuilt，因无浏览器可执行入口，playtest 实测 FPS=0、pixelDiffPct=0%、isBlank=true，playtest_screenshots 无截图记录。",
+    "visualAndHud": "无浏览器端运行截图及 HUD 界面可评；成片通过 scripts/assemble.py 离线输出至 media/ink_dragon_1080p30.mp4，源码中无任何网页 UI 或播放控件。",
+    "gameplayAndFeel": "作为纯粹的计算机图形学离线影片生成管线，不支持实时互动与游玩；创作价值集中在物理仿真与程序化造型融合——从墨滴入水溅射、涡环翻卷、龙形凝聚到消散重归清水的全周期时间重映射节奏严谨且首尾无缝闭环。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在目录根部补充一个轻量级 index.html 展示页，内嵌本地已镜像的 media/ink_dragon_1080p30.mp4 播放器、media/contact_sheet.png 分镜图及参数说明，让本地试玩平台可直接播放成片。",
+      "在 scripts/run_film.py 入口增加 Blender/NumPy/OpenVDB 依赖版本检测与磁盘空间预警，避免中途渲染失败。"
+    ],
+    "midTermP1": [
+      "基于 Three.js + WebGL2 体积光线步进或粒子片层近似，为 Dragon SDF 与涡环墨片建立实时低模网页预览器，支持用户拖拽观察龙头造型与时间轴。",
+      "将 14 个镜头的机位、体素分辨率与重定时曲线抽离为 JSON 配置，方便复用管线生成不同水墨生物。"
+    ],
+    "longTermP2": [
+      "将 Lagrangian ink sheets + SDF 体积烘焙模块封装为标准 Blender 插件，开放给动画师在图形界面内交互式调节墨水黏度与游丝密度。"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "starry-nightrider",
+  "title": "Starry Nightrider",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API",
+    "WebXR"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "把梵高《星夜》立体化为可骑行、步行与三连跳飞行的三维画廊世界，艺术表现与交互仪式感俱佳。",
+  "codeReview": {
+    "architecture": "多文件前端工程（18 个文件，约 4155.9 KB，7357 行；构建产物已压缩，`isMinified: true`），核心由 Three.js（`three.core-DAbgpcjl.js` 198.7 KB）与主逻辑包（`index-CQrjeIkV.js` 610.7 KB、`kit-Cxemqfuf.js` 164.5 KB）驱动，并按画作传送门拆分为 `cafe`、`cypress`、`rhone`、`wheat` 与 `xr` 等子模块，配合 `flow.png`、`fill.png`、`cypress.png`、`painting.webp`（1321.7 KB）和 `sky.webp`（1186.8 KB）实现基于流场贴图的笔触着色与多层视差天空。",
+    "strengths": [
+      "资源生命周期与设备适配严谨：静态扫描检出 69 处 `dispose()` 调用，并启用了 `dprClamp`、页面失焦暂停（`visibilityPause: true`）、触屏虚拟摇杆（`#pad` 与 `#stick-demo` 引导）以及静音切换（M 键）。",
+      "多模式玩法与沉浸式结构完整：除主场景骑行、下车步行（F 键）、特技（E 键）、三连跳飞行（Space）和剧院隐藏 HUD 模式（T 键）外，还内置多幅梵高名画传送门（`#portal`）与 WebXR VR 入口（`#enter-vr`）。"
+    ],
+    "issues": [
+      "在线服务在本地镜像中缺失：代码内置 WebSocket 多人实时位置同步与 `/api/presence`、`/api/leaderboard` 接口调用，离线环境下会产生 3 次 404 请求与 1 条控制台资源加载报错，导致多人同屏与排行榜提交失效。",
+      "未实现物理固定步长（`fixedStep: false`）与帧间时间钳制（`dtClamp: false`），且缺少独立的窗口缩放重设监听（`resize: false`），在极端掉帧或动态调整窗口尺寸时手感与视口自适应存在隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，稳定运行在 61 FPS，0 Page Error；仅因后端 API `/api/presence` 与 `/api/leaderboard` 未部署而触发 3 次 404 与 1 条控制台报错。点击「STEP INTO THE PAINTING」后画面变化率达 91.11%，nonBlankPct 100%，完整切入 3D 村庄场景。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，开场以深邃美术馆墙面与金色画框悬吊动态《星夜》油画，下方铭牌与金黄色发光按钮构图极具博物馆仪式感；进入画作后近景巨大螺旋柏树、远景教堂尖顶发光光球与流动笔触星空极具辨识度。HUD 文本覆盖指引（W/A/S/D 骑行、E 特技、Space 三连跳飞行、T 剧院模式）与右下角功能图标，而在 02_active.png 视角切入瞬间以纯净全屏画境呈现，视觉冲击力突出。",
+    "gameplayAndFeel": "核心循环围绕「收集星光光球并运送至教堂尖顶（The Steeple）结算」展开，融合自行车特技加分、下车与村民对话（R 键）以及画中画小游戏传送门。61 FPS 下视角穿梭教堂与柏树之间流畅自然，骑行与飞行切换赋予了极强的浪漫探索感，仅排行榜与在线骑手交互在离线状态下无法闭环。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在 `requestAnimationFrame` 循环中补充 `dt` 上限钳制（如 `Math.min(dt, 0.05)`）并绑定 `window.resize` 处理器，防止切屏恢复或缩放窗口时物理突变与画面拉伸。",
+      "为 `/api/presence` 与 `/api/leaderboard` 增加离线降级分支与本地 `localStorage` 高分榜缓存，消除本地/断网运行时的 404 控制台报错。"
+    ],
+    "midTermP1": [
+      "优化首次进入画作时的流场与纹理预热（`#loading`「mixing the paint…」），缩短切换镜头瞬间 HUD 与加载态的重叠闪烁。",
+      "丰富运球至教堂尖顶后的阶段性视觉/音效高潮反馈（如全村灯光联动点亮与渐进式星空变奏）。"
+    ],
+    "longTermP2": [
+      "将 `cafe`、`rhone`、`wheat`、`cypress` 等画作传送门进一步打通为可跨画作运送道具的互联美术馆冒险章节。",
+      "完善 WebXR 手柄姿态与防眩晕移动选项，推出独立的 VR 沉浸展览版。"
+    ]
+  }
+}

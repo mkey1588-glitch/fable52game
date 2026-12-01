@@ -1,0 +1,54 @@
+{
+  "slug": "shark-riders",
+  "title": "Shark Riders",
+  "categories": [
+    "shooter"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "React",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 3.5,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 Spawn CSP 拦截及分片 404 影响，本地实测呈黑屏状态。",
+  "codeReview": {
+    "architecture": "镜像自 https://www.spawn.co/@abbidabbi/shark-riders 的 Next.js + React 平台页（100 文件、约 8.54 MB、6165 行，isMinified: true）。其平台脚本中检出 WebGPU、Canvas 2D、Web Audio API 与 WebSocket/WebRTC/PointerLock 相关接口，但实际游戏会话核心运行在 Spawn 平台外部端点（play.spawn.co、play.bigspawn.net、game-play.spawnfile.io）的嵌入式 iframe 中。",
+    "strengths": [
+      "平台框架具备基础的生命周期与性能检测脚本（含 dtClamp、visibilitychange 与像素字体配置），错误上报与重连机制（spawnReask）设计较完整。",
+      "Next.js 静态外壳在 63 FPS 下稳定挂载基础悬浮工具栏，本地试玩过程未产生未捕获页面崩溃（0 Page Error）。"
+    ],
+    "issues": [
+      "严格的 CSP 策略拦截本地运行：Console 明确报错「Framing 'http://127.0.0.1:3452/' violates the following Content Security Policy directive: \"frame-src 'self' data: *.spawnfile.io *.spawn.co spawn.co *.spawn.co https://www.spawn.co\"」，直接阻断游戏沙盒加载。",
+      "关键运行时分片与会话接口缺失：/api/session/grant 与 4 个核心 JS chunk（7pplkvrnlm.js、l0ft7s8hm2.js、g50meyn10r.js、qbo4uckbde.js，含 3 轮 spawnReask 重试）全部返回 404；且 PointerLock 缺少对应错误处理器。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "尽管遥测上报 runtimeStatus 为 playable_with_warnings（壳层刷新率 63 FPS），但 nonBlankPct 仅 0.67%、pixelDiffPct 为 0，伴随 CSP frame-src 违规拦截及多达 25 条会话/chunk 404 与 ERR_ABORTED 错误。",
+    "visualAndHud": "实测查看 01_initial.png 与 02_active.png，两帧画面均呈 99.3% 纯黑屏，仅屏幕最右侧边缘残留 Spawn 平台自带的 3 枚竖排小图标悬浮条，完全看不到大白鲨、海面场景、武器准星或任何游戏 HUD。",
+    "gameplayAndFeel": "由于内嵌游戏框架被 CSP 阻断且会话授权接口 404，无法体验「骑乘大白鲨第一人称射击、撕咬、鱼叉拖曳与下潜隐蔽」的创意玩法循环。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "导出脱离 Spawn 平台会话鉴权与 CSP 域限制的独立 WebGPU/WebGL 构建包，或补充 WebGL2 降级渲染路径以提升兼容范围。",
+      "修复缺失的 Next.js 动态分片加载路径，并为 PointerLock 请求补充 pointerlockerror 容错回调。"
+    ],
+    "midTermP1": [
+      "在加载失败或 WebGPU 不可用时于画布中央显示明确的兼容提示与离线单机练习模式，避免纯黑屏无反馈。",
+      "补全 DPR 钳制与 GPU 资源显式销毁逻辑，控制水下粒子与多人同屏时的显存开销。"
+    ],
+    "longTermP2": [
+      "开放源码或提供可自托管的多人联机服务端（WebSocket/WebRTC），支持不依赖 Spawn 门户的自由部署与赛事房间分享。",
+      "打通跨平台桌面端与移动端触控/陀螺仪瞄准适配，拓展第一人称骑乘射击竞技体验。"
+    ]
+  }
+}

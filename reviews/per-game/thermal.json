@@ -1,0 +1,51 @@
+{
+  "slug": "thermal",
+  "title": "Thermal",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件手写切片堆叠伪 3D 滑翔伞佳作，空气动力学与热气流视听表现极具匠心。",
+  "codeReview": {
+    "architecture": "全作仅 1 个未压缩 index.html（1226.5 KB、2708 行，isMinified: false），零外部库实现完整的 Sprite-Stacking 伪 3D 引擎。通过 buildStack() 将体素化切片按日照方向烘焙多角度离屏 Canvas，渲染管线采用 360 级 Z 桶（NB=360、MAXI=24000）排序绘制，并以 fly()/drawAmbient() 驱动开场与重置时的切片涡旋入场；地形由 sample()/fbm()/ridged() 结合 RIVER、RIDGE_L、RIDGE_W 与 24 个固定热气流柱 THERM_FIXED 生成；飞行核 flyStep() 模拟空速-俯仰能量守恒（zoom）、山坡抬升（ridge）、失速抖振（G.buffet/G.stall）与完整状态机自动巡航 autoPilot()；31 条音效以 XOR 密钥流分块混淆内嵌在 PKD 对象中，由 unpack() 解码播放。",
+    "strengths": [
+      "极具创造力的单文件渲染与动效体系：360 阶 Z 桶配双层离屏光影切片、Bayer 抖动夕阳天际线（buildBackdrop）及切片发牌式入场与坠机散落动画（scatterGlider），零 WebGL 实现了扎实的立体感。",
+      "硬核且自洽的滑翔空气动力学与音效联动：热气流尘埃/光环、远景积云指示（farCloud）、山脊迎风气流与爬升率变音蜂鸣（v1–v5/s1–s2）配合默契，甚至内置高完成度的 autoPilot() 寻热盘旋与五边进近降落逻辑。"
+    ],
+    "issues": [
+      "静音快捷键存在明显逻辑遗漏：onKey() 中按 KeyM 仅切换 muted 布尔值，而 audioFrame() 仅对背景乐 loopVol('tune', muted ? 0 : ...) 生效，wind/rush/sea 循环及 vario 蜂鸣并未随 aMaster 静音。",
+      "缺少本地持久化与部分浏览器生命周期防护：hasLocalStorage 为 false（best[routeIdx] 刷新即清空），无 visibilitychange 自动暂停（仅 blur 清空按键），缺少移动端触摸操控（hasTouchSupport: false），且 resize() 未限制 devicePixelRatio 上限。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测运行态为 playable，1280×720 下跑出 38 FPS，pixelDiffPct 达 73.45%，nonBlankPct 为 100%，全程 0 Console Error、0 Page Error 与 0 404，单文件开箱即玩。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，01_initial.png 完美定格了开场切片从四周涡旋飞入汇聚的瞬间，远景 Bayer 抖动晚霞与雪山剪影极具辨识度；02_active.png 展现了完整拼合的等高线梯田岛屿、松林、农田与海岸沙滩。全屏无冗余文字挡板，进入飞行后通过 drawHud() 以极简像素符号与升降率柱状表传达高度、失速区间和航向指示。",
+    "gameplayAndFeel": "核心循环围绕发射坡起飞、识别积云与上升尘埃切入热气流盘旋爬升、穿越空中圆环（ring）与转折点（tp）并精准降落着陆区（LZS）计分展开。键盘（WASD/方向键）与鼠标舵面切换顺畅，无操作 3.5 秒后自动接管巡航的设计降低了上手门槛，但 38 FPS 与缺乏触屏支持限制了部分设备上的细腻拉飘体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复 KeyM 静音逻辑，改为直接控制 Web Audio 主增益节点 aMaster.gain，确保风声、变音蜂鸣与环境音同步静音。",
+      "增加 visibilitychange 失焦自动暂停与 localStorage 航线最佳成绩/通关记录持久化，同时为 resize() 增设 DPR 上限（如不超过 2）。"
+    ],
+    "midTermP1": [
+      "补充移动端触屏虚拟摇杆或滑屏倾角控制，并在 HUD 中加入可开关的极简键位提示浮层以照顾纯新手。",
+      "优化 Z 桶提交与离屏切片绘制批处理（减少高空视野下远景区块遍历），将帧率从 38 FPS 进一步拉升至稳定 60 FPS。"
+    ],
+    "longTermP2": [
+      "基于现有 sample() 地形与 ROUTES/wps 数据结构，拓展多张不同风场与地貌主题地图（如峡谷强风或群岛跨海）。",
+      "增加航迹回放、风向动态变化与离线最佳幽灵滑翔伞竞速对比，强化竞速重玩价值。"
+    ]
+  }
+}

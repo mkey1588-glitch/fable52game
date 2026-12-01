@@ -1,0 +1,55 @@
+{
+  "slug": "best-seat-in-the-house",
+  "title": "Best Seat in the House",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js (r187)",
+    "WebGPU",
+    "TSL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 5.0,
+    "codeQuality": 6.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "WebGPU 源码架构出色，但本地路径断裂致主模块崩溃，仅停留在静态加载封面。",
+  "codeReview": {
+    "architecture": "镜像包共 37 个文件（6,584,294 B），核心逻辑高度压缩单文件内嵌于 `games/best-seat-in-the-house/index.html`（185 KB，1,583 行）。源码基于 `three/webgpu`（r187）与 `three/tsl` 节点着色器（引入 `TRAANode.js`、`BloomNode.js`、`GTAONode.js`、`FXAANode.js` 与 `BufferGeometryUtils.js`）构建两万座级 3D 演唱会场馆，并集成视线遮挡与 9 cm 阶梯净空计算、约 3 ms/m 声波延迟计算、悬停实时预览窗 `#pv`、选座篮与电子票根弹窗 `<dialog id=\"tix\">` 及渲染调参台 `#tune`（静态检测 `disposeCount: 94`、`dprClamp: true`、`visibilityPause: true`）。",
+    "strengths": [
+      "深度采用 Three.js WebGPU + TSL 管线（TRAA、Bloom、GTAO、FXAA）并内建大量资源释放（`disposeCount: 94`）与自适应帧率调参工具。",
+      "票务交互细节完整，包含多视角切换（Arena / Plan / Seat view）、连坐数量筛选、Web Audio 空间音效开关与键盘快捷键体系。"
+    ],
+    "issues": [
+      "`index.html` 第 117 行硬编码通过 `../lib/` 加载 `three-webgpu-0.187.0.js` 及 TSL 扩展，而在本地镜像目录中实际位于 `__origin__/lib/`，导致全部 5 个库文件返回 404，进而引发 `Failed to resolve module specifier \"three/webgpu\"` 致命异常。",
+      "`index.html` 第 22 行嵌入了域名白名单防嵌套脚本（仅放行 `sael.net`、`x.com`、`twitter.com`），在非授权 iframe 环境下会清空文档并替换为外链跳转页。",
+      "`#world` 容器设置了 `z-index: -3`，使其内部的 `#loading` 加载屏被 `.side` 与 `.ctl` 悬浮卡片压在下方，JS 崩溃后造成“界面已就绪但功能空转”的错觉。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测记录为 `playable_with_warnings`（61 FPS，`pixelDiffPct: 31.08%`，`nonBlankPct: 91.24%`），但存在 5 组 `/games/lib/...` 404 请求及 `Failed to resolve module specifier \"three/webgpu\"` 页面报错，导致 WebGPU 3D 主模块未能完成初始化。",
+    "visualAndHud": "结合 `01_initial.png` 与 `02_active.png` 核实：画面中绚丽的红色观众席与 `SAEL.NET LIVE AT THE ARENA` 舞台大屏实为 `#loading` 层的静态封面图 `cover.webp`（屏幕正下方清晰可见 `OPENING THE DOORS` 文案与青色加载条）。由于主脚本未启动，右上角控制面板的 `Prices` 价格档位列表为空，底部金色行动按钮仅显示一颗星形图标而无文字，两张截图中的界面状态几乎完全静止。",
+    "gameplayAndFeel": "在本地镜像环境下，由于 `three/webgpu` 模块解析失败，悬停看台实时预览座位视角、点击占座、步入第一人称坐席环顾等核心体验均无法触发；仅能看到静态 HTML 骨架与封面背景，实际可玩性严重受阻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正静态构建或本地镜像的 `lib/` 路径映射，将 `three-webgpu-0.187.0.js` 及 TSL 依赖正确挂入 importmap，解除模块解析崩溃。",
+      "在 WebGPU 上下文不可用或核心模块加载失败时，在 `#loading` 遮罩上直接显示明确报错与重试按钮，同时隐藏未水合的空控制面板。"
+    ],
+    "midTermP1": [
+      "为不支持 WebGPU 的浏览器增加 WebGL2 渲染器回退路径，保障不同硬件环境下的基础看台选座可用性。",
+      "拆分 185 KB 压缩单文件脚本为可维护模块，解耦第三方分析与外域依赖。"
+    ],
+    "longTermP2": [
+      "抽象场馆几何生成与座位视野遮挡算法为配置驱动架构，支持导入体育馆、剧院等多类演出场地模板。",
+      "接入真实 WebSocket 实时锁座状态同步与多视角声场试听对比功能。"
+    ]
+  }
+}

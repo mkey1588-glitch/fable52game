@@ -1,0 +1,216 @@
+=== CODE DIGEST: moyu-master ===
+Files: 42 | Total Bytes: 913089 (891.7 KB) | Lines: 1656 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=18, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (5.6KB), __origin__/everyday-game/vendor/three/build/three.module.js (675.4KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/EffectComposer.js (4.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/MaskPass.js (2.2KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/OutputPass.js (2.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/Pass.js (1.7KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/RenderPass.js (1.9KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/ShaderPass.js (1.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js (12.1KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/CopyShader.js (0.6KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js (1.1KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/OutputShader.js (1.5KB), game.js (26.9KB), voice/index.json (1.4KB), voice/v00.mp3 (4.0KB), voice/v01.mp3 (7.8KB), voice/v02.mp3 (7.1KB), voice/v03.mp3 (5.4KB), voice/v04.mp3 (7.7KB), voice/v05.mp3 (5.4KB), voice/v06.mp3 (6.8KB), voice/v07.mp3 (6.6KB), voice/v08.mp3 (6.6KB), voice/v09.mp3 (5.6KB), voice/v10.mp3 (7.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+13: class EffectComposer {
+3: class MaskPass extends Pass {
+85: class ClearMaskPass extends Pass {
+16: class OutputPass extends Pass {
+8: class Pass {
+46: class FullscreenTriangleGeometry extends BufferGeometry {
+61: class FullScreenQuad {
+6: class RenderPass extends Pass {
+7: class ShaderPass extends Pass {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 724 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "../vendor/three/build/three.module.js",
+4:   "three/addons/": "../vendor/three/examples/jsm/"
+5: } }
+6: 
+--- [index.html <script #2>] (1 lines, skipped 0 minified lines) ---
+1: import("./game.js?t=" + Date.now());
+--- [__origin__/everyday-game/vendor/three/examples/jsm/postprocessing/EffectComposer.js] (232 lines, skipped 0 minified lines) ---
+1: import {
+2: 	Clock,
+3: 	HalfFloatType,
+4: 	NoBlending,
+5: 	Vector2,
+6: 	WebGLRenderTarget
+7: } from 'three';
+8: import { CopyShader } from '../shaders/CopyShader.js';
+9: import { ShaderPass } from './ShaderPass.js';
+10: import { MaskPass } from './MaskPass.js';
+11: import { ClearMaskPass } from './MaskPass.js';
+12: 
+13: class EffectComposer {
+14: 
+15: 	constructor( renderer, renderTarget ) {
+16: 
+17: 		this.renderer = renderer;
+18: 
+19: 		this._pixelRatio = renderer.getPixelRatio();
+20: 
+21: 		if ( renderTarget === undefined ) {
+22: 
+23: 			const size = renderer.getSize( new Vector2() );
+24: 			this._width = size.width;
+25: 			this._height = size.height;
+26: 
+27: 			renderTarget = new WebGLRenderTarget( this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType } );
+28: 			renderTarget.texture.name = 'EffectComposer.rt1';
+29: 
+30: 		} else {
+31: 
+32: 			this._width = renderTarget.width;
+33: 			this._height = renderTarget.height;
+34: 
+35: 		}
+36: 
+37: 		this.renderTarget1 = renderTarget;
+38: 		this.renderTarget2 = renderTarget.clone();
+39: 		this.renderTarget2.texture.name = 'EffectComposer.rt2';
+40: 
+41: 		this.writeBuffer = this.renderTarget1;
+42: 		this.readBuffer = this.renderTarget2;
+43: 
+44: 		this.renderToScreen = true;
+45: 
+46: 		this.passes = [];
+47: 
+48: 		this.copyPass = new ShaderPass( CopyShader );
+49: 		this.copyPass.material.blending = NoBlending;
+50: 
+51: 		this.clock = new Clock();
+52: 
+53: 	}
+54: 
+55: 	swapBuffers() {
+[Slice lines 304..369 of 724 readable lines]
+62: 		renderer.setRenderTarget( writeBuffer );
+63: 		if ( this.clear ) renderer.clear();
+64: 		renderer.render( this.scene, this.camera );
+65: 
+66: 		// unlock color and depth buffer and make them writable for subsequent rendering/clearing
+67: 
+68: 		state.buffers.color.setLocked( false );
+69: 		state.buffers.depth.setLocked( false );
+70: 
+71: 		state.buffers.color.setMask( true );
+72: 		state.buffers.depth.setMask( true );
+73: 
+74: 		// only render where stencil is set to 1
+75: 
+76: 		state.buffers.stencil.setLocked( false );
+77: 		state.buffers.stencil.setFunc( context.EQUAL, 1, 0xffffffff ); // draw if == 1
+78: 		state.buffers.stencil.setOp( context.KEEP, context.KEEP, context.KEEP );
+79: 		state.buffers.stencil.setLocked( true );
+80: 
+81: 	}
+82: 
+83: }
+84: 
+85: class ClearMaskPass extends Pass {
+86: 
+87: 	constructor() {
+88: 
+89: 		super();
+90: 
+91: 		this.needsSwap = false;
+92: 
+93: 	}
+94: 
+95: 	render( renderer /*, writeBuffer, readBuffer, deltaTime, maskActive */ ) {
+96: 
+97: 		renderer.state.buffers.stencil.setLocked( false );
+98: 		renderer.state.buffers.stencil.setTest( false );
+99: 
+100: 	}
+101: 
+102: }
+103: 
+104: export { MaskPass, ClearMaskPass };
+105: 
+--- [__origin__/everyday-game/vendor/three/examples/jsm/postprocessing/OutputPass.js] (98 lines, skipped 0 minified lines) ---
+1: import {
+2: 	ColorManagement,
+3: 	RawShaderMaterial,
+4: 	UniformsUtils,
+5: 	LinearToneMapping,
+6: 	ReinhardToneMapping,
+7: 	CineonToneMapping,
+8: 	AgXToneMapping,
+9: 	ACESFilmicToneMapping,
+10: 	NeutralToneMapping,
+11: 	SRGBTransfer
+12: } from 'three';
+13: import { Pass, FullScreenQuad } from './Pass.js';
+14: import { OutputShader } from '../shaders/OutputShader.js';
+15: 
+16: class OutputPass extends Pass {
+17: 
+18: 	constructor() {
+19: 
+20: 		super();
+[Slice lines 659..724 of 724 readable lines]
+14: 
+15: 		if ( shader instanceof ShaderMaterial ) {
+16: 
+17: 			this.uniforms = shader.uniforms;
+18: 
+19: 			this.material = shader;
+20: 
+21: 		} else if ( shader ) {
+22: 
+23: 			this.uniforms = UniformsUtils.clone( shader.uniforms );
+24: 
+25: 			this.material = new ShaderMaterial( {
+26: 
+27: 				name: ( shader.name !== undefined ) ? shader.name : 'unspecified',
+28: 				defines: Object.assign( {}, shader.defines ),
+29: 				uniforms: this.uniforms,
+30: 				vertexShader: shader.vertexShader,
+31: 				fragmentShader: shader.fragmentShader
+32: 
+33: 			} );
+34: 
+35: 		}
+36: 
+37: 		this.fsQuad = new FullScreenQuad( this.material );
+38: 
+39: 	}
+40: 
+41: 	render( renderer, writeBuffer, readBuffer /*, deltaTime, maskActive */ ) {
+42: 
+43: 		if ( this.uniforms[ this.textureID ] ) {
+44: 
+45: 			this.uniforms[ this.textureID ].value = readBuffer.texture;
+46: 
+47: 		}
+48: 
+49: 		this.fsQuad.material = this.material;
+50: 
+51: 		if ( this.renderToScreen ) {
+52: 
+53: 			renderer.setRenderTarget( null );
+54: 			this.fsQuad.render( renderer );
+55: 
+56: 		} else {
+57: 
+58: 			renderer.setRenderTarget( writeBuffer );
+59: 			// TODO: Avoid using autoClear properties, see https://github.com/mrdoob/three.js/pull/15571#issuecomment-465669600
+60: 			if ( this.clear ) renderer.clear( renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil );
+61: 			this.fsQuad.render( renderer );
+62: 
+63: 		}
+64: 
+65: 	}
+66: 
+67: 	dispose() {
+68: 
+69: 		this.material.dispose();
+70: 
+71: 		this.fsQuad.dispose();
+72: 
+73: 	}
+74: 
+75: }
+76: 
+77: export { ShaderPass };
+78: 

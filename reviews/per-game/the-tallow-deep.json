@@ -1,0 +1,57 @@
+{
+  "slug": "the-tallow-deep",
+  "title": "The Tallow Deep",
+  "categories": [
+    "action",
+    "explore",
+    "horror",
+    "roguelike"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件实现 WebGL2 HDR 光影与十层哥特恐怖地牢，系统深度堪称标杆。",
+  "codeReview": {
+    "architecture": "令人惊叹的单文件自包含工程：全部代码与生成逻辑浓缩在单个 573KB（6691 行未混淆）index.html 内，零外部资源依赖。内部完整构建了自定义 WebGL2 渲染管线（world/particles/bright/blur/composite 五组着色器）、程序化 PBR 材质生成器（基于 fbm、worley 与 vnoise 合成反照率与法线 TEXTURE_2D_ARRAY）、全套 3D 几何体与粒子/贴花系统、Web Audio 动态威胁追逐配乐（Music.chase）及十层地牢 Roguelike 规则引擎。",
+    "strengths": [
+      "Renderer 模块在 init() 与 target() 中支持 EXT_color_buffer_float/half_float 的 RGBA16F HDR 离屏帧缓冲与四分之一分辨率多 Pass 泛光后处理，并能自动降级至 RGBA8，同时配备 adaptQuality(raw) 根据实际帧耗时动态下调画质档位与 webglcontextlost 容错恢复。",
+      "核心恐怖与玩法机制极富创意：十层地下墓穴与炼油库结构各异，结合灯油/理智双资源博弈以及不可击杀的追猎者「The Wick-Eater」（超时后钟声响起刷新，吞噬沿途火光，仅可用信号弹短暂致盲 3.5 秒逼迫玩家奔向下层楼梯）。",
+      "外设与无障碍打磨极其周全：完整支持鼠标指针锁定、Touch 虚拟操控、Input.pollGamepad() 手柄轮询与菜单导航、全键位自定义（DEFAULT_BINDS）、抗闪烁设置（reduceFlash 控制 R.wobble）及 localStorage 元进度解锁（4 职业 3 难度）。"
+    ],
+    "issues": [
+      "仿真主循环仅对 dt 做了 0.05s 钳位而未采用固定时间步长（fixedStep 为 false），在复杂碰撞或低帧率环境下可能出现细微位移差异。",
+      "缺少 pointerlockerror 事件回调提示（虽内置触控与多模式设置作为替代），且 6691 行全部耦合在单个 HTML 文件内虽然便于单文件分发，但给后续模块化维护与多人协作带来较高心智负担。",
+      "虽然内置自适应降画质逻辑，但启动阶段程序化生成所有贴图与 WebGL2 多 Pass 泛光在低端核显或手机浏览器上仍存在一定初始化耗时与填充率压力。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩稳定维持 61 FPS，双画布主视口 1280×720，开屏暗黑构图下非空白像素占比 1.56%，进入职业选择后像素变化率 diffPct 达 42.57%，全程 0 Console Error、0 Console Warning、0 Page Error 且无任何 404 请求，运行状态为 playable。",
+    "visualAndHud": "01_initial.png 以极简哥特风格开场：纯黑背景中央一盏带有 CSS 摇曳火焰动画的细长蜡烛与细金分割线，「THE TALLOW DEEP」配以闪烁光线与刺耳音效免责声明，悬疑氛围拉满。02_active.png 进入「CHOOSE YOUR PILGRIM」面板，背景隐约透出实时 3D 渲染的昏暗地牢石砖壁，前景使用古典衬线字体（Trajan/Cinzel/Iowan Old Style）呈现精美金线框选卡，清晰展示 THE LAMPLIGHTER 属性（Vitality 100/Sanity 100/初始装备）与其余 3 个余烬解锁职业的斜纹封印遮罩，排版与视觉质感达到商业独立游戏水准。",
+    "gameplayAndFeel": "游戏构建了紧凑高张力的「搜刮补给与铭文—控油照明保理智—听钟声与食芯者赛跑下楼—积累余烬解锁新职业与高难」循环。桌面端键鼠、手柄与移动端触控操作配置齐全，难度阶梯（Pilgrim/Vigil/Nightmare）设计合理，兼顾沉浸恐怖体验与动作深度。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "增加 pointerlockerror 事件监听并在无法锁定光标时给出引导提示，同时将玩家移动与碰撞检测重构为固定步长累加（如 1/60s）。",
+      "为开局前 30 秒增设轻量级的实景安全走廊教学提示，帮助新玩家迅速掌握举灯（RMB）、省油熄灯（F）与信号弹致盲机制。"
+    ],
+    "midTermP1": [
+      "基于现有严谨的 UI 词条结构提取语言映射表，补充简体中文/日语等多语言本地化支持，降低大段哥特英文叙事日志的阅读门槛。",
+      "针对 The Wick-Eater 追逐阶段增强空间音频方向感与地牢楼梯声呐/微光指引，避免因完全迷路产生挫败感。"
+    ],
+    "longTermP2": [
+      "在保持单文件打包构建输出（Vite + singlefile）的前提下，将源码拆分为独立 TS/GLSL 模块以便自动化单元测试与社区维护。",
+      "加入自定义种子排行榜（Daily Descent）、无尽深渊层及更多职业流派构筑遗物。"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305080b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff6a3c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%233ce8ff'/%3E%3C/svg%3E">
+<title>SUBLEVEL 07 — V3 BREACH PROTOCOL</title>
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/build/three.module.min.js",
+    "three/addons/": "./vendor/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="plerr"></div>
+<div id="hud" class="layer">
+  <div id="q"></div>
+  <div id="scoreHud"><span id="lblScore">SCORE</span> <b id="scn">0</b></div>
+  <div id="top"><span id="wv">STAND BY</span><span id="pips"></span><div id="zoneTag">SECTOR 07-A · COOLANT SUBSTATION</div></div>
+  <div id="bossHud">
+    <div class="bn" id="bossName">AEGIS-09 // HEAVY PULSE-SHIELD WARDEN</div>
+    <div class="bbar"><i id="bossShieldBar"></i></div>
+    <div class="bbar"><i id="bossHpBar"></i></div>
+  </div>
+  <div id="wcard"><div class="wt" id="wct"></div><div class="wm" id="wcm"></div><div class="wb" id="wcb"></div></div>
+  <div id="feed"></div>
+  <div id="banner"><h2></h2><p></p></div>
+  <div id="xh"><i class="d"></i><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="hit"></div>
+  <div id="dmg"></div>
+  <div id="hint"></div>
+  <div id="modBadges"></div>
+  <div id="hp" class="panel"><div class="big" id="hpn">100</div><div><div class="sm" id="lblVitals">VITALS</div><div class="bar"><b id="hpb"></b></div></div></div>
+  <div id="am" class="panel"><div class="big" id="amn">30</div><div><div class="sm"><span id="amr">180</span> &nbsp;<span id="lblRes">RES</span></div><div class="sm" id="wpn">VK-9 CARBINE</div><div id="wslots"><span id="ws0" class="on">1 · VK-9</span><span id="ws1" class="sg">2 · SG-12</span></div></div></div>
+</div>
+
+<div id="touchUI">
+  <div id="tMove" class="tpad"><i></i></div>
+  <div id="tActs">
+    <button class="tbtn" id="tbSwap">1/2</button>
+    <button class="tbtn" id="tbReload">R</button>
+    <button class="tbtn" id="tbJump">JUMP</button>
+    <button class="tbtn" id="tbPause">II</button>
+    <button class="tbtn fire" id="tbFire">FIRE</button>
+  </div>
+</div>
+
+<div id="modPicker" class="hide">
+  <h3 id="mpTitle">TACTICAL MODULATION</h3>
+  <div class="mpSub" id="mpSub">CHOOSE 1 UPGRADE · PRESS [ 1 / 2 / 3 ] OR CLICK</div>
+  <div id="modCards"></div>
+</div>
+
+<div id="menu" class="hide">
+  <h1 id="mt">SUBLEVEL <span>07</span></h1>
+  <div class="sub" id="ms">BREACH PROTOCOL &nbsp;/&nbsp; SUBSTATION &amp; PUMP CORRIDOR</div>
+  <div id="modes">
+    <button class="mbtn on" id="mdCamp" data-mode="campaign">BREACH CAMPAIGN · 2 ZONES</button>
+    <button class="mbtn" id="mdEnd" data-mode="endless">ENDLESS SWEEP</button>
+  </div>
+  <div id="mrec"></div>
+  <div class="stat" id="mstat" style="display:none"></div>
+  <div class="acts">
+    <button class="go" id="go">DEPLOY</button>
+    <button class="sec" id="abortBtn" style="display:none">MAIN MENU</button>
+  </div>
+  <div id="cfg">
+    <label for="slSens" id="lblSens">MOUSE SENSITIVITY</label><input id="slSens" type="range" min="0.30" max="2.50" step="0.05" value="1.00"><span class="val" id="vSens">1.00×</span>
+    <label for="slVol" id="lblVol">MASTER VOLUME</label><input id="slVol" type="range" min="0" max="100" step="1" value="80"><span class="val" id="vVol">80%</span>
+    <label id="lblGfx">GRAPHICS TIER</label><button class="gbtn" id="btnGfx">ULTRA · 100%</button>
+    <label id="lblLang">LANGUAGE / 语言</label><button class="gbtn" id="btnLang">ENGLISH</button>
+  </div>
+  <div class="keys" id="keysBox"></div>
+</div>
+<div id="load"><p id="lt">BUILDING SUBLEVEL 07 // V3</p><div class="lb"><b></b></div></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

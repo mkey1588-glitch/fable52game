@@ -1,0 +1,46 @@
+{
+  "slug": "4004-lesion-map",
+  "title": "4004 Lesion Map",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "HTML5", "CSS3", "Single File"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "将 2,242 颗 Intel 4004 晶体管故障仿真结果浓缩为单文件可交互芯片显微镜，数据密度与工程可读性俱佳。",
+  "codeReview": {
+    "architecture": "极致凝练的单文件工程（index.html 约 1.26 MB / 1,039 行），将 Intel 4004 晶圆显微照片（Base64 JPEG PHOTO）与 2,242 个晶体管在 stuck-open / stuck-closed 两种故障下共 2,046 条单指令测试与 3 项复位测试结果编码进紧凑的 DATA 对象（其中指令失效率采用 ASCII 字符偏移紧凑编码）。Canvas 2D 采用 S = 2 两倍超采样绘制晶体管点位，事件驱动按需重绘 draw()（无空转 rAF 消耗），支持模式切换、指令/聚类/功能块三重交叉过滤与悬停/点击锁定检查。",
+    "strengths": [
+      "高度工程化的单文件数据压缩与信息架构：通过字符编码压缩数百万条仿真结果矩阵并内联晶圆底图，无需后端即可秒开全部数据查询。",
+      "防御式 DOM 编码与可访问性良好：对 innerHTML 插入全部使用 esc() 转义防 XSS，采用 tabular-nums 等宽数字对齐、aria-live=\"polite\" 动态播报及严谨的“no effect”物理模型边界说明表。"
+    ],
+    "issues": [
+      "高密度区域精准交互与移动端支持不足：2,242 个半径约 3px 的晶体管点位密布于静态整图画布上，未实现滚轮缩放与拖拽平移（pan/zoom），也未针对触屏做双指缩放适配。",
+      "仍保留一条外部 fonts.googleapis.com 样式表依赖，且缺少 URL Hash 参数状态同步，无法直接分享某颗特定晶体管（如 T102）的检查视图。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测 63 FPS，pixelDiffPct 为 67.26%（随页面滚动与画布交互产生），nonBlankPct 为 100%，零控制台报错、零页面异常、零本地 404。",
+    "visualAndHud": "01_initial.png 展现极具“电子显微镜工作台”气质的深空灰蓝界面，左侧高分辨率芯片内部布线底图上叠加琥珀与赤陶色严重度圆点，右侧固定信息面板清晰提示悬停或点按操作；02_active.png 展示下方分段控制按钮（stuck open / stuck closed / worse of both）、三组联动下拉筛选器、带数量统计的图例以及三栏式严谨方法论与统计汇总表，可读性与专业度极强。",
+    "gameplayAndFeel": "虽非传统游戏，但作为硬核硬件科普与逆向分析工具，在芯片版图上逐一“击穿”晶体管并即时透视受影响指令集与功能块的探索体验令人欲罢不能；唯独缺少局部放大镜功能使密集逻辑区排查略显吃力。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为芯片画布增加滚轮缩放、拖拽平移及一键复位视角，解决密集晶体管区的精准点选痛点。",
+      "移除或内联 fonts.googleapis.com 外部字体链接，实现真正的 100% 离线单文件运行。"
+    ],
+    "midTermP1": [
+      "支持 URL Hash 持久化选中晶体管编号与当前筛选条件，便于技术文章直接引链跳转。",
+      "增加晶体管编号/信号网络名称（如 PC.11、OPA.3）即时搜索框与同类集群一键高亮对比。"
+    ],
+    "longTermP2": [
+      "联动展示同信号通路（gate/channel 相连节点）的高亮连线拓扑，帮助直观理解故障传播链。",
+      "补充中文双语注解切换以降低芯片体系结构入门门槛。"
+    ]
+  }
+}

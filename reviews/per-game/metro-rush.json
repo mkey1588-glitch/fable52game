@@ -1,0 +1,53 @@
+{
+  "slug": "metro-rush",
+  "title": "挤地铁",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "机制鲜活的早高峰人群推挤模拟，实例化渲染扎实但本地因依赖404未运行。",
+  "codeReview": {
+    "architecture": "全包56个文件（约1,081 KB、1,687行），由74行index.html、282行29.9 KB的game.js及42条voice/v00–v41.mp3（含“先下后上”“别挤了”等播报）构成。渲染端利用5组容量NMAX=110的InstancedMesh（bodyM、headM、hairM、packM、arrowM）统一绘制百名乘客、背包、手机与下车黄色旋转箭头，站台地贴站名牌由drawSign()在512x160 CanvasTexture上动态重绘（涵盖全球33个知名拥挤地铁站STATIONS），物理核心采用每帧2子步（sub=2）带质量比重的弹性圆-圆碰撞与推手速度传递。",
+    "strengths": [
+      "拥挤视觉反馈与人群差异化出色：5类乘客（普通、小孩、胖子、背包客、低头族zombie）拥有独立半径、质量m与速度spd；受挤压时（p.sq）身体实例在draw()中同步发生纵向拉长、横向变扁及面部涨红变形，并触发随机吱哇音效，幽默生动。",
+      "InstancedMesh批处理结构高效：多部位共享实例缓冲区与per-instance颜色数组，即使同屏接近110名乘客也仅消耗极少Draw Call，同时完整模拟了列车进站、开门、关门夹人（endDoor）与出站全周期。"
+    ],
+    "issues": [
+      "本地环境因index.html的../vendor/three/ importmap 404未能导入game.js；collide()内为O(N²)双重循环且每帧执行2子步×2次碰撞检测（上限110人时约2.4万次距离计算/帧），人数继续扩充将成瓶颈。",
+      "关门倒计时最后3.5秒时update()每帧调用sfx.beep()完全依赖200ms时间门限节流；pointermove速度计算未做平滑滤波，触屏微小抖动除以dt（最小8ms）可能瞬间产生高达±40的异常推力尖峰。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩录得FPS 62、nonBlankPct 100%，状态为playable_with_warnings，但实际canvasCount=0、pixelDiffPct=0%，存在10条/games/vendor/three/...的404请求与1条game.js动态加载失败的Page Error，画面停留在初始未加载状态。",
+    "visualAndHud": "01_initial.png与02_active.png仅显示深灰蓝背景和左上角“‹ 游戏厅”返回按钮，俯视角站台、车厢、黄色安全线与实体推手圆盘均未在本地截图渲染。源码中设计了“得分/车次站名/投诉（✗）”三段式顶部HUD及动态提示“X人要下车”，布局清晰。",
+    "gameplayAndFeel": "由于本地未能渲染进入实操，交互表现基于源码分析：推手通过Raycaster投射至地面平面并传递拖拽速度，既要让带黄箭头的下车乘客先行清空门区，又要在13秒开门窗口内把够指标的乘客（含顽固低头族与重胖子）硬塞进车厢。先下后上的空间疏导博弈兼具策略性与荒诞乐趣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正importmap模块路径使游戏在本地及独立路径顺利运行，并对pointermove速度计算加入指数滑动平均（EMA）平滑，避免触屏瞬时速率尖峰把乘客推飞穿模。",
+      "将最后3.5秒的sfx.beep()改为秒数跨越整点触发，并补充visibilitychange暂停与静音开关。"
+    ],
+    "midTermP1": [
+      "引入空间网格哈希（Spatial Hash）替代O(N²)全局两两检测，为后续解锁200人以上超大换乘站与双车门车厢铺平性能基础。",
+      "增加车站特色机制（如早高峰雨天撑伞、携带大件行李箱、临时加开空车或突发车门故障）。"
+    ],
+    "longTermP2": [
+      "基于现有33座全球站点构建“世界地铁通勤图鉴”闯关模式与各城市专属涂装车厢。",
+      "探索双指/双人本地分屏或联机“抢门大战”竞技玩法。"
+    ]
+  }
+}

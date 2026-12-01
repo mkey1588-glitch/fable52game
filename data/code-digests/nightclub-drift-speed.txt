@@ -1,0 +1,115 @@
+=== CODE DIGEST: nightclub-drift-speed ===
+Files: 85 | Total Bytes: 17432805 (17024.2 KB) | Lines: 795 | Minified: true
+Engines: Three.js, WebAssembly, glTF / 3D Assets, WebGPU, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=76, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (5.0KB), __origin__/https:/www.nightclub-driftspeed.xyz/8bdc2b7b-fca4-4da5-be68-69b4fb64e8c8 (35.2KB), _app/app-CKGcA6uA.css (100.3KB), _app/app-iPb62kIv.js (1855.2KB), _app/barlow-condensed-latin-700-italic-DjyOzRJ7.woff2 (23.2KB), _app/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2 (21.9KB), _app/barlow-latin-600-normal-DILqtrty.woff2 (22.2KB), _app/basis_transcoder-o4Hde_L7.js (56.2KB), _app/basis_transcoder-VXdx5NbI.wasm (515.0KB), _app/bootLevel-CyZZCqZd.js (32.1KB), _app/car-airtsel-BlNGJEq2.webp (6.3KB), _app/car-azura-PLEgqph9.webp (5.6KB), _app/car-babajaga-CBQl6efo.webp (7.7KB), _app/car-betty-YGEK2lOF.webp (6.4KB), _app/car-cesare-Dmmpecr7.webp (6.2KB), _app/car-cheetah-DYsau6R8.webp (6.2KB), _app/car-concept-0QGXR8u1.webp (7.0KB), _app/car-goblin-qw1pygqj.webp (8.0KB), _app/car-gourami-Cu-yIJZ4.webp (6.2KB), _app/car-jacob-BRKAdsOz.webp (6.5KB), _app/car-julia-DhLzYoE2.webp (7.2KB), _app/car-muscle-Cm63uJ_8.webp (8.9KB), _app/car-orion-DaiAwUbd.webp (6.5KB), _app/car-sportcoupe-cDg3o0h7.webp (6.2KB), _app/car-toyama-Dbj7qEnS.webp (5.5KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 599 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"@context": "https://schema.org", "@type": "VideoGame", "name": "NightClub: Drift & Speed", "url": "https://www.nightclub-driftspeed.xyz/", "description": "A free night drift game in the web browser: neon Tokyo in the rain, a Norwegian mountain pass under the aurora and the Adriatic coast of Croatia.", "genre": ["Racing", "Drift"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any (desktop web browser with WebGPU or WebGL 2)", "playMode": "SinglePlayer", "image": "https://www.nightclub-driftspeed.xyz/assets/ui/og-1200x630.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+--- [_app/app-iPb62kIv.js] (584 lines, skipped 22 minified lines) ---
+1: const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_app/tune-C882vqG-.js","_app/index-QCdZhXk8.js","_app/bootLevel-CyZZCqZd.js","_app/message-BrvWaNGe.js","_app/dom-DJLe5qYH.js"])))=>i.map(i=>d[i]);
+3: `).map(t=>{const s=t.match(e);if(!s)return null;const i=s[1]||s[2]||"",n=s[3].split("?")[0],a=parseInt(s[4],10),o=parseInt(s[5],10),l=n.split("/").pop();return{fn:i,file:l,line:a,column:o}}).filter(t=>t&&!hI.some(s=>s.test(t.file)))}class Ps{constructor(e=null){this.isStackTrace=!0,this.stack=dI(e||new Error().stack)}getLocation(){if(this.stack.length===0)return"[Unknown location]";const e=this.stack[0],t=e.fn;return`${t?`"${t}()" at `:""}"${e.file}:${e.line}"`}getError(e){if(this.stack.length===0)return e;const t=this.stack.map(s=>{const i=`${s.file}:${s.line}:${s.column}`;return s.fn?`    at ${s.fn} (${i})`:`    at ${i}`}).join(`
+4: `);return`${e}
+6: ${e.tab}${u} = ${_};
+7: 
+8: `),e.format(u,s,t)):""}const f=n.build(e,"bool");if(e.context.uniformFlow&&o!==null){const w=a.build(e,s),x=o.build(e,s),v=e.getTernary(f,w,x);return e.format(v,s,t)}e.addFlowCode(`
+9: ${e.tab}if ( ${f} ) {
+10: 
+11: `).addFlowTab();const m=e.getDataFromNode(n),A=m.propertyName===f&&m.assign!==!0?f:void 0,g=e.flowBlock;e.flowBlock={parent:g,guard:A};let y=a.build(e,s);if(e.flowBlock=g,y&&(c?y=u+" = "+y+";":(y="return "+y+";",l===null&&(ce("TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values.",this.stackTrace),y="// "+y))),e.removeFlowTab().addFlowCode(e.tab+"	"+y+`
+12: 
+13: `+e.tab+"}"),o!==null){e.addFlowCode(` else {
+14: 
+15: `).addFlowTab(),e.flowBlock={parent:g,guard:A!==void 0?"!"+A:void 0};let w=o.build(e,s);e.flowBlock=g,w&&(c?w=u+" = "+w+";":(w="return "+w+";",l===null&&(ce("TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values.",this.stackTrace),w="// "+w))),e.removeFlowTab().addFlowCode(e.tab+"	"+w+`
+16: 
+17: `+e.tab+`}
+18: 
+19: `)}else e.addFlowCode(`
+20: 
+22: 
+24: `,a+=e.flow.code.replace(/^\t/mg,"")+`
+25: `,a+="/* ... */ "+s+` /* ... */
+26: `,a+="// #"+n+`#
+28: `:"")+e.tab+g+` {
+29: 
+30: `).addFlowTab()}const n=e.flowBlock;e.flowBlock={parent:n};const a=i.build(e,"void");t.returnsNode.build(e,"void"),e.flowBlock=n,e.removeFlowTab().addFlowCode(`
+31: `+e.tab+a);for(let o=0,l=s.length-1;o<l;o++)e.addFlowCode((o===0?"":e.tab)+`}
+32: 
+36: `),this.flowCode[e]=this.flowCode[e]+d.code,h=d}else h=t.build(this);return this.setShaderStage(o),this.cache=a,this.tab=n,this.context=l,this.flowBlock=c,h}getAttributesArray(){return this.attributes.concat(this.bufferAttributes)}getAttributes(){ce("Abstract function.")}getVaryings(){ce("Abstract function.")}getVar(e,t,s=null){return`${s!==null?this.generateArrayDeclaration(e,s):this.getType(e)} ${t}`}generateConstStatement(e,t,s=null){return`const ${this.getVar(e,t,s)}`}generateVarStatement(e,t,s=null){return this.getVar(e,t,s)}generateLetStatement(e,t,s=null){return this.generateVarStatement(e,t,s)}getVars(e,t=!1){const s=[],i=this.vars[e];if(i!==void 0)for(const n of i)s.push(`${this.getVar(n.type,n.name,n.count)};`);return s.join(t?`
+37: `:`
+38: 	`)}getUniforms(){ce("Abstract function.")}getCodes(e){const t=this.codes[e];let s="";if(t!==void 0)for(const i of t)s+=i.code+`
+41: 
+42: Message: ${e.message}`;e.reason&&(t+=`
+44: vec4 tsl_textureGather( const int comp, sampler2D map, vec2 coord, ivec2 offset, bool flipY ) {
+45: 	if ( flipY ) offset.y = - offset.y;
+46: 	vec2 size = vec2( textureSize( map, 0 ) );
+47: 	vec2 st = floor( coord * size + vec2( offset ) - 0.5 );
+48: 	vec4 ij = vec4( st + 0.5, st + 1.5 ) / size.xyxy;
+49: 	vec4 ret = vec4(
+50: 		textureLod( map, ij.xw, 0.0 )[ comp ],
+51: 		textureLod( map, ij.zw, 0.0 )[ comp ],
+52: 		textureLod( map, ij.zy, 0.0 )[ comp ],
+53: 		textureLod( map, ij.xy, 0.0 )[ comp ]
+54: 	);
+55: 	return flipY ? ret.wzyx : ret;
+56: }
+57: `),textureGatherArray:new Ct(`
+58: vec4 tsl_textureGather_array( const int comp, sampler2DArray map, vec3 coord, ivec2 offset, bool flipY ) {
+59: 	if ( flipY ) offset.y = - offset.y;
+60: 	vec2 size = vec2( textureSize( map, 0 ).xy );
+61: 	vec2 st = floor( coord.xy * size + vec2( offset ) - 0.5 );
+62: 	vec4 ij = vec4( st + 0.5, st + 1.5 ) / size.xyxy;
+63: 	vec4 ret = vec4(
+64: 		textureLod( map, vec3( ij.xw, coord.z ), 0.0 )[ comp ],
+65: 		textureLod( map, vec3( ij.zw, coord.z ), 0.0 )[ comp ],
+66: 		textureLod( map, vec3( ij.zy, coord.z ), 0.0 )[ comp ],
+67: 		textureLod( map, vec3( ij.xy, coord.z ), 0.0 )[ comp ]
+68: 	);
+69: 	return flipY ? ret.wzyx : ret;
+70: }
+71: `),textureGatherCompare:new Ct(`
+72: vec4 tsl_textureGatherCompare( sampler2DShadow map, vec2 coord, ivec2 offset, float ref, bool flipY ) {
+73: 	if ( flipY ) offset.y = - offset.y;
+[Slice lines 251..316 of 599 readable lines]
+264: 		vec2f( -1,  3 ),
+265: 		vec2f(  3, -1 ),
+266: 	);
+267: 
+268: 	let p = pos[ vertexIndex ];
+269: 	let mult = select( vec2f( 0.5, -0.5 ), vec2f( 0.5, 0.5 ), flipY != 0 );
+270: 	Varys.vTex = p * mult + vec2f( 0.5 );
+271: 	Varys.Position = vec4f( p, 0, 1 );
+272: 	Varys.vBaseArrayLayer = instanceIndex;
+273: 
+274: 	return Varys;
+275: 
+276: }
+277: 
+278: @group( 0 ) @binding( 0 )
+279: var imgSampler : sampler;
+280: 
+281: @group( 0 ) @binding( 1 )
+282: var img2d : texture_2d<f32>;
+283: 
+284: @fragment
+285: fn main_2d( Varys: VarysStruct ) -> @location( 0 ) vec4<f32> {
+286: 
+287: 	return textureSample( img2d, imgSampler, Varys.vTex );
+288: 
+289: }
+290: 
+291: @group( 0 ) @binding( 1 )
+292: var img2dArray : texture_2d_array<f32>;
+293: 
+294: @fragment
+295: fn main_2d_array( Varys: VarysStruct ) -> @location( 0 ) vec4<f32> {
+296: 
+297: 	return textureSample( img2dArray, imgSampler, Varys.vTex, Varys.vBaseArrayLayer );
+298: 
+299: }
+300: 
+301: const faceMat = array(
+302:   mat3x3f(  0,  0,  -2,  0, -2,   0,  1,  1,   1 ),   // pos-x
+303:   ma
+... [digest truncated at 8.2 KB]

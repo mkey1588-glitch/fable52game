@@ -1,0 +1,136 @@
+=== CODE DIGEST: pirate-ship ===
+Files: 58 | Total Bytes: 43643792 (42620.9 KB) | Lines: 138186 | Minified: false
+Engines: Three.js, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (106.2KB), app.js (13.0KB), style.css (20.4KB), tests/deepseek-v4-1-1017-flash-minecraft/index.html (1211.1KB), tests/devin-fusion-jelly-koi-pond/index.html (59.4KB), tests/fable-5-1-xhigh-jelly-koi-pond/index.html (61.8KB), tests/fable-5-2-voxelcraft/index.html (667.3KB), tests/fable-5-2-wobble-rush-3d/index.html (12.8KB), tests/fable-5-2-xhigh-flat-calm/index.html (9.9KB), tests/fable-5-2-xhigh-moss-giant/index.html (2.7KB), tests/fable-5-2-xhigh-pirate-ship-sunset/index.html (686.4KB), tests/fable-5-2-xhigh-solarpunk-city/poster.png (110.6KB), tests/fable-5-2-xhigh-solarpunk-city/solarpunk-city.mp4 (1599.1KB), tests/fable-5-2-xhigh-xbox-controller-svg/xbox-series-x-controller.svg (22.8KB), tests/fable-5-5-max-fruit-basket/poster.jpg (138.2KB), tests/fable-5-5-xhigh-acorn-bread-svg/acorn-bread-on-a-stick.svg (269.5KB), tests/fable-5-5-xhigh-open-me/index.html (117.5KB), tests/fable-5-5-xhigh-the-last-page/index.html (2.3KB), tests/fable-5-5-xhigh-voxelcraft/index.html (823.1KB), tests/gemini-4-carbon-high-smash-karts/index.html (260.2KB), tests/gemini-4-carbon-noema-specimen-omega/index.html (129.8KB), tests/gemini-4-carbon-solarpunk-city/poster.png (60.8KB), tests/gemini-4-carbon-solarpunk-city/solarpunk-city.mp4 (1782.6KB), tests/gemini-4-hydrogen-xhigh-vintera-residence/index.html (200.1KB), tests/gemini-4-neon-flappy-bird/index.html (122.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11: function applyFilters() {
+48:   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+86:   const el = {
+104:   function connect() {
+159:   const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8);
+179:   const THEMES = {
+202:   const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
+206:   function seedAccents() {
+209:     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+216:   function size() {
+233:   function heightAt(i, j, t, gi, gj) {
+246:   function face(pts, fill) {
+256:   function toGrid(mx, my) {
+261:   function draw(now) {
+288:   function loop(now) {
+324:   const apply = (t, save) => {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 342 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: (function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('mt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#131312':'#FAF9F5';})()
+--- [app.js] (339 lines, skipped 0 minified lines) ---
+1: const grid = document.getElementById('grid');
+2: const empty = document.getElementById('empty');
+3: const search = document.getElementById('search');
+4: const tagRow = document.getElementById('tag-row');
+5: const modelGrid = document.getElementById('model-grid');
+6: const resultCount = document.getElementById('result-count');
+7: let activeTag = '';
+8: let activeModel = '';
+9: let query = '';
+10: 
+11: function applyFilters() {
+12:   let visible = 0;
+13:   for (const card of grid.querySelectorAll('.card')) {
+14:     const tags = (card.dataset.tags || '').split(' ');
+15:     const matchTag = !activeTag || tags.includes(activeTag);
+16:     const matchModel = !activeModel || card.dataset.model === activeModel;
+17:     const matchSearch = !query || (card.dataset.search || '').includes(query);
+18:     const show = matchTag && matchModel && matchSearch;
+19:     card.style.display = show ? '' : 'none';
+20:     if (show) visible++;
+21:   }
+22:   empty.hidden = visible !== 0;
+23:   empty.querySelector('p').textContent = grid.querySelector('.card') ? 'No projects match that search.' : 'Tests coming soon.';
+24:   resultCount.textContent = `${visible} project${visible === 1 ? '' : 's'}`;
+25: }
+26: 
+27: search.addEventListener('input', () => {
+28:   query = search.value.trim().toLowerCase();
+29:   applyFilters();
+30: });
+31: 
+32: tagRow.addEventListener('click', (e) => {
+33:   const btn = e.target.closest('.tag-filter');
+34:   if (!btn) return;
+35:   activeTag = btn.dataset.tag;
+36:   tagRow.querySelectorAll('.tag-filter').forEach((b) => b.classList.toggle('active', b === btn));
+37:   applyFilters();
+38: });
+39: 
+40: (() => {
+41:   const cards = [...grid.querySelectorAll('.card')];
+42:   const counts = new Map();
+43:   for (const c of cards) {
+44:     const m = c.dataset.model;
+45:     if (!counts.has(m)) counts.set(m, { n: 0, badge: c.querySelector('.badge')?.textContent.trim() || m, titles: new Set() });
+46:     const e = counts.get(m); e.n++; e.titles.add(c.querySelector('h3')?.textContent.trim());
+47:   }
+48:   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+49:   setText('stat-tests', cards.length);
+50:   setText('stat-models', counts.size);
+51:   if (!modelGrid) return;
+52:   let i = 0;
+53:   for (const [m, e] of counts) {
+54:     i++;
+55:     const b = document.createElement('button');
+56:     b.type = 'button';
+57:     b.className = 'model-card';
+58:     b.dataset.modelFilter = m;
+59:     const top = document.createElement('span'); top.className = 'model-card-top';
+60:     top.innerHTML = `<span>${String(i).padStart(2, '0')} · ${e.n} test${e.n === 1 ? '' : 's'}</span><span class="model-card-arrow" aria-hidden="true">↗</span>`;
+61:     const name = document.createElement('span'); name.className = 'model-card-name'; name.textContent = e.badge;
+62:     const sub = document.createElement('span'); sub.className = 'model-card-sub'; sub.textContent = [...e.titles].join(', ');
+[Slice lines 143..208 of 342 readable lines]
+141:     shield.addEventListener('click', () => stage.classList.add('is-active'));
+142:     stage.appendChild(shield);
+143:   }
+144:   const io = new IntersectionObserver((entries) => {
+145:     for (const { target, isIntersecting } of entries) {
+146:       if (isIntersecting) {
+147:         if (target.getAttribute('src') !== target.dataset.src) target.setAttribute('src', target.dataset.src);
+148:       } else {
+149:         target.parentElement.classList.remove('is-active');
+150:         if (target.getAttribute('src') !== 'about:blank') target.setAttribute('src', 'about:blank');
+151:       }
+152:     }
+153:   }, { rootMargin: touch ? '100px 0px' : '200px 0px' });
+154:   frames.forEach((frame) => io.observe(frame));
+155: })();
+156: 
+157: (() => {
+158:   const header = document.getElementById('site-header');
+159:   const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8);
+160:   onScroll();
+161:   window.addEventListener('scroll', onScroll, { passive: true });
+162: })();
+163: 
+164: (() => {
+165:   const track = document.getElementById('ticker-track');
+166:   if (!track) return;
+167:   const names = [...new Set([...document.querySelectorAll('#grid .card')].map((c) => c.querySelector('.badge')?.textContent.trim()).filter(Boolean))];
+168:   const mark = '<svg class="mark" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2 8.2 23.8"/></g></svg>';
+169:   const half = names.concat(names).map((n) => `<span class="ticker-item">${n.replace(/</g, '&lt;')}${mark}</span>`).join('');
+170:   track.innerHTML = half + half;
+171: })();
+172: 
+173: (() => {
+174:   const cv = document.getElementById('hero-canvas');
+175:   const host = document.getElementById('hero-inner');
+176:   if (!cv || !host || !cv.getContext) return;
+177:   const ctx = cv.getContext('2d');
+178:   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+179:   const THEMES = {
+180:     light: {
+181:       stroke: 'rgba(20,20,19,0.10)',
+182:       base: ['#FFFFFF', '#ECE9DF', '#DCD7C9'],
+183:       clay: ['#D97757', '#B453
+... [digest truncated at 8.2 KB]

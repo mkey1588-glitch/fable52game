@@ -1,0 +1,54 @@
+{
+  "slug": "rambo-dino",
+  "title": "Rambo Dino",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "WebAssembly",
+    "Rapier3D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "基于 Three.js 与 Rapier3D 布娃娃物理重塑恐龙跑酷，撞击翻滚反馈极强。",
+  "codeReview": {
+    "architecture": "项目共 3 个构建文件：`index.html`（2.6 KB）、`assets/index-CLlHzaJN.js`（4.8 MB，4,225 行未混淆合并包）与 `assets/index-hIOaSPKP.css`（5.7 KB）。在 Three.js r187 渲染器内部集成了 Rapier3D WebAssembly 物理引擎（`Dm`），平时跑步采用轻量化运动学参数（`pl`：`startSpeed: 13`、`maxSpeed: 31`、`gravity: 42`、`jumpVel: 15.5`、`fastFall: 60`），一旦撞上障碍物立即解绑骨骼并切换至 `Lm` 关节布娃娃动力学世界（`numSolverIterations=8`、启用 CCD 防穿透）。",
+    "strengths": [
+      "极具戏剧性的布娃娃撞击与音画反馈：撞击仙人掌、翼龙或风滚草后触发 `Wh()` 分离骨骼并施加随机线/角冲量，配合脚步尘土（`Sh.puff`）、镜头冲击抖动（`Ch`）、动态 FOV 速度感（`Rh`）与 `Wm` 纯 Web Audio 合成音效（脚步、跳跃、落地、滑铲、里程碑与多段碰撞破碎声），爽感十足。",
+      "功能考虑周全：内置支持自动跳跃/下蹲的演示 AI（`Dh`，按 `A` 切换）、`H` 键一键隐藏 UI 纯享画面、`M` 静音、触控滑屏手势（`Xm`）、`resize`/`orientationchange` 自适应（`zh`）及 `localStorage` 最高分记录（`dino-run-locked-in:best`）。"
+    ],
+    "issues": [
+      "单体 JS 包体积过大：将 Three.js、Rapier3D WASM 与游戏逻辑全部内联进 4.8 MB 单一 JS 文件，未做代码分割或异步 WASM 加载，增加了首屏解析耗时。",
+      "界面与本地外联细节瑕疵：`01_initial.png` 标题文字 `DINO RUN LOCKED IN` 及其副标题与暴龙红头带和头部模型发生视觉重叠；结算界面的全球排行榜表单提交与拉取接口在纯本地静态环境下无对应后端；且正常跑酷阶段未做固定步长物理更新（仅在静态代码中受限于合并包导致静态检测误报缺少部分标志）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测稳定运行在 62 FPS，状态为 `playable`，`nonBlankPct` 100%，`pixelDiffPct` 为 24.13%，全程 0 控制台报错、0 Page Error、0 个 404。",
+    "visualAndHud": "截图 `01_initial.png` 展现低多边形落日荒漠舞台，渐变暖金天空、远景平顶山（Mesa）、立体仙人掌群与戴红色兰博头带的方头暴龙投影构图出色，但屏幕中央标题字样略微压在恐龙头部上方，灰色提示文字 `PRESS SPACE TO RUN` 在亮沙地背景上对比度偏弱；`02_active.png` 显示已进入跑酷（得分 `00027`），恐龙迈步扬起沙尘，前方沿地平线延伸出成排仙人掌，顶部记分牌与底部胶囊快捷键条清晰利落。",
+    "gameplayAndFeel": "在经典的“跳跃+下蹲”两键跑酷基础上，引入三段纵深视野、加速动态 FOV 与撞车瞬间的 Rapier3D 滑稽布娃娃散架效果，将 10 秒一局的休闲玩法做出了极强的情绪反差与重复挑战欲望。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整标题页文案排版位置（上移标题或微调初始相机俯仰/偏航角）并增强 `PRESS SPACE TO RUN` 的深色描边或底衬，解决标题遮挡暴龙头部与对比度偏低的问题。",
+      "为结算排行榜表单增加本地离线模式检测，在无后端 API 时自动隐藏远端提交或改用本地历史成绩榜单，避免无效请求。"
+    ],
+    "midTermP1": [
+      "将 Rapier3D WASM 模块从主 JS 包中拆出异步按需加载（首次游戏跑动后再初始化物理世界），将首屏 JS 体积从 4.8 MB 压缩至数百 KB 级。",
+      "增加武器道具或兰博主题彩蛋机制（如吃掉弹药箱后短时间横扫仙人掌），进一步呼应“Rambo Dino”的标题梗。"
+    ],
+    "longTermP2": [
+      "扩展昼夜与生态生物群落切换（夜幕雷雨、火山熔岩峡谷等）以及更多可选恐龙皮肤。",
+      "引入每日固定随机种子挑战与幽灵录像回放（Ghost Replay）功能。"
+    ]
+  }
+}

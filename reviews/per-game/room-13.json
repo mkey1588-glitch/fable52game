@@ -1,0 +1,53 @@
+{
+  "slug": "room-13",
+  "title": "Room 13",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "SVG",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 7.5,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "融合悬疑对话小说与精准查词听读的英语学习平台，工程模块化严谨但第二本书镜像缺章。",
+  "codeReview": {
+    "architecture": "项目由 21 个文件组成（约 788.0 KB、5963 行，isMinified: false），采用纯原生 HTML/CSS/Vanilla JS 模块化架构。书架与角色配置在 data/books.js 声明，主引擎 js/app.js（1418 行）驱动分屏切换、对话打字机、分支选项（showChoice）、证据卡推理（showEvidence / evidenceOutcome）与阅读理解测验；查词核心 js/lookup.js 与服务端校验脚本共用，支持词形还原、句内多义消歧（word#occ）及短语朗读识别；js/audio.js（325 行）实现 Web Audio 合成音效、基于 GainNode 的语音压低音乐（DUCK = 0.35）及 0.1 秒静音 WAV 解锁 iOS；js/track.js 负责匿名白名单埋点与 localStorage 访客去重。",
+    "strengths": [
+      "交互语义隔离极细腻：js/app.js 通过 pointerdown 记录 pointerType 严格区分触摸与鼠标并屏蔽补发模拟点击；点选英文文本仅触发查词/划句翻译，绝不误触翻页，有效解决英语学习游戏的核心痛点。",
+      "工程细节考虑周全：提供 safeInsets() 刘海屏安全区探测、prefers-reduced-motion 降动效（REDUCED）、异步转场操作代号（st.op）防快速切屏串台，以及数据缺失时的纯 CSS 几何封面兜底（theme.from/to/accent）。"
+    ],
+    "issues": [
+      "本地镜像资源不完整：data/seat18e/ch01.js 返回 404 导致第二本书《18E 座的男人》无法进入，同时 assets/song/music/meditation-impromptu-02.mp3、部分封面图及后端埋点 /api/event 也出现 404。",
+      "DOM 拼接与音频健壮性可优化：静态分析显示存在 26 处 innerHTML 拼接且缺乏统一视图销毁钩子（disposeCount=0）；另外在无后端环境下 /api/event 持续触发控制台 404 报错。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，稳定运行在 62 FPS，0 Page Error，pixelDiffPct 达 70.18%，nonBlankPct 为 100%。但共产生 8 条本地 404 记录（含 /api/event、封面图、背景音乐及 data/seat18e/ch01.js）。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，深海蓝夜色渐变背景搭配衬线大标题、金色副标与卡片式书架排版极具出版物质感；即便封面图加载失败，CSS 几何圆环/斜线兜底封面依然美观。底部音效、语音开关与 25% 音量滑块一目了然；进入《18E 座的男人》后界面清晰展示「载入失败，检查一下网络」与「重试」容错提示。",
+    "gameplayAndFeel": "从已完整镜像的第一本书《没写完的歌》（song/ch01-ch02 + voice.js + words_voice.js）源码与 UI 结构来看，围绕「校园悬疑对话—双击查词入生词表—整句讲解—阅读理解测验」的闭环紧凑实用；《18E 座的男人》还引入证据卡多选推理机制，具备良好教育游戏深度，可惜本地因缺章文件未能在试玩中展开该书剧情。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 data/seat18e/ch01.js 及缺失的封面/背景音乐资产，确保书架上所有开放书籍在离线与本地镜像环境下均能完整通关。",
+      "为 js/track.js 增加静态部署开关或环境探测，当处于本地镜像/无后端模式时跳过 /api/event 请求，消除控制台 404 噪音。"
+    ],
+    "midTermP1": [
+      "扩展生词本复习模式（如基于章节词汇的闪卡听写与错题回顾），把阅读中的被动查词进一步转化为长期记忆。",
+      "将 js/app.js 中的部分 innerHTML 字符串模板收敛为安全的 DOM 节点构建或统一转义组件，降低维护与 XSS 风险。"
+    ],
+    "longTermP2": [
+      "基于现有 data/books.js 声明式结构开发轻量剧本可视化编辑器与词表自动对齐工具，降低后续连载章节的内容生产成本。",
+      "支持用户导入自定义英文短篇并接入离线/云端 TTS 语音对齐，拓展为通用交互式悬疑英语阅读器。"
+    ]
+  }
+}

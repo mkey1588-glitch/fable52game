@@ -1,0 +1,47 @@
+{
+  "slug": "pixel-art-to-3d-world",
+  "title": "Pixel art to 3D world",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "受 claude.ai Cloudflare 反爬与鉴权沙盒门控阻断，本地无法镜像且实测渲染为 404 错误页。",
+  "codeReview": {
+    "architecture": "源链接托管于 `https://claude.ai/artifact/HGk1WNqTgrGEE8ndBkEipB`。因外站受 Cloudflare 挑战页与 SPA 身份鉴权接口门控，本地镜像未获取到任何可执行的 3D 场景或像素体素源码：`staticAnalysis.fileCount` 为 0（`totalBytes: 0`、`totalLines: 0`），代码摘要文件明确标记无本地可运行源码（仅保留外围抓取到的 10 个壳资源框架文件）。",
+    "strengths": [
+      "从目录元信息可见其创意构想颇具教育趣味（将二维像素画立体化为可步入的 3D 世界，并由鲸鱼引导拆解制作过程）。"
+    ],
+    "issues": [
+      "严重托管门控受阻（`blocked_antibot`）：`claude.ai/artifact/` 依赖线上 `/api/frame/...`、`/api/account?parts=identity` 与 Cloudflare `/cdn-cgi/challenge-platform/` 验证，离线静态环境完全不可运行。",
+      "本地试玩产生 1 条控制台 404 错误与 6 条本地 404 请求失败记录，无法读取或验证原作品的实际渲染引擎、体素网格生成或交互实现。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `blocked_antibot`，`fps` 为 0，`isBlank` 为 `true`，`pixelDiffPct` 仅 2.4%。共触发 1 条控制台 `404 (Not Found)` 错误及 6 处本地 404（包括 `/api/frame/83c4e153-ace0-426f-b9f4-5607876791ec`、`/api/account?parts=identity`、`/cdn-cgi/challenge-platform/scripts/jsd/main.js` 及 `/new`）。",
+    "visualAndHud": "经核查 `01_initial.png` 与 `02_active.png` 实测截图：初始帧显示 Claude 平台白底错误页“Page not found — Claude can help with many things, but finding this page isn’t one of them.”并附带黑色 `Go back home` 按钮；活跃帧进一步退化为纯白页面左上角一行纯文本 `Not found`。实际像素画 3D 世界及任何作品 HUD 均未能渲染。",
+    "gameplayAndFeel": "由于门控失效与后端接口缺失，作品在本地评测环境中完全不可进入、不可交互，实际可玩性与体验完成度在当前离线评测中视为不可用。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "请作者或维护者将 Artifact 源码导出为独立无鉴权依赖的单文件 HTML 或静态 Vite 构建包，脱离 `claude.ai/artifact` 的动态 iframe 与账号接口依赖。",
+      "将全部依赖库与像素画纹理内联或随同目录本地打包，确保零外部 404 与离线可启动。"
+    ],
+    "midTermP1": [
+      "在脱离平台门控并补齐可运行源码后，补充重新抓包与本地试玩回归测试，核查像素转体素网格的渲染性能及“鲸鱼引导拆解”交互流畅度。"
+    ],
+    "longTermP2": [
+      "建立标准化的自主托管发布规范（如 GitHub Pages / Vercel 静态部署），从根源避免创意编程作品因宿主平台反爬或链接失效而无法复现。"
+    ]
+  }
+}

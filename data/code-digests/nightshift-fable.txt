@@ -1,0 +1,134 @@
+=== CODE DIGEST: nightshift-fable ===
+Files: 28 | Total Bytes: 16503821 (16117.0 KB) | Lines: 7974 | Minified: true
+Engines: Three.js, Rapier Physics, WebAssembly, glTF / 3D Assets, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=true, dprClamp=true, disposeCount=124, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (1.7KB), assets/fonts/inter-latin-var.woff2 (47.1KB), assets/fonts/saira-latin-var.woff2 (96.6KB), assets/main-Cf0SZRV1.css (28.1KB), assets/main-CP4ZQMcJ.js (590.5KB), assets/models/player_car.glb (1949.2KB), assets/models/traffic/traffic.glb (1143.4KB), assets/rapier-Ct8Isipz.js (4231.3KB), assets/textures/asphalt_albedo.webp (1249.2KB), assets/textures/asphalt_normal.webp (2609.9KB), assets/textures/asphalt_rough.webp (766.5KB), assets/textures/asphalt2_normal.webp (582.9KB), assets/textures/concrete_albedo.webp (165.1KB), assets/textures/concrete_normal.webp (627.2KB), assets/textures/concrete_panel_albedo.webp (314.6KB), assets/textures/concrete_panel_normal.webp (204.3KB), assets/textures/concrete_panel_rough.webp (71.7KB), assets/textures/concrete_rough.webp (61.2KB), assets/textures/grunge_mask.webp (50.7KB), assets/textures/metal_corrugated_albedo.webp (47.9KB), assets/textures/metal_corrugated_normal.webp (55.4KB), assets/textures/metal_corrugated_rough.webp (2.4KB), assets/textures/metal_galv_albedo.webp (15.6KB), assets/textures/metal_galv_normal.webp (2.4KB), assets/textures/metal_galv_rough.webp (12.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+816: const TAU = Math.PI * 2;
+818: class BP {
+843: class Pipe {
+866: const FIRING = [0, 4, 2, 6, 3, 7, 1, 5]; // cylinders 0-3 = bank A, 4-7 = bank B → alternate banks
+867: const RING = 512;
+868: const LAT = 48; // samples of look-ahead so timing jitter can move events both ways
+870: class EngineProcessor extends AudioWorkletProcessor {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 7931 readable lines]
+--- [index.html] (23 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8" />
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+6:     <meta name="description" content="NIGHTSHIFT: Survive the Midnight. A cinematic rain-soaked highway driving game that runs in your browser." />
+7:     <meta name="theme-color" content="#05070a" />
+8:     <meta name="color-scheme" content="dark" />
+9:     <title>NIGHTSHIFT — Survive the Midnight</title>
+10:     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070a'/%3E%3Cpath d='M8 23V9l16 14V9' fill='none' stroke='%23ffb14a' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E" />
+11:     <style>html,body{background:#05070a;height:100%;margin:0;overflow:hidden}body{color:#e8ecf2;-webkit-font-smoothing:antialiased;font-family:system-ui,sans-serif}#game{touch-action:none;outline:none;width:100%;height:100%;display:block;position:fixed;inset:0}#ui{position:fixed;inset:0}#boot-error{color:#ffb4a8;z-index:100;background:#140808d9;border:1px solid #ff6e5a80;border-radius:6px;max-width:min(90vw,640px);padding:14px 18px;font-size:14px;line-height:1.45;position:fixed;bottom:12%;left:50%;transform:translate(-50%)}</style>
+12:     <script type="module" crossorigin src="./assets/main-CP4ZQMcJ.js"></script>
+13:     <link rel="modulepreload" crossorigin href="./assets/three-BuFZTjLb.js">
+14:     <link rel="stylesheet" crossorigin href="./assets/main-Cf0SZRV1.css">
+15:   </head>
+16:   <body>
+17:     <canvas id="game" tabindex="-1" aria-label="NIGHTSHIFT game view"></canvas>
+18:     <div id="ui"></div>
+19:     <div id="boot-error" role="alert" hidden></div>
+20:     <noscript>NIGHTSHIFT needs JavaScript and WebGL 2 to run.</noscript>
+21:   </body>
+22: </html>
+23: 
+--- [assets/main-CP4ZQMcJ.js] (3530 lines, skipped 23 minified lines) ---
+2: uniform float uExposure;
+3: uniform float uSaturation;
+4: uniform float uContrast;
+5: uniform vec3 uShadowTint;
+6: uniform vec3 uHighTint;
+7: uniform vec3 uFlashTint;
+8: uniform float uFlash;
+9: void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+10:   vec3 c = inputColor.rgb * uExposure;
+11:   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+12:   // Split toning by log luminance.
+13:   float ll = clamp((log2(max(l, 1e-5)) + 8.0) / 10.0, 0.0, 1.0);
+14:   vec3 tint = mix(uShadowTint, uHighTint, smoothstep(0.25, 0.85, ll));
+15:   c *= tint;
+16:   // Contrast around mid grey in log space.
+17:   vec3 lc = log2(max(c, vec3(1e-6)));
+18:   lc = (lc - log2(0.18)) * uContrast + log2(0.18);
+19:   c = exp2(lc);
+20:   l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+21:   c = mix(vec3(l), c, uSaturation);
+22:   c += uFlashTint * uFlash;
+23:   outputColor = vec4(max(c, 0.0), inputColor.a);
+24: }
+25: `,{blendFunction:ie.SET,uniforms:new Map([[`uExposure`,new Ge(1)],[`uSaturation`,new Ge(.92)],[`uContrast`,new Ge(1.06)],[`uShadowTint`,new Ge(new w(.93,1,1.1))],[`uHighTint`,new Ge(new w(1.06,1,.93))],[`uFlashTint`,new Ge(new w(1,.75,.5))],[`uFlash`,new Ge(0)]])})}get exposure(){return this.uniforms.get(`uExposure`).value}set exposure(e){this.uniforms.get(`uExposure`).value=e}set flash(e){this.uniforms.get(`uFlash`).value=e}},xt=class extends Fe{constructor(){super(`NsFilm`,`
+26: uniform float uVignette;
+27: uniform float uGrain;
+28: uniform float uSeed;
+29: uniform float uRed;
+30: float nsH(vec2 p) {
+31:   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+32:   p3 += dot(p3, p3.yzx + 33.33);
+33:   return fract((p3.x + p3.y) * p3.z);
+34: }
+35: void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+36:   vec3 c = inputColor.rgb;
+37:   vec2 q = uv - 0.5;
+38:   q.x *= 1.25;
+39:   float v = 1.0 - uVignette * smoothstep(0.25, 0.85, length(q));
+40:   c *= v;
+41:   // Damage: red edge pulse.
+[Slice lines 3331..3396 of 7931 readable lines]
+3328: attribute vec4 aP;
+3329: uniform vec4 uTailPos[NS_MAX_TAILS];
+3330: uniform vec4 uTailDir[NS_MAX_TAILS];
+3331: uniform float uSprayShutter;
+3332: varying vec3 vColor;
+3333: varying vec2 vUv;
+3334: varying vec4 vInfo; // age, seed, kind, alpha
+3335: varying float vSizeM;
+3336: varying float vSpeck;
+3337: void main() {
+3338:   float size = aP.x;
+3339:   if (size <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+3340:   float age = aP.y;
+3341:   float seed = aP.z;
+3342:   float kind = floor(aP.w);
+3343:   float alpha = fract(aP.w);
+3344:   vec3 p = aPos;
+3345:   vec4 mv = viewMatrix * vec4(p, 1.0);
+3346:   float depth = -mv.z;
+3347:   if (depth < 0.05) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+3348: 
+3349:   vec2 ax;
+3350:   float sx = size;
+3351:   float sy = size;
+3352:   vec2 vv = (viewMatrix * vec4(aVel - uWCamVel, 0.0)).xy;
+3353:   float vl = length(vv);
+3354:   if (kind > 0.5) {
+3355:     ax = vl > 1e-3 ? vv / vl : vec2(1.0, 0.0);
+3356:     sx = size + vl * uSprayShutter;
+3357:   } else {
+3358:     // mist: slightly streaked along its motion relative to the camera (atomised water, not puffs)
+3359:     float st = min(vl * uSprayShutter * 4.0 / size, 1.6);
+3360:     float ang = seed * NS_TAU + age * (seed - 0.5) * 2.0;
+3361:     vec2 rd = vec2(cos(ang), sin(ang));
+3362:     ax = st > 0.08 && vl > 1e-3 ? normalize(mix(rd, vv / vl, min(st * 3.0, 1.0))) : rd;
+3363:     sx = size * (1.0 + st);
+3364:     sy = size * (1.0 - 0.3 * min(st, 1.0));
+3365:   }
+3366:   vec2 ay = vec2(-ax.y, ax.x);
+3367:   mv.xy += ax * (position.x * sx) + ay * (position.y * sy);
+3368:   vSpeck = max(0.05, size * projectionMatrix[1][1] * 0.5 * uWViewport.y / depth / 45.0);
+3369:   gl_Position = projectionMatrix * mv;
+3370: 
+3371:   // life curve: quick fade-in, long soft fade-out
+3372:   float life = smoothstep(0.0, 0.07, age) * (1.0 - age) * (1.0 - age * 0.5);
+3373:   float a = alpha * life;
+3374:   // close to the lens: fade (but keep enough to briefly reduce visibility inside a spray wall)
+3375:   a *= kind > 0.5 ? smoothstep(1.5, 4.0, depth) : mix(0.0, 1.0, smoothstep(0.4, 3.2, depth));
+3376: 
+3
+... [digest truncated at 8.2 KB]

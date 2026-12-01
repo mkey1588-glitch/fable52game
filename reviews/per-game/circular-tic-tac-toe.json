@@ -1,0 +1,56 @@
+{
+  "slug": "circular-tic-tac-toe",
+  "title": "Circular Tic Tac Toe",
+  "categories": [
+    "puzzle",
+    "strategy",
+    "棋类",
+    "完美AI"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "SVG",
+    "Canvas 2D",
+    "Web Worker",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "用 32 位位棋盘与置换表 Alpha-Beta 打造的环形四子棋，算法工程堪称教科书级。",
+  "codeReview": {
+    "architecture": "10 个文件共 125,590 字节（1,946 行结构严整的工程代码）：js/engine.js（457 行）用 32 位整型位棋盘表示 4 圈 × 8 扇区共 32 格与 56 条连线（沿环、径向、左右螺旋），内置 16 重圆环对称规范化（SYM / canonical）、无 GC 平行类型化数组置换表 Searcher（Int32Array/Int16Array/Int8Array）以及区分强迫应对与安静着法的扩展搜索深度机制；js/book.js 提供开局库；js/ai-worker.js 将启发式搜索与强制必胜证明器（prover）放入独立 Web Worker 线程以免阻塞 UI，并在不支持 Worker 的环境下回退到主线程分片执行；js/game.js（764 行）用 200×200 viewBox SVG 渲染交互棋盘，支持 chalk（粉笔滤镜 chalk-rough）、neon、comic 三套主题及亮暗模式，并配有撤销/重做指针与 js/audio.js 纯合成音效。",
+    "strengths": [
+      "极高水准的博弈树搜索与前端隔离设计：位运算（ctz = 31 - Math.clz32(x & -x)）配合对称性开局库与 Worker 异步请求序号校验（d.id !== reqId 丢弃过期计算），即便在 Master 完美AI模式下也能秒级响应且界面零卡顿。",
+      "细节打磨体贴专业：SVG 粉笔主题利用 feTurbulence + feDisplacementMap 滤镜做出手绘质感，提供 Ctrl+Z/Y 撤销重做、Alt+H 完美提示与无障碍键盘提示，并设计了至少 250–600ms 拟人思考延迟。"
+    ],
+    "issues": [
+      "本地运行触发 1 条控制台 404 报错（A bad HTTP response code (404) was received when fetching the script）：js/game.js 第 761 行注册了离线脚本 sw.js，但站点镜像未能抓取 sw.js，导致状态降为 playable_with_warnings。",
+      "index.html 中的彩带画布 <canvas id=\"confetti\"> 未初始化尺寸且无 resize 监听，导致静态与运行时探测显示默认 300×150 画布被 CSS 拉伸至 1280×720（仅在胜利调用 confetti() 时才重设宽高），且静态指标显示缺少专用触控事件增强（touch=false）与 DPR 缩放。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测 62 FPS 极度流畅，无页面异常与本地资产列表缺失，但因 sw.js 注册请求 404 导致控制台出现 1 条报错（状态 playable_with_warnings）；试玩点击「1 Player」进入难度配置页，像素变化率 21.71%。",
+    "visualAndHud": "01_initial.png 展现极具书桌笔记本气息的 Chalk 亮色主题：淡米黄横线纸背景衬托中央圆角卡片，顶部是一枚动态绘制出螺旋四连线的迷你环形棋盘徽标，下方排列彩色「Circular Tic Tac Toe」手写风标题与层次分明的 1 Player / 2 Players / How to play / Settings 按钮；02_active.png 进入「New game」界面，Easy / Medium / Hard / Master 四档分段控制器附带清晰 AI 行为说明文字，并可选择执 X 先手、O 后手或随机，排版干净克制、阅读零负担。",
+    "gameplayAndFeel": "32 格环形棋盘加上「沿圆环、放射线、双方向螺旋」共计 56 种四连路径，把传统井字棋的平局困境彻底转化为富有空间想象力的深度策略博弈；4 档 AI 梯度合理，本地双人同屏与即时复盘撤销让对局节奏紧凑耐玩。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补充缺失的 sw.js 或在注册前先探测文件可用性，彻底消除启动时的 404 Console Error。",
+      "为 #confetti 画布补充初始化尺寸、DPR 适配与窗口 resize 同步，防止在未触发胜利前保持 300×150 拉伸画布尺寸。"
+    ],
+    "midTermP1": [
+      "在游戏棋盘界面增加「高亮潜在三连威胁/辅助螺旋引导线」的可选开关（新手友好），并在移动端增加长按预览落子与防误触二次确认选项。",
+      "记录本地战绩统计（各难度胜/负/和与连胜记录）并支持对局棋谱导出回放。"
+    ],
+    "longTermP2": [
+      "基于极轻量的着法列表协议（G.moves 字节流）扩展房间号 WebRTC 在线联机对战与天梯计时赛模式。",
+      "结合 Searcher 评估分值构建残局挑战题库与对局胜率复盘曲线，深化环形四子棋定式研究体验。"
+    ]
+  }
+}

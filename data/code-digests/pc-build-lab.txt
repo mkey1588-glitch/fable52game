@@ -1,0 +1,113 @@
+=== CODE DIGEST: pc-build-lab ===
+Files: 2 | Total Bytes: 60512 (59.1 KB) | Lines: 589 | Minified: false
+Engines: Three.js (0.186.0), WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=7, eval=false
+File Tree (top 25): index.html (16.9KB), app.js (42.2KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+14: const ACCENT = 0x2f4bd0;
+45: const M = (o) => new THREE.MeshStandardMaterial(o);
+47: const RGB = (k) => { const m = M({ color: 0xd9defa, emissive: 0x3d5cff, emissiveIntensity: 0, roughness: 0.35 }); m.userData.k = k * 1.7
+48: const mat = {
+56: function add(mesh, p) { mesh.castShadow = mesh.receiveShadow = true; (p || scene).add(mesh); return mesh; }
+57: function box(w, h, d, m, x, y, z, p, r = 0) {
+61: function cyl(r, h, m, x, y, z, p, seg = 32, r2) { const o = add(new THREE.Mesh(new THREE.CylinderGeometry(r2 ?? r, r, h, seg), m), p); o
+62: function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); 
+64: const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+65: const pose = (x, y, z, rx = 0, ry = 0, rz = 0) => ({ p: V3(x, y, z), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 
+66: const lift = (ps, dy, extra) => ({ p: ps.p.clone().add(V3(0, dy, 0)), q: extra ? ps.q.clone().multiply(extra) : ps.q.clone() });
+105: function finBlock(x, z, w, d, h, n, along) {
+122: function pcie(z, len, steel) { box(len, 1.05, 0.75, steel ? mat.silver : mat.slot, -11.6 + len / 2, T, z, mb, 0.05); box(len - 0.5, 0.2
+137: function fan(R, p, group) {
+146: const parts = {};
+147: function part(name, o) { const g = new THREE.Group(); mb.add(g); parts[name] = Object.assign({ g, name, in: false }, o); g.position.cop
+167: function ramStick(g) {
+172: const ramHome = (i) => pose(ramX[i], T + 0.5, SZ);
+197: function cableOf(pts, r, plug) {
+203: const cables = {
+223: const FX = { fast: false, heat: 0, smoke: 0, power: 0, fanCpu: 0, fanGpu: 0 };
+224: const sp = (ms) => FX.fast ? ms * 0.38 : ms;
+225: function tw(ms, fn, ease = eio) { return new Promise(res => tweens.push({ t: 0, d: Math.max(sp(ms), 1), fn, ease, res })); }
+226: const wait = (ms) => tw(ms, () => { });
+227: function move(obj, to, ms, ease) { const p0 = obj.position.clone(), q0 = obj.quaternion.clone(); return tw(ms, k => { obj.position.lerp
+228: const hoverPose = (P) => lift(P.home, P.hover, P.tilt);
+230: function fly(pos, tg, ms = 1100) {
+235: function showGuides(names) {
+252: const TOTAL = rows.reduce((a, r) => a + r[2], 0);
+253: const S = { i: 0, done: [], busy: false, run: 0, exploded: false, labels: false, testing: false };
+254: const stepIdx = (id) => steps.findIndex(s => s.id === id);
+255: const choice = (id) => S.done[stepIdx(id)];
+257: function setCard(tag, cls, title, text, btns) {
+261: function renderUI() {
+269: async function preview() {
+275: async function drop(n) { const P = parts[n]; await move(P.g, P.home, 480, ein); P.in = true; const y = P.g.position.y; await tw(140, k 
+276: async function growCable(c, on) { c.pl.visible = false; const k0 = c.k; await tw(on ? 900 : 1, k => { c.k = k0 + ((on ? 1 : 0) - k0) * 
+277: async function install(ok) {
+288: function resetTest() {
+293: async function goto(j, quiet) {
+305: async function setExploded(on) {
+313: const LEDC = { r: 0xff2a10, w: 0xffffff, g: 0x40d070 };
+314: function setLed(i, s) { leds[i].material.emissive.setHex(s ? LEDC[s] : 0); leds[i].material.emissiveIntensity = s ? 5 : 0; $('#dots').c
+315: function setTemp(t) { $('#vT').textContent = t == null ? '--' : Math.round(t); $('#mT').style.left = (t == null ? 0 : Math.min(99, Math
+316: function setFan(rpm) { $('#vF').textContent = Math.round(rpm).toLocaleString('en-US'); $('#mF').style.width = (rpm / 2150 * 100) + '%';
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 434 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}
+--- [app.js] (431 lines, skipped 0 minified lines) ---
+1: import * as THREE from 'three';
+2: import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+3: import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+4: import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+5: import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+6: import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+7: import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+8: import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+9: 
+10: const $ = (s) => document.querySelector(s);
+11: const hero = $('#hero'), stage = $('#stage');
+12: const mobile = matchMedia('(max-width:860px)').matches;
+13: const lite = mobile || /[?&]lite/.test(location.search);
+14: const ACCENT = 0x2f4bd0;
+15: 
+16: let renderer;
+17: try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+18: catch (e) { $('#load').textContent = 'This lab needs WebGL. Try another browser.'; throw e; }
+19: renderer.setPixelRatio(/[?&]lite/.test(location.search) ? 1 : Math.min(devicePixelRatio || 1, 2));
+20: renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+21: renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+22: stage.appendChild(renderer.domElement);
+23: 
+24: const scene = new THREE.Scene();
+25: const BG = new THREE.Color(0xe9e1d1);
+26: scene.background = BG; scene.fog = new THREE.Fog(BG, 130, 280);
+27: scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+28: scene.environmentIntensity = 0.75;
+29: 
+30: const camera = new THREE.PerspectiveCamera(31, 1, 1, 600);
+31: camera.position.set(31, 46, 54);
+32: const controls = new OrbitControls(camera, renderer.domElement);
+33: controls.target.set(0, 4.5, 4); controls.enableDamping = true; controls.dampingFactor = 0.08;
+34: controls.enablePan = false; controls.minDistance = 14; controls.maxDistance = 135; controls.maxPolarAngle = 1.46;
+35: stage.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+36: 
+37: const key = new THREE.DirectionalLight(0xfff1dc, 2.6);
+38: key.position.set(-30, 60, 25); key.castShadow = true;
+39: key.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096); key.shadow.radius = 9; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.05;
+40: Object.assign(key.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
+41: scene.add(key, new THREE.HemisphereLight(0xfff8ee, 0xb9ad98, 0.55));
+42: const rim = new THREE.DirectionalLight(0xdfe8ff, 0.7); rim.position.set(40, 30, -40); scene.add(rim);
+43: 
+44: // ---------------------------------------------------------------- helpers
+45: const M = (o) => new THREE.MeshStandardMaterial(o);
+46: const rgbMats = [];
+47: const RGB = (k) => { const m = M({ color: 0xd9defa, emissive: 0x3d5cff, emissiveIntensity: 0, roughness: 0.35 }); m.userData.k = k * 1.7; rgbMats.push(m); return m; };
+48: const mat = {
+49:   gun: M({ color: 0x2c2f35, metalness: 0.85, roughness: 0.36 }), gunL: M({ color: 0x4a4e56, metalness: 0.9, roughness: 0.3 }),
+50:   silver: M({ color: 0xcfd2d6, metalness: 1, roughness: 0.22 }), alu: M({ color: 0xb9bcc0, metalness: 0.95, roughness: 0.38 }),
+51:   black: M({ color: 0x101113, roughness: 0.5, metalness: 0.1 }), blackG: M({ color: 0x0c0d0f, roughness: 0.18, metalness: 0.3 }),
+52:   slot: M({ color: 0x1b1c20, roughness: 0.42 }), slotL: M({ color: 0x3d4046, roughness: 0.45 }), gold: M({ color: 0xd6aa48, metalness: 1, roughness: 0.28 }),
+53:   copper: M({ color: 0xc27a4a, metalness: 1, roughness: 0.25 }), white: M({ color: 0xece8de, roughness: 0.55 }),
+54:   accent: M({ color: ACCENT, roughness: 0.45 }), rubber: M({ color: 0x181
+... [digest truncated at 8.2 KB]

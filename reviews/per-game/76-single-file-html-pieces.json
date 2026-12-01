@@ -1,0 +1,46 @@
+{
+  "slug": "76-single-file-html-pieces",
+  "title": "76 single-file HTML pieces",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["HTML5", "CSS3", "JavaScript", "SVG"],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "排版考究的 76 件单文件 HTML 视觉研究索引目录，支持实时检索与原提示词展开，但子作品未本地镜像。",
+  "codeReview": {
+    "architecture": "本地共镜像 78 个文件（index.html 约 550 KB 共 2199 行、favicon.svg 与 76 张 1440×1000 JPG 缩略图）。index.html 为纯零依赖静态目录页，内嵌 22 行简洁原生 JS 脚本：启动时缓存全部 .card 文本构建小写索引，监听 #q 输入框做多关键词实时显隐过滤，通过事件委托处理 .btn-prompt 展开/收起原始生成提示词，并为缩略图绑定 missingScreenshot 容错回调。",
+    "strengths": [
+      "工程极简可靠：页面零外部 CDN 依赖、零框架负担，遵循 prefers-reduced-motion 禁用过渡动画，具备完整的 ARIA 状态属性（aria-expanded、aria-live、sr-only）。",
+      "内容策展质量高：每件作品均附带详尽的中文/英文导读文案与完整的原始工程化提示词，极具学习参考价值。"
+    ],
+    "issues": [
+      "镜像深度不足：实际 76 个独立交互 HTML 文件（如 001-suminagashi-marbling-tray.html）及 .txt 提示词文件均未镜像到本地（本地目录仅含 index.html），点击“↗ Open”将跳转至缺失文件。",
+      "静态指标中的 Web Audio API 属于提示词正文中的文本提及（index.html 本身未调用音频接口）；76 篇超长提示词全部内联于单一 550 KB HTML，缺少分类标签筛选与按需懒加载。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable，实测首页运行在 63 FPS，pixelDiffPct 为 68.64%（页面滚动变化），nonBlankPct 100%，无任何控制台错误或本地 404。",
+    "visualAndHud": "01_initial.png 展示温润纸质色调（#f7f6f2）与吸顶毛玻璃搜索栏，搭配 001“墨流托盘（Suminagashi）”高清预览图；02_active.png 展示卡片底部的“↗ Open / ☰ Prompt”按钮组及下方 002“飞艇航站楼机械翻牌表”预览图，整体版式干净雅致、阅读体验舒适。",
+    "gameplayAndFeel": "作为灵感索引与提示词库，检索响应瞬时且提示词折叠交互清晰；但因 76 个可交互单文件 HTML 子作品未随同镜像，无法在本地直接试玩其中的物理仿真、生成艺术或发声玩具。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全抓取全部 76 个子 *.html 独立作品文件及 *.txt 提示词文件，使目录卡片的“↗ Open”按钮在本地完整可用。",
+      "在提示词面板增加一键“Copy Prompt”复制按钮，减少手动选区复制操作。"
+    ],
+    "midTermP1": [
+      "为 76 件作品增加赛道标签筛选（如 Generative Art / Physics / Typography / Audio / UI），辅助快速定位特定技术方向。",
+      "将 76 条超长提示词数据抽离为外部 JSON 按需加载，显著瘦身首屏 HTML 体积。"
+    ],
+    "longTermP2": [
+      "提供内置分屏预览抽屉（iframe 沙箱 + 侧栏提示词对照），无需频繁切换浏览器标签即可边看效果边读提示词结构。",
+      "建立统一的性能与无障碍回归检查脚本，对 76 个独立 HTML 作品进行自动化健康度巡检。"
+    ]
+  }
+}

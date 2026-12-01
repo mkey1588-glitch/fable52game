@@ -1,0 +1,54 @@
+{
+  "slug": "the-vast-horizon",
+  "title": "The Vast Horizon",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "手绘 Kuwahara 水彩渲染与 240Hz 物理兼备的诗意冲浪佳作，仅缺本地音画资产。",
+  "codeReview": {
+    "architecture": "项目共 55 个文件（约 30.78 MB、66368 行，含 Three.js r160 与 GLB/图片资产，isMinified: false），核心业务位于 src/ 下 12 个模块化 ES 文件：main.js（1198 行）统筹主循环、后处理与 240Hz 物理子步；hero.js（471 行）实现 GLB 角色程序化骨骼姿态与弹簧驱动；world.js（319 行）构建 Field/Mound 高度场与 Reflector 镜面湖泊；paintfx.js（102 行）与 atmos.js（123 行）负责手绘笔触与大气粒子；liveworld.js（352 行）配合 cutworker.js 实现词生世界异步抠图；net.js（358 行）与 fx.js（261 行）分别管理同湖多人同步与调性对齐音频，并通过 config.js 指向外部后端 https://the-vast-horizon-lake.fly.dev。",
+    "strengths": [
+      "电影级手绘渲染管线：EffectComposer 串联 RenderPass、UnrealBloomPass、OutputPass、半分辨率各向异性 Kuwahara 笔触通道 PaintPass（结构张量 TENSOR + 方向场 ORIENT + 8 扇区滤波）及 grade 合成着色器，利用第 3 图层遮罩 heroMaskRT 让角色面部与身体避开过度涂抹，同时叠加颜料池边缘、太阳射线与纸张纹理，最后接入 SMAAPass 抗锯齿。",
+      "高稳定物理与调性音乐系统：tick() 采用 Math.ceil(dt / (1 / 240)) 高频子步贴合升余弦浪涌（Mound），配合 PR=1.5 起的 adaptResolution() 动态降分辨率；Hero（hero.js）通过 POSES/ARMS 与 follow() 阻尼弹簧避免反向动力学翻转；Audio（fx.js）为 12 首曲目预标定调式（KEYS）与音高（PITCH），让打字与吃光点音效实时对齐当前配乐五声音阶。"
+    ],
+    "issues": [
+      "本地镜像存在 30 项资源 404（包括可切换角色模型 assets/hero2.glb、hero3.glb，生物循环视频 creatures/*.mp4，以及 sfx/*.mp3 与 music/*.mp3），导致本地无法切换另两位角色且完全静音。",
+      "核心卖点「输入词汇重塑世界」（LiveWorld）与多人同湖竞技（Net）强依赖外部 the-vast-horizon-lake.fly.dev 接口，离线或后端休眠时仅能以单人模式冲浪。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，软件渲染下运行在 31 FPS（含全屏 Kuwahara 后处理与 Reflector 实时反射），pixelDiffPct 达 99.9%，nonBlankPct 为 100%，0 个 Page Error，控制台仅因缺失的 30 项 GLB/MP4/MP3 资产报 404 错误。",
+    "visualAndHud": "实测截图表现极佳：01_initial.png 呈现柔和桃粉与丁香紫水彩夕阳天空，水面倒映着层叠云影，顶部镂空发光标题「The Vast Horizon」与水面三位立板冲浪手（Maya、Noa、Yuna）构图唯美；02_active.png 进入第三人称追尾视角，水面竖起金色光柱指示收集物，底部居中极简控制提示、底部中央麦克风呼吸环及右下「SHARE THIS WORLD」布局克制、可读性出色。",
+    "gameplayAndFeel": "核心循环围绕水面刻滑转向（← →）、蓄力起跳（长按 Space 松开）、空中特技连招叠加倍率及拾取光柱与碰撞其他冲浪手展开，240Hz 子步与阻尼转向（steerIn）让切浪与空中转体衔接流畅；唯一遗憾是本地缺少音频回馈与后端 AI 造景响应，未能完整体验「一词变世界」的惊艳时刻。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全本地或镜像缺失的 hero2.glb/hero3.glb、creatures/*.mp4 与 sfx/music MP3 资产，并为音频加载失败增加 Web Audio 合成兜底音效。",
+      "在 LiveWorld 中内置离线静态词库与程序化调色盘切换，确保 Fly.dev 后端不可达时输入关键词仍能本地重塑天空色温、雾效与浪形。"
+    ],
+    "midTermP1": [
+      "为低端设备或集显环境提供「轻量画质档位」，允许关闭或降低 Reflector 分辨率与 Kuwahara 采样半径以将帧率提升至 50+ FPS。",
+      "增加移动端虚拟摇杆与触控跳跃/特技手势提示，完善已有 touch 监听的移动端交互闭环。"
+    ],
+    "longTermP2": [
+      "将 PaintPass 与着色器调色参数抽象为可分享的「明信片滤镜预设」，结合 URL 参数让玩家自由创作并导出风格化冲浪场景。",
+      "开放独立无服务器静态部署的本地同屏/WebRTC P2P 联机模式，降低对单一中心化房间服务器的依赖。"
+    ]
+  }
+}

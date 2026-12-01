@@ -1,0 +1,132 @@
+=== CODE DIGEST: lanterntown-a-lantern-lit-town-square ===
+Files: 73 | Total Bytes: 55805805 (54497.9 KB) | Lines: 181198 | Minified: false
+Engines: Three.js (186), WebAssembly, glTF / 3D Assets, WebGPU, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=72, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (5.0KB), __origin__/https:/zalo.github.io/9eaa9cb6-5914-4405-8bec-3b4a457f0ef4 (35.7KB), __origin__/LanternTown/engine/assets.js (5.4KB), __origin__/LanternTown/engine/astc4.js (22.1KB), __origin__/LanternTown/engine/bc7m6.js (9.5KB), __origin__/LanternTown/engine/ClusteredLighting.js (1.8KB), __origin__/LanternTown/engine/ClusteredLightsNode.js (31.5KB), __origin__/LanternTown/engine/engine.js (46.5KB), __origin__/LanternTown/engine/glbrelease.js (10.6KB), __origin__/LanternTown/engine/lite_glb.js (13.6KB), __origin__/LanternTown/engine/lite_ktx.js (20.4KB), __origin__/LanternTown/engine/lite_tc_worker.js (2.5KB), __origin__/LanternTown/engine/lite_tc.js (22.7KB), __origin__/LanternTown/engine/lite_v1.js (60.5KB), __origin__/LanternTown/engine/lite.js (184.1KB), __origin__/LanternTown/engine/materials.js (65.7KB), __origin__/LanternTown/engine/natbloom.js (21.1KB), __origin__/LanternTown/engine/net.js (10.4KB), __origin__/LanternTown/engine/pvs.js (32.6KB), __origin__/LanternTown/engine/telemetry.js (14.3KB), __origin__/LanternTown/engine/town.js (32.4KB), __origin__/LanternTown/node_modules/three/build/three.core.js (1423.9KB), __origin__/LanternTown/node_modules/three/build/three.tsl.js (36.0KB), __origin__/LanternTown/node_modules/three/build/three.webgpu.js (2231.3KB), __origin__/LanternTown/node_modules/three/examples/jsm/libs/ktx-parse.module.js (19.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+3: const _push = ( k, a ) => { try { window.__log.push( k + ': ' + [ ...a ].map( ( x ) => ( x && x.stack ) ? x.stack : ( typeof x === 'objec
+8: export function ensureMask( geometry ) {
+18: const parseJSON = ( s, d ) => {
+34: export class AssetLoader {
+72: 				const s = { kind: ud.tsq_socket, name: ud.tsq_name, props: parseJSON( ud.tsq_props, {} ), node: o,
+108: export function animateParts( parts, t, wind = 1 ) {
+135: function partAxis( p, pr ) {
+30: const TRIT = new Uint8Array( 243 ), QUINT = new Uint8Array( 125 );
+69: const REV = new Uint8Array( 256 );
+73: function put( buf, pos, v, n ) {
+88: function ise( buf, pos, v, n, bits, kind ) {
+124: const iseBits = ( n, bits, kind ) => n * bits + ( kind === 1 ? Math.ceil( n * 8 / 5 ) : kind === 2 ? Math.ceil( n * 7 / 3 ) : 0 );
+127: function colourValue( v, bits, kind ) {
+153: function weightValue( v, bits, kind ) {
+175: const COLOUR = [ [ 8, 0 ], [ 6, 1 ], [ 5, 2 ], [ 7, 0 ], [ 5, 1 ], [ 4, 2 ], [ 6, 0 ], [ 4, 1 ], [ 5, 0 ] ]; // most levels first: 256 
+177: function colourTable( bits, kind ) {
+184: 	const t = { bits, kind, n, val, inv };
+190: const WEIGHT = { 3: [ 0, 1, 3, 0 ], 4: [ 2, 0, 4, 0 ], 5: [ 0, 2, 5, 0 ], 6: [ 1, 1, 6, 0 ], 8: [ 3, 0, 7, 0 ], 10: [ 1, 2, 2, 1 ], 12:
+193: function config( cem, wn, dual ) {
+207: const RGB16 = config( 8, 16, false );  // 192 levels a channel
+209: const A12 = config( 12, 12, false );  // 96
+210: const A16 = config( 12, 16, false );  // 48
+211: const A10 = config( 12, 10, false );  // 128
+212: const DP4 = config( 12, 4, true );    // 48, colour and alpha each with weights of their own
+213: const RGBDP4 = config( 8, 4, true );  // 160, r g and b (the roughness beside a normal) each with weights of their own
+214: const SETS = { 8: [ A8 ], 16: [ A16 ], 12: [ A12 ], 10: [ A10 ] };
+219: const BQE = new Float64Array( 8 ), BQI = new Uint8Array( 8 ), BK = new Uint8Array( 32 );
+220: const VALS = new Uint8Array( 32 ), BLK = new Uint8Array( 16 ), WB = new Uint8Array( 16 );
+222: function quant( cq, c0, c1 ) {
+234: function weights( cfg, c0, c1, at ) {
+252: function solve( cfg, c0, c1, at ) {
+272: function error( cfg, c0, c1, at ) {
+288: function axis( c0, c1, lo, hi ) {
+329: const keep = () => { BQE.set( QE ); BQI.set( QI ); BK.set( K ); };
+333: export function encodeASTC( src, w, h, out, refine = 1, dec = null, srgb = false, opt = null ) {
+488: export function solidASTC( r, g, b, a ) {
+12: function quant( k ) {
+35: function indices() {
+52: export function encodeBC7( src, w, h, out, refine = 1, dec = null ) {
+196: export function mipDown( src, w, h, srgb ) {
+220: export function encodeChain( px, size, srgb, refine = 1, times = null, enc = encodeBC7 ) {
+19: export class ClusteredLighting extends Lighting {
+19: export const aboveFactor = ( sinElev ) => smoothstep( - 0.42, 0.3, sinElev ); // 0 below the lamp head .. 1 above it
+20: export const capFactor = ( sinElev, up ) => mix( float( 1 ), up, aboveFactor( sinElev ) );
+26: export const reachFactor = ( d2 ) => d2.mul( lampFalloff ).add( 1 ).reciprocal();
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2924 readable lines]
+--- [index.html <script #1>] (8 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3: 	"three": "../node_modules/three/build/three.webgpu.js",
+4: 	"three/webgpu": "../node_modules/three/build/three.webgpu.js",
+5: 	"three/tsl": "../node_modules/three/build/three.tsl.js",
+6: 	"three/addons/": "../node_modules/three/examples/jsm/"
+7: } }
+8: 
+--- [index.html <script #2>] (7 lines, skipped 0 minified lines) ---
+1: 
+2: window.__log = [];
+3: const _push = ( k, a ) => { try { window.__log.push( k + ': ' + [ ...a ].map( ( x ) => ( x && x.stack ) ? x.stack : ( typeof x === 'object' ? JSON.stringify( x ) : String( x ) ) ).join( ' ' ) ); if ( window.__log.length > 300 ) window.__log.shift(); } catch ( e ) {} };
+4: for ( const k of [ 'error', 'warn' ] ) { const o = console[ k ].bind( console ); console[ k ] = ( ...a ) => { _push( k, a ); o( ...a ); }; }
+5: window.addEventListener( 'error', ( e ) => _push( 'onerror', [ e.message, e.filename + ':' + e.lineno ] ) );
+6: window.addEventListener( 'unhandledrejection', ( e ) => _push( 'rejection', [ e.reason ] ) );
+7: 
+--- [__origin__/LanternTown/engine/assets.js] (155 lines, skipped 0 minified lines) ---
+1: // GLB asset loading: resolves library materials, collects sockets (lights / fx / attach points) and
+2: // animated parts from the node extras written by tk/final.py.
+3: 
+4: import * as THREE from 'three';
+5: import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+6: import { MaterialLib } from './materials.js';
+7: 
+8: export function ensureMask( geometry ) {
+9: 
+10: 	if ( geometry.getAttribute( '_mask' ) ) return;
+11: 	const n = geometry.getAttribute( 'position' ).count;
+12: 	const a = new Float32Array( n * 4 );
+13: 	for ( let i = 0; i < n; i ++ ) a[ i * 4 ] = 1;
+14: 	geometry.setAttribute( '_mask', new THREE.BufferAttribute( a, 4 ) );
+15: 
+16: }
+17: 
+18: const parseJSON = ( s, d ) => {
+19: 
+20: 	if ( s === undefined || s === null ) return d;
+21: 	if ( typeof s !== 'string' ) return s;
+22: 	try {
+23: 
+24: 		return JSON.parse( s );
+25: 
+26: 	} catch ( e ) {
+27: 
+28: 		return d;
+29: 
+30: 	}
+31: 
+32: };
+33: 
+34: export class AssetLoader {
+35: 
+36: 	constructor( lib, base = '.' ) {
+37: 
+38: 		this.lib = lib;
+39: 		this.base = base;
+40: 		this.gltf = new GLTFLoader();
+41: 
+42: 	}
+43: 
+44: 	// -> { root, sockets, parts, stats, meta }
+45: 	async load( id, variant = 'default', { version = 0, matVersions = {}, sidecar = true } = {} ) {
+46: 
+47: 		const url = `${this.base}/out/glb/${id}/${variant}.glb?v=${version}`;
+[Slice lines 1228..1293 of 2924 readable lines]
+263: 		const C = this._cpu;
+264: 		const { NX, NY, NZ, tableRows, counts, offsets, zEdge, dx2, dy2, view } = C;
+265: 		const W = CPU_TEX_WIDTH;
+266: 		const count = this.clusteredLights.length;
+267: 		const lights = this._lightsTexture.image.data, lineSize = this._lightsTexture.image.width * 4;
+268: 		const data = this._clusterTexture.image.data;
+269: 		const me = camera.matrixWorldInverse.elements, pe = camera.projectionMatrix.elements;
+270: 		// ndc.x = fx * x / w - ox, with w = depth for a perspective and 1 for an orthographic camera
+271: 		const ortho = pe[ 11 ] === 0;
+272: 		const fx = pe[ 0 ], fy = pe[ 5 ], ox = ortho
+... [digest truncated at 8.2 KB]

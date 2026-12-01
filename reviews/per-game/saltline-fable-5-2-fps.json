@@ -1,0 +1,54 @@
+{
+  "slug": "saltline-fable-5-2-fps",
+  "title": "Saltline",
+  "categories": [
+    "shooter",
+    "第一人称射击"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (r180)",
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件浏览器 FPS 标杆，雨夜港口光影、机械生物动作与枪械手感俱佳。",
+  "codeReview": {
+    "architecture": "项目采用 1390.2 KB（6194 行）单文件 HTML 打包结构，内嵌 Three.js r180 与完整自研子系统。渲染层通过 low 到 ultra 四档预设动态调节分辨率缩放（scale 0.7–1.0）、MSAA（0–4x）、阴影贴图（2048–4096）、体积光步进（volSteps 12–40）、AO 与平面水洼反射；角色方面以程序化骨骼构建器 iu 驱动四旋翼无人机 Gull（Q_）与四足机械犬 Hound（Z_，内置双连杆逆运动学解算器 q_）；武器模块 dm 基于弹簧阻尼（pa/ma）处理 PAC-9 步枪后坐力、视角晃动与多段换弹关键帧，并全链路使用 Web Audio API 合成空间音效与枪声。",
+    "strengths": [
+      "程序化骨骼动画与 AI 协同设计出色：Hound 具备实时步态 IK（q_）与受击冲量反馈，Gull 与 Hound 共用令牌抢占（requestToken/releaseToken）与视野/警觉状态机（think），避免敌人扎堆齐射。",
+      "高完成度渲染与第一人称武器细节：支持平面水洼反射、体积光束、雨丝粒子，PAC-9 枪械含三平面 PBR 材质、索引指形变、透明红点瞄具与枪口火焰着色器（N_），且源码含 96 处资源 dispose 清理与 DPR 上限钳位。"
+    ],
+    "issues": [
+      "主循环缺少时间步长钳位（dtClamp=false）与固定物理步长（fixedStep=false），在浏览器切换标签恢复或低帧率卡顿时可能造成位移穿透或弹簧系统（ma）失稳风险。",
+      "未实现独立音频静音快捷键/开关（hasMuteToggle=false），且依赖外部 Google Fonts CDN；单文件 6194 行 esbuild 打包形态缺乏独立模块边界，后续多人或内容扩展维护成本偏高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测稳定运行，平均帧率 47 FPS，主画布 1280x720 正常渲染（nonBlankPct 45.08%），点击 DEPLOY 后场景画面剧烈切换，像素变化率 pixelDiffPct 高达 98.24%；全程零 Console Error、零 Page Error、零本地 404 及外链报错，启动与部署极其稳健。",
+    "visualAndHud": "01_initial.png 首屏采用军事简报风深色排版，左侧 DEPLOY/SETTINGS/CONTROLS 与右下键鼠+触控双端按键图例层次清晰，仅居中背景巨型水印 SALTLINE 与前景 SALTLINE READY 略有字符重叠；02_active.png 进入四号泊位后表现惊艳，黄昏破云强光穿过雨幕与龙门吊，湿滑柏油路呈现清晰倒影，枪身棱角与反光极具质感，左下角任务标牌与底部 CONTROL 无线电字幕可读性强（仅长句尾部截断需留意）。",
+    "gameplayAndFeel": "围绕“切断堆场 A、库房 B、码头 C 三座上行中继并乘艇撤离”构建出紧凑的 4 分半潜入突围循环，切断中继后机械巡逻强度递增，无人机三连发与机械犬近身扑击形成良好压迫感。支持 PointerLock（含错误监听）及移动端双拇指虚拟摇杆与开火/瞄准/换弹/跳跃触控按键，桌面与手机端均有可玩性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在主循环中补充 dt = Math.min(rawDt, 0.05) 步长钳位，并为弹簧与物理更新引入子步或固定步长，防止切后台/掉帧引起的穿模与抖动。",
+      "补充 M 键及设置面板内的全局静音开关，同时优化标题页背景水印透明度与无线电字幕自动换行，消除文字重叠与尾部截断。"
+    ],
+    "midTermP1": [
+      "在 PAC-9 步枪之外增加副武器（战术手枪/霰弹枪）或投掷物（EMP 手雷瘫痪 Hound 护盾），丰富中继防守战的战术破局手段。",
+      "增加多难度档位、局内战术小地图/中继方向引导脉冲，以及结算后的分项评分排行榜本地持久化。"
+    ],
+    "longTermP2": [
+      "拆解单文件打包架构为可复用的模块化引擎工程，剥离外部字体依赖以支持离线 PWA。",
+      "基于现有港口关卡结构拓展多张码头/货轮夜间地图，并探索轻量级双人合作 PvE 联机模式。"
+    ]
+  }
+}

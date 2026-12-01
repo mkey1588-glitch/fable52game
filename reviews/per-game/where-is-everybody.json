@@ -1,0 +1,53 @@
+{
+  "slug": "where-is-everybody",
+  "title": "Where Is Everybody?",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "D3.js",
+    "SVG",
+    "HTML5",
+    "CSS3",
+    "Vanilla JS"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "D3 驱动的费米悖论交互式数据调查，百万次模拟与可调先验滑块兼具学术严谨与可读性。",
+  "codeReview": {
+    "architecture": "本地完整镜像共 8 个文件（1,827,284 字节，xLikes 457），采用纯原生 DOM + D3 v7 模块化组织：data.js（1017.6 KB）离线固化 200 万次模拟宇宙的贝叶斯后验结果与 14 项实证研究数据；bind.js（222 行）在启动时用模型数据覆写全部 [data-b] 占位文本，从机制上保证长文结论与图表永不漂移；charts1.js（942 行）封装模型主图、各流派对比 CAMP_ROWS、6 个实时先验参数滑块（SL 与 PRESETS，带 stealth <= 0.98 - cc 联合约束）及基于 30ms 时间片预算的分批调度器 paced()；charts2.js（565 行）绘制恒星近掠 #flyby、恒星年龄 #headstart 等 9 组研究级图表；wave2.js（59 行）动态生成扩展研究卡片。",
+    "strengths": [
+      "极高的前端工程与无障碍水准：charts1.js 实现 hush() 自动屏蔽冗余 SVG 节点读屏干扰，结合 focusKey()/refocus() 在窗口重绘后精准恢复键盘焦点；charts2.js 为每张图表同步生成可折叠 <details class='alt'> 数据列表，兼顾盲人读屏与移动端阅读。",
+      "移动端性能优化到位：paced(fns, first) 将重绘拆分为每轮不超过 30ms 的 rAF 异步切片，避免中低端手机首屏长任务卡顿，并自带 resize 响应式重排。"
+    ],
+    "issues": [
+      "静态扫描检出 hasEval: true（主要位于压缩后的 vendor/d3.min.js 或 data.js 数据封装体，业务脚本 charts1.js/charts2.js/bind.js 未直接调用 eval）以及 hasDprClamp: false（以矢量 SVG 为主，但未做可见性后台暂停）。",
+      "依赖外部 Google Fonts 资源且缺少一键将当前自定义先验滑块参数编码为分享 URL 的功能。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测 63 FPS，pixelDiffPct 达 56.6%，nonBlankPct 100%，无任何 Console Error、Page Error 或本地 404。",
+    "visualAndHud": "01_initial.png 展现出极具纽约时报/数据新闻美学的双栏排版：醒目的标题“Where is everybody?”下方左侧为流畅引文与方法透明声明，右侧 Figure 1 通过对比“Before the evidence”与“After the evidence”的堆叠条形图，用斜纹阴影清晰标出被观测证伪的“Here, and obvious (ruled out)”36% 区间；下方 73% / 16% / 11% 三大结论卡片数值直观。02_active.png 下滚展示“Change one assumption: what does our own existence tell us?”四选一哲学立场切换栏、折叠解析框及右侧 13 章节高可读性索引导航。",
+    "gameplayAndFeel": "作为科学数据叙事与互动推演工具，读者不仅能逐层检验 14 项天体物理研究如何收窄“外星殖民”概率，还可在实验面板拖动“生命起源难度”“硬步骤数量”“扩散屏障”“动物园假说概率”等 6 枚滑块或一键切换 Hanson / Hart / 经典 SETI 预设，实时观察三类终极答案与后验分布条的联动变化，逻辑闭环严谨、交互反馈零延迟。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Google Fonts 字体文件本地化打包进项目目录，消除弱网或离线阅读时的字体回退闪烁。",
+      "为自定义先验滑块面板增加 URL Hash/Query 双向同步（分享当前参数组合链接）以及一键复制当前推演摘要文本。"
+    ],
+    "midTermP1": [
+      "在 Figure 1 与敏感度图表中增加“前后差值高亮动画”与逐项证据勾选器（允许读者独立开关银河系、河外星系与 SETI 观测约束），进一步强化因果直觉。",
+      "为超长 13 章节补充顶部极简阅读进度条与回到顶部/跳转实验区浮标。"
+    ],
+    "longTermP2": [
+      "开放底层蒙特卡洛先验分布定义 JSON 导入接口，允许天体生物学研究者或社区用户上传自定义参数模型并复用这套高可访问性 D3 叙事引擎。"
+    ]
+  }
+}

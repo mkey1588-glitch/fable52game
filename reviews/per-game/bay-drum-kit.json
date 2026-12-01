@@ -1,0 +1,47 @@
+{
+  "slug": "bay-drum-kit",
+  "title": "Bay Drum Kit",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "海湾混响鼓组受Claude鉴权与CSP策略阻隔无法运行，无本地源码且实测404。",
+  "codeReview": {
+    "architecture": "该作品原始地址为 claude.ai/artifact/9yQkezie4jY3oz2YDLFDiq（创作者 @BretKerr，简介为“Every hit reverberates across the bay”海湾混响鼓组网站）。受限于 Cloudflare 挑战与 Claude SPA 鉴权/沙箱 iframe 机制，离线镜像未能捕获 Artifact 实际业务代码；staticAnalysis 统计有效源码文件数为 0（fileCount: 0, totalBytes: 0, totalLines: 0），代码摘要明确标注“No local runnable source mirrored (gated by claude.ai / external auth frame).”。",
+    "strengths": [
+      "保留了清晰的外部来源链接与“海湾空间混响打击乐工具”产品概念记录，便于后续迁移重建。"
+    ],
+    "issues": [
+      "受到 claude.ai 鉴权框架与严格的 Content Security Policy（frame-ancestors 仅允许 claude.ai 及 claudeusercontent.com）双重阻断，无法在本地离线镜像或内嵌环境中加载音频鼓组源码。",
+      "本地运行时触发 /api/frame/48a96604-71d8-4f09-958f-9b5756e4224a、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 等 404 错误，以及 frame-ancestors CSP 控制台违规报错。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot，FPS 为 0，isBlank 为 true，pixelDiffPct 2.39%；Console 存在资源 404 及 claudeusercontent.com 的 CSP frame-ancestors 违规告警，local404s 共 6 条，鼓组完全未能启动。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png（由运行态与镜像结构确认与同批受阻 Claude 产物一致）：初始界面仅渲染 Claude 官方白色“Page not found”错误提示页及“Go back home”按钮，激活后变为纯白页面左上角“Not found”，未加载任何鼓垫 UI、波形或海湾视觉背景。",
+    "gameplayAndFeel": "由于音频引擎与鼓组页面未能穿透门控加载，无法对敲击触发延迟、键盘映射或海湾混响音色反馈进行任何实质试玩评估，当前处于完全不可用状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将原 Artifact 代码导出为独立单文件 HTML（移除对 claude.ai 沙箱和 frame.claudeusercontent.com 的依赖）并托管至公开静态站点，解除鉴权与 CSP 限制。",
+      "在收录平台标记 blocked_antibot 状态，提示用户需前往原站点登录查看或等待作者开放独立链接。"
+    ],
+    "midTermP1": [
+      "基于 Web Audio API（ConvolverNode 脉冲响应混响 + 合成/采样鼓组）确保首击自动调用 AudioContext.resume()，并提供低延迟键盘快捷键与触摸屏多点敲击支持。"
+    ],
+    "longTermP2": [
+      "增加海湾环境混响深度、风声底噪与延迟/滤波器实时调节推子，以及 16 步进音序器录制与音频导出能力。"
+    ]
+  }
+}

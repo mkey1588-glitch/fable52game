@@ -1,0 +1,44 @@
+=== CODE DIGEST: maad-maxxing ===
+Files: 21 | Total Bytes: 2419820 (2363.1 KB) | Lines: 698 | Minified: true
+Engines: Three.js, WebGPU, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=288, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (3.3KB), apple-touch-icon.png (40.4KB), assets/audio-DdDqjQKy.js (51.8KB), assets/bake.worker-D7pZFoB1.js (4.2KB), assets/camera-COXT-kVA.js (102.9KB), assets/chase-DK_pnU3v.js (13.4KB), assets/CSMShadowNode-B0clKUmU.js (6.8KB), assets/fx-DXKixpx0.js (149.2KB), assets/game-B3OLvnbT.js (25.2KB), assets/harness-DltyTZm2.js (13.4KB), assets/index-BxE7969Q.js (855.7KB), assets/OrbitControls-xjfztFQR.js (19.6KB), assets/post-CSLc1EEr.js (55.4KB), assets/sim-UCYwtnKP.js (112.0KB), assets/sky-DLlOnU1K.js (61.4KB), assets/terrain-CqSBqI2e.js (141.9KB), assets/three.core-BpIcZScr.js (374.1KB), assets/ui-D941p2do.js (50.7KB), assets/vehicles-CCMpVIum.js (278.3KB), favicon-32.png (1.6KB), favicon.svg (1.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..36 of 36 readable lines]
+--- [index.html] (35 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>MAAD MAXXING</title>
+7: <meta name="description" content="A buggy chase that plays like a movie trailer. You drive, the camera cuts. Drawn live in the browser: no models, no textures. Desktop and laptop only.">
+8: <meta property="og:type" content="website">
+9: <meta property="og:url" content="https://maad-maxxing.vercel.app/">
+10: <meta property="og:title" content="MAAD MAXXING">
+11: <meta property="og:description" content="A movie trailer you play. Drawn live in the browser: no models, no textures. Desktop and laptop only.">
+12: <meta property="og:image" content="https://maad-maxxing.vercel.app/share.jpg">
+13: <meta property="og:image:width" content="1200">
+14: <meta property="og:image:height" content="630">
+15: <meta name="twitter:card" content="summary_large_image">
+16: <meta name="twitter:title" content="MAAD MAXXING">
+17: <meta name="twitter:description" content="A movie trailer you play. Drawn live in the browser: no models, no textures. Desktop and laptop only.">
+18: <meta name="twitter:image" content="https://maad-maxxing.vercel.app/share.jpg">
+19: <meta name="theme-color" content="#17110d">
+20: <!-- The game's own mark: the title's M (made in code: node src/modules/ui/mark.gen.mjs). -->
+21: <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+22: <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+23: <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+24: <style>html,body{color:#f4f4f2;user-select:none;background:#000;height:100%;margin:0;font-family:-apple-system,SF Pro Display,Helvetica Neue,Inter,Arial,sans-serif;overflow:hidden}#app{width:min(100vw,239vh);height:min(100vh,41.841vw);position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)}#app canvas{width:100%;height:100%;display:block}#ui{pointer-events:none;position:fixed;inset:0}#boot{z-index:50;background:linear-gradient(#000 0 0) top/100% calc(50vh - min(100vh,41.841vw)/2) no-repeat,linear-gradient(#000 0 0) bottom/100% calc(50vh - min(100vh,41.841vw)/2) no-repeat,repeating-linear-gradient(90deg,#0000 0 3px,#0002 3px 4px),radial-gradient(120% 90% at 50% 45%,#3a2a20,#17110d 70%,#0a0706);flex-direction:column;justify-content:center;align-items:center;gap:22px;transition:opacity .6s;display:flex;position:fixed;inset:0}#boot .track{outline-offset:3px;background:#f3e9d622;outline:1px solid #f3e9d655;width:min(46vw,620px);height:6px;overflow:hidden}#bootbar{background:#f3e9d6;width:0;height:100%;transition:width .2s}#boot .line{letter-spacing:.32em;color:#f3e9d6cc;white-space:nowrap;font-size:12px}#boot .warn{color:#f3e9d688;margin-top:-8px;font-size:10px}#fatal{text-align:center;color:#eee;z-index:60;background:#0b0b0d;justify-content:center;align-items:center;padding:40px;font-size:18px;line-height:1.6;display:none;position:fixed;inset:0}</style>
+25:   <script type="module" crossorigin src="/assets/index-BxE7969Q.js"></script>
+26:   <link rel="modulepreload" crossorigin href="/assets/three.core-BpIcZScr.js">
+27: </head>
+28: <body>
+29: <div id="boot"><div class="track"><div id="bootbar"></div></div><div class="line">REAL-TIME · IN A BROWSER · NO MODELS · NO TEXTURES</div><div class="line warn">FLASHING LIGHTS · PRESS ESC FOR CALM MODE</div></div>
+30: <div id="app"></div>
+31: <div id="ui"></div>
+32: <div id="fatal"></div>
+33: </body>
+34: </html>
+35: 

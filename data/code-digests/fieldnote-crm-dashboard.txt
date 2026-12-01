@@ -1,0 +1,117 @@
+=== CODE DIGEST: fieldnote-crm-dashboard ===
+Files: 1 | Total Bytes: 684768 (668.7 KB) | Lines: 7438 | Minified: false
+Engines: SVG
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=86, eval=false
+File Tree (top 25): index.html (668.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+25: function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+32: function renderRows() {
+35: function enrichingHtml(d, i) {
+42: function rowHtml(d, i, k) {
+81:   function mark(body) { return '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' + body + '</svg>'; }
+105:   function tile(w) { return w.glyph || esc(w.name.charAt(0)); }
+106:   function paintCurrent() {
+113:   function renderList() {
+125:   function items() { return Array.prototype.slice.call(pop.querySelectorAll('[role^="menuitem"]')); }
+126:   function isOpen() { return pop.classList.contains('open'); }
+127:   function open() {
+132:   function close(focusTrigger) {
+137:   function pick(i) { cur = i; paintCurrent(); close(true); }
+178: function ic(n) { return ICONS[n]; }
+235: function ticksHtml(score, cls) {
+240: function initials(n) { return n.split(' ').map(function (p) { return p.charAt(0); }).join('').slice(0, 2); }
+242: function renderDrawer(i) {
+296: function fvRng(seed) { var s = seed % 233280; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+300: function fvRole(r) { return /champion/i.test(r) ? ['Champion', 'ch'] : /procure|legal|finance|cfo/i.test(r) ? ['Procurement', 'pr'] : /
+301: function fvExtra(i) {
+345: function fvRevenue(E) {
+359: function renderFull(i) {
+554:   function navList() { return VIEW.indexOf(cur) !== -1 ? VIEW : data.map(function (_, k) { return k; }); }
+555:   function step(dir) { var l = navList(), p = l.indexOf(cur) + dir; if (p >= 0 && p < l.length) show(l[p], false); }
+557:   function show(i, fromClosed) {
+582:   function open(i) {
+592:   function close() {
+626:   function setFull(on, instant) {
+652:   function initTabs() {
+654:     function paint(t, instant) { if (instant) bar.style.transition = 'none'; bar.style.width = t.offsetWidth + 'px'; bar.style.translat
+655:     function sel(t, focus) {
+684: function nlParse(text) {
+689:   function scan(re, type, fn) {
+719:   function kval(n, u) { var v = parseFloat(n); return Math.round(u === 'm' ? v * 1000 : (!u && v >= 1000 ? v / 1000 : v)); }
+760:   function navTo(key) { var b = document.querySelector('[data-nav="' + key + '"]'); if (b) b.click(); }
+798:   function score(it, words) {
+808:   function hl(text, words) {
+822:   function paintMirror(nl) {
+834:   function syncMirror() { mirror.firstChild.style.translate = (-q.scrollLeft) + 'px 0'; }
+835:   function aiOption(nl) {
+851:   function typeOut(x) {
+862:   function applyAI(nl, text) {
+883:   function render() {
+942:   function setActive(n, resetScroll) {
+951:   function run(n) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 3996 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: try{var t=localStorage.getItem('fn-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+--- [index.html <script #2>] (3997 lines, skipped 4 minified lines) ---
+1: 
+3: var stages = { 'Qualified': '#A3A3A3', 'Discovery': '#4B7BF5', 'Proposal': '#F4A300', 'Negotiation': '#8B5CF6', 'Closed won': '#1FB34A' };
+4: var owners = {
+5:   'Maja Ostrowska': ['MO', '#FDE4D6', '#8A3F17'],
+6:   'Tom Becker': ['TB', '#DCE6FE', '#2A4BA0'],
+7:   'Ola Nowak': ['ON', '#E3F5E7', '#1D6532'],
+8:   'Kuba Lis': ['KL', '#EFE3FA', '#62299A']
+9: };
+10: // name, logo key, tile color, score, stage, owner, unread, last touch, ARR
+11: var data = [
+12:   ['Perplexity', 'perplexity', '#1C6E70', 99, 'Closed won', 'Tom Becker', true, '12 min ago', '$120k'],
+13:   ['Cursor', 'cursor', '#18181B', 99, 'Negotiation', 'Maja Ostrowska', true, '1 h ago', '$96k'],
+14:   ['Linear', 'linear', '#5E6AD2', 96, 'Negotiation', 'Ola Nowak', true, '2 h ago', '$84k'],
+15:   ['Supabase', 'supabase', '#2F9E6E', 92, 'Proposal', 'Kuba Lis', true, '5 h ago', '$72k'],
+16:   ['Resend', 'resend', '#27272A', 88, 'Proposal', 'Tom Becker', false, 'Yesterday', '$41k'],
+17:   ['Framer', 'framer', '#0A84FF', 86, 'Discovery', 'Maja Ostrowska', true, 'Yesterday', '$58k'],
+18:   ['Figma', 'figma', '#A259FF', 81, 'Discovery', 'Ola Nowak', false, '2 days ago', '$110k'],
+19:   ['Vercel', 'vercel', '#000000', 78, 'Proposal', 'Kuba Lis', false, '3 days ago', '$46k'],
+20:   ['Notion', 'notion', '#2B2B2B', 72, 'Discovery', 'Tom Becker', false, '4 days ago', '$64k'],
+21:   ['Clerk', 'clerk', '#6C47FF', 59, 'Qualified', 'Ola Nowak', false, '1 week ago', '$22k'],
+22:   ['Raycast', 'raycast', '#E5484D', 54, 'Qualified', 'Maja Ostrowska', false, '1 week ago', '$18k'],
+23:   ['Arc', 'arc', '#D9468A', 47, 'Qualified', 'Kuba Lis', false, '2 weeks ago', '$12k']
+24: ];
+25: function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+26: // VIEW = data indices currently shown, in display order (filters + sort write it).
+27: var VIEW = data.map(function (_, i) { return i; });
+28: // Per-row effect for a just-added account: 'enriching' (skeleton) → 'fresh' (staggered fill-in).
+29: var ROWFX = {};
+30: // Accounts the Copilot's latest answer is about (kept across filter/sort re-renders).
+31: var AIFLAG = new Set();
+32: function renderRows() {
+33:   document.getElementById('rows').innerHTML = VIEW.map(function (i, k) { return rowHtml(data[i], i, k); }).join('');
+34: }
+35: function enrichingHtml(d, i) {
+36:   var sk = function (w) { return '<div><span class="sk" style="width:' + w + 'px"></span></div>'; };
+37:   return '<div class="row cols enriching row-in" data-i="' + i + '" aria-busy="true" aria-label="Enriching ' + esc(d[0]) + '">' +
+38:     '<div style="gap:10px"><span class="logo" style="background:' + d[2] + '">' + LOGOS[d[1]] + '</span><span style="flex:1">' + esc(d[0]) + '</span>' +
+39:       '<span class="enr"><i></i>Enriching…</span></div>' +
+40:     sk(96) + sk(76) + sk(84) + sk(56) + sk(40) + '</div>';
+41: }
+42: function rowHtml(d, i, k) {
+43:   var fx = ROWFX[i];
+44:   if (fx === 'enriching') return enrichingHtml(d, i);
+45:   var score = d[3], filled = Math.round(score / 100 * 11);
+46:   var tone = score >= 90 ? 'g' : (score >= 60 ? 'b' : 'a');
+47:   var base = fx === 'fresh' ? 0 : 140 + k * 38, ticks = '';
+48:   for (var j = 0; j < 11; j++) {
+49:     ticks += '<span class="' + (j < filled ? 'tick on ' + tone : 'tick') + '" style="animation-delay:' + (base + (fx === 'fresh' ? 120 : 200) + j * 24) + 'ms"></span>';
+50:   }
+51:   var o = owners[d[5]], parts = d[5].split(' ');
+52:   return '<div class="row cols' + (fx === 'fresh' ? ' fresh' : '') + (AIFLAG.has(i) ? ' ai-flag' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Open ' + esc(d[0]) + ' details" style="animation-delay:' + base + 'ms">' +
+53:     '<div style="gap:10px"><span class="logo" style="background:' + d[2] + '" role="img" aria-label="' + esc(d[0]) + ' logo">' + LOGOS[d[1]] + '</span>' +
+54:       '<span style="flex:1;min-width:0"><span class="rn">' + esc(d[0]) + '</span></span>' +
+55:       (d[6] ? '<span class="dot udot" style="animation-delay:' + (base + 420) + 'ms"></span>' : '') + '</div>' +
+56:     '<div style="gap:12px"><span style="width:18px;font-variant-numeric:tabular-nums">' + score + '</span>' +
+57:       '<span style="display:flex;align-items:center;gap:2px" role="img" aria-label="Fit score ' + score + ' of 100">' + ticks + '</span></div>' +
+58:     '<div><span style="height:22px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border-radius:6px;background:var(--dk15);color:var(--dk16)"><span style="width:6px;height:6px;border-radius:3px;background:' + stages[d[4]] + '"></span>' + d[4] + '</span></div>' +
+59:     '<div><span style="width:20px;hei
+... [digest truncated at 8.2 KB]

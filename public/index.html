@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Fable 5.2 Games Arcade — Local Mirror, Code Review &amp; Playtest</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/public/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+        <span>fable52<span class="brand-accent">.games</span></span>
+        <span class="brand-pill">LOCAL MIRROR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/#games" class="nav-link active" id="nav-arcade">Arcade</a>
+        <a href="/reviews" class="nav-link" id="nav-reviews">评测总览</a>
+        <a href="/#faq" class="nav-link" id="nav-faq">FAQ</a>
+        <button type="button" class="nav-link" id="lang-toggle" style="background:none;border:0;cursor:pointer;">中文</button>
+        <a href="/reviews" class="nav-cta" id="nav-report-cta">评测报告</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="arcade-bg"></div>
+      <div class="hero-grid">
+        <div>
+          <p class="hero-badge">aiarcade.games × fablelist.000ooo.ooo · Unified Showcase</p>
+          <h1 id="hero-title">
+            <span class="text-glow">Fable 5.2</span> Showcase — Local Replica &amp; Code Audit
+          </h1>
+          <p class="hero-sub" id="hero-sub">
+            Unified local archive combining fable52.games (aiarcade.games) and fablelist.000ooo.ooo: live games, 3D worlds, creative web tools, animations, and X video demos with source code and reviews.
+          </p>
+          <div class="hero-actions">
+            <a href="#games" class="btn-primary" id="hero-browse-btn">Browse all works</a>
+            <a href="/reviews" class="btn-secondary" id="hero-reviews-btn">全库作品评测与迭代总览 →</a>
+          </div>
+          <div class="hero-stats-strip" id="hero-stats">
+            <span>Loading local mirror stats...</span>
+          </div>
+        </div>
+
+        <div class="featured-card" id="featured-card">
+          <div class="featured-media">
+            <video id="featured-video" autoplay muted loop playsinline poster="/thumbs/saltline-fable-5-2-fps.jpg"></video>
+            <img id="featured-img" class="hidden" alt="">
+            <div class="featured-dots" id="featured-dots"></div>
+          </div>
+          <div class="featured-body">
+            <div class="featured-title-row">
+              <h3 class="featured-title" id="featured-title">Saltline</h3>
+              <span class="mono" style="font-size:0.74rem;color:var(--color-amber)" id="featured-model">Claude Fable 5.2</span>
+            </div>
+            <p class="featured-tagline" id="featured-tagline"></p>
+            <div class="featured-specs">
+              <div class="spec-pills">
+                <span class="spec-pill">Autonomous Build</span>
+                <span class="spec-pill">Local Mirrored</span>
+                <span class="spec-pill">Zero External Assets</span>
+              </div>
+              <a href="/play/saltline-fable-5-2-fps" class="btn-primary" style="padding:0.5rem 0.9rem;font-size:0.82rem;" id="featured-play-link">Play now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="games" class="games-section">
+      <div class="section-head">
+        <h2 id="all-games-heading">All games</h2>
+        <span class="mono" style="font-size:0.78rem;color:var(--color-mute)" id="filtered-count">112 browser games</span>
+      </div>
+
+      <div class="tabs-row" id="category-tabs"></div>
+
+      <div class="controls-bar">
+        <label class="check-label"><input type="checkbox" id="chk-mobile"> <span id="lbl-mobile">Plays on phones</span></label>
+        <label class="check-label"><input type="checkbox" id="chk-prompt"> <span id="lbl-prompt">Make your own (Prompt)</span></label>
+        <label class="check-label"><input type="checkbox" id="chk-local-ok"> <span id="lbl-local-ok">Local playable only</span></label>
+        <div class="search-box">
+          <select id="source-select" class="select-dark">
+            <option value="all">All Sources</option>
+            <option value="fablelist">FableList Incremental</option>
+            <option value="both">Dual-Listed</option>
+            <option value="aiarcade">AI Arcade Only</option>
+          </select>
+          <input type="search" id="search-input" class="input-dark" placeholder="Search games, 3D worlds, tools, creators...">
+          <select id="sort-select" class="select-dark">
+            <option value="xlikes">X Likes (♥)</option>
+            <option value="popular">Plays / Heat</option>
+            <option value="score">Review Score</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <h2 style="font-size:1.5rem;margin-bottom:1rem;" id="faq-heading">Frequently asked questions</h2>
+      <div class="faq-box" id="faq-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>fable52.games × FableList Local Archive — Live works, 3D worlds, tools, animations &amp; video demos mirrored locally.</p>
+    <p style="margin-top:0.5rem;">
+      <a href="/#games" style="color:var(--color-amber)">Showcase</a> ·
+      <a href="/reviews" style="color:var(--color-amber)">Reviews Dashboard</a> ·
+      <a href="/#faq" style="color:var(--color-amber)">FAQ</a>
+    </p>
+  </footer>
+
+  <script src="/public/app.js" type="module"></script>
+</body>
+</html>

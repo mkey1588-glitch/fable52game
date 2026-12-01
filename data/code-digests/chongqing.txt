@@ -1,0 +1,89 @@
+=== CODE DIGEST: chongqing ===
+Files: 194 | Total Bytes: 22602204 (22072.5 KB) | Lines: 75346 | Minified: false
+Engines: Three.js (170), glTF / 3D Assets, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=40, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.8KB), assets_min/hero/boat_side_e.jpg (22.6KB), assets_min/hero/boat_side.webp (26.8KB), assets_min/hero/bus_side.jpg (7.8KB), assets_min/hero/hyd_base_e.jpg (31.0KB), assets_min/hero/hyd_base_nh.jpg (10.4KB), assets_min/hero/hyd_base.jpg (27.8KB), assets_min/hero/hyd_gable_e.jpg (17.7KB), assets_min/hero/hyd_gable.jpg (14.0KB), assets_min/hero/hyd_wall_e.jpg (33.6KB), assets_min/hero/hyd_wall_nh.jpg (13.3KB), assets_min/hero/hyd_wall.jpg (50.9KB), assets_min/hero/hyd_white_e.jpg (35.7KB), assets_min/hero/hyd_white_nh.jpg (13.1KB), assets_min/hero/hyd_white.jpg (55.7KB), assets_min/hero/lz_end_e.jpg (15.7KB), assets_min/hero/lz_end_nh.jpg (15.1KB), assets_min/hero/lz_end_r.jpg (16.7KB), assets_min/hero/lz_end.jpg (48.2KB), assets_min/hero/lz_podium_e.jpg (32.1KB), assets_min/hero/lz_podium_nh.jpg (25.4KB), assets_min/hero/lz_podium_r.jpg (16.5KB), assets_min/hero/lz_podium.jpg (136.0KB), assets_min/hero/lz_tower_e.jpg (15.9KB), assets_min/hero/lz_tower_nh.jpg (20.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: export function blobShadow(w, l) {
+22: const SPEC = {
+31: export function initActors(A) {
+36: const checker = () => {
+44: function plateTex(text, bg, fg) {
+51: const beamTex = () => {
+58: export function buildCar(grp, color, opt = {}) {
+61:   const mats = {
+79:   const amb = { value: 0 }; for (const k of ['paint', 'black', 'chrome', 'rim', 'tire', 'stripe']) { const m = mats[k]; m.onBeforeCompil
+81:   const V0 = {};
+101:   const V = { grp, mats, beam, k: 1, wheels, len: S.len,
+127: const BUILT = [], JAMS = [], BUSES = []; let WHEELM = null, DOORT = null;
+129: const lampGlowTex = () => { if (_lampGlow) return _lampGlow; const c = document.createElement('canvas'); c.width = c.height = 64; const
+131: const MARKS = {};
+132: function carMarks(key, geo, info) {
+136:   const sym = (a, pick) => { if (!a || !a.length) return null; const b = pick ? a.slice().sort((p, q) => q.w - p.w)[0] : null; return b
+137:   const M = { lift }, pf = info.plateF, pr = info.plateR, hd = sym(info.head, true) || { x: 0.6, y: 0.66 }, tl = sym(info.tail, false) 
+145: const KINDS3 = ['hatch', 'suv', 'hatch', 'van', 'suv', 'hatch', 'hatch', 'van', 'suv'];
+149: const GEN2 = new URLSearchParams(location.search).get('gen2') === '0' ? {} : { taxi: ['cqtaxi'], hatch: ['evsedan', 'minicar', 'cqsedan
+150: const fitBlob = (c, wid, len) => { const o = c.grp.children.find(o => o.renderOrder === 2 && o.geometry && o.geometry.type === 'PlaneGe
+151: const has = (A2, k) => A2['m_' + k] && A2['m_' + k].isObject3D && A2['t_' + k] && A2['m_' + k + '_info'];
+152: const gen2 = (A2, k, i) => { const L = (GEN2[k] || []).filter(x => has(A2, x)); return L.length ? L[((i % L.length) + L.length) % L.len
+153: const pickKind = (A2, i) => { const k = KINDS3[((i % KINDS3.length) + KINDS3.length) % KINDS3.length]; return gen2(A2, has(A2, k) ? k :
+154: const PAINTS = [0xf2f2ee, 0xe9e9e4, 0x9aa0a6, 0x2a2d32, 0x6f7a86, 0xc8ccd0, 0x31456b, 0x7d2b2b, 0xa8c4b8, 0xf2f2ee, 0x191a1d, 0xb9b3a4]
+157: const carTint = (key, color, i) => key === 'taxi' ? new THREE.Color(1, 1, 1) : key === 'hatch' ? new THREE.Color(color).multiplyScalar(
+160: export function upgradeBuses(A2) {
+176: export function upgradeCars(A2) {
+227: export function buildBus(grp, tint = 0xffffff, opt = {}) {
+241:   const mats = { side: mk(HERO.bus_side), front: mk(HERO.bus_front), rear: mk(HERO.bus_rear), roof: new THREE.MeshStandardMaterial({ co
+261:   const V = { grp, mats, k: 1, wheels, len: LEN,
+269: function makeRoute(segs, closed) {
+288: export function makeTraffic(scene, n = 26, LOOPN = 21) {      /* 第八段：n 是路上跑的车有几辆。原来 26 辆摊在三公里多的路上，白天开一段半分钟只碰到一两辆，街上是空的；桌面上给 42 辆（js/mai
+301:     const ix = (S, x) => { let b = 0; S.forEach((q, i) => { if (Math.abs(q.x - x) < Math.abs(S[b].x - x)) b = i; }); return b; };
+359: export function makeTrains(scene) {
+371:   const inU = { value: 0.13 }, inR = { value: 12 }, L = T.LZ;
+382:   const carG = (() => {
+383:     const LEN = 14.2, H0 = -2.05, H1 = 2.05, half = [[1.475, H0], [1.475, 1.2], [1.44, 1.55], [1.32, 1.82], [1.1, 1.98], [0.75, 2.05]],
+398:   const NCAR = 6;      // 一列六节（原来四节，评委说短得像玩具；真车是六到八节）
+414:   const SPAN = 1300, V = 15, NT = 2600, LZC = (L.x0 + L.x1) / 2, speed = x => V * (1 - 0.74 * Math.exp(-((x - LZC) ** 2) / (2 * 62 * 62
+416:   const TB = { 1: table(1), [-1]: table(-1) }, P = TB[1][NT];      // P：跑完一圈要多少秒
+417:   const sAt = (T, tm) => { tm = ((tm % P) + P) % P; let lo = 0, hi = NT; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= tm
+434: export function makeJam(scene, thin = 1) {
+436:   const JAMGAP = thin ? [13, 30] : [6.2, 16], JAMV = thin ? 2.1 : 1;
+442:   const mats = { paint: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.4, clearcoat: 1, clearcoatRough
+444:   const jamb = { value: 0 }; for (const k of ['paint', 'black', 'chrome', 'rim', 'tire']) { const m = mats[k]; m.onBeforeCompile = sh =
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1477 readable lines]
+--- [index.html] (57 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="zh-CN">
+3: <head>
+4: <meta charset="utf-8">
+5: <title>重庆（试玩版）</title>
+6: <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+7: <meta name="description" content="浏览器里的重庆观光：李子坝轻轨穿楼、洪崖洞夜景。飞着看、坐轻轨看、开车看。A sightseeing trip through Chongqing in your browser: the monorail through the building at Liziba, and Hongyadong by night.">
+8: <meta property="og:type" content="website">
+9: <meta property="og:title" content="重庆（试玩版）· Chongqing in your browser">
+10: <meta property="og:description" content="浏览器里的重庆观光：李子坝轻轨穿楼、洪崖洞夜景。A sightseeing trip through Chongqing: the train through the building, and Hongyadong by night.">
+11: <meta property="og:image" content="https://lab.ytdeepsea.com/games/chongqing/preview.jpg">
+12: <meta property="og:url" content="https://lab.ytdeepsea.com/games/chongqing/">
+13: <meta name="twitter:card" content="summary_large_image">
+14: <link rel="icon" href="data:,">
+15: <link rel="preload" as="image" href="./cover-1.webp">
+16: <link rel="preload" as="font" type="font/woff2" href="./font/serif-sub.woff2" crossorigin>
+17: <link rel="stylesheet" href="./style.css?v=5b247503af">
+18: <link rel="canonical" href="https://lab.ytdeepsea.com/games/chongqing/">
+19: <meta property="og:site_name" content="Gary 的深海 AI 视频实验室">
+20: </head>
+21: <body>
+22: <div id="load">
+23:   <div id="cover"><img id="cover-1" src="./cover-1.webp" alt="" width="1600" height="900"><img id="cover-2" src="./cover-2.webp" alt="" width="1600" height="900" fetchpriority="low"></div>
+24:   <div id="load-shade"></div>
+25:   <div id="load-main">
+26:     <div id="load-en">CHONGQING</div>
+27:     <div id="load-title">重庆</div>
+28:     <div id="load-sub"><span class="zh">李子坝轻轨穿楼 · 洪崖洞夜景</span><span class="en">The train through the building · Hongyadong by night</span></div>
+29:     <div id="load-prog"><div id="load-bar"><div id="load-fill"></div></div><div id="load-text"></div></div>
+30:     <button id="start" type="button"><span class="zh">开始游览</span><span class="en">Begin</span></button>
+31:   </div>
+32:   <div id="load-note"><span class="desk"><span class="zh">电脑上用 Chrome 最好 · 先下约 17 MB 就能进，高清画面进去以后接着下</span><span class="en">Best in desktop Chrome · about 17 MB to get in, the sharp textures follow</span></span><span class="mob"><span class="zh">手机先下约 15 MB 就能进 · 能自动游览、开车、跑计时赛</span><span class="en">About 15 MB to get in on phones · tour, drive and race</span></span><a href="./credits.html"><span class="zh">素材来源</span><span class="en">Credits</span></a><a id="lab-link" href="https://lab.ytdeepsea.com/radar/?utm_source=chongqing-game&amp;utm_medium=start" target="_blank" rel="noopener"><span class="zh
+... [digest truncated at 8.2 KB]

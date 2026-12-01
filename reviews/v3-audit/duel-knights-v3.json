@@ -1,0 +1,191 @@
+{
+  "slug": "duel-knights",
+  "title": "Duel Knights V3",
+  "category": "Action & Adventure",
+  "subgenre": "3D 冷兵器弹反格斗",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.8,
+    "visualsAudio": 8.7,
+    "polishFeel": 8.2,
+    "codeQuality": 8.3,
+    "overall": 8.5
+  },
+  "v3Scores": {
+    "gameplay": 9.2,
+    "visualsAudio": 8.9,
+    "polishFeel": 8.8,
+    "codeQuality": 8.9,
+    "overall": 9.0
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 重击弹反预警窗口偏移与 90Hz DOM 刷写",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/combat.js:112-136 将 hitEta 改为 wind+act*0.55、inWin 改为 rem<=pw*0.85，并在 active 前 75% 维持刀刃金闪与 enemyTrack；引入 lastTipStage 去重且 src/main.js:38-47 缓存文案/类名，index.html:257 移除 aria-live='polite' 消除 90Hz DOM 刷写。test/verify.mjs 实证 Varkos 重击金闪后 0ms/60ms 按 Space 弹反成功率 100%（parryResults.t0/t60 均为 parried=true）。"
+    },
+    {
+      "bugRef": "[High] #parryTip 遮挡血耐栏问题",
+      "severity": "High",
+      "status": "partial",
+      "evidence": "index.html:156 将 #parryTip 移至 top:112px 并改为 max-width:min(90vw,520px)、white-space:normal；单人决斗与训练场下血条/耐力条与 .side（bottom:105px）均实现 0 重叠（hudOverlap: overlapLeft=0, overlapRight=0）。但实机复测锦标赛半决赛首回合时，.side 内渲染 #boonPills/#eAffixPills 使 .side 底部下延至 132px，#parryTip（x:386..894, y:112..142）仍与左右赐福/词条徽章各重叠 82×20px（1646px²），未遮挡血耐条但存在残留 HUD 压边。"
+    },
+    {
+      "bugRef": "[High] 手柄边沿输入丢失/重复与退出暂停误翻滚",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/gamepad.js:14,73-84 新增独立 latch 缓冲与 latchCombat()/consumeCombat()/clearLatch()，由 90Hz 物理子步 playerIntent()（src/main.js:608）单次消费，彻底消除 hitStop 吞键与多子步重复；src/main.js:786-792 在 padMenuStep() 消费菜单操作后清空 latch 并置 menuConsumed=true，阻断同帧战斗输入；src/main.js:794-801 补齐练习场十字键切 6 档钻研/开关时间轴/重置。test/verify.mjs 实证 hitStopAttacked=true、pauseNoDodge={paused:false,state:'free'}、padDrillAfter='heavy'。"
+    },
+    {
+      "bugRef": "[High] 火盆/岩浆覆写处决硬直与 7.2~7.8m/s 双重击飞",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/combat.js:94-100 在 burst=true 时判断 open=(D.state==='parried'||D.state==='broken')，保留原处决状态与较长 stDur，仅施加 1.8m/s 轻推；非处决/非霸体时统一为 3.2m/s 单次击退；src/arena.js:347-351 与 414-419 均已移除调用方二次 addScaledVector 叠加。test/verify.mjs 实证火盆爆发后敌方保持 state='parried'、stDur=1.1、speed=1.8、hp=92。"
+    },
+    {
+      "bugRef": "[High] PracticeBrain 轻击连段断链（600 子步 0 次派生 l2）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/brain.js:182,198-201,218,229,235 改为追踪 chainTarget 与 chainSerial，仅在 st>=wind+act-0.04 临近派生窗时写入 I.light，避免 0.30s 预输入缓冲提前过期。test/verify.mjs 实证 2 Light 模式 600 子步稳定打出 uniqueAtks=['l1','l2','l3']，4 Feint Mix 轻连段同步修复。"
+    },
+    {
+      "bugRef": "[High] Starfall 圣柱隔人弹刀（D.pos.y===0 距离偏差）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "src/combat.js:12,158-180 调整为先测拼刀/盾防/受击胶囊得到精确 hitPt，再用纯 2D 水平距离 dist2XZ(_a,pHit.pt)<dist2XZ(_a,hitPt)-0.08 比较前后，命中敌人后直接结算并 return，跳过身后圣柱弹刀。test/verify.mjs 实证 Corvin 长矛刺中圣柱前敌人返回 damaged=true、deflected=false（hp 100->93）。"
+    },
+    {
+      "bugRef": "[Medium] 后台音频挂起、roundEnd 暂停、Snd.stopTell 与 tipTimer 冻结",
+      "severity": "Medium",
+      "status": "partial",
+      "evidence": "src/audio.js:55-57 补齐 suspend()/resume()/suspended；src/main.js:505,590,594-597 在 setPause 与 visibilitychange 中覆盖 roundEnd、调用 Snd.stopTell() 与 Snd.suspend()；src/main.js:762 暂停时停止倒扣 tipTimer。但存在新引入边界缺陷：src/audio.js:56 的 resume() 依赖 !muted，而 toggle()/mute(false)（src/audio.js:58,61）未调用 ctx.resume()，实机复测「按 M 静音→按 P 暂停→恢复→再按 M 取消静音」后 Snd.suspended 仍为 true，战斗无声。"
+    },
+    {
+      "bugRef": "[Medium] Starfall 面朝圣柱镜头前跳穿体",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/main.js:722 将 clipCameraArena 起点由前方 2.6m 注视点 _cl 改为玩家自身肩高坐标 _co.set(P_.x,1.45,P_.z)。test/verify.mjs 实证玩家在 r=3.5m 面朝 r=4.55m 圣柱时 camDot=-3.973<0，相机稳居身后无穿体。"
+    },
+    {
+      "bugRef": "[Medium] 练习场强制 Pointer Lock 与手柄无法切换木桩",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/main.js:552-554,598 取消练习场进场与点击画布的自动 Pointer Lock，放行 #practiceBar 鼠标直点；src/main.js:92-95,498,579 新增 Tab 与按钮切换锁定并配合 manualUnlock 避免误弹暂停；src/main.js:794-801 接入十字键切钻研。test/verify.mjs 实证可直接点击 #practiceBar button[data-drill='light'] 且十字键切至 heavy。"
+    },
+    {
+      "bugRef": "[Medium] restNote innerHTML XSS 与 validRun boons 去重/上限校验",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "src/main.js:324-328 改为 document.createElement('p') + sub.textContent=r.restNote；src/lists.js:205-207 在 validRun() 严格校验 boons/offer 去重（Set.size）、长度 <=3、BOON_MAP 合法性及 armor 有限值区间。test/verify.mjs 实证 dupRejected=true、over4Rejected=true、xssTriggered=false 且 imgCount=0。"
+    },
+    {
+      "bugRef": "[Low] 边角打磨项（resetPractice 清顿帧、互推二次碰撞、punish 避障、鼠标防抖、火盆光源、V1 存档迁移）",
+      "severity": "Low",
+      "status": "fixed",
+      "evidence": "src/fx.js:50-53 与 src/main.js:98 新增 FX.reset() 清理 hitStop/slowT/glints；src/main.js:669-672 互推后补做 ARENA_R 与 collideArena() 二次约束；src/brain.js:167 将 arenaAiSteer() 接入 punish 追击；src/main.js:544 提高鼠标切换阈值至 >6px；src/arena.js:156-174 移除内场火盆动态 PointLight；src/save.js:35-38 实现 V1 只读一次性迁移。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "The Lists 锦标赛真·战略休整与对手冠军词条",
+      "status": "pass",
+      "evidence": "src/lists.js:59-65,108-146,180-188 实现跨回合护甲完好度（run.armor，每战磨损 20%–52%，按缺损折减最大生命并提高格挡耗耐）、战间三选一策略（修补护甲回满+8 MaxHP / 磨砺兵刃下场+15%伤+12%甲 / 3选1赐福）及 4 种实战生效的对手词条（ironwall/tempest/emberblade/juggernaut，半决赛 1 条、总决赛 2 条）；src/main.js:56-61,311-374 在休整营地与战斗 HUD（#boonPills/#eAffixPills）同步展示并经 verify.mjs 实证生效（sfAffixes 1条、fnAffixes 2条、磨砺与铁壁徽章实装）。"
+    },
+    {
+      "feature": "练习场可视化弹反时间轴（Parry Timing Bar）",
+      "status": "pass",
+      "evidence": "index.html:149-155,253-256、src/combat.js:112-119 与 src/main.js:619-621,730-754 落地顶部居中实时招式时间轴，直观区分红段起手蓄力、金段真实 PARRY_WINDOW 与白线播放头，并在 02_gameplay.png 实测截图清晰呈现、与上下 HUD 零遮挡；支持 G 键与手柄上键开关。需指出同帧极限弹反时因 enemyTrack.active 即时关闭且 else 分支未显示 #ptbDot，白点会出现漏显瑕疵（已记入 remainingOrNewBugs）。"
+    },
+    {
+      "feature": "中英双语实时切换（src/i18n.js）",
+      "status": "partial",
+      "evidence": "src/i18n.js（222 行）完整覆盖 7 位骑士名号/传记/4 招专属技、3 座竞技场、8 项赐福、4 项对手词条、营地策略与训练房 HUD，顶栏按钮与设置页均可即时切换并持久化。但存在两处真实缺陷：（1）01_initial.png 与实机测量确认 1280×720 简体中文标题页 scrollHeight=748px，底部「战斗指南 / 设置」被裁切 14px；（2）实机复测战斗中通过「暂停→设置」切语时，#pName/#eName/#roundLabel/#boonPills/#eAffixPills 未同步刷新，且 applyI18n() 调用 refreshArena() 错误地把锦标赛星陨回廊标签覆写为单人选场灰烬庭院。"
+    },
+    {
+      "feature": "Three.js 本地离线化与 Courtyard 火盆光源优化",
+      "status": "pass",
+      "evidence": "vendor/three/ 完整内置 Three.js 0.160.0 ESM 与 10 个 postprocessing/shader 插件，index.html:233-236 importmap 纯本地指向，v3-playtest-results.json 与本次实机复测均确认 externalRequests=0、local404=0；src/arena.js:156-174 为 Courtyard 4 座内场火盆改用程序化径向渐变贴片（ibGlowTex）+ 地面光环替代动态 PointLight（intensity=0），clearArena() 连续 7 次跨场切换纹理数严格回归 36/36，零显存泄漏且稳定 60–61 FPS。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "Medium",
+    "summary": "test/verify.mjs（423 行）并非表面字符串测试，而是基于真实 Headless Chrome + Metal WebGL 的高密度回归套件，覆盖 61 FPS、7 次切场显存泄漏、Varkos 0ms/60ms 弹反、火盆保处决硬直、roundEnd 后台暂停与音频挂起、PracticeBrain l2 连段、手柄 hitStop 锁存与防穿透、Starfall 刺柱与相机点积、Wyrmfire 喷发、validRun/XSS 注入及锦标赛营地词条，在存在 :3502 静态服务时 11.06s 全部通过（exitCode=0）。但存在两项明显工程短板：（1）未自启 HTTP 服务，直接执行 `node test/verify.mjs` 因硬编码 `http://127.0.0.1:3502` 报 ERR_CONNECTION_REFUSED（standaloneExitCode=1，requiredExternalServerOnPort=3502），且首行硬编码本机绝对路径 playwright-core 与 macOS Chrome 路径，脱离环境即不可复现；（2）遗漏关键断言——zhTitleCheck 仅测水平 scrollWidth 未测垂直裁切、listsCampRes 测得 overflowY=true 却未断言、hudOverlap 仅测单人决斗未测锦标赛带赐福/词条徽章场景，亦缺少移动端视口与 #ptbDot 显示校验。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V2→V3 保持了零构建工具、高内聚原生 ES 模块架构（21 文件 3948 行扩展至 34 文件 4935 行，其中 11 个为 vendor/three 本地库），成功补齐离线运行、双语词典、手柄 90Hz 子步锁存解耦、程序化火盆光晕降耗及 V1→V2 只读存档迁移，clearArena() 依旧保持零 GPU 泄漏纪律。主要短板集中在跨界面状态同步不够闭环：applyI18n() 未区分战斗/锦标赛态、Snd.resume() 与 mute() 缺少状态联动、#ptbDot 渲染依赖瞬时 enemyTrack.active，以及 720p 纵向空间在高信息密度界面下裕量偏紧。",
+    "highlights": [
+      "零外网全离线与零显存泄漏：vendor/three/ 本地托管 Three.js 0.160.0 全套后处理链，配合 src/arena.js:24-38 的 Set 去重回收与 156-174 行内场火盆程序化贴片去光源化，连续 7 次跨场切换纹理恒定 36 且维持 60–61 FPS、0 告警。",
+      "物理子步与渲染帧的精准解耦：src/gamepad.js:73-84 独立 rising-edge 锁存缓冲叠加 src/main.js:786-792 菜单消费阻断，根治了 hitStop 顿帧丢键、多子步重复触发与退暂停误翻滚三大手感顽疾。",
+      "可验证的底层战斗修正闭环：src/combat.js:112-136 将重击预警对齐至 wind+act*0.55 真实触碰帧并消除 90Hz DOM 刷写，src/combat.js:158-180 改用纯 2D XZ 距离先测受击胶囊再判柱子弹刀，兼顾公平性与打击感。",
+      "有策略深度的锦标赛资源循环：src/lists.js:59-65,108-146 将跨回合护甲磨损直接折算进血量与格挡耗耐，使修甲/磨刀/赐福三选一与半决赛/总决赛敌方词条（ironwall/tempest/emberblade/juggernaut）形成真实构筑博弈。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Medium",
+        "location": "test/verify.mjs:1,4,352,376",
+        "description": "自带回归脚本未内置临时静态服务器，硬编码外部端口 http://127.0.0.1:3502 与本机绝对路径 playwright-core（直接运行 standaloneExitCode=1 报 ERR_CONNECTION_REFUSED）；同时 zhTitleCheck 未检测纵向裁切，listsCampRes 记录 overflowY=true 却未加断言。",
+        "impact": "CI 或其他开发机无法直接执行一键回归，且漏检了中文标题页底部裁切与锦标赛休整页轻微溢出。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/audio.js:55-61",
+        "description": "Snd.resume() 仅在 !muted 时恢复 AudioContext，而 Snd.toggle()（58 行）与 Snd.mute(false)（61 行）取消静音时未调用 ctx.resume()。",
+        "impact": "玩家在静音状态下按 P 暂停或切后台，回来后恢复战斗再按 M 取消静音，AudioContext 会持续停留在 suspended 状态（实测 afterUnmuteSuspended=true），整局完全无声直至点击触发 Snd.init() 的菜单按钮。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:452-484",
+        "description": "战斗中经「暂停→设置」切换语言时，applyI18n() 未刷新战斗 HUD 的 #pName/#eName/#roundLabel/#boonPills/#eAffixPills，且通过 buildSelect()->refreshArena() 无条件用单人模式选场（game.sel.arena）覆盖了锦标赛当前场地的 #arenaLabel。",
+        "impact": "实机验证在锦标赛半决赛（星陨回廊）中切为英文后，底部场地名错误变为 Ashen Courtyard，且双方姓名、回合标题与赐福/词条徽章残留中文形成中英混排。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:156",
+        "description": "#parryTip 位于 top:112px 且 max-width:520px（居中跨度 x:386..894），在锦标赛半决赛/总决赛首回合存在赐福与敌方词条徽章时，左右 .side 底部延伸至 y=132px（x:28..468 / 812..1252）。",
+        "impact": "1280×720 实机复测确认 #parryTip 与左右 .side 的徽章区域各重叠 82×20px（1646px²）；虽已不再压住血耐条，但仍造成锦标赛首回合 HUD 局部叠字。"
+      },
+      {
+        "severity": "Medium",
+        "location": "index.html:96,231",
+        "description": "1280×720 简体中文模式下，中文字体行高使 #title 内容总高增至 748px（高于英文版 734px），底部「战斗指南 / 设置」按钮下沿达 y=734px；同时锦标赛战间休整页 #lists 在同时展示赛程树、3 张营地策略卡与 3 张赐福卡时高度达 732px。",
+        "impact": "01_initial.png 实测截图清晰可见中文标题页底部「战斗指南 / 设置」被裁切约 14px，需滚动才能完整露出；休整页亦有 12px 轻微滚动溢出（主按钮仍完整可见）。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:619-621,743-753",
+        "description": "练习场极限同帧弹反时，playerIntent() 记下 barPressU 后同子步 resolveBlock() 弹反成功，updateTelegraph() 立刻将 enemyTrack.active 置为 false；随后的 updateTimingBar() 走入 else 分支（748 行）却从未移除 #ptbDot 的 hidden 类或更新其 left，且若白点已显示，旧白点会在下一次出招初期（barPressSerial!==tr.serial 但 barPressTimer>0）残留。",
+        "impact": "实机复测确认同帧精准弹反后 dotHiddenAfterRender=true，训练房时间轴反而缺失最关键的成功弹反白点反馈。"
+      },
+      {
+        "severity": "Low",
+        "location": "index.html:41-42,382 & src/lists.js:218",
+        "description": "index.html:382 启动超时报错文案仍残留“Three.js loads from a CDN”过时描述；移动端 390×844 下底部 #help 因 white-space:nowrap 宽达 723px 水平溢出，且全作无触控操作控件；src/lists.js:218 的 validRun() 仅检查 typeof bonusHp==='number' 未拦截 NaN/Infinity 或异常大值。",
+        "impact": "仅影响极少数异常启动提示、存档手动篡改及手机端游玩（当前产品定位为桌面键鼠/手柄体验）。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "v3-playtest-results.json（1280×720 端口 3699）与本次独立只读 Chrome 复测均录得 60–61 FPS，consoleErrors=0、consoleWarnings=0（保持零 PMREM 告警）、pageErrors=0、local404s=0、externalRequests=0、dialogs=0，visibilitychange 在练习场与 roundEnd 阶段均可靠自动暂停并挂起音频。自带 test/verify.mjs 经外部 :3502 服务驱动时 11.06s 全部通过，但直跑会因缺内建 HTTP 服务而退出码 1。",
+    "visualAndResponsive": "对比 V2 与 V3 截图（01_initial/02_gameplay/03_feature.png）：V3 中文化排版典雅统一、Courtyard 内场火盆贴片光晕与火焰层次分明且无性能抖动、Practice Yard 顶部弹反时间轴与底部双排钻研栏布局清爽、visibilitychange 暂停遮罩层次清晰。主要视觉瑕疵集中在 1280×720 中文标题页底部「战斗指南 / 设置」被裁切 14px（01_initial.png 可见）、锦标赛休整页 12px 轻微滚动、锦标赛首回合 #parryTip 压住赐福/词条徽章边角，以及 390px 移动端底栏 #help 横向溢出且缺少触控方案。",
+    "gameplayAndFeel": "相较 V2 存在质变级手感与深度跃升：重击红转金星芒与 0.20s 弹反窗严丝合缝，0ms/60ms 响应可靠；火盆/岩浆不再破坏处决硬直与弹飞目标；Starfall 长矛刺柱与镜头穿体顽疾根除；PracticeBrain 三连轻击顺滑配合可视化时间轴，新手弹反学习曲线大幅改善；The Lists 护甲磨损＋三选一营地整备＋敌方冠军词条让三轮锦标赛真正具备肉鸽构筑张力。仅需修补同帧弹反时间轴白点漏显与静音暂停后音频锁死两个边角问题即可臻于完善。"
+  },
+  "finalVerdict": "达有条件放行标准：V2高危战斗缺陷清零，离线化与锦标赛休整跃升显著，仅余中文底栏裁切、测试外置端口等轻度瑕疵。",
+  "nextSteps": [
+    "修复 test/verify.mjs 自包含运行能力：在脚本顶部内置 node:http 临时静态服务器（监听随机空闲端口 0）并在 finally 关闭，改用相对路径解析 playwright-core，同时补充 #title/#lists 纵向溢出、锦标赛 HUD 徽章零重叠与 #ptbDot 显示断言。",
+    "修复 src/audio.js:58,61 音频状态联动：在 Snd.toggle() 与 Snd.mute(false) 取消静音且 !game.paused 时主动调用 resume()，根治静音态暂停后恢复无声的问题。",
+    "修复 src/main.js:452-484 战斗中切语刷新：在 applyI18n() 中同步更新 #pName/#eName/#roundLabel/#boonPills/#eAffixPills，并在 game.bout 激活时使用 game.bout.arena 渲染 #arenaLabel 而非单人选场。",
+    "微调 720p 纵向布局与 HUD 间距：在 index.html 收紧 @media(max-height:800px) 下 #title 与 #lists 的垂直外边距消除 14px 中文底栏裁切与 12px 休整页溢出，将 #parryTip 移至 top:138px 或限宽至 340px 彻底避开锦标赛赐福/词条徽章，并同步修正 index.html:382 过时的 CDN 提示文案。",
+    "修复 src/main.js:743-753 弹反时间轴白点渲染：将 #ptbDot 的显隐与位置更新移出 if(tr.active) 仅依据 barPressTimer>0 && barPressU!==null 控制，并在敌方新招式起手（serial 变化）时自动清旧点。"
+  ]
+}

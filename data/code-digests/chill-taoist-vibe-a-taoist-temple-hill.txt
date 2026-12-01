@@ -1,0 +1,85 @@
+=== CODE DIGEST: chill-taoist-vibe-a-taoist-temple-hill ===
+Files: 63 | Total Bytes: 16183054 (15803.8 KB) | Lines: 6124 | Minified: false
+Engines: Three.js (147), WebAssembly, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=85, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=true, webrtc=false, cam=false, innerHTML=15, eval=false
+File Tree (top 25): index.html (1810.8KB), __origin__/https:/www.taoistvibe.com/036437df-4a65-4b64-92f3-97f42cb65a84 (11.1KB), __origin__/https:/www.taoistvibe.com/065cb32a-282d-4672-9d71-c88ca6534294 (45.6KB), __origin__/https:/www.taoistvibe.com/067fb6a1-d3d9-4b00-9a29-98f896b94319 (3.3KB), __origin__/https:/www.taoistvibe.com/0ac91383-9386-492d-803d-875afffa65ac (2.3KB), __origin__/https:/www.taoistvibe.com/13769052-863b-4169-ab5e-3643adc080ec (16.9KB), __origin__/https:/www.taoistvibe.com/145e4bf7-f876-40a4-bef3-d428060b02f0 (6.2KB), __origin__/https:/www.taoistvibe.com/345689db-ba49-42da-ac20-1016a386f79f (16.8KB), __origin__/https:/www.taoistvibe.com/4274c918-7d9d-48ab-a1f5-cec144028190 (3.5KB), __origin__/https:/www.taoistvibe.com/44bd1143-80e3-4fd8-9f72-b64939a57057 (6.3KB), __origin__/https:/www.taoistvibe.com/44ff5f51-0a85-4ff0-b74a-38f060b67714 (1.7KB), __origin__/https:/www.taoistvibe.com/48ff8031-89c5-498d-ae02-5266bf8c2519 (4.5KB), __origin__/https:/www.taoistvibe.com/4c31827a-44f1-4279-89a5-67f8f29cf762 (62.2KB), __origin__/https:/www.taoistvibe.com/4dc30d7d-da80-4445-aa84-315ce05d4781 (39.9KB), __origin__/https:/www.taoistvibe.com/5104558e-cce6-46a5-96a0-cbb78e6e3e27 (0.7KB), __origin__/https:/www.taoistvibe.com/512d1dff-aa77-4f5f-b3f3-34731e776027 (5.1KB), __origin__/https:/www.taoistvibe.com/57f0a58e-7df0-4246-b445-5b8c9ae20652 (6.1KB), __origin__/https:/www.taoistvibe.com/5b1d6175-bf57-41c4-9a51-6639a03dc80a (6.9KB), __origin__/https:/www.taoistvibe.com/662065c3-74b4-4779-af94-6bf9b207a1d3 (5.6KB), __origin__/https:/www.taoistvibe.com/66a55b04-2608-4bd3-98f7-a95064b3f58d (57.7KB), __origin__/https:/www.taoistvibe.com/6efb3a97-a606-44c8-9d84-e5dee8351be0 (4.1KB), __origin__/https:/www.taoistvibe.com/785271d1-4006-4a54-9941-e91b163131ca (7.1KB), __origin__/https:/www.taoistvibe.com/7ad2b0f1-2ef4-4417-9ab0-89a0ee9114d0 (36.0KB), __origin__/https:/www.taoistvibe.com/7fe3a27e-28aa-4754-b19e-b73d2865abe7 (6.0KB), __origin__/https:/www.taoistvibe.com/931bd001-18f5-4abe-a3c4-e977e984cb12 (0.7KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5:   function fail(message) {
+33:     const sight = (x, z) => { const ax = cam[0], az = cam[2], bx = 0, bz = 12, t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - 
+34:     const pd = (x, z) => { let b = 1e9; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], bx = P[i + 1][0] - ax
+43:   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+44:   const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+45:   const N = (x, z, s, seed, oct = 3) => m.noise(x, z, { scale: s, octaves: oct, seed });
+46:   const near = (x, z, P) => { let bd = 1e9, bh = 0; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], bx = P[i 
+49:   const CREEK = [[85, 34.4, 27.0], [87.5, 41, 23], [90.5, 48, 16.5], [93.5, 55, 9.5], [95.8, 61.5, 3.6], [96.5, 67.5, 0.5], [91, 75, 0.0
+50:   const SPRING = [[75, -117], [73.5, -106], [72, -96], [72, -86], [72, -77], [72, -70.5], [72, -66], [72, -61]];                        
+51:   const lakeE = (x, z) => Math.min(Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz), Math.hypot(x - 72, z + 61) / 9.5, Math.hypot((x - K.l
+52:   const isl = (x, z) => Math.hypot((x - IS.x) / IS.rx, (z - IS.z) / IS.rz);
+58:   const rmf = (x, z) => { let sum = 0, amp = 0.5, w = 1, f = 0.011, norm = 0; for (let o = 0; o < 5; o++) { let n = 1 - Math.abs(N(x * 1
+59:   const massif = (x, z) => { let env = 0; const BASE = 18;
+67:   const land = (x, z) => {
+92:   const island = (x, z) => {
+131:   const free = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = cell.get(ck(x + i * 6, z + j * 6)
+132:   const mark = (x, z) => { const k = ck(x, z); if (!cell.has(k)) cell.set(k, []); cell.get(k).push([x, z]); };
+133:   const sight = (x, z) => { const ax = L.homeCam.pos[0], az = L.homeCam.pos[2], bx = 0, bz = 12, k = clamp(((x - ax) * (bx - ax) + (z -
+134:   const okGround = (x, z, pathR) => {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5832 readable lines]
+--- [index.html <script #1>] (21 lines, skipped 0 minified lines) ---
+1: (function () {
+2:   var t0 = performance.now(), el = document.getElementById('yySplash'), retry = el.querySelector('.retry');
+3:   var fade, remove;
+4:   retry.onclick = function () { location.reload(); };
+5:   function fail(message) {
+6:     clearInterval(iv); clearTimeout(fade); clearTimeout(remove);
+7:     el.className = 'failed';
+8:     el.querySelector('.tip').textContent = message;
+9:     retry.hidden = false;
+10:     if (!el.isConnected) document.body.appendChild(el);
+11:   }
+12:   window.addEventListener('yy-entry-error', function () { fail(window.__yyFail); });
+13:   var iv = setInterval(function () {
+14:   var elapsed = performance.now() - t0;
+15:   if (window.__yyFail) { fail(window.__yyFail); return; }
+16:   if (!window.__yyReady && elapsed >= 45000) { fail('进山等得太久了。请检查网络后重试。'); return; }
+17:   if (!window.__yyReady || elapsed < 2400) return; clearInterval(iv);
+18:   performance.mark('yy-entrance-reveal');
+19:   el.classList.add('reveal'); window.__yySplash = 'reveal';                                   /* 白底褪去（1.2 秒），logo 变白，叠在场景正中 */
+20:   fade = setTimeout(function () { el.classList.add('out'); void el.offsetWidth; el.classList.add('gone'); window.__yySplash = 'fading'; }, 1200 + 500);   /* 停半秒，淡出 */
+21:   remove = setTimeout(function () { el.remove(); window.__yySplash = 'done'; }, 1200 + 500 + 1200); }, 100); })();
+--- [index.html <script #2>] (5 lines, skipped 0 minified lines) ---
+1: 
+2:   window.__scenes = {}; window.__scenePending = 'scene';
+3:   window.defineScene = function (fn) { window.__scenes[window.__scenePending] = fn; };
+4:   window.defineMaps = function (list) { window.__maps = list; };
+5: 
+--- [index.html <script #3>] (201 lines, skipped 0 minified lines) ---
+1: // 紫曜宫 —— 漂浮在云海上的仙山岛（v8）。坐标：x 向东，z 向南（北 = -z），单位米。
+2: // 山脚小居 → 石桥 → 竹林苔阶 → 山腰道观（正门入）→ 道观背后自然隆起的主峰；主峰东肩高处有泉，四十多米的瀑布
+3: // 落入道观东侧的听澜湖（山腰湖，与道观同一层台地）；湖水漫过南口石坎成溪，沿东坡跌下山脚，过石桥，在西缘落入云海。
+4: // 观鲲台在湖的西岸，出山门向东走几步就到。岛缘设空气墙。
+5: // 布局数据写在 globalThis.YUNYIN 里，Three.js 交互层（src/yunyin）用同一份坐标摆放 Blender 资产、道观和碰撞。
+6: (() => {
+7:   const Y0 = 30, Y1 = 32.5, Y2 = 36.5, Y3 = 41.5, WATER = 1.2;      // v12：道观整体抬高 12m
+8:   globalThis.YUNYIN = {
+9:     Y: [Y0, Y1, Y2, Y3], WATER, OZ: -60, OY: 14.5,
+10:     temple: { x0: -33, x1: 33, z0: -118, z1: 24 },
+11:     island: { x: 10, z: -36, rx: 146, rz: 190, wall: 0.93 },
+12:     summit: { x: 4, z: -178, y: 152 },
+13:     lake: { x: 84, z: -18, rx: 36, rz: 44, level: 27.9, lobe: { x: 56, z: 14, rx: 15, rz: 14 } }, /* v13：湖和道观同一层，出山门向东就看得见 */ fall: { x: 72, lipZ: -67, top: 74 },
+14:     deck: { x: 48.6, z: -29, y: 29.0 },
+15:     pond: { x: 9.7, z: 112.4, rx: 3.7, rz: 2.9, level: 1.5 },
+16:     bridge: { x: 0, z: 86, half: 13 },
+17:     yard: { x: 4, z: 115.5, r: 10.5, y: 1.9 },
+18:     chair: { x: 3.4, z: 116.2, rot: Math.PI }, hut: { x: 5.2, z: 125.6, ry: Math.PI },
+19:     table: [4.95, 115.5], qin: [8.9, 117.2, 1.2], well: [-3.2, 112.2], mainTree: [-5.6, 120.2], yardGate: [2, 105.6],
+20:     homeCam: { pos: [11.6, 2.6, 120.6], look: [-7.5, 10.6, 65.8], fov: 64 },
+21:     kun: { x: 70, y: 96, z: -26 },
+22:     paths: {
+23:       yard: [[2.6, 112, 1.9], [2, 105.6, 1.95], [0.6, 102, 2.5], [0, 99.4, 3.2]],
+24:       mtn: [[0, 72.6, 3.3], [12, 68, 7], [20, 60, 11.5], [10, 53, 15.5], [-8, 49, 19.5], [-16, 41, 23], [-6, 33, 26.2], [0, 27, Y0 - 1.5]],      // v16：道观降回 30m，两折土路约 95m 升 24m
+25:       lake: [[3, 27.1, Y0 - 1.5], [18, 27.2, Y0 - 1.3], [33, 26, Y0 - 1.3], [37, 10, Y0 - 1.25], [39.8, -8, Y0 - 1.2], [44.2, -24, Y0 - 1.2]]      // 山门外向东，平路走到湖边的观鲲台
+26:    
+... [digest truncated at 8.2 KB]

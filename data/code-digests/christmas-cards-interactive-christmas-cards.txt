@@ -1,0 +1,186 @@
+=== CODE DIGEST: christmas-cards-interactive-christmas-cards ===
+Files: 44 | Total Bytes: 3676385 (3590.2 KB) | Lines: 607 | Minified: true
+Engines: Three.js, Next.js, React, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=80, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (12.4KB), _next/static/chunks/1569-12418804cb449d9a.js (8.5KB), _next/static/chunks/3822-48cb107b8ef24f8c.js (67.7KB), _next/static/chunks/865-b434db64f7cb4fc7.js (17.6KB), _next/static/chunks/8fe9ca81-38bbccc8c60f0cb0.js (257.3KB), _next/static/chunks/dafad590-e58b8486b7905780.js (340.0KB), _next/static/chunks/framework-e46c28bb576a7e1f.js (178.4KB), _next/static/chunks/main-f3f94ff53e000b1b.js (125.3KB), _next/static/chunks/pages/_app-dc7ffb1340830197.js (0.4KB), _next/static/chunks/pages/christmas-cards-7d7f5b8ea0a0e6c2.js (21.8KB), _next/static/chunks/polyfills-42372ed130431b0a.js (110.0KB), _next/static/chunks/webpack-0b26e37055082569.js (3.8KB), _next/static/css/270a6704a06f54ca.css (1.4KB), _next/static/css/4144ecfad0b338b1.css (65.3KB), _next/static/media/0f361d6a29baa3ea-s.woff2 (25.1KB), _next/static/media/83cbd20c2ca8620b-s.woff2 (44.4KB), _next/static/media/bbeb93d42359333f-s.woff2 (19.2KB), _next/static/media/ef0360dcf38d5c82-s.p.woff2 (49.8KB), _next/static/Oebq-GIs2r0hYsJ5gy8-a/_buildManifest.js (5.6KB), _next/static/Oebq-GIs2r0hYsJ5gy8-a/_ssgManifest.js (0.2KB), android-icon-192x192.png (4.2KB), apple-icon-152x152.png (3.1KB), apple-icon-180x180.png (3.9KB), cards/golden-fawn-fx.webp (216.0KB), cards/golden-fawn-lift.webp (9.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 587 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: {"props":{"pageProps":{}},"page":"/christmas-cards","query":{},"buildId":"Oebq-GIs2r0hYsJ5gy8-a","nextExport":true,"autoExport":true,"isFallback":false,"scriptLoader":[]}
+--- [_next/static/chunks/1569-12418804cb449d9a.js] (72 lines, skipped 1 minified lines) ---
+2: 		precision highp float;
+3: 
+4: 		uniform mat4 modelViewMatrix;
+5: 		uniform mat4 projectionMatrix;
+6: 
+7: 		attribute vec3 position;
+8: 		attribute vec2 uv;
+9: 
+10: 		varying vec2 vUv;
+11: 
+12: 		void main() {
+13: 
+14: 			vUv = uv;
+15: 			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+16: 
+17: 		}`,fragmentShader:`
+18: 
+19: 		precision highp float;
+20: 
+21: 		uniform sampler2D tDiffuse;
+22: 
+23: 		#include <tonemapping_pars_fragment>
+24: 		#include <colorspace_pars_fragment>
+25: 
+26: 		varying vec2 vUv;
+27: 
+28: 		void main() {
+29: 
+30: 			gl_FragColor = texture2D( tDiffuse, vUv );
+31: 
+32: 			// tone mapping
+33: 
+34: 			#ifdef LINEAR_TONE_MAPPING
+35: 
+36: 				gl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );
+37: 
+38: 			#elif defined( REINHARD_TONE_MAPPING )
+39: 
+40: 				gl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );
+41: 
+42: 			#elif defined( CINEON_TONE_MAPPING )
+43: 
+44: 				gl_FragColor.rgb = CineonToneMapping( gl_FragColor.rgb );
+45: 
+46: 			#elif defined( ACES_FILMIC_TONE_MAPPING )
+47: 
+48: 				gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );
+49: 
+50: 			#elif defined( AGX_TONE_MAPPING )
+51: 
+52: 				gl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );
+53: 
+54: 			#elif defined( NEUTRAL_TONE_MAPPING )
+55: 
+56: 				gl_FragColor.rgb = NeutralToneMapping( gl_FragColor.rgb );
+57: 
+58: 			#elif defined( CUSTOM_TONE_MAPPING )
+59: 
+60: 				gl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );
+61: 
+62: 			#endif
+63: 
+[Slice lines 246..311 of 587 readable lines]
+36: 
+37: 					axis = vec3( vOutputDirection.z, 0.0, - vOutputDirection.x );
+38: 
+39: 				}
+40: 
+41: 				axis = normalize( axis );
+42: 
+43: 				gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );
+44: 				gl_FragColor.rgb += weights[ 0 ] * getSample( 0.0, axis );
+45: 
+46: 				for ( int i = 1; i < n; i++ ) {
+47: 
+48: 					if ( i >= samples ) {
+49: 
+50: 						break;
+51: 
+52: 					}
+53: 
+54: 					float theta = dTheta * float( i );
+55: 					gl_FragColor.rgb += weights[ i ] * getSample( -1.0 * theta, axis );
+56: 					gl_FragColor.rgb += weights[ i ] * getSample( theta, axis );
+57: 
+58: 				}
+59: 
+60: 			}
+61: 		`,blending:i.XIg,depthTest:!1,depthWrite:!1})}(r,e,n),this._ggxMaterial=(a=r,o=e,l=n,new i.BKk({name:"PMREMGGXConvolution",defines:{GGX_SAMPLES:256,CUBEUV_TEXEL_WIDTH:1/o,CUBEUV_TEXEL_HEIGHT:1/l,CUBEUV_MAX_MIP:`${a}.0`},uniforms:{envMap:{value:null},roughness:{value:0},mipInt:{value:0}},vertexShader:U(),fragmentShader:`
+62: 
+63: 			precision highp float;
+64: 			precision highp int;
+65: 
+66: 			varying vec3 vOutputDirection;
+67: 
+68: 			uniform sampler2D envMap;
+69: 			uniform float roughness;
+70: 			uniform float mipInt;
+71: 
+72: 			#define ENVMAP_TYPE_CUBE_UV
+73: 			#include <cube_uv_reflection_fragment>
+74: 
+75: 			#define PI 3.14159265359
+76: 
+77: 			// Van der Corput radical inverse
+78: 			float radicalInverse_VdC(uint bits) {
+79: 				bits = (bits << 16u) | (bits >> 16u);
+80: 				bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);
+81: 				bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);
+82: 				bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);
+83: 				bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);
+84: 				return float(bits) * 2.3283064365386963e-10; // / 0x100000000
+85: 			}
+86: 
+87: 			// Hammersley sequence
+88: 			vec2 hammersley(uint i, uint N) {
+89: 				return vec2(float(i) / float(N), radicalInverse_VdC(i));
+90: 			}
+91: 
+92: 			// GGX VNDF importance sampling (Eric Heitz 2018)
+93: 			// "Sampling the GGX Distribution of Visible Normals"
+94: 			// https://jcgt.org/published/0007/04/01/
+95: 			vec3 importanceSampleGGX_VNDF(vec2 Xi, vec3 V, float roughness) {
+96: 				float alpha = roughness * roughness;
+97: 
+98: 				// Section 4.1: Orthonormal basis
+99: 				vec3 T1 = vec3(1.0, 0.0, 0.0);
+100: 				vec3 T2 = cross(V, T1);
+[Slice lines 522..587 of 587 readable lines]
+314: 			void main() {
+315: 				gl_FragColor = texture2D( tDiffuse, vUv );
+316: 
+317: 				#ifdef LINEAR_TONE_MAPPING
+318: 					gl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );
+319: 				#elif defined( REINHARD_TONE_MAPPING )
+320: 					gl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );
+321: 				#elif defined( CINEON_TONE_MAPPING )
+322: 					gl_FragColor.rgb = CineonToneMapping( gl_FragColor.rgb );
+323: 				#elif defined( ACES_FILMIC_TONE_MAPPING )
+324: 					gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );
+325: 				#elif defined( AGX_TONE_MAPPING )
+326: 					gl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );
+327: 				#elif defined( NEUTRAL_TONE_MAPPING )
+328: 					gl_FragColor.rgb = NeutralToneMapping( gl_FragColor.rgb );
+329: 				#elif defined( CUSTOM_TONE_MAPPING )
+330: 					gl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );
+331: 				#endif
+332: 
+333: 				#ifdef SRGB_TRANSFER
+334: 					gl_FragColor = sRGBTransferOETF( gl_FragColor );
+335: 				#endif
+337: 	precision ${e.precision} int;
+338: 	precision ${e.precision} sampler2D;
+339: 	precision ${e.precision} samplerCube;
+340: 	precision ${e.precision} sampler3D;
+341: 	precision ${e.precision} sampler2DArray;
+342: 	precision ${e.precision} sampler2DShadow;
+343: 	precision ${e.precision} samplerCubeShadow;
+344: 	precision ${e.precision} sampler2DArrayShadow;
+345: 	precision ${e.precision} isampler2D;
+346: 	precision ${e.precision} isampler3D;
+347: 	precision ${e.precision} isamplerCube;
+348: 	precision ${e.precision} isampler2DArray;
+349: 	precision ${e.precision} usampler2D;
+350: 	precision ${e.precision} usampler3D;
+351: 	precision ${e.precision} usamplerCube;
+352: 	precision ${e.precision} usampler2DArray;
+354: 	return ${t[1]}( vec4( value.rgb * ${t[0]}, value.a ) );
+355: }`}("linearToOutputTexel",t.outputColorSpace),function(){i.ppV.getLuminanceCoefficients(eZ);let e=eZ.x.toFixed(4),n=eZ.y.toFixed(4),t=eZ.z.toFixed(4);return`float luminance( const in vec3 rgb ) {
+356: 	const vec3 weights = vec3( ${e}, ${n}, ${t} );
+357: 	return dot( weights, rgb );
+359: void main() {
+360: 
+361: 	gl_Posit
+... [digest truncated at 8.2 KB]

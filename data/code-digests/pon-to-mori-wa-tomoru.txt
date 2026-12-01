@@ -1,0 +1,102 @@
+=== CODE DIGEST: pon-to-mori-wa-tomoru ===
+Files: 5 | Total Bytes: 99538 (97.2 KB) | Lines: 1782 | Minified: false
+Engines: Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (7.8KB), js/audio.js (10.9KB), js/game.js (59.9KB), js/sim.js (12.5KB), js/world.js (6.1KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+8:   function hz(semi) { return 146.83 * Math.pow(2, semi / 12); }
+10:   function init() {
+31:   function tone(type, f, t0, dur, gain, dest, f2) {
+42:   function noise(t0, dur, gain, freq, q, type, f2) {
+185:   function padNote(semi, t0, dur, g) {
+197:   function startMusic() {
+202:     function sched() {
+218:     function pluck() {
+228:     function cricket() {
+24:   function rnd(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); 
+25:   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+26:   function lerp(a, b, t) { return a + (b - a) * t; }
+27:   function mushById(id) { for (var i = 0; i < state.mush.length; i++) if (state.mush[i].id === id) return state.mush[i]; return null; }
+28:   function ffCount() { var n = 0; for (var i = 0; i < state.ff.length; i++) if (state.ff[i]) n++; return n; }
+29:   function previewLen() { return 230 + 55 * ffCount(); }
+30:   function anim(id) { return manim[id] || (manim[id] = { sq: 0, sqv: 0, born: -99, grow: -99, blink: Math.random() * 5 }); }
+31:   function canLaunch(m) { return m && (m.kind === 'own' || m.kind === 'mother'); }
+35:   function paintTerrain() {
+69:       function path() { t.beginPath(); rv.pts.forEach(function (p, j) { if (j) t.lineTo(p[0], p[1]); else t.moveTo(p[0], p[1]); }); }
+201:   function glowSprite(r, gcol, b) {
+216:   function resize() {
+223:   function sc() { return base * cam.zoom; }
+224:   function w2s(x, y) { var s = sc(); return { x: (x - cam.x) * s + cw / 2, y: (y - cam.y) * s + ch / 2 }; }
+225:   function s2w(x, y) { var s = sc(); return { x: (x - cw / 2) / s + cam.x, y: (y - ch / 2) / s + cam.y }; }
+226:   function clampCam() {
+233:   function burst(x, y, n, col, sp, life, size) {
+240:   function ring(x, y, col, r0, r1, life) { particles.push({ ring: true, x: x, y: y, r0: r0, r1: r1, life: life, t: 0, col: col }); }
+241:   function popup(x, y, text, col, size) { popups.push({ x: x, y: y, text: text, col: col || '#ffe9b8', size: size || 22, t: 0, life: 1.
+244:   function hint(key, text, dur) {
+252:   function save() {
+255:   function loadSave() {
+262:   function newGame() {
+269:   function applySave(d) {
+277:   function updateHud() {
+282:   function aimVelocity() {
+288:   function refreshPreview() {
+295:   function startFlight(L, vx, vy, p) {
+305:   function flightPos() {
+309:   function handleEvent(e, quiet) {
+339:   function finishShot(quiet) {
+395:   function doUproot(m) {
+408:   function startEnding(quiet) {
+417:   function showResult() {
+431:   function update(dt) {
+497:   function drawMushroom(m) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1787 readable lines]
+--- [index.html] (111 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ja">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>ぽん、と森は灯る</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #0b0914; overflow: hidden; }
+9:   body { font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; color: #f4ead8; user-select: none; -webkit-user-select: none; }
+10:   #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
+11:   .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: opacity .7s; }
+12:   .hidden { opacity: 0; pointer-events: none; }
+13:   #title { background: radial-gradient(ellipse at 50% 60%, rgba(11,9,20,0) 0%, rgba(11,9,20,.55) 70%, rgba(11,9,20,.9) 100%); }
+14:   #title h1 { font-size: clamp(40px, 7vw, 92px); margin: 0 0 .1em; letter-spacing: .08em; font-weight: 800; color: #ffe9b8; text-shadow: 0 0 28px rgba(255,170,90,.75), 0 0 80px rgba(255,120,70,.45); }
+15:   #title h1 .pon { color: #ffb36b; display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+16:   @keyframes bob { 0%,100% { transform: translateY(0) scale(1,1);} 45% { transform: translateY(-10px) scale(.97,1.04);} 60% { transform: translateY(0) scale(1.06,.93);} 75% { transform: scale(1,1);} }
+17:   #title p.sub { font-size: clamp(14px, 1.6vw, 20px); margin: 0 0 2.6em; color: #bfe8d8; letter-spacing: .25em; opacity: .9; }
+18:   .btn { font: inherit; font-size: clamp(16px, 1.7vw, 22px); font-weight: 700; color: #2a1a12; background: linear-gradient(#ffd98a, #ffad5e); border: 0; border-radius: 999px; padding: .7em 2.4em; margin: .35em; cursor: pointer; box-shadow: 0 4px 0 #b5622f, 0 0 30px rgba(255,170,90,.45); transition: transform .12s, filter .12s; letter-spacing: .12em; }
+19:   .btn:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
+20:   .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b5622f; }
+21:   .btn.ghost { background: rgba(255,255,255,.08); color: #f4ead8; box-shadow: inset 0 0 0 2px rgba(255,233,184,.45); }
+22:   .btn.small { font-size: 15px; padding: .5em 1.4em; }
+23:   #title .foot { position: absolute; bottom: 22px; font-size: 13px; color: #9fb3c8; letter-spacing: .1em; }
+24:   #hud { position: absolute; left: 0; right: 0; top: 0; padding: 16px 20px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; transition: opacity .6s; }
+25:   #hud .pill { background: rgba(12,10,24,.62); border: 1.5px solid rgba(255,233,184,.22); border-radius: 999px; padding: 8px 18px; font-size: 19px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; backdrop-filter: blur(3px); }
+26:   #hud .ffdot { width: 13px; height: 13px; border-radius: 50%; background: #e9ff9a; box-shadow: 0 0 12px 4px rgba(210,255,120,.75); display: inline-block; }
+27:   #hud small { font-size: 13px; opacity: .65; font-weight: 400; }
+28:   #hud .right { display: flex; gap: 8px; pointer-events: auto; }
+29:   #hud button { pointer-events: auto; font: inherit; font-size: 15px; font-weight: 700; color: #f4ead8; background: rgba(12,10,24,.62); border: 1.5px solid rgba(255,233,184,.22); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+30:   #hud button:hover { background: rgba(60,45,70,.8); }
+31:   #ffbar { transition: transform .25s; }
+32:   #ffbar.bump { transform: scale(1.18); }
+33:   #hint { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); max-width: 86vw; background: rgba(12,10,24,.72); border: 1.5px solid rgba(255,233,184,.25); border-radius: 18px; padding: 12px 26px; font-size: clamp(16px, 1.55vw, 21px); font-weight: 700; letter-spacing: .06em; pointer-events: none; transition: opacity .6s, transform .6s; white-space: nowrap; }
+34:   #hint.hidden { transform: translateX(-50%) translateY(12px); }
+35:   #menu, #result { background: rgba(9,7,18,.72); backdrop-filter: blur(4px); }
+36:   .card { background: rgba(24,19,40,.92); border: 2px solid rgba(255,233,184,.25); border-radius: 26px; padding: 30px 46px; max-width: 620px; box-shadow: 0 20px 80px rgba(0,0,0,.6); }
+37:   .card h2 { margin: 0 0 .5em; font-size: 30px; color: #ffe9b8; letter-spacing: .1em; }
+38:   .card table { margin: 0 auto 1em; border-collapse: collapse; font-size: 18px; text-align: left; }
+39:   .card td { padding: 5px 14px; }
+40:   .card td:first-child { color: #bfe8d8; }
+41:   .card td.key { font-weight: 700; color: #ffd98a; white-space: nowrap; }
+42:   .card p { font-size: 16px; line-height: 1.8; color: #d9d2c4; margin: .4em 0 1em; }
+43:   .row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 16px; font-size: 16px; }
+44:   input[type=range] { width: 200px; accent-color: #ffb36b; }
+45: 
+... [digest truncated at 8.2 KB]

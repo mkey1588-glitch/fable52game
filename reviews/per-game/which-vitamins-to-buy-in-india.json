@@ -1,0 +1,52 @@
+{
+  "slug": "which-vitamins-to-buy-in-india",
+  "title": "Which Vitamins to Buy in India",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "HTML5",
+    "CSS3",
+    "JavaScript",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "基于109批实验室检测报告的实用消费决策指南，排版克制清晰且零报错稳定运行。",
+  "codeReview": {
+    "architecture": "本地镜像共 115 个文件（总计 826,078 字节），包含主文档 index.html（121.8 KB，内嵌 3 处 SVG 数据图表）、压缩交互脚本 assets/supplements-CpHYAloL.js（56.6 KB）、样式表 assets/supplements-DWB-hKIy.css（20.0 KB）、分析模块及 100 余张本地化压缩的产品包装 .webp 缩略图（supplements/products/*.webp）。页面采用轻量渐进增强结构（head 首行添加 document.documentElement.classList.add('js')），通过 localStorage 保存用户状态与 visibilitychange 管理页面行为，未引入重型前端框架。",
+    "strengths": [
+      "资源本地化彻底：全站超过 100 张营养补剂产品图全部以轻量 WebP（单张 1.6-6.0 KB）本地托管，加载极快且无任何断链图。",
+      "信息架构与语义化扎实：将复杂的 109 批次实验室成分与重金属检测数据提炼为 7 段式可读长文与结构化对比表，兼顾移动端触控与低冗余开销。"
+    ],
+    "issues": [
+      "依赖外部 Google Fonts CDN（fonts.googleapis.com / fonts.gstatic.com），在完全断网的离线环境下会出现字体回退。",
+      "主脚本经过压缩混淆且内含 272.2 KB 的 analytics-DVlezYMP.js 统计包，统计脚本体积远大于核心业务脚本（56.6 KB）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，实测帧率 62 FPS、pixelDiffPct 23.8%、nonBlankPct 100%，控制台错误、页面异常与本地 404 均为 0，整体响应迅速平稳。",
+    "visualAndHud": "01_initial.png 展现高水准的“Field Notes”编辑部风格版式：米白底色、深灰高对比衬线主标题、清晰的副标题与 7 项带编号目录框（On This Page）。02_active.png 展示核心模块 \"The short answer\" 对比表格，按 Magnesium、Vitamin B12、Omega-3、Vitamin D、Calcium、Iron、Vitamin C、Multivitamin 八大品类分列，以浅绿（BUY）与浅红（SKIP）底色搭配圆点状态指示与高清产品缩略图，视觉扫描效率与可读性极佳。",
+    "gameplayAndFeel": "作为垂直领域消费者调研工具，从目录锚点跳转、摘要红黑榜速览到各品类点击展开/溯源实验室报告的流程直观顺畅；唯一不足是交互深度偏向图文浏览与筛选展开，缺少个性化对比计算器等更进一步的工具功能。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Google Fonts 字体文件本地自托管并移除冗余的第三方分析脚本（272.2 KB），进一步压缩首屏体积。",
+      "在 \"The short answer\" 摘要表上方增加“仅看合格/按成分检索/按重金属超标原因过滤”的快捷筛选栏。"
+    ],
+    "midTermP1": [
+      "为每个批次增加实测剂量 vs. 标签标称值的可视化偏差条形图，并支持勾选生成个人待购清单导出。",
+      "提供关键参数（如每毫克有效成分价格对比、每日推荐安全上限提示）的交互式排序。"
+    ],
+    "longTermP2": [
+      "构建开放的 JSON 数据源与自动化测试报告更新流水线，支持后续批次更新与消费者提交待测品类众筹。"
+    ]
+  }
+}

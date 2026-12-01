@@ -1,0 +1,100 @@
+=== CODE DIGEST: one-way-trip-to-a-black-hole ===
+Files: 22 | Total Bytes: 1922562 (1877.5 KB) | Lines: 1083 | Minified: true
+Engines: WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=8, eval=false
+File Tree (top 25): index.html (11.8KB), assets/space/earth-clouds.jpg (350.6KB), assets/space/earth-day.jpg (244.7KB), assets/space/earth-night.jpg (157.5KB), assets/space/jupiter.jpg (82.4KB), assets/space/moon.jpg (147.5KB), assets/space/neptune.jpg (17.1KB), assets/space/saturn-ring.png (5.6KB), assets/space/saturn.jpg (29.6KB), assets/space/sts-climb.webp (196.7KB), assets/space/sts-orbiter.webp (165.5KB), assets/space/sts-srb.webp (3.3KB), assets/space/sts-stack.webp (265.4KB), assets/space/sts-tank.webp (4.3KB), assets/zondark-avatar.jpg (17.7KB), cdn-cgi/challenge-platform/h/g/jsd/oneshot/b9d4778be3d9/0.3618778036159127:1796056235:OLhutdOoEsDpBbS5vUlQPv8koDV5ZNCYLz9HEiPH1WQ/a62bb4431a2b1a16 (0.0KB), cdn-cgi/challenge-platform/h/g/scripts/jsd/b9d4778be3d9/main.js (41.4KB), cdn-cgi/challenge-platform/scripts/jsd/main.js (47.5KB), favicon.svg (0.2KB), main.js (56.7KB), pages.css (16.7KB), style.css (15.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+9: function setLanguage(lang){
+29: const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+30: const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+34: function frame(t){
+48: const SPACE='/assets/space/';
+49: function program(gl,frag){
+50:  const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPI
+59: function texture(gl,file,done){
+69: const NOISE=`float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+88: const lens={x:0,y:0,r:0,pull:0};
+91: const mouse={x:0,y:0,live:false,down:false,on:0,hold:0};
+101:  function size(){
+169:  function measure(){
+181:   const to=(v,goal)=>Math.abs(goal-v)<1e-4?goal:v+(goal-v)*k;
+317:   const put=(img,sx,sw,sh,dx,dy,w,h,spin,alpha)=>{
+399:  const STAGES=[['地球','EARTH','#home'],['天际线','HORIZON','#about'],['太空','DEEP SPACE','#services'],['黑洞','BLACK HOLE','#contact']];
+400:  const EVENTS=[[()=>E,.03,'起飞','LIFTOFF'],[()=>E,.36,'助推器分离','BOOSTER SEPARATION'],[()=>E,.62,'燃料箱分离','TANK SEPARATION'],[()=>E,.9,'跃迁'
+412:   const say=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+453:  const swarm=(()=>{
+454:   const COUNT=fine?110000:40000,FAMILY='Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+458:   const build=(vs,fs,varyings)=>{
+465:   function init(){
+530:   const launch=(height,top,paint,from,timing)=>{
+558:      const font=()=>pen.font='900 '+size+'px '+FAMILY;
+600:  const gulp=()=>{
+615:   const card=()=>{
+640:   const reveal=()=>{if(gl)snap=card;else card()};
+655:  const stops=()=>[0,M.introTop,...cards.map((_,i)=>M.top+M.range*i/(cards.length-1)),M.end];
+683:   const dir={ArrowDown:1,PageDown:1,j:1,J:1,ArrowUp:-1,PageUp:-1,k:-1,K:-1}[e.key];
+713:  const orb=(kind,cls)=>{const c=document.createElement('canvas');c.className='planet '+cls;c.dataset.kind=kind;c.width=c.height=768;c.s
+719:   const label=(el,zh,en)=>{el.dataset.zh=zh;el.dataset.en=en;el.innerHTML=el.dataset[language]};
+805: function scramble(el){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 863 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: (function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62b90b02e0ed000',t:'MTc5NjA1OTY3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b90b02e0ed000',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+--- [main.js] (860 lines, skipped 0 minified lines) ---
+1: let language='zh';
+2: try{language=localStorage.getItem('zondark-language')==='en'?'en':'zh'}catch{}
+3: // Preserve links shared before services and about became separate pages.
+4: const legacyQuery=new URLSearchParams(location.search);
+5: if(location.pathname==='/'){
+6:  if(legacyQuery.get('about')==='1')location.replace('/about/');
+7:  else if(legacyQuery.get('services')==='1')location.replace('/services/');
+8: }
+9: function setLanguage(lang){
+10:  language=lang;
+11:  document.documentElement.lang=lang==='en'?'en':'zh-CN';
+12:  document.querySelectorAll('[data-zh]').forEach(el=>el.innerHTML=el.dataset[lang]);
+13:  document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));
+14:  document.querySelector('.nav-pill').setAttribute('aria-label',lang==='en'?'Main navigation':'主导航');
+15:  document.querySelector('.related-services')?.setAttribute('aria-label',lang==='en'?'Other services':'其他服务');
+16:  document.title=document.body.dataset[lang==='en'?'titleEn':'titleZh'];
+17:  document.querySelectorAll('[data-ph-zh]').forEach(el=>el.placeholder=el.dataset[lang==='en'?'phEn':'phZh']);
+18:  const profile=document.querySelector('.profile-image');
+19:  if(profile)profile.alt=lang==='en'?'Zondark’s avatar':'Zondark 的头像';
+20:  try{localStorage.setItem('zondark-language',lang)}catch{}
+21: }
+22: setLanguage(language);
+23: document.querySelectorAll('[data-lang]').forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.lang)));
+24: document.querySelector('#year').textContent=new Date().getFullYear();
+25: 
+26: // ---- Effects ----
+27: const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+28: const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+29: const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+30: const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+31: // One animation loop for everything; sv is the smoothed scroll velocity in px/frame.
+32: // With reduced motion there is no loop: the same ticks run once per scroll event instead.
+33: const ticks=[];let sv=0,lastY=scrollY,warp=0,quality=1,tickNo=0,lastT=0,slow=0;
+34: function frame(t){
+35:  if(!calm)requestAnimationFrame(frame);
+36:  // On screens faster than 100 Hz everything still runs about 60 times a second.
+37:  const dt=t-lastT;if(t&&dt<10)return;
+38:  lastT=t;tickNo++;
+39:  // If frames keep running late, the heavy canvases drop resolution, one step at a time, and never climb back.
+40:  if(dt>0&&dt<100){slow=dt>22?slow+2:Math.max(0,slow-1);if(slow>30&&quality>.5){quality=Math.max(.5,quality*.8);slow=0}}
+41:  sv+=(clamp(scrollY-lastY,-60,60)-sv)*.15;lastY=scrollY;ticks.forEach(f=>f(t));
+42: }
+43: 
+44: const header=document.querySelector('.header');
+45: ticks.push(()=>header.classList.toggle('scrolled',scrollY>60));
+46: 
+47: // WebGL helpers shared by the scene and the planet renderer.
+48: const SPACE='/assets/space/';
+49: function program(gl,frag){
+50:  const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
+51:  const prog=gl.createProgram();
+52:  gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+53:  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(prog);gl.useProgram(prog);
+54:  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float
+... [digest truncated at 8.2 KB]

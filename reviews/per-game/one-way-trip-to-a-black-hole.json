@@ -1,0 +1,51 @@
+{
+  "slug": "one-way-trip-to-a-black-hole",
+  "title": "One-way Trip to a Black Hole",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "WebGL2",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "以黑洞引力透镜与 WebGL2 粒子吞噬重构个人官网，视效精湛但整体仍偏滚动叙事展示。",
+  "codeReview": {
+    "architecture": "多文件站点共 22 个文件（1.92 MB），核心交互与图形管线集中在 main.js（859 行，实际结构清晰可读）。整站由单一 ticks 循环驱动三层视觉引擎：1）Canvas 2D 引力透镜星空背景 sky，按点透镜公式实现光标及黑洞周围星光弯曲与高速红蓝微色散拖尾；2）全屏 WebGL1 片段着色器 scene，基于昼夜云图贴图（earth-day.jpg/earth-night.jpg/earth-clouds.jpg）完成地球大气散射与日出耀斑渲染，并在终章绘制带相对论多普勒色偏与爱因斯坦环的黑洞吸积盘 disk(q)；3）WebGL2 Transform Feedback GPU 粒子系统 swarm（桌面端 110,000 粒子），将访客输入文字从输入框吸入事件视界并导出 1200×630 任务纪念卡。同时集成离屏行星渲染器与中英双语平滑滚屏分页。",
+    "strengths": [
+      "手写着色器与 GPU 粒子功底扎实：无需臃肿外部引擎即实现了高质量 Ray-Sphere 地球、相对论黑洞吸积盘及 11 万级 Transform Feedback 文字吞噬",
+      "性能降级意识良好：内置帧耗时监控自动阶梯下调分辨率 quality、深空阶段自动清屏早退，并完整支持 prefers-reduced-motion 无障碍降级"
+    ],
+    "issues": [
+      "本地镜像中残留了原站 Cloudflare 探测脚本引用，导致试玩时控制台出现 /cdn-cgi/challenge-platform/scripts/jsd/main.js 404 告警",
+      "页面同时创建了 sky、scene（WebGL1）、pg（WebGL1 行星离屏）与 swarm（WebGL2）多个绘图上下文，且均未注册 webglcontextlost 恢复与显式 dispose 释放；前中段仍以个人业务文案浏览为主，缺少 visibilitychange 后台暂停"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable_with_warnings，实测 61 FPS 流畅运行，像素变化率 diffPct 达 51.11%，无 JS 运行时报错（pageErrors 为 0），仅存在 1 条 Cloudflare challenge 脚本 404 控制台警告。",
+    "visualAndHud": "极简太空暗黑美学与中英排版极具质感：01_initial.png 中地球晨昏线、城市夜灯与日出眩光层次分明，左下角遥测 HUD（「任务 · ZK-135642 / 01 / 地球 / 高度 0 km」）沉浸感极强；02_active.png 滚屏点火升空至 256 km 后呈现航天飞机助推器分离画面，但左下角「关于我 ↗」描边按钮与「任务 · ZK-135642」半透明 HUD 文字发生重叠，且顶部「向下滚动，点火升空 ↓」贴近主导航栏下方尚未完全隐去。",
+    "gameplayAndFeel": "定位为创意叙事个人官网而非传统游戏，滚轮阻尼分页（hop/glide）配合航天遥测播报营造了很好的“点火升空—深空巡航—坠入黑洞”节奏；终章将用户输入想法吸入黑洞并生成分享图的设计记忆点突出，但在抵达黑洞前交互维度相对有限。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "清理 index.html 中的 Cloudflare /cdn-cgi/challenge-platform 注入脚本消除本地 404 控制台报错",
+      "调整第 2 阶段（天际线）左下角遥测 HUD 与「关于我 ↗」按钮的布局间距，并在开始滚动后即时淡出底部滚动提示避免贴顶遮挡"
+    ],
+    "midTermP1": [
+      "为 WebGL1/WebGL2 画布补充 webglcontextlost 容错恢复与 visibilitychange 后台节流，并在主舞台左下/右下醒目化声音开关反馈"
+    ],
+    "longTermP2": [
+      "在中段深空服务卡片巡航阶段增加更多飞船姿态微操或可点击行星探索彩蛋，进一步弥合“展示网站”与“互动体验”的边界"
+    ]
+  }
+}

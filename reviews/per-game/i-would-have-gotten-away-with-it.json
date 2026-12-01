@@ -1,0 +1,51 @@
+{
+  "slug": "i-would-have-gotten-away-with-it",
+  "title": "I Would Have Gotten Away With It",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "反向史酷比卡通潜行惊吓佳作，卡通渲染与自研音频架构出众，本地缺部分音效文件。",
+  "codeReview": {
+    "architecture": "全项目共 108 个文件（约 4.1 MB 压缩后的 Vite 构建包，manifest 记录抢救 42 个资源），模块拆分清晰：engine-D1i-tYXT.js（121 KB）实现完整自研 Web Audio 引擎，包含 cu() 音频调度、Zd() 3D 方位衰减与听者背后低通遮蔽、Nf() 动态音乐压低（musicDuck）、BPM 节拍同步循环与怪物分轨音色，以及 su() 分优先级下载解码队列；ui-BI2OSG2q.js 封装 SVG 噪点抖动滤镜（#wob-a/b/c）、水粉质感背板、--u 视口自适应单位与逐字弹跳排版（bouncy）；其余如 audio-BRDiuic0.js、build-BvI80QF9.js、bogpuddle-50UCbxF4.js、cine-C96iIsBI.js、teens-DZ_sIq34.js 与 monsters-QoGhm9YS.js 分别负责乐谱编排、机关建造、潜伏交互与角色 AI。",
+    "strengths": [
+      "自研 Web Audio 引擎完成度极高，支持空间声像定位、背后低通遮蔽、校准偏移以及多阶段背景音乐与惊吓音效的实时动态压低。",
+      "美术与 UI 工程统一性出色，结合 SVG 位移沸腾线条、水粉滤镜与 prefers-reduced-motion / calm 降动效开关，精准还原周六晨间卡通片质感，且包含 269 处资源 dispose 清理与 DPR 上限钳制。"
+    ],
+    "issues": [
+      "本地镜像处于 partial_assets 状态，30 余个 .mp3 音效文件（如 boo_feeble_3-c--65ULK.mp3、book_open-1v3ykyj5.mp3、build_place-WH8FBqjN.mp3、chase_start-Bq_oiCcR.mp3 等）在本地返回 404。",
+      "静态扫描显示缺少帧间隔钳制（dtClamp=false）、固定步长（fixedStep=false）与显式窗口 resize 监听，且存在 83 处 innerHTML 拼接与 eval（含 index.html 的 new Function 语法兼容检测）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩帧率稳定在 62 FPS，像素变化率 97.56%，非空白像素占比 99.86%，无 JS 页面报错（pageErrors 为空），仅因本地缺少部分 .mp3 音效产生 1 条控制台 404 资源加载报错。",
+    "visualAndHud": "01_initial.png 展示卡通锁孔眨眼 SVG 加载页（UNLOCKING THE MANOR...）；02_active.png 成功渲染卡通描边 3D 格里姆斯比庄园大门、暖黄灯笼、月亮夜空、FOR SALE 告示牌、左下角怪物伪装槽位（含 ? 未解锁图标）及剧情便签（YOU ARE THE VILLAIN...），但截图瞬间左上角标题“I WOULD HAVE”被边缘裁切且 DOM 中的 START HAUNTING 等主菜单按钮尚未完整落入画面。",
+    "gameplayAndFeel": "反向扮演庄园反派的“三夜潜行吓人”玩法循环极具创意，涵盖切换伪装、利用水洼等机关潜伏吓退访客并躲避少年侦探团揭面具的紧张博弈；唯一短板是本地缺失大量配音与交互 .mp3，削弱了实测时的视听反馈完整性。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的 .mp3 音频镜像资源，并在 engine-D1i-tYXT.js 加载 404 时提供静默或 Web Audio 合成兜底音效，避免体验断层。",
+      "排查并修复 16:9 视口下主标题（I WOULD HAVE...）与主菜单按钮入场动画的定位与安全区裁切问题。"
+    ],
+    "midTermP1": [
+      "为主循环补充 deltaTime 上限钳制（dtClamp）及显式 resize 监听，防止切屏或窗口缩放导致状态跳变。",
+      "将 ui-BI2OSG2q.js 中高频使用的 innerHTML 模板逐步重构为安全的 DOM 节点构建。"
+    ],
+    "longTermP2": [
+      "增加自定义庄园机关布局分享码与挑战种子机制，并补全标准手柄输入映射支持。"
+    ]
+  }
+}

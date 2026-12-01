@@ -1,0 +1,99 @@
+=== CODE DIGEST: last-light-rooftop-run ===
+Files: 138 | Total Bytes: 15650852 (15284.0 KB) | Lines: 67186 | Minified: false
+Engines: Three.js (170), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=20, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=false, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=3, eval=false
+File Tree (top 25): index.html (10.7KB), __origin__/https:/clockendbader.github.io/0299db73-7866-45b8-bc48-b15817d2716d (96.9KB), __origin__/https:/clockendbader.github.io/07c5353e-9f17-484f-9866-279f39b62381 (59.7KB), __origin__/https:/clockendbader.github.io/103c3358-faa0-4922-9eb0-d10f47db5483 (144.4KB), __origin__/https:/clockendbader.github.io/13332329-ead5-4a69-a41e-1d7cb22197cf (78.9KB), __origin__/https:/clockendbader.github.io/17c9de82-457b-498d-b9d8-7a5fe73475f5 (359.7KB), __origin__/https:/clockendbader.github.io/1bdb3205-4771-4ee9-ac86-cd39406a77d5 (34.5KB), __origin__/https:/clockendbader.github.io/1e361abe-4436-4888-ace6-82a878752f03 (64.4KB), __origin__/https:/clockendbader.github.io/1f89452a-8c41-44cf-9d2d-9cada1c58842 (87.7KB), __origin__/https:/clockendbader.github.io/2079dbe8-a735-4868-acbf-6378d70d379c (126.4KB), __origin__/https:/clockendbader.github.io/209d496b-f355-43bc-9660-60d68934acd2 (139.1KB), __origin__/https:/clockendbader.github.io/2250dd14-4d11-4d2d-b049-cb88775c1867 (50.4KB), __origin__/https:/clockendbader.github.io/25d8e93d-be30-4173-a6b6-d3f322617cbc (111.2KB), __origin__/https:/clockendbader.github.io/36875cce-be85-4829-bcff-fd7d050f300f (155.7KB), __origin__/https:/clockendbader.github.io/37228bc3-154f-487b-b0da-17b1950a978d (269.5KB), __origin__/https:/clockendbader.github.io/3a11e5ac-8602-41ad-8608-f73f4bc247fc (36.1KB), __origin__/https:/clockendbader.github.io/3c50ca9a-853d-4230-9bfb-b7f7c4abdc89 (28.1KB), __origin__/https:/clockendbader.github.io/3ef3a277-c0a9-4e9f-ad34-60b3063193ca (155.7KB), __origin__/https:/clockendbader.github.io/41ac6846-90ed-45ba-baab-78b373dff8dc (112.6KB), __origin__/https:/clockendbader.github.io/4a2d2007-7f28-4d21-89c7-6f20908a7e91 (277.6KB), __origin__/https:/clockendbader.github.io/4bc8daef-2893-4810-ade9-daa72ade8885 (84.1KB), __origin__/https:/clockendbader.github.io/4d7cf0c7-36c6-48b4-8f0b-3c24a804dc8e (183.5KB), __origin__/https:/clockendbader.github.io/5b302051-dcb0-4f82-8330-7a5b0ea85adc (120.3KB), __origin__/https:/clockendbader.github.io/60ee0354-f7c7-4e44-9555-afb7c2f38c8e (277.6KB), __origin__/https:/clockendbader.github.io/66266f8e-cf46-4400-b175-5c207400e24b (84.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+11: const ARM_BONE = /(upperarm|lowerarm|hand|index|middle|pinky|ring|thumb)/;
+15: export class Arms {
+22:     const bones = {};
+46:       const a = { side, U: bones['upperarm_' + s], F: bones['lowerarm_' + s], H: bones['hand_' + s], pos: new THREE.Vector3(side * 0.25,
+149: const X_AXIS = new THREE.Vector3(1, 0, 0);
+11: export const TEXTURE_SETS = ['concrete_floor_worn_001', 'concrete_floor_02', 'gravel_concrete_03', 'asphalt_02', 'bitumen', 'red_brick_0
+14: export const FACADES = {
+24: export const MODELS = ['exterior_aircon_unit', 'modular_airduct_rectangular_01', 'modular_chainlink_fence', 'modular_industrial_pipes_01
+28: async function retry(fn, tries = 4) {
+34: export async function loadAssets(renderer, onProgress) {
+42:   const out = { tex: {}, facades: {}, models: {}, anims: {} };
+47:   const job = (fn) => queue.push(fn);
+48:   const tex = (url, srgb, assign) => job(async () => {
+62:   const gltf = (url, dir, assign) => job(async () => {
+6: export class AudioSys {
+22:   async function fetchWhole(input, init) {
+61:   function fail(err) {
+70:   function worker() {
+6: export class Bot {
+19:     const out = { mx: 0, mz: 1, sprint: true, jump: false, jumpPressed: false, crouch: this.crouch, crouchPressed: false, usePressed: fa
+8: const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
+11: export class CameraRig {
+11: const FACADE_KEYS = ['Facade018A', 'Facade019A', 'Facade020A', 'Facade006', 'Facade001', 'Facade005', 'Facade012', 'Facade009'];
+12: const ROOF_KEYS = ['concrete_floor_02', 'gravel_concrete_03', 'bitumen', 'concrete_floor_worn_001', 'asphalt_02'];
+15: function facadeWall(g, f, face, x0, x1, y0, y1, z0, z1, col) {
+30: export function addBuilding(batch, assets, b, o = {}) {
+75: class RoofKit {
+103:       const mk = (geo, mat) => { const im = new THREE.InstancedMesh(geo, mat, this.tanks.length); im.castShadow = im.receiveShadow = tr
+104:       const uvScale = (g, u, v) => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * u, a.getY(i) *
+138: const PALETTES = [
+143: export function billboardTexture(seed, aspect = 3) {
+148:   const pick = () => pal[(r() * pal.length) | 0];
+164: export function billboardMaterial(seed, aspect) {
+172: export function buildCity({ batch, assets, mats, scene, level, world }) {
+178:   const hits = (x0, x1, z0, z1) => reserved.some(q => x1 > q.x0 && x0 < q.x1 && z1 > q.z0 && z0 < q.z1);
+180:   const courseDist = (x, z) => {
+191:   const PITCH = 46;
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 961 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+3: 
+--- [js/arms.js] (150 lines, skipped 0 minified lines) ---
+1: // ============================================================================
+2: // arms.js — first-person arms taken from the rigged runner model.
+3: // Only the triangles skinned to the arm chain are kept; each arm is then posed
+4: // every frame with a two-bone IK solve toward a hand target that depends on
+5: // what the player is doing (pumping while running, reaching for a ledge,
+6: // trailing a hand on the wall, gripping the zipline…).
+7: // ============================================================================
+8: import * as THREE from 'three';
+9: import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+10: 
+11: const ARM_BONE = /(upperarm|lowerarm|hand|index|middle|pinky|ring|thumb)/;
+12: const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3();
+13: const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
+14: 
+15: export class Arms {
+16:   constructor(assets, camera) {
+17:     this.camera = camera;
+18:     const model = SkeletonUtils.clone(assets.runner.scene);
+19:     this.holder = new THREE.Group(); this.holder.rotation.y = Math.PI; this.holder.add(model);
+20:     camera.add(this.holder);
+21: 
+22:     const bones = {};
+23:     model.traverse(o => {
+24:       if (o.isBone) bones[o.name] = o;
+25:       if (o.isSkinnedMesh) {
+26:         const names = o.skeleton.bones.map(b => b.name);
+27:         if (!names.includes('upperarm_l') || o.geometry.attributes.position.count < 2000) { o.visible = false; return; }
+28:         // keep only arm triangles
+29:         const g = o.geometry.clone(), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index.array, keep = [];
+30:         const isArm = names.map(n => ARM_BONE.test(n));
+31:         const armW = new Float32Array(si.count);
+32:         for (let i = 0; i < si.count; i++) {
+33:           let w = 0;
+34:           for (let k = 0; k < 4; k++) if (isArm[si.getComponent(i, k)]) w += sw.getComponent(i, k);
+35:           armW[i] = w;
+36:         }
+37:         for (let i = 0; i < idx.length; i += 3) if (armW[idx[i]] > 0.5 && armW[idx[i + 1]] > 0.5 && armW[idx[i + 2]] > 0.5) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+38:         g.setIndex(keep);
+39:         o.geometry = g; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true;
+40:         o.material = o.material.clone(); o.material.envMapIntensity = 0.8;
+41:         this.mesh = o;
+42:       }
+43:     });
+44:     this.arms = [-1, 1].map(side => {
+45:       const s = side < 0 ? 'l' : 'r';
+46:       const a = { side, U: bones['upperarm_' + s], F: bones['lowerarm_' + s], H: bones['hand_' + s], pos: new THREE.Vector3(side * 0.25, -0.
+... [digest truncated at 8.2 KB]

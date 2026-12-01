@@ -1,0 +1,38 @@
+{
+  "slug": "escape-the-fable",
+  "title": "Escape the Fable",
+  "version": "v2",
+  "p0Completed": [
+    "Added document.visibilitychange auto-pause in js/main.js and Game.onPause/onResume in js/game.js with WebAudio suspend/resume in js/ui.js and dt reset so elapsed timer and audio pause cleanly without time jumps.",
+    "Added 3-tier Lighting/Shadow Quality toggle (High 1024px shadows, Balanced 512px default, Fast no extra point shadows) persisted in escapefable.v2.quality with dynamic World.applyQuality() updates and adaptive FpsMonitor DPR scaling.",
+    "Added mobile/touch overlay (left virtual stick driving Player.setVirtualMove, touch-drag look via Player.lookBy, right tap-to-interact crosshair button and quick pill buttons) for touch viewports.",
+    "Eliminated all innerHTML and el({ html }) splices across js/ui.js, js/lockui.js, js/parrotui.js, js/mergeui.js, js/notebook.js, js/game.js, and js/editor.js using safe DOMParser SVG nodes and createElementNS.",
+    "Added complete EN / 中文 localization module (js/i18n.js) persisted safely in escapefable.v2.lang with live menu, HUD, lock UI, clue, prop, theme, and debrief translation."
+  ],
+  "p1Completed": [
+    "Added Daily Seeded Escape Room mode alongside randomized rooms with deterministic daily seed/theme/difficulty generation, streak tracking, and personal best time persisted safely in escapefable.v2.daily.",
+    "Added Per-Lock Split Timer & Hint Breakdown summary (SplitTracker in js/v2.js) rendered on the room-cleared debrief panel with fastest/slowest split highlights and categorized hint counts."
+  ],
+  "filesChanged": [
+    "index.html",
+    "css/style.css",
+    "js/i18n.js",
+    "js/v2.js",
+    "js/main.js",
+    "js/game.js",
+    "js/world.js",
+    "js/player.js",
+    "js/ui.js",
+    "js/lockui.js",
+    "js/parrotui.js",
+    "js/mergeui.js",
+    "js/notebook.js",
+    "js/editor.js",
+    "js/manifest.js",
+    "js/words.js",
+    "js/symbols.js",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

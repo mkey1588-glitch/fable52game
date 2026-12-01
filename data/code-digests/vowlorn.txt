@@ -1,0 +1,68 @@
+=== CODE DIGEST: vowlorn ===
+Files: 38 | Total Bytes: 23133624 (22591.4 KB) | Lines: 242 | Minified: true
+Engines: SVG
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (210.1KB), __origin__/_clerk/npm/@clerk/clerk-js@6.46.3/dist/clerk.browser.js (321.2KB), __origin__/_i18n/de.424f2ccb4c.json (3271.2KB), __origin__/_i18n/en.d2c16ae6fe.json (2951.9KB), __origin__/_i18n/es.b04da722dc.json (3250.1KB), __origin__/_i18n/ja.47e74df360.json (3683.1KB), __origin__/_i18n/ko.d4f9b5fcd5.json (3378.4KB), __origin__/_i18n/zh.72f45a4e06.json (2848.9KB), __origin__/apple-icon.png (8.2KB), __origin__/cdn-cgi/challenge-platform/scripts/jsd/main.js (44.5KB), __origin__/https:/higgsfield.ai/155da28a-9376-4fa1-a1b2-cab81dd9c409 (0.5KB), __origin__/https:/higgsfield.ai/7e1cea75-4580-44eb-97d4-6caae460be68 (0.5KB), __origin__/https:/higgsfield.ai/ef3709ba-1295-4bc4-9ad3-c2d3c8bdc2e7 (4.2KB), __origin__/icon.png (9.2KB), __origin__/manifest.webmanifest (1.0KB), _clerk/npm/@clerk/clerk-js@6.46.3/dist/clerk.browser.js (321.2KB), _clerk/v1/client (0.3KB), _clerk/v1/environment (10.2KB), _serverFn/4dd92214ea1fcdb782328d2057058320672b45b67832bc72ff3bc57d1773cd66 (0.1KB), _serverFn/dd4d67fd78e8fe0e12287a2d4b1069885417efa403ad572bdd19c8af122c4951 (0.1KB), @higgsfield.studio/blogs/fable-5-2-built-this-rpg-from-pure-code-here-s-every-step (212.1KB), api/route-preload-manifest (1784.5KB), api/server-time (0.0KB), cdn-cgi/challenge-platform/h/g/jsd/oneshot/b9d4778be3d9/0.583553340351448:1796059821:t79JU39R9PcCJkJirz_roF4Pnjz99KYnxZOSoCifjCI/a62bc5143eba1349 (0.0KB), cdn-cgi/challenge-platform/h/g/scripts/jsd/b9d4778be3d9/main.js (41.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..178 of 178 readable lines]
+--- [index.html <script #1>] (42 lines, skipped 3 minified lines) ---
+2: npx clerk@latest link
+3: npx clerk@latest env pull
+4: 
+5: For production keys, run:
+6: npx clerk@latest env pull --instance prod`,Ie="Or copy keys from https://dashboard.clerk.com/~/api-keys into your .env file.",S=`To create a new Clerk app, run:
+7: npx clerk@latest init
+8: 
+9: 'npx clerk@latest init' does not need a Clerk account and writes temporary dev keys.
+10: 
+11: ${ve}
+12: 
+13: ${Ie}`,Oe=`${ve}
+14: 
+15: ${Ie}`;n();var le=e=>typeof atob<"u"&&typeof atob=="function"?atob(e):typeof globalThis.Buffer<"u"?globalThis.Buffer.from(e,"base64").toString():e;n();var Le="pk_live_",pr="pk_test_";function Ce(e){if(!e.endsWith("$"))return!1;let t=e.slice(0,-1);return t.includes("$")?!1:t.includes(".")}function V(e,t={}){if(e=e||"",!e||!xe(e)){if(t.fatal&&!e)throw new Error(`Publishable key is missing.
+16: 
+17: ${S}`);if(t.fatal&&!xe(e))throw new Error(`Publishable key not valid (expected format: pk_test_... or pk_live_...).
+18: 
+19: ${S}`);return null}let r=e.startsWith(Le)?"production":"development",o;try{o=le(e.split("_")[2])}catch{if(t.fatal)throw new Error(`Publishable key not valid: Failed to decode key.
+20: 
+21: ${S}`);return null}if(!Ce(o)){if(t.fatal)throw new Error(`Publishable key not valid: Decoded key has invalid format.
+22: 
+23: ${S}`);return null}let i=o.slice(0,-1);return t.proxyUrl?i=t.proxyUrl:r!=="development"&&t.domain&&t.isSatellite&&(i=`clerk.${t.domain}`),{instanceType:r,frontendApi:i}}function xe(e=""){try{if(!(e.startsWith(Le)||e.startsWith(pr)))return!1;let t=e.split("_");if(t.length!==3)return!1;let r=t[2];return r?Ce(le(r)):!1}catch{return!1}}function K(){let e=new Map;return{isDevOrStagingUrl:t=>{if(!t)return!1;let r=typeof t=="string"?t:t.hostname,o=e.get(r);return o===void 0&&(o=Se.some(i=>r.endsWith(i)),e.set(r,o)),o}}}n();function z(e){function t(r){let o=r??this;if(!o)throw new TypeError(`${e.kind||e.name} type guard requires an error object`);return e.kind&&typeof o=="object"&&o!==null&&"constructor"in o&&o.constructor?.kind===e.kind?!0:o instanceof e}return t}var x,ue=(x=class extends Error{constructor(r){super(new.target.formatMessage(new.target.kind,r.message,r.code,r.docsUrl),{cause:r.cause});f(this,"clerkError",!0);f(this,"code");f(this,"longMessage");f(this,"docsUrl");f(this,"cause");Object.setPrototypeOf(this,x.prototype),this.code=r.code,this.docsUrl=r.docsUrl,this.longMessage=r.longMessage,this.cause=r.cause}get name(){return this.constructor.name}toString(){return`[${this.name}]
+24: Message:${this.message}`}static formatMessage(r,o,i,s){let a="Clerk:",d=new RegExp(a.replace(" ","\\s*"),"i");return o=o.replace(d,""),o=`${a} ${o.trim()}
+25: 
+26: (code="${i}")
+27: 
+28: `,s&&(o+=`
+29: 
+30: Docs: ${s}`),o}},f(x,"kind","ClerkError"),x);var L,j=(L=class extends ue{constructor(r,o){super({...o,message:r});f(this,"clerkRuntimeError",!0);Object.setPrototypeOf(this,L.prototype)}},f(L,"kind","ClerkRuntimeError"),L),fr=z(j);n();var de,Me=(de=class{constructor(e){f(this,"code");f(this,"message");f(this,"longMessage");f(this,"meta");let t={code:e.code,message:e.message,longMessage:e.long_message,meta:{paramName:e.meta?.param_name,sessionId:e.meta?.session_id,emailAddresses:e.meta?.email_addresses,identifiers:e.meta?.identifiers,zxcvbn:e.meta?.zxcvbn,plan:e.meta?.plan,isPlanUpgradePossible:e.meta?.is_plan_upgrade_possible,seatsQuantityToAdd:e.meta?.seats_quantity_to_add,seatsQuantity:e.meta?.seats_quantity,traceId:e.meta?.trace_id,kind:e.meta?.kind,title:e.meta?.title,description:e.meta?.description,linkUrl:e.meta?.link_url,linkText:e.meta?.link_text,data:e.meta?.data,providerError:e.meta?.provider_error}};this.code=t.code,this.message=t.message,this.longMessage=t.longMessage,this.meta=t.meta}},f(de,"kind","ClerkAPIError"),de),Zo=z(Me);var C,mr=(C=class extends ue{constructor(r,o){let{data:i,status:s,clerkTraceId:a,retryAfter:d}=o;super({...o,message:r,code:"api_response_error"});f(this,"status");f(this,"clerkTraceId");f(this,"retryAfter");f(this,"errors");Object.setPrototypeOf(this,C.prototype),this.status=s,this.clerkTraceId=a,this.retryAfter=d,this.errors=(i||[]).map(l=>new Me(l))}toString(){let r=`[${this.name}]
+31: Message:${this.message}
+32: Status:${this.status}
+33: Serialized errors: ${this.errors.map(o=>JSON.stringify(o))}`;return this.clerkTraceId&&(r+=`
+34: Clerk Trace ID: ${this.clerkTraceId}`),r}static formatMessage(r,o,i,s){return o}},f(C,"kind","ClerkAPIResponseError"),C),en=z(mr);var gr=Object.freeze({InvalidProxyUrlErrorMessage:"The proxyUrl passed to Clerk is invalid. The expected value for proxyUrl is an absolute URL or a relative path with a leading '/'. (key={{url}})",InvalidPublishableKeyErrorMessage:`The publishableKey passed to Clerk is invalid (key={{key}}, expected format: pk_test_... or pk_live_...).
+35: 
+36: ${S}`,MissingPublishableKeyErrorMessage:`Clerk keys are missing from your environment.
+37: 
+38: ${S}`,MissingSecretKeyErrorMessage:`Missing secretKey.
+39: 
+41: Consult the documentation of glob-to-regexp here: https://www.npmjs.com/package/glob-to-regexp.
+--- [index.html <script #2>] (86 lines, skipped 0 minified lines) ---
+1: (function () {
+2:   var currentScript = document.currentScript;
+3:   var styleNonce = currentScript && currentScript.nonce ? currentScript.nonce : "";
+4: 
+5:   // 1. Re-inject persisted runtime themes (defineTheme'd in a prior session).
+6:   //
+7:   // Storage is untrusted: anything that can write one localStorage key on this
+8:   // origin (a since-patched XSS, a co-hosted app, an extension, console access)
+9:   // would otherwise get a boot-time CSS implant that outlives the original
+10:   // vector and runs before any application code. defineTheme and
+11:   // hydratePersistedThemes both refuse such entries via assertInjectable — this
+12:   // script consumes the same key and must apply the same grammar, because a
+13:   // "}" in a value (or a '"]' in a name) escapes the :where() block and writes
+14:   // arbitrary, unlayered, page-wide CSS. Keep in sync with define-theme.ts.
+15:   var nameOrKey = /^[a-z0-9][\w-]*$/i;
+16:   var valueForbidden = /[;{}\u0000-\u001F\u007F]/;
+17:   var themes = {};
+18:   try { themes = JSON.parse(localStorage.getItem("hf:quanta:runtime-themes") || "{}"); } ca
+... [digest truncated at 8.2 KB]

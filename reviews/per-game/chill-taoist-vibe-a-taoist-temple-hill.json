@@ -1,0 +1,46 @@
+{
+  "slug": "chill-taoist-vibe-a-taoist-temple-hill",
+  "title": "Chill Taoist Vibe: a Taoist temple hill",
+  "categories": ["world3d"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL", "glTF / 3D Assets", "WebAssembly", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "吉卜力画风的仙山道观沙盒，地形植被、四季星象与上香许愿交互俱全，完成度颇高。",
+  "codeReview": {
+    "architecture": "项目共 63 个文件（约 15.4 MB），核心基于内联打包的 Three.js r147 驱动，结合来自 Tripo3D/Blender 的 GLB 角色与神像模型（经 `__origin__` 路径托管）以及 `audio/nature-bed.mp3` 和 Web Audio 合成音效。世界构建采用分层架构：前置 `YUNYIN` 空间布局与 `defineScene` 使用山脊分形噪声 `rmf()` 与 5,000 滴水力侵蚀 `t.erode()` 生成浮空仙山、瀑布、听澜湖与溪谷，并按坡度/水距/视线通道分布 1,350 棵树、300 丛灌木及大量蕨类花草；天空穹顶则通过 `i4`/`a4` 离屏 3 目标烘焙远山轮廓、云海与昼夜过渡（含北斗七星 `DIP[7]`、月亮与极光），主交互层内置 12 处以上 POI（拜三清、香炉持香粒子、撞钟击鼓、许愿树红绸）及第一人称行走、打坐、站桩系统。",
+    "strengths": [
+      "美术与技术结合极其用心：远山/云海三通道着色器预烘焙、四季色彩平滑插值 `jd()`（含积雪线与落叶变色）及人物视角视线通道剔除，构图具有高度手工感",
+      "交互闭环与容错处理扎实：许愿墙逻辑在 `/api/wishes` 不可用时能自动退化为 `localStorage` 本地持久化（`yy.wishes.v1`），并配有完善的移动端虚拟摇杆与触控按钮"
+    ],
+    "issues": [
+      "静态本地托管环境下 `/api/wishes` 返回 HTTP 404，触发 1 条控制台资源加载错误；字体样式表依赖外部 `fonts.googleapis.com`",
+      "主循环缺少时间步长钳制（`dtClamp=false`）与固定步长（`fixedStep=false`），同时未绑定 `pointerlockerror` 异常处理，且单文件 `index.html` 体积达 1.8 MB（内含超长 SVG mask base64 与打包束）"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态 `playable_with_warnings`，稳定在 `30 fps`（1280×720），交互前后 `pixelDiffPct` 达 `72.35%`，无 `pageErrors`，仅存在 1 个后端接口 `/games/chill-taoist-vibe-a-taoist-temple-hill/api/wishes` 的 404 请求警告。",
+    "visualAndHud": "实测截图观感惊艳：`01_initial.png` 展现 `#yySplash` 白色 SVG 书法标志在吉卜力蓝天白云与翠绿山峦上淡出；`02_active.png` 进入实景，近景老道人坐在摇椅上，身旁石桌茶壶、石井、古琴、荷花锦鲤池清晰可辨，远景拱桥、山门、三清殿与尖峰层层递进。左下角 `♪ 声音` 与右下角 `场景 / 动作 / 环境 / 设置` 磨砂胶囊按钮清晰易读（注：右侧云层边缘存在轻微抖动噪点颗粒）。",
+    "gameplayAndFeel": "除摇椅静坐、自由/漫游视角切换外，玩家可在山道行走（`E` 键交互坐下、打坐、站桩、礼拜、上香、撞钟击鼓与许愿树挂红绸）并实时切换春夏秋冬与晨昏天气，兼具禅意氛围箱庭与轻度仪式感互动乐趣。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在纯静态托管模式下通过环境检测或配置开关跳过对 `/api/wishes` 的网络请求，直接启用 `localStorage` 演示模式，消除启动 404 控制台报错",
+      "为主循环添加 `Math.min(dt, 0.05)` 帧间隔钳制及 `pointerlockerror` 容错回调，防止切屏后物理或粒子突变"
+    ],
+    "midTermP1": [
+      "优化右侧天空积云采样抖动算法（增加时间平滑或蓝噪点抖动），消除 30 fps 下云朵边缘的颗粒感",
+      "将 Google Fonts 字体离线内置并把 1.8 MB 单体 `index.html` 中的三方引擎/场景脚本拆分为按需加载的独立 chunk，改善首屏加载速度"
+    ],
+    "longTermP2": [
+      "增加更多道观微交互与动态叙事（如跟随老道人上山早课的 AI 伴行日程、古琴可弹奏音阶、山间流萤与四季雨雪粒子联动）",
+      "依托已存在的 WebSocket 与公共坐标协议，扩展轻量多人在山共修模式（共享打坐蒲团与实时红绸许愿墙）"
+    ]
+  }
+}

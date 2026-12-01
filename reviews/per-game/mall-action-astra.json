@@ -1,0 +1,45 @@
+{
+  "slug": "mall-action-astra",
+  "title": "Mall Action",
+  "categories": ["action", "shooter"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Canvas 2D", "Web Audio API", "Gamepad API"],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 6.0,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "像素美术与代码结构最清澈的《商场特工》实现，但无缓存逐像素 fillRect 渲染导致实测仅 3 FPS。",
+  "codeReview": {
+    "architecture": "项目共 10 个未混淆纯原生 JS 文件（3,868 行，仅 104.6 KB），结构极其规整：data.js 定义楼层与店铺元数据、copy.js 管理文案、rules.js（1,362 行）实现基于 LCG 确定性伪随机数（Math.imul(1664525, s.seed) + 1013904223）的纯逻辑模拟、art.js 构建调色板与字符像素精灵、render.js 负责场景绘制、input.js 提供固定 60Hz 时钟与手柄轮询、audio.js 负责 8-bit 合成音效。",
+    "strengths": [
+      "纯逻辑与渲染解耦典范：rules.js 状态推进完全不依赖 DOM，配合确定性随机种子与 main.js 暴露的 globalThis.mall.step 调试接口，极易做自动化回归测试。",
+      "零外部依赖下呈现了极高水准的像素美学：art.js 精灵配色明快，render.js 的 sky() 绘制带横向波纹切割的日落大圆与城市天际线，货架商品与楼层标识辨识度在三版中最佳。"
+    ],
+    "issues": [
+      "严重性能瓶颈（实测仅 3 FPS）：art.js 的 drawSprite（241–264 行）与 write（205 行）完全没有离屏 Canvas/ImageBitmap 缓存，每帧对每个精灵与每个字符的每一个非透明像素单独执行 ctx.fillRect 与颜色切换；同时 render.js 每帧重绘 83 颗星星、太阳切片与 26 栋建筑像素窗，main.js 的 draw() 还叠加了 CPU 逐段 drawImage CRT 弯曲循环、径向渐变遮罩与 39 个闪烁像素，直接拖垮软件光栅化性能。",
+      "缺少 visibilitychange 自动暂停（hasVisibilityPause=false）与 DPR 适配处理，切屏回归时会连续补帧追赶。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩虽能运行且无 Console Errors / 404，像素变化率 53.15%，但受逐像素 fillRect 渲染与 CPU CRT 合成拖累，实测帧率暴跌至 3 FPS，属于严重卡顿。",
+    "visualAndHud": "01_initial.png 的 FLICKERSOFT PRESENTS 界面锐利干净；02_active.png 画面观感在三款同名作中最为通透：紫红渐变夜空配条纹落日极富 80 年代蒸汽波韵味，4F/3F/2F 楼层标识、带锁电梯门、盆栽、长椅与店铺招牌（FOREVER 12、KGB TOYS、SAM BADDY）像素边缘极度清晰，顶部 HUD（SCORE 000000 PKG 0/6 x3 LOOP 1 FLOOR R）无任何摩尔纹干扰。",
+    "gameplayAndFeel": "玩法规则扎实（含红蓝门区分、道具升级、多周目递增与目录地图），但在 3 FPS 的无头/核显软件渲染环境下角色移动与射击会出现严重掉帧滞后，必须先解决绘制合批问题。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立刻重构 src/art.js：在初始化阶段将 sprites、字符字体与静态背景（sky 城市天际线）预烘培为离屏 Canvas 或 ImageBitmap，运行时改用单次 ctx.drawImage 绘制整个精灵，彻底消灭每帧数千次 fillRect 调用，将帧率拉回 60 FPS。",
+      "优化 main.js 中的 CPU CRT 效果：或缓存曲面映射表、或提供“默认关闭/轻量扫描线”选项，并补充 document visibilitychange 自动暂停与 clock 重置。"
+    ],
+    "midTermP1": [
+      "基于已有的 ?gallery=1 图鉴与 ?seed= 机制，增加成就统计与时间挑战模式。",
+      "补充移动端自适应触控按键面板，提升手机端可玩性。"
+    ],
+    "longTermP2": [
+      "保留其出色的无依赖确定性模拟内核（rules.js），引入服务端或本地回放录像（Replay）功能，与同系列多模型作品进行速通对比。"
+    ]
+  }
+}

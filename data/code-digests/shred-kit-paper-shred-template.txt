@@ -1,0 +1,153 @@
+=== CODE DIGEST: shred-kit-paper-shred-template ===
+Files: 32 | Total Bytes: 24329530 (23759.3 KB) | Lines: 2763 | Minified: false
+Engines: Vanilla DOM
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=true
+File Tree (top 25): .gitattributes (0.1KB), .gitignore (0.1KB), AGENTS.md (12.8KB), assets/image/demo.png (371.6KB), assets/sound/Book_paper_pages_assorted.flac (2795.5KB), assets/sound/Hardcover_books_dropped.flac (253.3KB), assets/sound/Rejection_letter_cut_into_pieces.flac (781.5KB), assets/sound/Shredder_hum.flac (161.3KB), assets/sound/SOURCES.md (0.8KB), assets/sound/Turning_a_page.flac (99.8KB), brief.json (0.0KB), CLAUDE.md (0.0KB), docs/black-paper-stills.jpg (244.2KB), docs/cover.jpg (41.2KB), docs/demo.mp4 (2741.3KB), docs/kraft-preview.jpg (200.3KB), docs/pins/board-black.jpg (535.7KB), docs/pins/board-kraft.jpg (504.1KB), docs/pins/shred-demo.mp4 (14543.0KB), docs/ribbons.jpg (42.6KB), docs/variations.jpg (265.8KB), GEMINI.md (0.0KB), kit.py (15.9KB), LICENSE (34.3KB), README.md (4.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+32: class Poster:
+671: class Ribbon:
+754: class Stack:
+991: class Shredder:
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2770 readable lines]
+--- [kit.py] (362 lines, skipped 0 minified lines) ---
+1: """Shred kit: one entry point for people and agents.
+2: 
+3:     python kit.py doctor                      check Python packages, ffmpeg, Blender and the GPU
+4:     python kit.py fields                      every field you can change, its current value and its limits
+5:     python kit.py set text.headline "Ship"    change one field in brief.json (dotted path; JSON values allowed)
+6:     python kit.py validate                    check brief.json: lengths, colours, contrast, fonts, picture
+7:     python kit.py poster                      draw the poster (seconds) -> build/preview/poster.png
+8:     python kit.py stills                      four 3D frames at low quality (minutes) -> build/preview/stills.jpg
+9:     python kit.py estimate [--quality final]  time one frame of every shot and project the full render
+10:     python kit.py render [--quality draft] [--social]    render, edit, sound -> out/
+11: 
+12: Qualities: preview (fast, rough), draft (half resolution, light motion blur), final (full 1080x1920, full blur).
+13: """
+14: import os, sys, json, time, shutil, subprocess, glob, re, platform
+15: 
+16: ROOT = os.path.dirname(os.path.abspath(__file__))
+17: sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+18: import brief as B
+19: 
+20: SHOTS = [('H', 30), ('A', 112), ('FO', 123), ('C', 216)]
+21: QUALITY = {
+22:     #           scale %, samples, sub-frames (motion blur), samples for the shredder shot
+23:     'preview': dict(scale=34, spp=8, subs=1, spp_fo=8),
+24:     'draft': dict(scale=50, spp=16, subs=3, spp_fo=24),
+25:     'final': dict(scale=100, spp=20, subs=5, spp_fo=48),
+26: }
+27: PY = sys.executable
+28: _print = print
+29: 
+30: 
+31: def print(*a, **k):
+32:     k.setdefault('flush', True)
+33:     _print(*a, **k)
+34: 
+35: 
+36: # ---------------------------------------------------------------- helpers
+37: def blender_path():
+38:     cands = [os.environ.get('BLENDER'), shutil.which('blender')]
+39:     sysname = platform.system()
+40:     if sysname == 'Windows':
+41:         cands += sorted(glob.glob(r'C:\Program Files\Blender Foundation\Blender *\blender.exe'), reverse=True)
+42:     elif sysname == 'Darwin':
+43:         cands += ['/Applications/Blender.app/Contents/MacOS/Blender']
+44:     else:
+45:         cands += ['/snap/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender'] + \
+46:                  sorted(glob.glob(os.path.expanduser('~/blender*/blender')), reverse=True)
+47:     for c in cands:
+48:         if c and os.path.exists(c):
+49:             return c
+50:     return None
+51: 
+52: 
+53: def need_blender():
+54:     b = blender_path()
+55:     if not b:
+56:         raise SystemExit('Blender not found. Install Blender 5.x from blender.org, or set BLENDER to its executable.')
+57:     return b
+58: 
+59: 
+60: def run_shot(shot, out, scale, spp, subs, frames='all', on_line=None):
+61:     cmd = [need_blender(), '-b', '-P', os.path.join(ROOT, 'scripts', 'shred.py'), '--',
+62:            '--shot', shot, '--out', out, '--scale', str(scale), '--samples', str(spp), '--subs', str(subs),
+63:            '--frames', frames]
+64:     p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+[Slice lines 1163..1228 of 2770 readable lines]
+236:     L.new(base, tr.inputs['Color'])
+237:     L.new(bmp.outputs['Normal'], tr.inputs['Normal'])
+238:     mix = N.new('ShaderNodeMixShader')
+239:     mix.inputs[0].default_value = trans
+240:     L.new(bsdf.outputs[0], mix.inputs[1])
+241:     L.new(tr.outputs[0], mix.inputs[2])
+242:     L.new(mix.outputs[0], out.inputs['Surface'])
+243:     return m
+244: 
+245: 
+246: def edge_material(name='paper_edge'):
+247:     """Cut edge of a sheet: bare paper core, matte, light, translucent (ink sits only on the surface)."""
+248:     m = bpy.data.materials.new(name)
+249:     m.use_nodes = True
+250:     N, L = m.node_tree.nodes, m.node_tree.links
+251:     b = N['Principled BSDF']
+252:     b.inputs['Base Color'].default_value = (*PAPER_LIFT, 1)
+253:     b.inputs['Roughness'].default_value = 0.8
+254:     b.inputs['Specular IOR Level'].default_value = 0.3
+255:     tr = N.new('ShaderNodeBsdfTranslucent')
+256:     tr.inputs['Color'].default_value = (*PAPER_LIFT, 1)
+257:     mix = N.new('ShaderNodeMixShader')
+258:     mix.inputs[0].default_value = 0.3
+259:     L.new(b.outputs[0], mix.inputs[1])
+260:     L.new(tr.outputs[0], mix.inputs[2])
+261:     L.new(mix.outputs[0], N['Material Output'].inputs['Surface'])
+262:     return m
+263: 
+264: 
+265: def paper_set(name, **kw):
+266:     """Front, back and edge materials for a solidified paper strip."""
+267:     return (paper_material(name, **kw), paper_material(name + '_back', side='back', **kw), edge_material(name + '_edge'))
+268: 
+269: 
+270: def steel_material(name, col=(0.56, 0.56, 0.58), rough=0.24, aniso=0.75, rings=900, grime=0.35):
+271:     """Machined steel: metallic, anisotropic around the object's X axis (turned/ground discs), fine concentric
+272:     grooves as bump, roughness and a little grime varying with object-space noise."""
+273:     m = bpy.data.materials.new(name)
+274:     m.use_nodes = True
+275:     N, L = m.node_tree.nodes, m.node_tree.links
+276:     b = N['Principled BSDF']
+277:     b.inputs['Metallic'].default_value = 1.0
+278:     b.inputs['Anisotropic'].default_value = aniso
+279:     tg = N.new('ShaderNodeTangent')
+280:     tg.direction_type = 'RADIAL'
+281:     tg.axis = 'X'
+282:     L.new(tg.outputs['Tangent'], b.inputs['Tangent'])
+283:     tc = N.new('ShaderNodeTexCoord')
+284:     n1 = N.new('ShaderNodeTexNoise')
+285:     n1.inputs['Scale'].default_value = 14
+286:     n1.inputs['Detail'].default_value = 6
+287:     L.new(tc.outputs['Object'], n1.inputs['Vector'])
+288:     L.new(_math(N, L, 'MULTIPLY_ADD', n1.outputs['Fac'], 0.22, rough - 0.11), b.inputs['Roughness'])
+289:     n2 = N.new('ShaderNodeTexNoise')
+290:     n2.inputs['Scale'].default_value = 5
+291:     n2.inputs['Detail'].default_value = 4
+292:     L.new(tc.outputs['Object'], n2.inputs['Vector'])
+293:     dirt = _math(N, L, 'MULTIPLY_ADD', _math(N, L, 'SMOOTH_MIN', n2.outputs['Fac'], 0.62, 0.1), -grime * 1.6, 1 + grime * 0.6)
+294:     tint = _math(N, L, 'SCALE', col, None, None, vec=True)
+295:     tint.node.inputs['Scale'].default_value = 1.0
+296:     L.new(dirt, tint.node.inputs['Scale'])
+297:     L.new(tint, b.inputs['Base Color'])
+298:     w = N.new('ShaderNodeTexWave')
+299:     w.wave_type = 'RINGS'
+300:     w.rings_direction = 'X'
+[Slice lines 2705..2770 of 2770 readable lines]
+395: 
+396: 
+397: def master():
+398:     stems = {k: v.copy() for k, v in STEMS.items()}
+399:     space = pb.Pedalboard([pb.Reverb(room_size=0.18, damping=0.6, wet_level=0.12, dry_level=1.0, width=0.8)])
+400:     # tame the crest of the transient stems so loudness
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,129 @@
+=== CODE DIGEST: santa-express ===
+Files: 14 | Total Bytes: 822562 (803.3 KB) | Lines: 4382 | Minified: true
+Engines: Three.js, WebGL, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=52, resize=false, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (7.4KB), assets/barlow-latin-500-normal-BPAOfeC8.woff2 (21.5KB), assets/barlow-latin-500-normal-C1h8hMer.woff (19.1KB), assets/barlow-latin-600-normal-CNwfPWQD.woff (19.4KB), assets/barlow-latin-600-normal-DILqtrty.woff2 (22.2KB), assets/barlow-latin-700-normal-__SGTsZ1.woff (19.3KB), assets/barlow-latin-700-normal-A9pxMQ4z.woff2 (22.3KB), assets/index-BnxX5UTd.js (64.6KB), assets/index-C2zrz93F.css (14.6KB), assets/press-start-2p-latin-400-normal-_wFEWmAB.woff2 (12.2KB), assets/press-start-2p-latin-400-normal-KLytu4cr.woff (6.2KB), assets/three-core-CXoSBM52.js (230.2KB), assets/three-renderer-BeiaXv-p.js (344.1KB), gift.png (0.2KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4370 readable lines]
+--- [index.html] (112 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="UTF-8">
+5:     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+6:     <meta name="theme-color" content="#0b142c">
+7:     <meta name="description" content="Fly Santa’s sleigh and drop presents down chimneys in 60 seconds. This 3D browser game started with one prompt to GPT-6.2 Astra.">
+8:     <meta property="og:type" content="website">
+9:     <meta property="og:title" content="Santa Express: Chimney Panic!">
+10:     <meta property="og:description" content="How many gifts can you deliver in 60 seconds? Fly Santa’s sleigh in a 3D browser game that started with one prompt to GPT-6.2 Astra.">
+11:     <meta property="og:image" content="https://thestringtheories.github.io/Santa-Game/flight-preview.jpg">
+12:     <meta property="og:image:width" content="1200">
+13:     <meta property="og:image:height" content="675">
+14:     <meta property="og:image:alt" content="Santa and his reindeer fly above a moonlit Nordic village in Santa Express.">
+15:     <meta name="twitter:card" content="summary_large_image">
+16:     <link rel="icon" href="./gift.png" type="image/png">
+17:     <title>Santa Express: Chimney Panic! · North Pole Arcade</title>
+18:     <script type="module" crossorigin src="./assets/index-BnxX5UTd.js"></script>
+19:     <link rel="modulepreload" crossorigin href="./assets/three-core-CXoSBM52.js">
+20:     <link rel="modulepreload" crossorigin href="./assets/three-renderer-BeiaXv-p.js">
+21:     <link rel="stylesheet" crossorigin href="./assets/index-C2zrz93F.css">
+22:   </head>
+23:   <body data-mode="menu">
+24:     <div class="scenery" aria-hidden="true"><canvas id="sky"></canvas></div>
+25:     <canvas id="world" tabindex="-1" aria-label="3D sleigh flight over a snowy Nordic village"></canvas>
+26:     <div class="shade" aria-hidden="true"></div>
+27: 
+28:     <header class="topbar">
+29:       <div class="brand" aria-label="North Pole Arcade">
+30:         <span class="brand-mark"><span data-icon="flake"></span></span>
+31:         <span class="wordmark">NORTH POLE<span>ARCADE</span></span>
+32:       </div>
+33:       <div class="top-actions">
+34:         <div class="best" aria-label="Local best score"><span class="trophy" data-icon="trophy"></span><span class="best-text"><span class="micro">BEST SCORE</span><strong id="best">000000</strong></span></div>
+35:         <button id="pause" class="icon-button" aria-label="Pause flight" title="Pause flight (Esc)" hidden><span data-icon="pause"></span></button>
+36:         <button id="sound" class="icon-button" aria-label="Mute sound" title="Mute sound (M)" aria-pressed="true"><span id="speaker" data-icon="sound"></span></button>
+37:         <button id="settings" class="icon-button" aria-label="Graphics settings" title="Graphics settings"><span data-icon="gear"></span></button>
+38:       </div>
+39:     </header>
+40: 
+41:     <main>
+42:       <section id="menu" class="home-panel" aria-label="Start screen">
+43:         <h1 class="game-title" aria-label="Santa Express: Chimney Panic!">
+44:           <span class="title-line santa">SANTA<span class="holly" data-icon="holly" aria-hidden="true"></span></span>
+45:           <span class="title-line express">EXPRESS</span>
+46:           <span class="subtitle"><i aria-hidden="true"></i>CHIMNEY PANIC!<i aria-hidden="true"></i></span>
+47:         </h1>
+48:         <p class="premise">You’ve got 60 seconds to deliver presents to a snow-covered village. Aim for the glowing chimneys!</p>
+49:         <button class="primary" id="start"><span data-icon="play"></span>Start flight<span class="enter-key" aria-hidden="true">↵</span></button>
+50:         <p id="render-error" role="alert" hidden></p>
+51:       </section>
+52: 
+53:       <section id="hud" aria-label="Flight instruments" hidden>
+54:         <div class="hud-stat"><span class="micro">SCORE</span><strong id="score">000000</strong></div>
+55:         <div class="hud-stat combo-stat"><span class="micro">COMBO</span><strong id="combo">×1</strong></div>
+56:         <div class="hud-stat time-stat"><span class="micro">TIME</span><strong id="time">1:00</strong></div>
+57:       </section>
+58:       <div id="lock-hint" hidden>DROP!</div>
+59:       <div id="flight-tip" hidden>Match the rings, then press <kbd>SPACE</kbd></div>
+60:       <div id="feedback" aria-hidden="true"></div>
+61:       <button id="skip-intro" class="secondary" hidden>Skip intro <kbd>↵</kbd></button>
+62:       <output id="fps" aria-label="Frame rate and render resolution" hidden></output>
+63:       <p id="announcer" class="sr-only" aria-live="polite"></p>
+64: 
+[Slice lines 1835..1900 of 4370 readable lines]
+1674: 	normal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );
+1675: #endif`,normal_pars_fragment:`#ifndef FLAT_SHADED
+1676: 	varying vec3 vNormal;
+1677: 	#ifdef USE_TANGENT
+1678: 		varying vec3 vTangent;
+1679: 		varying vec3 vBitangent;
+1680: 	#endif
+1681: #endif`,normal_pars_vertex:`#ifndef FLAT_SHADED
+1682: 	varying vec3 vNormal;
+1683: 	#ifdef USE_TANGENT
+1684: 		varying vec3 vTangent;
+1685: 		varying vec3 vBitangent;
+1686: 	#endif
+1687: #endif`,normal_vertex:`#ifndef FLAT_SHADED
+1688: 	vNormal = normalize( transformedNormal );
+1689: 	#ifdef USE_TANGENT
+1690: 		vTangent = normalize( transformedTangent );
+1691: 		vBitangent = normalize( cross( vNormal, vTangent ) * tangent.w );
+1692: 		#ifdef FLIP_SIDED
+1693: 			vBitangent = - vBitangent;
+1694: 		#endif
+1695: 	#endif
+1696: #endif`,normalmap_pars_fragment:`#ifdef USE_NORMALMAP
+1697: 	uniform sampler2D normalMap;
+1698: 	uniform vec2 normalScale;
+1699: #endif
+1700: #ifdef USE_NORMALMAP_OBJECTSPACE
+1701: 	uniform mat3 normalMatrix;
+1702: #endif
+1703: #if ! defined ( USE_TANGENT ) && ( defined ( USE_NORMALMAP_TANGENTSPACE ) || defined ( USE_CLEARCOAT_NORMALMAP ) || defined( USE_ANISOTROPY ) )
+1704: 	mat3 getTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
+1705: 		vec3 q0 = dFdx( eye_pos.xyz );
+1706: 		vec3 q1 = dFdy( eye_pos.xyz );
+1707: 		vec2 st0 = dFdx( uv.st );
+1708: 		vec2 st1 = dFdy( uv.st );
+1709: 		vec3 N = surf_norm;
+1710: 		vec3 q1perp = cross( q1, N );
+1711: 		vec3 q0perp = cross( N, q0 );
+1712: 		vec3 T = q1perp * st0.x + q0perp * st1.x;
+1713: 		vec3 B = q1perp * st0.y + q0perp * st1.y;
+1714: 		float det = max( dot( T, T ), dot( B, B ) );
+1715: 		float scale = ( det == 0.0 ) ? 0.0 : inversesqrt( det );
+1716: 		return mat3( T * scale, B * scale, N );
+1717: 	}
+1718: #endif`,clearcoat_normal_fragment_begin:`#ifdef USE_CLEARCOAT
+1719: 	vec3 clearcoatNormal = nonPerturbedNormal;
+1720: #endif`,clearcoat_normal_fragment_maps:`#ifdef USE_CLEARCOAT_NORMALMAP
+1721: 	vec3 clearcoatMapN = texture2D( clearcoatNormalMap, vClearcoatNormalMapUv ).xyz * 2.0 - 1.0;
+1722: 	clearcoatMapN.xy *= clearcoatNormalScale;
+1723: 	clearcoatNormal = normalize( tbn2 * clearcoatMapN );
+1724: #endif`,clearcoat_pars_fragment:`#ifdef USE_CLEARCOATMAP
+1725: 	uniform sampler2D clearcoatMap;
+1726: #endif
+1727: #ifd
+... [digest truncated at 8.2 KB]

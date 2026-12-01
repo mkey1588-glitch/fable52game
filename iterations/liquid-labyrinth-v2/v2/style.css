@@ -1,0 +1,381 @@
+/* Liquid Labyrinth V2 — Architectural Faceted Companion UI */
+
+#v2TopBar {
+  position: fixed;
+  top: calc(12px + var(--safe-t));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: calc(100vw - 84px);
+}
+
+@media (width >= 700px) {
+  #v2TopBar {
+    top: 20px;
+    right: 20px;
+    max-width: calc(100vw - 130px);
+  }
+}
+
+.v2-pill {
+  --cut: 9px;
+  --bg: var(--paper);
+  background: linear-gradient(225deg, transparent var(--cut), var(--bg) 0);
+  color: var(--ink);
+  min-height: 40px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: transform 0.12s var(--ease), color 0.15s, background 0.15s;
+  box-shadow: 0 4px 14px rgba(4, 44, 84, 0.12);
+}
+
+.v2-pill svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.v2-pill:hover {
+  color: var(--liquid);
+}
+
+.v2-pill:active {
+  transform: scale(0.96);
+}
+
+.v2-pill[aria-pressed="true"] {
+  --bg: var(--liquid);
+  color: #fff;
+}
+
+.v2-pill.is-daily[data-cleared="true"] {
+  --bg: var(--sun);
+  color: var(--ink);
+}
+
+@media (width < 640px) {
+  .v2-pill {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+  .v2-pill .v2-pill-text {
+    display: none;
+  }
+  .v2-pill.v2-lang .v2-pill-text {
+    display: inline;
+  }
+}
+
+/* Hide top bar / dpad when menu or replay takes focus on compact screens */
+body:has(#replay:not([hidden])) #v2Dpad,
+body:has(#menu:not([hidden])) #v2Dpad,
+body:has(#result:not([hidden])) #v2Dpad {
+  display: none !important;
+}
+
+/* Pause Overlay */
+#v2PauseOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 44, 84, 0.34);
+  backdrop-filter: blur(3px);
+  padding: 20px;
+}
+
+.v2-modal-card {
+  --cut: 22px;
+  --bg: var(--paper);
+  background: linear-gradient(225deg, transparent var(--cut), var(--bg) 0);
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100dvh - 36px - var(--safe-t));
+  overflow-y: auto;
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  box-shadow: 0 24px 54px rgba(4, 44, 84, 0.28);
+  animation: rise 0.35s var(--ease);
+}
+
+.v2-modal-card h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+  padding-right: 36px;
+}
+
+.v2-modal-card .x {
+  top: 16px;
+  right: 18px;
+}
+
+/* Onboarding Overlay (kept semi-docked / transparent scrim so user sees live 3D cube rotate!) */
+#v2Onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 44, 84, 0.24);
+  padding: 16px;
+}
+
+.v2-onboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.v2-tip-box {
+  background: var(--wash);
+  border-left: 3px solid var(--liquid);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v2-tip-box.is-roll {
+  border-left-color: #ff9f0a;
+}
+
+.v2-tip-box strong {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.v2-tip-box span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.v2-try-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.v2-try-row .btn {
+  min-height: 40px;
+  font-size: 11px;
+  padding: 0 6px;
+}
+
+@media (width < 500px) {
+  .v2-try-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Daily Cube Modal */
+#v2DailyModal {
+  position: fixed;
+  inset: 0;
+  z-index: 23;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 44, 84, 0.36);
+  padding: 16px;
+}
+
+.v2-daily-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 36px;
+}
+
+.v2-badge-sun {
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+}
+
+.v2-records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+.v2-rec-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--wash);
+  font-size: 12px;
+}
+
+.v2-rec-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v2-rec-meta strong {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v2-rec-meta span {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.v2-medal-tag {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  color: #fff;
+  background: var(--ink-2);
+}
+
+.v2-medal-tag[data-tier="gold"] {
+  background: #d97706;
+  color: #fff;
+}
+
+.v2-medal-tag[data-tier="silver"] {
+  background: #64748b;
+  color: #fff;
+}
+
+.v2-medal-tag[data-tier="bronze"] {
+  background: #9a5b25;
+  color: #fff;
+}
+
+/* Result Medal Banner inside #result */
+#v2ResultMedal {
+  background: var(--wash);
+  border-left: 4px solid var(--liquid);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#v2ResultMedal[data-tier="gold"] {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
+#v2ResultMedal[data-tier="silver"] {
+  border-left-color: #64748b;
+}
+
+#v2ResultMedal[data-tier="bronze"] {
+  border-left-color: #9a5b25;
+}
+
+.v2-medal-main {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.v2-medal-sub {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* Touch Rotate & Roll D-Pad */
+#v2Dpad {
+  position: fixed;
+  bottom: calc(16px + var(--safe-b));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  z-index: 6;
+  --cut: 14px;
+  --bg: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(225deg, transparent var(--cut), var(--bg) 0);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(4, 44, 84, 0.18);
+  touch-action: none;
+}
+
+.v2-dpad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 0 2px;
+}
+
+.v2-dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 4px;
+}
+
+.v2-dpad-btn {
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: background 0.1s, color 0.1s, transform 0.08s;
+  touch-action: none;
+}
+
+.v2-dpad-btn:active,
+.v2-dpad-btn.is-active {
+  background: var(--liquid);
+  color: #fff;
+  transform: scale(0.94);
+}
+
+.v2-dpad-btn.is-roll {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.v2-dpad-btn.is-roll:active,
+.v2-dpad-btn.is-roll.is-active {
+  background: #d97706;
+  color: #fff;
+}
+
+.v2-fps-note {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

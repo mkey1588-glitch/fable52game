@@ -1,0 +1,46 @@
+{
+  "slug": "lantern-drift-astra",
+  "title": "Lantern Drift · 天燈漂流",
+  "categories": ["action", "arcade", "endless"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["React", "HTML5 Canvas 2D", "Web Audio API", "OGG Audio", "WebP"],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 8.0,
+    "polishFeel": 7.5,
+    "codeQuality": 7.0,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "平溪天灯题材与浮世绘插画美感独树一帜，多语言本地化完善但节奏深度偏轻量。",
+  "codeReview": {
+    "architecture": "采用 React + HTML5 Canvas 2D 构建的 46 文件资源包（总计 5.33 MB，主脚本 assets/index-yB7EqGRD.js 已压缩约 231.9 KB）。配置驱动结构清晰：config/asset-manifest.json 统一管理 7 个 OGG 音效/背景乐与 15 张 WebP 贴图（含繁简日中英四套本地化标题 Logo），config/language/*.json 完整支持 en / zh-tw / zh-cn / ja 四种语言；本地化、本地最高分持久化（localStorage）、静音开关与 visibilitychange 后台暂停均已接入。",
+    "strengths": [
+      "美术资源与多语言工程规范度高：四语本地化不仅覆盖文案，还为每种语言独立配备对应的书法标题 Logo 贴图（logo_title_cn/tw/en/ja.webp）与定制图文说明元素（sym_*.webp）。",
+      "资源体量克制合理：全包采用 WebP 纹理与 OGG 压缩音频仅 5.33 MB，加载迅速且具备完整触屏按住半屏漂移与键盘支持。"
+    ],
+    "issues": [
+      "静态分析显示 rAF 主循环缺乏时间步长上限钳制（hasDeltaClamp=false）与全局窗口 resize 监听（hasResizeHandler=false），在帧率波动或窗口拉伸时可能影响漂移速度稳定性与画布适配。",
+      "构建过程中静态引用的 assets/audio/* 与 assets/textures/* 曾触发 22 次历史 404，实际运行时改从 common/ 路径加载（43 个运行期抢救资源），目录映射略显冗余；且本地实测 52 FPS 略低于同批其他 Canvas 2D 作品。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable，运行帧率为 52 FPS，pixelDiffPct 为 11.35%，全程零 Console Error、零 Page Error、零本地 404，资源加载与页面交互稳定。",
+    "visualAndHud": "01_initial.png 展现出极富东方韵味的台湾平溪山城夜景：群山、铁轨、瀑布、灯笼街市与中央升空的红橙色孔明灯构成极具温度的版画/绘本插画构图，底部金色按钮“Enter festival”、语言下拉框与静音钮质感考究。02_active.png 为点击“Enter festival”后进入的第二层菜单界面（出现“Release lantern”与“Flight guide”双按钮），因自动化脚本止步于两段式入口的第二步而未实际放飞，未能直接目睹高空障碍飞行态 HUD，但界面整体排版与可读性极佳。",
+    "gameplayAndFeel": "结合官方说明与语言配置（zh-cn.json），核心玩法为竖向无尽攀升躲避：按住左右半屏或 ←/→ 控制天灯随风漂移，收集心愿金星加分、接住火星续命（+12 灯火），同时躲避雨云扣火（-21）及电线、飞鸟与屋檐碰撞。单局结构直观轻快，十分契合移动端碎片化体验，但两段式菜单略微拉长了开局路径。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 rAF 主循环补充 dt 钳制（如 Math.min(dt, 0.05)）及 window.resize 自适应缩放逻辑，同时排查 52 FPS 帧率上限瓶颈以提升高刷屏顺滑度。",
+      "精简开局交互流程：允许在首屏直接提供“放天灯”主按钮或支持点击即飞，减少“进入灯节 -> 放天灯”两步点击折损。"
+    ],
+    "midTermP1": [
+      "丰富高空海拔分段气象与视觉反馈（如山腰薄雾、平流层星海、风切变气流带），让“飞得越高灯火消耗越快”的难度递增更具层次感。",
+      "增加天灯定制系统（书写心愿签文字、选择不同灯色与祈福图案）以及局内道具（如暂避风雨的纸伞护盾）。"
+    ],
+    "longTermP2": [
+      "引入“全服放灯夜空”异步社交机制：玩家在高空能偶遇其他玩家放飞并写有心愿签的幽灵天灯并互相点亮续火。",
+      "优化资源目录引用，移除构建产物中失效的 assets/* 遗留引用，统一收口到单一静态资源清单。"
+    ]
+  }
+}

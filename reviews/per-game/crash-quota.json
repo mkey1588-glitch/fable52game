@@ -1,0 +1,53 @@
+{
+  "slug": "crash-quota",
+  "title": "Crash Quota",
+  "categories": [
+    "racing",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "WebGL2",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 9.0,
+    "codeQuality": 9.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "零外部依赖自研 WebGL2 渲染与实车形变物理，工程与手感均达全批顶尖水准。",
+  "codeReview": {
+    "architecture": "项目共 26 个纯原生 JS 文件（908.7 KB、22947 行未混淆代码），无任何第三方框架依赖。包含 2042 行自研 WebGL2 渲染器（src/engine/renderer.js）、跨站放样车体变形（src/art/car-art.js）、SAT 分离轴碰撞与半街机物理（src/game/vehicle.js）、曲率预计算驱动的狂暴 AI（src/game/ai.js）、40 个独立状态机假人（src/game/dummies.js）、固定 60 Hz 步长规则中枢（src/game/game.js）及 1483 行纯合成器音效与动态音乐系统（src/sys/audio.js）。",
+    "strengths": [
+      "教科书级零 GC 渲染与内存管理：renderer.js 使用预分配池化 Float32Array（ITEM_FLOATS = 28）收集绘制指令，支持 3 档阴影、动态分辨率（0.5–1.0）、贴花与软粒子，并完整实现 WebGL 上下文丢失重建。",
+      "玩法机制与形变工程深度融合：car-art.js 以 K=13 环点水密放样实现不开裂的实时车身碰撞凹陷（deformCarMesh）；audio.js 驱动 A 混合利底亚调式（142/156 BPM）自适应变奏与 35 种经响度配平的硬软限幅 SFX；支持键盘、触控及标准手柄即插即用。"
+    ],
+    "issues": [
+      "资源销毁钩子覆盖尚简：静态分析显示 disposeCount 仅 3（虽然世界几何常驻且稳态零分配，但若未来扩充多张地图切换仍需补全批量 Mesh/Texture 清理）。",
+      "演示局规模有限：当前仅提供 Bashwell Proving Ground 单张试验场及 60 秒班次倒计时框架，耐玩深度受制于 Demo 篇幅。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，1280×720 下以 62 FPS 满帧运行，0 Console Error、0 Page Error、0 404，nonBlankPct 100%。点击「START SHIFT」后迅速转入赛场倒计时，pixelDiffPct 高达 97.28%。",
+    "visualAndHud": "01_initial.png 呈现极其吸睛的黑黄工业碰撞试验警示牌主菜单，将 3 种胜利路线（跑完 3 圈 / 报废 5 辆失控原型车 / 撞飞 40 个假人）与键鼠/触控切换、独立音效音乐开关清晰排布；02_active.png 显示倒计时「2」后方的蓝色皮卡（MULE），试验场厂房、风力发电机、远处热气球、跳台与红白黑黄护栏构成明亮爽朗的平面着色低多边形世界，阴影锐利，顶部 01:00.0 班次钟、右上目标与 5 台敌车状态格（03/07/11/19/23）、左下时速/氮气/车损条与右下精密小地图极其易读。",
+    "gameplayAndFeel": "借鉴《Carmageddon》的三选一通关与「撞击加时」循环节奏极佳：无论是按路线刷圈、与 5 台性格各异（追猎/巡航/堵截/逆行对撞）的原型车硬碰硬，还是追撞会尖叫闪避的 40 个假人，均伴有极爽的连击倍率、车身变形、飞溅粒子与减时修复/复位策略权衡；3 台特色座驾（HORNET/BRUISER/MULE）手感差异鲜明。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "在现有胜利结算或标题菜单加入「自由破坏 / 无尽加时」模式开关，解除 60 秒 Demo 时限限制以释放耐玩度。",
+      "为车库选车界面增加更直观的实车 3D 转台预览与各车型冲撞质量/装甲数据条对比。"
+    ],
+    "midTermP1": [
+      "复用现有模块化工业构件管线扩充 2–3 张新试验场地图（如港口集装箱区、泥地越野场或立体立交桥），配合不同地形摩擦参数。",
+      "深化局部损伤系统，例如引擎冒黑烟减速、轮胎爆胎漂移或撞掉车门零件飞散。"
+    ],
+    "longTermP2": [
+      "基于确定性种子（seed + fixed 60 Hz step）开发本地分屏或 WebRTC 联机拆车竞技场。",
+      "加入多班次职业晋升体系与自定义实验车辆涂装/撞击保险杠改装系统。"
+    ]
+  }
+}

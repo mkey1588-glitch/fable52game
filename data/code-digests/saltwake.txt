@@ -1,0 +1,95 @@
+=== CODE DIGEST: saltwake ===
+Files: 1 | Total Bytes: 2355603 (2300.4 KB) | Lines: 4892 | Minified: false
+Engines: Three.js, WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=true, dprClamp=true, disposeCount=35, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (2300.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+5: const cap=(v,a,b)=>Math.max(a,Math.min(b,v)), len=(x,z)=>Math.hypot(x,z);
+6: const bearing=(x,z)=>Math.atan2(x,-z);
+8: function random(seed){let v=seed>>>0;return ()=>{v=(v+0x6D2B79F5)>>>0;let n=Math.imul(v^(v>>>15),1|v);n=(n+Math.imul(n^(n>>>7),61|n))^n;r
+9: function shuffle(items,rng){const out=items.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[
+11: const roomAt=(x,z)=>cap(Math.round(z/STEP)+1,0,2)*3+cap(Math.round(x/STEP)+1,0,2);
+12: const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+14: const CHAPTERS=[
+19: const JOBS={
+24: const GIFTS=[
+32: const LEGACIES=[
+37: const LEAVES=[
+42: const ROOMNAMES={landing:'Lantern Landing',tongue:'Reliquary',bell:'Bell Chamber',script:'Scriptorium',well:'Stillwater Font',shrine:'Vo
+43: const FOES={veil:{name:'The Veiled',hp:50,speed:1.6,damage:13,wind:.82,reach:1.8},wader:{name:'The Wader',hp:39,speed:2.3,damage:10,wind
+44: function routes(graph){return graph.map((_,start)=>{const prev=Array(9).fill(-1),q=[start];prev[start]=start;for(let n=0;n<q.length;n++)
+45: function newFoe(type,room,dx,dz,id,depth){const c=ctr(room),f=FOES[type],hp=f.hp+(type==='cantor'?0:depth*5);return {id,type,x:c.x+dx,z:
+46: function generate(seed,depth){
+48:  const link=(a,b)=>{graph[a].push(b);graph[b].push(a)};link(7,4);
+49:  function carve(a){for(const j of shuffle(neighbor(a),rng))if(!seen.has(j)){seen.add(j);link(a,j);carve(j)}}
+64: const startPose=()=>({x:0,z:STEP+3.2,yaw:0,pitch:0});
+65: function makeRun(seed,job,legacy=[]){
+70: function addXP(r,v){r.xp+=v;while(r.xp>=xpNeed(r.level)){r.xp-=xpNeed(r.level);r.level++;r.drafts++}}
+71: function giftOptions(r){return shuffle(GIFTS,random((r.seed^Math.imul(r.level,41843)^Math.imul(r.gifts.length+1,6991))>>>0)).slice(0,3)}
+72: function takeGift(r,id){
+79: function inside(w,x,z){
+86: function fits(w,x,z,r=.32){
+92: function move(w,o,dx,dz,r=.32){if(fits(w,o.x+dx,o.z,r))o.x+=dx;if(fits(w,o.x,o.z+dz,r))o.z+=dz}
+93: function sight(w,a,b){const d=near(a,b),n=Math.ceil(d/.6);for(let i=1;i<n;i++)if(!inside(w,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return f
+95: function paths(w){if(!flags.has(w))flags.set(w,routes(w.graph));return flags.get(w)}
+96: function steer(w,e,to,speed,dt){
+108: function activeGoal(r){return r.world.items.find(i=>i.type===(r.world.tongue?'bell':'tongue'))}
+109: function interactable(r){
+115: function itemVerb(r,it){if(!it)return '';return {tongue:'Take the bell tongue',bell:r.world.bossGone?'Answer Mara':r.world.rung?'The Ca
+116: function objective(r){return r.world.bossGone?'Answer Mara at the bell':r.world.rung?'Banish the Last Cantor':r.world.tongue?'Ring the 
+117: function credit(r,ev,n){r.wax+=n;ev.push({k:'wax',n})}
+118: function interact(r){
+137: const NOTES=['Low','Middle','High'];
+138: function notePattern(r){return shuffle([0,1,2],random(r.seed^0xAB83FE))}
+139: function answerNote(r,n){
+145: function nextFloor(r){if(!r.interlude||r.depth>=2)return false;r.depth++;r.world=generate(r.seed,r.depth);r.pose=startPose();r.lastRoom
+146: function banish(r,e,ev){e.hp=0;e.phase='dead';r.kills++;r.hp=Math.min(r.maxHp,r.hp+r.leech);addXP(r,e.type==='cantor'?0:e.type==='warde
+147: function strike(r){
+156: function soundFork(r){
+164: function heal(r){if(r.ended)return [];if(!r.salves)return [{k:'text',v:'Your satchel is empty.'}];if(r.hp>=r.maxHp)return [{k:'text',v:
+165: function harm(r,n,ev,soft){if(r.invuln>0||r.ended)return;r.hp=Math.max(0,r.hp-n*(soft?.55:1));r.invuln=.92;r.hurt=.62;ev.push({k:'hurt'
+166: function simulate(r,dt,input,soft=false){
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 912 readable lines]
+--- [index.html <script #2>] (911 lines, skipped 0 minified lines) ---
+1: 
+2: (()=>{'use strict';
+3: /* Saltwake • rules, seeded world generation and simulation. All distances are metres. */
+4: const PI=Math.PI, TAU=PI*2, STEP=15, HALF=5.5, PASS=1.73;
+5: const cap=(v,a,b)=>Math.max(a,Math.min(b,v)), len=(x,z)=>Math.hypot(x,z);
+6: const bearing=(x,z)=>Math.atan2(x,-z);
+7: const angle=v=>Math.atan2(Math.sin(v),Math.cos(v));
+8: function random(seed){let v=seed>>>0;return ()=>{v=(v+0x6D2B79F5)>>>0;let n=Math.imul(v^(v>>>15),1|v);n=(n+Math.imul(n^(n>>>7),61|n))^n;return ((n^(n>>>14))>>>0)/4294967296}}
+9: function shuffle(items,rng){const out=items.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+10: const ctr=i=>({x:(i%3-1)*STEP,z:(Math.floor(i/3)-1)*STEP});
+11: const roomAt=(x,z)=>cap(Math.round(z/STEP)+1,0,2)*3+cap(Math.round(x/STEP)+1,0,2);
+12: const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+13: const neighbor=i=>[i-3,i+1,i+3,i-1].filter(j=>j>=0&&j<9&&Math.abs(j%3-i%3)+Math.abs(Math.floor(j/3)-Math.floor(i/3))===1);
+14: const CHAPTERS=[
+15:  {name:'The Salt Narthex',nick:'Salt Narthex',roman:'I',depth:'18 fathoms',bell:'Vesper',line:'Nine years ago, Mara tied a bell to your wrist so she could always find you. Tonight it rang.',voice:'A child counts three knocks against a hull. You remember teaching her the rhythm.',next:'The last note opens a stair below the font. Something has written your childhood name in the salt.'},
+16:  {name:'The Bone Archive',nick:'Bone Archive',roman:'II',depth:'41 fathoms',bell:'Vigil',line:'The monks kept a bone for every life the tides returned. One shelf bears tomorrow’s date.',voice:'“You taught me three knocks for come home. What was the signal for stay away?”',next:'The bones answer like rain on a roof. In the silence between them, you hear your sister take a breath.'},
+17:  {name:'The Drowned Choir',nick:'Drowned Choir',roman:'III',depth:'76 fathoms',bell:'Matins',line:'Below the last stair, the rope runs up into black water. Someone on the other end is holding on.',voice:'“When I stopped pulling the rope, it learned to pull me.”',next:''}
+18: ];
+19: const JOBS={
+20:  wright:{name:'Bellwright',icon:'fork',tag:'Balanced',text:'A practiced hand and a fork tuned for close quarters.',stats:'100 vitality · 30 strike · 2 salves',hp:100,hit:30,pulse:6.5,salves:2,reach:5.2},
+21:  ferryman:{name:'Ferryman',icon:'anchor',tag:'Melee',text:'A heavy iron fork and the strength to hold the line.',stats:'120 vitality · 38 strike · 1 salve',hp:120,hit:38,pulse:8,salves:1,reach:4.9},
+22:  listener:{name:'Listener',icon:'wave',tag:'Resonance',text:'A far-reaching ward that recovers quickly after sounding.',stats:'85 vitality · 25 strike · 3 salves',hp:85,hit:25,pulse:4.8,salves:3,reach:7}
+23: };
+24: const GIFTS=[
+25:  {id:'edge',name:'Whetstone of Saint Oran',short:'Salt edge',icon:'blade',text:'Your fork deals 8 more damage with every strike.'},
+26:  {id:'heart',name:'Whalebone Heart',short:'Whalebone heart',icon:'heart',text:'Gain 22 maximum vitality and recover 30 vitality.'},
+27:  {id:'wave',name:'The Hollow Pearl',short:'Hollow pearl',icon:'wave',text:'Your sounding recovers faster and stuns enemies farther away.'},
+28:  {id:'thirst',name:'Tallow Wick',short:'Tallow wick',icon:'flame',text:'Recover 8 vitality whenever you banish a drowned soul.'},
+29:  {id:'salt',name:'The Apothecary’s Knot',short:'Apothecary’s knot',icon:'flask',text:'Refill two salves. Each salve now restores 10 more vitality.'},
+30:  {id:'quick',name:'Mothwing Escapement',short:'Mothwing',icon:'wing',text:'Strike faster and spend less breath on each swing.'}
+31: ];
+32: const LEGACIES=[
+33:  {id:'locket',name:'Copper Locket',icon:'heart',text:'Begin every descent with 12 more vitality.',cost:2},
+34:  {id:'chime',name:'Cracked Handbell',icon:'fork',text:'Begin every descent with 4 more strike damage.',cost:3},
+35:  {id:'vial',name:'Blueglass Vial',icon:'flask',text:'Carry one extra salve into every descent.',cost:2}
+36: ];
+37: const LEAVES=[
+38:  {name:'A Letter Without Salt',by:'
+... [digest truncated at 8.2 KB]

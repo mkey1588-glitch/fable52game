@@ -1,0 +1,31 @@
+{
+  "slug": "liquid-labyrinth",
+  "title": "Liquid Labyrinth",
+  "version": "v2",
+  "p0Completed": [
+    "Removed external canonical/og:url URLs from index.html and converted /assets/ font URLs in assets/index-DqJ3yy5c.css to relative ./ paths for 100% offline execution",
+    "Added surgical visibilitychange freeze, document.hidden render/timer pause, WebAudio suspend/resume, and window.__LL_V2__ bridge in assets/index-Sj6uXun5.js",
+    "Migrated storage namespace to liquidlab.v2.* (settings, prefs, best records) with try/catch and finite number validation",
+    "Built modular v2/companion.js, v2/i18n.js, v2/logic.js, and v2/style.css with Top-Bar 1-Click Mute & Pause/Resume controls",
+    "Implemented interactive Roll-Axis Onboarding Overlay (Q/E, Shift+Drag, two-finger twist, live test rotation buttons) shown on first maze entry and accessible anytime",
+    "Implemented complete EN / 中文 bilingual HUD, menu, display drawer, replay dock, and victory panel localization (110 aligned keys)"
+  ],
+  "p1Completed": [
+    "Added deterministic Daily Cube Seed generator (YYYY-MM-DD schedule) and Daily Challenge modal with streak and recent records in liquidlab.v2.records",
+    "Added Par-Move Medal Tracker (Gold/Silver/Bronze/Cleared efficiency badges) on victory panel and in Daily Challenge record list",
+    "Added optional Touch Rotate & Roll D-Pad (tilt arrows + Q/E roll + reset view with continuous press-and-hold quaternion rotation)",
+    "Added Adaptive Quality & DPR controller (Auto/High/Eco) with live FPS/DPR readout and PNG composite snapshot export on victory"
+  ],
+  "filesChanged": [
+    "index.html",
+    "assets/index-DqJ3yy5c.css",
+    "assets/index-Sj6uXun5.js",
+    "v2/i18n.js",
+    "v2/logic.js",
+    "v2/companion.js",
+    "v2/style.css",
+    "test/verify.mjs",
+    "V2_CHANGELOG.json"
+  ],
+  "verifyPassed": true
+}

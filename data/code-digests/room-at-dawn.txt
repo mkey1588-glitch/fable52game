@@ -1,0 +1,127 @@
+=== CODE DIGEST: room-at-dawn ===
+Files: 48 | Total Bytes: 20874167 (20384.9 KB) | Lines: 10416 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=5, resize=true, visibilityPause=false, pointerLock=true (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.1KB), .gitignore (0.1KB), CREDITS.md (1.4KB), docs/ARCHITECTURE.md (4.2KB), docs/media/desk.jpg (84.5KB), docs/media/duvet.jpg (49.8KB), docs/media/hero.jpg (145.3KB), docs/media/leaves.jpg (140.9KB), docs/media/macro.jpg (42.4KB), docs/media/sill.jpg (100.9KB), docs/media/wide.jpg (119.5KB), LICENSE (1.0KB), package-lock.json (40.9KB), package.json (0.6KB), public/audio/ambience.m4a (1190.0KB), public/audio/music.m4a (5001.3KB), public/bake/gi.bin (12758.2KB), README.md (3.6KB), src/bake/baker.js (12.4KB), src/bake/worker.js (15.1KB), src/core/geo.js (8.3KB), src/core/gi.js (9.1KB), src/core/rng.js (4.5KB), src/core/tex.js (3.5KB), src/game/game.js (5.8KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+6: function visibleDeep(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+8: function bakeInfo(mat) {
+18: export async function runBake(root, cfg, { spp = 128, workers = 6, smooth = 1, log = console.log } = {}) {
+58:   const sampleId = (px, py, pz, nx, ny, nz) => {
+130:   const runPass = (mode, n, label) => new Promise((resolve, reject) => {
+133:       const give = () => { if (next >= jobs.length) return; const id = next++, [a, b] = jobs[id]; wk.postMessage({ type: 'job', id, spp
+148:   const lum = (i) => 0.2126 * E[i * 3] + 0.7152 * E[i * 3 + 1] + 0.0722 * E[i * 3 + 2];
+150:   const clean = (R, iters) => {
+12: const EPS = 6e-4, INV_PI = 0.3183098862;
+14: const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^
+34: function sky(dx, dy, dz) {
+46: function cosDir(nx, ny, nz) {
+56: function portalPdf(px, py, pz, dx, dy, dz) {
+63: function inRoom(px, py, pz) {
+70: function trace(ox, oy, oz, dx, dy, dz) {
+87: function scatter() {
+98: function shadeExterior() {
+112: function Lin(ox, oy, oz, dx, dy, dz) {
+122: function path(ox, oy, oz, nx, ny, nz, u1, u2) {
+167: function cacheRad() {
+189: function buildEnvMap() {
+219: function envLook(dx, dy, dz) {
+226: function gather(ox, oy, oz, nx, ny, nz, u1, u2) {
+254: const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = (i / b) | 0; } return r; };
+257: function job(S, spp, mode) {
+6: const FACES = {
+12: function lines(H, r, rs, maxEdge) {
+24: export function roundedBox(w, h, d, opts = {}) {
+32:     const ai = (a) => (a[0] ? 0 : a[1] ? 1 : 2);
+62: export function boxAt(x, y, z, w, h, d, opts) { return roundedBox(w, h, d, opts).translate(x + w / 2, y + h / 2, z + d / 2); }
+65: export function gridPlane(w, h, maxEdge = 0.05) {
+74: export function tube(points, radius, { tubular = 32, radial = 8, cap = true, curve = null, uvScale = 1 } = {}) {
+112: export function lathe(profile, segs = 32) {
+118: export function cyl(r, y0, y1, segs = 20, rTop = r) {
+123: export function merge(geos) {
+133: export function surface(fn, nu, nv, { closedU = false } = {}) {
+159: export function mesh(geo, mat, name = '') { const m = new THREE.Mesh(geo, mat); m.name = name; return m; }
+160: export function group(name, ...children) { const g = new THREE.Group(); g.name = name; for (const c of children) if (c) g.add(c); retur
+10: export const GI = {
+47: const VERT_DECL = `
+56: const VERT_MAIN = `
+70: const FRAG_DECL = `
+79: const FRAG_LIGHT = `
+109: export function giPatch(mat, opts = {}) {
+114:   const giTrans = { value: opts.trans || new THREE.Color(0, 0, 0) };
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1213 readable lines]
+--- [index.html] (33 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8" />
+5: <meta name="viewport" content="width=device-width, initial-scale=1" />
+6: <title>6:51 — a room at dawn</title>
+7: <style>
+8:   html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; color: #dfe6ee; }
+9:   canvas#c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+10:   #ui { position: fixed; inset: 0; pointer-events: none; }
+11:   #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0d10; transition: opacity .8s; z-index: 5; }
+12:   #loading div { text-align: center; letter-spacing: .08em; font-size: 13px; opacity: .8; }
+13:   #loading b { display: block; font-weight: 500; font-size: 30px; letter-spacing: .02em; margin-bottom: 10px; }
+14:   #hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 12.5px; letter-spacing: .06em; opacity: 0; transition: opacity .6s; text-shadow: 0 1px 8px #000a; white-space: nowrap; }
+15:   #start { position: fixed; inset: 0; display: none; place-items: center; background: #06080bb0; pointer-events: auto; cursor: pointer; z-index: 4; }
+16:   #start .card { text-align: center; }
+17:   #start h1 { font-weight: 400; font-size: 54px; margin: 0 0 6px; letter-spacing: .01em; }
+18:   #start p { margin: 4px 0; font-size: 13.5px; opacity: .78; letter-spacing: .05em; }
+19:   #start .go { margin-top: 22px; display: inline-block; padding: 10px 22px; border: 1px solid #dfe6ee66; border-radius: 999px; font-size: 13px; letter-spacing: .12em; }
+20:   body.shot #ui, body.shot #loading, body.shot #start { display: none !important; }
+21: </style>
+22: </head>
+23: <body>
+24: <canvas id="c"></canvas>
+25: <div id="ui">
+26:   <div id="hint">WASD move · mouse look · Shift walk slow · C cinematic · M mute · Esc release</div>
+27: </div>
+28: <div id="start"><div class="card"><h1>6:51</h1><p>a room at dawn</p><p class="go">CLICK TO ENTER</p></div></div>
+29: <div id="loading"><div><b>6:51</b><span id="loadmsg">growing the room…</span></div></div>
+30: <script type="module" src="/src/main.js"></script>
+31: </body>
+32: </html>
+33: 
+--- [src/bake/baker.js] (214 lines, skipped 0 minified lines) ---
+1: // Light bake driver (main thread): gathers occluder triangles + per-vertex sample points from the
+2: // scene, fans the path tracing out to web workers, de-noises on the mesh graph, writes attributes.
+3: import * as THREE from 'three';
+4: import { giMeshes, setGiAttr } from '../core/gi.js';
+5: 
+6: function visibleDeep(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+7: 
+8: function bakeInfo(mat) {
+9:   const b = mat.userData.bake || {};
+10:   const c = mat.color || new THREE.Color(0.5, 0.5, 0.5);
+11:   const alb = (b.albedo || [c.r, c.g, c.b]).map((x) => Math.min(0.92, x));
+12:   const t = b.trans || 0;
+13:   const tc = b.transColor || alb;
+14:   const two = b.twoSided !== undefined ? b.twoSided : mat.side === THREE.DoubleSide;
+15:   return [alb[0], alb[1], alb[2], t, tc[0], tc[1], tc[2], two ? 1 : 0, b.thru || 0];
+16: }
+17: 
+18: export async function runBake(root, cfg, { spp = 128, workers = 6, smooth = 1, log = console.log } = {}) {
+19:   const t0 = performance.now();
+20:   root.updateMatrixWorld(true);
+21: 
+22:   // ---------- occluder soup ----------
+23:   const occ = [];
+24:   let nV = 0, nI = 0;
+25:   root.traverse((o) => {
+26:     if (!o.isMesh || !visibleDeep(o) || o.userData.bakeOccluder === false) return;
+27:     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+28:     if (!mat || (mat.userData.bake && mat.userData.bake.ignore)) return;
+29:     const g = o.geometry, inst = o.isInstancedMesh ? o.count : 1;
+30:     const ic = g.index ? g.index.count : g.attributes.position.count;
+[Slice lines 509..574 of 1213 readable lines]
+260:   for (let i = 0; i < n; i++) {
+261:     const px = S[i * 6], py = S[i * 6 + 1], pz = S[i * 6 + 2], nx = S[i * 6 + 3], ny = S[i * 6 + 4], nz = S[i * 6 + 5];
+262:     const ox = px + nx * EPS * 1.5, oy = py + ny * EPS * 1.5, oz = pz + nz * EPS * 1.5;
+263:     let er = 0, eg = 0, eb = 0, ddx = 0, ddy = 0, ddz = 0, wl = 0, back = 0;
+264:     const j1 = rnd(),
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,49 @@
+{
+  "slug": "momotaro-an-anime-style-short-without-video-generation",
+  "title": "Momotaro — an anime-style short without video generation",
+  "categories": [
+    "animation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifacts",
+    "Three.js"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 2.5,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受 claude.ai 反爬与鉴权门控阻断，本地无有效源码镜像且试玩仅见 404 错误页，无法实际体验。",
+  "codeReview": {
+    "architecture": "原作品托管于 claude.ai/artifact/Ri6CzrAWoVdyGTTrpwMW44，据公开简介称采用 Three.js 搭建 3D 背景并结合空间叠层赛璐璐图层与代码驱动火焰/蒸汽光效制作《桃太郎》短片。但受 Cloudflare 人机验证与 SPA 登录鉴权框架拦截，本地未镜像到任何有效可运行源码（staticAnalysis 显示 fileCount=0、totalBytes=0、totalLines=0，code-digests 亦确认无本地源码）；manifest 中残留的 10 个文件（1,226,639 字节）仅为 claude.ai 网关错误壳页面与前端静态路由片段。",
+    "strengths": [
+      "仅能从公开元数据确认其创作立意具有参考性：以纯代码 Three.js 3D 空间叠加赛璐璐分层替代视频生成 AI，体现多景别叙事动画探索方向；本地镜像层面无可验证的代码实现亮点。"
+    ],
+    "issues": [
+      "严格受限于平台闭源与反爬门控（blocked_antibot）：本地容器无法绕过 claude.ai 登录态与 Cloudflare 挑战获取真实 Artifact 源码，导致代码评审与离线运行全部受阻。",
+      "本地服务运行时产生 6 条 HTTP 404 请求失败（包括 /api/frame/...、/api/account、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new），无法加载任何三维场景或交互逻辑。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 blocked_antibot，实测 FPS=0，isBlank=true，pixelDiffPct=2.39%（仅为错误页面内部文本跳变），伴随 1 条控制台资源加载错误与 6 个本地 404 接口报错，完全无法启动作品。",
+    "visualAndHud": "01_initial.png 显示 Claude 品牌标志及“Page not found — Claude can help with many things, but finding this page isn’t one of them.”带按钮错误提示页；02_active.png 进一步退化为白底黑字纯文本“Not found”，未见任何《桃太郎》短片画面或播放器 HUD。",
+    "gameplayAndFeel": "由于实测全程被平台 404 与鉴权门控拦截，本地未能进入短片播放或交互界面，画面表现、镜头节奏及操作手感均无法客观验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "联系原作者或通过公开渠道将 Artifact 导出为独立开源静态 HTML / GitHub 仓库，摆脱 claude.ai 鉴权与 Cloudflare 反爬门控束缚。",
+      "在收录目录中对此类外链门控作品明确标注“需跳转原站登录查看”，避免本地镜像评测队列重复无效抓包。"
+    ],
+    "midTermP1": [
+      "若迁移为独立 Web 项目，需将 Three.js 依赖本地化（或使用可靠 CDN 回退）并内嵌离线资产，确保无外部 API 请求即可直接运行。",
+      "补全短片播控栏（播放/暂停、场景章节跳转、静音按钮）以提升网页观影完整度。"
+    ],
+    "longTermP2": [
+      "推动将 Artifact 赛璐璐分层着色器与粒子火焰代码模块化开源，便于社区对无视频 AI 的纯代码动漫渲染技术进行复现与基准评测。"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "slug": "midnight-pass",
+  "title": "Midnight Pass",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifact",
+    "SPA Auth Frame"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 2.5,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受Claude及Cloudflare反爬门控，本地仅抓得404页面无法试玩。",
+  "codeReview": {
+    "architecture": "作品原托管于 `https://claude.ai/artifact/UD9pGEN4QFA8F5EadRw8eL`，由于托管平台启用了 Cloudflare 人机挑战与 Claude SPA 鉴权 iframe（`/cdn-cgi/challenge-platform/scripts/jsd/main.js`、`/api/frame/...`、`/api/account?parts=identity`），离线镜像阶段仅捕获到 10 个壳资源（约 1.2 MB），而静态分析 `fileCount=0`、`totalLines=0`，实际用于生成山路、漂移物理与引擎/轮胎合成音的“603 行单文件 HTML”完全未能镜像到本地。",
+    "strengths": [
+      "从目录描述与设计理念看，作者尝试以零外部素材的 603 行单文件实现实时漂移物理、程序化生成山体地形与 Web Audio 引擎/胎噪合成，思路非常凝练。"
+    ],
+    "issues": [
+      "平台强门控导致彻底无法归档与复现：强依赖 `claude.ai` 的在线鉴权框架与 Cloudflare 防护，脱离登录态与原域名后直接失效，本地无任何可审查的游戏源码。",
+      "本地运行时触发多达 6 处平台接口 404（包括 `/api/frame/...`、`/api/account` 与 `/cdn-cgi/challenge-platform/...`），已完全阻断应用初始化。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `blocked_antibot`，记录 `fps: 0`、`isBlank: true`（尽管平台错误页填充了白色背景使 `nonBlankPct=100`），像素变化率 `pixelDiffPct` 仅为 2.39%，控制台伴随多个接口 404 错误，实际游戏未运行。",
+    "visualAndHud": "实测截图 `01_initial.png`（及测试片段）显示为 Claude 官方的纯白底 `Page not found` 提示页面（文案为 `Claude can help with many things, but finding this page isn’t one of them.` 及黑色 `Go back home` 按钮），未渲染任何山路夜景、车辆或仪表盘 HUD。",
+    "gameplayAndFeel": "因受反爬与鉴权门控阻断，本地完全无法进入驾驶场景，无法对山路弯道设计、漂移物理手感及合成引擎音效做出实测评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 `claude.ai/artifact` 内的单文件 HTML 源码导出并独立部署至无鉴权/无反爬拦截的静态托管站点（如 GitHub Pages、Vercel 或 itch.io）。",
+      "在独立发布页补充基础的离线静态资源自洽校验，确保零外部依赖即可直接打开运行。"
+    ],
+    "midTermP1": [
+      "脱离 Artifact 沙箱限制后，补充标准的移动设备触控按钮与横屏自适应画布缩放，并完善 Web Audio 自动播放首次交互解锁逻辑。",
+      "增加赛道计时器、漂移连击积分与本地 `localStorage` 最快下山圈速记录。"
+    ],
+    "longTermP2": [
+      "围绕程序化山路扩展多段不同海拔/天气（雨夜雾气、湿滑路面摩擦系数变化）的路线，打造轻量独立街机拉力短篇作品。",
+      "公开带注释的 603 行单文件源码作为创意编程教学案例，方便社区复用其漂移物理与音色合成管线。"
+    ]
+  }
+}

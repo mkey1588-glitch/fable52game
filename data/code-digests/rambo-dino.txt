@@ -1,0 +1,158 @@
+=== CODE DIGEST: rambo-dino ===
+Files: 3 | Total Bytes: 4939671 (4823.9 KB) | Lines: 4294 | Minified: false
+Engines: Three.js, WebGL
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=53, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=false, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2.6KB), assets/index-CLlHzaJN.js (4815.6KB), assets/index-hIOaSPKP.css (5.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4283 readable lines]
+--- [index.html] (67 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3:   <head>
+4:     <meta charset="utf-8" />
+5:     <meta
+6:       name="viewport"
+7:       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+8:     />
+9:     <meta name="theme-color" content="#f7dfc2" />
+10:     <meta name="description" content="Dino Run: Locked In - a 3D ragdoll endless runner. Maximum focus, minimum coordination." />
+11:     <title>Dino Run: Locked In</title>
+12:     <link
+13:       rel="icon"
+14:       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E"
+15:     />
+16:     <script type="module" crossorigin src="./assets/index-CLlHzaJN.js"></script>
+17:     <link rel="stylesheet" crossorigin href="./assets/index-hIOaSPKP.css">
+18:   </head>
+19:   <body>
+20:     <canvas id="game"></canvas>
+21:     <div id="vignette"></div>
+22: 
+23:     <!-- Top centre. The score stays visible when the rest of the UI is hidden with H. -->
+24:     <div id="score">
+25:       <span id="best">BEST 00000</span>
+26:       <span id="points">00000</span>
+27:     </div>
+28: 
+29:     <div id="ui">
+30:       <div id="badges">
+31:         <span id="badge-auto" class="badge hidden">AUTOPLAY</span>
+32:         <span id="badge-mute" class="badge hidden">MUTED</span>
+33:       </div>
+34: 
+35:       <section id="title" class="panel">
+36:         <h1>DINO RUN<small>LOCKED IN</small></h1>
+37:         <p class="tag">Maximum focus. Minimum coordination.</p>
+38:         <p class="cta">
+39:           <span class="for-keys">PRESS SPACE TO RUN</span>
+40:           <span class="for-touch">TAP TO RUN</span>
+41:         </p>
+42:       </section>
+43: 
+44:       <section id="gameover" class="panel hidden">
+45:         <h2>GAME OVER</h2>
+46:         <p id="quip"></p>
+47:         <p id="final">SCORE <b id="final-score">0</b><span id="new-best" class="hidden">NEW BEST</span></p>
+48:         <form id="save" class="hidden" autocomplete="off">
+49:           <input id="save-name" maxlength="16" placeholder="Your name" autocapitalize="off" spellcheck="false" enterkeyhint="send" />
+50:           <button id="save-send" class="btn small" type="submit">SAVE</button>
+51:           <button id="save-skip" class="btn small ghost" type="button">SKIP</button>
+52:           <p id="save-msg"></p>
+53:         </form>
+54:         <ol id="board" class="hidden"></ol>
+55:         <button id="btn-restart" class="btn" type="button">RUN IT BACK</button>
+56:       </section>
+57: 
+58:       <div id="hints">
+59:         <span class="for-keys"><kbd>Space</kbd>/<kbd>&uarr;</kbd> jump &middot; <kbd>&darr;</kbd> duck &middot; <kbd>A</kbd> autoplay &middot; <kbd>H</kbd> hide UI &middot; <kbd>M</kbd> mute</span>
+60:       </div>
+61:     </div>
+62: 
+63:     <div id="loading">Loading&hellip;</div>
+64: 
+[Slice lines 1798..1863 of 4283 readable lines]
+1732: 	uniform sampler2D iridescenceThicknessMap;
+1733: #endif`,opaque_fragment:`#ifdef OPAQUE
+1734: diffuseColor.a = 1.0;
+1735: #endif
+1736: #ifdef USE_TRANSMISSION
+1737: diffuseColor.a *= material.transmissionAlpha;
+1738: #endif
+1739: gl_FragColor = vec4( outgoingLight, diffuseColor.a );`,packing:`vec3 packNormalToRGB( const in vec3 normal ) {
+1740: 	return normalize( normal ) * 0.5 + 0.5;
+1741: }
+1742: vec3 unpackRGBToNormal( const in vec3 rgb ) {
+1743: 	return 2.0 * rgb.xyz - 1.0;
+1744: }
+1745: const float PackUpscale = 256. / 255.;const float UnpackDownscale = 255. / 256.;const float ShiftRight8 = 1. / 256.;
+1746: const float Inv255 = 1. / 255.;
+1747: const vec4 PackFactors = vec4( 1.0, 256.0, 256.0 * 256.0, 256.0 * 256.0 * 256.0 );
+1748: const vec2 UnpackFactors2 = vec2( UnpackDownscale, 1.0 / PackFactors.g );
+1749: const vec3 UnpackFactors3 = vec3( UnpackDownscale / PackFactors.rg, 1.0 / PackFactors.b );
+1750: const vec4 UnpackFactors4 = vec4( UnpackDownscale / PackFactors.rgb, 1.0 / PackFactors.a );
+1751: vec4 packDepthToRGBA( const in float v ) {
+1752: 	if( v <= 0.0 )
+1753: 		return vec4( 0., 0., 0., 0. );
+1754: 	if( v >= 1.0 )
+1755: 		return vec4( 1., 1., 1., 1. );
+1756: 	float vuf;
+1757: 	float af = modf( v * PackFactors.a, vuf );
+1758: 	float bf = modf( vuf * ShiftRight8, vuf );
+1759: 	float gf = modf( vuf * ShiftRight8, vuf );
+1760: 	return vec4( vuf * Inv255, gf * PackUpscale, bf * PackUpscale, af );
+1761: }
+1762: vec3 packDepthToRGB( const in float v ) {
+1763: 	if( v <= 0.0 )
+1764: 		return vec3( 0., 0., 0. );
+1765: 	if( v >= 1.0 )
+1766: 		return vec3( 1., 1., 1. );
+1767: 	float vuf;
+1768: 	float bf = modf( v * PackFactors.b, vuf );
+1769: 	float gf = modf( vuf * ShiftRight8, vuf );
+1770: 	return vec3( vuf * Inv255, gf * PackUpscale, bf );
+1771: }
+1772: vec2 packDepthToRG( const in float v ) {
+1773: 	if( v <= 0.0 )
+1774: 		return vec2( 0., 0. );
+1775: 	if( v >= 1.0 )
+1776: 		return vec2( 1., 1. );
+1777: 	float vuf;
+1778: 	float gf = modf( v * 256., vuf );
+1779: 	return vec2( vuf * Inv255, gf );
+1780: }
+1781: float unpackRGBAToDepth( const in vec4 v ) {
+1782: 	return dot( v, UnpackFactors4 );
+1783: }
+1784: float unpackRGBToDepth( const in vec3 v ) {
+1785: 	return dot( v, UnpackFactors3 );
+1786: }
+1787: float unpackRGToDepth( const in vec2 v ) {
+1788: 	return v.r * UnpackFactors2.r + v.g * UnpackFactors2.g;
+1789: }
+1790: vec4 pack2HalfToRGBA( const in vec2 v ) {
+1791: 	vec4 r = vec4( v.x, fract( v.x * 255.0 ), v.y, fract( v.y * 255.0 ) );
+1792: 	return vec4( r.x - r.y / 255.0, r.y, r.z - r.w / 255.0, r.w );
+1793: }
+1794: vec2 unpackRGBATo2Half( const in vec4 v ) {
+1795: 	return vec2( v.x + ( v.y / 255.0 ), v.z + ( v.w / 255.0 ) );
+1796: }
+[Slice lines 4218..4283 of 4283 readable lines]
+4156: `),g=[`#define SHADER_TYPE `+n.shaderType,`#define SHADER_NAME `+n.shaderName,p].filter(uc).join(`
+4157: `),g.length>0&&(g+=`
+4159: `].filter(uc).join(`
+4161: `].filter(uc).join(`
+4162: `)),o=mc(o),o=dc(o,n),o=fc(o,n),s=mc(s),s=dc(s,n),s=fc(s,n),o=_c(o),s=_c(s),n.isRawShaderMaterial!==!0&&(_=`#version 300 es
+4163: `,h=[f,`#define attribute in`,`#define varying out`,`#define texture2D texture`].join(`
+4164: `)+`
+4165: `+h,g=[`#define varying in`,n.glslVersion===`300 es`?``:`layout(location = 0) out highp vec4 pc_fragColor;`,n.glslVersion===`300 es`?``:`#define gl_FragColor pc_fragColor`,`#define gl_FragDepthEXT gl_FragDepth`,`#define texture2D texture`,`#define textureCube texture`,`#define texture2DProj textureProj`,`#define texture2DLodEXT textureLod`,`#define texture2DProjLodEXT textureProjLod`,`#define textureCubeLodEXT textureLod`,`#define texture2DGradEXT textureGrad`,`#define texture2DProjGradEXT textureProjGrad`,`#define textureCubeGradEXT textureGrad`].join(`
+4166: `)+`
+4167: `+g);let v=_+h+o,y=_+g+s,b=Ys(i,i.VERTEX_SHADER,v),x=Ys(i,i.FRAGMENT_SHADER,y);i.attachShader(m,b),i.attachShader(m,x),n.index0AttributeName===void 0?n.hasPositionAttribute===!0&&i.bindAttribLocation(m,0,`position`):i.bindAttribLocation(m,0,n.index0AttributeName),i.linkProgram(m);function S(t){if(e.debug.checkShaderErrors){let n=i.getProgramInfoLog(m)||``,r=i.getShaderInfoLog(b)||``,a=i.getShaderInfoLog(x)||``,o=n.trim(),s=r.trim(),c=a.trim(),l=!0,u=!0;if(i.getProgramParameter(m,i.LINK_STATUS)===!1){if(l=!1,typeof e.debug.onShaderError==`function`)e.debug.onShaderError(i,m,b,x);else{let e=tc(i,b,`vertex`),n=tc(i,x,`fragment`);tt(`WebGLProgram: Shader Error `+i.getError()+` - VALIDATE_STATUS `+i.getProgramParameter(m,i.VALIDATE_STATUS)+`
+4168: 
+4169: Material Name: `+t.name+`
+4170: Material Type: `+t.type+`
+4171: 
+4172: Program Info Log: `+o+`
+4173: `+e+`
+4175: 	gl_Positio
+... [digest truncated at 8.2 KB]

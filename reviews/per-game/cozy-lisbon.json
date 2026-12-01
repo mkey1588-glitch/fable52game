@@ -1,0 +1,53 @@
+{
+  "slug": "cozy-lisbon",
+  "title": "Cozy Lisbon",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL2",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "以 WebGL2 墨线多渲染目标与四套现场生成式电台重现全城里斯本的标杆级治愈飞行杰作。",
+  "codeReview": {
+    "architecture": "项目共 12 个文件（`index.html` 6.5 KB、`assets/index-BYpiA--F.js` 807.8 KB / 5,076 行、样式 `index-Do1JnShh.css` 26.8 KB 及本土风格字体 `Caprasimo`、`Shantell Sans`）。核心渲染管线 `Iu` 基于 WebGL 2 多渲染目标（MRT `gbuf`：同时输出颜色 `tColor` 与法线/深度 `tGeo`）实现屏幕空间钢笔墨线描边（`inkU`）、双通道 Bloom（`bloomA`/`bloomB`）、2048px 阴影贴图（`shadowRT`）与穿云淡出效果（`uFade`）；地理系统涵盖两万八千余栋红瓦屋顶、松树与 45+ 真实地标；音频子系统 `oh`/`ah`/`th` 纯手工通过 Web Audio API 合成发动机、风声、擦水声、海鸥、教堂钟声与 4 套风格迥异的里斯本电台。",
+    "strengths": [
+      "令人惊叹的艺术着色与生成式音频工程：仅靠代码绘制出带红围巾物理飘带的双翼机（`Mm`）与完整里斯本海岸线（25 de Abril 大桥、基督像、贝伦塔、热罗尼莫斯修道院、辛特拉佩纳宫与罗卡角），其中 `Fado da Graça` 电台更用 Karplus-Strong 拨弦算法实时合成葡萄牙吉他声。",
+      "充满浪漫巧思的玩法细节与自适应调优：经过地标时直接用 `canvas.toDataURL` 拍下真实机视角照片收入明信片相册（`Zm`），内置 75 个葡式蛋挞收集、11 个隐藏彩蛋（`lh`，如穿桥洞、绕基督像飞三圈、键入 `nata` 点亮全城蛋挞）及跑道自主降落起飞（`Rm`）；主循环 `Dg()` 配备基于帧耗时的动态分辨率缩放器（`Fh` 最低可调至 0.58）及 WebGL 上下文丢失恢复机制。"
+    ],
+    "issues": [
+      "图形管线像素填充压力较高：WebGL 2 MRT 双通道渲染 + 屏幕空间描边 + 2048px 阴影 + Bloom 在集成显卡或无头软件光栅化模式下负荷较重，即便触发自适应降采样仍可能掉至 30 FPS 以下。",
+      "部分细节仍有打磨空间：`01_initial.png` 中加载遮罩与葡式蓝白瓷砖底纹叠加导致标题页文字偏淡；核心业务逻辑全部打包在单一 807 KB JS 文件中（另有少量 `innerHTML` 模板拼接），未单独拆分地理数据与音频引擎。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头 Chrome（受软渲染限制）实测运行于 27 FPS，状态为 `playable`，`nonBlankPct` 100%，`pixelDiffPct` 高达 73.31%，全程 0 控制台错误、0 Page Error、0 个 404，自适应分辨率与飞行循环运行稳健。",
+    "visualAndHud": "截图 `01_initial.png` 展示半透明葡式 Azulejo 花砖加载幕布正在向 3D 城市淡出，可见“Cozy Lisbon / Chocks away”进度条与左下角“Take off”入口（过渡期半透明文字略偏淡）；`02_active.png` 画面极具艺术感染力：明黄色双翼机在手绘钢笔墨线与暖金日光下掠过特茹河水面，左侧是绵延错落的红瓦坡屋顶，前方横跨宏伟的红色 25 de Abril 大桥，右下角有集装箱货轮驶过；顶部中央极简罗盘实时标示最近蛋挞与明信片方向，左上角 `0/75` 蛋挞与 `0/45` 明信片计数牌、右上角昼夜/电台/静音/暂停四枚圆钮清晰明了、毫无冗余遮挡。",
+    "gameplayAndFeel": "无计时器、无坠毁惩罚的“零压力飞行”定位极其精准，拉升、俯冲、氮气加速、机场跑道轻触降落以及边听 Fado/Bossa Nova 电台边收集地标明信片的体验浑然一体，配合多处惊喜彩蛋，充分体现了 AI 创意编程的上限。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化加载过渡幕布与标题按钮的对比度（在瓷砖花纹与“Take off”文字下方增加更实的纸质底卡或描边），避免淡入过程中文字不易辨认。",
+      "在 `Auto` 画质下允许更积极地降级阴影分辨率（如从 2048 降至 1024）或关闭高耗时 Bloom 通道，将低端核显/软件渲染设备帧率稳定拉升至 45–60 FPS。"
+    ],
+    "midTermP1": [
+      "在暂停界面或相册中增加已解锁隐藏彩蛋线索提示与快速传送至已发现机场/地标的功能，降低全图鉴收集的赶路重复感。",
+      "加入可切换的机翼第一人称/机头视角与一键导出高清明信片合集图功能。"
+    ],
+    "longTermP2": [
+      "将 `index-BYpiA--F.js` 中的地理地标数据、WebGL2 MRT 描边管线与 Web Audio 合成电台拆分为独立可复用开源包。",
+      "沿用同一手绘墨线与生成式电台架构拓展系列城市 DLC（如“Cozy Kyoto”或“Cozy Porto”）。"
+    ]
+  }
+}

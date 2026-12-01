@@ -1,0 +1,53 @@
+{
+  "slug": "pine-hollow-a-living-ski-hill",
+  "title": "Pine Hollow — a living ski hill",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 8.5,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "以单文件构建出鲜活生态、自动导演分镜与移轴微缩光影的 3D 滑雪场标杆之作，细节与灵魂感拉满。",
+  "codeReview": {
+    "architecture": "采用单文件 `index.html`（14,042,993 字节，3,168 行）封装，除第 48 行内联 Three.js 引擎与第 2845 行 13.1 MB 编码音频包 `window.__snd` 外，业务源码完全可读且通过 IIFE 清晰划分为配置（`a00_config.js`）、地形与实体生态（`World`、`ChairLift`、`Carpet`、`Snowcat`、`SnowmanProject`）、智能导演与脚本短片（`SH.Director`、`SH.Hook`）、实例化渲染（`r10_core.js`）、空间音效（`r14_audio.js`）、移轴泛光后处理（`r14_post.js`）及主循环（`r15_main.js`）。仿真层严格解耦 DOM 与 Three.js，使用固定步长 `DT = 1/60`（单帧最多步进 5 次）与插值绘制，并内置约 210 万像素渲染上限与 `webglcontextlost` 保护。",
+    "strengths": [
+      "极具生命力的多角色 AI 生态：`SH.CONFIG` 调度 104 名雪友、巡逻队、压雪车、滑雪学校及 7 位具名常客（Bea、Old Tom、Rosa、Nils、Gus、June、Pip），完整模拟排队上缆车、分组乘梯、摔倒救援、热可可亭消费与堆雪人过程。",
+      "罕见的电影级自动导演系统：`SH.Director` 通过加权候选事件池追踪高光时刻，支持大跳台缓存录制与慢动作回放（`replay`）、`witnesses()` 缆车目击者反应切镜，并在用户拖拽/滚轮接管镜头 7 秒无操作后平滑收回控制权。"
+    ],
+    "issues": [
+      "单文件内联全部音频导致体积高达 13.7 MB，且首个渲染帧因着色器编译、实例化批次初始化与后处理管线建置在实测初始画面呈现 `1 fps`。",
+      "未实现 `visibilitychange` 后台暂停（`hasVisibilityPause: false`），切换标签页后仍持续运行仿真与渲染；`tags()` 随角色状态切换直接重写 `el.innerHTML`；抓取清单记录 39 处外部/备用路径引用返回非 200（所幸运行时由内联 `__snd` 兜底而无报错）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地 Chrome 实测状态为 `playable`，稳定运行帧率达 56 FPS（`02_active.png` HUD 实时显示 `43 fps`），像素变化率 `pixelDiffPct` 为 53.17%，`nonBlankPct` 100%，`consoleErrors`、`pageErrors` 与 `local404s` 全部为 0。首帧截图记录到 `1 fps` 的冷启动瞬时卡顿，随后迅速恢复流畅。",
+    "visualAndHud": "观察 `01_initial.png` 与 `02_active.png`：移轴景深（`FS_FINAL`）让远近前景停车场车辆与山顶针叶林呈现迷人的微缩模型柔焦，中心雪道上木屋露台、红色起点拱门、造雪机喷雾、压雪车红色车身与数十个动态滑雪小人清晰生动；雪面还保留真实滑行雪痕（`fx.tracks.tex`）。HUD 仅保留左上角磨砂胶囊标题 `Pine Hollow a living ski hill`、右上角 `fps` 指示器与右下角 `Click anywhere for sound` / `Sound on` 提示，不遮挡视野且支持 `F` 隐藏帧率、`D` 切换导演。",
+    "gameplayAndFeel": "属于“观察者生态 + 微缩摄影沙盒”体验：打开即可享受自动导演带领观众穿梭于全山缆车、U 型跳台慢放回放与昼夜交替（420 秒全天周期，支持 `?tod=night` 与 `?record=hook` 30 秒电影模式）；用户也可随时用鼠标拖拽平移、滚轮缩放（8m–190m 视高）并用键盘切换声音与导演，节奏松弛治愈且信息密度极高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "为 `r15_main.js` 增加 `document.visibilitychange` 监听，在页面切至后台时暂停 `requestAnimationFrame` 与音频调度并重置 `last` 时间戳，避免回切时无效步进或耗电。",
+      "在 `r15_main.js` 的 `tags()` 中改用 `textContent` 更新已创建的 `<b>` 和 `<span>` 子节点，消除 `innerHTML` 字符串拼接；并增加首帧平滑淡入遮罩以掩盖 `1 fps` 的着色器首帧预热期。"
+    ],
+    "midTermP1": [
+      "将 13.1 MB 内联音频拆分为按需加载的压缩 Opus/WebM 资源或提供静音轻量首包，显著缩短冷启动下载与解码延迟。",
+      "开放界面内“常客追踪花名册”与“时段快切面板”（拂晓/正午/黄金时刻/夜场灯光雪道），让无需记忆 URL 参数 `?tod=` 的普通用户也能一键切换氛围与视角。"
+    ],
+    "longTermP2": [
+      "在保持自动生态魅力的前提下，增加轻量经营或交互玩法模式（如手动驾驶压雪车整修雪道、调度造雪机覆盖薄雪区、自定义布置跳台与旗门）。",
+      "引入 WebGPU 或 InstancedMesh 材质合并进一步降低 DrawCall，并支持自定义镜头路径录制与 WebM 短片一键导出。"
+    ]
+  }
+}

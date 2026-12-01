@@ -1,0 +1,55 @@
+{
+  "slug": "solar-a-tiny-solar-system-you-can-fly",
+  "title": "Solar: a tiny solar system you can fly around",
+  "categories": [
+    "racing",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Next.js",
+    "Turbopack",
+    "React",
+    "Rapier Physics",
+    "SVG"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.5,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅镜像 Patch.gg 播放器外壳，太阳系飞行框架被 CSP 策略阻断。",
+  "codeReview": {
+    "architecture": "本地镜像包含 434 个文件（约 29.36 MB，isMinified 为 true），但实质仅为 Patch.gg 平台基于 Next.js 与 Turbopack 构建的 GamePlayer 宿主壳层（index.html 41.1 KB 及 _next/static/chunks/ 下平台通用脚本，如含 Sentry 浏览器错误封装的 236rfnmpw1hju.js）。index.html 通过 <iframe src=\"https://01a1e96a546e70b180bb3c8ba66e3fb9-production.patchusercontent.com/\"> 嵌入游戏本体，真正的轨道引力物理与程序化星球 SVG 绘制代码未进入本地镜像。",
+    "strengths": [
+      "Patch.gg 壳层具备较完整的工程基础保护：静态指标检出 DPR 钳制（hasDprClamp）、窗口缩放响应（hasResizeHandler）、页面可见性暂停（hasVisibilityPause）与 34 处 dispose 清理。",
+      "全屏切换、静音开关与移动端触控适配接口在宿主层均有预留。"
+    ],
+    "issues": [
+      "外部内容域 01a1e96a546e70b180bb3c8ba66e3fb9-production.patchusercontent.com 未镜像本地，且携带 frame-ancestors https://patch.gg 响应头，导致本地 127.0.0.1 环境下 iframe 彻底拒连。",
+      "镜像抓取出现 static/chunks/static/chunks/... 嵌套目录循环冗余，且静态检测未发现 Web Audio API、deltaTime 钳制或固定物理步长逻辑（hasAudioApi/hasDeltaClamp/hasFixedTimestep 均为 false）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩遥测记为 playable_with_warnings（63 FPS、pixelDiffPct 92.74%、0 local404s），但控制台明确报出 CSP 拦截错误：Framing 'https://01a1e96a546e70b180bb3c8ba66e3fb9-production.patchusercontent.com/' violates 'frame-ancestors https://patch.gg'，游戏主体未能启动。",
+    "visualAndHud": "查看 01_initial.png 与 02_active.png，顶部仅为黑色 Patch.gg 播放器导航栏（显示「solar v1.0.0」、「sign in」与「fullscreen」按钮）；下方主视口全灰并居中显示断连图标，02_active.png 进一步显示「...patchusercontent.com refused to connect.」，无任何太阳系场景或飞行 HUD 呈现。",
+    "gameplayAndFeel": "由于内嵌的太阳系飞船游戏未在本地加载，受《星际拓荒》启发的真实轨道引力与星球间连续飞行手感目前均无法在本地镜像中实测验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "递归镜像 patchusercontent.com 指向的游戏静态包并重写 iframe src 为本地相对路径，解除对 patch.gg 域名的 CSP frame-ancestors 绑定。",
+      "清理本地镜像目录中循环嵌套的 static/chunks/static/chunks/ 冗余文件，瘦身打包体积。"
+    ],
+    "midTermP1": [
+      "在太阳系游戏本体中补充固定物理步长（fixed timestep）与 deltaTime 钳制，保障 Rapier 引力轨道计算在不同刷新率下保持稳定。",
+      "补充基于 Web Audio API 的推进器喷射、引力捕获与星球大气呼啸音效。"
+    ],
+    "longTermP2": [
+      "结合项目开源属性，在仓库根目录提供独立 Vite/Next 静态导出脚本与离线试玩说明，减少对第三方沙箱平台的强耦合。",
+      "扩展轨道测绘仪、燃料管理与多星系导航目标，强化太空探索闭环。"
+    ]
+  }
+}

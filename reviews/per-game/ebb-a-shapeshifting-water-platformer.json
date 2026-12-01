@@ -1,0 +1,56 @@
+{
+  "slug": "ebb-a-shapeshifting-water-platformer",
+  "title": "EBB — a shapeshifting water platformer",
+  "categories": [
+    "puzzle",
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "React",
+    "Vite",
+    "Three.js",
+    "Rapier Physics",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "仅镜像 Tesana 平台外壳且分包 404，水滴游戏本体未包含在内。",
+  "codeReview": {
+    "architecture": "本地目录虽包含 476 个非混淆源码文件（约 16.99 MB，isMinified 为 false，manifest 标记为 partial_assets），但抽样阅读 index.html、assets/GameFrame-C6iLFYPI.js、assets/ebb-BYNPPPVs.js 与 assets/CaseStudyEbbPage-2Ouc6edM.js 后确认，其本质是 Tesana 平台前端门户（Vite + React）与多语言/案例展示资源。GameFrame-C6iLFYPI.js 显示游戏本体实际上托管于 https://play.tesana.ai/.../<build>/index.html 的独立 iframe 中并通过 postMessage（tesana-bootstrap 等协议）初始化，而 assets/ebb-BYNPPPVs.js 仅是介绍四张地图（The Sunken Conservatory、The Boiler Works、The High Aqueduct、The Moonlit Cistern）与 190 KB 首包数据的案例文案模块，本地并未镜像 EBB 的 Three.js + Rapier 游戏逻辑。",
+    "strengths": [
+      "Tesana 宿主代码未混淆，且在 GameFrame-C6iLFYPI.js 中设计了完善的离线回退消息（{offline: true} 的 tesana-bootstrap）、递归 Mixpanel 无害代理桩与 OAuth Token 地址栏擦除逻辑。",
+      "本地留存了完整的游戏元数据与开发历程记录（260 次提示词、110 个版本），且前端架构支持 i18n、DPR 钳制与失焦暂停。"
+    ],
+    "issues": [
+      "实际承载水滴变形（融化/结冰/蒸汽）物理平台解谜的 play.tesana.ai 构建包未被镜像，仅靠平台门户壳层无法启动游戏。",
+      "本地 SPA 缺少 LoginPage-ARgnFfnd.js、vendor-react-GL73W6L2.js、exploreHandoff-j_bIKRCa.js、vendor-motion-CjbqQfbe.js 等 15 个 Vite 分包文件（全部 404），且在 /games/ebb-a-shapeshifting-water-platformer/ 子路径下触发路由未匹配。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩遥测记录为 playable_with_warnings（63 FPS），但 pixelDiffPct 为 0%，local404s 多达 30 条（15 个关键 JS 模块均返回 404 并 ERR_ABORTED），Console 报错资源加载失败，应用未能渲染任何可交互视图。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两张截图完全一致，均为空白纯白画面，仅左上角显示黑色小字「Not found」，既无 Tesana 播放器界面，也无水滴角色或关卡场景。",
+    "gameplayAndFeel": "由于 EBB 190 KB 独立游戏包未随门户页面一并镜像，且本地 SPA 路由直接落入 Not found，三态变形（水滴/水洼/冰块/水汽）物理手感与四张关卡设计均无法实测。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接抓取 play.tesana.ai 下的 190 KB 独立游戏构建产物（index.html 及其依赖）作为本地入口，并向其注入离线版 tesana-bootstrap（offline: true）桥接桩。",
+      "若保留 Tesana 门户壳层，需补齐缺失的 vendor-react-GL73W6L2.js 等 15 个 Vite chunk 并为路由配置正确的相对基址（base path）。"
+    ],
+    "midTermP1": [
+      "在独立游戏包本地跑通后，重点核验 Three.js 与 Rapier 物理循环是否启用 fixed timestep 与 deltaTime 钳制（当前壳层检测为 false）。",
+      "完善离线存档映射，使通关进度与露珠收集记录通过 localStorage 在本地持久化。"
+    ],
+    "longTermP2": [
+      "将 4 张关卡（Sunken Conservatory 至 Moonlit Cistern）的物理参数与状态切换手感模块化整理，支持玩家自定义关卡或速通计时回放。",
+      "清理镜像包内无关的 Tesana 平台营销视频、多语言文件及全站商店脚本（当前占用近 17 MB），恢复 190 KB 轻量本质。"
+    ]
+  }
+}

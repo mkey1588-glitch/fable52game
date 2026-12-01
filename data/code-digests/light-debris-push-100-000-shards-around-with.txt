@@ -1,0 +1,115 @@
+=== CODE DIGEST: light-debris-push-100-000-shards-around-with ===
+Files: 1 | Total Bytes: 109935 (107.4 KB) | Lines: 1363 | Minified: false
+Engines: Three.js (0.187.0), WebGPU
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (107.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+20: const CSS = `
+37: const arcPath = (r, a0, a1) => {                            // 角度（度・時計回り・上が0）で円弧
+38:   const p = (a) => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r];
+42: const DEFS = `<defs>
+47: const tail = (r, len, w, col) => [...Array(14)].map((_, i) => {
+51: const progRing = (col, w) => '';   // 回した分の線は描かない（ガイドは軌道を見せるだけ。2026-11-21 近藤さん）
+52: const progRingOld = (col, w) => `<circle class="prog" r="88" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" tran
+53: const CURSOR = `<path d="M0 0 L0 13.5 L3.4 10.4 L5.9 16 L8.2 15 L5.7 9.5 L10.3 9.3 Z" fill="rgba(250,248,255,.95)" stroke="rgba(10,8,16,
+55: const VARIANTS = {
+79: function createGuide(root = document.body) {
+84:   const g = {
+112: const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+116: const DEFAULTS = {
+124: const LOOKS = {
+142: const SOLO = LOOKS[window.__SOLO || q.get('solo')] ? (window.__SOLO || q.get('solo')) : null;
+144: const START_KEY = SOLO || (LOOKS[q.get('look')] ? q.get('look') : (LOOKS[store.get('hikari-hahen-look')] ? store.get('hikari-hahen-look
+145: const LOOK_KEYS = Object.keys(LOOKS);
+146: const otherKey = (k) => LOOK_KEYS[(LOOK_KEYS.indexOf(k) + 1) % LOOK_KEYS.length];
+151: function drawLookBtn() {
+161: const SOFT = q.get('soft') !== '0';                    // チカチカ対策（?soft=0 で外して比べられる）
+162: const P = { ...DEFAULTS, ...(store.get('hikari-hahen-params') || {}), ...LOOKS[START_KEY].p };
+164: const QUALITY = q.get('q') || store.get('hikari-hahen-q') || 'auto';   // high / mid / low / auto
+167: function showUnsupported(detail) {
+191: const AUTOQ = QUALITY === 'auto' ? store.get('hikari-hahen-autoq') : null;
+194: const Q = {
+221: const FLOOR = -4.6;                                     // 床の高さ
+222: const BOX_CY = 1.0;                                     // 境界の中心の高さ（下の端が床）
+228: const HOME_CY = 1.7, HOME_HY = 4.0;
+240: const STEPS = Q.raySteps;
+242: const SHADOW_EVERY = +(q.get('shev') ?? 2);
+249: const ENV_TEX = (() => {
+252:   const strip = (w, h, x, y, z, c, k) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+264: function buildWorld(LOOK_KEY) {
+265: const LOOK = LOOKS[LOOK_KEY];
+268: const P = { ...PG, ...LOOK.p };                          // この見た目の値（光の色・明るさ・金属や色の割合・オレンジの割合）
+286: const L = (lo, hi) => LV === 2 ? hi : lo;
+287: const LOD_SIZE = ({ high: 0.15, mid: 0.25, low: 9 })[quality];                                  // これより大きい破片は細かい形で描く
+288: const TINY_SIZE = ({ high: 0.035, mid: 0.06, low: 0.07 })[quality];                                // これより小さい破片は単純な形で描く（画面で数ピクセル）
+289: function rockGeometry(detail, seed, flat = true) {
+296:   const h = (x) => { const s = Math.sin(x * 127.1 + seed * 311.7) * 43758.5453; return s - Math.floor(s); };
+313: function spikyGeometry(seed) {                          // トゲトゲ（頂点ごとに長さを大きく変える）
+316:   const h = (x) => { const s = Math.sin(x * 127.1 + seed * 311.7) * 43758.5453; return s - Math.floor(s); };
+325: function twistedBar() {                                  // ねじれた棒
+335: const rbox = (w, h, d) => (LV === 0 || (LV === 1 && quality !== 'high')) ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h
+336: const bar = (w, h, d, x, y, z) => rbox(w, h, d).translate(x, y, z);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1311 readable lines]
+--- [index.html <script #1>] (9 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+4:   "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+5:   "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+6:   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+7:   "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.js"
+8: } }
+9: 
+--- [index.html <script #2>] (1300 lines, skipped 0 minified lines) ---
+1: 
+2: import * as THREE from 'three/webgpu';
+3: import { Fn, instancedArray, instanceIndex, uniform, vec2, vec3, vec4, float, hash, normalize, length, dot,
+4:          exp, pow, abs, sign, sin, time, positionLocal, rotate, pass, uv, Loop, select, mix, smoothstep,
+5:          perspectiveDepthToViewZ, screenSize, color, If, mx_fractal_noise_float, positionWorld,
+6:          normalLocal, positionGeometry, mx_noise_float, texture3D, mrt, output, normalView, packNormalToRGB, unpackRGBToNormal, sample, screenUV, wgslFn, convertToTexture } from 'three/tsl';
+7: import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+8: import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
+9: import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+10: import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+11: import { ssao } from 'three/addons/tsl/display/SSAONode.js';
+12: import GUI from 'lil-gui';
+13: // ---- 回し方のガイド（site/guide.js と同じ中身。公開ページでは別ファイルを読めないことがあったので、ここに直接書く）
+14: // 「カーソルを回すと切り替わる」ガイド（画面の真ん中に重ねる。光の邪魔をしないよう細い線と小さな文字だけ）
+15: // createGuide() → { setVariant(n), show(), hide(), setProgress(p 0〜1) }
+16: // 1 軌道：点線の円を、尾を引く光がぐるぐる回る
+17: // 2 目盛り：計器の目盛りの輪。回すと目盛りがオレンジに埋まっていく
+18: // 3 光の粒：輪の上の光の粒に、明るさの波が回る（サークルの粒と同じ色）
+19: // 4 手本：カーソルの形が円を描いて、回し方を見せる
+20: const CSS = `
+21: .pg { position:fixed; left:50%; top:50%; width:min(29vh, 52vw); aspect-ratio:1; transform:translate(-50%,-50%) scale(.94);
+22:       pointer-events:none; z-index:4; opacity:0; filter:blur(6px); transition:opacity 1.4s ease, transform 1.6s cubic-bezier(.2,.7,.2,1), filter 1.4s ease; }
+23: .pg.on { opacity:1; transform:translate(-50%,-50%) scale(1); filter:blur(0); }
+24: .pg.out { transition:opacity .45s ease, transform .6s ease, filter .45s ease; }
+25: .pg svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+26: .pg .cap { position:absolute; left:50%; top:calc(100% + 18px); transform:translateX(-50%); white-space:nowrap; text-align:center;
+27:            font:500 13px/1.6 system-ui,"Noto Sans JP",sans-serif; letter-spacing:.28em; color:rgba(245,242,250,.82); text-shadow:0 0 12px rgba(0,0,0,.6); }
+28: .pg .cap small { display:block; font:500 9.5px/1.6 ui-monospace,Consolas,monospace; letter-spacing:.32em; color:rgba(245,242,250,.45); margin-top:2px; }
+29: .pg .spin { transform-origin:0 0; animation:pg-spin var(--dur,3.2s) linear infinite; }
+30: .pg .spin.ease { animation-timing-function:cubic-bezier(.45,.05,.55,.95); }
+31: @keyframes pg-spin { to { transform:rotate(360deg); } }
+32: .pg .dot3 { animation:pg-pulse 2.4s ease-in-out infinite; }
+33: @keyframes pg-pulse { 0%,100% { opacity:.16; } 12% { opacity:.95; } 40% { opacity:.16; } }
+34: @media (prefers-reduced-motion: reduce) { .pg .spin, .pg .dot3 { animation:none; } }
+35: `;
+36: const C = 2 * Math.PI * 88;                               // 輪の長さ（半径88）
+37: const arcPath = (r, a0, a1) => {                            // 角度（度・時計回り・上が0）で円弧
+38:   const p = (a) => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r];
+39:   const [x0, y0] = p(a0), [x1, y1] = p(a1);
+40:   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+41: };
+42: const DEFS = `<defs>
+43:   <filter id="pgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+44:   <filter id="pgSoft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.6"/></filter>
+45: </defs>`;
+46: // 尾を引く光（短い円弧を細かく分けて、後ろほど薄く・細く）
+47: const tail = (r, len, w, col) => [...Array(14)].map((_, i) => {
+48:   const a0 = -len + i *
+... [digest truncated at 8.2 KB]

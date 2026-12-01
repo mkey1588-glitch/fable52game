@@ -1,0 +1,49 @@
+{
+  "slug": "orca-jelly",
+  "title": "Orca Jelly",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.0,
+    "polishFeel": 3.0,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "托管于 claude.ai 受反爬与 SPA 鉴权门控阻断，本地无有效源码可审且实测显示 Claude 404 页面。",
+  "codeReview": {
+    "architecture": "原作品链接为 claude.ai/artifact/2PBXuQAnWDS2NpiPXHNLfL，因受到 Cloudflare 挑战与 Claude Artifact SPA 沙盒鉴权帧限制，本地镜像未获取到真实渲染与软体物理源码（静态分析 fileCount=0、totalBytes=0、engines 为空）。",
+    "strengths": [
+      "主题聚焦软体果冻虎鲸材质研究，在社区获得 204 次 X 点赞，材质与对比实验定位清晰",
+      "本地检测管线完整捕获了平台鉴权阻断与缺失接口路径，状态标注准确"
+    ],
+    "issues": [
+      "作品深度绑定 claude.ai 沙盒容器且缺少外部源码仓库（sourceRepoUrl 为 null），离线镜像后核心业务逻辑完全缺失",
+      "本地运行时请求 /api/frame/...、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 均返回 404 或 ERR_ABORTED"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 blocked_antibot：fps 为 0，isBlank 为 true，pixelDiffPct 为 2.39%。存在控制台 404 报错与 6 条本地资源加载失败记录，无法进入软体材质演示画面。",
+    "visualAndHud": "实测截图 01_initial.png 仅呈现白底居中的 Claude 徽标与「Page not found」404 界面（含「Go back home」按钮），未渲染出任何虎鲸模型、果冻着色器或交互控件。",
+    "gameplayAndFeel": "因前端框架受门控阻断而未加载场景，软体弹性形变、次表面散射材质效果及交互旋转/戳刺手感均无法在本地验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将软体果冻虎鲸的 Three.js/WebGL 源码从 Claude Artifact 迁移至 GitHub Pages 或独立静态站发布，解除外部鉴权与反爬门控",
+      "自包含所有着色器与材质贴图逻辑，避免依赖平台级 /api/frame 运行时注入"
+    ],
+    "midTermP1": [
+      "在可运行版本中增加鼠标拖拽/戳击软体网格的物理反馈以及折射率、果冻透光度、环境光照预设切换面板",
+      "加入与对比版本（Opus）的同屏分屏或一键切换对比模式，提升材质研究展示价值"
+    ],
+    "longTermP2": [
+      "探索将软体形变与体渲染升级至 WebGPU/TSL 实现更细腻的次表面散射与实时自阴影效果"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "slug": "ink-flight",
+  "title": "Ink Flight",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "WebGPU",
+    "Canvas 2D",
+    "Web Audio API",
+    "SvelteKit"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 3.0,
+    "codeQuality": 4.0,
+    "overall": 3.5
+  },
+  "oneLineVerdict": "仅镜像 Wavedash 平台外壳且分片 404，画面卡死在 0% 加载界面。",
+  "codeReview": {
+    "architecture": "当前本地镜像（静态统计 427 个文件 / 6.15 MB、3,607 行，已压缩；清单记录挽救 238 个文件）并非独立游戏工程，而是 Wavedash 门户的 SvelteKit 站点壳：`index.html`（103.6 KB）通过 `__sveltekit_7hoe2n` 动态导入 `/_wvd/immutable/entry/start.B5QVtd9B.js`、`app.DdJSW6f5.js` 与游戏详情页节点 `nodes/89.DzV8xG_7.js`（19 KB），并附带浏览器 GPU 高性能设置引导片段与 `achievement-unlock-soft.wav` 等平台资源。元数据记录其开源仓库位于 `github.com/StarKnightt/ink-flight`，但本地未拉取源码构建。",
+    "strengths": [
+      "平台级元信息与外设支持较完整：保留了 `Web Audio API` 静音开关、`localStorage`、`visibilityPause` 与触控支持，并在页面层提供了详细的浏览器 GPU 硬件加速排查指引。",
+      "作品本身具有公开 GitHub 源码仓库（`StarKnightt/ink-flight`），后续具备脱离第三方门户独立重建的可行性。"
+    ],
+    "issues": [
+      "核心运行时未能脱壳运行：动态模块 `start.B5QVtd9B.js` 加载失败，且 `/_wvd/immutable/entry/payload.CTSFDgMl.js` 与 `/_wvd/immutable/chunks/_pTwTsog.js` 返回 404，导致 SvelteKit 客户端水合与游戏启动流程中断。",
+      "静态工程指标偏弱：镜像代码范围内检测到 `disposeCount` 为 0，且缺少 `dtClamp`、`fixedStep`、`dprClamp` 与 `resize` 监听器，存在渲染状态管理与高分屏性能隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测标记为 `playable_with_warnings`（63 FPS、`nonBlankPct` 42.86%、`pixelDiffPct` 58.81%），但存在严重的运行时异常：`pageErrors` 捕获动态模块拉取失败（`start.B5QVtd9B.js`），`local404s` 出现 `payload.CTSFDgMl.js` 与 `_pTwTsog.js` 缺失。",
+    "visualAndHud": "实测截图 `01_initial.png` 清晰显示页面停留在 Wavedash 外壳（左侧 `Search / Home / Developer / More` 导航，顶部 `Home > Ink Flight` 面包屑），中央黑色游戏画框卡在“Starting Ink Flight... 0%”进度条；`02_active.png` 仅是页面向下滚动露出下方的 `Overview` 简介（`prasenx`、水彩速写本描述、`Flight / Relaxing / Atmospheric / Hand-drawn / Exploration` 标签与游戏信息），证明 58.81% 的像素变化仅来自网页滚动而非游戏画面。",
+    "gameplayAndFeel": "由于游戏主画布始终停留在 0% 初始化阶段，核心的折纸飞机滑翔物理、水墨山谷渲染与代码生成式音效均无法在本地实际体验与评估。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接从作者开源仓库 `https://github.com/StarKnightt/ink-flight` 拉取源码本地构建独立静态包，彻底剥离 Wavedash SvelteKit 门户外壳。",
+      "若继续修复现有镜像，需补全缺失的 `/_wvd/immutable/entry/payload.CTSFDgMl.js` 与 `chunks/_pTwTsog.js` 并修复模块路由。"
+    ],
+    "midTermP1": [
+      "为 Three.js + Rapier 飞行核心补充 `dtClamp`、`fixedStep` 物理步进、`dprClamp` 与窗口 `resize` 自适应。",
+      "完善场景切换与退出时的几何体/纹理 `dispose()` 生命周期清理，并实现本地离线成就与成绩持久化。"
+    ],
+    "longTermP2": [
+      "增加 WebGPU 不可用时的 WebGL2 自动回退与显卡性能自检提示，提升不同浏览器环境的首次可玩率。",
+      "扩展程序化水墨速写本生态地标、风场滑翔挑战路线与轻量摄影模式。"
+    ]
+  }
+}

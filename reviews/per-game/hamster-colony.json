@@ -1,0 +1,57 @@
+{
+  "slug": "hamster-colony",
+  "title": "Hamster Colony",
+  "categories": [
+    "explore",
+    "strategy",
+    "simulation"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js (0.160.0)",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "单文件自包含、AI生态闭环完整且UI仪表盘精致的低多边形仓鼠生态箱模拟器。",
+  "codeReview": {
+    "architecture": "整作以单文件 games/hamster-colony/index.html（477.5 KB，4,904 行未混淆源码）交付，优先从 jsDelivr 加载 Three.js 0.160.0，并在末尾第 4873–4878 行内嵌了 Base64+Gzip 压缩的 Three.js 离线兜底包（bundledFallback），确保断网可运行。零外部贴图与模型，全部笼舍、滚轮、水瓶、食盆、木屋与仓鼠均由程序化 octobox 几何体搭建。逻辑层实现了昼夜周期（DAY = 140）、种群上限控制（CAPACITY = 10）、含 6 种性格特质（traits）的效用 AI 决策（choose、startAction、arrive、finish）、CELL = 0.47 网格寻路（pathTo）与排队机制（waterQueueSpot/serveQueue）、localStorage 自动存档（burrow.sunflower.v1）以及标签页隐藏时的离线追赶模拟（advance 最高补算 600 秒）；音频层用 Web Audio API 合成低通噪声环境音与随机仓鼠啁啾（chirp）。",
+    "strengths": [
+      "AI 行为逻辑高度自洽且细节考究：跑轮与滑梯严格互斥单鼠占用，饮水支持先到先得队列等待，社交需要两名闲置同伴在 socialSpot 汇合，且包含出生、成长、衰老与代际更替平衡机制，4 倍速长时间挂机不崩盘。",
+      "现代深色科研观测站（Burrow Observatory）UI 精致专业，通过 CSS Grid 与多档响应式断点（覆盖至 380px）将 3D 观察窗、成员列表、补给进度、4 项 KPI 趋势图卡片与活动日志融合得浑然一体。",
+      "性能优化克制合理：主绘制限制在约 45 FPS 间隔（1000/45），阴影贴图每 160ms 或仅在拖拽视角时按需更新，大幅降低持续挂机功耗。"
+    ],
+    "issues": [
+      "使用 CDN 上的 build/three.min.js 脚本标签触发了 Three.js r160 官方控制台弃用警告（r160 起建议迁移至 ES Modules）。",
+      "静态分析显示 disposeCount 为 0 且缺乏显式的窗口 resize 画布自适应重算逻辑；随着仓鼠不断出生死亡交替，长期挂机若未妥善复用或释放旧网格与材质可能积累少量 WebGL 资源残留。",
+      "全应用逻辑与内嵌 Base64 压缩版 Three.js 耦合在近 5,000 行的单一 HTML 中，且存在 15 处 innerHTML 动态更新界面卡片，后续模块拆解与维护成本较高。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头试玩帧率达 62 FPS，内嵌观察窗 Canvas 尺寸 886x396（搭配 39 枚精致 SVG 图标），非空白像素占比 100%，交互前后像素变化率 diffPct 为 24.22%；零 Console Error、零 Page Error 与 404，仅存 1 条 Three.js r160 脚本引入弃用警告。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png 可见，画面呈现极高的“Steam 精品放置模拟”完成度：暗墨绿观测站背景下，3D 仓鼠箱色调温暖柔和，木屑垫料、向日葵、跑轮木纹、蓝色刻度水瓶与谷物食盆清晰可辨，不同毛色的仓鼠头上会浮现圆角气泡状态图标（爱心、水滴等）。右侧栏实时刷新 6 只居民名称与状态（如 Pip Eating、Clover Wheel running）及 Food/Water 百分比条，底部 4 张统计卡带波形装饰图；02_active.png 触发了暂停与 Director Cam 镜头特写，且粮食与饮水数值真实消耗下降（Food 80%→77%、Water 85%→81%）。",
+    "gameplayAndFeel": "主打“桌搭/后台陪伴型”生态观察体验，支持鼠标拖拽环绕、滚轮缩放、点击任意仓鼠进行第三人称/跟随观察（显示年龄、代数、性格与四维需求）、0.5x–4x 调速、一键补充粮水（Refill）、导演自动运镜（D 键）与全屏剧场模式（F 键）。操控响应流畅，手机端布局适配齐全；美中不足是玩家可主动干预的手段较少，主要局限于观察与补给。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将 Three.js 引入方式从已弃用的 UMD three.min.js 升级为 ES Modules（Import Map 或本地 ESM 打包），彻底消除控制台弃用警告。",
+      "补充 window resize 事件以同步更新透视矩阵与渲染器尺寸，并为仓鼠死亡/新生引入对象池复用或显式 geometry/material dispose()。"
+    ],
+    "midTermP1": [
+      "增加轻量级互动道具与照料行为（如点击投喂葵花籽/草莓零食、清理脏污垫料、更换不同配色跑轮或增加管道玩具），提升主动参与感。",
+      "在居民详情与 Journal 页面增设“家族谱系树”可视化弹窗，清晰展示每一代毛色与性格遗传脉络。"
+    ],
+    "longTermP2": [
+      "引入多笼舍分箱管理与季节/节日主题装饰解锁（如冬日绒窝、万圣南瓜屋），延长长期留存。",
+      "支持 Web Worker 后台低功耗推演及导出/导入殖民地 JSON 快照，方便玩家跨设备迁移或分享自己的百年仓鼠世家。"
+    ]
+  }
+}

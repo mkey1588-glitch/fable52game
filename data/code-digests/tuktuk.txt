@@ -1,0 +1,138 @@
+=== CODE DIGEST: tuktuk ===
+Files: 4 | Total Bytes: 2177901 (2126.9 KB) | Lines: 81409 | Minified: false
+Engines: Three.js (187), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.2KB), game.js (38.9KB), three.core.js (1440.2KB), three.module.js (643.5KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+7: const AUTO = Q.get("auto") === "1";          // الكمبيوتر هو اللي بيسوق (للعرض)
+8: const CAP = Q.get("cap") === "1";            // تصوير كادر كادر بخطوة ثابتة
+9: const SEED = Number(Q.get("seed") || 7);
+15: function mulberry32(a) {
+24: const R = (a, b) => a + rng() * (b - a);
+25: const RI = (a, b) => Math.floor(R(a, b + 1));
+26: const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+29: const LANE = 2.6;
+30: const LANES = [-LANE, 0, LANE];
+31: const ROAD_HALF = 4.8;
+32: const WALK_W = 2.8;
+33: const FACADE_X = ROAD_HALF + WALK_W;         // وش العمارات
+34: const TILE = 6.4;                            // بلاطة الأسفلت
+35: const CHUNK = TILE * 6;                      // 38.4 متر
+36: const NCHUNK = 7;
+48: const HAZE = 0xf4c391;
+52: function canvasTex(w, h, draw, repeat) {
+62: const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o });
+63: const glow = (color, k = 1.6) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: 0.6 });
+64: function box(w, h, d, mat, x = 0, y = 0, z = 0, shadow = true) {
+146: const M = {
+153: const WALLS = ["#d9b98c", "#c9a273", "#e3c9a1", "#b98d68", "#cfa98a", "#a8573c", "#d8c2a6", "#bfa07a"];
+154: const SIGNS = ["كشري الباشا", "عصير قصب", "فول وطعمية", "سوبر ماركت", "صيدلية", "موبايلات", "قهوة بلدي", "حلاق الشباب", "مخبز", "خضار و
+155: const SIGN_BG = ["#b3261e", "#1f6b4a", "#1d4f91", "#7a3b12", "#111111", "#6a1f6e"];
+156: const CLOTH = [0xd9483b, 0x2f6fd0, 0xf2f0e6, 0xf0b429, 0x2f9e6b, 0xe07aa0];
+160: const FLAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+161: const FLAT2 = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
+162: const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
+163: function bake(group, keep = () => false) {
+195: function facadeTex(wM, floors, wall, sign) {
+235: function building(side, z0, wM) {
+273: function palm(x, z) {
+286: function lamp(side, z) {
+295: function bunting(z) {
+299:     const P = (t) => [(-1 + 2 * t) * FACADE_X, y0 - sag * 4 * t * (1 - t), z + skew * (t - 0.5)];
+311: function fruitCart(side, z) {
+323: function makeChunk() {
+347: function wheel(r, x, z, w = 0.24) {
+354: function plate(band) {                          // لوحة مصرية
+366: function microbus() {
+376: function taxi() {
+386: function pickup() {                             // ربع نقل محمّل بطيخ
+397: function coin() {
+403: function speedBump() {                          // المطب
+411: function tuktuk() {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 710 readable lines]
+--- [index.html] (75 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="ar" dir="rtl">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+6: <title>توك توك: وسّع يا باشا</title>
+7: <meta name="description" content="لعبة توك توك تلاتية الأبعاد في شارع مصري. كل حاجة فيها مرسومة بالكود.">
+8: <link rel="preconnect" href="https://fonts.googleapis.com">
+9: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+10: <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&display=swap" rel="stylesheet">
+11: <style>
+12:   :root { --yellow: #ffd21f; --ink: #111; }
+13:   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+14:   html, body { margin: 0; height: 100%; background: #111; overflow: hidden; touch-action: none;
+15:     font-family: "Cairo", Tahoma, "Segoe UI", sans-serif; color: #fff; user-select: none; }
+16:   canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+17:   .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+18:     padding: max(14px, env(safe-area-inset-top)) 14px 0; pointer-events: none; }
+19:   .stat { background: var(--ink); border: 2px solid var(--yellow); border-radius: 12px; padding: 4px 14px 6px;
+20:     min-width: 104px; text-align: center; line-height: 1.15; }
+21:   .stat small { display: block; font-size: 12px; font-weight: 600; color: #cfcfcf; }
+22:   .stat b { font-size: 24px; font-weight: 900; color: var(--yellow); }
+23:   .toast { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 44px; font-weight: 900;
+24:     color: var(--yellow); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; opacity: 0;
+25:     transition: opacity .15s; pointer-events: none; }
+26:   .toast.on { opacity: 1; }
+27:   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+28:     gap: 14px; padding: 24px; text-align: center; background: rgba(17, 17, 17, .62); }
+29:   .screen[hidden] { display: none; }
+30:   .screen h1 { margin: 0; font-size: clamp(56px, 16vw, 110px); font-weight: 900; color: var(--yellow); line-height: 1; }
+31:   .screen h2 { margin: 0; font-size: clamp(22px, 6vw, 34px); font-weight: 900; }
+32:   .screen p { margin: 0; font-size: 16px; font-weight: 600; color: #e6e6e6; max-width: 30ch; }
+33:   .screen .score { font-size: 20px; color: #fff; }
+34:   .screen .score b { color: var(--yellow); font-size: 30px; direction: ltr; display: inline-block; }
+35:   button.go { font: inherit; font-weight: 900; font-size: 24px; color: var(--ink); background: var(--yellow); border: 0;
+36:     border-radius: 14px; padding: 10px 44px 12px; cursor: pointer; }
+37:   button.go:active { background: #e6bc12; }
+38:   .credit { position: fixed; bottom: max(56px, calc(env(safe-area-inset-bottom) + 50px)); left: 0; right: 0; text-align: center;
+39:     font-size: 12px; font-weight: 600; color: #d8d8d8; pointer-events: none; }
+40:   button.mute { position: fixed; bottom: 14px; left: 14px; font: inherit; font-size: 13px; font-weight: 600; color: #fff;
+41:     background: var(--ink); border: 1px solid #555; border-radius: 10px; padding: 4px 12px; cursor: pointer; }
+42:   body.clean .hud, body.clean .toast, body.clean .credit, body.clean button.mute { display: none; }
+43: </style>
+44: </head>
+45: <body>
+46: <canvas id="c"></canvas>
+47: 
+48: <div class="hud">
+49:   <div class="stat"><small>المسافة</small><b id="dist">0 م</b></div>
+50:   <div class="stat"><small>الأجرة</small><b id="fare">0 ج</b></div>
+51: </div>
+52: <div class="toast" id="toast">مطب!</div>
+53: 
+54: <div class="screen" id="menu">
+55:   <h1>توك توك</h1>
+56:   <h2>وسّع يا باشا</h2>
+57:   <p>اسحب يمين وشمال، أو دوس على السهمين. المسافة للزمّارة.</p>
+58:   <button class="go" id="start">ابدأ</button>
+59: </div>
+60: 
+61: <div class="screen" id="over" hidden>
+62:   <h2>خبطت!</h2>
+63:   <div class="score">مشيت <b id="oDist">0</b> متر</div>
+64:   <div class="score">ولمّيت <b id="oFare">0</b> جنيه</div>
+[Slice lines 298..363 of 710 readable lines]
+222:       }
+223:     }
+224:     // المحل
+225:     g.fillStyle = "#1c1a19"; g.fillRect(8, H - FH + 30, W - 16, FH - 30);
+226:     g.fillStyle = "rgba(255,214,140,.5)"; g.fillRect(14, H - FH + 36, W - 28, FH - 42);
+227:     g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 2;
+228:     for (let x = 14; x < W - 14; x += 26) { g.beginPath(); g.moveTo(x, H - FH + 36); g.lineTo(x, H); g.stroke(); }
+229:     g.fillStyle = sign.bg; g.fillRect(4, H - FH + 2, W - 8, 30);
+230:     g.fillStyle = "#fff"; g.font = "bold 22px Tahoma, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+231:     g.fillText(sign.text, W / 2, H - FH + 18, W - 16);
+232:   });
+233: }
+234: 
+235: function building(side, z0, wM) {
+236:   const g = new THREE.Group();
+237:   const floors = RI(3, 9), h = floors * 3.1, d = R(8, 
+... [digest truncated at 8.2 KB]

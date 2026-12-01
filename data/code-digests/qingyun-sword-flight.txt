@@ -1,0 +1,170 @@
+=== CODE DIGEST: qingyun-sword-flight ===
+Files: 1 | Total Bytes: 2301606 (2247.7 KB) | Lines: 4726 | Minified: true
+Engines: Three.js (170), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=30, resize=true, visibilityPause=true, pointerLock=true (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (2247.7KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 4604 readable lines]
+--- [index.html <script #1>] (194 lines, skipped 0 minified lines) ---
+1: {
+2:  "crane": {
+3:   "max": [
+4:    2.4,
+5:    1.98,
+6:    0.248
+7:   ],
+8:   "min": [
+9:    -2.4,
+10:    -1.651,
+11:    -0.208
+12:   ],
+13:   "tris": 724
+14:  },
+15:  "ding": {
+16:   "max": [
+17:    1.177,
+18:    1.0,
+19:    2.3
+20:   ],
+21:   "min": [
+22:    -1.177,
+23:    -1.0,
+24:    -0.033
+25:   ],
+26:   "top": 2.3,
+27:   "tris": 1052
+28:  },
+29:  "dragon": {
+30:   "length": 46.0,
+31:   "max": [
+32:    4.059,
+33:    6.11,
+34:    4.088
+35:   ],
+36:   "min": [
+37:    -4.059,
+38:    -48.8,
+39:    -2.217
+40:   ],
+41:   "tris": 4964
+42:  },
+43:  "lotus": {
+44:   "max": [
+45:    0.295,
+46:    0.295,
+47:    0.416
+48:   ],
+49:   "min": [
+50:    -0.295,
+51:    -0.295,
+52:    0.049
+53:   ],
+54:   "tris": 300
+55:  },
+56:  "peach0": {
+57:   "height": 3.05,
+58:   "max": [
+59:    2.4,
+60:    1.672,
+61:    3.052
+62:   ],
+63:   "min": [
+64:    -0.658,
+[Slice lines 1933..1998 of 4604 readable lines]
+1741: 		if (hard_shadow != 1.0 ) {
+1742: 			float distance = compare - distribution.x ;
+1743: 			float variance = max( 0.00000, distribution.y * distribution.y );
+1744: 			float softness_probability = variance / (variance + distance * distance );			softness_probability = clamp( ( softness_probability - 0.3 ) / ( 0.95 - 0.3 ), 0.0, 1.0 );			occlusion = clamp( max( hard_shadow, softness_probability ), 0.0, 1.0 );
+1745: 		}
+1746: 		return occlusion;
+1747: 	}
+1748: 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+1749: 		float shadow = 1.0;
+1750: 		shadowCoord.xyz /= shadowCoord.w;
+1751: 		shadowCoord.z += shadowBias;
+1752: 		bool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;
+1753: 		bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
+1754: 		if ( frustumTest ) {
+1755: 		#if defined( SHADOWMAP_TYPE_PCF )
+1756: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1757: 			float dx0 = - texelSize.x * shadowRadius;
+1758: 			float dy0 = - texelSize.y * shadowRadius;
+1759: 			float dx1 = + texelSize.x * shadowRadius;
+1760: 			float dy1 = + texelSize.y * shadowRadius;
+1761: 			float dx2 = dx0 / 2.0;
+1762: 			float dy2 = dy0 / 2.0;
+1763: 			float dx3 = dx1 / 2.0;
+1764: 			float dy3 = dy1 / 2.0;
+1765: 			shadow = (
+1766: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 ), shadowCoord.z ) +
+1767: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy0 ), shadowCoord.z ) +
+1768: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy0 ), shadowCoord.z ) +
+1769: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy2 ), shadowCoord.z ) +
+1770: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy2 ), shadowCoord.z ) +
+1771: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy2 ), shadowCoord.z ) +
+1772: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, 0.0 ), shadowCoord.z ) +
+1773: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, 0.0 ), shadowCoord.z ) +
+1774: 				texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) +
+1775: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, 0.0 ), shadowCoord.z ) +
+1776: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, 0.0 ), shadowCoord.z ) +
+1777: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy3 ), shadowCoord.z ) +
+1778: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy3 ), shadowCoord.z ) +
+1779: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy3 ), shadowCoord.z ) +
+1780: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy1 ), shadowCoord.z ) +
+1781: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy1 ), shadowCoord.z ) +
+1782: 				texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy1 ), shadowCoord.z )
+1783: 			) * ( 1.0 / 17.0 );
+1784: 		#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+1785: 			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+1786: 			float dx = texelSize.x;
+1787: 			float dy = texelSize.y;
+1788: 			vec2 uv = shadowCoord.xy;
+1789: 			vec2 f = fract( uv * shadowMapSize + 0.5 );
+1790: 			uv -= f * texelSize;
+1791: 			shadow = (
+1792: 				texture2DCompare( shadowMap, uv, shadowCoord.z ) +
+1793: 				texture2DCompare( shadowMap, uv + vec2( dx, 0.0 ), shadowCoord.z ) +
+1794: 				texture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ) +
+1795: 				texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ) +
+1796: 				mix( texture2DCompare( shadowMap, uv + vec2( -dx, 0.0 ), shadowCoord.z ),
+1797: 					 texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 0.0 ), shadowCoord.z ),
+1798: 					 f.x ) +
+1799: 				mix( texture2DCompare( shadowMap, uv + vec2( -dx, dy ), shadowCoord.z ),
+1800: 					 texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, dy ), shadowCoord.z ),
+1801: 					 f.x ) +
+1802: 				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, -dy ), shadowCoord.z ),
+1803: 					 texture2DCompare( shadowMap, uv + vec2( 0.0, 2.0 * dy ), shadowCoord.z ),
+1804: 					 f.y ) +
+1805: 				mix( texture2DCompare( shadowMap, uv + vec2( dx, -dy ), shadowCoord.z ),
+[Slice lines 4539..4604 of 4604 readable lines]
+4356:   precision highp float; varying vec2 vUv;
+4357:   uniform sampler2D tScene, tCloud, tRays, tBloom; uniform float uRayStr, uBloom, uAA; uniform vec2 uTexel;
+4358:   uniform float uInk, uAspect; // uInk 1: the frame is an ink-wash painting; easing to 0, colour floods out from the centre
+4359:   float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+4360:   float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+4361:     return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+4362:   float fb2(vec2 p){ return vn2(p) * 0.5 + vn2(p * 2.1 + 3.1) * 0.25 + vn2(p * 4.3 + 7.7) * 0.125 + vn2(p * 8.9 + 1.3) * 0.0625; }
+4363:   vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03)) / (x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+4364:   float luma(vec3 c){ c = c / (1.0 + c); return dot(c, vec3(0.299, 0.587, 0.114)); }
+4365:   vec3 sceneAA(vec2 uv){ // FXAA on the opaque scene (the clouds are soft already)
+4366:     vec3 m = texture2D(tScene, uv).rgb;
+4367:     if (uAA < 0.5) return m;
+4368:     float lNW = luma(texture2D(tScene, uv + vec2(-1.0, 1.0) * uTexel).rgb), lNE = luma(texture2D(tScene, uv + vec2(1.0, 1.0) * uTexel).rgb);
+4369:     float lSW = luma(texture2D(tScene, uv + vec2(-1.0, -1.0) * uTexel).rgb), lSE = luma(texture2D(tScene, uv + vec2(1.0, -1.0) * uTexel).rgb), lM = luma(m);
+4370:     float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+4371:     if (lMax - lMin < max(0.02, lMax * 0.10)) return m;
+4372:     vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+4373:     float red = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+4374:     dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), vec2(-8.0), vec2(8.0)) * uTexel;
+4375:     vec3 a = 0.5 * (texture2D(tScene, uv + dir * (1.0/3.0 - 0.5)).rgb + texture2D(tScene, uv + dir * (2.0/3.0 - 0.5)).rgb);
+4376:     vec3 b = a * 0.5 + 0.25 * (texture2D(tScene, uv - dir * 0.5).rgb + texture2D(tScene, uv + dir * 0.5).rgb);
+4377:     float lB = luma(b);
+4378:     return (lB < lMin || lB > lMax) ? a : b;
+4379:   }
+4380:   void main(){
+4381:     vec4 cl = texture2D(tCloud, vUv);
+4382:     vec3 c = sceneAA(vUv) * cl.a + cl.rgb;
+4383:     if (uRayStr > 0.0) c += pow(texture2D(tRays, vUv).r, 1.6) * vec3(1.0, 0.66, 0.36) * 0.6 * uRayStr;
+4384:     if (uBloom > 0.0) c +=
+... [digest truncated at 8.2 KB]

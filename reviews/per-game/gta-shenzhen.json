@@ -1,0 +1,54 @@
+{
+  "slug": "gta-shenzhen",
+  "title": "GTA Shenzhen",
+  "categories": [
+    "racing"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "glTF / 3D Assets",
+    "GLSL",
+    "OpenStreetMap"
+  ],
+  "scores": {
+    "gameplay": 7.0,
+    "visualsAudio": 7.0,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 7.0
+  },
+  "oneLineVerdict": "基于真实 OSM 数据在三天内速建的深圳全城三维沙盒，玩法脑洞丰富但资源缺失且缺音频。",
+  "codeReview": {
+    "architecture": "源码未混淆压缩（扫描 78 个文件、约 78.14 MB、5672 行代码），核心由 `index.html`、5632 行可读打包脚本 `assets/index-BQNgYKyh.js`、全城 OSM 数据 `city.json` 及 `models/` 下的载具/行人/树木/宇航员 GLB 构成。代码层面基于 Three.js 编写了自定义 GLSL 着色器：`dh()` 为 `InstancedMesh` 车辆提供菲涅尔天空反射与夜间尾灯自发光，`Hm()` 绘制从天而降的宇航员召唤光柱，角色控制器 `Um` 实现了带骨骼模型 `astronaut-rigged.glb` -> 静态 `astronaut.glb` -> 方块替身（`fallback-blocks`）的三级容错加载链，全场景共清理释放 57 处资源（`disposeCount=57`）。",
+    "strengths": [
+      "高完成度的城市级三维工程落地：直接解析真实 OSM 深圳路网与建筑轮廓（含平安金融中心等地标与城中村细节），并配合多车型 LOD（`bus`/`mpv`/`sedan`/`suv`/`taxi`/`truck`）实例渲染。",
+      "健壮的模型回退机制与趣味交互：宇航员召唤与载具系统设计了完整的降级链路，支持地点搜索标点（`#search`）、昼夜光影切换、第一/第三人称切换（`#fpbtn` 与 `#visor` 头盔遮罩）及光球引爆全城灯光秀。"
+    ],
+    "issues": [
+      "存在 18 个本地 404 资源错误：包括 `/models/trees/` 下芒果树/王棕/紫荆/南洋杉/凤凰木的 13 张树卡贴图、4 座地标建筑模型（`convention.glb`、`library.glb`、`concert.glb`、`upperhills.glb`）以及 `motorcycle.glb`，导致部分街景元素缺失。",
+      "完全没有接入音频系统（`hasAudioApi: false`），且缺少 `dtClamp`、`dprClamp`、窗口 `resize` 监听与移动端触控支持；海量楼宇同屏渲染导致实机 HUD 帧率跌至 33 FPS。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，外层测试框测得 51 FPS（页面内嵌 HUD 实时显示 `33 FPS`），nonBlankPct 100%，pixelDiffPct 为 39.8%；页面无 JS 异常（0 Page Error），但因 18 个地标/树木/摩托资源 404 产生控制台报错。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`，场景高度还原深圳福田 CBD 天际线——中心区平安金融中心高耸入云，远景可见会展/市民中心色带屋顶、大片绿地公园与体积感白云。HUD 包含左上角标题版本、右上角飞行模式与经纬度坐标（`22.52882°N 114.05653°E · 高 271m · 33 FPS`）、右下角圆形 OSM 小地图；交互点击后 `02_active.png` 消除了中央「点击画面开始（锁定鼠标）」遮罩并向前飞行抬升高度。主要视觉瑕疵在于左下角 `#help` 操作说明面板多达 6 行密集文字，几乎铺满底部四分之一画面，视觉压迫感较强。",
+    "gameplayAndFeel": "玩法极具趣味与沙盒实验精神：集成了飞行/步行切换、路边拦车驾驶、碰撞甩出车外、召唤宇航员与第三发引爆全城灯光秀的光球机制，F 键地名搜索（创维半导体大厦、腾讯大厦、京基 100）非常实用；但缺失引擎声、环境音与撞击音效让高速驾驶和灯光秀爆发显得过于安静，且帧率波动偏明显。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全缺失的 13 张树木公告板贴图、`motorcycle.glb` 与 4 座核心地标模型（或利用现有 `fallback-blocks` 思路提供轻量程序化替代），清零 18 个 404 报错。",
+      "精简左下角常驻 `#help` 说明书为可折叠快捷键提示卡（默认仅展示核心 3 键，按 H 或 ? 展开完整指南），并补全 `resize` 与 `dprClamp`。"
+    ],
+    "midTermP1": [
+      "基于 Web Audio API 补齐车辆引擎声、风噪、警笛与光球引爆全城灯光秀的合成声效。",
+      "对城市建筑与树木实施更激进的区块合批、视锥/距离裁剪与 LOD 分级，将中心区实战帧率从 33 FPS 提升至 60 FPS。"
+    ],
+    "longTermP2": [
+      "围绕深圳地标加入竞速巡航任务、限时空投挑战或出租车接送小玩法，让高自由度沙盒拥有清晰目标驱动。",
+      "将 OSM 解析与城市生成器模块化，支持一键导入任意城市经纬度生成同类可漫游沙盒。"
+    ]
+  }
+}

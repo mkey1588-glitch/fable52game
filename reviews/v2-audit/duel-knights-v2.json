@@ -1,0 +1,161 @@
+{
+  "slug": "duel-knights",
+  "title": "Duel Knights V2",
+  "category": "Action & Adventure",
+  "subgenre": "3D 冷兵器弹反格斗",
+  "auditGrade": "B",
+  "v1Scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.8,
+    "visualsAudio": 8.7,
+    "polishFeel": 8.2,
+    "codeQuality": 8.3,
+    "overall": 8.5
+  },
+  "scoreDelta": 0,
+  "requirementChecklist": [
+    {
+      "id": "P0-1",
+      "tier": "P0",
+      "requirement": "修复 Three.js 0.160.0 PMREMGenerator sigmaRadians 0.05 控制台裁剪告警，实现零 warning 启动",
+      "status": "pass",
+      "evidence": "src/arena.js:69 将 pm.fromScene(es,.05) 调整为 pm.fromScene(es,.035)，避开 Three.js 0.160.0 的 20 采样裁剪上限；data/v2-playtest-results.json 与本次复核均记录 consoleWarnings=[]、consoleErrors=[]、pageErrors=[]，实现零告警启动。"
+    },
+    {
+      "id": "P0-2",
+      "tier": "P0",
+      "requirement": "补充 document.visibilitychange 后台自动暂停",
+      "status": "partial",
+      "evidence": "src/main.js:441-449 新增 document.visibilitychange 监听并调用 pauseOnHide() 清空键鼠输入、在 fight/intro 暂停并在切回时重置 last=performance.now()；但存在三处缺陷：（1）src/audio.js 未提供 AudioContext.suspend()/resume()，切后台时 audio.js:26-31 的循环风声底噪持续播放，且 setPause(true)（src/main.js:361）未调用 Snd.stopTell() 导致重击预警音不中断；（2）pauseOnHide()（src/main.js:443）遗漏 roundEnd 阶段（实测 pausedOnRoundEnd=false），与 pointerlockchange（src/main.js:358）不一致；（3）自动化遥测 v2-playtest-results.json 未真正开战即触发 visibilityTest，未覆盖战斗态暂停。"
+    },
+    {
+      "id": "P0-3",
+      "tier": "P0",
+      "requirement": "在 combat.js/fx.js 强化敌方重击起手视听预警，并在首局提供弹反窗口提示",
+      "status": "partial",
+      "evidence": "src/combat.js:98-121、src/fx.js:15-49 与 src/audio.js:59-76 落地了刀刃红转金星芒预警（FX.telegraph/glint）、渐升合成音（Snd.heavyWindup）与窗口提示音（Snd.parryCue），src/main.js:88-108,150 也在首局输出 #parryTip 与毫秒级早按提示。但 src/combat.js:107 以 rem=wind-foe.st<=pw 判定 inWin，未计入 active 挥砍至触碰的时间，实测 Varkos 重击在 0.533s 亮金闪、0.822s 才触碰（间隔 289ms > 200ms 弹反窗），金闪瞬间按 Space（0ms/60ms）实测均弹反失败（blockT=0.289s/0.222s），且一进 active 即熄灭闪星；此外 #parryTip（index.html:147-148）在 1280×720 宽达 767px 直接压住左右耐力条各 211px，并在 90Hz 子步中持续刷写 aria-live DOM。"
+    },
+    {
+      "id": "P1-1",
+      "tier": "P1",
+      "requirement": "为 Ashen Courtyard / Starfall Cloister / Wyrmfire Crucible 三座竞技场分别加入独特场地交互机制，保持 clearArena() GPU 释放",
+      "status": "partial",
+      "evidence": "三座场地均做出差异化玩法并接入 arenaAiSteer 规避与 ragdoll 碰撞：Courtyard 4 座内场灼烧火盆（src/arena.js:155-169,331-357）、Starfall 4 根圣柱阻挡/弹刀/撞柱加硬直（src/starfall.js:131-159，src/combat.js:132-139）、Wyrmfire 两组交替预警喷发岩浆裂缝（src/wyrmfire.js:167-212，src/arena.js:358-421）；连续 7 次跨场切换实测 renderer.info.memory 纹理恒定（35/33/36）、几何体无递增，clearArena()（src/arena.js:24-38）释放干净。但交互存在三处实战 Bug：火盆/岩浆爆发覆写 parried/broken 处决硬直并产生 7.2~7.8 m/s 双重击飞（src/combat.js:95，src/arena.js:345,412）；Starfall 弹刀判定使敌人站在柱前时攻击反被身后柱子弹开（src/combat.js:132-139）；面朝圣柱时 clipCameraArena 将镜头拉到玩家前方穿体（src/arena.js:282-290）。"
+    },
+    {
+      "id": "P1-2",
+      "tier": "P1",
+      "requirement": "为 The Lists 锦标赛加入战间休整与 3 选 1 骑士赐福",
+      "status": "pass",
+      "evidence": "src/lists.js:30-91,101-131 实现 8 种数据驱动赐福（BOONS）及无重复 3 选 1 抽取/应用/存档校验，所有 8 项修正（弹反窗、破防回血、处决吸血、耐力回复、格挡免削血、重击破盾、闪避减耗、防火抗与霸体提前）均在 fighter.js:91-98 与 combat.js 中实际生效；战间休整界面（#restCamp，src/main.js:261-289）与战斗内赐福徽章（#boonPills）在 1280×720 下完整容纳无溢出（scrollHeight=720）。（瑕疵在于 run.restNote 经 innerHTML 注入缺少转义，且“休整”偏向文案与选赐福，因每回合本就满血重置而缺少资源取舍。）"
+    },
+    {
+      "id": "P1-3",
+      "tier": "P1",
+      "requirement": "新增自由练习木桩模式（可切换轻/重击练习弹反）与 Gamepad 手柄基础支持",
+      "status": "partial",
+      "evidence": "src/brain.js:180-235 与 src/main.js:45-78,115-140 实现了不致死自动回血的 Practice Yard，提供 6 档木桩钻研（Passive/Light/Heavy/Feint Mix/Guard/Spar）、弹反毫秒反馈与无限耐力；新增 src/gamepad.js（76 行）封装 W3C Gamepad API、摇杆死区、菜单导航与双马达震动。但实测暴露三处关键缺陷：（1）PracticeBrain（src/brain.js:198）起手首帧即扣减 chainLeft--，导致 Light/Feint Mix 二段轻击缓冲在 0.311s 过期（早于 0.46s 派生窗），600 子步 0 次触发 l2；（2）练习场进入即触发 Pointer Lock，底部 #practiceBar 按钮无法用鼠标点击，且手柄无法切换木桩模式；（3）手柄按 B 退出暂停同帧触发 dodge 翻滚，且 hitStop 顿帧期间按键会被直接吞掉（src/main.js:606-613）。"
+    }
+  ],
+  "codeAudit": {
+    "architectureAssessment": "V2 延续了 V1 零打包、原生 ES 模块的极简高内聚风格（20 文件 3071 行扩至 21 文件 3948 行，+49.7 KB），新增 src/gamepad.js 与数据驱动的 BOONS/arenaMech 扩展点非常克制，且将 localStorage 键隔离为 'duel-knights-v2' 避免破坏 V1 存档，clearArena() 也严格维持了零 GPU 泄漏纪律。但随着交互复杂度上升，V2 暴露出“渲染帧轮询与 90Hz 物理子步解耦不足”（Pad.poll 边沿丢失/重复、90Hz 子步高频刷写 DOM）、“跨模块状态覆写缺少优先级约束”（hazardHit 粗暴覆盖 parried/broken 硬直且与调用方叠加击飞速度）以及“存档字段直拼 innerHTML”等典型中后期架构隐患。",
+    "highlights": [
+      "零 GPU 泄漏的跨场地热切换纪律：src/arena.js:24-38 的 clearArena() 通过 Set 去重精准释放几何体、材质、CanvasTexture（保护共享 softTex）、InstancedMesh 与光源 shadowMap；实测在 Courtyard/Starfall/Wyrmfire 间连续切换 7 次后，WebGL 纹理计数严格回归 35/33/36，零显存爬升。",
+      "8 项锦标赛赐福全部真正落地战斗底层：src/lists.js:30-83 的 compileBoons() 将 8 种赐福拆分为静态属性 patch（applyStats）与运行时战斗修正（mods），在 src/fighter.js:91-98 与 src/combat.js 完整贯通弹反窗缩放、处决吸血、免削血、霸体提前与火抗，并非凑数文案。",
+      "轻量零依赖的视听预警合成与场内 AI 避障：src/audio.js:59-80 纯 Web Audio 合成双振荡器+扫频带通重击预警音、清脆弹反音与岩浆轰鸣；src/arena.js:302-321 的 arenaAiSteer() 让三档战术 AI 能主动绕开火盆、圣柱并紧急闪避即将喷发的岩浆裂缝。"
+    ],
+    "bugsAndDefects": [
+      {
+        "severity": "High",
+        "location": "src/combat.js:104-120",
+        "description": "重击弹反窗口预警判定 rem=wind-foe.st<=pw 未计入 active 挥砍触碰延迟，且进入 active 后立即清除刀刃闪星；同时 updateTelegraph 在 90Hz step()（src/main.js:530）内每子步刷写带 aria-live='polite' 的 #parryTip。",
+        "impact": "实测 Varkos 重击金闪比实际命中早 289ms（超过 200ms 弹反窗），玩家看到金闪后 0ms/60ms 内按 Space 均判定早按失败，教学反而误导节奏，并造成 90Hz 无意义 DOM 重排。"
+      },
+      {
+        "severity": "High",
+        "location": "src/main.js:606-613 & src/gamepad.js:57-67",
+        "description": "Pad.poll() 在渲染帧执行而 playerIntent() 在 90Hz 物理子步执行，且 padMenuStep(gp) 在 if(!game.paused) 之前直接共享未消费的 gp.dodge=just(0)||just(1)。",
+        "impact": "实测手柄按 B 退出暂停菜单或按 A 进入练习场时，同帧立即触发 dodge 翻滚并白耗耐力；而在受击/格挡/弹反 70~200ms hitStop 顿帧期间（FX.time 返回 0）按下攻击或闪避键会被彻底丢弃，60Hz 多子步帧则会重复写入预输入缓冲。"
+      },
+      {
+        "severity": "High",
+        "location": "src/combat.js:84-96 & src/arena.js:341-345,411-412",
+        "description": "火盆撞击与岩浆喷发调用 hazardHit(..., burst=true) 时，内部先执行 D.stun('hit', .28) 与 D.vel.copy(dir).multiplyScalar(3.6)，调用方随后又 addScaledVector(_away, 4.2/3.6) 叠加二次击飞。",
+        "impact": "实测将处于 1.1s parried 或 1.15s broken 状态的敌人推入火盆/岩浆时，高价值处决硬直瞬间被覆盖成 0.28s 普通受击，且敌人以 7.8 m/s（岩浆 7.2 m/s）弹飞出斩杀距离，反而惩罚成功弹反或破防的玩家。"
+      },
+      {
+        "severity": "High",
+        "location": "src/brain.js:198",
+        "description": "PracticeBrain 在攻击态执行 if(this.chainLeft>0&&!me.chainLock&&me.atk.next){I.light=true;this.chainLeft--;}，起手首子步（st=0.011s）即耗尽 chainLeft 并写入 0.30s 缓冲，早于 l1 派生窗口（st>0.46s，src/fighter.js:190）约 150ms 过期。",
+        "impact": "实测 Practice Yard 的 2 Light 钻研连续运行 600 子步仅出过 l1，0 次派生 l2；4 Feint Mix 的佯攻接轻连段同样断链，玩家无法在木桩模式下练习连击弹反。"
+      },
+      {
+        "severity": "High",
+        "location": "src/combat.js:131-139",
+        "description": "sweep() 在受击胶囊检测（147 行）之前执行 sweepArenaPillar()，并用 _a.distanceToSquared(pHit) <= _a.distanceToSquared(D.pos)+.35 比较前后，但握柄 _a 与柱面 pHit 高度约 1.2m 而 D.pos.y 恒为 0，给敌人凭空叠加约 +1.79 的平方距离偏差。",
+        "impact": "实测在 Starfall 竞技场中，敌人站在玩家与圣柱之间（r=3.68m vs 柱心 4.55m）时，Corvin 长矛刺中敌人却返回 damaged=false、deflected=true，伤害被吞且玩家反遭柱子弹刀硬直。"
+      },
+      {
+        "severity": "High",
+        "location": "index.html:147-148 & src/main.js:137,150",
+        "description": "#parryTip 固定在 top:72px 且设 white-space:nowrap，左右血耐栏 .side 各占 440px（中间净距仅 344px），而首局/练习提示文案宽达 767px。",
+        "impact": "1280×720 实测截图与 DOM 测量确认 #parryTip（x:257..1023, y:72..99）分别与左右 .side（x:28..468 / 812..1252）重叠 211px，直接压住双方耐力条与胜点菱形，移动端更会水平溢出屏幕。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:441-449,361 & src/audio.js:26-31,59-74",
+        "description": "pauseOnHide() 仅覆盖 fight/intro 漏判 roundEnd（实测 pausedOnRoundEnd=false），未调用 AudioContext.suspend()/resume()，且暂停/切后台未调用 Snd.stopTell()，同时暂停态 updateHud(real)（src/main.js:620,585）仍在倒扣 tipTimer。",
+        "impact": "切后台后循环风噪与进行中的重击蓄力音仍在播放；回合结束阶段窗口失焦不会暂停，可能导致无人值守直接开打下一回合。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/arena.js:282-290 & src/main.js:568-570",
+        "description": "clipCameraArena(_cl, _cp) 以位于玩家前方 2.6m 的注视点 _cl 作为防穿模射线起点而非玩家自身坐标，当圣柱位于玩家与 _cl 之间时即被误判为相机遮挡。",
+        "impact": "实测玩家在 r=3.5m 面朝 r=4.55m 圣柱时，相机相对玩家前向点积跳变为 +1.0，第三人称镜头直接瞬移到玩家身前穿入柱体，战斗视野严重错乱。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:71-78,358,406,450",
+        "description": "练习场通过 fight() 自动请求 Pointer Lock 隐藏鼠标指针，按 Esc 解锁又立即触发 pointerlockchange 弹出全屏暂停遮罩（z-index:5 > #practiceBar z-index:2）；且战斗中未绑定手柄按键切换练习模式。",
+        "impact": "常规桌面浏览器下底部 #practiceBar 按钮无法用鼠标点击（只能盲记 1–6/G/I/R 快捷键），手柄用户更是完全无法在练习场切换轻/重击钻研。"
+      },
+      {
+        "severity": "Medium",
+        "location": "src/main.js:271 & src/lists.js:151-153",
+        "description": "从 localStorage 读入的 run.restNote 仅检查了 typeof==='string' 即直接模板拼接进 ui.restCamp.innerHTML；validRun() 也未校验 run.boons 去重与最大长度（<=3）。",
+        "impact": "存在本地存储型 DOM XSS 注入隐患，且篡改存档可重复叠加同一赐福导致弹反窗等数值无限放大。"
+      },
+      {
+        "severity": "Low",
+        "location": "src/main.js:63-70,397,516-520,609 & src/brain.js:167 & src/arena.js:166",
+        "description": "多处打磨与性能边角问题：resetPractice() 未清 FX.hitStop/slowT；step() 中角色互推在 collideArena() 之后缺少二次约束会单帧挤入圣柱/火盆；Brain.punish 追击未接入 arenaAiSteer 会撞柱；手柄激活时弹反提示与 Q·Focus 仍硬编码键鼠按键且微弱 mousemove 即切回键鼠底栏；Ashen Courtyard 增至 12 盏动态 PointLight 增加低端核显着色压力；仍缺失移动端触控与多语言支持，且更换存储键后未只读迁移 V1 战绩。",
+        "impact": "在长局极限卡位、练习快速重置、键鼠手柄混用与核显/移动端环境下影响精致度与受众覆盖。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndPerf": "自动化实测（data/v2-playtest-results.json）与本次 Metal 无头复核均录得 60–61 FPS，consoleErrors=0、consoleWarnings=0（成功根除 V1 PMREM 警告）、pageErrors=0、local404s=0、dialogs=0，11 项 jsDelivr Three.js CDN 资源全部 200 返回。需指出原自动化脚本仅点击了 SINGLE DUEL / PRACTICE YARD 模式页签而未点击 ENTER THE RING，未能进入真实战斗态与战斗中 visibilitychange；经补充实测确认 clearArena() 连续 7 次切场零 GPU 纹理/几何体泄漏，Wyrmfire 岩浆循环（dormant→warn→erupt→切组）稳定运行，仅需留意 Courtyard 叠加至 12 盏动态 PointLight 的中低端 GPU 开销及 90Hz 刷写 #parryTip DOM 的无效开销。",
+    "visualAndUx": "对比 V1（01_initial.png / 02_active.png）与 V2 实测截图，选人界面的三模式切换条、三座竞技场机制副标题与 Courtyard 内场火盆光圈视觉层次显著提升，The Lists 的 3 选 1 赐福卡与赛程树在 1280×720 下构图克制、无滚动溢出，保持了实体桌游手册般的质感。但实战 HUD 出现明显退化：#parryTip 在 1280×720 下横跨 767px 直接盖住左右双方耐力条与胜点菱形；练习场底部 #practiceBar 受 Pointer Lock 锁死无法点击；Starfall 面朝圣柱存在镜头前跳穿体；全作仍为纯英文且缺少移动端触控方案。",
+    "gameplayAndFeel": "玩法广度较 V1 跃升明显：三座场地各自具备鲜明战术主题（火盆逼角、圣柱卡位、岩浆走位），8 项锦标赛赐福带来了清晰的构筑流派（弹反流、破盾吸血流、耐力机动流、重击火抗流），6 档木桩练习场与毫秒反馈也切中冷兵器新手入门痛点。但手感与博弈严谨度被几处高优 Bug 拖累：重击金闪提早 ~89ms 诱发早按失败，火盆/岩浆打断弹反处决窗口并 7.8 m/s 弹飞敌人，长矛隔人触柱反遭弹刀，木桩轻击二连永远失效，手柄则因顿帧吞键与退出暂停误翻滚而尚不可称舒适。"
+  },
+  "v3Recommendations": {
+    "immediateFixes": [
+      "修正重击弹反预警窗口与 HUD 遮挡：src/combat.js:107 将 rem 改为估计触碰时刻（如 wind + act*0.55 - foe.st）并在 active 前半段保持闪星，仅在文案/状态变化时更新 DOM（移出 90Hz 重复写入）；将 index.html:147 的 #parryTip 移至 top:108px（避开 .side 底部 105px）并改为 max-width:min(90vw,560px) 允许换行。",
+      "重写手柄输入锁存与菜单防穿透：在 src/main.js 将 Pad.poll() 的 rising-edge 按键锁存进独立缓冲直至被物理子步消费（避免 hitStop 丢键与多子步重复），并在 padMenuStep() 处理 confirm/back 切换界面后当帧阻断战斗输入（跳过当帧 playerIntent），同时为练习场增加手柄十字键切钻研支持。",
+      "修复场地交互三大战斗 Bug：（1）src/combat.js:94-95 在 D.state 为 parried/broken 时保留原处决状态与较长 stDur，并移除 src/arena.js:345,412 的重复加权速度；（2）src/combat.js:132-152 先测受击体或以纯 2D 水平距离比较且在命中敌人后跳过身后圣柱弹刀；（3）src/arena.js:282-290 与 src/main.js:570 将 clipCameraArena 起点改为玩家自身位置（P_），防止面朝圣柱镜头前跳。",
+      "修复 PracticeBrain 连段、后台音频暂停与 XSS：src/brain.js:198 改用类似 Brain.chain() 的 serial 增量判定而非起手首帧扣减 chainLeft--；src/audio.js 增加 suspend()/resume() 并在 visibilitychange/setPause 时挂起音频与调用 Snd.stopTell()，pauseOnHide() 补上 roundEnd；src/main.js:271 对 restNote 使用 textContent 赋值而非 innerHTML，并在 lists.js:151 校验 boons 去重与上限；在练习场增加显式解锁光标键（如 Tab/Alt）或取消强制 Pointer Lock。"
+    ],
+    "nextIterationV3": [
+      "深化 The Lists 战间休整与对手词条：引入跨场持久伤势/韧性资源（休整期在“包扎回血 / 磨刃增伤 / 抽取赐福”间做真正策略取舍），并为半决赛/决赛冠军赋予专属强化词条与开场演出，拉满肉鸽锦标赛张力。",
+      "补齐移动端触控适配与离线/多语言打包：增加双虚拟摇杆+独立攻防弹反触控布局，接入轻量 i18n 词典（中/英切换）并支持本地 vendor Three.js 离线回退，扩大非桌面键鼠受众；同时合并 Courtyard 内场火盆光效（用假地表光晕替代 4 盏动态 PointLight）保障移动与核显稳帧。",
+      "打造数据化弹反训练与回放/PVP 扩展：在 Practice Yard 加入可视化时间轴（红起手→金弹反窗→受击帧）与自定义招式回放录像，长期依托现有 1/90s 确定性招式帧数据推进本地同屏双打或 WebRTC 回滚联机对战。"
+    ]
+  },
+  "overallVerdict": "内容扩容诚意足，三场地机制与锦标赛赐福惊喜大，但弹反预警偏早、手柄输入穿透、火盆毁处决与提示遮挡拉低了上线成色。"
+}

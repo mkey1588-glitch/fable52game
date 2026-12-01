@@ -1,0 +1,123 @@
+=== CODE DIGEST: one-heartbeat ===
+Files: 13 | Total Bytes: 486743 (475.3 KB) | Lines: 3742 | Minified: false
+Engines: WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=29, eval=false
+File Tree (top 25): index.html (15.6KB), css/style.css (33.7KB), fonts/alyamama-variable.woff2 (87.8KB), fonts/geist-variable.woff2 (67.9KB), fonts/instrumentsans-variable.woff2 (86.8KB), js/app.js (27.9KB), js/audio.js (4.5KB), js/blood.js (8.0KB), js/charts.js (13.3KB), js/geometry.js (46.0KB), js/i18n.js (38.3KB), js/physio.js (22.9KB), js/renderer.js (22.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+29:   function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+30:   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+31:   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+34:   function applyLang() {
+63:   function updateButtons() {
+71:   function updateRateLabel() {
+76:   function updateCondCard() {
+87:   function updateInfo() {
+95:   function select(id) { S.selected = id && T('parts.' + id) && typeof T('parts.' + id) !== 'string' ? id : 0; updateInfo(); }
+98:   function buildLabels() {
+108:   function placeLabels() {
+139:   function applyState(dtReal) {
+159:   function updatePhase() {
+180:   function updateSignal() {
+210:   function vital(k, v, unit) { return '<div class="vital"><div class="k">' + k + '</div><div class="v">' + v + (unit ? '<small>' + unit
+211:   function updateVitals() {
+234:   function updateTiming() {
+241:     function row(name, also, val, refv, cls) {
+253:   function icon(name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></sv
+254:   function splitItems(el) {
+259:   function fillRange(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100).toFixed(1) + '%'); }
+261:   function glide(host, instant) {
+272:   function glideAll(instant) { ['conds', 'viewSeg', 'speedSeg'].forEach(function (id) { glide($(id), instant); }); }
+273:   function theme() {
+278:   function updateTheme() {
+283:   function toggleTheme() {
+287:   function copyPrompt() {
+299:     function fallback() {
+309:   function setCondition(c) {
+322:   function setView(v) {
+328:   function toggleLayer(k) {
+335:   function setSpeed(v) {
+340:   function togglePlay() { if (S.stepping) { S.stepping = false; S.playing = false; } else S.playing = !S.playing; updateButtons(); }
+341:   function stepPhase() { S.stepping = true; S.playing = true; S.stepFrom = sim.phase; updateButtons(); }
+342:   function toggleSound() { if (S.sound) { audio.disable(); S.sound = false; } else S.sound = audio.enable(); updateButtons(); }
+343:   function cutFromSlider() { fillRange($('cutZ')); R.view.cutZ = 3.4 - (+$('cutZ').value / 100) * 6.3; }
+345:   function bindUI() {
+399:     function up(e) {
+411:   function frame(now) {
+442:   function chartStrings() {
+453:   function start(g) {
+11:   function HeartAudio() { this.ctx = null; this.on = false; this.log = []; }
+14:   function prepLane(pts) {
+31:   function Blood(geo, renderer, density) {
+13:   function Charts(canvas) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 2674 readable lines]
+--- [index.html <script #1>] (1 lines, skipped 0 minified lines) ---
+1: try { var t = localStorage.getItem('hb-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+--- [js/app.js] (481 lines, skipped 0 minified lines) ---
+1: /*
+2:  * app.js — wires the simulation, the 3D view, the charts, the sound and the interface together.
+3:  */
+4: (function () {
+5:   'use strict';
+6:   var $ = function (id) { return document.getElementById(id); };
+7:   var Q = new URLSearchParams(location.search);
+8:   var T = I18N.t, H = I18N.html;
+9: 
+10:   var S = {
+11:     lang: Q.get('lang') || stored('hb-lang') || ((navigator.language || 'en').slice(0, 2) === 'ar' ? 'ar' : 'en'),
+12:     cond: Q.get('cond') || 'normal',
+13:     hr: +(Q.get('hr') || 75),
+14:     speed: +(Q.get('speed') || 1),
+15:     playing: Q.get('paused') !== '1',
+16:     stepping: false, stepFrom: -1,
+17:     view: Q.get('view') || 'whole',
+18:     blood: Q.get('blood') !== '0', elec: Q.get('elec') === '1', labels: Q.get('labels') === '1',
+19:     selected: 0, sound: false, condOpen: Q.get('details') === '1'
+20:   };
+21:   var sim, R, blood, charts, audio = new HeartAudio(), geo, ref = null;
+22:   var PHASE_COL = Charts.PHASE_COL;
+23:   var SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+24:   var CONDS = ['normal', 'af', 'chb', 'as'];
+25:   var LABELS_ANAT = [1, 2, 3, 4, 6, 7, 8, 9, 10], LABELS_INNER = [5, 11, 12, 13, 14], LABELS_ELEC = [15, 16, 17, 18, 19];
+26:   var CUT_ANCHOR = { 1: [2.0, -3.4, -0.3], 2: [-3.2, -1.6, -0.3], 3: [3.1, 3.0, -0.6], 4: [-3.9, 2.7, -0.6], 5: [-0.75, -2.4, -0.25] };
+27:   var labelEls = {}, lastPhase = -1, lastChain = '', lastChips = '', beatFlash = 0;
+28: 
+29:   function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+30:   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+31:   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+32: 
+33:   /* ---------- text ---------- */
+34:   function applyLang() {
+35:     I18N.setLang(S.lang);
+36:     document.documentElement.lang = S.lang; document.documentElement.dir = I18N.rtl() ? 'rtl' : 'ltr';
+37:     document.title = I18N.plain('title');
+38:     var els = document.querySelectorAll('[data-t]');
+39:     for (var i = 0; i < els.length; i++) els[i].innerHTML = H(els[i].getAttribute('data-t'));
+40:     $('langText').textContent = S.lang === 'ar' ? 'English' : 'العربية';
+41:     splitItems($('hint')); splitItems(document.querySelector('.disclaimer .keys'));
+42:     $('btnPrompt').title = I18N.plain('promptTitle'); $('btnSimplify').title = I18N.plain('simplifies');
+43:     $('copyText').textContent = I18N.plain('copy');
+44:     updateTheme();
+45:     // condition tabs
+46:     $('conds').innerHTML = CONDS.map(function (c) { return '<button data-c="' + c + '" aria-pressed="' + (c === S.cond) + '">' + H('condShort.' + c) + '</button>'; }).join('');
+47:     $('viewSeg').innerHTML = ['whole', 'cut', 'ghost'].map(function (v) { return '<button data-v="' + v + '" aria-pressed="' + (v === S.view) + '">' + H('view.' + v) + '</button>'; }).join('');
+48:     $('layerSeg').innerHTML = ['blood', 'elec', 'labels'].map(function (v) { return '<button data-l="' + v + '" aria-pressed="' + (!!S[v]) + '">' + H('layers.' + v) + '</button>'; }).join('');
+49:     $('speedSeg').innerHTML = SPEEDS.map(function (s) { return '<button data-s="' + s[0] + '" aria-pressed="' + (s[0] === S.speed) + '">' + s[1] + '</button>'; }).join('');
+50:     $('ribbon').innerHTML = PHASE_COL.map(function (c, i) { return '<i style="background:' + c + '" title="' + I18N.plain('phases.' + i + '.name', true) + '"></i>'; }).join('');
+51:     var p = T('path');
+52:     $('chain').innerHTML = ['sa', 'atria', 'avn', 'his', 'purk', 'vent'].map(function (k, i) {
+53:       return (i ? '<span class="arrow">→</span>' : '') + '<span class="node" data-k="' + k + '">' + I18N.markup(p[k]) + '</span>';
+54:     }).join('');
+55:     var c = T('chart');
+56:     $('chartKey').innerHTML = '<b>MC</b> ' + I18N.markup(c.MC) + ' (S1) · <b>AO</b> ' + I18N.markup(c.AO) + ' · <b>AC</b> ' + I18N.markup(c.AC) + ' (S2) · <b>MO</b> ' + I18N.markup(c.MO) + '<br>' + H('mouseOverChart');
+57:     // dialog
+58:     $('dlgBody').innerHTML = '<p class="intro">' + H('simplifyIntro') + '</p><dl>' + T('simplifyList').map(function (it) { return '<dt>' + I18N.markup(it[0]) + '</dt><dd>' + I18N.markup(it[1]) + '</dd>'; }).join('') + '</dl>';
+59:     lastPhase = -1; lastChain = ''; lastChips = '';
+60:     glideAll(true);
+61:     updateButtons(); updateRateLabel(); updateCondCard(); updateInfo(); buildLabels(); updateVitals(); updateTiming();
+62:   }
+[Slice lines 1123..1188 of 2674 readable lines]
+165:   
+... [digest truncated at 8.2 KB]

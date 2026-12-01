@@ -1,0 +1,47 @@
+{
+  "slug": "house-design-proposal",
+  "title": "House Design Proposal",
+  "categories": [
+    "tools"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "External Artifact (Gated)"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 3.0,
+    "polishFeel": 2.5,
+    "codeQuality": 3.0,
+    "overall": 3.0
+  },
+  "oneLineVerdict": "韩文独栋住宅设计提案受Claude鉴权反爬阻隔，无本地源码且实测呈404错误页。",
+  "codeReview": {
+    "architecture": "该作品原始地址托管于 claude.ai/artifact/TiymxxFXzMo7xhWUaecbzk（由 @pnumech 发布，定位为一天完成的韩文独栋住宅设计提案网页）。由于目标平台受 Cloudflare 反爬挑战与 Claude SPA 登录鉴权框架保护，离线抓取未能获得任何可运行的 Artifact 源码；staticAnalysis 显示有效源码文件数为 0（fileCount: 0, totalBytes: 0, totalLines: 0），代码摘要亦确认“No local runnable source mirrored (gated by claude.ai / external auth frame).”。",
+    "strengths": [
+      "目录元数据保留了原外链、作者信息与“一天完成的韩文独栋住宅设计提案”主题定位，可用于后续联系作者补充独立部署版本。"
+    ],
+    "issues": [
+      "完全受阻于外部平台鉴权与反爬门控，本地无法离线运行或审计任何 HTML/CSS/JS 实现细节，属于无效镜像状态。",
+      "本地镜像中仅残留 Claude 前端壳子，运行时连续请求 /api/frame/d86a16b6-8a19-4d34-8964-78b3a0a60b85、/api/account?parts=identity、/cdn-cgi/challenge-platform/scripts/jsd/main.js 与 /new 均返回 404。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 blocked_antibot，FPS 为 0，isBlank 判定为 true（有效内容缺失），pixelDiffPct 仅 2.39%（来自页面错误状态跳转），存在 Console 404 错误与 6 条本地 404/中止请求记录，完全无法进入住宅提案内容。",
+    "visualAndHud": "结合 01_initial.png 与 02_active.png：01_initial.png 仅显示 Claude 官方白色错误页（居中红色星芒标志、“Page not found / Claude can help with many things, but finding this page isn’t one of them.”与黑色“Go back home”按钮）；02_active.png 进一步退化为纯白背景左上角仅剩“Not found”字样，完全未见住宅设计图文或交互界面。",
+    "gameplayAndFeel": "由于核心 Artifact 内容未能通过平台鉴权加载，页面没有任何可交互的提案浏览、户型切换或建筑参数查看体验，当前处于不可用状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从原 Claude Artifact 会话中导出完整的自包含单文件 HTML（或 GitHub 源码仓库），部署至 GitHub Pages / Vercel 等无登录门控的静态托管环境并更新 externalUrl。",
+      "在收录列表中为 blocked_antibot 条目添加显式状态徽标与原平台登录跳转提示，避免在本地试玩流中误导用户。"
+    ],
+    "midTermP1": [
+      "独立托管后补齐独栋住宅的分区平面图交互、采光朝向说明与中韩双语切换，提升作为建筑提案展示页的跨语言可读性。"
+    ],
+    "longTermP2": [
+      "结合 Three.js 或 SVG 交互式剖面图将静态提案演进为可旋转查看体块与材质报价的轻量建筑方案演示器。"
+    ]
+  }
+}

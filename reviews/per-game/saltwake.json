@@ -1,0 +1,46 @@
+{
+  "slug": "saltwake",
+  "title": "Saltwake — The Drowned Abbey",
+  "categories": ["action", "explore", "roguelike", "horror"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js (r160)", "WebGL2", "Canvas 2D", "Web Audio API", "Gamepad API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.5,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "单文件交付的惊艳之作，兼具哥特 3D 渲染、空间音频与软件光栅回退机制。",
+  "codeReview": {
+    "architecture": "单 HTML 文件交付（4,892 行，约 2.35 MB，未混淆），内嵌精简版 Three.js r160（SaltEngine）、系统规则模拟、WebGL2 渲染器 AbbeyView、Canvas 2D 软件透视光栅后备渲染器 LanternView 以及全程序化音频引擎 Soundscape。世界生成采用 3×3 九宫格随机生成树与捷径环路（generate + BFS routes），所有静态哥特拱门、石柱、铁链与烛台按“几何体|材质”键经 Batch 合批为 InstancedMesh，配合自定义 worldUV 三平面坐标映射、积水高光（mat.water）与丁达尔光束（mat.shaft）着色器构建出极高复用率的美术表现。",
+    "strengths": [
+      "双渲染管线与极致容错：当 WebGL2 不可用或触发 webglcontextlost 时无缝切换至内置 Canvas 2D 射线步进透视渲染器 LanternView，配合动态分辨率质量调节（view.quality 0.54~0.94）保证跨设备可玩性。",
+      "声画叙事深度融合：Soundscape 构建了带卷积混响（Convolver）、立体声声像（StereoPanner）、共振峰过滤人声合唱（choir）与泛音钟声的程序化音景，并与音叉探测（soundFork）、听觉辨音仪式（ritualScreen）和 Boss 吟唱破防玩法严密咬合。"
+    ],
+    "issues": [
+      "虽然主循环中使用 cap(elapsed, 0, .14) 做了帧时间钳制并运行 1/60 固定步长，但未注册 pointerlockerror 回调；此外 300×150 默认画布在首次进入前未全屏挂载，依赖进入 play 模式后的 resize() 才扩展视口。",
+      "部分 UI 面板拼装仍使用 innerHTML 拼接字符串（innerHtmlCount=6），尽管已通过 safeText 转义用户输入，长期维护中仍建议改用模板或 DOM 构建以降低维护心智负担。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 playable，运行稳定在 62 FPS，pixelDiffPct 达 72.45%，全程零 Console Error、零 Page Error、零本地 404，所有资源内联单文件零外部依赖加载。",
+    "visualAndHud": "01_initial.png 呈现出电影级阴郁海港风标题页：月夜下矗立的哥特残垣钟楼与潮湿石桥插画质感极佳，Cormorant Garamond 衬线标题“SALTWAKE”与暗金主按钮“Begin descent”对比清晰，右上角音量/设置与左下角耳机提示克制而专业。02_active.png 展示点击开始后的“Choose your calling”职业选择弹窗，三张手绘风格职业卡（Bellwright/Ferryman/Listener）配以清晰数值与可选 8 位十六进制 Tide code 输入框，视觉层级与字体可读性极佳；因自动化脚本止步于此弹窗，3D 实机地牢界面结合代码内 HUD 与材质管线确认完整。",
+    "gameplayAndFeel": "玩法融合第一人称探索、音叉回声定位、耐力/攻击前摇博弈与 Roguelike 局外蜡烛（Votive wax）永久解锁（LEGACIES），包含 3 个深度章节、6 种局内遗物、3 封收集信件及双结局抉择（The Quiet Shore / A Light in the Sound），并同时支持键鼠、触屏双摇杆、标准手柄与温和潮汐（soft）辅助模式。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全 pointerlockerror 事件处理，在沙盒/iframe 或用户拒绝锁鼠标时自动平滑降级为“点击拖拽转向”并给出轻量 HUD 提示。",
+      "在标题页预热创建 WebGL 上下文或占位尺寸，避免进入游戏瞬间画布从 300×150 尺寸跳变。"
+    ],
+    "midTermP1": [
+      "在现有 3×3 房间拓扑基础上引入跨层垂直机关、更多房间变体装饰及可破坏/可交互环境道具，进一步提升多周目探索新鲜感。",
+      "增加多语言本地化切换（如简体中文/日文/英文），降低叙事文本与音律解谜的阅读门槛。"
+    ],
+    "longTermP2": [
+      "开放“每日潮汐种子（Daily Tide）”排行榜与速通回放分享，依托当前确定性 seed（random(seed)）架构即可低成本实现公平竞速。",
+      "将内联资源管线按需拆分为 PWA 离线包，为后续追加更多深度章节（Depth IV+）与 Boss 变体预留体积空间。"
+    ]
+  }
+}

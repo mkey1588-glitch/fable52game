@@ -1,0 +1,195 @@
+{
+  "slug": "tianshi-yaoren",
+  "title": "天师摇人 V3",
+  "category": "Strategy & Sim",
+  "subgenre": "民俗老虎机 + 合成塔防",
+  "v2Grade": "B",
+  "v3Grade": "A",
+  "releaseDecision": "SHIP_WITH_MINOR",
+  "v1Scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "v2Scores": {
+    "gameplay": 8.7,
+    "visualsAudio": 8.9,
+    "polishFeel": 8.0,
+    "codeQuality": 8.4,
+    "overall": 8.5
+  },
+  "v3Scores": {
+    "gameplay": 9.3,
+    "visualsAudio": 9.1,
+    "polishFeel": 8.8,
+    "codeQuality": 9.1,
+    "overall": 9.1
+  },
+  "phase1FixVerification": [
+    {
+      "bugRef": "[High] 镇宅狮 range(380) > rad(185) 导致反复空吼 0 伤害、标准局 DPS 仅 0.5%-0.7%",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "data.js:41 将 SYM.lion.range 与 rad 对齐为 275；data.js:350-360 通过 lionRadiusOf() 与 rangeOf() 强制索敌半径 Math.floor(rad * fogMul) - 6 恒小于实际震波命中半径 rad + e.r*0.5（simulation.js:903-926），并计入 lionCasts/lionHits 遥测。stress-test.mjs 单测（含妖雾词缀）及三模式 600 局蒙特卡洛实测命中率均为 100%，DPS 占比回升至标准 12.8%、天劫 16.2%、无尽 17.0%。"
+    },
+    {
+      "bugRef": "[High] 天师印单位 100% 不可召唤，落印与 3 层觉醒破甲成为死代码",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "simulation.js:495-512 重写 evaluate()：三印仍召钟馗，双印连线（seals === 2）首次真实召唤 type='seal' 天师印单位（单次摇奖至多 1 座防溢出）；simulation.js:1021-1035, 1076-1097 落地延迟落印及觉醒 +20% 易伤（叠加天威破甲羁绊再 +10%）。stress-test.mjs:26-41 实测双印召印且觉醒破甲 >=20%，600 局压测中天师印 DPS 占比达标准 18.1%、天劫 15.9%、无尽 9.8%。"
+    },
+    {
+      "bugRef": "[High] 转轴诅咒封印期间静默吞掉双倍天运（S.lucky）与 3 连空保底（S.miss >= 3）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "simulation.js:459-486 在扣减 S.lucky 或清零 S.miss 前，遍历 8 条线统计每条线的异种非印锁定符号数（lockedNonSeal.length <= 1），仅当存在可行线时才消耗保底并按锁定符号补齐未锁格；若 8 条线全部被异符锁死，则保留次数、累计 stats.pityPreserved 并提示玩家。stress-test.mjs:44-67 覆盖全锁保留与部分锁 100% 必中双分支通过。"
+    },
+    {
+      "bugRef": "[High] 三模式数值失衡（标准 93%-100% 躺赢、天劫固定 1.54× 断层、无尽 W20 +126.9% 血量断崖、朱砂笔垄断）",
+      "severity": "High",
+      "status": "fixed",
+      "evidence": "data.js:118-138 上调基础曲线（K.hp=1.72, exp=1.415），天劫改为平滑递增 W1 1.06×→W10 1.42×；data.js:87 旱魃结界伤害由 100 降至 55；data.js:182-187, 221-249 将无尽 W15/25 双煞与 W20/30 单旱魃拆波（实测 W19→W20 血量增幅由 +126.9% 降至 +29.6%）；simulation.js:799-805, 1005 限制朱砂结界上限 6 阵并加 1/(1+stack*0.85) 叠烧衰减；data.js:263, 289, 326 限制八卦归元最多计 5 种且冷却封顶 0.80×。600 局实测标准胜率 82.5%（各波平滑递减）、天劫 53.5%（W3-W10 逐波淘汰）、无尽 W19(77.5%)→W20(76.0%) 无断崖（最大单波跌落 24.5%）、朱砂笔降至 10%-12.5% 且全 10 法器无一超 30%。"
+    },
+    {
+      "bugRef": "[High] 桌面/移动端 #affixBar、#dpsPanel、#banner 三浮层叠压，360px 屏 #tip/#top 溢出及移动端无图鉴入口",
+      "severity": "fixed",
+      "status": "fixed",
+      "evidence": "index.html:48-73, 309-313 与 hud.js:123 引入单一 Flex 垂直流式容器 #overlayStack 串联 #affixBar/#banner/#dpsPanel，verify-browser.mjs 实测 1280×720、390×844、360×740 第 5 波天劫三浮层矩形全部零重叠；hud.js:336-340, 649-654 强制竖屏 #dpsPanel 与 #unitCard 互斥；index.html:304 顶栏常驻「图鉴」按钮呼出 #codexModal；index.html:272-279 收紧窄屏顶栏并允许 #tip 换行，独立探针实测 360×740 极端四位数（波 10/10、结界 140/140、香 9999、免 2、DPS 9999）下 #top 无溢出（scrollWidth 360===360，muteRight 356<=360）。注：#tip 换行向下伸展引发的新竖屏压格缺陷已另记入 remainingOrNewBugs。"
+    },
+    {
+      "bugRef": "[Medium] 切后台横幅卡死与未清理拖拽/悬停状态",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "game.js:268-278 在 document.hidden 时调用 hudCtrl.hideBannerNow()、pauseAudio() 与 setPaused(true)；game.js:75-81 在 setPaused(true) 内同步重置 sim.S.drag = -1、隐藏横幅并调用 hudCtrl.clearHover()；hud.js:81-88 清定时器并将 opacity='0'、display='none'。verify-browser.mjs:160-179 与 v3-playtest-results.json 实测切后台 3.5s 恢复后 bannerDisplay='none'。"
+    },
+    {
+      "bugRef": "[Medium] 音频暂停-静音-恢复-取消静音死锁及 say() 异步 resume 吞首句，以及「转轴受咒」语音未接线",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "audio.js:38-49 在 setMuted(false, paused) 且未暂停时主动调用 resumeAudio()；audio.js:425-429 在 say() 检测到 ac.state==='suspended' 时等待 ac.resume().then(playNow) 防止首句吞音；simulation.js:742 触发转轴诅咒时正式发出 emit('say', { text: '转轴受咒', gap: 3000 })。verify-browser.mjs:170-181 实测暂停→M静音→恢复→取消静音后 audio.state==='running' 且 muted===false。"
+    },
+    {
+      "bugRef": "[Medium] 实时 DPS 滑动窗口开波假峰与 600 条截断失真，及 DPS/UnitCard 高频重建吞点击与回顶",
+      "severity": "Medium",
+      "status": "partial",
+      "evidence": "DPS 算法与列表已彻底修复：simulation.js:143-145, 625-627, 719-724 改用 20×0.25s（5 秒）Float64Array 环形时间桶并在 startWave() 清零；hud.js:212-301 的 ensureDpsShell() 复用表头、标签、关闭键与行节点，Playwright 实测 10 法器列表 scrollTop=40 在刷新后稳守 40 不回顶。但 hud.js:343-351, 426-427 的 refreshUnitCard() 仅半增量：ucCacheKey 包含实时跳动的 dmgWave/dmgTotal，激战期每 0.45s 仍清空重建整个 #unitCard DOM 且无条件读取 offsetWidth/offsetHeight 触发回流。"
+    },
+    {
+      "bugRef": "[Medium] art.js 位图缓存无上限与 window.resize 未防抖",
+      "severity": "Medium",
+      "status": "fixed",
+      "evidence": "art.js:432-460 为位图缓存增加 MAX_CACHE=240 的 Map LRU 淘汰策略，淘汰及 clearSpriteCache() 时主动将旧离屏 canvas 宽高置 0 释放显存；game.js:161-164 对 resize 回调增加 120ms 防抖。"
+    },
+    {
+      "bugRef": "[Low] data.js 详情文案与公式矛盾、粒子阻尼未归一化、路径校验缺 path.sep、三模式共用最高分与缺少返回游戏厅入口",
+      "severity": "Low",
+      "status": "partial",
+      "evidence": "绝大部分已闭环：data.js:25-75 统一校准 10 法器觉醒文案（冷却-38% / 攻速+61%、桃木剑/八卦镜暴伤 2.05× 等）且 getUnitDetail() 为 AoE 法器引入 multHit 系数；simulation.js:1247-1260 采用 Math.pow(0.96, dt*60) 归一化粒子阻尼；serve.mjs:29 补全 target.startsWith(ROOT + path.sep)；index.html:337 与 hud.js:36 恢复支持 ?nohome=1 隐藏的 ‹ 游戏厅 链接；hud.js:38-56 按 echo_merit_best_v3_${mode} 分模式存纪录并兼容读取 V1/V2 旧档。残余瑕疵：game.js:132-137「继续无尽镇妖」漏藏 #home 导致顶栏遮挡；weekly 纪录键未附带周号；data.js:391,399 糯米炮/镇宅狮详情未计入前阵控制+15%。"
+    }
+  ],
+  "phase2FeatureChecklist": [
+    {
+      "feature": "纯无头 simulation.js 状态机拆分与模块化重构",
+      "status": "pass",
+      "evidence": "将 V2 2,928 行单体 game.js 彻底拆解为 simulation.js（1,337 行，零 DOM/Canvas/Audio 依赖，经 onEvent 与 headless 隔离表现层）、renderer.js（1,120 行）、hud.js（719 行）、bot.js（102 行）与薄入口 game.js（351 行）。全 12 个 JS/MJS 文件 node --check 零错误，可直接在纯 Node 环境实例化运行。"
+    },
+    {
+      "feature": "纯 Node 200 局/模式蒙特卡洛压测与硬性数值红线断言",
+      "status": "pass",
+      "evidence": "stress-test.mjs（243 行）彻底脱离 Playwright 与 macOS Chrome 路径，直接驱动 simulation.js + bot.js 执行 6 项机制单测 + 标准/天劫/无尽各 200 局（共 600 局）回归，并内置胜率区间、无尽单波跌落 <=35%、镇宅狮 100% 命中且 >=6% DPS、全法器 >0% 且无 >30% 垄断等硬断言，v3-tests-output.json 实测 87.28s 全部 PASS（exitCode=0）。"
+    },
+    {
+      "feature": "八卦三排阵位共鸣（前阵镇煞 / 中阵聚灵 / 后阵增幅）",
+      "status": "pass",
+      "evidence": "data.js:104-108, 314-362 与 simulation.js:820, 836, 912, 977, 1091, 1131 完整落地三排加成：前排（狮/铃/米/印）伤+10% 且控时+15%、中排冷缩-8% 且招财猫每次+1香火、后排射程+10% 且暴击+6%；renderer.js:214-244 为三排格子着色并绘左侧铭文，hud.js:394-403 与 474-485 在详情卡和图鉴中清晰展示（仅存后排「幅」字被左侧结界柱金珠轻微遮挡及满阵不支持直接换位两处小瑕）。"
+    },
+    {
+      "feature": "4 组双法器流派羁绊共鸣与战场可视化",
+      "status": "pass",
+      "evidence": "data.js:111-116, 292-312, 342-352 与 simulation.js:224-233, 790, 872, 992, 1022, 1089, 1146 实装「感电折射」（雷+镜）、「灼魂定身」（笔+铃）、「天威破甲」（印+钟馗）、「震慑斩妖」（剑+狮）全部 4 组双羁绊战斗数值；激活时弹横幅提示，renderer.js:707-728 在战场绘制呼吸虚线连线，详情卡与功德图鉴同步高亮激活状态。"
+    },
+    {
+      "feature": "每周固定种子镇妖（Weekly Seed）与局外功德图鉴进度",
+      "status": "pass",
+      "evidence": "data.js:140-159 以 ISO 周号（如 2026-W48）+ FNV-1a 哈希生成每周确定性种子，simulation.js:164-180 将游戏随机流 rand 与表现随机流 cosRand 分离并配合定步长转轴，stress-test.mjs:70-101 实测 1×=3× 及每周同源完全一致，50 周随机种子胜率 60.0%；hud.js:58-75, 446-503 实现 echo_merit_codex_v3 局外图鉴持久化（10 法器收录/觉醒进度 + 4 羁绊 + 3 阵位），标题页与顶栏均可查看（仅存每周纪录未按周分键、战中开图鉴未自动暂停两处小瑕）。"
+    }
+  ],
+  "phase3VerificationAudit": {
+    "builtInTestPassed": true,
+    "testQuality": "High",
+    "summary": "项目核心回归脚本 stress-test.mjs 质量极高：零外部服务器/浏览器依赖，在纯 Node 下独立跑完 6 项精准机制单测（镇宅狮零空吼、天师印召唤与 20% 破甲、全锁保底保留与半锁必中、1×===3× 确定性、每周种子一致性、W19→W20 血量增幅 <=45%）及三模式共 600 局蒙特卡洛压测，全部硬性数值红线 PASS（exitCode=0，87.28s）。但配套的浏览器脚本 verify-browser.mjs 存在工程短板：其硬编码 macOS Chrome 路径（verify-browser.mjs:6）、不会自启 serve.mjs（单独执行直接 ERR_CONNECTION_REFUSED，强依赖外部 3507 端口），且第 190 行注释宣称的「滚轮保留测试」未实际写入 scrollTop 断言；连接 serve.mjs 后其全部 1280×720 / 390×844 / 360×740 实机断言均真实进战并通过。"
+  },
+  "codeAudit": {
+    "architectureAssessment": "V2 到 V3 完成了教科书级别的客户端分层重构：原 2,928 行耦合怪兽 game.js 被干净解耦为纯逻辑状态机 simulation.js（1,337 行）、Canvas 2D 渲染器 renderer.js（1,120 行）、DOM/HUD 控制器 hud.js（719 行）、复用代打策略 bot.js（102 行）与 351 行薄协调层 game.js。核心逻辑与表现层通过事件总线 onEvent 与独立随机流 rand/cosRand 彻底隔离，既保证离线零外链、全量安全 DOM 构建（零 innerHTML）、LRU 显存管控与 ?debug=1 严格隔离，又让 600 局确定性压测成为秒级日常门禁。少数跨状态 UI 衔接（续打无尽未隐藏 #home、战中开图鉴未挂起模拟、#unitCard 半增量重建）尚需补齐收口。",
+    "highlights": [
+      "纯逻辑无头仿真内核与双随机流隔离（simulation.js:12-20, 161-180, 695-714）：将转轴停轮纳入 FIXED_DT=1/60 定步长且拆分 gameplay rand 与视觉 cosRand，做到 1× 与 3× 倍速比特级确定性一致并支撑纯 Node 600 局回归。",
+      "镇宅狮索敌-震波数学铁律与保底可行线筛选（data.js:350-360；simulation.js:459-486）：以公式硬约束杜绝空吼、以候选线过滤根治诅咒吞保底，并内置 stats 遥测在压测中断言守护。",
+      "单一垂直流式 #overlayStack 与增量 DPS 桶（index.html:48-73；simulation.js:143-145, 719-724；hud.js:212-301）：用 20 桶 5 秒滑窗 + 节点复用同时根治开波假峰、后期低报、滚动条回顶与三浮层互盖。",
+      "零外部 CDN 与全量防御式工程细节（art.js:432-460；audio.js:38-49, 425-429；serve.mjs:29）：240 容量 LRU 显存归零释放、异步 resume 防吞音/解死锁、path.sep 防目录遍历、全项目零 innerHTML。"
+    ],
+    "remainingOrNewBugs": [
+      {
+        "severity": "Medium",
+        "location": "game.js:132-137 / hud.js:594-595",
+        "description": "标准 10 波通关结算页重新显示了左上角「‹ 游戏厅」链接（#home，z-index:30），但点击「继续无尽镇妖」触发 onContinueEndless() 时仅隐藏 #screen 并显示 #hud，遗漏隐藏 #home。Playwright 实测续打无尽后 #home 保持 display:flex（rect l:10..84.3, t:10..48），正中遮盖顶栏 #modePill（l:7..45）与 #waveN 波次数字（l:50..65.2）。",
+        "impact": "玩家从标准模式无缝续打无尽后，整局无尽都看不清当前模式标签与波次数字，且左上角误触会直接跳离游戏。"
+      },
+      {
+        "severity": "Medium",
+        "location": "hud.js:446-503, 714 / game.js:280-301",
+        "description": "战斗中点击顶栏「图鉴」按钮呼出全屏遮罩 #codexModal（z-index:28，覆盖整屏战场）时，既未自动调用 setPaused(true) 暂停战斗（Playwright 实测弹窗开启 450ms 内 sim.S.time 继续推进 0.45s），也未拦截背景快捷键（Space 摇人 / Enter 开波）或支持按 Escape 关闭弹窗。",
+        "impact": "玩家在激战波次翻阅羁绊或阵位说明时，妖怪会在黑色遮罩后持续逼近并击破结界，产生非预期掉血或翻车。"
+      },
+      {
+        "severity": "Medium",
+        "location": "hud.js:124 / index.html:119-123 / game.js:299",
+        "description": "移动端 #tip 取消 nowrap 改为 3 行换行（实测高 54.6px）后，定位仍使用固定上边缘 top: oy + (GY - 34) * s 而非底部向上锚定（translate(-50%, -100%)），导致其向下侵入战场第一排「镇煞位」格位：实测 390×844 重叠 35.0px（占格高 66%，见 V3 03_feature.png）、360×740 重叠 37.6px（占格高 82%）。此外按 Enter 键开始第 2 波（game.js:299）漏掉隐藏 #tip 的逻辑（仅鼠标点 #wave 会隐藏）。",
+        "impact": "竖屏首波完成首次炼化前，前排中间两格法器上半身被提示条遮挡，影响阵位观察与触控体验。"
+      },
+      {
+        "severity": "Low",
+        "location": "renderer.js:234-244, 261-272",
+        "description": "战场左侧三排阵位竖排铭文绘制在 x=20，其中第三排「增幅」的下字「幅」位于 (20, 753)，与左侧结界木柱顶部金珠（圆心 (10, 756)、半径 9 + 描边 2.5，右缘达 20.25）发生像素级重叠，桌面 02_gameplay.png 与移动 03_feature.png 均可直接观察到金珠盖住「幅」字左侧。",
+        "impact": "轻微视觉瑕疵，降低后阵「增幅」标识精致度。"
+      },
+      {
+        "severity": "Low",
+        "location": "verify-browser.mjs:5-6, 190",
+        "description": "浏览器回归脚本 verify-browser.mjs 硬编码 macOS Chrome 路径（/Applications/Google Chrome.app/...），且未内置启停 serve.mjs（单独执行若外部 3507 端口未启动则直接 net::ERR_CONNECTION_REFUSED 失败）；第 190 行注释标注包含「滚轮保留测试」但实际未实现 scrollTop 校验。",
+        "impact": "跨平台 CI 或一键复验时无法直接独立跑通浏览器回归脚本。"
+      },
+      {
+        "severity": "Low",
+        "location": "hud.js:38-56",
+        "description": "每周天机模式的本地最高分键名写死为 echo_merit_best_v3_weekly，未拼入当前 ISO 周标识 S.weeklyKey（如 2026-W48）。",
+        "impact": "跨周切换新种子后仍沿用上周纪录，无法按周独立冲榜与展示当周新纪录。"
+      },
+      {
+        "severity": "Low",
+        "location": "hud.js:343-351, 426-427",
+        "description": "refreshUnitCard() 将实时变化的 dmgWave/dmgTotal 拼入 ucCacheKey，使选定/悬停法器在作战期间每 0.45s 仍触发 card.textContent='' 全量重建 DOM（含 .ucClose 按钮）；且第 426-427 行无论缓存是否命中均执行 card.offsetWidth/offsetHeight 引发同步回流。",
+        "impact": "战斗中频繁点击卡片关闭键偶发丢点击，并产生轻微多余回流开销。"
+      },
+      {
+        "severity": "Low",
+        "location": "game.js:228-236 / data.js:391, 399 / bot.js:5",
+        "description": "simulation.js:429 已实现两格互换 moveOrSwapUnit(from, to)，但 game.js:228-236 仅在目标格为空时调用，满 12 格后拖拽异类法器会报「只能和同类炼化」而无法换排优化八卦阵位；另有两处小疵：getUnitDetail() 未对前阵糯米炮减速/镇宅狮眩晕文案乘以 1.15× 控制时长加成，bot.js:5 优先级数组误含非遗物 ID 'heavenSeal'。",
+        "impact": "满阵后期调整三排阵位需先炼化腾位，少量详情展示数值与实际前阵加成存在微小偏差。"
+      }
+    ]
+  },
+  "playtestVerdict": {
+    "runtimeAndTests": "运行时与核心压测表现硬核扎实：v3-playtest-results.json 实测 1280×720 帧率 61–62 FPS，0 consoleError、0 consoleWarning、0 pageError、0 local404、0 externalRequest、0 mobileError，生产态 window.__merit 为 undefined、?debug=1 正常暴露，且本次自动化实测已精准点击 #go 进入战斗并完成 visibilitychange 自动暂停验证。纯 Node stress-test.mjs 600 局回归 87.28s 全部红线 PASS；verify-browser.mjs 在连接 serve.mjs(3507) 后全套桌面/390/360 断言通过，但需补齐自启端口与跨平台浏览器路径以消除外部依赖。",
+    "visualAndResponsive": "对比 V2 与 V3 截图进步显著：V3 标题页（01_initial.png）恢复左上角「‹ 游戏厅」入口，4 模式卡片排布紧凑清晰并新增「功德图鉴」按钮；桌面实战（02_gameplay.png）八卦阵地三排着色与铭文层次分明，右侧功德机与 9 法器图鉴工整大气；移动端 390×844（03_feature.png）与 360×740 顶栏极端四位数下零溢出，第 5 波天劫 #affixBar/#banner/#dpsPanel 通过 #overlayStack 彻底消除 V2 三重遮挡。主要残余视觉瑕疵为三处：移动端首波 #tip 换行向下压住前排两格（35–38px）、画布左侧结界柱金珠盖住后排「幅」字、以及标准通关续打无尽后 #home 盖住顶栏左侧波次。",
+    "gameplayAndPolish": "玩法深度与数值手感较 V2 实现质变跃升：镇宅狮零空吼重回前排核心、双印真实召出天师印打通破甲体系、诅咒保底不再落空，配合前中后三排阵位与 4 组双法器羁绊，局内决策维度从单纯叠层升维为「摇奖构筑 + 阵位排布 + 羁绊成型」。三模式+每周种子曲线健康紧绷（标准 82.5%、每周 60.0%、天劫 53.5%、无尽 W20 彻底平顺），仅余战中开图鉴不暂停与满阵不能异类换位两处操作打磨空间。"
+  },
+  "finalVerdict": "V3架构拆解与平衡重构跃升显著，V2五大高危全数闭环，准予带小疵放行；补修续打无尽顶栏遮挡、图鉴未暂停与竖屏压格即可冲S。",
+  "nextSteps": [
+    "在 game.js:132-137 的 onContinueEndless() 中同步隐藏 #home（$('home').style.display = 'none'）并调用 hudCtrl.refreshDpsPanel()，根治续打无尽时顶栏被「‹ 游戏厅」遮挡的回归。",
+    "在 hud.js:446-503 打开/关闭 #codexModal 时自动记录并暂停/恢复战斗状态，增加 Escape 关闭键，并在弹窗打开时屏蔽 Space/Enter 后台操作。",
+    "将 #tip 改为底部向上锚定（transform: translate(-50%, -100%) 且 top: oy + (GY - 8) * s），同时在 game.js:299 按 Enter 开第 2 波时同步隐藏 #tip，彻底消除竖屏压格；并将 renderer.js:241-242 三排铭文 x 适当右移或上移避开左侧结界柱金珠。",
+    "改造 verify-browser.mjs 自动拉起随机端口内嵌静态服务并支持 CHROME_PATH 环境变量回退，补齐 .dpsList scrollTop 断言；按 echo_merit_best_v3_weekly_${weeklyKey} 隔离每周纪录，将 refreshUnitCard() 改为字段级文本更新，并支持满阵拖拽异类法器（或按键修饰）直接换排。"
+  ]
+}

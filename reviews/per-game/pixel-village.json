@@ -1,0 +1,54 @@
+{
+  "slug": "pixel-village",
+  "title": "Pixel Village",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "Rapier Physics",
+    "Next.js",
+    "React",
+    "WebGL"
+  ],
+  "scores": {
+    "gameplay": 3.5,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 4.5,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "受限于patch.gg平台CSP嵌套拦截，海崖像素村3D画布无法在本地渲染。",
+  "codeReview": {
+    "architecture": "结构与impossible-spaces同源，属于patch.gg平台的Next.js/Turbopack外壳打包（39个文件、已压缩），真实Three.js海崖像素村场景运行在独立的patchusercontent.com沙盒iframe中，本地仅抓到平台门户界面与文档摘要。",
+    "strengths": [
+      "平台外壳加载迅速并保留了完整的README描述（程序化像素纹理、低角度夕阳及围绕漫游者的锐利景深透镜）",
+      "平台框架具备页面可见性暂停与基础本地存储能力"
+    ],
+    "issues": [
+      "核心iframe(01a1f6e705207042bfb2635869fc6e33-production.patchusercontent.com)因CSP策略\"frame-ancestors https://patch.gg\"在本地被强制拦截",
+      "资产下载不完整(partial_assets)，存在6个非200资源引用",
+      "压缩脚本缺乏deltaTime钳位(hasDeltaClamp=false)、无DPR限制且无Web Audio API"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地壳层运行在61 FPS、pixelDiffPct为53.73%、nonBlankPct为58.31%，但Console报CSP frame-ancestors拒绝连接错误，导致中央3D游戏视口全程未初始化，无法评估真实WebGL性能。",
+    "visualAndHud": "01_initial.png与02_active.png仅可见patch.gg暗色导航栏、\"pixel village\"像素风标题与收藏/remix按钮，画布主区域为大块灰底并显示断连图标及\"refused to connect\"字样，夕阳海崖像素村画面完全缺席。",
+    "gameplayAndFeel": "无法加载3D村落与漫游角色控制，当前本地环境下没有可玩的漫游或镜头互动体验。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "直接从作者Git仓库git.patch.gg/blendi/pixel-village.git独立构建发布，脱离patch.gg外层CSP iframe限制",
+      "修复partial_assets中缺失的6项静态资源引用，保证离线完整运行"
+    ],
+    "midTermP1": [
+      "独立运行版本中增加Web Audio海浪风声与黄昏虫鸣氛围音，并加入景深透镜半径与像素分辨率切换控件",
+      "补充deltaTime上限钳位与显式GPU资源dispose清理流程"
+    ],
+    "longTermP2": [
+      "将代码驱动的像素化表面着色器与局部锐利景深透镜抽象为开源Three.js后处理演示模板，支持昼夜时间轴调节"
+    ]
+  }
+}

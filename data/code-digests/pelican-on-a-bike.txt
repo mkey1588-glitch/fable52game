@@ -1,0 +1,178 @@
+=== CODE DIGEST: pelican-on-a-bike ===
+Files: 1 | Total Bytes: 818474 (799.3 KB) | Lines: 5448 | Minified: false
+Engines: Three.js (186), WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=false, disposeCount=72, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=false, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (799.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5110 readable lines]
+--- [index.html <script #1>] (5130 lines, skipped 21 minified lines) ---
+1: 
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,T_=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 
+8: 			precision highp float;
+9: 			precision highp int;
+10: 
+11: 			varying vec3 vOutputDirection;
+12: 
+13: 			uniform sampler2D envMap;
+14: 			uniform float roughness;
+15: 			uniform float mipInt;
+16: 
+17: 			#define ENVMAP_TYPE_CUBE_UV
+18: 			#include <cube_uv_reflection_fragment>
+19: 
+20: 			#define PI 3.14159265359
+21: 
+22: 			// Van der Corput radical inverse
+23: 			float radicalInverse_VdC(uint bits) {
+24: 				bits = (bits << 16u) | (bits >> 16u);
+25: 				bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);
+26: 				bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);
+27: 				bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);
+28: 				bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);
+29: 				return float(bits) * 2.3283064365386963e-10; // / 0x100000000
+30: 			}
+31: 
+32: 			// Hammersley sequence
+33: 			vec2 hammersley(uint i, uint N) {
+34: 				return vec2(float(i) / float(N), radicalInverse_VdC(i));
+35: 			}
+36: 
+37: 			// GGX VNDF importance sampling (Eric Heitz 2018)
+38: 			// "Sampling the GGX Distribution of Visible Normals"
+39: 			// https://jcgt.org/published/0007/04/01/
+40: 			vec3 importanceSampleGGX_VNDF(vec2 Xi, vec3 V, float roughness) {
+41: 				float alpha = roughness * roughness;
+42: 
+43: 				// Section 4.1: Orthonormal basis
+44: 				vec3 T1 = vec3(1.0, 0.0, 0.0);
+45: 				vec3 T2 = cross(V, T1);
+46: 
+47: 				// Section 4.2: Parameterization of projected area
+48: 				float r = sqrt(Xi.x);
+49: 				float phi = 2.0 * PI * Xi.y;
+50: 				float t1 = r * cos(phi);
+51: 				float t2 = r * sin(phi);
+52: 				float s = 0.5 * (1.0 + V.z);
+53: 				t2 = (1.0 - s) * sqrt(1.0 - t1 * t1) + s * t2;
+54: 
+55: 				// Section 4.3: Reprojection onto hemisphere
+56: 				vec3 Nh = t1 * T1 + t2 * T2 + sqrt(max(0.0, 1.0 - t1 * t1 - t2 * t2)) * V;
+57: 
+58: 				// Section 3.4: Transform back to ellipsoid configuration
+59: 				return normalize(vec3(alpha * Nh.x, alpha * Nh.y, max(0.0, Nh.z)));
+60: 			}
+61: 
+62: 			void main() {
+63: 				vec3 N = normalize(vOutputDirection);
+64: 				vec3 V = N; // Assume view direction equals normal for pre-filtering
+65: 
+66: 				vec3 prefilteredColor = vec3(0.0);
+[Slice lines 2146..2211 of 5110 readable lines]
+2153: 		float grid_position = rand( gl_FragCoord.xy );
+2154: 		vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );
+2155: 		dither_shift_RGB = mix( 2.0 * dither_shift_RGB, -2.0 * dither_shift_RGB, grid_position );
+2156: 		return color + dither_shift_RGB;
+2157: 	}
+2158: #endif`,Sv=`float roughnessFactor = roughness;
+2159: #ifdef USE_ROUGHNESSMAP
+2160: 	vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+2161: 	roughnessFactor *= texelRoughness.g;
+2162: #endif`,Ev=`#ifdef USE_ROUGHNESSMAP
+2163: 	uniform sampler2D roughnessMap;
+2164: #endif`,Tv=`#if NUM_SPOT_LIGHT_COORDS > 0
+2165: 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
+2166: #endif
+2167: #if NUM_SPOT_LIGHT_MAPS > 0
+2168: 	uniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];
+2169: #endif
+2170: #ifdef USE_SHADOWMAP
+2171: 	#if NUM_SUN_LIGHT_SHADOWS > 0
+2172: 		#define SUN_LIGHT_CASCADES 2
+2173: 		#if defined( SHADOWMAP_TYPE_PCF )
+2174: 			uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+2175: 		#else
+2176: 			uniform sampler2D sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+2177: 		#endif
+2178: 		uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+2179: 		uniform vec4 sunShadowCascade[ NUM_SUN_LIGHT_SHADOWS * SUN_LIGHT_CASCADES ];
+2180: 		varying vec4 vSunShadowWorldPosition;
+2181: 		varying vec3 vSunShadowWorldNormal;
+2182: 		struct SunLightShadow {
+2183: 			float shadowIntensity;
+2184: 			float shadowBias;
+2185: 			float shadowNormalBias;
+2186: 			float shadowRadius;
+2187: 			vec2 shadowMapSize;
+2188: 		};
+2189: 		uniform SunLightShadow sunLightShadows[ NUM_SUN_LIGHT_SHADOWS ];
+2190: 	#endif
+2191: 	#if NUM_DIR_LIGHT_SHADOWS > 0
+2192: 		#if defined( SHADOWMAP_TYPE_PCF )
+2193: 			uniform sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+2194: 		#else
+2195: 			uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+2196: 		#endif
+2197: 		varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];
+2198: 		struct DirectionalLightShadow {
+2199: 			float shadowIntensity;
+2200: 			float shadowBias;
+2201: 			float shadowNormalBias;
+2202: 			float shadowRadius;
+2203: 			vec2 shadowMapSize;
+2204: 		};
+2205: 		uniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];
+2206: 	#endif
+2207: 	#if NUM_SPOT_LIGHT_SHADOWS > 0
+2208: 		#if defined( SHADOWMAP_TYPE_PCF )
+2209: 			uniform sampler2DShadow spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+2210: 		#else
+2211: 			uniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];
+2212: 		#endif
+2213: 		struct SpotLightShadow {
+2214: 			float shadowIntensity;
+2215: 			float shadowBias;
+2216: 			float shadowNormalBias;
+2217: 			float shadowRadius;
+[Slice lines 5045..5110 of 5110 readable lines]
+5060: 
+5061:   vec3 col = mix(water, refl, fres);
+5062:   float rs = max(dot(R, uSunDir), 0.0);
+5063:   col += uSunColor * (pow(rs, 420.0) * 30.0 + pow(rs, 60.0) * 0.7) * (1.0 - uNight) * step(-0.05, uSunDir.y);
+5064:   float rm = max(dot(R, uMoonDir), 0.0);
+5065:   col += vec3(0.75, 0.82, 1.0) * (pow(rm, 250.0) * 2.2 + pow(rm, 30.0) * 0.06) * uNight;
+5066: 
+5067:   // \u6D6A\u5C16\u767D\u6CAB + \u5CB8\u8FB9\u788E\u6D6A
+5068:   float fn = vnoise(vWP * 1.3 + uTime * 0.4) * 0.6 + vnoise(vWP * 4.0 - uTime * 0.3) * 0.4;
+5069:   float crest = smoothstep(0.62, 1.05, vHeight + fn * 0.35) * smoothstep(-8.0, -40.0, vWorld.z);
+5070:   float shoreLine = SHORE + 0.9 * sin(vWP.x * 0.045) + 0.5 * sin(vWP.x * 0.13 + 1.7);
+5071:   float surge = sin(uTime * 0.7 + vWP.x * 0.021) * 1.3;
+5072:   float sd = vWorld.z - (shoreLine + surge * 0.5);
+5073:   float shoreFoam = smoothstep(-5.5, 0.5, sd) * (0.55 + 0.45 * fn);
+5074:   shoreFoam *= smoothstep(0.35, 0.55, fn + smoothstep(-2.5, 0.8, sd) * 0.5);
+5075:   float foam = clamp(max(crest * 0.75, shoreFoam), 0.0, 1.0);
+5076:   vec3 foamCol = mix(vec3(0.06, 0.08, 0.12), vec3(0.95, 0.97, 1.0), uDayLight) * (0.6 + 0.4 * uSunGlow);
+5077:   col = mix(col, foamCol, foam * 0.85);
+5078: 
+5079:   // \u8DEF\u706F\u5012\u5F71\uFF08\u591C\u95F4\u6696\u8272\u5149\u5E26\uFF09
+5080:   float lampRow = pow(max(0.0, 1.0 - abs(fract((vWP.x - 12.0) / 36.0 + 0.5) - 0.5) * 7.0), 2.0);
+5081:   col += uLampColor * lampRow * smoothstep(-40.0, -14.0, vWorld.z) * uNight * 0.25 * (0.5 + 0.5 * fn);
+5082: 
+5083:   // \u5927\u6C14\u96FE -> \u4E0E\u5929\u7A7A\u5730\u5E73\u7EBF\u989C\u8272\u878D\u5408
+5084:   float fogF = 1.0 - exp(-pow(dist * uFogDensity, 1.35));
+5085:   vec3 fd = vWorld - cameraPosition;
+5086:   vec3 fogCol = skyBase(normalize(vec3(fd.x, max(fd.y * 0.02, 0.0) + 0.004, fd.z)));
+5087:   col = mix(col, fogCol, clamp(fogF, 0.0, 1.0));
+5088:   gl_FragColor = vec4(col, 1.0);
+5089: }
+5091: uniform float uTime;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+5092:           #ifdef USE_INSTANCING
+5093:             vec3 ip = instanceMatrix[3].xyz;
+5094:             float sw = pow(max(position.y - ${B.toFixed(1)}, 0.0), 1.4);
+5095:             transformed.x += sin(uTime * 1.3 + ip.x * 0.31 + ip.z * 0.17) * sw * ${D.toFixed(3)};
+5096:             transformed.z += cos(uTime * 1.1 + ip.x * 0.23) * sw * ${(D*.6).toFixed(3)};
+5098:         void main(){ vY = uv.y; vec4 wp = modelMatrix*vec4(position,1.0); vN = 
+... [digest truncated at 8.2 KB]

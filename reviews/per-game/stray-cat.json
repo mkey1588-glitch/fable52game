@@ -1,0 +1,50 @@
+{
+  "slug": "stray-cat",
+  "title": "Stray Cat",
+  "categories": [
+    "action"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "blocked_antibot",
+  "techStack": [
+    "Claude Artifact",
+    "SPA Auth Frame"
+  ],
+  "scores": {
+    "gameplay": 2.5,
+    "visualsAudio": 2.5,
+    "polishFeel": 2.5,
+    "codeQuality": 2.5,
+    "overall": 2.5
+  },
+  "oneLineVerdict": "受Claude及Cloudflare鉴权门控，本地仅渲染404提示页无法启动。",
+  "codeReview": {
+    "architecture": "原作品托管于 `https://claude.ai/artifact/4nPXUKJjQWNsZEHVNmXXCt`，离线抓取阶段被 Cloudflare 人机挑战与 Claude SPA 鉴权框架拦截（`manifest.status` 为 `blocked_antibot`，仅抓回 `frame-shell`、`shared-frame-boot` 等 10 个平台壳文件约 1.2 MB）。静态代码分析 `fileCount=0`、`totalLines=0`，因此“拯救小猫、冲狗哈气、和老公猫对嚎及全合成音效”的实际游戏代码与渲染/音频实现均未暴露给本地环境。",
+    "strengths": [
+      "从目录介绍可见其创意切入点鲜明：将流浪猫日常行为（营救幼猫、哈气威慑与领地对嚎）全部映射为程序化合成音效交互，题材辨识度高。"
+    ],
+    "issues": [
+      "强绑定 `claude.ai` 鉴权框架与 Cloudflare 防护：无法离线镜像或跨域嵌入运行，脱离原站点登录会话即报 404，导致源码不可读且作品无法独立存档传播。",
+      "本地试玩请求 `/api/frame/...`、`/api/account?parts=identity` 与 `/cdn-cgi/challenge-platform/scripts/jsd/main.js` 均返回 404，完全阻断应用加载。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地实测状态为 `blocked_antibot`，`fps: 0`、`isBlank: true`，控制台报 404 资源加载失败，`pixelDiffPct` 为 2.39%，未成功加载任何游戏渲染上下文。",
+    "visualAndHud": "实测截图 `01_initial.png` 显示为 Claude 平台的白色 `Page not found` 错误提示页（中央带有 `Go back home` 按钮），界面上没有任何猫咪角色、街巷场景或交互 HUD 元素。",
+    "gameplayAndFeel": "由于反爬与鉴权门控阻断了真实 Artifact 载荷的获取，本地完全无法进入游戏世界，也无法实测动作手感与音频合成表现。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "从 Claude Artifact 中导出完整 HTML/JS 源码并发布到开放访问的静态托管平台（如 GitHub Pages、Netlify 或 Vercel），解除平台鉴权壁垒。",
+      "确保浏览器首次按键或点击时正确恢复 `AudioContext` 状态，保障全合成猫叫与环境音色在不同浏览器稳定发声。"
+    ],
+    "midTermP1": [
+      "在开放版本中补充清晰的操纵引导与视觉反馈（如哈气威慑范围圈、小猫呼救方位指示与声音波形反馈），提升交互直观度。",
+      "增加移动端虚拟摇杆与动作按钮，方便玩家在手机浏览器上随时体验。"
+    ],
+    "longTermP2": [
+      "扩展城市街区昼夜/雨夜探索地图与多只性格各异的流浪猫收集支线，将单一互动小品升级为完整叙事向动作冒险短片。",
+      "开源其纯 Web Audio 动物发声（呼噜、哈气、嚎叫）物理建模合成器模块，服务更多零素材 Web 游戏创作。"
+    ]
+  }
+}

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d22'/%3E%3Crect x='9' y='9' width='14' height='16' rx='2' fill='%23ffcf6b' stroke='%236a4a2a' stroke-width='2'/%3E%3Cpath d='M16 12c2.5 3 2.5 6 0 9-2.5-3-2.5-6 0-9z' fill='%23ff6a2a'/%3E%3C/svg%3E">
+<title>EMBERDEEP ― 守灯人的矿道</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; width: 100%; height: 100%;
+    background: #05040a; overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans","Yu Gothic UI","Segoe UI",sans-serif;
+  }
+  body { display: flex; align-items: center; justify-content: center; position: relative; }
+  #stage { position: relative; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; background: #07050f; cursor: crosshair; outline: none; touch-action: none; }
+
+  /* Top language & quick utility bar */
+  #top-bar {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .pill-group {
+    display: flex;
+    align-items: center;
+    background: rgba(14, 10, 26, 0.82);
+    border: 1px solid rgba(190, 150, 92, 0.55);
+    border-radius: 999px;
+    padding: 2px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+  .lang-btn, .util-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #c6bed8;
+    font: 600 12px/1 inherit;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .lang-btn:hover, .util-btn:hover { color: #fff4d8; background: rgba(255, 190, 100, 0.14); }
+  .lang-btn.active {
+    background: linear-gradient(180deg, #ffca6a, #e28d34);
+    color: #1a1020;
+    font-weight: 700;
+  }
+  #touch-utils { display: none; }
+  body.touch-active.mode-play #touch-utils { display: flex; }
+  body.mode-map #top-bar {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    transform: none;
+  }
+  @media (max-height: 480px), (max-width: 900px) {
+    #top-bar { gap: 5px; top: max(4px, env(safe-area-inset-top)); }
+    .lang-btn, .util-btn { padding: 4px 7px; font-size: 10.5px; }
+    body.mode-title #top-bar {
+      left: auto;
+      right: max(10px, env(safe-area-inset-right));
+      top: max(6px, env(safe-area-inset-top));
+      transform: none;
+    }
+    #title-actions { top: 49.5%; gap: 4px; }
+    #title-actions .menu-action-btn { font-size: 11.5px; padding: 4.5px 12px; border-radius: 6px; }
+    #title-actions .menu-action-btn.subtle { font-size: 10.5px; padding: 3.5px 10px; }
+  }
+
+  /* Semantic accessible Title & Daily End DOM overlays (proportional to #stage) */
+  #title-actions {
+    position: absolute;
+    left: 50%;
+    top: 52.5%;
+    transform: translateX(-50%);
+    width: min(33%, 420px);
+    min-width: 210px;
+    display: none;
+    flex-direction: column;
+    gap: calc(7px * var(--s, 1));
+    z-index: 22;
+    pointer-events: auto;
+  }
+  body.mode-title #title-actions { display: flex; }
+  #daily-end-actions {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    transform: translateX(-50%);
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: calc(12px * var(--s, 1));
+    z-index: 22;
+    pointer-events: auto;
+  }
+  body.mode-daily-end #daily-end-actions { display: flex; }
+
+  .menu-action-btn {
+    appearance: none;
+    border: 1.5px solid rgba(190, 150, 92, 0.42);
+    background: rgba(18, 12, 32, 0.78);
+    color: #d8d0e8;
+    font: 600 calc(19px * var(--s, 1))/1.2 inherit;
+    padding: calc(9px * var(--s, 1)) calc(18px * var(--s, 1));
+    border-radius: calc(10px * var(--s, 1));
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42);
+  }
+  .menu-action-btn.accent {
+    color: #ffd98a;
+    border-color: rgba(255, 165, 70, 0.62);
+    background: rgba(40, 20, 28, 0.84);
+  }
+  .menu-action-btn.subtle {
+    font-size: calc(15px * var(--s, 1));
+    padding: calc(7px * var(--s, 1)) calc(14px * var(--s, 1));
+    color: #b8b0cc;
+  }
+  .menu-action-btn:hover:not(:disabled),
+  .menu-action-btn.selected:not(:disabled) {
+    background: rgba(255, 185, 88, 0.22);
+    border-color: #ffb84d;
+    color: #fff6dc;
+    box-shadow: 0 0 18px rgba(255, 175, 70, 0.32);
+  }
+  .menu-action-btn.accent:hover:not(:disabled),
+  .menu-action-btn.accent.selected:not(:disabled) {
+    background: rgba(255, 150, 62, 0.28);
+    border-color: #ffcf6b;
+  }
+  .menu-action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Custom Seed Modal */
+  #seed-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(6, 4, 14, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #seed-modal.open { display: flex; }
+  #seed-modal-card {
+    width: min(460px, 90vw);
+    background: rgba(22, 16, 36, 0.98);
+    border: 2px solid #9a7440;
+    border-radius: 14px;
+    padding: 20px 22px;
+    color: #f0e8d8;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  }
+  #seed-modal-label {
+    display: block;
+    font: 600 15px/1.4 inherit;
+    color: #ffe2a0;
+    margin-bottom: 10px;
+  }
+  #seed-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255, 190, 100, 0.55);
+    background: #0d0919;
+    color: #fff4d8;
+    font: 600 16px/1.2 monospace;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  #seed-input:focus { border-color: #ffcf6b; box-shadow: 0 0 0 2px rgba(255, 190, 100, 0.25); }
+  #seed-modal-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  #seed-modal-btns .menu-action-btn { font-size: 14px; padding: 8px 14px; }
+
+  /* Replay Playback Overlay Bar */
+  #replay-bar {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 32;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(16, 11, 30, 0.9);
+    border: 1.5px solid #ff9c42;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+    color: #ffe2a0;
+    font: 700 13px/1 inherit;
+  }
+  body.mode-replay #replay-bar { display: flex; }
+  .replay-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ff5a6a; box-shadow: 0 0 8px #ff5a6a;
+  }
+  #replay-progress { color: #d8d0e8; font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
+
+  /* Mobile landscape virtual joystick & action buttons */
+  #touch-ui {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    display: none;
+  }
+  body.touch-active.mode-play #touch-ui { display: block; }
+
+  #joy-zone {
+    position: absolute;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 158px;
+    height: 158px;
+    pointer-events: auto;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #joy-base {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(28, 22, 46, 0.52) 0%, rgba(12, 9, 24, 0.72) 100%);
+    border: 2px solid rgba(255, 194, 108, 0.48);
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(255, 170, 70, 0.14);
+    position: relative;
+  }
+  #joy-knob {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 35%, #fff0b8 0%, #ffb347 52%, #b85d1a 100%);
+    border: 2px solid rgba(255, 244, 210, 0.85);
+    box-shadow: 0 0 16px rgba(255, 170, 64, 0.65);
+    transition: box-shadow 0.1s;
+  }
+  #joy-zone.active #joy-knob { box-shadow: 0 0 24px rgba(255, 200, 96, 0.95); }
+
+  #touch-actions {
+    position: absolute;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 210px;
+    height: 185px;
+    pointer-events: none;
+  }
+  .tbtn {
+    position: absolute;
+    pointer-events: auto;
+    touch-action: none;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 700;
+    color: #fff4d8;
+    background: rgba(18, 13, 34, 0.74);
+    border: 2px solid rgba(255, 198, 114, 0.6);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(3px);
+    transition: transform 0.08s, background 0.12s, border-color 0.12s;
+    cursor: pointer;
+    padding: 0;
+  }
+  .tbtn:active, .tbtn.pressed { transform: scale(0.92); filter: brightness(1.18); }
+  .tbtn svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+  .tbtn span { font-size: 11px; line-height: 1; pointer-events: none; letter-spacing: 0.3px; }
+
+  #btn-atk {
+    right: 4px; bottom: 8px;
+    width: 74px; height: 74px;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 180, 74, 0.42), rgba(44, 24, 18, 0.85));
+    border-color: #ffb84d;
+  }
+  #btn-atk svg { width: 26px; height: 26px; }
+  #btn-atk span { font-size: 12px; }
+
+  #btn-roll {
+    right: 90px; bottom: 8px;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle at 35% 30%, rgba(90, 210, 210, 0.32), rgba(16, 26, 40, 0.84));
+    border-color: #6ce0d8;
+  }
+  #btn-lantern {
+    right: 84px; bottom: 80px;
+    width: 62px; height: 62px;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 150, 56, 0.36), rgba(38, 18, 28, 0.86));
+    border-color: #ff9c42;
+  }
+  #btn-lantern.flare-ready {
+    border-color: #fff2a6;
+    box-shadow: 0 0 18px rgba(255, 210, 96, 0.9);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 224, 120, 0.6), rgba(110, 44, 16, 0.9));
+  }
+  #btn-lantern.cooling { opacity: 0.58; }
+
+  #btn-flask {
+    right: 14px; bottom: 92px;
+    width: 50px; height: 50px;
+    background: radial-gradient(circle at 35% 30%, rgba(110, 235, 155, 0.28), rgba(16, 30, 26, 0.84));
+    border-color: #79e8a2;
+  }
+  #btn-flask .badge {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 999px; background: #142620; border: 1.5px solid #8dffb0;
+    color: #b8ffd0; font-size: 10px; line-height: 15px; text-align: center;
+  }
+  #btn-swap {
+    right: 154px; bottom: 68px;
+    width: 46px; height: 46px;
+    border-color: rgba(180, 174, 210, 0.55);
+  }
+  #btn-interact {
+    right: 8px; bottom: 152px;
+    width: auto; height: 34px;
+    min-width: 96px; padding: 0 14px;
+    border-radius: 999px;
+    flex-direction: row; gap: 6px;
+    background: linear-gradient(180deg, rgba(255, 198, 92, 0.92), rgba(212, 126, 38, 0.92));
+    border-color: #fff0b8;
+    color: #1a1020;
+    display: none;
+  }
+  #btn-interact.show { display: flex; }
+  #btn-interact span { font-size: 12px; font-weight: 800; }
+
+  #rotate-hint {
+    position: fixed;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(16, 12, 28, 0.85);
+    border: 1px solid rgba(255, 190, 100, 0.45);
+    color: #e8dcc4;
+    font-size: 11px;
+    display: none;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 700px) and (orientation: portrait) {
+    body.touch-active #rotate-hint { display: block; }
+    #joy-zone { width: 132px; height: 132px; }
+    #joy-base { width: 102px; height: 102px; }
+    #joy-knob { width: 44px; height: 44px; }
+  }
+  @media (max-height: 440px) {
+    #joy-zone { width: 136px; height: 136px; bottom: 6px; }
+    #joy-base { width: 106px; height: 106px; }
+    #joy-knob { width: 44px; height: 44px; }
+    #touch-actions { bottom: 6px; transform: scale(0.92); transform-origin: bottom right; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" tabindex="0"></canvas>
+
+  <nav id="title-actions" aria-label="Main menu">
+    <button class="menu-action-btn" data-action="new-game" type="button">开始新冒险</button>
+    <button class="menu-action-btn" data-action="continue" type="button">继续冒险</button>
+    <button class="menu-action-btn accent" data-action="daily-abyss" type="button">每日深渊挑战</button>
+    <button class="menu-action-btn subtle" data-action="custom-seed" type="button">输入种子码</button>
+  </nav>
+
+  <div id="daily-end-actions" aria-label="Daily run actions">
+    <button class="menu-action-btn accent" data-action="watch-replay" type="button">回放本次录像</button>
+    <button class="menu-action-btn" data-action="share-seed" type="button">复制种子分享码</button>
+    <button class="menu-action-btn subtle" data-action="back-title" type="button">返回标题画面</button>
+  </div>
+</div>
+
+<div id="seed-modal" role="dialog" aria-modal="true" aria-labelledby="seed-modal-label">
+  <div id="seed-modal-card">
+    <label id="seed-modal-label" for="seed-input">输入日期 (YYYY-MM-DD) 或分享码 (ED-XXXX)：</label>
+    <input id="seed-input" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="2026-11-25 / ED-A1B2C3D4">
+    <div id="seed-modal-btns">
+      <button class="menu-action-btn subtle" data-action="seed-cancel" type="button">取消</button>
+      <button class="menu-action-btn accent" data-action="seed-launch" type="button">以此种子出征</button>
+    </div>
+  </div>
+</div>
+
+<div id="replay-bar" aria-label="Replay controls">
+  <span class="replay-dot"></span>
+  <span id="replay-badge-txt">录像回放</span>
+  <span id="replay-progress">0%</span>
+  <button class="util-btn" data-action="replay-speed" type="button">倍速 1x</button>
+  <button class="util-btn" data-action="replay-exit" type="button">退出回放</button>
+</div>
+
+<div id="top-bar" aria-label="Language and controls">
+  <div class="pill-group" id="lang-group">
+    <button class="lang-btn" data-lang="zh" type="button">中文</button>
+    <button class="lang-btn" data-lang="ja" type="button">日本語</button>
+    <button class="lang-btn" data-lang="en" type="button">EN</button>
+  </div>
+  <div class="pill-group" id="touch-utils">
+    <button class="util-btn" id="util-map" type="button">地图</button>
+    <button class="util-btn" id="util-equip" type="button">装备</button>
+    <button class="util-btn" id="util-pause" type="button">暂停</button>
+  </div>
+</div>
+
+<div id="touch-ui" aria-label="Mobile touch controls">
+  <div id="joy-zone">
+    <div id="joy-base"><div id="joy-knob"></div></div>
+  </div>
+  <div id="touch-actions">
+    <button class="tbtn" id="btn-interact" type="button"><span id="lbl-interact">互动</span></button>
+    <button class="tbtn" id="btn-swap" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 7h10l-3-3m3 13H7l3 3"/></svg>
+      <span id="lbl-swap">换武</span>
+    </button>
+    <button class="tbtn" id="btn-flask" type="button">
+      <span class="badge" id="flask-badge">2</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8dffb0" stroke-width="2"><path d="M9 3h6m-5 0v4l-4 7a4 4 0 0 0 3.5 6h5a4 4 0 0 0 3.5-6l-4-7V3"/></svg>
+      <span id="lbl-flask">油瓶</span>
+    </button>
+    <button class="tbtn" id="btn-lantern" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2"><path d="M9 4h6m-7 4h8l1 10H7L8 8zm4 3c1.5 1.8 1.5 3.6 0 5-1.5-1.4-1.5-3.2 0-5z"/><path d="M10 4a2 2 0 0 1 4 0"/></svg>
+      <span id="lbl-lantern">提灯</span>
+    </button>
+    <button class="tbtn" id="btn-roll" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#78f0e8" stroke-width="2.2"><path d="M4 12h11m-4-5 5 5-5 5M19 6v12"/></svg>
+      <span id="lbl-roll">翻滚</span>
+    </button>
+    <button class="tbtn" id="btn-atk" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffe29a" stroke-width="2.2"><path d="M19 5 9 15m-2-2 4 4m-5 2 2-2m7-12 4 0 0 4"/></svg>
+      <span id="lbl-atk">攻击</span>
+    </button>
+  </div>
+</div>
+
+<div id="rotate-hint">建议横屏游玩以获得最佳视野</div>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/ui-menus.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

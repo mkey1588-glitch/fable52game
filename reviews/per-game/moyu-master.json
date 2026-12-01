@@ -1,0 +1,53 @@
+{
+  "slug": "moyu-master",
+  "title": "摸鱼大师",
+  "categories": [
+    "puzzle"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.5,
+    "visualsAudio": 6.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "脑洞十足的单指职场潜行小品，因依赖404本地未加载且角色倾身动画被误注释。",
+  "codeReview": {
+    "architecture": "项目共42个文件（约913 KB、1,656行），主体为74行index.html与251行、26.9 KB的game.js，外加28条voice/v00–v27.mp3中文语音与voice/index.json。技术栈使用Three.js结合EffectComposer、UnrealBloomPass与OutputPass；办公室场景由格子地面CanvasTexture、胶囊与球体拼装的角色（me、mates、boss、hr）、监控摄像头及锥形警戒视线（coneTo）组成，桌面显示器材质实时在Excel表格（texWork）与随机摸鱼画面（playTex）间切换，音频使用Web Audio API合成打字声、轻快摸鱼旋律与警报音效。",
+    "strengths": [
+      "单键风险收益机制设计巧妙：ACTS表内置18种带权重随机摸鱼方式（如刷短视频、带薪拉屎、煮火锅），收益倍率（rate）越高则收手延迟（slow/hideT）越长，配合按住积累至5倍的收益曲线与0.3秒内松手的“极限操作”奖励，张力十足。",
+      "三层递进式盯梢状态机紧凑可靠：W_BOSS（含假动作w.fake）、第2天解锁的W_CAM（绿灯/闪烁黄灯/红灯）与第3天解锁的W_HR巡查通过统一的away→warn→look状态机和头顶Sprite警告标（!/盯）协调驱动。"
+    ],
+    "issues": [
+      "源码第226行存在明显的行内注释误伤Bug：`me.visible = !(slack && act.pose === 'gone');   // 带薪拉屎：人不在座位上 me.rotation.x = -lean; ...` 将角色后仰摸鱼、趴桌睡觉及打字点头动画代码全部吞入单行注释中，导致角色肢体动作实际失效。",
+      "本地运行时存在../vendor/three/路径404导致game.js模块加载中断；工作状态(!slack)下update()每帧直接调用sfx.type()全靠95ms限流兜底，且缺少visibilitychange后台切出自动暂停。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩上报FPS 62、nonBlankPct 100%，但实际判定为playable_with_warnings且游戏模块未运行：canvasCount为0、pixelDiffPct为0%，控制台记录/games/vendor/three/等10条404请求与1条Failed to fetch dynamically imported module: .../game.js的Page Error。",
+    "visualAndHud": "实测01_initial.png与02_active.png画面无变化，仅显示深蓝灰径向背景与左上角“‹ 游戏厅”链接，Three.js办公场景及“摸鱼收入/天数/警告”HUD未能呈现。从index.html样式可知界面面向竖屏单手握持优化，保留了醒目的红色警戒边缘渐变（#hurt）与底部状态提示栏。",
+    "gameplayAndFeel": "由于本地依赖404阻断了初始化，交互阶段未产生像素变化。结合源码评估，按住摸鱼、松手装作工作的“一二三木头人”变体极其契合手机竖屏碎片化体验，第2天摄像头与第3天HR的加入能有效避免后期单调，但缺失可见静音按钮与修复前的角色动画削弱了视觉喜剧效果。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "立即修复game.js第226行行内注释误吞代码的问题，将me.rotation.x、头部打字摆动与身体起伏逻辑换行恢复，并修正importmap相对路径使本地及独立镜像可正常启动。",
+      "补充visibilitychange自动暂停与HUD显式静音按钮，避免切后台时被老板抓包或音频持续播放。"
+    ],
+    "midTermP1": [
+      "为高风险摸鱼动作制作专属3D桌面道具切换（如煮火锅的冒泡锅具、撸猫模型、敷面膜贴图），取代当前单一手机模型与屏幕文字切换。",
+      "增加Boss假动作识别与“快速连点紧急消证”等微操机制，提升第7天难度封顶后的玩法上限。"
+    ],
+    "longTermP2": [
+      "引入职场晋升元进度（实习生→总监工位升级、防窥膜/隔断墙道具解锁）与不同行业主题关卡。",
+      "构建每日全球同局盯梢节奏挑战赛，生成带高光时刻回放的“摸鱼日报”分享图。"
+    ]
+  }
+}

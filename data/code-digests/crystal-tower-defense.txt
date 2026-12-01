@@ -1,0 +1,217 @@
+=== CODE DIGEST: crystal-tower-defense ===
+Files: 57 | Total Bytes: 1291975 (1261.7 KB) | Lines: 4972 | Minified: false
+Engines: Three.js, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=21, resize=true, visibilityPause=false, pointerLock=false (errHandler=false), touch=false, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=5, eval=false
+File Tree (top 25): index.html (10.4KB), __origin__/everyday-game/vendor/three/build/three.module.js (675.4KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/EffectComposer.js (4.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/MaskPass.js (2.2KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/OutputPass.js (2.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/Pass.js (1.7KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/RenderPass.js (1.9KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/ShaderPass.js (1.5KB), __origin__/everyday-game/vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js (12.1KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/CopyShader.js (0.6KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js (1.1KB), __origin__/everyday-game/vendor/three/examples/jsm/shaders/OutputShader.js (1.5KB), __origin__/everyday-game/vendor/three/examples/jsm/utils/BufferGeometryUtils.js (31.0KB), game.js (164.7KB), voice/index.json (2.3KB), voice/v00.mp3 (9.9KB), voice/v01.mp3 (9.5KB), voice/v02.mp3 (9.2KB), voice/v03.mp3 (9.5KB), voice/v04.mp3 (11.3KB), voice/v05.mp3 (8.1KB), voice/v06.mp3 (6.4KB), voice/v07.mp3 (6.6KB), voice/v08.mp3 (7.4KB), voice/v09.mp3 (6.0KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+13: class EffectComposer {
+3: class MaskPass extends Pass {
+85: class ClearMaskPass extends Pass {
+16: class OutputPass extends Pass {
+8: class Pass {
+46: class FullscreenTriangleGeometry extends BufferGeometry {
+61: class FullScreenQuad {
+6: class RenderPass extends Pass {
+7: class ShaderPass extends Pass {
+25: class UnrealBloomPass extends Pass {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1139 readable lines]
+--- [index.html <script #1>] (6 lines, skipped 0 minified lines) ---
+1: 
+2: { "imports": {
+3:   "three": "../vendor/three/build/three.module.js",
+4:   "three/addons/": "../vendor/three/examples/jsm/"
+5: } }
+6: 
+--- [__origin__/everyday-game/vendor/three/examples/jsm/postprocessing/EffectComposer.js] (232 lines, skipped 0 minified lines) ---
+1: import {
+2: 	Clock,
+3: 	HalfFloatType,
+4: 	NoBlending,
+5: 	Vector2,
+6: 	WebGLRenderTarget
+7: } from 'three';
+8: import { CopyShader } from '../shaders/CopyShader.js';
+9: import { ShaderPass } from './ShaderPass.js';
+10: import { MaskPass } from './MaskPass.js';
+11: import { ClearMaskPass } from './MaskPass.js';
+12: 
+13: class EffectComposer {
+14: 
+15: 	constructor( renderer, renderTarget ) {
+16: 
+17: 		this.renderer = renderer;
+18: 
+19: 		this._pixelRatio = renderer.getPixelRatio();
+20: 
+21: 		if ( renderTarget === undefined ) {
+22: 
+23: 			const size = renderer.getSize( new Vector2() );
+24: 			this._width = size.width;
+25: 			this._height = size.height;
+26: 
+27: 			renderTarget = new WebGLRenderTarget( this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType } );
+28: 			renderTarget.texture.name = 'EffectComposer.rt1';
+29: 
+30: 		} else {
+31: 
+32: 			this._width = renderTarget.width;
+33: 			this._height = renderTarget.height;
+34: 
+35: 		}
+36: 
+37: 		this.renderTarget1 = renderTarget;
+38: 		this.renderTarget2 = renderTarget.clone();
+39: 		this.renderTarget2.texture.name = 'EffectComposer.rt2';
+40: 
+41: 		this.writeBuffer = this.renderTarget1;
+42: 		this.readBuffer = this.renderTarget2;
+43: 
+44: 		this.renderToScreen = true;
+45: 
+46: 		this.passes = [];
+47: 
+48: 		this.copyPass = new ShaderPass( CopyShader );
+49: 		this.copyPass.material.blending = NoBlending;
+50: 
+51: 		this.clock = new Clock();
+52: 
+53: 	}
+54: 
+55: 	swapBuffers() {
+56: 
+57: 		const tmp = this.readBuffer;
+[Slice lines 478..543 of 1139 readable lines]
+33: 
+34: 	}
+35: 
+36: 	dispose() {}
+37: 
+38: }
+39: 
+40: // Helper for passes that need to fill the viewport with a single quad.
+41: 
+42: const _camera = new OrthographicCamera( - 1, 1, 1, - 1, 0, 1 );
+43: 
+44: // https://github.com/mrdoob/three.js/pull/21358
+45: 
+46: class FullscreenTriangleGeometry extends BufferGeometry {
+47: 
+48: 	constructor() {
+49: 
+50: 		super();
+51: 
+52: 		this.setAttribute( 'position', new Float32BufferAttribute( [ - 1, 3, 0, - 1, - 1, 0, 3, - 1, 0 ], 3 ) );
+53: 		this.setAttribute( 'uv', new Float32BufferAttribute( [ 0, 2, 0, 0, 2, 0 ], 2 ) );
+54: 
+55: 	}
+56: 
+57: }
+58: 
+59: const _geometry = new FullscreenTriangleGeometry();
+60: 
+61: class FullScreenQuad {
+62: 
+63: 	constructor( material ) {
+64: 
+65: 		this._mesh = new Mesh( _geometry, material );
+66: 
+67: 	}
+68: 
+69: 	dispose() {
+70: 
+71: 		this._mesh.geometry.dispose();
+72: 
+73: 	}
+74: 
+75: 	render( renderer ) {
+76: 
+77: 		renderer.render( this._mesh, _camera );
+78: 
+79: 	}
+80: 
+81: 	get material() {
+82: 
+83: 		return this._mesh.material;
+84: 
+85: 	}
+86: 
+87: 	set material( value ) {
+88: 
+89: 		this._mesh.material = value;
+90: 
+91: 	}
+92: 
+93: }
+94: 
+95: export { Pass, FullScreenQuad };
+96: 
+--- [__origin__/everyday-game/vendor/three/examples/jsm/postprocessing/RenderPass.js] (100 lines, skipped 0 minified lines) ---
+[Slice lines 1074..1139 of 1139 readable lines]
+352: 
+353: 	}
+354: 
+355: 	getCompositeMaterial( nMips ) {
+356: 
+357: 		return new ShaderMaterial( {
+358: 
+359: 			defines: {
+360: 				'NUM_MIPS': nMips
+361: 			},
+362: 
+363: 			uniforms: {
+364: 				'blurTexture1': { value: null },
+365: 				'blurTexture2': { value: null },
+366: 				'blurTexture3': { value: null },
+367: 				'blurTexture4': { value: null },
+368: 				'blurTexture5': { value: null },
+369: 				'bloomStrength': { value: 1.0 },
+370: 				'bloomFactors': { value: null },
+371: 				'bloomTintColors': { value: null },
+372: 				'bloomRadius': { value: 0.0 }
+373: 			},
+374: 
+375: 			vertexShader:
+376: 				`varying vec2 vUv;
+377: 				void main() {
+378: 					vUv = uv;
+379: 					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+380: 				}`,
+381: 
+382: 			fragmentShader:
+383: 				`varying vec2 vUv;
+384: 				uniform sampler2D blurTexture1;
+385: 				uniform sampler2D blurTexture2;
+386: 				uniform sampler2D blurTexture3;
+387: 				uniform sampler2D blurTexture4;
+388: 				uniform sampler2D blurTexture5;
+389: 				uniform float bloomStrength;
+390: 				uniform float bloomRadius;
+391: 				uniform float bloomFactors[NUM_MIPS];
+392: 				uniform vec3 bloomTintColors[NUM_MIPS];
+393: 
+394: 				float lerpBloomFactor(const in float factor) {
+395: 					float mirrorFactor = 1.2 - factor;
+396: 					return mix(factor, mirrorFactor, bloomRadius);
+397: 				}
+398: 
+399: 				void main() {
+400: 					gl_FragColor = bloomStrength * ( lerpBloomFactor(bloomFactors[0]) * vec4(bloomTintColors[0], 1.0) * texture2D(blurTexture1, vUv) +
+401: 						lerpBloomFactor(bloomFactors[1]) * vec4(bloomTintColors[1], 1.0) * texture2D(blurTexture2, vUv) +
+402: 						lerpBloomFactor(bloomFactors[2]) * vec4(bloomTintColors[2], 1.0) * texture2D(blurTexture3, vUv) +
+403: 						lerpBloomFactor(bloomFactors[3]) * vec4(bloomTintColors[3], 1.0) * texture2D(blurTexture4, vUv) +
+404: 						lerpBloomFactor(bloomFactors[4]) * vec4(bloomTintColors[4], 1.0) * texture2D(blurTexture5, vUv) );
+405: 				}`
+406: 		} );
+407: 
+408: 	}
+409: 
+410: }
+411: 
+412: UnrealBloomPass.BlurDirectionX = new Vector2( 1.0, 0.0 );
+413: UnrealBloomPass.BlurDirectionY = new Vector2( 0.0, 1.0 );
+414: 
+415: export { UnrealBloomPass };
+416: 

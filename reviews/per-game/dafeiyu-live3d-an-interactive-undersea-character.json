@@ -1,0 +1,52 @@
+{
+  "slug": "dafeiyu-live3d-an-interactive-undersea-character",
+  "title": "Dafeiyu Live3D — an interactive undersea character",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Three.js",
+    "glTF / 3D Assets",
+    "WebGL",
+    "Canvas 2D",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 8.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "Tripo 3D 结合多段弹簧骨物理与语音唇形交互的海底角色乐园，互动维度极丰富。",
+  "codeReview": {
+    "architecture": "多文件工程共 58 个资源（总计 4.11 MB），核心 app.js（908.9 KB）将 Three.js r187 与业务交互逻辑（第 4246 行约 72.8 KB）统一打包，配合 assets/models/*.glb、assets/audio/*.mp3 与换装 .webp 贴图。系统架构围绕骨骼动画混合器 Qd（结合程序化关键帧 Dn/Ut 与 Tripo 文生动作 GLB 剪辑，内置 ux() 上臂防穿模胶囊碰撞）、弹簧骨链物理 tf（WT 配置 hair/tail/fin/ahoge 四类链条按 1/60 步长积分）、眼部与头颈跟随 mE()（Ze.look()）、精细部位射线拾取 pf()、道具交互（x0/aE 饭团喂食、xx/lE 沙滩球、u0/hE 鲸鱼/金鱼伴游）、粒子精灵系统 rf 以及基于 Web Audio API 的语音/合成声效引擎 sf（含 AnalyserNode 驱动嘴型 Ze.talk）构建。",
+    "strengths": [
+      "交互颗粒度极细：pf() 结合顶点 _part 与 skinIndex 区分摸头、戳脸、拽尾巴、拔呆毛、拉头发、挠肚子等区域，触发对应表情、语音、粒子与 dfy_love 好感度成长",
+      "物理与防穿模打磨扎实：tf 类实现了带重力、风场与鼠标拖拽抓取的弹簧骨链，ux() 对上臂与头部包围椭球体执行实时防穿模纠正"
+    ],
+    "issues": [
+      "开屏音频解锁门 #loader（#btnStart「点我进入（会有声音）」）会完全遮挡 3D 主舞台，若未精准点击该按钮则无法直接进入场景画面；且 Go = !1 关闭了成年版/Q版切换按钮 #btnChar",
+      "app.js 将完整的 Three.js 库源码与单行压缩后的 72.8 KB 业务代码混编在同一文件中，缺乏独立音效静音按钮（#btnMusic 仅控制背景音乐），且未见完善的移动端触控反馈提示与全套独立单元测试结构"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态为 playable，实测帧率稳定在 61 FPS，Console Error、Page Error 与本地 404 均为 0，资源加载与生命周期表现干净。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均呈现深浅渐变的蔚蓝海底背景与居中的白底加载卡片（「大肥鱼 Live3D 乐园」、进度条与黄色「点我进入（会有声音）」按钮）。尽管后台交互文本已触发「哈哈哈，太好笑了吧！」气泡，但自动化试玩未能点消 #loader 遮罩导致界面 diffPct 仅 0.44%；从 index.html 与代码结构可见主舞台配备了底部提示条、右上角圆形工具栏与右侧 4 页签互动面板。",
+    "gameplayAndFeel": "具备极高的桌面宠物/虚拟角色伴侣娱乐性：除了眼睛与头部实时追踪光标（含快速划动触发头晕 dizzy 彩蛋），还支持拖拽饭团逗弄喂食、抛掷沙滩球砸头、换装切换贴图及拍照导出，配合语音播放实时驱动口型与 BGM 闪避压低（setTargetAtTime），互动正反馈非常充足。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "优化开屏门控逻辑：允许点击页面任意区域或提供 URL 参数/静音预览直接进入 3D 主舞台，避免自动化测试或无声浏览用户被加载卡阻拦",
+      "拆分 app.js 中的 Three.js 底层库与业务模块源码，并增设全局主音量静音开关（同时覆盖语音与 SFX）"
+    ],
+    "midTermP1": [
+      "在生产环境开放成年版/Q版双模型切换入口（#btnChar），优化换装贴图预加载与移动端窄屏下的底部交互面板排版"
+    ],
+    "longTermP2": [
+      "开放自定义 VRM/GLB 模型与贴图导入工作流，并引入基于麦克风输入或大模型对话的实时语义回应机制"
+    ]
+  }
+}

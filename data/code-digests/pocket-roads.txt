@@ -1,0 +1,101 @@
+=== CODE DIGEST: pocket-roads ===
+Files: 22 | Total Bytes: 6290161 (6142.7 KB) | Lines: 6753 | Minified: false
+Engines: Three.js, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=0, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=2, eval=false
+File Tree (top 25): index.html (8.4KB), __origin__/https:/aartiles.github.io/9d0b37d0-16da-4f90-baea-c41103136720 (1682.0KB), __origin__/https:/aartiles.github.io/ccc06c55-544c-4e47-87c0-47701c3ca959 (38.6KB), assets/alpine-sky.webp (118.3KB), assets/coupe.glb (2716.0KB), assets/fonts/barlow-condensed-extrabold-italic.ttf (87.6KB), assets/fonts/ibm-plex-mono-medium.ttf (126.8KB), assets/mark.svg (0.1KB), assets/midnight-pass.webp (206.0KB), assets/road-grain.webp (160.3KB), assets/spruce-0.webp (53.6KB), assets/spruce-1.webp (41.1KB), assets/spruce-2.webp (42.2KB), src/audio.js (2.5KB), src/car.js (1.0KB), src/game.js (14.6KB), src/route.js (1.1KB), src/world.js (15.3KB), style.css (12.9KB), vendor/BufferGeometryUtils.js (31.0KB), vendor/GLTFLoader.js (107.7KB), vendor/three.module.min.js (675.4KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+1: export class MotorAudio {
+6: const get=(key,def)=>{try{const s=localStorage.getItem('pr.'+key);return s===null?def:JSON.parse(s)}catch{return def}};
+7: const put=(key,v)=>{try{localStorage.setItem('pr.'+key,JSON.stringify(v))}catch{}};
+10: const state={s:0,x:1.95,v:0,steer:0,brake:0,elapsed:0,launched:false,hits:0,gates:0,impactAge:1,wall:0,physical:valid&&get('physical',fa
+15: const icons=(id,symbol)=>$(id).querySelector('use').setAttribute('href','#'+symbol);
+17: const keyForBest=()=>state.physical?'best.physical':'best.virtual';
+18: const best=()=>{const n=get(keyForBest(),null);return Number.isFinite(n)&&n>0?n:null};
+19: const notice=(msg,ms=2100)=>{clearTimeout(noticeTimer);$('notice').textContent=msg;$('notice').classList.toggle('show',!!msg);if(msg)not
+20: function setPhase(next){
+31: function soundUI(){
+38: function svg(name,attrs,parent){const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(
+48: function hud(){
+58: function draw(dt=1){
+61: function prepare(){
+65: function reset(){
+69: function clearInput(){keys.clear();touch.steer=touch.gas=touch.brake=0;for(const id of ['steer-pad','pedal-pad'])$(id).querySelector('.k
+70: function start(){
+74: function pause(){if(phase!=='running')return;clearInput();setPhase('paused');openInfo('pause','Run paused',records([['Distance',(state.s
+75: function resume(){modal.close();clearInput();audio.unlock();setPhase('running');notice('')}
+76: function restart(){modal.close();clearInput();start()}
+77: function records(pairs){return pairs.map(([k,v])=>'<div class="record"><span>'+k+'</span><b>'+v+'</b></div>').join('')}
+78: function openInfo(kind,title,html){
+80:   const action=(label,fn,main=false)=>{const b=document.createElement('button');b.textContent=label;if(main)b.className='primary';b.oncl
+86: function closeDialog(){
+100: function updateAnchor(){const el=$('anchor');el.style.left=state.anchor.x*100+'%';el.style.top=state.anchor.y*100+'%'}
+101: function enterCalibration(){
+106: function leaveCalibration(){
+111: function cancelCalibration(){state.anchor=calPrevious;state.physical=calPhysical;leaveCalibration()}
+116: function pickAnchor(e){
+125: function pad(id,isSteer){
+127:   function move(e){
+150: function suspend(){clearInput();if(phase==='running')pause()}
+153: function impact(){
+157: function finish(){
+162: function step(dt){
+184: function frame(now){
+1: export const LENGTH = 3200;
+2: export const GATES = [800, 1600, 2400, LENGTH];
+3: export const GOLD = 115;
+4: export const SILVER = 135;
+5: export const GALLERY = [1720, 1792];
+6: export const HALF_ROAD = 5.15;
+11: export const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
+12: export function point(s, offset=0, lift=0) {
+16: export function seeded(seed) {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5074 readable lines]
+--- [index.html] (83 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+5: <meta name="theme-color" content="#161619">
+6: <title>Pocket Roads playable GPT-6.2 Astra build · Local Model Benchmarks</title>
+7: <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+8: <link rel="preload" as="image" href="assets/midnight-pass.webp">
+9: <link rel="stylesheet" href="style.css">
+10:     <!-- Site metadata:start -->
+11:     <link rel="canonical" href="https://aartiles.github.io/local-model-benchmarks-site/demos/pocket-roads/">
+12:     <meta name="author" content="@aartiles24">
+13:     <meta name="robots" content="index, follow, max-image-preview:large">
+14:     <meta name="description" content="Play the Pocket Roads build generated by a GPT-6.2 Astra coding run. See the benchmark archive for configuration, recorded checks and limitations.">
+15:     <meta property="og:type" content="website">
+16:     <meta property="og:site_name" content="Local Model Benchmarks">
+17:     <meta property="og:locale" content="en_US">
+18:     <meta property="og:url" content="https://aartiles.github.io/local-model-benchmarks-site/demos/pocket-roads/">
+19:     <meta property="og:title" content="Pocket Roads playable GPT-6.2 Astra build · Local Model Benchmarks">
+20:     <meta property="og:description" content="Play the Pocket Roads build generated by a GPT-6.2 Astra coding run. See the benchmark archive for configuration, recorded checks and limitations.">
+21:     <meta property="og:image" content="https://aartiles.github.io/local-model-benchmarks-site/assets/social/local-model-benchmarks-card.jpg">
+22:     <meta property="og:image:width" content="1200">
+23:     <meta property="og:image:height" content="600">
+24:     <meta property="og:image:type" content="image/jpeg">
+25:     <meta property="og:image:alt" content="Local Model Benchmarks: Apple M5 Pro, 64 GB. Agentic coding tests, playable builds and recorded measurements. By @aartiles24.">
+26:     <meta name="twitter:card" content="summary_large_image">
+27:     <meta name="twitter:site" content="@aartiles24">
+28:     <meta name="twitter:creator" content="@aartiles24">
+29:     <meta name="twitter:title" content="Pocket Roads playable GPT-6.2 Astra build · Local Model Benchmarks">
+30:     <meta name="twitter:description" content="Play the Pocket Roads build generated by a GPT-6.2 Astra coding run. See the benchmark archive for configuration, recorded checks and limitations.">
+31:     <meta name="twitter:image" content="https://aartiles.github.io/local-model-benchmarks-site/assets/social/local-model-benchmarks-card.jpg">
+32:     <meta name="twitter:image:alt" content="Local Model Benchmarks: Apple M5 Pro, 64 GB. Agentic coding tests, playable builds and recorded measurements. By @aartiles24.">
+33:     <!-- Site metadata:end -->
+34:   </head>
+35: <body data-state="ready">
+36: <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+37: <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+38: <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+39: <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+40: <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 2.6M12 16v.2"/></symbol>
+41: <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.1"/></symbol>
+42: <symbol id="flag" viewBox="0 0 24 24"><path d="M4 21V4m1 1c5-5 9 4 15-1v10c-6 5-10-4-15 1"/><path d="M9 4v8m5-6v8M5 9c5-5 9 4 15-1"/></symbol>
+43: <symbol id="wheel" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M4.7 13c7-1 15.6-1 22.6 0M6 14l7 5 1 8m12-13-7 5-1 8"/><circle cx="16" cy="16" r="2"/></symbol>
+44: <symbol id="pedal" viewBox="0 0 32 32
+... [digest truncated at 8.2 KB]

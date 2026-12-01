@@ -1,0 +1,47 @@
+{
+  "slug": "chongqing",
+  "title": "重庆（试玩版）· CHONGQING",
+  "categories": ["explore", "racing"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "glTF / 3D Assets", "WebGL2", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 9.0,
+    "polishFeel": 8.0,
+    "codeQuality": 9.0,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "工业级三维山城沙盒与硬核驾驶计时赛，渐进式资源调度与动态遮挡裁剪工程水准极高。",
+  "codeReview": {
+    "architecture": "高度模块化未混淆 ES 架构，含 194 个文件（总计约 22.6 MB，75346 行），由 `js/main.js` 协调 `assets.js`（首屏缩略图 `assets_min/` 优先加载 + 后台 `A.upgrade()` 无缝替换高清纹理 + 国内 CDN 回退）、`world.js` / `terrain.js` / `hyd.js`（李子坝穿楼站台与洪崖洞烘焙光照贴图）、`drive.js`（基于侧偏角抓地曲线与分离轴 `sat()` 凸包碰撞的刚体驾驶）、`race.js`（计时赛、10Hz 幽灵车插值与二维码成绩卡 `cardPaint`）、`ssr.js` 及 `EffectComposer`（GTAO + Bloom + SMAA）。",
+    "strengths": [
+      "`main.js` 的 `camCutPatch` 在片元着色器内从屏幕深度反推像素到镜头-车身连线管径并按蓝噪抖动裁剪遮挡树叶，`updVegLamps` 每 4 帧动态筛选最近 12 盏路灯注入植被着色器，解决立体树冠挡镜头与夜林无受光两大痛点。",
+      "极其完备的跨设备性能治理：内置 `bench()` 跑分、低画质像素上限、`main.js` 帧循环内自动关闭 `gtao`（<42 FPS）并进一步降至 0.75× 分辨率（<34 FPS），同时支持 36 次 Halton 抖动定格拍照 `stillStep()` 与离线电影渲染 `__cine`。",
+      "`race.js` 兼具在线排行榜接口与断网纯本地降级能力，支持前次最佳幽灵车重影对比与 3:4 竖版分享图生成。"
+    ],
+    "issues": [
+      "本地镜像试玩触发了大量 `/games/chongqing/assets2/` 资源 404（包括 `hyd2_wall.jpg`、`m_bigsuv.bin`、`m_cqsedan.bin`、`leafcards.webp` 等）及 1 条资源加载 Console Error，导致 `runtimeStatus` 降为 `playable_with_warnings`。",
+      "重度后处理与城市场景使无头测试帧率停留在 35 FPS，且缺少 `visibilitychange` 后台切页暂停机制（`hasVisibilityPause=false`）。",
+      "在 `01_initial.png` 开始页状态下，底部的模式切换栏文字隐约透显在左下/底部说明文字后方，存在轻微叠层干扰。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地运行状态 `playable_with_warnings`：无 `pageErrors`，但存在 1 条 404 Console Error 及 30+ 个 `assets2/` 路径的 `local404s`（源于后台高精度模型与升级贴图未随镜像完整下载）。核心场景仍可正常渲染，实测 35 FPS，像素变化率 85.51%，`nonBlankPct` 99.9%。",
+    "visualAndHud": "`01_initial.png` 与 `02_active.png` 精准还原了蓝调时刻的洪崖洞吊脚楼群、嘉陵江游船倒影与高密度渝中天际线，灯火暖光与冷蓝夜空形成强烈戏剧张力。进入游览后底部胶囊工具栏集合了「1 无人机 / 2 坐轻轨 / 3 开车 / K 计时赛 / 4 自动游览 / 时段 / 天气 / 拍照 / 画质 / 中英文 / 静音」，信息密度虽高但排布紧凑有序；唯一需修整的是初始界面下模式栏尚未完全遮蔽而产生微弱文字重叠。",
+    "gameplayAndFeel": "兼顾「零门槛观光」与「技术向赛车」：玩家既可乘坐 6 节编组单轨列车穿越居民楼 6–8 层，也可随时按 `1-4` 无缝接管无人机或驾驶车辆沿滨江路与立交匝道飘移跑圈（支持手刹与 3 条 0.9–3.2 km 计时赛道），手机端亦提供触控驾驶按钮。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复开始页启动遮罩的层级与显隐时机（`started` 前彻底隐藏底部模式栏），消除 `01_initial.png` 底部文字重影。",
+      "在离线/镜像环境中为 `assets2/` 升级清单补充容错回退（缺失时静默保留基础几何与 `assets_min/` 贴图而不报错），并添加 `visibilitychange` 自动暂停与静音。"
+    ],
+    "midTermP1": [
+      "针对桌面中端显卡进一步优化车辆与远景楼宇的 draw call 合批与实例化阴影剔除，将默认高画质帧率从 35 FPS 推进至 50+ FPS。",
+      "在自由驾驶与计时赛中增加更多山城地标打卡点与轻轨时刻表同步交互提示，丰富「观光+玩法」耦合。"
+    ],
+    "longTermP2": [
+      "扩大渝中半岛可驾驶路网（如加入千厮门大桥跨江往返与更多立交多层环道），并支持多人联机幽灵车同屏飙车与自定义赛道标记分享。"
+    ]
+  }
+}

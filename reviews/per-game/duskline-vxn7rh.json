@@ -1,0 +1,46 @@
+{
+  "slug": "duskline-vxn7rh",
+  "title": "Duskline",
+  "categories": ["动作", "无尽跑酷", "街机"],
+  "hostingType": "self-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["WebGL2", "WebGL", "GLSL", "SVG", "Web Audio API"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.0,
+    "polishFeel": 8.0,
+    "codeQuality": 9.0,
+    "overall": 8.0
+  },
+  "oneLineVerdict": "93KB 零依赖纯手写 WebGL2 跑酷佳作，实例化批处理、自定义着色器与自适应降级俱全。",
+  "codeReview": {
+    "architecture": "令人赞叹的零外部依赖单文件架构（`index.html` 仅 93,215 字节、2,168 行，无任何第三方库、CDN 或二进制资产）。图形管线直接基于原生 WebGL2/WebGL1（`initGL`），设计了固定步幅的实例化渲染列表 `IList`（`cubes` 上限 6000、`cyls` 128、`octs` 400、`glows` 1600、`shads` 200），通过 4×3 矩阵与附加属性 `aMisc` 在 `VS_MAIN`/`FS_MAIN` 单 Shader 中区分建筑发光窗格（`mat < 1.5`）、高架轨道枕木（`mat < 2.5`）与列车车窗（`mat < 3.5`），并手写 `SKY_FN` 日落渐层天空盒。物理与手感模块实现 0.09 秒土狼时间（`coyote`）、跳跃/滑铲输入缓冲（`bufJump`、`bufSlide`）、指数平滑换道（`stepPlayer`）与三档渐进障碍生成（`genRow`/`hasEsc` 确保必有生路）。",
+    "strengths": [
+      "工程极度克制且容错完整：包含 5 档帧率自适应画质阶梯（`TIERS` + `perfSample` 自动调节像素比 `pr`、视距 `far` 与速度线数量）、`webglcontextlost`/`webglcontextrestored` 上下文丢失重建、切屏与失焦自动暂停（`visibilitychange` / `blur`）以及最高分本地存储。",
+      "纯 Web Audio 程序化合成音景：通过 `tone()`、`noise()` 与 `musStep()` 实时合成节拍伴奏、跳跃/滑铲/火花连击升调音效与警报声，完全零音频素材开销。"
+    ],
+    "issues": [
+      "静态代码未做 `devicePixelRatio` 单独上限钳制（依赖 `TIERS` 中 `pr` 手动调节），但在高 DPI 大屏下第 0 档 `pr: 2.0` 仍可能带来较高填充率压力；另外静态检测显示 `disposeCount=0`（虽采用固定预分配缓冲区复用而无内存泄漏，但切换重开时全靠数组复写）。",
+      "无头试玩中默认进入 `run` 状态时，追击无人机（`emitDrone`）在屏幕正上方偏低位置悬停体积较大，会一定程度遮挡远景上方天空与隧道入口视线。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测稳定 60 FPS，零 Console Error、零 Warning、零 Page Error、零 404，Canvas 非空白率 100%，开跑后像素变化率 76.12%，响应与重启几乎瞬时完成。",
+    "visualAndHud": "对比 `01_initial.png` 与 `02_active.png`：`01_initial.png` 呈现温暖的橙紫黄昏天际与高架轨道城市剪影，发光窗格纵深感强，斜体 `DUSKLINE` 标题、三枚半透明键位卡（`LANE` / `JUMP` / `SLIDE`）与琥珀色圆角 `START RUN` 按钮视觉层级极佳；`02_active.png` 中左侧能量火花菱形矩阵、远方迎面驶来的发光列车与轨道边缘亮黄护栏辨识度极高，左上角大字斜体 `SCORE 25`、中上暂停/静音圆钮及右上角 `BEST` 显示清晰无遮挡，仅顶部悬停的清扫无人机占据了约四分之一上方视野。",
+    "gameplayAndFeel": "三道换线、跳低障、滑高障、踩斜坡上车顶跑酷、双次失误被无人机抓获（6.5 秒危险窗口）及磁铁/护盾道具构成完整爽快的经典跑酷循环；预输入缓冲与土狼时间让高频切换操作极少吞键，兼顾桌面方向键/WASD 与移动端触屏滑动。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "微调追击无人机在常规奔跑状态下的摄像机相对高度与缩放（或在安全状态下略微退至镜头后上方边缘），减少其对画面正上方与远方列车预览视线的遮挡。",
+      "在 `resize()` 中为渲染分辨率增加最大像素总数兜底限制，避免超宽屏或 4K 屏幕下初始帧直接吃满高负载。"
+    ],
+    "midTermP1": [
+      "增加赛道主题/时段变化（如穿过地下霓虹隧道、暴雨闪电段或跨海大桥），打破长跑超过 2 分钟后的视觉单调感。",
+      "加入日常任务与里程碑徽章（如“连续车顶奔跑 500 米”“零碰撞突破 5000 分”），并用收集的能量火花解锁机器人外观配色或尾焰。"
+    ],
+    "longTermP2": [
+      "引入每日固定种子挑战赛（代码中已有 `Rng(seed)` 确定性伪随机数生成器，天然支持同图竞速）与离线/轻量排行榜。",
+      "扩展更丰富的轨道机关（如移动横向激光门、可破坏箱体与二段跳能量板）以提升高阶技巧上限。"
+    ]
+  }
+}

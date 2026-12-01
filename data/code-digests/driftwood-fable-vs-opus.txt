@@ -1,0 +1,117 @@
+=== CODE DIGEST: driftwood-fable-vs-opus ===
+Files: 6 | Total Bytes: 111302 (108.7 KB) | Lines: 381 | Minified: false
+Engines: SVG
+Metrics: rAF=false, dtClamp=false, fixedStep=false, dprClamp=false, disposeCount=0, resize=false, visibilityPause=false, pointerLock=false (errHandler=false), touch=true, audio=false, mute=false, storage=false, ws=false, webrtc=false, cam=false, innerHTML=0, eval=false
+File Tree (top 25): index.html (4.7KB), api/config (0.1KB), driftwood/fable (44.9KB), driftwood/opus (41.7KB), kit.js (9.3KB), site.css (7.9KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+22:   const base = { test, model, page_type: pageType, embedded };
+27:   const capture = (event, props = {}) => {
+28:     const p = { ...base, ...props };
+67:   const bucket = (n) => (n === 0 ? "0" : n < 50 ? "1-49" : n < 150 ? "50-149" : n < 400 ? "150-399" : "400+");
+87:     const first = () => {
+98:     const T = {
+113:         const fill = () => {
+135:             const headers = { "content-type": "application/json" };
+169:         const is = (s) => s && el.matches(s);
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 257 readable lines]
+--- [index.html] (57 lines, skipped 0 minified lines) ---
+1: <!doctype html>
+2: <html lang="en">
+3: <head>
+4: <meta charset="utf-8">
+5: <meta name="viewport" content="width=device-width, initial-scale=1">
+6: <title>The landing page · Fable 5.2 vs Opus 5.5</title>
+7: <meta name="description" content="Same prompt, one shot: a Series A landing page for a fictional voice-journal app. Both pages are live.">
+8: <meta property="og:title" content="The landing page · Fable 5.2 vs Opus 5.5">
+9: <meta property="og:description" content="Same prompt, one shot: a Series A landing page for a fictional voice-journal app. Both pages are live.">
+10: <meta name="theme-color" content="#13307F">
+11: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%2313307F'/%3E%3Cg fill='none' stroke='white'%3E%3Cpath d='M9.5 42 L24 7.5 L38.5 42' stroke-width='4.5'/%3E%3Cpath d='M4 30.5 H44 M4 25 V36 M44 25 V36' stroke-width='2.5'/%3E%3C/g%3E%3C/svg%3E">
+12: <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
+13: <link rel="stylesheet" href="/arena/site.css">
+14: </head>
+15: <body>
+16: <header class="top"><div class="wrap">
+17:   <a class="brand" href="/arena"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9.5 42 L24 7.5 L38.5 42" stroke-width="4.5" stroke-linejoin="miter"/><path d="M4 30.5 H44 M4 25 V36 M44 25 V36" stroke-width="2.5"/></svg>Fable vs Opus</a>
+18:   <nav class="crumbs" aria-label="Breadcrumb"><a href="/arena">Series</a> / Test 03</nav>
+19: </div></header>
+20: <main class="wrap">
+21: <section class="hero">
+22:   <div class="kicker"><span class="mono">Test 03</span><span class="mono">·</span><span class="mono">Medium</span></div>
+23:   <h1><span class="f">Fable</span><span class="vs">vs</span><span class="o">Opus</span><br>The landing page</h1>
+24:   <p class="lede">A one-shot landing page. Both pages below are live: scroll them, watch the hero demos, flip the pricing toggle.</p>
+25: </section>
+26: 
+27: <div class="rules">
+28:   <div><b>Same prompt</b><span>Word for word, sent unedited to both.</span></div>
+29:   <div><b>Fresh chats</b><span>No history, no custom instructions.</span></div>
+30:   <div><b>Both on High</b><span>Claude Fable 5.2 High and Claude Opus 5.5 High.</span></div>
+31:   <div><b>First answer only</b><span>One shot. No retries, no follow-ups.</span></div>
+32: </div>
+33: <div class="dim" role="separator"><i class="t l"></i><span>The prompt</span><i class="t r"></i></div>
+34: <div class="panel prompt"><span class="label">The prompt, word for word</span><pre>Build a landing page for &quot;Driftwood&quot;, a fictional app that turns your voice notes into a daily journal. Single HTML file, no external images. Hero, how it works, 3 features, pricing with 2 tiers, FAQ and footer. Add tasteful scroll animations. It should look like it raised a Series A. One shot: give me the complete file.</pre></div>
+35: <div class="dim" role="separator"><i class="t l"></i><span>The builds, live</span><i class="t r"></i></div>
+36: <div class="split">
+37: <article class="side fable">
+38:   <div class="side-head"><b>Fable 5.2 High</b><a class="btn" href="/arena/driftwood/fable" target="_blank" rel="noopener">Open full screen</a></div>
+39:   <div class="frame"><iframe src="/arena/driftwood/fable" title="Fable 5.2 High's build" loading="lazy"></iframe></div>
+40:   <div class="notes"><ul><li>Dark and atmospheric: three voice notes from one day stitched into a single titled entry.</li><li>Tide lines that start choppy and settle flat. Clickable timestamps and a replay button.</li><li>Every paragraph keeps its recording; you can ask your journal questions.</li></ul></div>
+41: </article>
+42: <article class="side opus">
+43:   <div class="side-head"><b>Opus 5.5 High</b><a class="btn" href="/arena/driftwood/opus" target="_blank" rel="noopener">Open full screen</a></div>
+44:   <div class="frame"><iframe src="/arena/driftwood/opus" title="Opus 5.5 High's build" loading="lazy"></iframe></div>
+45:   <div class="notes"><ul><li>Light and editorial: one voice note, then every um and like struck out until a clean entry is left.</li><li>A how-it-works line that fills as you scroll, threads across months, and a closing call to action.</li><li>Two tiers with a monthly and yearly toggle.</li></ul></div>
+46: </article>
+47: </div>
+48: <p class="mono" style="margin-top:18px">Driftwood is fictional. Prices, stats, names and quotes on both pages are the models' placeholder copy.</p>
+49: </main>
+50: <footer class="foot"><div class="wrap">
+51:   <span class="mono">A series by AsumaCodes · Claude Fable 5.2 High vs Claude Opus 5.5 High</span>
+52:   <a class="mono" href="https://www.asumacodes.xyz">asumacodes.xyz</a>
+53: </div></footer>
+54: <script src="/arena/kit.js" defer></script>
+55: </body>
+56: </html>
+57: 
+--- [kit.js] (198 lines, skipped 0 minified lines) ---
+1: /*
+2:  * The arena kit: one script on every arena page and every build the arena serves.
+3:  *
+4:  * 1. Analytics. PostHog, cookieless (memory persistence), no autocapture, no session recording,
+5:  *    off on localhost. Named events only (object_action, past tense) and never free text: for the
+6:  *    trip description it sends a length bucket, not the words.
+[Slice lines 107..172 of 257 readable lines]
+49:         capture_performance: false,
+50:         capture_heatmaps: false,
+51:         capture_pageview: false,
+52:         capture_pageleave: true,
+53:         persistence: "memory",
+54:         disable_session_recording: true,
+55:         disable_surveys: true,
+56:         person_profiles: "identified_only",
+57:       });
+58:       window.posthog.register({ site: "asumacodes", area: "arena" });
+59:       ph = window.posthog;
+60:       for (const [e, p] of queue.splice(0)) ph.capture(e, p);
+61:     };
+62:     document.head.appendChild(s);
+63:   });
+64: 
+65:   capture("page_viewed", { path });
+66: 
+67:   const bucket = (n) => (n === 0 ? "0" : n < 50 ? "1-49" : n < 150 ? "50-149" : n < 400 ? "150-399" : "400+");
+68: 
+69:   // Arena pages: which builds and plans people open, and links out.
+70:   if (pageType !== "build") {
+71:     document.addEventListener("click", (e) => {
+72:       const a = e.target.closest && e.target.closest("a[href]");
+73:       if (!a) return;
+74:       const url = new URL(a.href, location.href);
+75:       const seg = url.pathname.split("/").filter(Boolean);
+76:       if (url.host !== location.host) return capture("outbound_clicked", { destination: url.hostname });
+77:       if (seg[0] !== "arena") return;
+78:       if (seg[2] === "fable" || seg[2] === "opus") return capture("build_opened", { target_test: seg[1], target_model: seg[2], how: "full_screen" });
+79:       if (seg[2] && /plan$/.test(seg[2])) return capture("plan_opened", { target_test: 
+... [digest truncated at 8.2 KB]

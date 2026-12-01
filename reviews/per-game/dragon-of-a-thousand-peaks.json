@@ -1,0 +1,45 @@
+{
+  "slug": "dragon-of-a-thousand-peaks",
+  "title": "Dragon of a Thousand Peaks",
+  "categories": ["animation"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "broken",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 5.5,
+    "polishFeel": 4.5,
+    "codeQuality": 7.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "零外部素材纯代码生成的90秒3D双龙斗法短片架构极硬核，但同步重度初始化导致本地加载超时卡死。",
+  "codeReview": {
+    "architecture": "全项目共38个文件、28,684行未压缩源码，基于Three.js r180 (WebGL2)、Canvas 2D与Web Audio API构建并打包为1.63MB单页`dist/thousand-peaks.html`（根目录`index.html`通过`location.replace`跳转）。通过全局命名空间`K`串联14个模块：`00_core.js`提供数学噪声与`K.bake`纹理烘焙；`02_film.js`以纯时间函数`update(F)`驱动20个镜头、`tracks.red`/`tracks.gold`飞行样条与`cv`曲线；`80_post.js`实现半分辨率深度重建AO（`mAO`/`mAOBlur`）、6级Karis平均Bloom（`mDown`/`mUp`）、体积光柱（`mRays`）与ACES色调映射（`mFinal`）；`85_audio.js`以100Hz采样电影状态（`gather()`）并派发8个Web Worker合成-16 LUFS配乐与音效。",
+    "strengths": [
+      "零贴图零模型全程序化管线完备，GPU端烘焙反照率/法线/粗糙度贴图且每帧严格为时间`t`的纯函数",
+      "`90_main.js`具备`autoScale`动态降分辨率（`MAXPX = 3.7e6`）、`Math.min(.1, dt)`步长钳制、79处`dispose`清理与键鼠/触控交互（空格暂停、方向键快进、`M`静音、`R`重播）"
+    ],
+    "issues": [
+      "`dist/thousand-peaks.html`内联脚本在`DOMContentLoaded`触发前同步执行全部模块`m.init()`（百座喀斯特峰林、寺庙、植被、水面反射及纹理烘焙）、`K.makeEnvMap()`与预热帧`frame(K.film.T.key)`，阻塞主线程导致无头Chrome在14,000ms内无法完成页面加载",
+      "GPU管线开销极高（4096阴影贴图、半分辨率AO与6级Bloom），即使作者实测在Apple M4 1080p下仍需20–30ms/帧"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地Chrome试玩状态为`broken`，`page.goto`等待`domcontentloaded`超过14,000ms超时失败，FPS为0、`isBlank`为true，未生成有效实测截图。",
+    "visualAndHud": "因在`DOMContentLoaded`阶段即超时中断，未能捕获`01_initial.png`与`02_active.png`。从`src/shell.html`可见UI极为克制，仅含全屏画布`#c`、居中加载环`#load`、右下角声音图标提示`#hint`与底部2px渐变进度条`#bar`（暂停或调试时显现）。",
+    "gameplayAndFeel": "源码设计了播放/暂停、±5秒跳转、静音、重播及`?t=`/`?cam=`调试接口，但受限于启动阶段同步构建整个3D世界与音频Worker预处理，本地试玩环境无法顺利进入可观看与交互状态。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将`src/90_main.js`中的`mods`初始化循环、`K.makeEnvMap()`与着色器预热拆分为异步分帧任务（通过`requestAnimationFrame`或微任务让步），确保`DOMContentLoaded`秒级完成并实时更新`#load`进度",
+      "默认启用`?scale=1`或更保守的初始渲染倍率（如0.75x），并在启动时跳过重度预热帧或延迟编译非首屏镜头材质"
+    ],
+    "midTermP1": [
+      "将`85_audio.js`的8路Web Worker合成延后至首帧画面渲染完成或用户首次交互后渐进执行，避免启动峰值抢占CPU资源",
+      "增加可见的轻量播放控制条（时间码、镜头跳转胶囊、画质档位切换），方便低配设备用户手动降档流畅观看"
+    ],
+    "longTermP2": [
+      "提供预烘焙纹理/几何缓存或WebGPU计算着色器分支，进一步降低1080p实时播放帧耗时至16ms以内"
+    ]
+  }
+}

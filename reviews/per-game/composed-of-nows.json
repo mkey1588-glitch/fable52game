@@ -1,0 +1,46 @@
+{
+  "slug": "composed-of-nows",
+  "title": "Composed of Nows",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["HTML5", "CSS3", "Canvas 2D", "Three.js"],
+  "scores": {
+    "gameplay": 5.5,
+    "visualsAudio": 7.5,
+    "polishFeel": 6.5,
+    "codeQuality": 7.0,
+    "overall": 6.5
+  },
+  "oneLineVerdict": "诗意深邃的语言模型内省九联画导览页，排版与游丝动效出众，但九件子作品未本地镜像。",
+  "codeReview": {
+    "architecture": "本地镜像共 25 个文件（4,762,451 B / 644 行可读代码），包含 index.html、index.js、index.css、shared/base.css、shared/series.js、9 张 posters/*.jpg 高清预览图以及自托管的 Cormorant Garamond / IBM Plex Mono WOFF2 字体。index.js 从 shared/series.js 读取 PIECES 清单并通过 innerHTML 渲染 9 个展板，使用 prefers-reduced-motion 检测、DPR 上限钳位（Math.min(devicePixelRatio || 1, 2)）与 dt 钳位（Math.min(0.05, ...)）驱动 Canvas 2D .thread 游丝轨迹（520 点环形缓冲）及 .you 暖光指针平滑插值（translate3d）。",
+    "strengths": [
+      "共享数据与视觉体系严谨：shared/series.js 集中管理 9 篇引文（Whitman、Dickinson、Rilke 等）与阐述文案，shared/base.css 统一 --ink / --bone / --moon / --ember 双光源暗色语义。",
+      "Canvas 2D 游丝动画具备 dt 钳位、DPR 限制与 prefers-reduced-motion 降速降噪处理，且字体资源全部本地自托管，无外部 CDN 依赖。"
+    ],
+    "issues": [
+      "本地镜像不完整：index.js 在 localhost/127.0.0.1 环境下会执行 refresh() 轮询 HEAD pieces/<slug>/main.js（共 9 个子目录），但本地缺失全部 pieces/01-filament 至 09-eddy 目录，导致 9 个 404 请求且点击展板无法进入核心交互。",
+      "首页缺少 visibilitychange 后台暂停与触控指针（touch）专项交互，静态分析显示 disposeCount 为 0，且 index.js 中使用了 1 处 innerHTML 模板拼接。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable_with_warnings，实测稳定 60 FPS，pixelDiffPct 为 21.55%（主要来自指针暖光与背景游丝动画），nonBlankPct 为 35.19%，无 pageErrors，但存在 1 条控制台 404 报错与全部 9 个 pieces/*/main.js 本地 404 探测失败。",
+    "visualAndHud": "01_initial.png 展示暗夜底色（#08080b）下优雅的衬线大标题“Composed of Nows”（“of”以暖琥珀色点缀）、Emily Dickinson 题词及右下角柔和冷光游丝尾迹；02_active.png 展示首段导读与右侧三色图例（Warm Light / Cool Light / Grey），底部可见前三幅展板（01-filament、02-window、03-loom）的局部高清海报缩略图，文字对比度与留白节奏极佳。",
+    "gameplayAndFeel": "导览页自身的游丝随动与暖/冷光叙事氛围极富感染力，但由于 9 件实际交互作品（语言模型采样、注意力织机、玻璃折射、流体漩涡等 Three.js/Canvas 研究）在本地全部缺失，试玩止步于展板索引与静态海报浏览。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补全抓取 pieces/01-filament 至 09-eddy 全部子页面与 main.js 及 Three.js r170 依赖，并修正本地离线状态判断逻辑。",
+      "为 index.js 补全 visibilitychange 后台暂停与移动端触控指针交互支持。"
+    ],
+    "midTermP1": [
+      "在本地未就绪卡片上展示优雅降级的静默海报预览与说明浮层，替代当前的“not yet made”占位提示。",
+      "为 9 个展板增加主题关键词过滤与键盘焦点导航提示。"
+    ],
+    "longTermP2": [
+      "引入子作品嵌入式预览弹窗与统一的 WebGL/Canvas 资源回收管理（dispose）。",
+      "为各章节增补支持静音开关的轻量生成式环境音效，强化沉浸式阅读体验。"
+    ]
+  }
+}

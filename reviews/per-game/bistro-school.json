@@ -1,0 +1,52 @@
+{
+  "slug": "bistro-school",
+  "title": "Bistro School",
+  "categories": [
+    "strategy"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": [
+    "Next.js",
+    "React",
+    "Three.js",
+    "Web Audio API"
+  ],
+  "scores": {
+    "gameplay": 6.0,
+    "visualsAudio": 5.5,
+    "polishFeel": 6.0,
+    "codeQuality": 6.5,
+    "overall": 6.0
+  },
+  "oneLineVerdict": "法式餐单质感菜单 UI 精致优雅，但实测右侧 Three.js 三维主视口黑屏且镜像缺部分资源。",
+  "codeReview": {
+    "architecture": "项目基于 Next.js + Turbopack 构建（共 35 个文件、约 2.06 MB，isMinified: true），静态资源集中在 _next/static/immutable/chunks/。结合 chunk 检索与静态指标可知，应用在左侧采用 React DOM 构建餐厅经营决策面板，右侧结合 Three.js 渲染 3D 小馆场景，并接入 Web Audio API（AudioContext）与 localStorage 存档及静音控制。",
+    "strengths": [
+      "首屏核心脚本与定制字体（woff2）打包完整，运行时在本地子路径未触发 404 或未捕获 JS 异常。",
+      "桌面端与移动端触控、页面可见性暂停（visibilitychange）及窗口尺寸监听（resize）均有覆盖。"
+    ],
+    "issues": [
+      "抓取清单提示下载时存在 8 个非 200 资产引用（partial_assets），且右侧 3D 视口在试玩期间完全黑屏（nonBlankPct 仅 42.5%），推测相关 3D 纹理/模型或初始化条件未就绪。",
+      "静态分析提示未见 dtClamp、fixedStep 与 dprClamp，且未统计到显式 Three.js 资源释放（disposeCount=0），长时间游玩或低端设备上可能存在渲染开销与内存驻留隐患。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable，60 FPS，0 Console Error、0 Page Error 与 0 本地 404；但 pixelDiffPct 为 0% 且 nonBlankPct 仅 42.5%，表明交互未推动画面进入营业流程，且超过半数屏幕面积处于纯黑状态。",
+    "visualAndHud": "对比 01_initial.png 与 02_active.png，两帧画面完全相同：左侧约 42% 宽度呈现极有格调的米白纸张与勃艮第红镶边法式菜单 HUD，顶部显示时间（5:00 PM）、利润（$-0.2k）、客流（8.4）、团队士气（68），中间列出今日特餐 Bouillabaisse 与醒目的「START THE SERVICE」按钮，底部配有 Tour、Rulebook（0 of 71）及 Leaderboard；但右侧约 58% 的 3D 场景区一片漆黑，强烈割裂了整体视觉观感。",
+    "gameplayAndFeel": "从开场引导文案判断，核心玩法为在周五晚高峰逐一应对员工抛出的餐厅危机并权衡利润、客流与团队三项指标，向米其林三星冲击，兼具图鉴收集（71 条规则书）与排行榜要素；但在本次自动化试玩中点击未能切入危机事件流且缺少 3D 餐厅反馈，实际决策节奏与视听联动尚待进一步修复验证。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "排查并补齐镜像阶段缺失的 8 个静态资产，修复右侧 Three.js Canvas 在无头浏览器或初始待机态下黑屏不渲染的问题。",
+      "在开店按钮触发前就于右侧渲染带暖光氛围的小馆实时 3D 预览场景，避免首屏出现大面积纯黑留白。"
+    ],
+    "midTermP1": [
+      "在渲染循环中补充帧时间夹逼（dtClamp）与设备像素比上限（Math.min(dpr, 2)），并在切换界面或重启营业时显式释放几何体与材质。",
+      "增强每次决策后左侧数值变化与右侧 3D 角色动作/灯光音效的即时联动反馈。"
+    ],
+    "longTermP2": [
+      "在现有「周五夜危机」单晚剧本之外，拓展多主题营业日与菜单研发系统，提升重玩价值。"
+    ]
+  }
+}

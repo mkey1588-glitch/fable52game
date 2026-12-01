@@ -1,0 +1,123 @@
+=== CODE DIGEST: highline ===
+Files: 125 | Total Bytes: 31444993 (30708.0 KB) | Lines: 67677 | Minified: false
+Engines: Three.js (170), WebAssembly, glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=21, resize=true, visibilityPause=false, pointerLock=true (errHandler=true), touch=false, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=4, eval=false
+File Tree (top 25): index.html (11.6KB), __origin__/https:/clockendbader.github.io/00bfaefb-f3d1-411f-84f2-e1b1fc70483d (103.0KB), __origin__/https:/clockendbader.github.io/068dd792-db62-4404-8169-7c0ef900c835 (59.4KB), __origin__/https:/clockendbader.github.io/07adc5ce-9200-42b0-b8ba-a1de5c8f38df (61.7KB), __origin__/https:/clockendbader.github.io/0f6560bc-0b5c-46dd-b7aa-601598c407d8 (92.5KB), __origin__/https:/clockendbader.github.io/1097e0d6-4031-46c5-a2f6-46ecf8460b78 (53.8KB), __origin__/https:/clockendbader.github.io/1384637d-304b-43bd-a00a-56426a9c708d (8.4KB), __origin__/https:/clockendbader.github.io/140f21bb-4849-4ae2-9ff9-fbd9cc408f59 (441.7KB), __origin__/https:/clockendbader.github.io/147cd91a-33ba-44d4-8a80-525b77ca1a69 (57.1KB), __origin__/https:/clockendbader.github.io/24aa9622-860e-4a36-b5e0-8043d210728c (126.0KB), __origin__/https:/clockendbader.github.io/2afdc45d-a854-4037-abed-cb0ec657f08e (91.5KB), __origin__/https:/clockendbader.github.io/314bbbc9-05ec-4507-a1e5-44129c9998fe (18.5KB), __origin__/https:/clockendbader.github.io/34e89235-f8e9-4e05-904c-d8bbd9ede7be (136.0KB), __origin__/https:/clockendbader.github.io/463916e8-ca13-4e98-bd77-e50744fae8b7 (48.3KB), __origin__/https:/clockendbader.github.io/47341107-745f-4a90-bb9c-199ccb02099e (59.7KB), __origin__/https:/clockendbader.github.io/48635f1b-8bde-498e-a610-9fc455abb91a (61.8KB), __origin__/https:/clockendbader.github.io/496eb3e8-0cb4-4fac-8123-93ffc9b257b9 (128.1KB), __origin__/https:/clockendbader.github.io/4a5c13af-9f8b-4c4e-a8b0-013bb0591e72 (79.4KB), __origin__/https:/clockendbader.github.io/4bfd3e09-b394-4ea3-ae7a-ae69454d4a95 (81.7KB), __origin__/https:/clockendbader.github.io/55cdf4ab-be7c-466a-a038-c329c52f2a23 (68.4KB), __origin__/https:/clockendbader.github.io/57081234-2c1f-4485-ab19-c3818708cbe5 (67.0KB), __origin__/https:/clockendbader.github.io/592a5e0b-f47c-44cf-b400-5103d5d1601e (62.2KB), __origin__/https:/clockendbader.github.io/61bcef90-fec8-4a07-8dce-b18e4826c994 (48.8KB), __origin__/https:/clockendbader.github.io/62f6ebc1-1637-413e-be56-6631e5f0779f (133.5KB), __origin__/https:/clockendbader.github.io/6b8cf124-43bf-46d5-9155-ffe69340c578 (30.3KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+10: const V = (x, y, z) => new THREE.Vector3(x, y, z);
+12: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+14: export class Arms {
+95:     const set = (a, x, y, z) => a.target.set(x, y, z);
+215: function place(obj, a, b) {
+8: export class AudioEngine {
+9: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+10: const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+12: export class CameraRig {
+116: function noise(t) {
+12: const V = (x, y, z) => new THREE.Vector3(x, y, z);
+14: function rng(seed) {
+19: export function buildCity(ctx, level) {
+22:   const R = (a, b) => a + (b - a) * rand();
+28:   const blocked = (x0, x1, z0, z1, margin) => fps.some((f) => x1 > f.x0 - margin && x0 < f.x1 + margin && z1 > f.z0 - margin && z0 < f.z
+33:   const inRoute = (x0, x1, z0, z1) => routeBoxes.some(([a, b, c, d]) => x1 > a && x0 < b && z1 > c && z0 < d);
+39:   const BLOCK = 44, STREET = 14;
+5: export const PHYS = {
+19: export const MOVE = {
+82: export const CAM = {
+92: export const STORAGE_KEY = 'highline.v1';
+9: export class Game {
+170: function formatShort(t) {
+15: export function boxGeo(minX, minY, minZ, maxX, maxY, maxZ, opts = {}) {
+21:   const face = (p0, p1, p2, p3, n, uvs, isSide) => {
+29:   const fit = (len) => (win ? (Math.max(1, Math.round(len / bay)) * bay) / len : 1);
+58: export function prep(geo, uvScale = 1) {
+78: export function tubeBetween(a, b, radius, radial = 8, uvLen = 1) {
+91: export class StaticBatch {
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 1363 readable lines]
+--- [index.html <script #1>] (8 lines, skipped 0 minified lines) ---
+1: 
+2:     {
+3:       "imports": {
+4:         "three": "./vendor/three/build/three.module.js",
+5:         "three/addons/": "./vendor/three/addons/"
+6:       }
+7:     }
+8:   
+--- [src/arms.js] (220 lines, skipped 0 minified lines) ---
+1: // ---------------------------------------------------------------------------
+2: // First-person arms: jacket sleeves + hands built from primitives, posed by a
+3: // two-bone IK per arm. Hand targets come from the movement state: pumping
+4: // while running, reaching for ledges, pushing off walls, gripping ziplines.
+5: // Rendered in a separate overlay scene so they never clip into walls.
+6: // ---------------------------------------------------------------------------
+7: 
+8: import * as THREE from 'three';
+9: 
+10: const V = (x, y, z) => new THREE.Vector3(x, y, z);
+11: const UP = V(0, 1, 0);
+12: const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+13: 
+14: export class Arms {
+15:   constructor(armsScene, armsCamera) {
+16:     this.camera = armsCamera;
+17:     armsScene.add(armsCamera);
+18:     this.root = new THREE.Group();
+19:     armsCamera.add(this.root);
+20: 
+21:     const sleeve = new THREE.MeshStandardMaterial({ color: 0x2a2e35, roughness: 0.82, metalness: 0.0 });
+22:     const sleeve2 = new THREE.MeshStandardMaterial({ color: 0x1f2227, roughness: 0.85 });
+23:     const cuff = new THREE.MeshStandardMaterial({ color: 0xd2381c, roughness: 0.6 });
+24:     const skin = new THREE.MeshStandardMaterial({ color: 0xc58c6a, roughness: 0.55 });
+25:     const glove = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.7 });
+26: 
+27:     this.upperLen = 0.3; this.foreLen = 0.29;
+28:     this.arms = [-1, 1].map((side) => {
+29:       const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, this.upperLen - 0.07, 4, 10), sleeve);
+30:       const fore = new THREE.Group();
+31:       const foreMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, this.foreLen - 0.07, 4, 10), sleeve2);
+32:       fore.add(foreMesh);
+33:       const band = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.035, 12), cuff);
+34:       band.position.y = this.foreLen * 0.5 - 0.05;
+35:       fore.add(band);
+36:       const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.05, 10), skin);
+37:       wrist.position.y = this.foreLen * 0.5 + 0.0;
+38:       fore.add(wrist);
+39: 
+40:       // hand: local +Z forward (fingers), +Y back of hand
+41:       const hand = new THREE.Group();
+42:       const palm = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.03, 0.09), glove);
+43:       palm.position.set(0, 0, 0.045);
+44:       hand.add(palm);
+45:       const fingers = new THREE.Group();
+46:       fingers.position.set(0, 0, 0.09);
+47:       for (let i = 0; i < 4; i++) {
+48:         const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0095, 0.05, 2, 6), skin);
+49:         f.rotation.x = Math.PI / 2;
+50:         f.position.set(-0.03 + i * 0.02, 0, 0.028 - Math.abs(i - 1.5) * 0.004);
+51:         fingers.add(f);
+52:       }
+53:       hand.add(fingers);
+54:       const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.04, 2, 6), skin);
+55:       thumb.position.set(-side * 0.045, -0.012, 0.035);
+[Slice lines 572..637 of 1363 readable lines]
+342:       }
+343:       default: break;
+344:     }
+345:   }
+346: 
+347:   /** Per-frame continuous parameters. */
+348:   update(dt, p, intensity, playing) {
+349:     if (!this.started) return;
+350:     const ctx = this.ctx, now = ctx.currentTime;
+351:     const sp = Math.hypot(p.st.vx, p.st.vy * 0.6, p.st.vz);
+352:     const w = Math.min(1, Math.max(0, (sp - 2) / 16));
+353:     this.wind.g.gain.setTargetAtTime(playing ? w * w * 0.55 : 0, now, 0.15);
+354:     this.wind.bp.frequency.setTargetAtTime(300 + w * 1600, now, 0.2);
+355:     this.wind.g2.gain.setTargetAtTime(0.04 + 0.03 * Math.sin(now * 0.4) ** 2, now, 0.5);
+356: 
+357:     const sliding = playing && p.mode === 'slide';
+358:     this.slide.g.gain
+... [digest truncated at 8.2 KB]

@@ -1,0 +1,46 @@
+{
+  "slug": "duel-knights",
+  "title": "Duel Knights 骑士决斗",
+  "categories": ["动作", "格斗", "冷兵器", "3D"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable",
+  "techStack": ["Three.js (0.160.0)", "WebGL", "Canvas 2D", "Web Audio API"],
+  "scores": {
+    "gameplay": 8.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.5,
+    "codeQuality": 8.5,
+    "overall": 8.5
+  },
+  "oneLineVerdict": "本批次标杆级3D冷兵器剑斗，扫掠判招、习惯学习AI与金属视听俱精。",
+  "codeReview": {
+    "architecture": "全作由20个结构极度干净的原生ES模块组成（总计207 KB，3071行），基于Three.js 0.160.0无冗余打包构建。核心模块src/combat.js实现4子步刀刃扫掠线段碰撞（sweep + segSeg）、盾击球体检测、精准弹反时间窗（PARRY_WINDOW）、双刃拼刀（clash）、破防（Guard broken）与处决（Riposte）及物理布娃娃（Ragdoll）；src/brain.js设计了含反应延迟队列（this.q）与习惯学习（hab.agg/blk/dodge）的三档战术AI；src/arena.js负责三座竞技场构建及严格的clearArena() GPU资源释放；src/audio.js纯Web Audio合成金属震颤谐波与低沉号角。",
+    "strengths": [
+      "格斗判定与反馈达到独立精品水准：1/90秒固定步长物理子步配合随机先手轮询防同帧偏置、动态hitstop停顿、慢动作绝杀与双色虚血条，刀刀入肉且博弈严谨。",
+      "AI拟人度高且工程整洁：Brain不仅能佯攻骗招（feint/bait），还会追踪玩家频繁格挡或闪避倾向并动态调整重击破防权重；切换场地时clearArena()逐项dispose纹理、材质、几何体与阴影防泄漏。"
+    ],
+    "issues": [
+      "控制台存在1条Three.js 0.160.0 PMREMGenerator警告（sigmaRadians 0.05超出20采样上限触发裁剪）。",
+      "纯桌面键鼠设计，尚未提供移动端触控适配；切后台仅依赖window.blur暂停，未同时挂载visibilitychange事件以确保全平台兼容。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测稳定62 FPS，点击“ENTER THE RING”顺利进入决斗回合，像素变化率diffPct达90.17%，Console Error、Page Error与本地404均为0（仅1条PMREM模糊半径警告）。",
+    "visualAndHud": "01_initial.png选人界面的双骑士居中对峙构图极富戏剧张力，两侧面板将7名骑士徽章、武器特色与四维属性条排列得如同实体桌游手册；02_active.png实战画面火把摇曳、石砖接缝与盔甲金属反光质感上乘，顶部红黄双色血耐条、三局胜点菱形标记、Q锁定提醒与底部低侵入操作提示简洁优雅。",
+    "gameplayAndFeel": "7位骑士各自拥有差异化武器与招式模组（如长剑、重锤钝击等），轻重攻击、精准弹反、翻滚无敌帧与耐力管理环环相扣，三档难度（Squire/Knight/Warlord）配合“比武大会（The Lists）”连战模式耐玩度极高。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "调整PMREM环境贴图生成的模糊半径参数以消除Three.js控制台裁剪警告，并补充visibilitychange后台自动暂停监听。",
+      "在选人界面及战斗初期的弹反时机上增加更醒目的敌方重击起手视听提示（如闪光点或声调爬升），帮助新人掌握Space弹反窗口。"
+    ],
+    "midTermP1": [
+      "为Ashen Courtyard、Starfall Cloister与Wyrmfire Crucible三座竞技场加入差异化的场景交互机制（如边缘火盆灼烧或立柱地形遮挡），打破目前仅共享平地规则的同质性。",
+      "进一步丰富“The Lists”锦标赛模式的战间休整、随机赐福或对手针对性词条成长系统。"
+    ],
+    "longTermP2": [
+      "探索基于WebRTC的在线双人实时骑士PVP模式，配合回滚网络代码（Rollback Netcode）承接现有的确定性招式帧数据。",
+      "新增手柄Gamepad API支持与自由训练木桩模式，方便玩家反复练习弹反与变招。"
+    ]
+  }
+}

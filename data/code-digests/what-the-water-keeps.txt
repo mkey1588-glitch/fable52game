@@ -1,0 +1,94 @@
+=== CODE DIGEST: what-the-water-keeps ===
+Files: 302 | Total Bytes: 36976031 (36109.4 KB) | Lines: 206536 | Minified: true
+Engines: Three.js (187), glTF / 3D Assets, WebGL, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=true, fixedStep=false, dprClamp=true, disposeCount=153, resize=true, visibilityPause=true, pointerLock=false (errHandler=false), touch=true, audio=true, mute=true, storage=true, ws=false, webrtc=false, cam=false, innerHTML=1, eval=false
+File Tree (top 25): index.html (24.7KB), __origin__/https:/what-the-water-keeps.vercel.app/d4896a99-398b-403d-a925-1a35341b6a0e (419.2KB), apple-touch-icon.png (22.8KB), assets/art/landing/ceiling.webp (413.7KB), assets/art/landing/far.webp (204.6KB), assets/art/landing/reed.webp (89.3KB), assets/art/landing/sky.webp (345.8KB), assets/art/landing/timber.webp (206.5KB), assets/art/landing/wicker.webp (99.2KB), assets/art/reach/cloth_wet.webp (65.2KB), assets/art/reach/cloth.webp (107.3KB), assets/art/shared/drybrush.webp (100.7KB), assets/audio/music_a.m4a (3826.4KB), assets/audio/tracks.json (0.2KB), assets/fonts/cormorant-garamond-latin-ext-italic.woff2 (33.6KB), assets/fonts/cormorant-garamond-latin-ext-roman.woff2 (32.9KB), assets/fonts/cormorant-garamond-latin-italic.woff2 (38.4KB), assets/fonts/cormorant-garamond-latin-roman.woff2 (36.9KB), assets/models/landing/bridge_left.glb (914.0KB), assets/models/landing/bridge_mid.glb (1457.9KB), assets/models/landing/bridge_right.glb (563.3KB), assets/models/landing/eel_trap_a.glb (209.0KB), assets/models/landing/eel_trap_b.glb (213.5KB), assets/models/landing/eel_trap_c.glb (195.3KB), assets/models/landing/far_mast.glb (24.6KB)
+
+--- KEY SYMBOLS & CONSTANTS ---
+19:       function pick() {
+66:       function arrived(list) {
+76:       function part() { return full ? 1 : Math.min(0.96, expectBytes > 0 && bytes > 0 ? bytes / expectBytes : files / expectFiles); }
+77:       function say(text) { if (word.textContent !== text) word.textContent = text; }
+78:       function frame() {
+6:       const draw = () => {
+19:       function behind() {
+41: const DEG = Math.PI / 180;
+42: const smooth = (u) => u * u * (3 - 2 * u);
+44: function catmull(p0, p1, p2, p3, t) {
+50: function keyed(keys, field, u) {
+58:   const one = (get) => (ks.length === 2 ? get(a) + (get(b) - get(a)) * t : catmull(get(p0), get(a), get(b), get(p3), t));
+62: export async function film(engine, realms, inst, canvas, params) {
+82:   const dress = () => {
+96:   const from = { s: +boat.s.toFixed(2), d: +boat.d.toFixed(2) };
+98:   const _p = {}, v = new THREE.Vector3(), target = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4(), up = new THR
+100:   const place = (how, a, out) => {
+109:   const aim = (i) => {
+142:   const letter = (a) => {
+173:   const SUB = Math.max(1, Math.min(16, Math.round(+(params.get('sub') ?? spec.sub ?? 1)))), SHUTTER = Math.min(1, Math.max(0, +(params.
+175:   const expose = (i) => {                                                // leaves the frame's picture on the veil canvas
+195:       const wash = () => { if (k < 0.999) { g.globalAlpha = (1 - k) * (fade.to ?? 1); g.fillStyle = fade.color || '#05060a'; g.fillRect
+210:   const note = (i) => {
+212:     const o = { i, s: +boat.s.toFixed(2) };
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 449 readable lines]
+--- [index.html <script #1>] (3 lines, skipped 0 minified lines) ---
+1: 
+2:     { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+3:   
+--- [index.html <script #3>] (137 lines, skipped 0 minified lines) ---
+1: 
+2:     // The opening (see the note above): the still, how far along the first load is, and what to say when it stops or
+3:     // fails. Plain script, on purpose: it runs before any module has arrived, and in a browser too old to run them.
+4:     // What the ride calls:  __opening.loaded()   everything the first picture needs is in (src/main.js)
+5:     //                       __opening.done(ms)   the title card has taken over: the still fades in ms (src/ui.js)
+6:     //                       __opening.fail(err)  the ride cannot start: say so, in words, on the card
+7:     (function () {
+8:       var box = document.getElementById('opening'), card = document.getElementById('loading');
+9:       var o = window.__opening = { over: true, loaded: function () {}, done: function () {}, fail: function () {} };
+10:       if (!box || !card) return;
+11:       // a developer's picture, timing or film is of the ride itself: nothing is laid over it
+12:       if (/[?&](realm|shot|perf|cine|journey|handover|where|census|uistub)(=|&|$)/.test(location.search)) { box.remove(); card.remove(); return; }
+13:       o.over = false;
+14:       var word = card.querySelector('.loading__word'), rule = card.querySelector('.loading__rule'), again = card.querySelector('.loading__again');
+15:       var still = box.querySelector('.opening__still');
+16: 
+17:       // ---- the still: the wide one or the tall one, whichever this window's shape shows (src/style.css, "the opening")
+18:       var wide = window.matchMedia ? window.matchMedia('(min-aspect-ratio: 15596/10000)') : null, showing = '';
+19:       function pick() {
+20:         if (o.over) return;
+21:         var src = box.getAttribute(!wide || wide.matches ? 'data-wide' : 'data-tall');
+22:         if (!src || src === showing) return;
+23:         showing = src;
+24:         var im = new Image();
+25:         im.onload = function () { if (showing !== src || o.over) return; still.style.backgroundImage = 'url("' + src + '")'; still.classList.add('is-in'); };
+26:         try { im.fetchPriority = 'high'; } catch (e) { /* an older browser: it is asked for in its turn */ }
+27:         im.src = src;
+28:       }
+29:       pick();
+30:       if (wide) { if (wide.addEventListener) wide.addEventListener('change', pick); else if (wide.addListener) wide.addListener(pick); }
+31: 
+32:       // ---- Everything the first place needs is asked for now, at once. Left to itself the ride asks for its 140
+33:       //      files as it comes to need them, one part after another, and on any line the waits between the asking and
+34:       //      the answer add up to more than the files themselves (docs/build/hosting.md, "All at once"). The code is
+35:       //      asked for as the browser's own early fetch of a module; the rest are fetched here, eight at a time in
+36:       //      the order they will be wanted, and handed to whoever asks for them later (src/engine/net.js).
+37:       //      (&first=0 leaves this out: tools/opening.py measures the ride's own order that way.)
+38:       try {
+39:         var listed = document.getElementById('first-load');
+40:         var list = listed && window.fetch && window.Promise && !/[?&]first=0(&|$)/.test(location.search) ? JSON.parse(listed.textContent) : null;
+41:         if (list && list.files && list.code) {
+42:           var waiting = [], going = 0, held = {};
+43:           var ask = window.fetch;                      // (the browser's own: the ride puts its own in its place later, and that one hands these files over)
+44:           var start = function (e) {
+45:             going++;
+46:             e.got = ask.call(window, e.path, { priority: 'low' })
+47:               .then(function (r) { return r.ok ? r.arrayBuffer().then(function (body) { return { body: body, type: r.headers.get('content-type') || '' }; }) : null; })
+48:               .catch(function () { return null; })
+49:               .then(function (got) { going--; more(); return got; });
+50:           };
+51:           var more = function () { while (going < 8 && waiting.length) { var e = waiting.shift(); if (!e.got) start(e); } };
+52:           for (var k = 0; k < list.files.length; k++) { var e = { path: list.files[k], got: null }; held[new URL(e.path, location.href).href] = e; waiting.push(e); }
+53:           // take(address): the file, if it was asked for here (at once, if its turn had not come); nothing otherwise
+54:           window.__first = { count: list.files.length, used: 0, take: function (href) { var e = held[href]; if (!e) return null; delete held[href]; this.used++; if (!e.got) start(e); return e.got; }, drop: function () { held = {}; 
+... [digest truncated at 8.2 KB]

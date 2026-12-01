@@ -1,0 +1,46 @@
+{
+  "slug": "robotics-lab",
+  "title": "Robotics Lab",
+  "categories": ["tools"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": ["Three.js", "WebGL", "Canvas 2D", "Web Audio API", "ES Modules"],
+  "scores": {
+    "gameplay": 9.0,
+    "visualsAudio": 9.0,
+    "polishFeel": 9.0,
+    "codeQuality": 9.0,
+    "overall": 9.0
+  },
+  "oneLineVerdict": "堪称标杆的 3D 硬件与电路实验平台，涵盖 8 款开发板拆解焊接、引脚级接线仿真与完整课程测验。",
+  "codeReview": {
+    "architecture": "纯原生 ES Modules 工程（44 文件、约 7.05 万行可读源码），通过 importmap 引入本地 Three.js r164。架构划分极其清晰：js/core/builder.js（毫米级坐标几何体合批构建器）、js/core/viewer.js（自研程序化柔光箱 PMREM studioEnv、OrbitControls 与 setViewOffset 视口居中偏移）、js/core/labscene.js（程序化山毛榉木工台与 10mm 网格防静电垫）、js/core/assembly.js（拆解摆盘与按住 1 秒真实焊接模式）、js/lab/lab.js + missions.js + 14 个 modules/*.js（引脚级 3D 跳线工作台、电气规则检查 ERC、串口监视器与自由引脚驱动仿真）。",
+    "strengths": [
+      "渲染与性能意识极高：makePalette 采用单张 32×32 调色板纹理合并材质 Draw Call；viewer/lab 均对 DPR 钳制上限为 2、对 dt 钳制、按需脏标记渲染（dirty flag）并在不可见时暂停。",
+      "教学与可访问性深度拉满：自研 accentInk() 动态计算开发板主题色与纸张背景的 WCAG 4.6 对比度，完整支持 prefers-reduced-motion、Challenge 盲焊挑战与 localStorage 最佳用时记录。"
+    ],
+    "issues": [
+      "index.html 第 265 行 js/follow.js 引用的作者头像 img/0xmovez.jpg 未包含在镜像包内，导致运行时触发 1 次 404 资源加载警告。",
+      "Lab._makeThumbs() 在空闲时临时隐藏场景并用主渲染器同步 toDataURL 生成零件缩略图，在低配集成显卡上偶发轻微掉帧风险；模块内存在 35 处 innerHTML 模板拼接（虽普遍使用 esc() 转义，后续可逐步改为 DOM API）。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "localRunStatus 为 playable_with_warnings，实测稳定 60 FPS，pixelDiffPct 为 86.6%，nonBlankPct 为 98.72%，零 JS PageError，仅存在 1 个静态头像文件 0xmovez.jpg 的 404 控制台警告。",
+    "visualAndHud": "01_initial.png 呈现出极具温度的创客工作台：暖米色背景上放置着高精 PBR 材质的 Arduino Uno R3、示波器/万用表探针、色环电阻与 LED 元件；左上角信息卡、底部 8 款开发板缩略图轨道与功能栏（3/4/Top/Bottom/Front、Rotate、Labels、Find the part、Assemble it）布局井然有序。02_active.png 进入 Workbench 后，三维防静电垫上清晰标出橙色 D13 与 SIG 引脚精灵标签，右侧步骤卡与代码/串口面板一目了然。",
+    "gameplayAndFeel": "玩法闭环极深：既可在主舞台 360° 检视 8 款真实开发板芯片与引脚定义、参与“找零件”小测验，也可一键进入“Assemble it”亲手将散落零件逐件放置并持烙铁焊接通电；在 Workbench 中更支持引脚连线、ERC 错线检查、点击 Run 实时运行 Arduino/MicroPython 仿真逻辑并查看高亮串口日志，工具实用性与互动质感俱佳。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "补齐 img/0xmovez.jpg 或在 js/follow.js 中提供内联 SVG 兜底头像，彻底消除控制台 404 告警以达到无警告 playable 状态。",
+      "将 palette 缩略图生成改为缓存静态图标或离屏异步分帧渲染，避免低端设备主画布闪烁。"
+    ],
+    "midTermP1": [
+      "在 Workbench 的 Free build 模式中增加示波器波形悬浮窗，直观观测 PWM 占空比与 I2C/UART 脉冲变化。",
+      "支持将自定义接线方案与驱动配置导出/分享为 URL 参数（扩展现有的 ?mission=&add=&wire= 机制）。"
+    ],
+    "longTermP2": [
+      "引入基于 WebAssembly 的轻量 AVR/RP2040 指令或 Arduino AST 解析器，允许用户在 Code 标签页直接改写 delay/引脚号并即时仿真。",
+      "增加多语种（含简体中文）硬件科普课程包与移动端触控焊锡辅助吸附优化。"
+    ]
+  }
+}

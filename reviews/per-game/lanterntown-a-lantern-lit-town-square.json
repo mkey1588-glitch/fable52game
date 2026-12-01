@@ -1,0 +1,54 @@
+{
+  "slug": "lanterntown-a-lantern-lit-town-square",
+  "title": "LanternTown: a lantern-lit town square",
+  "categories": [
+    "world3d"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebGL2",
+    "WebAssembly",
+    "glTF / 3D Assets",
+    "Canvas 2D"
+  ],
+  "scores": {
+    "gameplay": 4.5,
+    "visualsAudio": 5.0,
+    "polishFeel": 4.5,
+    "codeQuality": 8.5,
+    "overall": 5.5
+  },
+  "oneLineVerdict": "源码工程水准极高的 Three.js 集群光照小镇，但本地镜像路径错位引发核心模块 404，试玩卡死在加载页。",
+  "codeReview": {
+    "architecture": "项目共 73 个文件（约 53–55 MB、181,198 行未压缩源码），核心引擎位于 __origin__/LanternTown/engine/，基于 Three.js r186 构建了支持 WebGPU 与 WebGL2 双后端的小镇漫游框架。源码包含自研 Forward+ 集群光照节点 ClusteredLightsNode.js（WebGPU 走 Compute 分簇，WebGL2 回退至 CPU 24x14x20 网格打包浮点 DataTexture）与灯笼遮光罩衰减节点 capFactor/reachFactor；town.js 实现基于区域的斜坡/拱桥导航碰撞系统 Nav、静态合批与 LOD0/1/2 流式调度；lite.js/astc4.js/bc7m6.js/pvs.js 则支撑烘焙版本（GLB + ASTC/BC7 纹理压缩 + PVS 可见性剔除）与 Studio 流式版本双模式切换，并集成 GTAO、自然泛光（natbloom.js）及屏幕空间反射（SSRNode）。",
+    "strengths": [
+      "集群光照实现极为扎实，针对 WebGL2 Transform Feedback 无法安全执行集群计算的问题专门写了稳定的 CPU 集群回退管线，且对高架灯笼与街道地灯做了仰角截光建模",
+      "同时支持面向低配/移动端的烘焙运行时（High/Medium/Low/Phone 四档）与面向桌面 4GB 显存的流式引擎（Studio），配套 shift-lens 建筑摄影机视点巡游与虚拟摇杆"
+    ],
+    "issues": [
+      "本地镜像目录布局错位导致致命加载阻断：根目录 index.html（importmap ../node_modules/three/...、telemetry.js）与 main.js（import ../engine/engine.js 等）仍使用上级相对路径，而真实引擎与依赖被抓取到了 __origin__/LanternTown/ 子目录，造成本地运行时请求 /games/engine/*.js 全部 404，主场景无法启动",
+      "静态检测 hasAudioApi=false 与 hasPointerLockError=false，夜色广场缺少环境氛围声景，指针锁定失败亦缺少异常兜底监听"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings：虽然测试框架记录到空闲循环 fps 为 62，但像素变化率 pixelDiffPct 为 0%、Console 报出资源 404 错误，且 local404s 明确列出 /games/engine/telemetry.js?page=town、/games/engine/engine.js、/games/engine/town.js 与 /games/engine/lite.js 均返回 404/ERR_ABORTED，3D 小镇实际未完成初始化。",
+    "visualAndHud": "01_initial.png 与 02_active.png 两张截图完全一致：仅可见全屏深色遮罩 #veil 上的金色衬线标题「LANTERN TOWN SQUARE」、副标题「lighting the lamps…」以及 0% 静止的空进度条，未能渲染出灯笼广场实景与右上角画质/视点切换菜单。",
+    "gameplayAndFeel": "源码中具备完整的 WASD/触屏摇杆行走、台阶碰撞、按 V 切换预设摄影机机位与按键 L 切换光照烘焙风格等设计，但在本次本地部署环境下因脚本 404 停留在加载遮罩，实际试玩阶段尚无法操作漫游。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修复本地镜像相对路径或目录层级：将 __origin__/LanternTown/ 下的 engine/、node_modules/、out/ 映射至正确相对位置（或统一重写 index.html importmap 与 main.js 中的 ../engine/ 引用），确保本地零 404 启动 3D 场景并重新复测",
+      "为 canvas.requestPointerLock() 补充 pointerlockerror 事件监听与友好的拖拽视角自动回退提示"
+    ],
+    "midTermP1": [
+      "接入 Web Audio API 合成夜间广场氛围音（微风、远处水声、脚步石板声与咖啡馆暖光环境底噪），匹配灯火夜景情绪",
+      "精简默认加载链路中的遥测脚本请求（telemetry.js），避免离线或本地沙盒环境下产生多余告警与阻塞"
+    ],
+    "longTermP2": [
+      "使用现代构建工具将 73 个分散文件及烘焙资源打包为轻量清晰的静态发布包，降低跨站镜像与离线分发成本"
+    ]
+  }
+}

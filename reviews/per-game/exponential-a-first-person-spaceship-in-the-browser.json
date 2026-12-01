@@ -1,0 +1,54 @@
+{
+  "slug": "exponential-a-first-person-spaceship-in-the-browser",
+  "title": "Exponential — a first-person spaceship in the browser",
+  "categories": [
+    "world3d",
+    "explore"
+  ],
+  "hostingType": "author-hosted",
+  "localRunStatus": "playable_with_warnings",
+  "techStack": [
+    "Three.js",
+    "WebGPU",
+    "WebGL",
+    "Cannon.js",
+    "glTF"
+  ],
+  "scores": {
+    "gameplay": 3.0,
+    "visualsAudio": 3.5,
+    "polishFeel": 4.0,
+    "codeQuality": 6.0,
+    "overall": 4.0
+  },
+  "oneLineVerdict": "WebGPU与多Worker架构颇具野心，但根绝对路径与缺失布料贴图致启动即报错。",
+  "codeReview": {
+    "architecture": "本地镜像归档了 33 个文件（总计 49,028,078 字节，约 47.9 MB），为高度压缩混淆的 Vite 生产构建包，包含轻量化引导入口 assets/index-4nQPJORZ.js（3.6 KB）、核心引擎与 Three.js WebGPU/TSL 节点着色器包 assets/boot-uEfk35b-.js（2.15 MB）、三个专用 Worker（build.worker、painterAtlas.worker、prepare.worker）、猫头鹰模型 models/owl.glb（2.89 MB）、5 首背景音轨与音效、以及 brushed/copper/panel/steel 共 12 张高分辨率 PBR 贴图，结合 Cannon.js 实现第一人称飞船物理漫游。",
+    "strengths": [
+      "面向现代浏览器的重型 WebGPU + 多 Worker 架构：采用引导壳与主包分离的加载策略，内建 66 处资源释放点、可见性暂停，以及结构化的启动故障诊断面板 #fault（可精确输出崩溃阶段、视口 DPR、WebGPU 检测状态与调用栈）。",
+      "资源管线规格高：配备完整的金属拉丝、铜材与舱壁法线/粗糙度 PBR 贴图及多首独立配乐，具备完整飞船内外探索的产品野心。"
+    ],
+    "issues": [
+      "关键资源 404 导致启动硬崩溃：boot-uEfk35b-.js 在 loading surfaces 阶段通过根绝对路径 /textures/linen-{basecolor,normal,roughness}.jpg 与 /textures/knit-{basecolor,normal,roughness}.jpg 请求布料与针织贴图，不仅本地 textures/ 目录缺失这 6 个文件，且根路径在子路径部署（/games/<slug>/）下全部命中根站 404（累计 24 条 404 请求），又未做降级默认材质兜底，直接抛出异常中断启动。",
+      "入口脚本通过指针与 UA 检测（S()）直接对触控/移动设备展示 desktop-only 拦截提示，限制了跨设备可访问性。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地试玩状态为 playable_with_warnings，FPS 63、pixelDiffPct 7.26%、nonBlankPct 28.78%，存在 2 条 consoleErrors 与 24 条 /textures/linen-*.jpg、/textures/knit-*.jpg 的 local404s，飞船在加载至 8% 时即终止启动。",
+    "visualAndHud": "01_initial.png 与 02_active.png 均显示黑底琥珀字的故障诊断画面“THE SHIP COULD NOT START / The ship could not start.”，清晰列出 stage: loading surfaces、1280×720、webgpu present 以及 boot-uEfk35b-.js:542 的贴图加载失败栈；原计划的驾驶舱视角、交互键位提示（E/R/WASD）与飞船内景均未能出现。",
+    "gameplayAndFeel": "由于启动阶段在材质加载环节直接报错退出，玩家无法进入飞船内部或切换外部视角（R 键），Cannon.js 物理移动、空间声学与可交互设施体验在本地完全无法触发。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "将所有 /textures/、/models/、/sounds/ 等资源请求改用 Vite 相对 base（./ 或 import.meta.env.BASE_URL），并补全缺失的 linen-* 与 knit-* 6 张贴图文件。",
+      "在材质加载器中为非核心表面贴图增加 404 容错回退（回退为纯色/程序化噪声 Roughness 材质），确保单张贴图失败不致整船崩溃。"
+    ],
+    "midTermP1": [
+      "为不支持 WebGPU 的环境提供明确的 WebGL2 降级渲染路径与性能档位提示，并优化 49 MB 资源包的纹理压缩（KTX2/BasisU）以加快首屏加载。",
+      "放宽或优化桌面端检测逻辑，允许带外接键鼠的平板或触控设备正常进入体验。"
+    ],
+    "longTermP2": [
+      "在现有飞船探索基础上补充任务指引系统、舰桥控制台交互模拟及飞船巡航状态切换，提升探索目的性。"
+    ]
+  }
+}

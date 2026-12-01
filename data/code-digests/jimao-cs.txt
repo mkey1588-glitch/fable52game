@@ -1,0 +1,180 @@
+=== CODE DIGEST: jimao-cs ===
+Files: 1 | Total Bytes: 1425707 (1392.3 KB) | Lines: 6215 | Minified: false
+Engines: Three.js (180), WebGL2, Canvas 2D, Web Audio API
+Metrics: rAF=true, dtClamp=false, fixedStep=false, dprClamp=true, disposeCount=96, resize=true, visibilityPause=true, pointerLock=true (errHandler=true), touch=true, audio=true, mute=false, storage=true, ws=false, webrtc=false, cam=false, innerHTML=6, eval=false
+File Tree (top 25): index.html (1392.3KB)
+
+--- CODE SLICES ---
+[Slice lines 0..65 of 5832 readable lines]
+--- [index.html <script #1>] (5853 lines, skipped 22 minified lines) ---
+1: 
+3: 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+4: }`,nw=`void main() {
+5: 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+7: 
+8: 				varying vec3 vWorldDirection;
+9: 
+10: 				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+11: 
+12: 					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+13: 
+14: 				}
+15: 
+16: 				void main() {
+17: 
+18: 					vWorldDirection = transformDirection( position, modelMatrix );
+19: 
+20: 					#include <begin_vertex>
+21: 					#include <project_vertex>
+22: 
+23: 				}
+24: 			`,fragmentShader:`
+25: 
+26: 				uniform sampler2D tEquirect;
+27: 
+28: 				varying vec3 vWorldDirection;
+29: 
+30: 				#include <common>
+31: 
+32: 				void main() {
+33: 
+34: 					vec3 direction = normalize( vWorldDirection );
+35: 
+36: 					vec2 sampleUV = equirectUv( direction );
+37: 
+38: 					gl_FragColor = texture2D( tEquirect, sampleUV );
+39: 
+40: 				}
+42: 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
+43: #endif`,g4=`#ifdef USE_ALPHAHASH
+44: 	const float ALPHA_HASH_SCALE = 0.05;
+45: 	float hash2D( vec2 value ) {
+46: 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
+47: 	}
+48: 	float hash3D( vec3 value ) {
+49: 		return hash2D( vec2( hash2D( value.xy ), value.z ) );
+50: 	}
+51: 	float getAlphaHashThreshold( vec3 position ) {
+52: 		float maxDeriv = max(
+53: 			length( dFdx( position.xyz ) ),
+54: 			length( dFdy( position.xyz ) )
+55: 		);
+56: 		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );
+57: 		vec2 pixScales = vec2(
+58: 			exp2( floor( log2( pixScale ) ) ),
+59: 			exp2( ceil( log2( pixScale ) ) )
+60: 		);
+61: 		vec2 alpha = vec2(
+62: 			hash3D( floor( pixScales.x * position.xyz ) ),
+63: 			hash3D( floor( pixScales.y * position.xyz ) )
+64: 		);
+65: 		float lerpFactor = fract( log2( pixScale ) );
+66: 		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;
+67: 		float a = min( lerpFactor, 1.0 - lerpFactor );
+[Slice lines 2449..2514 of 5832 readable lines]
+2452: #endif
+2453: #ifdef USE_LIGHTMAP
+2454: 	vLightMapUv = ( lightMapTransform * vec3( LIGHTMAP_UV, 1 ) ).xy;
+2455: #endif
+2456: #ifdef USE_AOMAP
+2457: 	vAoMapUv = ( aoMapTransform * vec3( AOMAP_UV, 1 ) ).xy;
+2458: #endif
+2459: #ifdef USE_BUMPMAP
+2460: 	vBumpMapUv = ( bumpMapTransform * vec3( BUMPMAP_UV, 1 ) ).xy;
+2461: #endif
+2462: #ifdef USE_NORMALMAP
+2463: 	vNormalMapUv = ( normalMapTransform * vec3( NORMALMAP_UV, 1 ) ).xy;
+2464: #endif
+2465: #ifdef USE_DISPLACEMENTMAP
+2466: 	vDisplacementMapUv = ( displacementMapTransform * vec3( DISPLACEMENTMAP_UV, 1 ) ).xy;
+2467: #endif
+2468: #ifdef USE_EMISSIVEMAP
+2469: 	vEmissiveMapUv = ( emissiveMapTransform * vec3( EMISSIVEMAP_UV, 1 ) ).xy;
+2470: #endif
+2471: #ifdef USE_METALNESSMAP
+2472: 	vMetalnessMapUv = ( metalnessMapTransform * vec3( METALNESSMAP_UV, 1 ) ).xy;
+2473: #endif
+2474: #ifdef USE_ROUGHNESSMAP
+2475: 	vRoughnessMapUv = ( roughnessMapTransform * vec3( ROUGHNESSMAP_UV, 1 ) ).xy;
+2476: #endif
+2477: #ifdef USE_ANISOTROPYMAP
+2478: 	vAnisotropyMapUv = ( anisotropyMapTransform * vec3( ANISOTROPYMAP_UV, 1 ) ).xy;
+2479: #endif
+2480: #ifdef USE_CLEARCOATMAP
+2481: 	vClearcoatMapUv = ( clearcoatMapTransform * vec3( CLEARCOATMAP_UV, 1 ) ).xy;
+2482: #endif
+2483: #ifdef USE_CLEARCOAT_NORMALMAP
+2484: 	vClearcoatNormalMapUv = ( clearcoatNormalMapTransform * vec3( CLEARCOAT_NORMALMAP_UV, 1 ) ).xy;
+2485: #endif
+2486: #ifdef USE_CLEARCOAT_ROUGHNESSMAP
+2487: 	vClearcoatRoughnessMapUv = ( clearcoatRoughnessMapTransform * vec3( CLEARCOAT_ROUGHNESSMAP_UV, 1 ) ).xy;
+2488: #endif
+2489: #ifdef USE_IRIDESCENCEMAP
+2490: 	vIridescenceMapUv = ( iridescenceMapTransform * vec3( IRIDESCENCEMAP_UV, 1 ) ).xy;
+2491: #endif
+2492: #ifdef USE_IRIDESCENCE_THICKNESSMAP
+2493: 	vIridescenceThicknessMapUv = ( iridescenceThicknessMapTransform * vec3( IRIDESCENCE_THICKNESSMAP_UV, 1 ) ).xy;
+2494: #endif
+2495: #ifdef USE_SHEEN_COLORMAP
+2496: 	vSheenColorMapUv = ( sheenColorMapTransform * vec3( SHEEN_COLORMAP_UV, 1 ) ).xy;
+2497: #endif
+2498: #ifdef USE_SHEEN_ROUGHNESSMAP
+2499: 	vSheenRoughnessMapUv = ( sheenRoughnessMapTransform * vec3( SHEEN_ROUGHNESSMAP_UV, 1 ) ).xy;
+2500: #endif
+2501: #ifdef USE_SPECULARMAP
+2502: 	vSpecularMapUv = ( specularMapTransform * vec3( SPECULARMAP_UV, 1 ) ).xy;
+2503: #endif
+2504: #ifdef USE_SPECULAR_COLORMAP
+2505: 	vSpecularColorMapUv = ( specularColorMapTransform * vec3( SPECULAR_COLORMAP_UV, 1 ) ).xy;
+2506: #endif
+2507: #ifdef USE_SPECULAR_INTENSITYMAP
+2508: 	vSpecularIntensityMapUv = ( specularIntensityMapTransform * vec3( SPECULAR_INTENSITYMAP_UV, 1 ) ).xy;
+2509: #endif
+2510: #ifdef USE_TRANSMISSIONMAP
+2511: 	vTransmissionMapUv = ( transmissionMapTransform * vec3( TRANSMISSIONMAP_UV, 1 ) ).xy;
+2512: #endif
+2513: #ifdef USE_THICKNESSMAP
+2514: 	vThicknessMapUv = ( thicknessMapTransform * vec3( THICKNESSMAP_UV, 1 ) ).xy;
+2515: #endif`,dS=`#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0
+2516: 	vec4 worldPosition = vec4( transformed, 1.0 );
+[Slice lines 5767..5832 of 5832 readable lines]
+5788:     <section class="m-screen m-card m-dead" data-s="dead" aria-label="信号中断">
+5789:       <div class="m-k">突击队员倒下</div>
+5790:       <h2 class="m-h">信号中断</h2>
+5791:       <dl class="m-stats"><div><dt>生存时间</dt><dd data-f="dead-time">00:00</dd></div><div><dt>已切断中继</dt><dd data-f="dead-relays">0/3</dd></div></dl>
+5792:       <div class="m-actions col"><button class="btn primary" data-act="retry">重试</button></div>
+5793:     </section>
+5794: 
+5795:     <section class="m-screen m-card m-debrief" data-s="complete" aria-label="行动简报">
+5796:       <div class="m-k">四号泊位 · 行动简报</div>
+5797:       <h2 class="m-h">几猫港区已解除封锁</h2>
+5798:       <div class="m-rating"><span>行动评级</span><b data-f="rating">干净利落</b></div>
+5799:       <dl class="m-stats">
+5800:         <div><dt>用时</dt><dd data-f="time">00:00</dd></div>
+5801:         <div><dt>命中率</dt><dd data-f="acc">0%</dd></div>
+5802:         <div><dt>摧毁机械</dt><dd data-f="kills">0</dd></div>
+5803:         <div><dt>重试次数</dt><dd data-f="retries">0</dd></div>
+5804:       </dl>
+5805:       <div class="m-actions col"><button class="btn primary" data-act="redeploy">再次出击</button></div>
+5806:     </section>
+5807: 
+5808:     <div class="panel" role="dialog" aria-modal="true" aria-label="设置与操作" tabindex="-1" hidden>
+5809:       <header class="panel-h">
+5810:         <div class="tabs" role="tablist">
+5811:           <button class="tab" role="tab" data-tab="settings" aria-selected="true">设置</button>
+5812:           <button class="tab" role="tab" data-tab="controls" aria-selected="false">操作说明</button>
+5813:         <button class="tab" role="tab" data-tab="about" aria-selected="false">项目介绍</button>
+5814:         </div>
+5815:         <button class="btn small" data-act="close-panel">关闭</button>
+5816:       </header>
+5817:       <div class="panel-b about-copy" data-pane="about" hidden>
+5818:         <h3>几猫3A大作</h3>
+5819:         <p>各位老师、同学好！宣传一下我们最近使用 Fable5.2 自主研发的一款国产 3A FPS 大作——<strong>《几猫》</strong>！🎮</p>
+5820:         <p>我们致力于打造具有中国特色的高品质第一人称射击游戏，融合沉浸式战斗体验、创新玩法与次世代视觉表现，探索国产 FPS 游戏的更多可能性。</p>
+5821:         <p>目前项目仍在持续开发与优化中，距离国际顶尖 3A 水准还有一定差距。</p>
+5822:         <p>非常欢迎各位老师、同学关注、体验并提出宝贵建议，期待与游戏开发、图形学及 AI 方向的朋友深入交流！🐱🔥</p>
+5823:       </div>
+5824:       <div class="panel-b" data-pane="settings">
+5825:         <div class="row"><label id="l-q">画面质量</label>
+5826:           <div class="seg" role="group" aria-labelledby="l-q">${dM.map(U=>`<button data-q="${U}" aria-pressed="false">${({low:"低",medium:"中",high:"高",ultra:"极高"})[U]}</button>`).jo
+... [digest truncated at 8.2 KB]

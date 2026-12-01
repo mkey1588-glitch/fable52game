@@ -1,0 +1,45 @@
+{
+  "slug": "jester",
+  "title": "Jester",
+  "categories": ["party", "puzzle", "体感派对"],
+  "hostingType": "author-hosted",
+  "localRunStatus": "needs_backend_or_media",
+  "techStack": ["MediaPipe", "Three.js", "Canvas 2D", "Web Audio API", "WebSocket"],
+  "scores": {
+    "gameplay": 7.5,
+    "visualsAudio": 8.5,
+    "polishFeel": 8.0,
+    "codeQuality": 7.5,
+    "overall": 7.5
+  },
+  "oneLineVerdict": "手工艺剪贴画美术极具感染力，融合姿态识别与剪辑合拍的派对点子出彩。",
+  "codeReview": {
+    "architecture": "采用模块化 Vite 生产构建（34 个文件共 3.29MB，主逻辑拆分在 main-CkvLooVW.js、composite-huYNigHA.js、puppet3d-Cks2Zo2U.js、src-DLbgeNir.js 与 qrcode-DJw-22Yv.js 中，配套 bank/index.json 管理 9+ 短片曲库）。技术栈横跨 MediaPipe（FilesetResolver + PoseLandmarker 实时人体关键点识别）、Three.js 3D 木偶渲染、Canvas 2D 抠像合成回放、Web Audio API、WebSocket 多人房联机与二维码扫码入房。index.html 精心编写了 #die-cut、#die-cut-round、#die-cut-prop 等 SVG 滤镜模拟纸质贴纸白边阴影。",
+    "strengths": [
+      "极具匠心的视觉与交互工程：通过 SVG 形态学与高斯模糊滤镜实时为 UI 与道具生成统一的「牛皮纸手账白边贴纸」质感，并内建 version.json 轮询热更新提示条与本地轮次日志诊断面板。",
+      "隐私与离线容错意识良好：明确在设置中说明仅记录骨架点位与得分而不上传玩家视频画面，同时将曲库元数据（bank/index.json）与远程依赖分层管理。"
+    ],
+    "issues": [
+      "运行高度依赖外部实时环境：必须拥有摄像头权限（getUserMedia）、可访问 cdn.jsdelivr.net 下载 MediaPipe WASM 模型，且多人联机与完整视频片段播放（clip.mp4/guides.json）依赖远端服务器，静态检查亦发现 4 个本地未镜像资源（face-track.json 等）返回 404。",
+      "源码内出现 19 处 innerHTML 注入且缺少显式 dtClamp 与固定步长保护；在大厅界面中（02_active.png），曲库卡片底部的「Sent in by Anonymous」字样被横向滚动容器下沿轻微裁切。"
+    ]
+  },
+  "playtest": {
+    "runtimeSummary": "本地无头浏览器实测帧率 61 FPS，点击引导页「Got it」按钮成功过渡至大厅（pixelDiffPct 72.4%，0 Console/Page Error），但因缺乏物理摄像头与外部 MediaPipe/视频媒体服务，运行状态判定为 needs_backend_or_media，未能进入实际体感录制回合。",
+    "visualAndHud": "01_initial.png 展示 4 张拍立得风格的牛皮纸玩法引导卡片（选片、传电脑、模仿轮廓、群像回放揭晓），胶带贴纸与小丑帽徽章俏皮醒目。02_active.png 进入主大厅：顶部设置/声音/玩法按钮错落如手工纸片，支持 1–4 人切换、「Blind / Normal」盲跳或跟跳模式选择、「Surprise me」随机卡片及曲库缩略图挑选，整体识别度高，仅曲库卡片最底行作者署名略微被截断。",
+    "gameplayAndFeel": "玩法构想在同类 Web 派对游戏中独树一帜——尤其是 Blind 模式下每位玩家只看指定人物轮廓各自模仿，最后将所有人抠像合成回放进原短片揭晓笑果，天然适合线下聚会或远程扫码联机；实际体态识别精度与光照容错受限于摄像头与 MediaPipe 运行环境。"
+  },
+  "iterationRoadmap": {
+    "shortTermP0": [
+      "修正大厅曲库横向滚动容器（.library）的底部 padding，避免卡片最后一行作者署名「Sent in by...」被遮挡裁切。",
+      "为无摄像头或 MediaPipe CDN 加载失败的场景提供「离线演示模式 / 预设动作回放演示」，让用户与评测环境无需授权相机也能直观体验合拍合成流程。"
+    ],
+    "midTermP1": [
+      "自托管 MediaPipe WASM 与模型文件以摆脱对 cdn.jsdelivr.net 的强外部依赖，并针对室内暗光/半身入镜场景增加姿态校准引导框。",
+      "逐步将 19 处 innerHTML 替换为安全的 DOM 构建或 textContent，降低潜在 XSS 风险（尤其是用户自定义上传短片标题展示）。"
+    ],
+    "longTermP2": [
+      "增加「GIF / 短视频一键导出分享」与基于 WebRTC P2P 的轻量免房主同步方案，降低多人线上派对的服务器运维成本。"
+    ]
+  }
+}
