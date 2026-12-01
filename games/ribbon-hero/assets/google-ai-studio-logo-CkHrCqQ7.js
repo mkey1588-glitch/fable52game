@@ -1,0 +1,1 @@
+var e=`/assets/google-ai-studio-logo-CWiy60mL.png`;export{e as t};

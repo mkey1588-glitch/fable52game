@@ -1,0 +1,240 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 182784,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 31514,
+      "max": [
+        32767,
+        17622,
+        13545
+      ],
+      "min": [
+        -32767,
+        -17622,
+        -13545
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 31514,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 31514,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 365568,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 70333,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 182784
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 365568,
+      "byteLength": 252112,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 70336,
+          "byteLength": 134729,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 31514
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 617680,
+      "byteLength": 252112,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 205068,
+          "byteLength": 141666,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 31514
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 869792,
+      "byteLength": 126056,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 346736,
+          "byteLength": 90155,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 31514
+        }
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "concrete_road_barrier_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/concrete_road_barrier_nor_gl_1k.jpg"
+    },
+    {
+      "name": "concrete_road_barrier_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/concrete_road_barrier_diff_1k.jpg"
+    },
+    {
+      "name": "concrete_road_barrier_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/concrete_road_barrier_arm_1k.jpg"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "concrete_road_barrier.bin",
+      "byteLength": 436892
+    },
+    {
+      "byteLength": 995848,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "concrete_road_barrier",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "RetopoFlow.006",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "concrete_road_barrier",
+      "translation": [
+        -0.0019449293613433838,
+        0.4070944217965007,
+        0.024622842669487
+      ],
+      "scale": [
+        0.7726785242557526,
+        0.7726785242557526,
+        0.7726785242557526
+      ],
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
+}

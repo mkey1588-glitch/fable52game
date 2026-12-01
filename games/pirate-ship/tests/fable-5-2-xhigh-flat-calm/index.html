@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat Calm — RMS Titanic, the night of 14–15 April 1912</title>
+<meta name="description" content="A real-time cinematic of RMS Titanic's last night.">
+<link rel="icon" href="data:,">
+<style>
+  @font-face {
+    font-family: "Franklin";
+    src: url("assets/fonts/libre-franklin-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root { --ink: #e7e3da; --dim: rgba(231, 227, 218, .62); --faint: rgba(231, 227, 218, .28); --fw: 1280px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--ink); font-family: "Franklin", "Franklin Gothic Medium", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+  #frame { position: relative; line-height: 0; }
+  #film { display: block; }
+  body.idle #stage { cursor: none; }
+
+  /* words on the picture */
+  #words { position: absolute; inset: 0; pointer-events: none; line-height: 1.3; }
+  #words > div { position: absolute; opacity: 0; will-change: opacity; text-shadow: 0 0 calc(var(--fw) * .012) rgba(0, 0, 0, .75), 0 0 2px rgba(0, 0, 0, .6); }
+  .w-line { left: 8%; right: 8%; bottom: 12.5%; text-align: center; font-weight: 380; font-size: calc(var(--fw) * .0165); letter-spacing: .035em; color: rgba(236, 232, 224, .94); }
+  .w-title { left: 0; right: 0; top: 30%; text-align: center; font-weight: 250; font-size: calc(var(--fw) * .058); letter-spacing: .52em; text-indent: .52em; color: rgba(240, 237, 230, .96); }
+  .w-time { left: 5.2%; bottom: 11%; font-weight: 420; font-size: calc(var(--fw) * .0128); letter-spacing: .26em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: rgba(236, 232, 224, .86); }
+  .w-wire { left: 8%; right: 8%; bottom: 10.5%; text-align: center; white-space: pre-line; font-weight: 440; font-size: calc(var(--fw) * .0122); letter-spacing: .2em; line-height: 1.75; color: rgba(236, 232, 224, .9); }
+
+  /* veils: opening, loading, end, failure */
+  .veil { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; transition: opacity 1.4s ease; z-index: 5; }
+  .veil[hidden] { display: none; }
+  .veil.out { opacity: 0; pointer-events: none; }
+  #open { background: radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, .25), rgba(0, 0, 0, .72) 75%); }
+  #open.solid { background: #000; }
+  .mast h1 { margin: 0; font-weight: 250; font-size: clamp(30px, 6vw, 86px); letter-spacing: .5em; text-indent: .5em; }
+  .mast p { margin: 1.6em 0 0; font-size: clamp(11px, 1.05vw, 15px); letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+  .begin { margin-top: 4.2em; padding: 1.05em 2.6em 1.05em 2.9em; border: 1px solid var(--dim); background: rgba(0, 0, 0, .35); font-size: clamp(11px, .95vw, 14px); letter-spacing: .42em; text-transform: uppercase; transition: border-color .3s, background .3s, opacity .6s; }
+  .begin:hover { border-color: var(--ink); background: rgba(231, 227, 218, .06); }
+  .begin[disabled] { opacity: .0; pointer-events: none; }
+  .note { margin-top: 2.6em; font-size: 12px; letter-spacing: .08em; color: var(--faint); min-height: 1.4em; }
+  #load { margin: 4.2em auto 0; width: min(280px, 60vw); }
+  #load .bar { height: 1px; background: var(--faint); position: relative; overflow: hidden; }
+  #load .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); transition: width .35s ease; }
+  #load span { display: block; margin-top: 1.1em; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); }
+
+  #end { background: rgba(0, 0, 0, 0); }
+  #end .mast h1 { font-size: clamp(22px, 3.4vw, 50px); }
+  #end .facts { margin: 2.6em auto 0; max-width: 46em; padding: 0 2em; font-size: clamp(12px, 1vw, 15px); line-height: 1.75; letter-spacing: .03em; color: var(--dim); }
+  #end .facts b { font-weight: 500; color: var(--ink); }
+  #end .row { margin-top: 3em; display: flex; gap: 1.4em; justify-content: center; }
+  #end .begin { margin-top: 0; }
+
+  #fatal { background: #000; z-index: 9; }
+  #fatal p { max-width: 34em; padding: 0 2em; font-size: 15px; line-height: 1.6; color: var(--dim); }
+  #fatal h2 { font-weight: 400; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }
+
+  /* transport */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 3.4em 2.2em 1.25em; background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, 0)); display: flex; align-items: center; gap: 1.3em; z-index: 4; transition: opacity .45s ease; font-size: 12px; letter-spacing: .12em; }
+  body.idle #bar, #bar[hidden] { opacity: 0; pointer-events: none; }
+  #bar[hidden] { display: none; }
+  #bar button { width: 30px; height: 30px; display: grid; place-items: center; opacity: .82; transition: opacity .2s; flex: none; }
+  #bar button:hover { opacity: 1; }
+  #bar svg { width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  #bar svg .solid { fill: var(--ink); stroke: none; }
+  #clock { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 8.6em; flex: none; }
+  #seek { position: relative; flex: 1; height: 30px; cursor: pointer; touch-action: none; }
+  #seek .rail { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: var(--faint); }
+  #seek .fill { position: absolute; left: 0; top: 14px; height: 2px; width: 0; background: var(--ink); }
+  #seek .knob { position: absolute; top: 10px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .15s; }
+  #seek:hover .knob, #seek.drag .knob { transform: scale(1); }
+  #seek .tick { position: absolute; top: 10px; width: 1px; height: 10px; background: var(--dim); }
+  #tip { position: absolute; bottom: 30px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink); opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #seek:hover #tip, #seek.drag #tip { opacity: 1; }
+  #vol { width: 74px; flex: none; appearance: none; -webkit-appearance: none; height: 30px; background: none; cursor: pointer; }
+  #vol::-webkit-slider-runnable-track { height: 2px; background: var(--faint); }
+  #vol::-moz-range-track { height: 2px; background: var(--faint); }
+  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); margin-top: -4px; }
+  #vol::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); }
+  #chapter { position: fixed; left: 2.2em; top: 1.6em; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); z-index: 4; transition: opacity .45s ease; }
+  body.idle #chapter, #chapter[hidden] { opacity: 0; }
+  #toast { position: fixed; right: 2.2em; top: 1.6em; font-size: 11px; letter-spacing: .14em; color: var(--dim); z-index: 6; max-width: 30em; text-align: right; }
+  #toast:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .veil, #bar, #chapter { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <canvas id="film" aria-label="Film"></canvas>
+    <div id="words" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="chapter" hidden></div>
+<div id="toast" role="status"></div>
+
+<div id="bar" hidden>
+  <button id="play" aria-label="Play or pause" title="Play / pause (space)">
+    <svg viewBox="0 0 16 16"><path class="solid i-play" d="M4 2.5v11l9-5.5z"/><path class="i-pause" d="M5 3v10M11 3v10" style="display:none"/></svg>
+  </button>
+  <div id="clock">0:00 / 0:00</div>
+  <div id="seek" role="slider" aria-label="Position in the film" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="rail"></div><div class="fill"></div><div class="knob"></div><div id="tip"></div>
+  </div>
+  <button id="mute" aria-label="Mute" title="Mute (M)">
+    <svg viewBox="0 0 16 16"><path d="M2.5 6v4h2.6l3.4 3V3L5.1 6z"/><path class="i-waves" d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.8 3.8a6 6 0 0 1 0 8.4"/><path class="i-x" d="M11 6l3.4 4M14.4 6L11 10" style="display:none"/></svg>
+  </button>
+  <input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume">
+  <button id="full" aria-label="Fullscreen" title="Fullscreen (F)">
+    <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
+  </button>
+</div>
+
+<div id="open" class="veil solid">
+  <div class="mast">
+    <h1>FLAT CALM</h1>
+    <p>RMS Titanic &nbsp;·&nbsp; the night of 14–15 April 1912</p>
+    <div id="load"><div class="bar"><i></i></div><span>Preparing</span></div>
+    <button id="begin" class="begin" disabled>Begin</button>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+
+<div id="end" class="veil out" hidden>
+  <div class="mast">
+    <h1>FLAT CALM</h1>
+    <p>RMS Titanic &nbsp;·&nbsp; 10–15 April 1912</p>
+    <div class="facts">
+      She struck ice at about <b>11:40 pm</b> ship’s time and was gone by about <b>2:20 am</b>.
+      Of some <b>2,200</b> people aboard, about <b>1,500</b> died and about <b>710</b> were taken from the boats by the Carpathia.
+      The exact figures were never settled. The angle at which she broke, and what the band last played, are still argued; what is shown here is one reading of the evidence.
+    </div>
+    <div class="row">
+      <button id="again" class="begin">Watch again</button>
+    </div>
+  </div>
+</div>
+
+<div id="fatal" class="veil" hidden><div><h2>The film could not start</h2><p></p></div></div>
+
+<audio id="track" preload="auto"></audio>
+<script src="build/film.js"></script>
+</body>
+</html>

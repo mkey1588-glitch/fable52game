@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="用悬疑故事学英语：读英文对话小说，不懂的词一点就有中文，读完做阅读理解闯关。书架上不止一本。">
+<title>13 号教室 · Room 13</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Room 13">
+<!-- black（不透明黑条）：状态栏不叠在页面上，顶栏按钮绝不会被盖住；游戏底色 #0b1020 近乎黑，条和页面浑然一体。black-translucent 会让内容铺到状态栏下面，要全靠 safe-area 留边，出一点错按钮就被刘海盖住 -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="Room 13 · 13 号教室">
+<meta property="og:description" content="用悬疑故事学英语：读英文对话小说，不懂的词一点就有中文。">
+<meta property="og:image" content="https://room13.srv1903550.hstgr.cloud/assets/icons/icon-512.png">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 书架（首页）：一本书一张封面卡，app.js 按 data/books.js 渲染 -->
+  <section id="screen-shelf" class="screen active" aria-label="书架">
+    <div class="bg-layer title-bg"></div>
+    <div class="shelf-wrap">
+      <header class="shelf-head">
+        <p class="eyebrow">English Mystery Novels · 悬疑英语小说</p>
+        <h1 id="game-title"><span class="t-zh">13 号教室</span> <span class="t-en">Room 13</span></h1>
+        <p class="subtitle" id="game-subtitle">用悬疑故事学英语</p>
+        <p class="tagline">读英文对话小说，不懂的词<span class="h-m">双击</span><span class="h-t">轻点</span>就有中文，读完做阅读理解闯关。</p>
+        <div class="title-actions">
+          <button id="btn-vocab-shelf" class="btn btn-ghost">生词表（0）</button>
+        </div>
+      </header>
+      <p class="ro-note" id="ro-note-shelf" role="alert" hidden>这台浏览器里的存档读取出错，本页暂时不会保存进度。原来的存档数据还在，请不要清除浏览器数据，可以先刷新页面试试。</p>
+      <ul id="shelf-list" class="shelf-list" aria-label="书架"></ul>
+      <p class="title-foot"><button id="btn-sound-shelf" class="link-btn" aria-pressed="true">声音：开</button> <button id="btn-voice-shelf" class="link-btn" aria-pressed="true">语音：开</button> <label class="vol-inline">音乐音量 <input id="vol-shelf" class="vol-range" type="range" min="0" max="100" step="1" value="25" aria-label="背景音乐音量"><output id="vol-shelf-val" class="vol-val">25%</output></label></p>
+      <p class="music-credit">Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
+      <div class="credit-row">
+        <p class="music-credit">Martina在进化 出品</p>
+        <details class="music-titles"><summary>音乐署名 · 曲目</summary><p>Kevin MacLeod (incompetech.com)，CC BY 4.0：<br>「Meditation Impromptu 02」（平台主题曲）<br>《没写完的歌》：「Easy Lemon」「Dark Walk」「Meditation Impromptu 02」<br>《18E 座的男人》：「Lightless Dawn」</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 书页（一本书的标题页）：继续/开始、关卡列表 -->
+  <section id="screen-book" class="screen" aria-label="书页">
+    <div class="bg-layer title-bg"></div>
+    <button id="btn-back-shelf" class="chip book-back" aria-label="回到书架">‹ 书架</button>
+    <div class="title-wrap">
+      <p class="eyebrow" id="book-eyebrow"></p>
+      <h1 id="book-title"><span class="t-zh"></span> <span class="t-en"></span></h1>
+      <p class="book-tags" id="book-tags"></p>
+      <p class="tagline" id="book-tagline"></p>
+      <p class="book-diff" id="book-diff"></p>
+      <p class="ro-note" id="ro-note-book" role="alert" hidden>这台浏览器里的存档读取出错，本页暂时不会保存进度。原来的存档数据还在，请不要清除浏览器数据，可以先刷新页面试试。</p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary">开始</button>
+        <button id="btn-vocab-title" class="btn btn-ghost">生词表（0）</button>
+      </div>
+      <p id="book-hint" class="book-hint">不懂的词<span class="h-m">双击</span><span class="h-t">轻点</span>就有中文。</p>
+      <ol id="chapter-list" class="chapter-list" aria-label="关卡列表"></ol>
+      <p class="title-foot"><button id="btn-sound-title" class="link-btn" aria-pressed="true">声音：开</button> <button id="btn-voice-title" class="link-btn" aria-pressed="true">语音：开</button> <label class="vol-inline">音乐音量 <input id="vol-title" class="vol-range" type="range" min="0" max="100" step="1" value="25" aria-label="背景音乐音量"><output id="vol-title-val" class="vol-val">25%</output></label> <button id="btn-reset" class="link-btn">清除本书存档</button></p>
+      <p class="music-credit">Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
+      <div class="credit-row">
+        <p class="music-credit">Martina在进化 出品</p>
+        <details class="music-titles"><summary>音乐署名 · 曲目</summary><p>Kevin MacLeod (incompetech.com)，CC BY 4.0：<br>「Meditation Impromptu 02」（平台主题曲）<br>《没写完的歌》：「Easy Lemon」「Dark Walk」「Meditation Impromptu 02」<br>《18E 座的男人》：「Lightless Dawn」</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 游戏页 -->
+  <section id="screen-game" class="screen" aria-label="游戏页">
+    <div id="bg" class="bg-layer scene-bg"></div>
+    <div class="scene-shade"></div>
+    <header class="topbar">
+      <button id="btn-home" class="chip" aria-label="回到书页">‹ 书页</button>
+      <div id="chapter-name" class="chapter-name"></div>
+      <div class="topbar-right">
+        <button id="btn-history" class="chip">回看</button>
+        <button id="btn-vocab" class="chip">生词 0</button>
+        <span class="vol-wrap">
+          <button id="btn-vol" class="chip" aria-expanded="false" aria-controls="vol-panel" aria-label="音乐音量">♪ 音量</button>
+          <div id="vol-panel" class="vol-panel" hidden>
+            <div class="vol-row">
+              <label for="vol-game">音乐音量</label>
+              <input id="vol-game" class="vol-range" type="range" min="0" max="100" step="1" value="25" aria-label="背景音乐音量">
+              <output id="vol-game-val" class="vol-val">25%</output>
+            </div>
+            <div class="vol-row">
+              <span>朗读对白</span>
+              <button id="btn-voice-game" class="chip" aria-pressed="true">语音：开</button>
+            </div>
+          </div>
+        </span>
+        <button id="btn-sound" class="chip" aria-pressed="true">声音：开</button>
+      </div>
+    </header>
+    <div id="hint" class="hint"><span class="h-m">双击单词查词 · 选中一句话看讲解 · 点空白处、按「下一句」或空格继续</span><span class="h-t">轻点单词查词 · 点「译」看整句 · 点空白处或「下一句」继续</span></div>
+    <div id="sprites" class="sprites" aria-hidden="true">
+      <img id="spr-left" class="sprite left" alt="">
+      <img id="spr-right" class="sprite right" alt="">
+    </div>
+    <div id="dialog" class="dialog" role="region" aria-label="对话框">
+      <div id="speaker" class="speaker"></div>
+      <span id="fb-badge" class="fb-badge" hidden>回忆</span>
+      <div id="dlg-body" class="dlg-body"><span id="dlg-text" class="dlg-text"></span></div>
+      <button id="btn-spk" class="spk" aria-label="重听这一行" title="重听这一行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button id="btn-tr" class="tr-btn" aria-label="整句中文和讲解">译</button>
+      <div id="choices" class="choices" role="group" aria-label="选择你的回答"></div>
+      <button id="btn-next-line" class="next-btn">下一句 ▾</button>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <section id="evidence" class="evidence" hidden aria-label="选择证据">
+      <div class="ev-scroll" id="ev-scroll">
+        <div class="ev-head">
+          <h2 id="ev-title">选出 3 张证据</h2>
+          <p id="ev-count" class="ev-count" aria-live="polite">已选 0 / 3</p>
+        </div>
+        <div id="ev-grid" class="ev-grid" role="group" aria-label="证据卡"></div>
+      </div>
+      <div class="ev-bar">
+        <button id="btn-ev-clear" class="btn btn-ghost btn-sm" hidden>清空重选</button>
+        <button id="btn-ev-confirm" class="btn btn-primary" hidden>确认这 3 张</button>
+      </div>
+    </section>
+    <div id="end-card" class="end-card" hidden>
+      <p>本章结束</p>
+      <button id="btn-to-quiz" class="btn btn-primary">做阅读理解</button>
+    </div>
+  </section>
+
+  <!-- 测验页 -->
+  <section id="screen-quiz" class="screen" aria-label="测验页">
+    <div class="bg-layer quiz-bg"></div>
+    <div id="quiz-scroll" class="quiz-scroll">
+      <div class="quiz-card">
+        <div class="quiz-head">
+          <div>
+            <p class="eyebrow" id="quiz-eyebrow"></p>
+            <h2 id="quiz-title">阅读理解</h2>
+            <p class="quiz-rule" id="quiz-rule"></p>
+          </div>
+          <button id="btn-quiz-history" class="chip chip-light">回看剧情</button>
+        </div>
+        <div id="quiz-prog" class="quiz-prog" hidden>
+          <span id="quiz-prog-text" class="quiz-prog-text">已答 0 / 0</span>
+          <span class="quiz-prog-bar" aria-hidden="true"><i id="quiz-prog-fill"></i></span>
+          <button id="btn-submit-top" class="btn btn-primary btn-sm" hidden>交卷</button>
+        </div>
+        <div id="quiz-list"></div>
+        <div id="quiz-result" class="quiz-result" hidden></div>
+        <!-- 留邮箱：只在最后一关过关的结算页、且只在 http/https 下出现（app.js 的 renderNotify 决定） -->
+        <!-- 「故事未完」：最后一关过关就显示（file:// 也显示），和下面留邮箱块是一组 -->
+        <section id="to-be-continued" class="tbc" hidden aria-labelledby="tbc-title">
+          <h3 id="tbc-title">故事未完，敬请期待</h3>
+          <p id="tbc-desc"></p>
+        </section>
+        <section id="notify" class="notify" hidden aria-labelledby="notify-title">
+          <h3 id="notify-title">想看第 3 关？</h3>
+          <p id="notify-desc" class="notify-desc">留个邮箱，新章节出来通知你。邮箱只用来发这一件事。</p>
+          <form id="notify-form" class="notify-form" novalidate>
+            <input id="notify-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" placeholder="你的邮箱" aria-label="邮箱">
+            <button id="notify-btn" class="btn btn-primary" type="submit">通知我</button>
+          </form>
+          <p id="notify-msg" class="notify-msg" role="status" aria-live="polite"></p>
+          <p id="notify-done" class="notify-done" hidden>收到，出了第一时间告诉你。</p>
+        </section>
+        <div class="quiz-actions">
+          <button id="btn-submit" class="btn btn-primary" disabled>交卷</button>
+          <button id="btn-next" class="btn btn-primary" hidden></button>
+          <button id="btn-replay" class="btn btn-ghost" hidden>重玩本关</button>
+          <button id="btn-retry" class="btn btn-ghost" hidden>回看剧情后再答一次</button>
+          <button id="btn-quiz-home" class="btn btn-ghost">回到书页</button>
+          <button id="btn-quiz-shelf" class="btn btn-ghost" hidden>回到书架</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 回看抽屉 -->
+  <aside id="history" class="history" hidden aria-label="回看">
+    <div class="history-head"><strong>回看本关对话</strong><button id="btn-history-close" class="chip chip-light">关闭</button></div>
+    <div id="history-list" class="history-list"></div>
+  </aside>
+
+  <!-- 生词表：盖在当前页面上的面板（不切页），所以从游戏中途打开再关闭，剧情停在原来那一行 -->
+  <aside id="vocab" class="vocab" hidden role="dialog" aria-label="生词表">
+    <div class="vocab-card">
+      <div class="vocab-head">
+        <h2 id="vocab-title">生词表</h2>
+        <button id="btn-vocab-close" class="chip chip-light">关闭</button>
+      </div>
+      <div class="vocab-tools">
+        <button id="btn-vocab-export" class="btn btn-primary btn-sm">导出 Anki</button>
+        <span id="vocab-clear-box" class="vocab-clear-box">
+          <button id="btn-vocab-clear" class="btn btn-ghost btn-sm">清空生词表</button>
+        </span>
+      </div>
+      <div id="vocab-list" class="vocab-list"></div>
+    </div>
+  </aside>
+
+  <div id="pop" class="pop" hidden role="dialog"></div>
+  <div id="safe-probe" class="safe-probe" aria-hidden="true"></div>
+  <div id="fade" class="fade"></div>
+</div>
+
+<script src="js/lookup.js"></script>
+<script src="data/registry.js"></script>
+<script src="data/books.js"></script>
+<script src="js/library.js"></script>
+<script src="js/store.js"></script>
+<script src="js/track.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

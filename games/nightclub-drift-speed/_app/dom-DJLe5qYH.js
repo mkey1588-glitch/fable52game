@@ -1,0 +1,1 @@
+function r(e,o={},...i){const t=document.createElement(e);for(const[s,n]of Object.entries(o))n!==void 0&&(s==="class"?t.className=n:s==="text"?t.textContent=n:t.setAttribute(s,n));return t.append(...i),t}function a(e){return(e<0?"−":"")+String(Math.abs(Math.round(e))).replace(/\B(?=(\d{3})+(?!\d))/g," ")}export{r as e,a as f};

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// The app uses relative addresses and its offline worker only covers this folder, so it must be opened
+// with a trailing slash when it lives in a sub-folder. Hosts that serve the folder without one get a one-time redirect, then a base fallback.
+(function () {
+  var p = location.pathname;
+  if (/\/$|\.html?$/.test(p)) { try { sessionStorage.removeItem('slash'); } catch (e) {} return; }
+  try {
+    if (!sessionStorage.getItem('slash')) { sessionStorage.setItem('slash', '1'); location.replace(p + '/' + location.search + location.hash); return; }
+  } catch (e) {}
+  document.write('<base href="' + p + '/">');
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d9d9d9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18191b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="omage-1">
+<meta name="robots" content="noindex">
+<title>omage-1</title>
+<meta name="author" content="James Bickerton">
+<meta name="description" content="An unofficial homage to teenage engineering's OP-1 field: a pocket synthesizer with a four-track tape recorder, played in your browser. Get a feel for how it works before you buy the real one.">
+<!-- link sharing card (rendered by dev/og.mjs); the addresses must be absolute -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omage-1">
+<meta property="og:title" content="omage-1">
+<meta property="og:description" content="An unofficial homage to teenage engineering's OP-1 field: a pocket synthesizer with a four-track tape recorder, played in your browser. Get a feel for how it works before you buy the real one.">
+<meta property="og:url" content="https://omage1.vercel.app/">
+<meta property="og:image" content="https://omage1.vercel.app/og.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="omage-1: a white pocket synthesizer with four coloured knobs, a small display showing tape reels, and a two-octave keyboard.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omage-1">
+<meta name="twitter:description" content="An unofficial homage to teenage engineering's OP-1 field: a pocket synthesizer with a four-track tape recorder, played in your browser. Get a feel for how it works before you buy the real one.">
+<meta name="twitter:image" content="https://omage1.vercel.app/og.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<!-- modulepreload: every module of the page, so they load in one round (written by dev/gen-precache.mjs) -->
+<link rel="modulepreload" href="src/ui/faceplate.js">
+<link rel="modulepreload" href="src/ui/input.js">
+<link rel="modulepreload" href="src/ui/display.js">
+<link rel="modulepreload" href="src/app/audio.js">
+<link rel="modulepreload" href="src/app/store.js">
+<link rel="modulepreload" href="src/app/controller.js">
+<link rel="modulepreload" href="src/ui/layout.js">
+<link rel="modulepreload" href="src/shared/constants.js">
+<link rel="modulepreload" href="src/ui/icons.js">
+<link rel="modulepreload" href="src/ui/gfx.js">
+<link rel="modulepreload" href="src/shared/defs/index.js">
+<link rel="modulepreload" href="src/shared/defs/util.js">
+<link rel="modulepreload" href="src/shared/patch.js">
+<link rel="modulepreload" href="src/app/storage.js">
+<link rel="modulepreload" href="src/app/modes/synth.js">
+<link rel="modulepreload" href="src/app/modes/tape.js">
+<link rel="modulepreload" href="src/app/modes/mixer.js">
+<link rel="modulepreload" href="src/app/features/index.js">
+<link rel="modulepreload" href="src/app/anim.js">
+<link rel="modulepreload" href="src/shared/defs/engine-cluster.js">
+<link rel="modulepreload" href="src/shared/defs/engine-digital.js">
+<link rel="modulepreload" href="src/shared/defs/engine-dimension.js">
+<link rel="modulepreload" href="src/shared/defs/engine-dna.js">
+<link rel="modulepreload" href="src/shared/defs/engine-drwave.js">
+<link rel="modulepreload" href="src/shared/defs/engine-dsynth.js">
+<link rel="modulepreload" href="src/shared/defs/engine-fm.js">
+<link rel="modulepreload" href="src/shared/defs/engine-phase.js">
+<link rel="modulepreload" href="src/shared/defs/engine-pulse.js">
+<link rel="modulepreload" href="src/shared/defs/engine-sampler.js">
+<link rel="modulepreload" href="src/shared/defs/engine-string.js">
+<link rel="modulepreload" href="src/shared/defs/engine-voltage.js">
+<link rel="modulepreload" href="src/shared/defs/engine-vocoder.js">
+<link rel="modulepreload" href="src/shared/defs/drum-sampler.js">
+<link rel="modulepreload" href="src/shared/defs/drum-dbox.js">
+<link rel="modulepreload" href="src/shared/defs/fx-cwo.js">
+<link rel="modulepreload" href="src/shared/defs/fx-delay.js">
+<link rel="modulepreload" href="src/shared/defs/fx-grid.js">
+<link rel="modulepreload" href="src/shared/defs/fx-mother.js">
+<link rel="modulepreload" href="src/shared/defs/fx-nitro.js">
+<link rel="modulepreload" href="src/shared/defs/fx-phone.js">
+<link rel="modulepreload" href="src/shared/defs/fx-punch.js">
+<link rel="modulepreload" href="src/shared/defs/fx-spring.js">
+<link rel="modulepreload" href="src/shared/defs/fx-terminal.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-element.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-midi.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-random.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-tremolo.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-value.js">
+<link rel="modulepreload" href="src/shared/defs/lfo-velocity.js">
+<link rel="modulepreload" href="src/shared/defs/seq-arpeggio.js">
+<link rel="modulepreload" href="src/shared/defs/seq-endless.js">
+<link rel="modulepreload" href="src/shared/defs/seq-finger.js">
+<link rel="modulepreload" href="src/shared/defs/seq-hold.js">
+<link rel="modulepreload" href="src/shared/defs/seq-pattern.js">
+<link rel="modulepreload" href="src/shared/defs/seq-sketch.js">
+<link rel="modulepreload" href="src/shared/defs/seq-tombola.js">
+<link rel="modulepreload" href="src/shared/defs/env-synth.js">
+<link rel="modulepreload" href="src/shared/defs/env-drum.js">
+<link rel="modulepreload" href="src/app/views.js">
+<link rel="modulepreload" href="src/ui/screens/index.js">
+<link rel="modulepreload" href="src/ui/screens/_generic.js">
+<link rel="modulepreload" href="src/app/features/tempo.js">
+<link rel="modulepreload" href="src/app/features/sequencer.js">
+<link rel="modulepreload" href="src/app/features/presets.js">
+<link rel="modulepreload" href="src/app/features/input.js">
+<link rel="modulepreload" href="src/app/features/output.js">
+<link rel="modulepreload" href="src/app/features/com.js">
+<link rel="modulepreload" href="src/app/features/help.js">
+<link rel="modulepreload" href="src/app/features/sensors.js">
+<link rel="modulepreload" href="src/app/features/files.js">
+<link rel="modulepreload" href="src/app/features/samples.js">
+<link rel="modulepreload" href="src/app/features/tape.js">
+<link rel="modulepreload" href="src/app/features/mixer.js">
+<link rel="modulepreload" href="src/shared/factory-synth.js">
+<link rel="modulepreload" href="src/shared/factory-drums.js">
+<link rel="modulepreload" href="src/ui/screens/engine-cluster.js">
+<link rel="modulepreload" href="src/ui/screens/engine-digital.js">
+<link rel="modulepreload" href="src/ui/screens/engine-dimension.js">
+<link rel="modulepreload" href="src/ui/screens/engine-dna.js">
+<link rel="modulepreload" href="src/ui/screens/engine-drwave.js">
+<link rel="modulepreload" href="src/ui/screens/engine-dsynth.js">
+<link rel="modulepreload" href="src/ui/screens/engine-fm.js">
+<link rel="modulepreload" href="src/ui/screens/engine-phase.js">
+<link rel="modulepreload" href="src/ui/screens/engine-pulse.js">
+<link rel="modulepreload" href="src/ui/screens/engine-sampler.js">
+<link rel="modulepreload" href="src/ui/screens/engine-string.js">
+<link rel="modulepreload" href="src/ui/screens/engine-voltage.js">
+<link rel="modulepreload" href="src/ui/screens/engine-vocoder.js">
+<link rel="modulepreload" href="src/ui/screens/drum-sampler.js">
+<link rel="modulepreload" href="src/ui/screens/drum-dbox.js">
+<link rel="modulepreload" href="src/ui/screens/fx-cwo.js">
+<link rel="modulepreload" href="src/ui/screens/fx-delay.js">
+<link rel="modulepreload" href="src/ui/screens/fx-grid.js">
+<link rel="modulepreload" href="src/ui/screens/fx-mother.js">
+<link rel="modulepreload" href="src/ui/screens/fx-nitro.js">
+<link rel="modulepreload" href="src/ui/screens/fx-phone.js">
+<link rel="modulepreload" href="src/ui/screens/fx-punch.js">
+<link rel="modulepreload" href="src/ui/screens/fx-spring.js">
+<link rel="modulepreload" href="src/ui/screens/fx-terminal.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-element.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-midi.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-random.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-tremolo.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-value.js">
+<link rel="modulepreload" href="src/ui/screens/lfo-velocity.js">
+<link rel="modulepreload" href="src/ui/screens/seq-arpeggio.js">
+<link rel="modulepreload" href="src/ui/screens/seq-endless.js">
+<link rel="modulepreload" href="src/ui/screens/seq-finger.js">
+<link rel="modulepreload" href="src/ui/screens/seq-hold.js">
+<link rel="modulepreload" href="src/ui/screens/seq-pattern.js">
+<link rel="modulepreload" href="src/ui/screens/seq-sketch.js">
+<link rel="modulepreload" href="src/ui/screens/seq-tombola.js">
+<link rel="modulepreload" href="src/ui/screens/env-synth.js">
+<link rel="modulepreload" href="src/ui/screens/env-drum.js">
+<link rel="modulepreload" href="src/shared/factory.js">
+<!-- /modulepreload -->
+</head>
+<body>
+<main id="stage" aria-label="synthesizer">
+  <div id="device"></div>
+  <footer id="foot">
+    <p>An unofficial homage to Teenage Engineering's OP-1 Field. Not affiliated with or endorsed by Teenage Engineering.</p>
+    <p>Made by <a href="https://www.linkedin.com/in/jamesbickerton/" target="_blank" rel="noopener">James Bickerton</a></p>
+  </footer>
+</main>
+<noscript>This instrument needs JavaScript and the Web Audio API.</noscript>
+<script type="module" src="src/main.js"></script>
+<script>
+// offline copy of the app; relative, so it follows the folder the app is served from
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    var sw = navigator.serviceWorker, had = !!sw.controller, reloading = false;
+    // a newer release installs next to the running one and waits: the toolbar offers the switch
+    function offer(reg) {
+      var fp = window.__synth && window.__synth.fp;
+      if (reg.waiting && sw.controller && fp && fp.offerUpdate) fp.offerUpdate(function () { if (reg.waiting) reg.waiting.postMessage('activate'); });
+    }
+    // the new release took over (asked for here or in another tab): continue with its files
+    sw.addEventListener('controllerchange', function () {
+      if (had && !reloading) { reloading = true; location.reload(); }
+      had = true;
+    });
+    sw.register('sw.js').then(function (reg) {
+      offer(reg);
+      reg.addEventListener('updatefound', function () {
+        var w = reg.installing;
+        if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') offer(reg); });
+      });
+    }).catch(function () { /* not available here (private mode, file:) */ });
+  });
+}
+</script>
+<script>
+// Visit counting by the host (Vercel Web Analytics). The script only exists on the deployed site,
+// so it is not requested on localhost.
+if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js';
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>

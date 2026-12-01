@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FLAPPY BIRD — AAAA Edition</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --glass-bg: rgba(13, 19, 33, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --gold: #ffd166;
+      --gold-deep: #f4a261;
+      --accent: #38bdf8;
+      --danger: #fb7185;
+      --success: #34d399;
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.72);
+      --font-display: 'Segoe UI', 'SF Pro Rounded', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: var(--font-display);
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b1120;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Subtle cinematic vignette over canvas */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(5, 8, 18, 0.34) 100%);
+      z-index: 2;
+    }
+
+    /* ==================== HUD ==================== */
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 var(--glass-highlight);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .hud-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .hud-pill .best-val {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 var(--glass-highlight);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      background: rgba(25, 36, 62, 0.78);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.muted {
+      opacity: 0.52;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Live Score Display */
+    .score-hud {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .score-hud.visible {
+      opacity: 1;
+    }
+
+    .score-number {
+      font-size: clamp(54px, 8vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      -webkit-text-stroke: 2px rgba(15, 23, 42, 0.55);
+      paint-order: stroke fill;
+      text-shadow:
+        0 4px 0 rgba(15, 23, 42, 0.65),
+        0 10px 28px rgba(0, 0, 0, 0.48),
+        0 0 24px rgba(255, 255, 255, 0.22);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.14s cubic-bezier(0.18, 0.89, 0.32, 1.45);
+    }
+
+    .score-number.pop {
+      transform: scale(1.24);
+    }
+
+    .streak-pill {
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.92), rgba(249, 115, 22, 0.92));
+      color: #1c1205;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.86);
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .streak-pill.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Milestone Toast */
+    .toast {
+      position: absolute;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px) scale(0.9);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(30, 41, 59, 0.84));
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), 0 0 24px rgba(255, 209, 102, 0.25);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 12;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ==================== OVERLAYS ==================== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay.dim {
+      background: rgba(6, 10, 22, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* Title Screen Panel */
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 460px;
+      width: 100%;
+      gap: 18px;
+      transform: translateY(16px);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.visible .title-stack {
+      transform: translateY(0);
+    }
+
+    .edition-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(11, 18, 36, 0.78), rgba(22, 32, 58, 0.72));
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .logo-title {
+      font-size: clamp(46px, 9vw, 68px);
+      font-weight: 950;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 15%, #fef08a 58%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 0 rgba(15, 23, 42, 0.65)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+      position: relative;
+    }
+
+    .glass-card {
+      width: 100%;
+      padding: 20px 22px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(16, 24, 44, 0.78), rgba(10, 15, 29, 0.86));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.22));
+      border-color: rgba(125, 211, 252, 0.65);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .mode-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-sub {
+      font-size: 10px;
+      opacity: 0.78;
+      font-weight: 600;
+    }
+
+    /* Skin Selector */
+    .skin-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .skin-btn {
+      position: relative;
+      height: 54px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .skin-btn:hover:not(.locked) {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .skin-btn.active {
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.16);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .skin-btn.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .skin-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      position: relative;
+    }
+
+    .skin-lock {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 6px;
+      padding: 1px 4px;
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* Primary Tactile Arcade Button */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+      color: #1f1302;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #92400e,
+        0 14px 30px rgba(245, 158, 11, 0.38),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow:
+        0 8px 0 #92400e,
+        0 18px 36px rgba(245, 158, 11, 0.48),
+        inset 0 2px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #92400e,
+        0 6px 14px rgba(245, 158, 11, 0.3),
+        inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-secondary {
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: rgba(241, 245, 249, 0.82);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11px;
+      font-weight: 800;
+      margin: 0 2px;
+      color: #fff;
+    }
+
+    /* Ready Prompt */
+    .ready-banner {
+      position: absolute;
+      bottom: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .ready-banner.visible {
+      opacity: 1;
+    }
+
+    .ready-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 4px 0 rgba(15, 23, 42, 0.6), 0 10px 24px rgba(0, 0, 0, 0.45);
+      animation: floatPulse 1.5s ease-in-out infinite;
+    }
+
+    .ready-sub {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    /* Game Over Scorecard */
+    .gameover-card {
+      max-width: 420px;
+      width: 100%;
+      transform: translateY(28px) scale(0.94);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.visible .gameover-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .go-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .go-title {
+      font-size: 34px;
+      font-weight: 950;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .new-record-ribbon {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #1c1002;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.45);
+      display: none;
+    }
+
+    .new-record-ribbon.show {
+      display: inline-block;
+      animation: floatPulse 1.4s ease-in-out infinite;
+    }
+
+    .score-panel {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 14px;
+    }
+
+    .medal-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .medal-canvas {
+      width: 88px;
+      height: 88px;
+      display: block;
+    }
+
+    .medal-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .score-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .stat-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-big {
+      font-size: 38px;
+      font-weight: 950;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .stat-big.gold {
+      color: var(--gold);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mini-stat {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    /* Pause Modal */
+    .pause-card {
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pause-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .hud-pill .hide-sm {
+        display: none;
+      }
+      .glass-card {
+        padding: 16px;
+        border-radius: 22px;
+      }
+      .score-panel {
+        grid-template-columns: 104px 1fr;
+        gap: 12px;
+      }
+      .stat-big {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div class="vignette"></div>
+
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-pill" id="hud-mode-pill">
+          <span class="dot"></span>
+          <span id="hud-mode-text">CLASSIC</span>
+          <span class="hide-sm" style="opacity:0.4">•</span>
+          <span class="hide-sm">BEST <span class="best-val" id="hud-best">0</span></span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn" id="btn-sfx" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          <svg viewBox="0 0 24 24" id="icon-sfx">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-music" title="Toggle Music" aria-label="Toggle Music">
+          <svg viewBox="0 0 24 24" id="icon-music">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-pause" title="Pause (P / Esc)" aria-label="Pause" style="display:none;">
+          <svg viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Score -->
+    <div class="score-hud" id="score-hud">
+      <div class="score-number" id="live-score">0</div>
+      <div class="streak-pill" id="streak-pill">PERFECT STREAK ×2</div>
+    </div>
+
+    <!-- Milestone Toast -->
+    <div class="toast" id="toast">MILESTONE UNLOCKED</div>
+
+    <!-- Get Ready Prompt -->
+    <div class="ready-banner" id="ready-banner">
+      <div class="ready-title">GET READY</div>
+      <div class="ready-sub">TAP, CLICK OR PRESS <span class="kbd">SPACE</span> TO FLAP</div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <section class="overlay visible" id="overlay-menu">
+      <div class="title-stack">
+        <div class="edition-badge">★ AAAA EDITION ★</div>
+        <h1 class="logo-title">FLAPPY<br />BIRD</h1>
+
+        <div class="glass-card">
+          <div class="section-label">
+            <span>GAME MODE</span>
+            <span id="mode-best-label" style="color:var(--gold)">BEST: 0</span>
+          </div>
+          <div class="mode-grid" id="mode-grid">
+            <button class="mode-btn active" data-mode="classic">
+              <span class="mode-name">CLASSIC</span>
+              <span class="mode-sub">Authentic</span>
+            </button>
+            <button class="mode-btn" data-mode="turbo">
+              <span class="mode-name">TURBO</span>
+              <span class="mode-sub">Fast &amp; Dynamic</span>
+            </button>
+            <button class="mode-btn" data-mode="zen">
+              <span class="mode-name">ZEN</span>
+              <span class="mode-sub">Chill Flow</span>
+            </button>
+          </div>
+
+          <div class="section-label">
+            <span>CHOOSE BIRD</span>
+            <span id="skin-name-label" style="color:#fff">SUNBURST</span>
+          </div>
+          <div class="skin-row" id="skin-row"></div>
+
+          <button class="btn-primary" id="btn-play">PLAY NOW</button>
+        </div>
+
+        <div class="hint-text">
+          Press <span class="kbd">SPACE</span> <span class="kbd">↑</span> or tap anywhere • <span class="kbd">P</span> to pause
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section class="overlay dim" id="overlay-gameover">
+      <div class="glass-card gameover-card">
+        <div class="go-header">
+          <div class="go-title">GAME OVER</div>
+          <div class="new-record-ribbon" id="new-record-ribbon">★ NEW PERSONAL BEST ★</div>
+        </div>
+
+        <div class="score-panel">
+          <div class="medal-box">
+            <canvas class="medal-canvas" id="medal-canvas" width="176" height="176"></canvas>
+            <div class="medal-label" id="medal-label">NO MEDAL</div>
+          </div>
+          <div class="score-col">
+            <div>
+              <div class="stat-kicker">SCORE</div>
+              <div class="stat-big" id="go-score">0</div>
+            </div>
+            <div>
+              <div class="stat-kicker">BEST (<span id="go-mode-tag">CLASSIC</span>)</div>
+              <div class="stat-big gold" id="go-best">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="stat-perfects">0</div>
+            <div class="mini-stat-lbl">Perfects</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="stat-streak">0</div>
+            <div class="mini-stat-lbl">Best Streak</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="stat-time">0s</div>
+            <div class="mini-stat-lbl">Flight Time</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary" id="btn-retry">PLAY AGAIN</button>
+          <button class="btn-secondary" id="btn-menu">MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section class="overlay dim" id="overlay-pause">
+      <div class="glass-card pause-card">
+        <div class="pause-title">PAUSED</div>
+        <button class="btn-primary" id="btn-resume">RESUME</button>
+        <button class="btn-secondary" id="btn-pause-restart">RESTART</button>
+        <button class="btn-secondary" id="btn-pause-menu">MAIN MENU</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         CONSTANTS & CONFIGURATION
+         ======================================================================== */
+      const WORLD_H = 720;
+      const GROUND_H = 104;
+      const PLAY_H = WORLD_H - GROUND_H; // 616
+
+      const MODES = {
+        classic: {
+          name: 'CLASSIC',
+          gravity: 1620,
+          flapVel: -495,
+          maxFall: 690,
+          baseSpeed: 218,
+          maxSpeed: 252,
+          pipeSpacing: 274,
+          baseGap: 166,
+          minGap: 144,
+          movingAfter: Infinity,
+          pipeWidth: 78,
+        },
+        turbo: {
+          name: 'TURBO',
+          gravity: 1920,
+          flapVel: -545,
+          maxFall: 780,
+          baseSpeed: 275,
+          maxSpeed: 332,
+          pipeSpacing: 295,
+          baseGap: 162,
+          minGap: 138,
+          movingAfter: 8,
+          pipeWidth: 78,
+        },
+        zen: {
+          name: 'ZEN',
+          gravity: 1320,
+          flapVel: -445,
+          maxFall: 580,
+          baseSpeed: 186,
+          maxSpeed: 205,
+          pipeSpacing: 300,
+          baseGap: 198,
+          minGap: 182,
+          movingAfter: Infinity,
+          pipeWidth: 78,
+        }
+      };
+
+      const SKINS = [
+        {
+          id: 'sunburst',
+          name: 'SUNBURST',
+          unlockAt: 0,
+          swatch: 'linear-gradient(135deg, #fde047, #f59e0b)',
+          bodyTop: '#fef08a',
+          bodyMid: '#fbbf24',
+          bodyBot: '#d97706',
+          belly: '#fffbeb',
+          wingTop: '#ffffff',
+          wingBot: '#fde68a',
+          beakTop: '#fb923c',
+          beakBot: '#ea580c',
+          crest: '#f59e0b',
+          trail: '#fde047',
+          featherColors: ['#fde047', '#fbbf24', '#ffffff', '#fb923c'],
+          glow: 'rgba(251, 191, 36, 0.35)',
+        },
+        {
+          id: 'azure',
+          name: 'AZURE JAY',
+          unlockAt: 0,
+          swatch: 'linear-gradient(135deg, #7dd3fc, #2563eb)',
+          bodyTop: '#7dd3fc',
+          bodyMid: '#38bdf8',
+          bodyBot: '#1d4ed8',
+          belly: '#f0f9ff',
+          wingTop: '#e0f2fe',
+          wingBot: '#60a5fa',
+          beakTop: '#fcd34d',
+          beakBot: '#d97706',
+          crest: '#0284c7',
+          trail: '#38bdf8',
+          featherColors: ['#7dd3fc', '#38bdf8', '#ffffff', '#2563eb'],
+          glow: 'rgba(56, 189, 248, 0.38)',
+        },
+        {
+          id: 'phoenix',
+          name: 'EMBER PHOENIX',
+          unlockAt: 0,
+          swatch: 'linear-gradient(135deg, #fb7185, #ea580c)',
+          bodyTop: '#fda4af',
+          bodyMid: '#f43f5e',
+          bodyBot: '#9f1239',
+          belly: '#fef3c7',
+          wingTop: '#fde047',
+          wingBot: '#f97316',
+          beakTop: '#fef08a',
+          beakBot: '#f59e0b',
+          crest: '#fbbf24',
+          trail: '#fb923c',
+          featherColors: ['#f43f5e', '#f97316', '#fde047', '#fda4af'],
+          glow: 'rgba(249, 115, 22, 0.45)',
+          sparks: true,
+        },
+        {
+          id: 'cyber',
+          name: 'CYBER NEON',
+          unlockAt: 0,
+          swatch: 'linear-gradient(135deg, #22d3ee, #a855f7)',
+          bodyTop: '#334155',
+          bodyMid: '#1e293b',
+          bodyBot: '#0f172a',
+          belly: '#22d3ee',
+          wingTop: '#22d3ee',
+          wingBot: '#a855f7',
+          beakTop: '#f472b6',
+          beakBot: '#c026d3',
+          crest: '#22d3ee',
+          trail: '#22d3ee',
+          featherColors: ['#22d3ee', '#a855f7', '#f472b6', '#e2e8f0'],
+          glow: 'rgba(34, 211, 238, 0.5)',
+          visor: true,
+        },
+        {
+          id: 'celestial',
+          name: 'CELESTIAL',
+          unlockAt: 10,
+          swatch: 'linear-gradient(135deg, #ffffff, #fde047, #c084fc)',
+          bodyTop: '#ffffff',
+          bodyMid: '#f3e8ff',
+          bodyBot: '#c084fc',
+          belly: '#fef9c3',
+          wingTop: '#fef08a',
+          wingBot: '#e879f9',
+          beakTop: '#fde047',
+          beakBot: '#f59e0b',
+          crest: '#fde047',
+          trail: '#f0abfc',
+          featherColors: ['#ffffff', '#fde047', '#e879f9', '#7dd3fc'],
+          glow: 'rgba(240, 171, 252, 0.52)',
+          crown: true,
+          sparks: true,
+        }
+      ];
+
+      // 4 Dynamic Sky Themes (interpolated smoothly)
+      const SKY_THEMES = [
+        {
+          name: 'GOLDEN DAWN',
+          skyTop: [46, 58, 118],
+          skyMid: [204, 116, 132],
+          skyBot: [255, 200, 134],
+          sunColor: [255, 240, 185],
+          sunGlow: [255, 178, 102],
+          cloudTop: [255, 242, 224],
+          cloudBot: [215, 152, 162],
+          mtnFar: [94, 86, 138],
+          mtnNear: [72, 74, 118],
+          city: [56, 58, 96],
+          hillFar: [74, 114, 104],
+          hillNear: [54, 116, 86],
+          bush: [39, 98, 68],
+          rimColor: [255, 206, 138],
+          stars: 0.22,
+          windows: 0.35,
+          fireflies: 0.15,
+          isNight: 0,
+        },
+        {
+          name: 'AZURE DAY',
+          skyTop: [24, 118, 218],
+          skyMid: [86, 184, 246],
+          skyBot: [198, 240, 255],
+          sunColor: [255, 252, 224],
+          sunGlow: [255, 232, 152],
+          cloudTop: [255, 255, 255],
+          cloudBot: [194, 224, 244],
+          mtnFar: [112, 166, 204],
+          mtnNear: [86, 146, 172],
+          city: [104, 156, 184],
+          hillFar: [86, 176, 122],
+          hillNear: [56, 156, 88],
+          bush: [38, 132, 68],
+          rimColor: [255, 255, 220],
+          stars: 0,
+          windows: 0,
+          fireflies: 0,
+          isNight: 0,
+        },
+        {
+          name: 'CRIMSON SUNSET',
+          skyTop: [36, 28, 86],
+          skyMid: [188, 64, 102],
+          skyBot: [255, 154, 78],
+          sunColor: [255, 220, 140],
+          sunGlow: [255, 96, 68],
+          cloudTop: [255, 198, 152],
+          cloudBot: [132, 54, 92],
+          mtnFar: [92, 48, 96],
+          mtnNear: [64, 34, 74],
+          city: [46, 26, 60],
+          hillFar: [64, 48, 72],
+          hillNear: [44, 42, 58],
+          bush: [30, 38, 46],
+          rimColor: [255, 148, 84],
+          stars: 0.35,
+          windows: 0.65,
+          fireflies: 0.35,
+          isNight: 0.25,
+        },
+        {
+          name: 'STARLIT NIGHT',
+          skyTop: [8, 12, 32],
+          skyMid: [18, 32, 74],
+          skyBot: [42, 68, 122],
+          sunColor: [232, 244, 255],
+          sunGlow: [120, 184, 255],
+          cloudTop: [62, 86, 132],
+          cloudBot: [24, 36, 68],
+          mtnFar: [24, 38, 74],
+          mtnNear: [18, 28, 56],
+          city: [13, 20, 42],
+          hillFar: [20, 44, 62],
+          hillNear: [16, 40, 50],
+          bush: [12, 34, 38],
+          rimColor: [118, 212, 255],
+          stars: 1,
+          windows: 1,
+          fireflies: 1,
+          isNight: 1,
+        }
+      ];
+
+      /* ========================================================================
+         UTILITY HELPERS
+         ======================================================================== */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const lerpColor = (c1, c2, t) => [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t)),
+      ];
+      const rgbStr = (c, a = 1) => a >= 1 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+      function sampleSkyTheme(phase) {
+        const n = SKY_THEMES.length;
+        const wrapped = ((phase % n) + n) % n;
+        const idxA = Math.floor(wrapped);
+        const idxB = (idxA + 1) % n;
+        const rawT = wrapped - idxA;
+        // Smoothstep easing for lush transitions
+        const t = rawT * rawT * (3 - 2 * rawT);
+        const A = SKY_THEMES[idxA];
+        const B = SKY_THEMES[idxB];
+        return {
+          skyTop: lerpColor(A.skyTop, B.skyTop, t),
+          skyMid: lerpColor(A.skyMid, B.skyMid, t),
+          skyBot: lerpColor(A.skyBot, B.skyBot, t),
+          sunColor: lerpColor(A.sunColor, B.sunColor, t),
+          sunGlow: lerpColor(A.sunGlow, B.sunGlow, t),
+          cloudTop: lerpColor(A.cloudTop, B.cloudTop, t),
+          cloudBot: lerpColor(A.cloudBot, B.cloudBot, t),
+          mtnFar: lerpColor(A.mtnFar, B.mtnFar, t),
+          mtnNear: lerpColor(A.mtnNear, B.mtnNear, t),
+          city: lerpColor(A.city, B.city, t),
+          hillFar: lerpColor(A.hillFar, B.hillFar, t),
+          hillNear: lerpColor(A.hillNear, B.hillNear, t),
+          bush: lerpColor(A.bush, B.bush, t),
+          rimColor: lerpColor(A.rimColor, B.rimColor, t),
+          stars: lerp(A.stars, B.stars, t),
+          windows: lerp(A.windows, B.windows, t),
+          fireflies: lerp(A.fireflies, B.fireflies, t),
+          isNight: lerp(A.isNight, B.isNight, t),
+          phase: wrapped,
+        };
+      }
+
+      /* ========================================================================
+         PERSISTENCE
+         ======================================================================== */
+      const STORAGE_KEY = 'flappy_aaaa_save_v1';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              best: { classic: 0, turbo: 0, zen: 0, ...(parsed.best || {}) },
+              skin: parsed.skin || 'sunburst',
+              mode: parsed.mode || 'classic',
+              sfx: parsed.sfx !== undefined ? parsed.sfx : true,
+              music: parsed.music !== undefined ? parsed.music : true,
+              totalPipes: parsed.totalPipes || 0,
+            };
+          }
+        } catch (_) {}
+        return {
+          best: { classic: 0, turbo: 0, zen: 0 },
+          skin: 'sunburst',
+          mode: 'classic',
+          sfx: true,
+          music: true,
+          totalPipes: 0,
+        };
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (_) {}
+      }
+
+      const saveData = loadSave();
+
+      function highestOverallScore() {
+        return Math.max(saveData.best.classic || 0, saveData.best.turbo || 0, saveData.best.zen || 0);
+      }
+
+      /* ========================================================================
+         PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL ASSETS)
+         ======================================================================== */
+      class AudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.sfxGain = null;
+          this.musicGain = null;
+          this.sfxEnabled = saveData.sfx;
+          this.musicEnabled = saveData.music;
+          this.noiseBuffer = null;
+          this.musicTimer = null;
+          this.stepIdx = 0;
+          this.nextNoteTime = 0;
+          this.isNightMood = false;
+          this.ducked = false;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 18;
+            comp.ratio.value = 4;
+            comp.attack.value = 0.005;
+            comp.release.value = 0.15;
+
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.85;
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.value = this.sfxEnabled ? 0.9 : 0;
+
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.value = this.musicEnabled ? 0.16 : 0;
+
+            this.sfxGain.connect(comp);
+            this.musicGain.connect(comp);
+            comp.connect(this.master);
+            this.master.connect(this.ctx.destination);
+
+            // Create reusable white noise buffer
+            const len = this.ctx.sampleRate * 0.5;
+            this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+            this.startMusicLoop();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+
+        setSfx(on) {
+          this.sfxEnabled = on;
+          if (this.sfxGain && this.ctx) {
+            this.sfxGain.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.02);
+          }
+        }
+
+        setMusic(on) {
+          this.musicEnabled = on;
+          if (this.musicGain && this.ctx) {
+            const target = on ? (this.ducked ? 0.06 : 0.16) : 0;
+            this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
+          }
+        }
+
+        setDucked(ducked) {
+          this.ducked = ducked;
+          if (this.musicGain && this.ctx && this.musicEnabled) {
+            this.musicGain.gain.setTargetAtTime(ducked ? 0.055 : 0.16, this.ctx.currentTime, 0.12);
+          }
+        }
+
+        playFlap() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const detune = 0.96 + Math.random() * 0.08;
+
+          // Warm percussive pitch-up chirp
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240 * detune, now);
+          osc.frequency.exponentialRampToValueAtTime(560 * detune, now + 0.075);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.1);
+
+          // Soft air whoosh
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(900 * detune, now);
+          filter.frequency.exponentialRampToValueAtTime(2200 * detune, now + 0.06);
+          filter.Q.value = 1.6;
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.001, now);
+          nGain.gain.linearRampToValueAtTime(0.11, now + 0.012);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.sfxGain);
+          noise.start(now);
+          noise.stop(now + 0.085);
+        }
+
+        playScore(streak = 0) {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          // Pentatonic lift with streak
+          const semis = [0, 2, 4, 7, 9, 12, 14, 16];
+          const lift = semis[Math.min(streak, semis.length - 1)];
+          const baseFreq = 659.25 * Math.pow(2, lift / 12); // E5+
+
+          const notes = [baseFreq, baseFreq * 1.498]; // fifth chime
+          notes.forEach((freq, i) => {
+            const t = now + i * 0.055;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(i === 0 ? 0.2 : 0.16, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(g);
+            g.connect(this.sfxGain);
+            osc.start(t);
+            osc.stop(t + 0.3);
+          });
+        }
+
+        playPerfect(streak = 1) {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const shift = Math.min(streak - 1, 5);
+          const root = 880 * Math.pow(2, shift / 12);
+          const chord = [root, root * 1.25, root * 1.5, root * 2];
+          chord.forEach((f, idx) => {
+            const t = now + idx * 0.032;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11, t + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+            osc.connect(g);
+            g.connect(this.sfxGain);
+            osc.start(t);
+            osc.stop(t + 0.28);
+          });
+        }
+
+        playNearMiss() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1100, now);
+          osc.frequency.exponentialRampToValueAtTime(1650, now + 0.08);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        playMilestone() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((f, i) => {
+            const t = now + i * 0.065;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.18, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(g);
+            g.connect(this.sfxGain);
+            osc.start(t);
+            osc.stop(t + 0.44);
+          });
+        }
+
+        playHit() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          // Punchy sub thud
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+          g.gain.setValueAtTime(0.45, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.21);
+
+          // Crisp impact noise burst
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(1800, now);
+          flt.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.32, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          noise.connect(flt);
+          flt.connect(ng);
+          ng.connect(this.sfxGain);
+          noise.start(now);
+          noise.stop(now + 0.15);
+
+          // Soft descending tumble tone
+          const dOsc = this.ctx.createOscillator();
+          const dG = this.ctx.createGain();
+          dOsc.type = 'triangle';
+          dOsc.frequency.setValueAtTime(420, now + 0.06);
+          dOsc.frequency.exponentialRampToValueAtTime(140, now + 0.34);
+          dG.gain.setValueAtTime(0.001, now + 0.06);
+          dG.gain.linearRampToValueAtTime(0.14, now + 0.09);
+          dG.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          dOsc.connect(dG);
+          dG.connect(this.sfxGain);
+          dOsc.start(now + 0.06);
+          dOsc.stop(now + 0.38);
+        }
+
+        playGroundThud() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + 0.12);
+          g.gain.setValueAtTime(0.24, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        playNewBest() {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const seq = [523.25, 659.25, 783.99, 987.77, 1046.5];
+          seq.forEach((f, i) => {
+            const t = now + i * 0.075;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.16, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+            osc.connect(g);
+            g.connect(this.sfxGain);
+            osc.start(t);
+            osc.stop(t + 0.52);
+          });
+        }
+
+        playUI(high = false) {
+          if (!this.sfxEnabled || !this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(high ? 720 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(high ? 960 : 660, now + 0.045);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.12, now + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        }
+
+        startMusicLoop() {
+          if (this.musicTimer) return;
+          this.nextNoteTime = this.ctx.currentTime + 0.1;
+          // Gentle, uplifting lo-fi arcade marimba & bass pattern (16 steps per bar)
+          const dayChords = [
+            [261.63, 329.63, 392.00, 493.88], // Cmaj7
+            [220.00, 261.63, 329.63, 392.00], // Am7
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [196.00, 246.94, 293.66, 392.00], // G6
+          ];
+          const nightChords = [
+            [220.00, 261.63, 329.63, 392.00], // Am7
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [146.83, 174.61, 220.00, 261.63], // Dm7
+            [164.81, 196.00, 246.94, 329.63], // Em7
+          ];
+          const arpPattern = [0, -1, 1, 2, 3, -1, 2, 1, 0, 2, 3, -1, 2, -1, 1, -1];
+          const stepDur = 0.19; // ~79 BPM 16ths -> relaxed buoyant feel
+
+          this.musicTimer = setInterval(() => {
+            if (!this.ctx || this.ctx.state !== 'running') return;
+            while (this.nextNoteTime < this.ctx.currentTime + 0.2) {
+              const bar = Math.floor(this.stepIdx / 16) % 4;
+              const step = this.stepIdx % 16;
+              const chords = this.isNightMood ? nightChords : dayChords;
+              const chord = chords[bar];
+              const t = this.nextNoteTime;
+
+              if (this.musicEnabled) {
+                // Soft warm bass pulse on beats 0 and 8
+                if (step === 0 || step === 8) {
+                  const bOsc = this.ctx.createOscillator();
+                  const bG = this.ctx.createGain();
+                  bOsc.type = 'sine';
+                  bOsc.frequency.setValueAtTime(chord[0] * 0.5, t);
+                  bG.gain.setValueAtTime(0.001, t);
+                  bG.gain.linearRampToValueAtTime(0.38, t + 0.03);
+                  bG.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+                  bOsc.connect(bG);
+                  bG.connect(this.musicGain);
+                  bOsc.start(t);
+                  bOsc.stop(t + 0.75);
+                }
+
+                // Soft dreamy pad on bar start
+                if (step === 0) {
+                  [chord[1], chord[2]].forEach((pf) => {
+                    const pOsc = this.ctx.createOscillator();
+                    const pG = this.ctx.createGain();
+                    pOsc.type = 'sine';
+                    pOsc.frequency.setValueAtTime(pf, t);
+                    pG.gain.setValueAtTime(0.001, t);
+                    pG.gain.linearRampToValueAtTime(0.14, t + 0.35);
+                    pG.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 15.5);
+                    pOsc.connect(pG);
+                    pG.connect(this.musicGain);
+                    pOsc.start(t);
+                    pOsc.stop(t + stepDur * 16);
+                  });
+                }
+
+                // Delicate marimba arpeggio pluck
+                const noteIdx = arpPattern[step];
+                if (noteIdx >= 0) {
+                  const freq = chord[noteIdx] * 2;
+                  const mOsc = this.ctx.createOscillator();
+                  const mG = this.ctx.createGain();
+                  mOsc.type = 'triangle';
+                  mOsc.frequency.setValueAtTime(freq, t);
+                  mG.gain.setValueAtTime(0.001, t);
+                  mG.gain.linearRampToValueAtTime(0.18, t + 0.008);
+                  mG.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+                  mOsc.connect(mG);
+                  mG.connect(this.musicGain);
+                  mOsc.start(t);
+                  mOsc.stop(t + 0.26);
+                }
+              }
+
+              this.nextNoteTime += stepDur;
+              this.stepIdx++;
+            }
+          }, 60);
+        }
+      }
+
+      const audio = new AudioEngine();
+
+      /* ========================================================================
+         SCENERY DATA (PRE-GENERATED PROCEDURAL WORLD)
+         ======================================================================== */
+      const stars = Array.from({ length: 95 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.62,
+        r: 0.7 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.2 + Math.random() * 2.5,
+      }));
+
+      const clouds = Array.from({ length: 12 }, (_, i) => ({
+        x: i * 190 + Math.random() * 90,
+        y: 55 + Math.random() * 200,
+        scale: 0.65 + Math.random() * 0.85,
+        speed: 10 + Math.random() * 12,
+        puffs: [
+          { dx: -38, dy: 8, r: 24 },
+          { dx: -14, dy: -6, r: 32 },
+          { dx: 18, dy: -2, r: 28 },
+          { dx: 42, dy: 10, r: 21 },
+        ],
+      }));
+
+      const cityBuildings = [];
+      {
+        let bx = 0;
+        for (let i = 0; i < 42; i++) {
+          const w = 32 + Math.floor(Math.random() * 44);
+          const h = 58 + Math.floor(Math.random() * 126);
+          const spire = Math.random() < 0.22 ? 18 + Math.random() * 26 : 0;
+          const cols = Math.max(2, Math.floor((w - 10) / 10));
+          const rows = Math.max(3, Math.floor((h - 14) / 14));
+          const lit = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (Math.random() < 0.45) {
+                lit.push({ r, c, warm: Math.random() < 0.75 });
+              }
+            }
+          }
+          cityBuildings.push({ x: bx, w, h, spire, cols, rows, lit });
+          bx += w + 2 + Math.floor(Math.random() * 10);
+        }
+      }
+      const CITY_SPAN = cityBuildings[cityBuildings.length - 1].x + 80;
+
+      const ambientMotes = Array.from({ length: 34 }, () => ({
+        x: Math.random(),
+        y: Math.random() * PLAY_H,
+        r: 1.2 + Math.random() * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        vx: -8 - Math.random() * 16,
+        vy: -5 + Math.random() * 10,
+      }));
+
+      const distantFlock = Array.from({ length: 5 }, (_, i) => ({
+        x: 200 + i * 24 + Math.random() * 14,
+        y: 120 + i * 9 + Math.random() * 16,
+        phase: Math.random() * Math.PI * 2,
+        scale: 0.65 + Math.random() * 0.35,
+      }));
+
+      let shootingStar = null;
+      let shootingStarCooldown = 6;
+
+      /* ========================================================================
+         GAME STATE
+         ======================================================================== */
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let scale = 1;
+      let worldW = 1000;
+      let offsetY = 0;
+
+      // Game states: 'MENU', 'READY', 'PLAYING', 'PAUSED', 'DYING', 'GAMEOVER'
+      let gameState = 'MENU';
+      let currentModeKey = MODES[saveData.mode] ? saveData.mode : 'classic';
+      let currentSkinIdx = Math.max(0, SKINS.findIndex(s => s.id === saveData.skin));
+      if (SKINS[currentSkinIdx].unlockAt > highestOverallScore()) currentSkinIdx = 0;
+
+      let score = 0;
+      let perfectCount = 0;
+      let streak = 0;
+      let bestRunStreak = 0;
+      let runTime = 0;
+      let scrollDist = 0;
+      let elapsedTime = 0;
+      let skyPhase = 1.0; // Start at vibrant Azure Day, smoothly cycles Dawn -> Day -> Sunset -> Night!
+      let targetSkyPhase = 1.0;
+      let hitstopTimer = 0;
+      let screenShake = 0;
+      let flashAlpha = 0;
+      let gameOverGuardTimer = 0;
+      let lastPipeGapY = PLAY_H * 0.48;
+
+      const bird = {
+        x: 240,
+        y: PLAY_H * 0.46,
+        vy: 0,
+        rot: 0,
+        radius: 14.5, // Fair forgiving arcade hitbox (visual radius ~19)
+        wingPhase: 0,
+        flapBoost: 0,
+        scaleX: 1,
+        scaleY: 1,
+        blinkTimer: 2.4,
+        blinking: false,
+        beakOpen: 0,
+        trail: [],
+        groundHitPlayed: false,
+      };
+
+      let pipes = [];
+      let particles = [];
+      let floatingTexts = [];
+      let ringPulses = [];
+
+      /* ========================================================================
+         RESIZE & VIEWPORT MAPPING
+         ======================================================================== */
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+
+        // Fit vertical world (720) seamlessly; on ultra-narrow screens ensure at least 410 world width
+        scale = viewH / WORLD_H;
+        if (viewW / scale < 410) {
+          scale = viewW / 410;
+        }
+        worldW = viewW / scale;
+        offsetY = (viewH - WORLD_H * scale) * 0.5;
+
+        // Place hero bird harmoniously across both portrait and wide desktop viewports
+        bird.x = clamp(worldW * 0.28, 118, 320);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      /* ========================================================================
+         PARTICLES, EFFECTS & JUICE
+         ======================================================================== */
+      function spawnFlapParticles() {
+        const skin = SKINS[currentSkinIdx];
+        // Expanding soft air ring
+        ringPulses.push({
+          x: bird.x - 10,
+          y: bird.y + 8,
+          r: 8,
+          maxR: 34,
+          alpha: 0.55,
+          color: '#ffffff',
+          lineW: 2.5,
+        });
+
+        // 4-6 delicate feathers & puffs
+        const count = 5;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.PI * 0.65 + (Math.random() - 0.5) * 1.1;
+          const speed = 55 + Math.random() * 95;
+          particles.push({
+            kind: i < 2 ? 'feather' : 'puff',
+            x: bird.x - 8 + (Math.random() - 0.5) * 10,
+            y: bird.y + 6 + (Math.random() - 0.5) * 8,
+            vx: Math.cos(angle) * speed - 40,
+            vy: Math.sin(angle) * speed + 25,
+            size: i < 2 ? (4.5 + Math.random() * 3.5) : (4 + Math.random() * 5),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 9,
+            alpha: 0.92,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            color: i < 2 ? skin.featherColors[Math.floor(Math.random() * skin.featherColors.length)] : '#ffffff',
+          });
+        }
+      }
+
+      function spawnScoreParticles(x, y, isPerfect) {
+        const count = isPerfect ? 22 : 10;
+        const colors = isPerfect ? ['#fde047', '#ffffff', '#fb923c', '#38bdf8'] : ['#fde047', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = (isPerfect ? 95 : 55) + Math.random() * (isPerfect ? 165 : 85);
+          particles.push({
+            kind: 'spark',
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 35,
+            size: (isPerfect ? 3.5 : 2.5) + Math.random() * 3,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 10,
+            alpha: 1,
+            life: 0.5 + Math.random() * 0.4,
+            maxLife: 0.9,
+            color: colors[Math.floor(Math.random() * colors.length)],
+          });
+        }
+
+        if (isPerfect) {
+          ringPulses.push({
+            x,
+            y,
+            r: 14,
+            maxR: 88,
+            alpha: 0.92,
+            color: '#fde047',
+            lineW: 4,
+          });
+        }
+      }
+
+      function spawnHitParticles() {
+        const skin = SKINS[currentSkinIdx];
+        ringPulses.push({
+          x: bird.x,
+          y: bird.y,
+          r: 10,
+          maxR: 72,
+          alpha: 0.95,
+          color: '#fb7185',
+          lineW: 4.5,
+        });
+
+        for (let i = 0; i < 26; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 80 + Math.random() * 240;
+          const isFeather = i < 12;
+          particles.push({
+            kind: isFeather ? 'feather' : 'spark',
+            x: bird.x,
+            y: bird.y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 70,
+            size: isFeather ? (5.5 + Math.random() * 4) : (3 + Math.random() * 3.5),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 14,
+            alpha: 1,
+            life: 0.65 + Math.random() * 0.55,
+            maxLife: 1.2,
+            color: isFeather
+              ? skin.featherColors[Math.floor(Math.random() * skin.featherColors.length)]
+              : (i % 2 === 0 ? '#ffffff' : '#fde047'),
+          });
+        }
+      }
+
+      function spawnGroundDust(x, y) {
+        for (let i = 0; i < 12; i++) {
+          const a = -Math.PI * (0.1 + Math.random() * 0.8);
+          const spd = 45 + Math.random() * 95;
+          particles.push({
+            kind: 'puff',
+            x: x + (Math.random() - 0.5) * 20,
+            y: y - 2,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 15,
+            size: 5 + Math.random() * 6,
+            rot: 0,
+            vrot: 0,
+            alpha: 0.72,
+            life: 0.4 + Math.random() * 0.35,
+            maxLife: 0.75,
+            color: '#d6c3a5',
+          });
+        }
+      }
+
+      function addFloatingText(text, x, y, color = '#ffffff', size = 22) {
+        floatingTexts.push({
+          text,
+          x,
+          y,
+          vy: -68,
+          color,
+          size,
+          life: 0.95,
+          maxLife: 0.95,
+          scale: 0.4,
+        });
+      }
+
+      /* ========================================================================
+         TOAST NOTIFICATIONS
+         ======================================================================== */
+      let toastTimer = null;
+      const toastEl = document.getElementById('toast');
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+      }
+
+      /* ========================================================================
+         PIPE SPAWNING & DIFFICULTY
+         ======================================================================== */
+      function currentSpeed() {
+        const m = MODES[currentModeKey];
+        const progress = clamp(score / 35, 0, 1);
+        return lerp(m.baseSpeed, m.maxSpeed, progress);
+      }
+
+      function currentGapSize() {
+        const m = MODES[currentModeKey];
+        const progress = clamp(score / 30, 0, 1);
+        return lerp(m.baseGap, m.minGap, progress);
+      }
+
+      function spawnPipe(xPos, pipeIndex) {
+        const m = MODES[currentModeKey];
+        const gap = currentGapSize();
+        const marginTop = 78 + gap * 0.5;
+        const marginBot = PLAY_H - 78 - gap * 0.5;
+
+        // Smooth fair delta constraint so every consecutive gap is always reachable
+        const maxDelta = currentModeKey === 'zen' ? 145 : 190;
+        const minY = Math.max(marginTop, lastPipeGapY - maxDelta);
+        const maxY = Math.min(marginBot, lastPipeGapY + maxDelta);
+        const gapY = minY + Math.random() * (maxY - minY);
+        lastPipeGapY = gapY;
+
+        const isMoving = pipeIndex >= m.movingAfter && (pipeIndex % 2 === 0);
+        pipes.push({
+          x: xPos,
+          w: m.pipeWidth,
+          gapY,
+          baseGapY: gapY,
+          gap,
+          scored: false,
+          glow: 0,
+          moving: isMoving,
+          moveAmp: isMoving ? (34 + Math.random() * 24) : 0,
+          moveSpeed: isMoving ? (1.55 + Math.random() * 0.65) : 0,
+          movePhase: Math.random() * Math.PI * 2,
+          index: pipeIndex,
+        });
+      }
+
+      let pipeSpawnCounter = 0;
+
+      /* ========================================================================
+         GAME LIFECYCLE
+         ======================================================================== */
+      const elOverlayMenu = document.getElementById('overlay-menu');
+      const elOverlayGameOver = document.getElementById('overlay-gameover');
+      const elOverlayPause = document.getElementById('overlay-pause');
+      const elReadyBanner = document.getElementById('ready-banner');
+      const elScoreHud = document.getElementById('score-hud');
+      const elLiveScore = document.getElementById('live-score');
+      const elStreakPill = document.getElementById('streak-pill');
+      const elBtnPause = document.getElementById('btn-pause');
+
+      function resetWorldForRun() {
+        score = 0;
+        perfectCount = 0;
+        streak = 0;
+        bestRunStreak = 0;
+        runTime = 0;
+        pipes = [];
+        particles = [];
+        floatingTexts = [];
+        ringPulses = [];
+        pipeSpawnCounter = 0;
+        lastPipeGapY = PLAY_H * 0.48;
+        hitstopTimer = 0;
+        screenShake = 0;
+        flashAlpha = 0;
+
+        bird.y = PLAY_H * 0.45;
+        bird.vy = 0;
+        bird.rot = 0;
+        bird.scaleX = 1;
+        bird.scaleY = 1;
+        bird.flapBoost = 0;
+        bird.beakOpen = 0;
+        bird.trail = [];
+        bird.groundHitPlayed = false;
+
+        // Start smoothly in Day or Dawn
+        targetSkyPhase = 1.0;
+
+        elLiveScore.textContent = '0';
+        elStreakPill.classList.remove('active');
+        updateHudMeta();
+      }
+
+      function startReady() {
+        audio.ensureContext();
+        audio.setDucked(false);
+        resetWorldForRun();
+        gameState = 'READY';
+        elOverlayMenu.classList.remove('visible');
+        elOverlayGameOver.classList.remove('visible');
+        elOverlayPause.classList.remove('visible');
+        elReadyBanner.classList.add('visible');
+        elScoreHud.classList.add('visible');
+        elBtnPause.style.display = 'grid';
+      }
+
+      function triggerFlap() {
+        audio.ensureContext();
+
+        if (gameState === 'READY') {
+          gameState = 'PLAYING';
+          elReadyBanner.classList.remove('visible');
+          // Pre-seed initial pipes comfortably ahead of the player
+          const startX = Math.max(worldW + 70, bird.x + 420);
+          const spacing = MODES[currentModeKey].pipeSpacing;
+          for (let i = 0; i < 4; i++) {
+            spawnPipe(startX + i * spacing, ++pipeSpawnCounter);
+          }
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        const m = MODES[currentModeKey];
+        bird.vy = m.flapVel;
+        bird.flapBoost = 1;
+        bird.scaleX = 1.22;
+        bird.scaleY = 0.80;
+        bird.beakOpen = 1;
+        audio.playFlap();
+        spawnFlapParticles();
+      }
+
+      function triggerDeath() {
+        if (gameState !== 'PLAYING') return;
+        gameState = 'DYING';
+        hitstopTimer = 0.07;
+        screenShake = 16;
+        flashAlpha = 0.65;
+        bird.vy = -290;
+        bird.scaleX = 0.84;
+        bird.scaleY = 1.22;
+        audio.playHit();
+        spawnHitParticles();
+        elBtnPause.style.display = 'none';
+        elStreakPill.classList.remove('active');
+      }
+
+      function enterGameOver() {
+        gameState = 'GAMEOVER';
+        gameOverGuardTimer = 0.38;
+        audio.setDucked(true);
+
+        const prevBest = saveData.best[currentModeKey] || 0;
+        const prevOverall = highestOverallScore();
+        const isNewBest = score > prevBest && score > 0;
+        if (isNewBest) {
+          saveData.best[currentModeKey] = score;
+        }
+        saveData.totalPipes += score;
+        persistSave();
+
+        // Check Celestial skin unlock!
+        if (prevOverall < 10 && highestOverallScore() >= 10) {
+          showToast('★ CELESTIAL BIRD UNLOCKED! ★');
+          buildSkinSelector();
+        }
+
+        updateHudMeta();
+        populateGameOverCard(isNewBest);
+        elScoreHud.classList.remove('visible');
+        elOverlayGameOver.classList.add('visible');
+
+        if (isNewBest) {
+          setTimeout(() => audio.playNewBest(), 180);
+        }
+      }
+
+      function togglePause() {
+        if (gameState === 'PLAYING' || gameState === 'READY') {
+          gameState = 'PAUSED';
+          elOverlayPause.classList.add('visible');
+          elReadyBanner.classList.remove('visible');
+          audio.setDucked(true);
+          audio.playUI(false);
+        } else if (gameState === 'PAUSED') {
+          gameState = pipes.length > 0 ? 'PLAYING' : 'READY';
+          elOverlayPause.classList.remove('visible');
+          if (gameState === 'READY') elReadyBanner.classList.add('visible');
+          audio.setDucked(false);
+          audio.playUI(true);
+        }
+      }
+
+      function goToMenu() {
+        audio.playUI(false);
+        audio.setDucked(false);
+        resetWorldForRun();
+        gameState = 'MENU';
+        elOverlayGameOver.classList.remove('visible');
+        elOverlayPause.classList.remove('visible');
+        elReadyBanner.classList.remove('visible');
+        elScoreHud.classList.remove('visible');
+        elBtnPause.style.display = 'none';
+        elOverlayMenu.classList.add('visible');
+        buildSkinSelector();
+        updateHudMeta();
+      }
+
+      /* ========================================================================
+         COLLISION DETECTION (PRECISE CIRCLE vs AABB)
+         ======================================================================== */
+      function circleRectOverlap(cx, cy, cr, rx, ry, rw, rh) {
+        const nearestX = clamp(cx, rx, rx + rw);
+        const nearestY = clamp(cy, ry, ry + rh);
+        const dx = cx - nearestX;
+        const dy = cy - nearestY;
+        return dx * dx + dy * dy < cr * cr;
+      }
+
+      /* ========================================================================
+         UPDATE LOOP (FRAME-RATE INDEPENDENT)
+         ======================================================================== */
+      function update(dt) {
+        elapsedTime += dt;
+
+        if (hitstopTimer > 0) {
+          hitstopTimer -= dt;
+          screenShake = Math.max(0, screenShake - dt * 32);
+          flashAlpha = Math.max(0, flashAlpha - dt * 2.8);
+          return;
+        }
+
+        if (gameOverGuardTimer > 0) gameOverGuardTimer -= dt;
+        screenShake = Math.max(0, screenShake - dt * 42);
+        flashAlpha = Math.max(0, flashAlpha - dt * 3.1);
+
+        // Smooth sky time-of-day progression
+        if (gameState === 'MENU' || gameState === 'READY') {
+          skyPhase += dt * 0.032; // Gentle living sky cycle on menu
+          targetSkyPhase = skyPhase;
+        } else if (gameState === 'PLAYING') {
+          // Shift through Dawn -> Day -> Sunset -> Night every 10 points!
+          targetSkyPhase = 1.0 + score * 0.1;
+          skyPhase = lerp(skyPhase, targetSkyPhase, clamp(dt * 1.4, 0, 1));
+        }
+
+        const sky = sampleSkyTheme(skyPhase);
+        audio.isNightMood = sky.isNight > 0.45;
+
+        // World scroll speed
+        const speed =
+          gameState === 'PLAYING' ? currentSpeed() :
+          (gameState === 'MENU' || gameState === 'READY') ? 95 : 0;
+
+        if (gameState !== 'PAUSED') {
+          scrollDist += speed * dt;
+        }
+
+        // Update clouds
+        if (gameState !== 'PAUSED') {
+          const cloudMult = gameState === 'PLAYING' ? 1 : 0.65;
+          for (const c of clouds) {
+            c.x -= (c.speed * cloudMult + speed * 0.06) * dt;
+            if (c.x < -140) {
+              c.x = worldW + 120 + Math.random() * 140;
+              c.y = 48 + Math.random() * 200;
+            }
+          }
+
+          // Ambient motes / fireflies
+          for (const m of ambientMotes) {
+            m.phase += dt * 2.2;
+            m.x += ((m.vx - speed * 0.14) * dt) / Math.max(worldW, 600);
+            m.y += (m.vy + Math.sin(m.phase) * 14) * dt;
+            if (m.x < -0.05) { m.x = 1.05; m.y = 40 + Math.random() * (PLAY_H - 60); }
+            if (m.y < 15) m.y = PLAY_H - 25;
+            if (m.y > PLAY_H - 15) m.y = 25;
+          }
+
+          // Distant gliding birds
+          for (const fb of distantFlock) {
+            fb.x -= (24 + speed * 0.04) * dt;
+            fb.phase += dt * 5.2;
+            if (fb.x < -60) fb.x = worldW + 80 + Math.random() * 260;
+          }
+
+          // Occasional shooting star at night
+          if (sky.stars > 0.55) {
+            shootingStarCooldown -= dt;
+            if (shootingStarCooldown <= 0 && !shootingStar) {
+              shootingStar = {
+                x: worldW * (0.35 + Math.random() * 0.6),
+                y: 25 + Math.random() * 130,
+                vx: -480 - Math.random() * 200,
+                vy: 150 + Math.random() * 90,
+                life: 0.55,
+                maxLife: 0.55,
+              };
+              shootingStarCooldown = 5 + Math.random() * 7;
+            }
+          }
+          if (shootingStar) {
+            shootingStar.x += shootingStar.vx * dt;
+            shootingStar.y += shootingStar.vy * dt;
+            shootingStar.life -= dt;
+            if (shootingStar.life <= 0) shootingStar = null;
+          }
+        }
+
+        // Update Bird squash/stretch & blink
+        bird.scaleX = lerp(bird.scaleX, 1, clamp(dt * 12, 0, 1));
+        bird.scaleY = lerp(bird.scaleY, 1, clamp(dt * 12, 0, 1));
+        bird.beakOpen = Math.max(0, bird.beakOpen - dt * 5.5);
+        bird.flapBoost = Math.max(0, bird.flapBoost - dt * 4.5);
+
+        bird.blinkTimer -= dt;
+        if (bird.blinkTimer <= 0) {
+          bird.blinking = !bird.blinking;
+          bird.blinkTimer = bird.blinking ? 0.11 : (2.2 + Math.random() * 3.0);
+        }
+
+        if (gameState === 'MENU' || gameState === 'READY') {
+          // Graceful alive hover
+          const baseY = gameState === 'MENU' ? PLAY_H * 0.36 : PLAY_H * 0.45;
+          bird.y = baseY + Math.sin(elapsedTime * 4.2) * 11;
+          bird.rot = Math.cos(elapsedTime * 4.2) * 0.08;
+          bird.wingPhase += dt * 11;
+        } else if (gameState === 'PLAYING') {
+          runTime += dt;
+          const m = MODES[currentModeKey];
+          bird.vy = Math.min(bird.vy + m.gravity * dt, m.maxFall);
+          bird.y += bird.vy * dt;
+
+          // Smooth expressive pitch rotation
+          const targetRot = bird.vy < 0
+            ? clamp(bird.vy / 720, -0.46, 0)
+            : clamp((bird.vy - 120) / 520, 0, 1.38);
+          bird.rot = lerp(bird.rot, targetRot, clamp(dt * (bird.vy < 0 ? 16 : 8), 0, 1));
+          bird.wingPhase += dt * (bird.vy < 0 ? 22 : 10);
+
+          // Soft ceiling bounce (classic fair cap)
+          if (bird.y < bird.radius + 4) {
+            bird.y = bird.radius + 4;
+            if (bird.vy < 0) bird.vy = 0;
+          }
+
+          // Ribbon trail recording
+          bird.trail.unshift({ x: bird.x - 10, y: bird.y + 2, alpha: 1 });
+          const maxTrail = streak >= 3 ? 20 : 11;
+          if (bird.trail.length > maxTrail) bird.trail.pop();
+          for (const pt of bird.trail) {
+            pt.x -= speed * dt;
+            pt.alpha -= dt * 3.5;
+          }
+
+          // Ember/Celestial passive sparkle trail
+          const skin = SKINS[currentSkinIdx];
+          if ((skin.sparks || streak >= 3) && Math.random() < dt * (streak >= 3 ? 28 : 14)) {
+            particles.push({
+              kind: 'spark',
+              x: bird.x - 12 + (Math.random() - 0.5) * 10,
+              y: bird.y + (Math.random() - 0.5) * 12,
+              vx: -speed * 0.35 + (Math.random() - 0.5) * 35,
+              vy: (Math.random() - 0.5) * 40,
+              size: 2.2 + Math.random() * 2.5,
+              rot: Math.random() * Math.PI,
+              vrot: 6,
+              alpha: 0.9,
+              life: 0.35 + Math.random() * 0.25,
+              maxLife: 0.6,
+              color: streak >= 3 ? '#fde047' : skin.trail,
+            });
+          }
+
+          // Pipes update & spawning
+          const spacing = m.pipeSpacing;
+          if (pipes.length === 0 || pipes[pipes.length - 1].x < worldW + 120) {
+            const nextX = pipes.length === 0 ? worldW + 140 : pipes[pipes.length - 1].x + spacing;
+            spawnPipe(nextX, ++pipeSpawnCounter);
+          }
+
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            p.x -= speed * dt;
+            if (p.glow > 0) p.glow = Math.max(0, p.glow - dt * 2.2);
+
+            if (p.moving) {
+              p.movePhase += p.moveSpeed * dt;
+              p.gapY = clamp(
+                p.baseGapY + Math.sin(p.movePhase) * p.moveAmp,
+                84 + p.gap * 0.5,
+                PLAY_H - 84 - p.gap * 0.5
+              );
+            }
+
+            // Scoring check
+            const pipeCenterX = p.x + p.w * 0.5;
+            if (!p.scored && pipeCenterX < bird.x) {
+              p.scored = true;
+              p.glow = 1;
+              score++;
+              elLiveScore.textContent = String(score);
+              elLiveScore.classList.remove('pop');
+              void elLiveScore.offsetWidth;
+              elLiveScore.classList.add('pop');
+              setTimeout(() => elLiveScore.classList.remove('pop'), 150);
+
+              const distFromCenter = Math.abs(bird.y - p.gapY);
+              const isPerfect = distFromCenter <= 24;
+              const isCloseCall = !isPerfect && distFromCenter >= (p.gap * 0.5 - bird.radius - 11);
+
+              if (isPerfect) {
+                perfectCount++;
+                streak++;
+                bestRunStreak = Math.max(bestRunStreak, streak);
+                audio.playPerfect(streak);
+                spawnScoreParticles(pipeCenterX, p.gapY, true);
+                addFloatingText(streak >= 2 ? `PERFECT ×${streak}!` : 'PERFECT!', bird.x + 12, bird.y - 28, '#fde047', 21);
+              } else {
+                streak = 0;
+                audio.playScore(0);
+                spawnScoreParticles(pipeCenterX, p.gapY, false);
+                if (isCloseCall) {
+                  audio.playNearMiss();
+                  addFloatingText('CLOSE CALL!', bird.x + 14, bird.y - 26, '#38bdf8', 18);
+                } else {
+                  addFloatingText('+1', bird.x + 10, bird.y - 24, '#ffffff', 19);
+                }
+              }
+
+              if (streak >= 2) {
+                elStreakPill.textContent = `★ PERFECT STREAK ×${streak}`;
+                elStreakPill.classList.add('active');
+              } else {
+                elStreakPill.classList.remove('active');
+              }
+
+              // Milestone celebrations every 10 points
+              if (score > 0 && score % 10 === 0) {
+                audio.playMilestone();
+                const medalNames = { 10: 'BRONZE MEDAL REACHED!', 20: 'SILVER MEDAL REACHED!', 30: 'GOLD MEDAL REACHED!', 40: 'PLATINUM MEDAL REACHED!', 60: 'DIAMOND LEGEND!' };
+                showToast(medalNames[score] || `★ ${score} PIPES CLEARED! ★`);
+              }
+            }
+
+            // Collision with top & bottom pipes (shaft + collar)
+            const topH = p.gapY - p.gap * 0.5;
+            const botY = p.gapY + p.gap * 0.5;
+            const collarH = 26;
+            const collarOver = 5;
+
+            if (
+              circleRectOverlap(bird.x, bird.y, bird.radius, p.x, -400, p.w, topH + 400 - collarH) ||
+              circleRectOverlap(bird.x, bird.y, bird.radius, p.x - collarOver, topH - collarH, p.w + collarOver * 2, collarH) ||
+              circleRectOverlap(bird.x, bird.y, bird.radius, p.x - collarOver, botY, p.w + collarOver * 2, collarH) ||
+              circleRectOverlap(bird.x, bird.y, bird.radius, p.x, botY + collarH, p.w, PLAY_H - botY)
+            ) {
+              triggerDeath();
+            }
+
+            if (p.x + p.w < -60) {
+              pipes.splice(i, 1);
+            }
+          }
+
+          // Ground collision
+          if (bird.y + bird.radius >= PLAY_H) {
+            bird.y = PLAY_H - bird.radius;
+            triggerDeath();
+            bird.groundHitPlayed = true;
+            spawnGroundDust(bird.x, PLAY_H);
+            setTimeout(() => {
+              if (gameState === 'DYING') enterGameOver();
+            }, 340);
+          }
+        } else if (gameState === 'DYING') {
+          bird.vy = Math.min(bird.vy + 1850 * dt, 860);
+          bird.y += bird.vy * dt;
+          bird.rot = lerp(bird.rot, Math.PI * 0.52, clamp(dt * 8, 0, 1));
+
+          if (bird.y + bird.radius >= PLAY_H) {
+            bird.y = PLAY_H - bird.radius;
+            bird.vy = 0;
+            if (!bird.groundHitPlayed) {
+              bird.groundHitPlayed = true;
+              audio.playGroundThud();
+              screenShake = Math.max(screenShake, 7);
+              spawnGroundDust(bird.x, PLAY_H);
+              setTimeout(() => {
+                if (gameState === 'DYING') enterGameOver();
+              }, 360);
+            }
+          }
+        }
+
+        // Update particles
+        if (gameState !== 'PAUSED') {
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.life -= dt;
+            if (pt.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            if (pt.kind === 'feather') {
+              pt.vy += 240 * dt;
+              pt.vx *= Math.pow(0.18, dt);
+              pt.x += Math.sin(elapsedTime * 9 + pt.rot) * 28 * dt;
+              pt.rot += pt.vrot * dt;
+            } else if (pt.kind === 'spark') {
+              pt.vy += 320 * dt;
+              pt.vx *= Math.pow(0.28, dt);
+              pt.rot += pt.vrot * dt;
+            } else if (pt.kind === 'puff') {
+              pt.size += 12 * dt;
+              pt.vx *= Math.pow(0.15, dt);
+              pt.vy *= Math.pow(0.2, dt);
+            }
+            pt.alpha = clamp(pt.life / pt.maxLife, 0, 1);
+          }
+
+          // Update ring pulses
+          for (let i = ringPulses.length - 1; i >= 0; i--) {
+            const rp = ringPulses[i];
+            rp.r = lerp(rp.r, rp.maxR, clamp(dt * 8.5, 0, 1));
+            rp.alpha -= dt * 2.1;
+            if (rp.alpha <= 0.01) ringPulses.splice(i, 1);
+          }
+
+          // Update floating texts
+          for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.life -= dt;
+            ft.y += ft.vy * dt;
+            ft.vy *= Math.pow(0.2, dt);
+            ft.scale = lerp(ft.scale, 1, clamp(dt * 16, 0, 1));
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+          }
+        }
+      }
+
+      /* ========================================================================
+         HIGH-CRAFT 2D CANVAS RENDERER
+         ======================================================================== */
+      function drawSkyAndCelestial(sky) {
+        // Overscan sky above offsetY so ultra-narrow screens have zero seams
+        const topY = -Math.max(0, offsetY / scale) - 4;
+        const skyGrad = ctx.createLinearGradient(0, topY, 0, PLAY_H);
+        skyGrad.addColorStop(0, rgbStr(sky.skyTop));
+        skyGrad.addColorStop(0.55, rgbStr(sky.skyMid));
+        skyGrad.addColorStop(1, rgbStr(sky.skyBot));
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(-10, topY, worldW + 20, PLAY_H - topY + 20);
+
+        // Twinkling Stars
+        if (sky.stars > 0.02) {
+          ctx.save();
+          for (const st of stars) {
+            const tw = 0.45 + 0.55 * Math.sin(elapsedTime * st.speed + st.phase);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(sky.stars * tw).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(st.x * worldW, st.y * PLAY_H, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Shooting star
+          if (shootingStar) {
+            const a = shootingStar.life / shootingStar.maxLife;
+            const grad = ctx.createLinearGradient(
+              shootingStar.x, shootingStar.y,
+              shootingStar.x - shootingStar.vx * 0.14, shootingStar.y - shootingStar.vy * 0.14
+            );
+            grad.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(shootingStar.x, shootingStar.y);
+            ctx.lineTo(shootingStar.x - shootingStar.vx * 0.14, shootingStar.y - shootingStar.vy * 0.14);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Sun / Moon arc position
+        const cx = worldW * 0.76;
+        const cy = 128 + Math.sin(sky.phase * Math.PI * 0.5) * 45;
+
+        // Atmospheric bloom / halo
+        const haloR = sky.isNight > 0.5 ? 150 : 210;
+        const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, haloR);
+        halo.addColorStop(0, rgbStr(sky.sunColor, 0.72));
+        halo.addColorStop(0.28, rgbStr(sky.sunGlow, 0.34));
+        halo.addColorStop(1, rgbStr(sky.sunGlow, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle rotating god-rays during daytime / dawn / sunset
+        if (sky.isNight < 0.75) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(elapsedTime * 0.04);
+          const rayAlpha = (1 - sky.isNight) * 0.08;
+          ctx.fillStyle = rgbStr(sky.sunColor, rayAlpha);
+          for (let i = 0; i < 10; i++) {
+            ctx.rotate((Math.PI * 2) / 10);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-14, 340);
+            ctx.lineTo(14, 340);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Celestial Body Disc (Sun or Moon)
+        const discR = sky.isNight > 0.5 ? 30 : 38;
+        ctx.save();
+        ctx.fillStyle = rgbStr(sky.sunColor, 0.96);
+        ctx.beginPath();
+        ctx.arc(cx, cy, discR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crescent shadow & soft craters for Moon
+        if (sky.isNight > 0.45) {
+          const moonT = clamp((sky.isNight - 0.45) / 0.55, 0, 1);
+          ctx.fillStyle = rgbStr(sky.skyMid, moonT * 0.9);
+          ctx.beginPath();
+          ctx.arc(cx + 12, cy - 7, discR * 0.88, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawClouds(sky) {
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+
+          // Underside shadow
+          ctx.fillStyle = rgbStr(sky.cloudBot, 0.82);
+          ctx.beginPath();
+          for (const pf of c.puffs) {
+            ctx.moveTo(pf.dx + pf.r, pf.dy + 6);
+            ctx.arc(pf.dx, pf.dy + 6, pf.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+
+          // Sunlit puffy top
+          const cg = ctx.createLinearGradient(0, -36, 0, 26);
+          cg.addColorStop(0, rgbStr(sky.cloudTop, 0.95));
+          cg.addColorStop(1, rgbStr(sky.cloudBot, 0.72));
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          for (const pf of c.puffs) {
+            ctx.moveTo(pf.dx + pf.r, pf.dy);
+            ctx.arc(pf.dx, pf.dy, pf.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawDistantFlock(sky) {
+        ctx.save();
+        ctx.strokeStyle = rgbStr(sky.city, 0.55);
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        for (const fb of distantFlock) {
+          const flap = Math.sin(fb.phase) * 4.5 * fb.scale;
+          const w = 7 * fb.scale;
+          ctx.beginPath();
+          ctx.moveTo(fb.x - w, fb.y - flap);
+          ctx.quadraticCurveTo(fb.x - w * 0.4, fb.y - 3 - flap * 0.4, fb.x, fb.y);
+          ctx.quadraticCurveTo(fb.x + w * 0.4, fb.y - 3 - flap * 0.4, fb.x + w, fb.y - flap);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawParallaxMountains(sky) {
+        // Far Mountain Ridge
+        const span = 520;
+        const off1 = -((scrollDist * 0.08) % span);
+        ctx.fillStyle = rgbStr(sky.mtnFar, 0.82);
+        ctx.beginPath();
+        ctx.moveTo(-20, PLAY_H);
+        for (let x = off1 - span; x <= worldW + span; x += span) {
+          ctx.lineTo(x, PLAY_H - 135);
+          ctx.quadraticCurveTo(x + 95, PLAY_H - 255, x + 190, PLAY_H - 170);
+          ctx.quadraticCurveTo(x + 290, PLAY_H - 285, x + 390, PLAY_H - 160);
+          ctx.quadraticCurveTo(x + 465, PLAY_H - 220, x + span, PLAY_H - 135);
+        }
+        ctx.lineTo(worldW + 40, PLAY_H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Near Mountain Ridge
+        const span2 = 440;
+        const off2 = -((scrollDist * 0.14) % span2);
+        ctx.fillStyle = rgbStr(sky.mtnNear, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(-20, PLAY_H);
+        for (let x = off2 - span2; x <= worldW + span2; x += span2) {
+          ctx.lineTo(x, PLAY_H - 96);
+          ctx.quadraticCurveTo(x + 110, PLAY_H - 205, x + 225, PLAY_H - 115);
+          ctx.quadraticCurveTo(x + 335, PLAY_H - 190, x + span2, PLAY_H - 96);
+        }
+        ctx.lineTo(worldW + 40, PLAY_H);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawCitySkyline(sky) {
+        const offset = -((scrollDist * 0.22) % CITY_SPAN);
+        const startLoop = offset - CITY_SPAN;
+        const endLoop = worldW + CITY_SPAN;
+
+        ctx.fillStyle = rgbStr(sky.city, 0.92);
+        for (let base = startLoop; base < endLoop; base += CITY_SPAN) {
+          for (const b of cityBuildings) {
+            const bx = base + b.x;
+            if (bx + b.w < -10 || bx > worldW + 10) continue;
+            const by = PLAY_H - 36 - b.h;
+            ctx.fillStyle = rgbStr(sky.city, 0.92);
+            ctx.fillRect(bx, by, b.w, b.h + 40);
+
+            if (b.spire > 0) {
+              ctx.beginPath();
+              ctx.moveTo(bx + b.w * 0.5 - 3, by);
+              ctx.lineTo(bx + b.w * 0.5, by - b.spire);
+              ctx.lineTo(bx + b.w * 0.5 + 3, by);
+              ctx.fill();
+            }
+
+            // Lit windows glow warmly at dusk/night
+            if (sky.windows > 0.05) {
+              for (const w of b.lit) {
+                const wx = bx + 6 + w.c * 10;
+                const wy = by + 9 + w.r * 13;
+                ctx.fillStyle = w.warm
+                  ? `rgba(255, 224, 130, ${(sky.windows * 0.78).toFixed(3)})`
+                  : `rgba(147, 224, 255, ${(sky.windows * 0.62).toFixed(3)})`;
+                ctx.fillRect(wx, wy, 5, 7);
+              }
+            }
+          }
+        }
+      }
+
+      function drawHillsAndFoliage(sky) {
+        // Far Rolling Hills
+        const hSpan = 360;
+        const offF = -((scrollDist * 0.36) % hSpan);
+        ctx.fillStyle = rgbStr(sky.hillFar);
+        ctx.beginPath();
+        ctx.moveTo(-20, PLAY_H);
+        for (let x = offF - hSpan; x <= worldW + hSpan; x += hSpan) {
+          ctx.quadraticCurveTo(x + hSpan * 0.25, PLAY_H - 108, x + hSpan * 0.5, PLAY_H - 64);
+          ctx.quadraticCurveTo(x + hSpan * 0.75, PLAY_H - 96, x + hSpan, PLAY_H - 58);
+        }
+        ctx.lineTo(worldW + 40, PLAY_H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Near Rolling Hills
+        const nSpan = 280;
+        const offN = -((scrollDist * 0.52) % nSpan);
+        ctx.fillStyle = rgbStr(sky.hillNear);
+        ctx.beginPath();
+        ctx.moveTo(-20, PLAY_H);
+        for (let x = offN - nSpan; x <= worldW + nSpan; x += nSpan) {
+          ctx.quadraticCurveTo(x + nSpan * 0.3, PLAY_H - 72, x + nSpan * 0.58, PLAY_H - 40);
+          ctx.quadraticCurveTo(x + nSpan * 0.82, PLAY_H - 64, x + nSpan, PLAY_H - 34);
+        }
+        ctx.lineTo(worldW + 40, PLAY_H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lush Foreground Bushes
+        const bSpan = 110;
+        const offB = -((scrollDist * 0.72) % bSpan);
+        ctx.fillStyle = rgbStr(sky.bush);
+        ctx.beginPath();
+        ctx.moveTo(-20, PLAY_H);
+        for (let x = offB - bSpan; x <= worldW + bSpan; x += bSpan) {
+          ctx.arc(x + 24, PLAY_H - 8, 28, Math.PI, 0);
+          ctx.arc(x + 56, PLAY_H - 14, 34, Math.PI, 0);
+          ctx.arc(x + 88, PLAY_H - 6, 25, Math.PI, 0);
+        }
+        ctx.lineTo(worldW + 60, PLAY_H + 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawPipeColumn(x, y, w, h, isTop, sky, moving, glowAmt) {
+        if (h <= 0) return;
+        const collarH = 26;
+        const collarOver = 5;
+        const collarW = w + collarOver * 2;
+        const collarX = x - collarOver;
+        const collarY = isTop ? (y + h - collarH) : y;
+
+        // Cylindrical metallic emerald shading
+        const makeGrad = (gx, gw) => {
+          const g = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+          const nightTint = sky.isNight * 0.35;
+          const mix = (c) => Math.round(c * (1 - nightTint));
+          g.addColorStop(0.0, `rgb(${mix(24)}, ${mix(108)}, ${mix(54)})`);
+          g.addColorStop(0.16, `rgb(${mix(62)}, ${mix(196)}, ${mix(96)})`);
+          g.addColorStop(0.30, `rgb(${mix(152)}, ${mix(246)}, ${mix(154)})`); // Crisp specular highlight
+          g.addColorStop(0.42, `rgb(${mix(72)}, ${mix(204)}, ${mix(102)})`);
+          g.addColorStop(0.78, `rgb(${mix(34)}, ${mix(140)}, ${mix(68)})`);
+          g.addColorStop(0.93, `rgb(${mix(22)}, ${mix(94)}, ${mix(48)})`);
+          g.addColorStop(1.0, rgbStr(sky.rimColor, 0.72)); // Dynamic atmospheric rim light!
+          return g;
+        };
+
+        // Shaft
+        ctx.fillStyle = makeGrad(x, w);
+        ctx.fillRect(x, y, w, h);
+
+        // Shaft outline
+        ctx.strokeStyle = 'rgba(10, 28, 18, 0.78)';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(x + 1, y, w - 2, h);
+
+        // Ambient occlusion shadow under collar on the shaft
+        const aoY = isTop ? (collarY - 12) : (collarY + collarH);
+        const aoGrad = ctx.createLinearGradient(0, isTop ? collarY : aoY, 0, isTop ? aoY : (aoY + 12));
+        aoGrad.addColorStop(0, 'rgba(6, 20, 12, 0.48)');
+        aoGrad.addColorStop(1, 'rgba(6, 20, 12, 0)');
+        ctx.fillStyle = aoGrad;
+        ctx.fillRect(x + 2, isTop ? aoY : aoY, w - 4, 12);
+
+        // Pipe Collar (Rounded Bevel)
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(collarX, collarY, collarW, collarH, 5);
+        ctx.fillStyle = makeGrad(collarX, collarW);
+        ctx.fill();
+
+        // Top bevel specular highlight on collar
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillRect(collarX + 4, collarY + 3, collarW - 8, 3.5);
+
+        // Bottom shade on collar
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.fillRect(collarX + 4, collarY + collarH - 5, collarW - 8, 3);
+
+        // Subtle metallic rivets on collar
+        ctx.fillStyle = 'rgba(10, 38, 20, 0.45)';
+        ctx.beginPath();
+        ctx.arc(collarX + 10, collarY + collarH * 0.5, 2.3, 0, Math.PI * 2);
+        ctx.arc(collarX + collarW - 10, collarY + collarH * 0.5, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Turbo moving pipe indicator chevron
+        if (moving) {
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const mx = collarX + collarW * 0.5;
+          const my = collarY + collarH * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(mx - 6, my - 2);
+          ctx.lineTo(mx, my - 7);
+          ctx.lineTo(mx + 6, my - 2);
+          ctx.moveTo(mx - 6, my + 2);
+          ctx.lineTo(mx, my + 7);
+          ctx.lineTo(mx + 6, my + 2);
+          ctx.stroke();
+        }
+
+        // Golden score glow wash
+        if (glowAmt > 0.01) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${(glowAmt * 0.45).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = 'rgba(10, 28, 18, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPipes(sky) {
+        for (const p of pipes) {
+          const topH = p.gapY - p.gap * 0.5;
+          const botY = p.gapY + p.gap * 0.5;
+          const botH = PLAY_H - botY;
+
+          drawPipeColumn(p.x, -60, p.w, topH + 60, true, sky, p.moving, p.glow);
+          drawPipeColumn(p.x, botY, p.w, botH + 4, false, sky, p.moving, p.glow);
+
+          // Subtle golden light beam across the gap right when passed
+          if (p.glow > 0.02) {
+            ctx.save();
+            const g = ctx.createLinearGradient(p.x, p.gapY - p.gap * 0.5, p.x + p.w, p.gapY + p.gap * 0.5);
+            g.addColorStop(0, `rgba(254, 240, 138, 0)`);
+            g.addColorStop(0.5, `rgba(254, 240, 138, ${(p.glow * 0.26).toFixed(3)})`);
+            g.addColorStop(1, `rgba(254, 240, 138, 0)`);
+            ctx.fillStyle = g;
+            ctx.fillRect(p.x, topH, p.w, p.gap);
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawGround(sky) {
+        const extraBot = Math.max(0, offsetY / scale) + 30;
+        const nightMul = 1 - sky.isNight * 0.36;
+        const tint = (r, g, b) => `rgb(${Math.round(r * nightMul)},${Math.round(g * nightMul)},${Math.round(b * nightMul)})`;
+
+        // Base warm earth substrate
+        const earthGrad = ctx.createLinearGradient(0, PLAY_H + 18, 0, WORLD_H + extraBot);
+        earthGrad.addColorStop(0, tint(222, 198, 146));
+        earthGrad.addColorStop(0.28, tint(198, 168, 114));
+        earthGrad.addColorStop(1, tint(146, 114, 72));
+        ctx.fillStyle = earthGrad;
+        ctx.fillRect(-10, PLAY_H + 18, worldW + 20, GROUND_H + extraBot);
+
+        // Scrolling subtle cobblestone / soil pebbles
+        const tileW = 48;
+        const off = -(scrollDist % tileW);
+        ctx.fillStyle = tint(174, 142, 92);
+        for (let x = off - tileW; x < worldW + tileW; x += tileW) {
+          ctx.beginPath();
+          ctx.roundRect(x + 8, PLAY_H + 34, 20, 9, 4);
+          ctx.roundRect(x + 30, PLAY_H + 56, 14, 8, 4);
+          ctx.roundRect(x + 12, PLAY_H + 74, 24, 9, 4);
+          ctx.fill();
+        }
+
+        // Cast shadow under turf ledge
+        const shadowGrad = ctx.createLinearGradient(0, PLAY_H + 20, 0, PLAY_H + 34);
+        shadowGrad.addColorStop(0, 'rgba(30, 18, 6, 0.35)');
+        shadowGrad.addColorStop(1, 'rgba(30, 18, 6, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(-10, PLAY_H + 20, worldW + 20, 14);
+
+        // Lush Grass Turf Strip
+        const turfGrad = ctx.createLinearGradient(0, PLAY_H, 0, PLAY_H + 22);
+        turfGrad.addColorStop(0, tint(138, 228, 96));
+        turfGrad.addColorStop(0.55, tint(86, 188, 68));
+        turfGrad.addColorStop(1, tint(52, 138, 48));
+        ctx.fillStyle = turfGrad;
+        ctx.fillRect(-10, PLAY_H, worldW + 20, 22);
+
+        // Classic diagonal scrolling chevrons on the turf
+        const stripeW = 28;
+        const sOff = -(scrollDist % stripeW);
+        ctx.fillStyle = tint(166, 242, 116);
+        for (let x = sOff - stripeW; x < worldW + stripeW * 2; x += stripeW) {
+          ctx.beginPath();
+          ctx.moveTo(x, PLAY_H + 2);
+          ctx.lineTo(x + 13, PLAY_H + 2);
+          ctx.lineTo(x + 4, PLAY_H + 19);
+          ctx.lineTo(x - 9, PLAY_H + 19);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Crisp top & bottom turf borders
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.fillRect(-10, PLAY_H, worldW + 20, 2.5);
+        ctx.fillStyle = 'rgba(18, 56, 20, 0.65)';
+        ctx.fillRect(-10, PLAY_H + 20, worldW + 20, 2.5);
+
+        // Dynamic cast shadow directly beneath the hero bird
+        const alt = clamp((PLAY_H - bird.y) / PLAY_H, 0, 1);
+        const shRx = lerp(22, 7, alt);
+        const shAlpha = lerp(0.38, 0.08, alt);
+        ctx.fillStyle = `rgba(10, 24, 12, ${shAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(bird.x, PLAY_H + 7, shRx, shRx * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBirdTrail() {
+        if (bird.trail.length < 2) return;
+        const skin = SKINS[currentSkinIdx];
+        const isHot = streak >= 3;
+        ctx.save();
+        for (let i = 1; i < bird.trail.length; i++) {
+          const p0 = bird.trail[i - 1];
+          const p1 = bird.trail[i];
+          const t = 1 - i / bird.trail.length;
+          const alpha = clamp(t * (isHot ? 0.58 : 0.25), 0, 0.65);
+          ctx.strokeStyle = isHot
+            ? `rgba(253, 224, 71, ${alpha.toFixed(3)})`
+            : skin.trail;
+          if (!isHot) ctx.globalAlpha = alpha;
+          ctx.lineWidth = (isHot ? 14 : 9) * t;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBird(sky) {
+        const skin = SKINS[currentSkinIdx];
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+
+        // Streak / Skin Aura Glow
+        const auraR = streak >= 3 ? 42 : 30;
+        const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, auraR);
+        aura.addColorStop(0, streak >= 3 ? 'rgba(253, 224, 71, 0.55)' : skin.glow);
+        aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(bird.rot);
+        ctx.scale(bird.scaleX, bird.scaleY);
+
+        // Tail feathers (fan out slightly on flap)
+        const tailFan = bird.flapBoost * 0.25;
+        ctx.fillStyle = skin.bodyBot;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 2;
+        for (let t = -1; t <= 1; t++) {
+          ctx.save();
+          ctx.rotate(t * (0.24 + tailFan));
+          ctx.beginPath();
+          ctx.ellipse(-18, t * 2, 9, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Head crest / plume
+        ctx.fillStyle = skin.crest;
+        ctx.beginPath();
+        ctx.moveTo(-4, -15);
+        ctx.quadraticCurveTo(-11, -26, -1, -22);
+        ctx.quadraticCurveTo(3, -27, 7, -16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Main plump body with 3-stop spherical shading
+        const bodyGrad = ctx.createLinearGradient(-6, -19, 8, 19);
+        bodyGrad.addColorStop(0, skin.bodyTop);
+        bodyGrad.addColorStop(0.55, skin.bodyMid);
+        bodyGrad.addColorStop(1, skin.bodyBot);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 21, 17.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft cream/accent belly patch
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 16.5, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = skin.belly;
+        ctx.beginPath();
+        ctx.ellipse(3, 12, 16, 10, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy specular top highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(-3, -10.5, 11, 4.5, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp body outline
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 21, 17.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Celestial Crown
+        if (skin.crown) {
+          ctx.save();
+          ctx.translate(-1, -18);
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-7, 2);
+          ctx.lineTo(-9, -7);
+          ctx.lineTo(-3, -2);
+          ctx.lineTo(0, -10);
+          ctx.lineTo(3, -2);
+          ctx.lineTo(9, -7);
+          ctx.lineTo(7, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Expressive Two-Part Beak
+        const open = bird.beakOpen * 3.5;
+        // Upper beak
+        ctx.fillStyle = skin.beakTop;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(15, -3 - open * 0.4);
+        ctx.quadraticCurveTo(27, -2 - open, 30, 2.5 - open * 0.6);
+        ctx.lineTo(16, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Lower beak
+        ctx.fillStyle = skin.beakBot;
+        ctx.beginPath();
+        ctx.moveTo(15, 3.5);
+        ctx.lineTo(27, 4 + open * 0.8);
+        ctx.quadraticCurveTo(23, 9 + open * 0.6, 14, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Eye (tracks next pipe gap subtly!)
+        const eyeX = 8.5;
+        const eyeY = -4.5;
+        if (skin.visor) {
+          // Cyber Neon glowing visor
+          ctx.save();
+          const vGrad = ctx.createLinearGradient(2, -10, 18, 1);
+          vGrad.addColorStop(0, '#22d3ee');
+          vGrad.addColorStop(1, '#f472b6');
+          ctx.fillStyle = vGrad;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(1, -10, 17, 10, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.fillRect(4, -8, 9, 2.4);
+          ctx.restore();
+        } else {
+          // White sclera
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(eyeX, eyeY, 6.8, 7.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (gameState === 'DYING' || gameState === 'GAMEOVER') {
+            // Comedic X eye on defeat
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(eyeX - 3, eyeY - 3);
+            ctx.lineTo(eyeX + 3, eyeY + 3);
+            ctx.moveTo(eyeX + 3, eyeY - 3);
+            ctx.lineTo(eyeX - 3, eyeY + 3);
+            ctx.stroke();
+          } else if (bird.blinking) {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(eyeX - 4.5, eyeY);
+            ctx.lineTo(eyeX + 4.5, eyeY);
+            ctx.stroke();
+          } else {
+            // Subtle gaze tracking toward next pipe gap
+            let lookY = 0;
+            const nextPipe = pipes.find(p => !p.scored);
+            if (nextPipe) {
+              lookY = clamp((nextPipe.gapY - bird.y) / 140, -1.8, 1.8);
+            }
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(eyeX + 2.1, eyeY + lookY, 3.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Specular eye catchlight
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(eyeX + 3.1, eyeY - 1.3 + lookY * 0.5, 1.25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Determined brow on high streaks!
+          if (streak >= 3 && gameState === 'PLAYING') {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(eyeX - 6, eyeY - 7.5);
+            ctx.lineTo(eyeX + 6, eyeY - 4.8);
+            ctx.stroke();
+          }
+        }
+
+        // Cute rosy cheek tint
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(9, 4.5, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Articulated Flapping Wing
+        const wingAngle = Math.sin(bird.wingPhase) * 0.55 - bird.flapBoost * 0.45;
+        ctx.save();
+        ctx.translate(-5, 2);
+        ctx.rotate(wingAngle);
+        const wGrad = ctx.createLinearGradient(0, -6, 0, 10);
+        wGrad.addColorStop(0, skin.wingTop);
+        wGrad.addColorStop(1, skin.wingBot);
+        ctx.fillStyle = wGrad;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.ellipse(-2, 3, 12.5, 7.6, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Feather crease detail
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-7, 2);
+        ctx.lineTo(4, 3);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+
+        // Orbiting dizzy stars when knocked out
+        if (gameState === 'DYING' || gameState === 'GAMEOVER') {
+          ctx.save();
+          ctx.translate(bird.x, bird.y - 24);
+          for (let s = 0; s < 3; s++) {
+            const a = elapsedTime * 5.2 + (s * Math.PI * 2) / 3;
+            const sx = Math.cos(a) * 18;
+            const sy = Math.sin(a) * 6;
+            drawStarShape(sx, sy, 5, 4.5, 2.1, '#fde047');
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawStarShape(x, y, spikes, outerR, innerR, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        let rot = -Math.PI / 2;
+        const step = Math.PI / spikes;
+        ctx.moveTo(0, -outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(Math.cos(rot) * outerR, Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(Math.cos(rot) * innerR, Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawAmbientMotes(sky) {
+        const isFirefly = sky.fireflies > 0.3;
+        for (const m of ambientMotes) {
+          const mx = m.x * worldW;
+          const pulse = 0.4 + 0.6 * Math.sin(m.phase * 1.4);
+          if (isFirefly) {
+            const a = sky.fireflies * pulse * 0.9;
+            const g = ctx.createRadialGradient(mx, m.y, 0.5, mx, m.y, m.r * 4.5);
+            g.addColorStop(0, `rgba(217, 249, 157, ${a.toFixed(3)})`);
+            g.addColorStop(1, 'rgba(217, 249, 157, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(mx, m.y, m.r * 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(255, 252, 232, ${(pulse * 0.25).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(mx, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawEffects() {
+        // Expanding shockwave rings
+        for (const rp of ringPulses) {
+          ctx.save();
+          ctx.strokeStyle = rp.color;
+          ctx.globalAlpha = clamp(rp.alpha, 0, 1);
+          ctx.lineWidth = rp.lineW;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of particles) {
+          ctx.save();
+          ctx.globalAlpha = clamp(pt.alpha, 0, 1);
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.fillStyle = pt.color;
+          if (pt.kind === 'feather') {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size * 1.5, pt.size * 0.58, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else if (pt.kind === 'spark') {
+            drawStarShape(0, 0, 4, pt.size * 1.5, pt.size * 0.45, pt.color);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Floating Callout Texts
+        for (const ft of floatingTexts) {
+          const alpha = clamp(ft.life / (ft.maxLife * 0.45), 0, 1);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(ft.x, ft.y);
+          ctx.scale(ft.scale, ft.scale);
+          ctx.font = `900 ${ft.size}px ${getComputedStyle(document.body).fontFamily}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.strokeText(ft.text, 0, 0);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        const sky = sampleSkyTheme(skyPhase);
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Camera shake transform
+        const sx = screenShake > 0.2 ? (Math.random() - 0.5) * screenShake : 0;
+        const sy = screenShake > 0.2 ? (Math.random() - 0.5) * screenShake : 0;
+        ctx.translate(sx, offsetY + sy);
+        ctx.scale(scale, scale);
+
+        drawSkyAndCelestial(sky);
+        drawClouds(sky);
+        drawDistantFlock(sky);
+        drawParallaxMountains(sky);
+        drawCitySkyline(sky);
+        drawHillsAndFoliage(sky);
+        drawAmbientMotes(sky);
+        drawPipes(sky);
+        drawGround(sky);
+        drawBirdTrail();
+        drawBird(sky);
+        drawEffects();
+
+        // Collision white impact flash
+        if (flashAlpha > 0.01) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha.toFixed(3)})`;
+          ctx.fillRect(-40, -offsetY / scale - 40, worldW + 80, WORLD_H + (offsetY / scale) * 2 + 80);
+        }
+
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         GAME OVER MEDAL RENDERER & SCORECARD ANIMATION
+         ======================================================================== */
+      function getMedalInfo(sc) {
+        if (sc >= 60) return { tier: 'DIAMOND', c1: '#e0f2fe', c2: '#38bdf8', c3: '#6366f1', rim: '#ffffff', ribbon: '#3b82f6' };
+        if (sc >= 40) return { tier: 'PLATINUM', c1: '#ffffff', c2: '#cbd5e1', c3: '#64748b', rim: '#f8fafc', ribbon: '#6366f1' };
+        if (sc >= 30) return { tier: 'GOLD', c1: '#fef08a', c2: '#f59e0b', c3: '#b45309', rim: '#fef9c3', ribbon: '#ef4444' };
+        if (sc >= 20) return { tier: 'SILVER', c1: '#f8fafc', c2: '#94a3b8', c3: '#475569', rim: '#e2e8f0', ribbon: '#0ea5e9' };
+        if (sc >= 10) return { tier: 'BRONZE', c1: '#fed7aa', c2: '#d97706', c3: '#7c2d12', rim: '#ffedd5', ribbon: '#10b981' };
+        return null;
+      }
+
+      let medalAnimId = null;
+      function drawMedalCanvas(medal) {
+        const mc = document.getElementById('medal-canvas');
+        const mctx = mc.getContext('2d');
+        const W = mc.width, H = mc.height;
+        cancelAnimationFrame(medalAnimId);
+
+        const drawFrame = (ts) => {
+          mctx.clearRect(0, 0, W, H);
+          const cx = W / 2, cy = H / 2 + 8;
+
+          if (!medal) {
+            // Empty recessed socket
+            mctx.fillStyle = 'rgba(255,255,255,0.05)';
+            mctx.strokeStyle = 'rgba(255,255,255,0.14)';
+            mctx.lineWidth = 4;
+            mctx.setLineDash([8, 6]);
+            mctx.beginPath();
+            mctx.arc(cx, cy - 6, 54, 0, Math.PI * 2);
+            mctx.fill();
+            mctx.stroke();
+            mctx.setLineDash([]);
+            mctx.fillStyle = 'rgba(255,255,255,0.22)';
+            mctx.font = '800 18px sans-serif';
+            mctx.textAlign = 'center';
+            mctx.textBaseline = 'middle';
+            mctx.fillText('10+ PTS', cx, cy - 6);
+            return;
+          }
+
+          // Top ribbon
+          mctx.save();
+          mctx.fillStyle = medal.ribbon;
+          mctx.beginPath();
+          mctx.moveTo(cx - 26, 10);
+          mctx.lineTo(cx - 6, 10);
+          mctx.lineTo(cx, 56);
+          mctx.lineTo(cx - 18, 56);
+          mctx.closePath();
+          mctx.fill();
+
+          mctx.beginPath();
+          mctx.moveTo(cx + 26, 10);
+          mctx.lineTo(cx + 6, 10);
+          mctx.lineTo(cx, 56);
+          mctx.lineTo(cx + 18, 56);
+          mctx.closePath();
+          mctx.fill();
+          mctx.restore();
+
+          // Outer glow
+          const glow = mctx.createRadialGradient(cx, cy, 20, cx, cy, 74);
+          glow.addColorStop(0, medal.c2);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          mctx.globalAlpha = 0.35;
+          mctx.fillStyle = glow;
+          mctx.beginPath();
+          mctx.arc(cx, cy, 74, 0, Math.PI * 2);
+          mctx.fill();
+          mctx.globalAlpha = 1;
+
+          // Metallic disc
+          const grad = mctx.createLinearGradient(cx - 46, cy - 46, cx + 46, cy + 46);
+          grad.addColorStop(0, medal.c1);
+          grad.addColorStop(0.5, medal.c2);
+          grad.addColorStop(1, medal.c3);
+          mctx.fillStyle = grad;
+          mctx.beginPath();
+          mctx.arc(cx, cy, 52, 0, Math.PI * 2);
+          mctx.fill();
+
+          // Inner recessed ring
+          mctx.strokeStyle = medal.rim;
+          mctx.lineWidth = 4;
+          mctx.beginPath();
+          mctx.arc(cx, cy, 43, 0, Math.PI * 2);
+          mctx.stroke();
+
+          // Embossed Center Star
+          mctx.save();
+          mctx.translate(cx, cy);
+          mctx.fillStyle = medal.c1;
+          mctx.shadowColor = 'rgba(0,0,0,0.35)';
+          mctx.shadowBlur = 8;
+          mctx.beginPath();
+          let rot = -Math.PI / 2;
+          for (let i = 0; i < 5; i++) {
+            mctx.lineTo(Math.cos(rot) * 26, Math.sin(rot) * 26);
+            rot += Math.PI / 5;
+            mctx.lineTo(Math.cos(rot) * 11, Math.sin(rot) * 11);
+            rot += Math.PI / 5;
+          }
+          mctx.closePath();
+          mctx.fill();
+          mctx.restore();
+
+          // Animated diagonal shine sweep
+          const sweep = ((ts * 0.0009) % 1.8) - 0.4;
+          mctx.save();
+          mctx.beginPath();
+          mctx.arc(cx, cy, 50, 0, Math.PI * 2);
+          mctx.clip();
+          const sx = cx - 90 + sweep * 180;
+          const shine = mctx.createLinearGradient(sx - 24, cy - 60, sx + 24, cy + 60);
+          shine.addColorStop(0, 'rgba(255,255,255,0)');
+          shine.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+          shine.addColorStop(1, 'rgba(255,255,255,0)');
+          mctx.fillStyle = shine;
+          mctx.fillRect(cx - 60, cy - 60, 120, 120);
+          mctx.restore();
+
+          if (gameState === 'GAMEOVER') {
+            medalAnimId = requestAnimationFrame(drawFrame);
+          }
+        };
+        medalAnimId = requestAnimationFrame(drawFrame);
+      }
+
+      function populateGameOverCard(isNewBest) {
+        const bestVal = saveData.best[currentModeKey] || 0;
+        const goScoreEl = document.getElementById('go-score');
+        const goBestEl = document.getElementById('go-best');
+        const ribbonEl = document.getElementById('new-record-ribbon');
+        const medal = getMedalInfo(score);
+
+        document.getElementById('go-mode-tag').textContent = MODES[currentModeKey].name;
+        document.getElementById('stat-perfects').textContent = String(perfectCount);
+        document.getElementById('stat-streak').textContent = String(bestRunStreak);
+        document.getElementById('stat-time').textContent = `${Math.floor(runTime)}s`;
+        document.getElementById('medal-label').textContent = medal ? `${medal.tier} MEDAL` : 'NO MEDAL';
+        ribbonEl.classList.toggle('show', isNewBest);
+        goBestEl.textContent = String(bestVal);
+
+        drawMedalCanvas(medal);
+
+        // Smooth animated rolling score count-up
+        const duration = Math.min(750, 180 + score * 22);
+        const start = performance.now();
+        const tickCount = (now) => {
+          const t = clamp((now - start) / duration, 0, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          goScoreEl.textContent = String(Math.round(score * eased));
+          if (t < 1) requestAnimationFrame(tickCount);
+        };
+        requestAnimationFrame(tickCount);
+      }
+
+      /* ========================================================================
+         UI WIRING (MODES, SKINS, AUDIO, INPUTS)
+         ======================================================================== */
+      function updateHudMeta() {
+        const bestVal = saveData.best[currentModeKey] || 0;
+        document.getElementById('hud-mode-text').textContent = MODES[currentModeKey].name;
+        document.getElementById('hud-best').textContent = String(bestVal);
+        document.getElementById('mode-best-label').textContent = `BEST: ${bestVal}`;
+      }
+
+      function buildSkinSelector() {
+        const row = document.getElementById('skin-row');
+        const overall = highestOverallScore();
+        row.innerHTML = '';
+
+        SKINS.forEach((skin, idx) => {
+          const unlocked = overall >= skin.unlockAt;
+          const btn = document.createElement('button');
+          btn.className = `skin-btn${idx === currentSkinIdx ? ' active' : ''}${!unlocked ? ' locked' : ''}`;
+          btn.title = unlocked ? skin.name : `${skin.name} — Unlock at ${skin.unlockAt} points`;
+          btn.innerHTML = `
+            <span class="skin-swatch" style="background:${skin.swatch}"></span>
+            ${!unlocked ? `<span class="skin-lock">🔒${skin.unlockAt}</span>` : ''}
+          `;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!unlocked) {
+              audio.playUI(false);
+              showToast(`SCORE ${skin.unlockAt} TO UNLOCK ${skin.name}`);
+              return;
+            }
+            currentSkinIdx = idx;
+            saveData.skin = skin.id;
+            persistSave();
+            audio.playUI(true);
+            bird.scaleX = 1.24;
+            bird.scaleY = 0.8;
+            spawnFlapParticles();
+            buildSkinSelector();
+          });
+          row.appendChild(btn);
+        });
+        document.getElementById('skin-name-label').textContent = SKINS[currentSkinIdx].name;
+      }
+
+      // Mode selector buttons
+      document.querySelectorAll('#mode-grid .mode-btn').forEach((btn) => {
+        if (btn.dataset.mode === currentModeKey) {
+          document.querySelectorAll('#mode-grid .mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentModeKey = btn.dataset.mode;
+          saveData.mode = currentModeKey;
+          persistSave();
+          document.querySelectorAll('#mode-grid .mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          audio.playUI(true);
+          updateHudMeta();
+        });
+      });
+
+      // Audio toggle buttons
+      const btnSfx = document.getElementById('btn-sfx');
+      const btnMusic = document.getElementById('btn-music');
+      function syncAudioButtons() {
+        btnSfx.classList.toggle('muted', !audio.sfxEnabled);
+        btnMusic.classList.toggle('muted', !audio.musicEnabled);
+      }
+      syncAudioButtons();
+
+      btnSfx.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        audio.setSfx(!audio.sfxEnabled);
+        saveData.sfx = audio.sfxEnabled;
+        persistSave();
+        syncAudioButtons();
+        if (audio.sfxEnabled) audio.playUI(true);
+      });
+
+      btnMusic.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        audio.setMusic(!audio.musicEnabled);
+        saveData.music = audio.musicEnabled;
+        persistSave();
+        syncAudioButtons();
+        audio.playUI(audio.musicEnabled);
+      });
+
+      elBtnPause.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePause();
+      });
+
+      document.getElementById('btn-play').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playUI(true);
+        startReady();
+      });
+
+      document.getElementById('btn-retry').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playUI(true);
+        startReady();
+      });
+
+      document.getElementById('btn-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToMenu();
+      });
+
+      document.getElementById('btn-resume').addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePause();
+      });
+
+      document.getElementById('btn-pause-restart').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playUI(true);
+        startReady();
+      });
+
+      document.getElementById('btn-pause-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToMenu();
+      });
+
+      // Canvas Pointer Input (zero-latency flap!)
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (gameState === 'READY' || gameState === 'PLAYING') {
+          e.preventDefault();
+          triggerFlap();
+        }
+      });
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const code = e.code;
+
+        if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+          e.preventDefault();
+          if (gameState === 'MENU') {
+            audio.playUI(true);
+            startReady();
+          } else if (gameState === 'READY' || gameState === 'PLAYING') {
+            triggerFlap();
+          } else if (gameState === 'GAMEOVER' && gameOverGuardTimer <= 0) {
+            audio.playUI(true);
+            startReady();
+          }
+        } else if (code === 'KeyP' || code === 'Escape') {
+          if (gameState === 'PLAYING' || gameState === 'READY' || gameState === 'PAUSED') {
+            e.preventDefault();
+            togglePause();
+          }
+        } else if (code === 'KeyM' && (gameState === 'GAMEOVER' || gameState === 'PAUSED')) {
+          goToMenu();
+        } else if (code === 'Enter' && gameState === 'GAMEOVER' && gameOverGuardTimer <= 0) {
+          audio.playUI(true);
+          startReady();
+        }
+      });
+
+      // Auto-pause if player switches tabs
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && gameState === 'PLAYING') {
+          togglePause();
+        }
+      });
+
+      /* ========================================================================
+         MAIN ANIMATION LOOP
+         ======================================================================== */
+      buildSkinSelector();
+      updateHudMeta();
+
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        update(dt);
+        render();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

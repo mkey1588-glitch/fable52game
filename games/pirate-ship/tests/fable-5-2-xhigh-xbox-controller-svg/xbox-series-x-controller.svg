@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Xbox Series X Wireless Controller</title>
+  <desc id="desc">Front view of a Carbon Black Xbox Series X wireless controller with offset thumbsticks, hybrid D-pad, A, B, X and Y buttons, View, Menu and Share buttons, bumpers, triggers and the illuminated Xbox button.</desc>
+
+  <defs>
+    <!-- ================= Geometry ================= -->
+    <path id="bodyShape" d="M800 236C690 236 585 240 510 252C440 263 385 290 350 335C318 377 300 440 285 510C268 590 250 660 247 740C243 832 266 918 318 964C362 1003 432 1010 474 972C514 936 520 864 562 814C598 771 665 758 800 758C935 758 1002 771 1038 814C1080 864 1086 936 1126 972C1168 1010 1238 1003 1282 964C1334 918 1357 832 1353 740C1350 660 1332 590 1315 510C1300 440 1282 377 1250 335C1215 290 1160 263 1090 252C1015 240 910 236 800 236Z"/>
+    <path id="seam" d="M312 400C338 348 400 314 480 300C550 288 620 286 664 298C712 311 734 404 800 404C866 404 888 311 936 298C980 286 1050 288 1120 300C1200 314 1262 348 1288 400"/>
+    <path id="triggerShape" d="M376 350C372 300 392 258 432 246C476 234 540 236 588 240C606 242 614 262 614 300L614 350Z"/>
+    <clipPath id="bodyClip"><use xlink:href="#bodyShape"/></clipPath>
+    <clipPath id="triggerClip"><use xlink:href="#triggerShape"/></clipPath>
+    <clipPath id="dpadClip"><circle r="84"/></clipPath>
+
+    <!-- ================= Filters ================= -->
+    <filter id="g1" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="g2" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="g5" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="g6" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="g10" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="g12" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="g20" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="g30" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="g36" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="36"/></filter>
+    <filter id="g60" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1200"><feGaussianBlur stdDeviation="60"/></filter>
+    <filter id="l1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="l3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="l4" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="l7" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="letterGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0.5 0.5 0 -0.6"/>
+    </filter>
+
+    <!-- ================= Paints ================= -->
+    <radialGradient id="bg" cx="800" cy="540" r="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#eef0f3"/>
+      <stop offset="1" stop-color="#b7bdc5"/>
+    </radialGradient>
+
+    <linearGradient id="bodyFill" x1="0" y1="236" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b3d41"/>
+      <stop offset="0.3" stop-color="#2b2d30"/>
+      <stop offset="0.7" stop-color="#202123"/>
+      <stop offset="1" stop-color="#151617"/>
+    </linearGradient>
+    <linearGradient id="topFill" x1="0" y1="236" x2="0" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55585e"/>
+      <stop offset="0.18" stop-color="#383a3e"/>
+      <stop offset="0.6" stop-color="#27292c"/>
+      <stop offset="1" stop-color="#232427"/>
+    </linearGradient>
+    <linearGradient id="trigFill" x1="0" y1="236" x2="0" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d4044"/>
+      <stop offset="0.3" stop-color="#1c1d1f"/>
+      <stop offset="1" stop-color="#060607"/>
+    </linearGradient>
+    <linearGradient id="trigRim" x1="0" y1="236" x2="0" y2="304" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="236" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2b2d30"/>
+      <stop offset="0.35" stop-color="#0a0a0b"/>
+      <stop offset="1" stop-color="#030303"/>
+    </linearGradient>
+    <linearGradient id="keyLight" x1="247" y1="0" x2="1353" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="ao" x1="0" y1="236" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#000" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="236" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset="0.3" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="gripFade" x1="0" y1="520" x2="0" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- recessed bezel: dark lip on top, lit lip at the bottom -->
+    <linearGradient id="wellRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050506"/>
+      <stop offset="0.5" stop-color="#1d1e20"/>
+      <stop offset="1" stop-color="#5d6066"/>
+    </linearGradient>
+
+    <!-- thumbstick -->
+    <radialGradient id="stickBase" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#303235"/>
+      <stop offset="0.7" stop-color="#18191b"/>
+      <stop offset="1" stop-color="#070708"/>
+    </radialGradient>
+    <linearGradient id="capRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#53565c"/>
+      <stop offset="0.45" stop-color="#2b2d30"/>
+      <stop offset="1" stop-color="#0f1011"/>
+    </linearGradient>
+    <linearGradient id="capEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="capDish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e0f10"/>
+      <stop offset="0.55" stop-color="#222427"/>
+      <stop offset="1" stop-color="#3f4246"/>
+    </linearGradient>
+    <linearGradient id="dishLip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".5"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".26"/>
+    </linearGradient>
+    <radialGradient id="dishCore" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- glossy black buttons -->
+    <radialGradient id="btnGloss" cx="0.5" cy="0.5" r="0.5" fx="0.36" fy="0.28">
+      <stop offset="0" stop-color="#565960"/>
+      <stop offset="0.3" stop-color="#27292c"/>
+      <stop offset="0.78" stop-color="#0c0d0e"/>
+      <stop offset="1" stop-color="#232427"/>
+    </radialGradient>
+
+    <!-- D-pad facets (local coordinates, origin at D-pad centre) -->
+    <linearGradient id="dUp" x1="0" y1="-84" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#35373b"/><stop offset="1" stop-color="#0d0e0f"/></linearGradient>
+    <linearGradient id="dDown" x1="0" y1="84" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4f5258"/><stop offset="1" stop-color="#1e1f22"/></linearGradient>
+    <linearGradient id="dLeft" x1="-84" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#383a3e"/><stop offset="1" stop-color="#111213"/></linearGradient>
+    <linearGradient id="dRight" x1="84" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#46494e"/><stop offset="1" stop-color="#191a1c"/></linearGradient>
+    <linearGradient id="wNW" x1="-59" y1="-59" x2="-25" y2="-25" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#222326"/><stop offset="1" stop-color="#09090a"/></linearGradient>
+    <linearGradient id="wNE" x1="59" y1="-59" x2="25" y2="-25" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2d30"/><stop offset="1" stop-color="#0f1011"/></linearGradient>
+    <linearGradient id="wSW" x1="-59" y1="59" x2="-25" y2="25" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2e3033"/><stop offset="1" stop-color="#111213"/></linearGradient>
+    <linearGradient id="wSE" x1="59" y1="59" x2="25" y2="25" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#404347"/><stop offset="1" stop-color="#18191b"/></linearGradient>
+    <linearGradient id="dLip" x1="-59" y1="-59" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity=".45"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="dEdge" x1="-59" y1="-59" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="dCore" cx="0" cy="0" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dSheen" cx="34" cy="38" r="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- grip micro-texture -->
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2.8" cy="2.9" r="1.3" fill="#000" fill-opacity=".55"/>
+      <circle cx="2.25" cy="2.25" r="1.2" fill="#fff" fill-opacity=".17"/>
+      <circle cx="7.3" cy="7.4" r="1.3" fill="#000" fill-opacity=".55"/>
+      <circle cx="6.75" cy="6.75" r="1.2" fill="#fff" fill-opacity=".17"/>
+    </pattern>
+    <mask id="gripMask" maskUnits="userSpaceOnUse" x="200" y="460" width="1200" height="600">
+      <g filter="url(#g12)" fill="none" stroke="#fff" stroke-width="90" stroke-linecap="round">
+        <path d="M285 510C268 590 250 660 247 740C243 832 266 918 318 964C362 1003 432 1010 474 972C494 954 505.5 927 517.25 898.25"/>
+        <path d="M1315 510C1332 590 1350 660 1353 740C1357 832 1334 918 1282 964C1238 1003 1168 1010 1126 972C1106 954 1094.5 927 1082.75 898.25"/>
+      </g>
+      <rect x="200" y="460" width="1200" height="320" fill="url(#gripFade)"/>
+    </mask>
+
+    <!-- ================= Reusable parts ================= -->
+    <g id="stick">
+      <circle r="91" fill="url(#wellRim)"/>
+      <circle r="87.5" fill="#040405"/>
+      <circle r="83" fill="url(#stickBase)"/>
+      <path d="M-58-46A74 74 0 0 1 58-46" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="9" stroke-linecap="round" filter="url(#l4)"/>
+      <ellipse cx="0" cy="11" rx="69" ry="68" fill="#000" opacity=".8" filter="url(#l7)"/>
+      <circle r="65" fill="url(#capRim)"/>
+      <circle r="59.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="8" stroke-dasharray="1.75 2.144"/>
+      <circle r="59.5" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="8" stroke-dasharray=".9 2.994" stroke-dashoffset="-2.35"/>
+      <circle r="64.2" fill="none" stroke="url(#capEdge)" stroke-width="1.6"/>
+      <circle r="54" fill="url(#capDish)"/>
+      <circle r="54.6" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.6"/>
+      <circle r="52.8" fill="none" stroke="url(#dishLip)" stroke-width="1.6"/>
+      <circle r="44" fill="url(#dishCore)"/>
+      <path d="M-33 30A44.6 44.6 0 0 0 33 30" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="7" stroke-linecap="round" filter="url(#l4)"/>
+    </g>
+
+    <g id="dpad">
+      <circle r="91" fill="url(#wellRim)"/>
+      <circle r="87.5" fill="#040405"/>
+      <circle r="84" fill="#17181a"/>
+      <g clip-path="url(#dpadClip)">
+        <!-- diagonal facets -->
+        <path d="M-25-25V-85H-85V-25Z" fill="url(#wNW)"/>
+        <path d="M25-25H85V-85H25Z" fill="url(#wNE)"/>
+        <path d="M25 25V85H85V25Z" fill="url(#wSE)"/>
+        <path d="M-25 25H-85V85H-25Z" fill="url(#wSW)"/>
+        <!-- cross arms -->
+        <path d="M-25-85H25V-25L0 0L-25-25Z" fill="url(#dUp)"/>
+        <path d="M85-25V25H25L0 0L25-25Z" fill="url(#dRight)"/>
+        <path d="M25 85H-25V25L0 0L25 25Z" fill="url(#dDown)"/>
+        <path d="M-85 25V-25H-25L0 0L-25 25Z" fill="url(#dLeft)"/>
+        <!-- creases and bevels -->
+        <path d="M-25-25L25 25M25-25L-25 25" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M25-85V-25M25 25H85M25 25V85M-85 25H-25" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.5"/>
+        <path d="M-25-85V-25H-85M25-25H85M-25 25V85" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.1" stroke-linejoin="round"/>
+        <circle r="36" fill="url(#dCore)"/>
+        <circle r="84" fill="url(#dSheen)"/>
+        <circle r="81.5" fill="none" stroke="url(#dLip)" stroke-width="5"/>
+      </g>
+      <circle r="83.4" fill="none" stroke="url(#dEdge)" stroke-width="1.2"/>
+    </g>
+
+    <g id="faceBtn">
+      <circle r="42.5" fill="url(#wellRim)"/>
+      <circle r="40.3" fill="#040405"/>
+      <circle r="38" fill="url(#btnGloss)"/>
+      <ellipse cx="-9" cy="-17" rx="16" ry="8" transform="rotate(-24 -9 -17)" fill="#fff" opacity=".1" filter="url(#l3)"/>
+      <path d="M-27-13A30 30 0 0 1 4-29.5" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3.6" stroke-linecap="round" filter="url(#l1)"/>
+      <path d="M-26 22A34 34 0 0 0 26 22" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <g id="smallBtn">
+      <circle r="25.5" fill="url(#wellRim)"/>
+      <circle r="23.5" fill="#040405"/>
+      <circle r="21.5" fill="url(#btnGloss)"/>
+      <path d="M-15.5-7A17 17 0 0 1 2-16.9" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round" filter="url(#l1)"/>
+    </g>
+  </defs>
+
+  <!-- ================= Backdrop ================= -->
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+
+  <!-- cast shadows -->
+  <g filter="url(#g36)" opacity=".38"><use xlink:href="#bodyShape" transform="translate(0 46)" fill="#1a2028"/></g>
+  <g filter="url(#g10)" opacity=".45"><use xlink:href="#bodyShape" transform="translate(0 12)" fill="#000"/></g>
+
+  <!-- ================= Triggers (behind the body) ================= -->
+  <g id="trigger">
+    <use xlink:href="#triggerShape" fill="url(#trigFill)"/>
+    <g clip-path="url(#triggerClip)">
+      <path d="M382 302C386 270 404 256 434 250C478 240 540 240 592 244" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="4" filter="url(#g2)"/>
+      <use xlink:href="#triggerShape" fill="none" stroke="url(#trigRim)" stroke-width="3.2" filter="url(#g1)"/>
+    </g>
+  </g>
+  <use xlink:href="#trigger" transform="translate(1600 0) scale(-1 1)"/>
+
+  <!-- ================= Body ================= -->
+  <use xlink:href="#bodyShape" fill="url(#bodyFill)"/>
+  <g clip-path="url(#bodyClip)">
+    <!-- top housing: bumpers + Xbox button plate -->
+    <path d="M312 400C338 348 400 314 480 300C550 288 620 286 664 298C712 311 734 404 800 404C866 404 888 311 936 298C980 286 1050 288 1120 300C1200 314 1262 348 1288 400L1400 400L1400 200L200 200L200 400Z" fill="url(#topFill)"/>
+    <use xlink:href="#seam" transform="translate(0 6)" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="10" filter="url(#g5)"/>
+    <!-- bumper sheen -->
+    <path d="M352 346C386 304 440 277 512 266C590 254 690 250 800 250C910 250 1010 254 1088 266C1160 277 1214 304 1248 346" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12" stroke-linecap="round" filter="url(#g5)"/>
+
+    <!-- lighting -->
+    <rect x="200" y="200" width="1200" height="850" fill="url(#keyLight)"/>
+    <ellipse cx="800" cy="480" rx="460" ry="110" fill="#fff" opacity=".05" filter="url(#g60)"/>
+    <ellipse cx="342" cy="730" rx="38" ry="190" transform="rotate(-6 342 730)" fill="#fff" opacity=".11" filter="url(#g30)"/>
+    <ellipse cx="1258" cy="730" rx="38" ry="190" transform="rotate(6 1258 730)" fill="#fff" opacity=".08" filter="url(#g30)"/>
+
+    <!-- textured grips + matte grain -->
+    <rect x="200" y="460" width="1200" height="600" fill="url(#dots)" mask="url(#gripMask)"/>
+    <rect x="230" y="220" width="1140" height="800" filter="url(#grain)" opacity=".2"/>
+
+    <!-- form shading -->
+    <use xlink:href="#bodyShape" fill="none" stroke="url(#ao)" stroke-width="84" filter="url(#g20)"/>
+    <use xlink:href="#bodyShape" fill="none" stroke="url(#rim)" stroke-width="22" opacity=".5" filter="url(#g6)"/>
+    <use xlink:href="#bodyShape" fill="none" stroke="url(#rim)" stroke-width="5" filter="url(#g1)"/>
+
+    <!-- seams -->
+    <use xlink:href="#seam" fill="none" stroke="#060607" stroke-width="2.4"/>
+    <use xlink:href="#seam" transform="translate(0 2)" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.2"/>
+    <path d="M656 230C652 256 654 280 663 297M944 230C948 256 946 280 937 297" fill="none" stroke="#060607" stroke-width="2.2"/>
+    <path d="M658.2 230C654.2 256 656.2 280 665 296M946.2 230C950.2 256 948.2 280 939.4 295" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.1"/>
+  </g>
+  <use xlink:href="#bodyShape" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+
+  <!-- ================= Controls ================= -->
+  <use xlink:href="#stick" transform="translate(500 456)"/>
+  <use xlink:href="#stick" transform="translate(945 632)"/>
+  <use xlink:href="#dpad" transform="translate(655 632)"/>
+
+  <!-- A B X Y -->
+  <use xlink:href="#faceBtn" transform="translate(1100 386)"/>
+  <use xlink:href="#faceBtn" transform="translate(1100 526)"/>
+  <use xlink:href="#faceBtn" transform="translate(1030 456)"/>
+  <use xlink:href="#faceBtn" transform="translate(1170 456)"/>
+  <g fill="none" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#letterGlow)">
+    <path transform="translate(1100 386)" d="M-12.5-15L0 1.5L12.5-15M0 1.5V15.5" stroke="#f9c22e"/>
+    <path transform="translate(1100 526)" d="M-13 15.5L0-15.5L13 15.5M-8.2 5.4H8.2" stroke="#7fd048"/>
+    <path transform="translate(1030 456)" d="M-12-15.5L12 15.5M12-15.5L-12 15.5" stroke="#3c9df2"/>
+    <path transform="translate(1169.25 456)" d="M-9.5-15.5V15.5H3A8 8 0 0 0 3-.5H-9.5M3-.5A7.5 7.5 0 0 0 3-15.5H-9.5" stroke="#f2493d"/>
+  </g>
+
+  <!-- View / Menu / Share -->
+  <g transform="translate(716 456)">
+    <use xlink:href="#smallBtn"/>
+    <g fill="none" stroke="#d5d8dc" stroke-width="1.9" stroke-linejoin="round">
+      <rect x="-9.5" y="-8" width="12.5" height="10" rx="1.2"/>
+      <rect x="-3" y="-2" width="12.5" height="10" rx="1.2" fill="#17181a"/>
+    </g>
+  </g>
+  <g transform="translate(884 456)">
+    <use xlink:href="#smallBtn"/>
+    <path d="M-8.5-6H8.5M-8.5 0H8.5M-8.5 6H8.5" fill="none" stroke="#d5d8dc" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(800 512)">
+    <rect x="-24" y="-17" width="48" height="34" rx="17" fill="url(#wellRim)"/>
+    <rect x="-22.2" y="-15.2" width="44.4" height="30.4" rx="15.2" fill="#040405"/>
+    <rect x="-20.4" y="-13.4" width="40.8" height="26.8" rx="13.4" fill="url(#btnGloss)"/>
+    <path d="M-6.5 1V6.2H6.5V1M0 2.4V-6.8M-3.7-3.3L0-7L3.7-3.3" fill="none" stroke="#d5d8dc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Xbox button -->
+  <g transform="translate(800 330)">
+    <circle r="51" fill="url(#wellRim)"/>
+    <circle r="48.5" fill="#030304"/>
+    <circle r="46" fill="url(#btnGloss)"/>
+    <g filter="url(#glow)">
+      <path transform="scale(2.7) translate(-12 -12)" fill="#fff" d="M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.605 3.579-9.951 6.08-12.91-2.82-2.813-4.216-3.245-4.806-3.245-.131 0-.223.021-.281.046v-.002zM12 3.551S9.055 1.828 6.755 1.746c-.903-.033-1.454.295-1.521.339C7.379.646 9.659 0 11.984 0H12c2.334 0 4.605.646 6.766 2.085-.068-.046-.615-.372-1.52-.339C14.946 1.828 12 3.545 12 3.545v.006z"/>
+    </g>
+    <path d="M-37.2-17.3A41 41 0 0 1 2-40.95" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="2.6" stroke-linecap="round" filter="url(#l1)"/>
+    <path d="M-30 28A41 41 0 0 0 30 28" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

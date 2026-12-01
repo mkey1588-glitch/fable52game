@@ -1,0 +1,26 @@
+onmessage = async (event) => {
+  const request = event.data || {};
+  if (!self.navigator || !self.navigator.gpu) { postMessage({ api: false }); return; }
+  let answer = { api: true, adapter: false };
+  try {
+    const adapter = await self.navigator.gpu.requestAdapter(request.options);
+    if (adapter) {
+      const info = adapter.info || {};
+      answer = { api: true, adapter: true, info: { vendor: info.vendor || '', architecture: info.architecture || '', description: info.description || '', device: info.device || '' }, device: null };
+      if (typeof info.isFallbackAdapter === 'boolean') answer.info.isFallbackAdapter = info.isFallbackAdapter;
+      if (typeof adapter.isFallbackAdapter === 'boolean') answer.isFallbackAdapter = adapter.isFallbackAdapter;
+      if (request.mintDevice) {
+        try {
+          const device = await adapter.requestDevice({ label: 'spawn-gpu-pre-check' });
+          answer.device = !!device;
+          if (device) device.destroy();
+        } catch (error) {
+          answer.device = false;
+        }
+      }
+    }
+  } catch (error) {
+    answer = { api: true, adapter: false };
+  }
+  postMessage(answer);
+};

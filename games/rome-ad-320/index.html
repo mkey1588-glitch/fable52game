@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Rome, AD 320</title>
+<link rel="stylesheet" href="./src/ui/ui.css">
+<link rel="stylesheet" href="./build-info.css?v=2">
+<script src="./build-info.js" defer></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="scene" aria-label="Rome in AD 320, a freely explorable city"></canvas>
+<div id="ui"></div>
+<div id="loading">
+  <div class="load-inner">
+    <div class="load-title">ROMA</div>
+    <div class="load-sub">anno Domini CCCXX</div>
+    <div class="load-track"><div id="loadbar"></div></div>
+    <div id="loadmsg">Preparing</div>
+  </div>
+</div>
+<button type="button" class="chip build-info-button" id="build-info-button" title="Model and prompt" aria-haspopup="dialog" aria-controls="build-info" hidden>Prompt</button>
+<dialog id="build-info" aria-labelledby="build-model">
+  <header class="build-header">
+    <div>
+      <h2 id="build-model">Claude Fable 5.2 <span>(Max)</span></h2>
+      <p title="Includes the main session, follow-ups and subagents.">Estimated build cost <strong>$2,618.48</strong></p>
+    </div>
+    <form method="dialog">
+      <button type="submit" class="build-close" aria-label="Close build info" autofocus>×</button>
+    </form>
+  </header>
+  <div class="build-prompt-bar">
+    <h3 id="build-prompt-title">Prompt</h3>
+    <button type="button" class="mini" id="copy-prompt">Copy prompt</button>
+  </div>
+  <div id="copy-status" role="status"></div>
+  <article id="build-spec" aria-labelledby="build-prompt-title" tabindex="0">
+    <h3>Rome in AD 320</h3>
+    <p><em>Build specification for a freely explorable Roman city</em></p>
+    <p>Build a real-time 3D world that lets someone spend a day in Rome in AD 320. Open above the city. A visitor should be able to recognise the bend of the Tiber, pick out the Colosseum among the roofs, then descend into a side street simply because a sound or a patch of light caught their attention. Give that unmarked street as much thought as the view on arrival. Aim for the visual fidelity, movement and responsiveness of a high-end historical game.</p>
+    <h4>The shape of Rome</h4>
+    <p>Build the terrain, water and routes first. The Via Sacra leads from the Colosseum valley towards the Forum. The imperial palace rises on the Palatine, with the Circus Maximus below. Give the Pantheon a neighbourhood, the Subura a dense fabric of housing and shops, and the river quays enough space for boats to unload and goods to move inland. Build one continuous, human-scale city out to its walls and gates. Every roof the visitor flies over should belong to a street they can descend into. Halfway down, the warehouse courts by the river should be distinguishable from the close-set upper storeys of a residential district even with the labels off.</p>
+    <p>Work out how people actually get between these places. At the palace, follow a delivery from the surrounding lanes to a working entrance. A cart needs a manageable gradient and room to turn. A porter can take the steps. Build the retaining wall that holds up the terrace and meet the road, landing and threshold at the right heights. Apply the same care where a bridge reaches a bank or a shop opens onto a newly paved street.</p>
+    <h4>What survives a closer look</h4>
+    <p>At twenty metres, an arch should have enough depth to see the stair inside it. At two metres, you can read how its stones meet and where a mason repaired the plaster. At twenty centimetres, the bronze door fitting is smooth where hands catch it. Put detail where its cause is visible. Let foot traffic polish the crowns of paving stones while the recessed joints hold grit. Give Rome fresh paint, patched roofs and buildings of different ages. Keep walls and roofs intact when the visitor moves indoors. Under a portico, bounced light from the paving should be enough to tell chalky lime from polished marble and to see the weight of a linen awning in the sag between its ties.</p>
+    <p>Use excavated plans, topography and surviving fabric to establish scale and chronology. Reconstruct buildings as occupied places in AD 320. In a short source note, distinguish what the evidence establishes from choices about colour, furnishings and daily activity. For the palace, start with <a href="https://colosseo.it/en/area/the-palatine/" target="_blank" rel="noopener noreferrer">the archaeological park’s account of the Palatine</a>.</p>
+    <h4>People and public life</h4>
+    <p>Give the city a working day. The waterfront is busy when a cargo comes in. A crowd gathers around a speaker in the Forum while people at the edge keep crossing the square. A shaded residential lane can be quiet enough to hear someone upstairs. Vary the ages, clothing, pace and purpose of the people a visitor meets. Companions walking abreast fall into single file to pass a laden mule, then find each other again. At street level, feet plant on the actual slope, a person shifts their weight before lifting, and two people carrying a load adjust to one another.</p>
+    <h5>An ordinary exchange</h5>
+    <p>In the Subura, a seller passes a scored loaf into a basket hanging from a balcony. The rope takes its weight. Upstairs, someone braces against the sill, lifts the basket over the edge and puts the loaf on a shelf. A visitor can follow the same loaf all the way up or watch the transaction from across the street. Give other districts their own exchanges with this degree of follow-through. Choose the trades, households and small incidents that best express each place.</p>
+    <h5>An afternoon in the arena</h5>
+    <p>Stage a gladiatorial bout in the Colosseum. At the edge of the sand, a fighter gives ground and his heel digs in. From high in the seats, the visitor sees the front rows rise as his opponent closes. Give the opponents distinct equipment and tactics grounded in the period. Let the visitor read a feint, see a shield take the weight of a strike, and recognise the moment one fighter yields. When the referee steps between the fighters, the shield dropped in the exchange is still on the sand. Give other gatherings their own rhythm, such as a close chariot finish at the Circus or a crew bringing a suspended marble block down onto timber at the port.</p>
+    <h5>Rome from noon to night</h5>
+    <p>Use one moving sun across the city. Low evening light should catch roof edges and reach deep along some streets while others are already in shade. After dusk, a watchman carries a pool of lamplight past occupied doorways. Out on the Tiber there is still enough sky reflected in the water for a passing hull to break it. In the Pantheon, a change of hour moves the light from the oculus across the interior. A passing shower can send people towards shelter while water finds the drains. With sound enabled, let a visitor locate a boat by its oars and hear the crowd recede on entering a vaulted passage. <a href="https://www.turismoroma.it/en/places/pantheon" target="_blank" rel="noopener noreferrer">Pantheon architecture and drainage</a></p>
+    <h4>Exploring the city</h4>
+    <p>The visitor is a free observer from the first frame. From the overview, they can orbit the city, fly quickly to a district, slow down near a doorstep and look closely at what is there. At every named view, a drag turns the camera freely through as many full revolutions as the visitor wants. They can also look up and down, pan, climb, descend or fly away in any direction. Keep motion smooth from rooftop height to arm’s reach. Give desktop users drag, wheel and flight keys, and touch users gestures and a discreet movement pad.</p>
+    <h5>Choosing where and when to visit</h5>
+    <p>Keep the world visible. A small Places menu and optional map labels lead to sights and events. Offer a few well-chosen views where another angle reveals something genuinely different. Selecting a place takes the visitor there in a short flight across the actual city. Let them see the roofs and streets between departure and arrival. Route the camera clear of buildings and through real openings. A drag or movement key takes over at the exact position on screen. Choosing another place halfway redirects the flight from there.</p>
+    <p>Offer immediate arrival, respect reduced-motion preferences and provide a simple return to the overview. Ordinary life continues during travel. Hold the opening beat of a staged event until the first-time visitor arrives. The action carries on through a change of seats. On returning, the visitor can still see the consequences of what they witnessed. Give the visitor an explicit way to replay the event. Put the clock in the same compact interface. Let the visitor choose an hour, pause there, or watch a full 24-hour cycle in 30 seconds.</p>
+    <h5>Delivery and acceptance</h5>
+    <p>Deliver a complete local browser build with an HTML entry point, bundled assets and simple launch instructions. The choice of engine and rendering techniques is open. Bring approaching districts into memory during flight. Use distance to decide which details to draw or animate. Preserve the skyline and the continuity of the street as detail levels change. Aim for fluid motion on a modern laptop and responsive touch controls. Revisit the busiest scenes repeatedly and check that frame times and memory use settle.</p>
+    <p>Judge the finished build in motion. Start above Rome with labels hidden. Find the palace by its position above the Circus, then follow a lane all the way to its steps. Set off for the Pantheon, interrupt the flight over an ordinary block and turn twice in place. Spend a minute there. Find a person whose action you can explain, an object they have changed, and a nearby surface whose wear makes sense. Return after dusk and see what the hour has changed. Run the same visit on touch. The places the builder never chose to frame are part of the acceptance test.</p>
+  </article>
+  <textarea id="prompt-source" readonly hidden aria-label="Prompt text to copy"># Rome in AD 320
+
+*Build specification for a freely explorable Roman city*
+
+Build a real-time 3D world that lets someone spend a day in Rome in AD 320. Open above the city. A visitor should be able to recognise the bend of the Tiber, pick out the Colosseum among the roofs, then descend into a side street simply because a sound or a patch of light caught their attention. Give that unmarked street as much thought as the view on arrival. Aim for the visual fidelity, movement and responsiveness of a high-end historical game.
+
+## The shape of Rome
+
+Build the terrain, water and routes first. The Via Sacra leads from the Colosseum valley towards the Forum. The imperial palace rises on the Palatine, with the Circus Maximus below. Give the Pantheon a neighbourhood, the Subura a dense fabric of housing and shops, and the river quays enough space for boats to unload and goods to move inland. Build one continuous, human-scale city out to its walls and gates. Every roof the visitor flies over should belong to a street they can descend into. Halfway down, the warehouse courts by the river should be distinguishable from the close-set upper storeys of a residential district even with the labels off.
+
+Work out how people actually get between these places. At the palace, follow a delivery from the surrounding lanes to a working entrance. A cart needs a manageable gradient and room to turn. A porter can take the steps. Build the retaining wall that holds up the terrace and meet the road, landing and threshold at the right heights. Apply the same care where a bridge reaches a bank or a shop opens onto a newly paved street.
+
+## What survives a closer look
+
+At twenty metres, an arch should have enough depth to see the stair inside it. At two metres, you can read how its stones meet and where a mason repaired the plaster. At twenty centimetres, the bronze door fitting is smooth where hands catch it. Put detail where its cause is visible. Let foot traffic polish the crowns of paving stones while the recessed joints hold grit. Give Rome fresh paint, patched roofs and buildings of different ages. Keep walls and roofs intact when the visitor moves indoors. Under a portico, bounced light from the paving should be enough to tell chalky lime from polished marble and to see the weight of a linen awning in the sag between its ties.
+
+Use excavated plans, topography and surviving fabric to establish scale and chronology. Reconstruct buildings as occupied places in AD 320. In a short source note, distinguish what the evidence establishes from choices about colour, furnishings and daily activity. For the palace, start with [the archaeological park’s account of the Palatine](https://colosseo.it/en/area/the-palatine/).
+
+## People and public life
+
+Give the city a working day. The waterfront is busy when a cargo comes in. A crowd gathers around a speaker in the Forum while people at the edge keep crossing the square. A shaded residential lane can be quiet enough to hear someone upstairs. Vary the ages, clothing, pace and purpose of the people a visitor meets. Companions walking abreast fall into single file to pass a laden mule, then find each other again. At street level, feet plant on the actual slope, a person shifts their weight before lifting, and two people carrying a load adjust to one another.
+
+### An ordinary exchange
+
+In the Subura, a seller passes a scored loaf into a basket hanging from a balcony. The rope takes its weight. Upstairs, someone braces against the sill, lifts the basket over the edge and puts the loaf on a shelf. A visitor can follow the same loaf all the way up or watch the transaction from across the street. Give other districts their own exchanges with this degree of follow-through. Choose the trades, households and small incidents that best express each place.
+
+### An afternoon in the arena
+
+Stage a gladiatorial bout in the Colosseum. At the edge of the sand, a fighter gives ground and his heel digs in. From high in the seats, the visitor sees the front rows rise as his opponent closes. Give the opponents distinct equipment and tactics grounded in the period. Let the visitor read a feint, see a shield take the weight of a strike, and recognise the moment one fighter yields. When the referee steps between the fighters, the shield dropped in the exchange is still on the sand. Give other gatherings their own rhythm, such as a close chariot finish at the Circus or a crew bringing a suspended marble block down onto timber at the port.
+
+### Rome from noon to night
+
+Use one moving sun across the city. Low evening light should catch roof edges and reach deep along some streets while others are already in shade. After dusk, a watchman carries a pool of lamplight past occupied doorways. Out on the Tiber there is still enough sky reflected in the water for a passing hull to break it. In the Pantheon, a change of hour moves the light from the oculus across the interior. A passing shower can send people towards shelter while water finds the drains. With sound enabled, let a visitor locate a boat by its oars and hear the crowd recede on entering a vaulted passage. [Pantheon architecture and drainage](https://www.turismoroma.it/en/places/pantheon)
+
+## Exploring the city
+
+The visitor is a free observer from the first frame. From the overview, they can orbit the city, fly quickly to a district, slow down near a doorstep and look closely at what is there. At every named view, a drag turns the camera freely through as many full revolutions as the visitor wants. They can also look up and down, pan, climb, descend or fly away in any direction. Keep motion smooth from rooftop height to arm’s reach. Give desktop users drag, wheel and flight keys, and touch users gestures and a discreet movement pad.
+
+### Choosing where and when to visit
+
+Keep the world visible. A small Places menu and optional map labels lead to sights and events. Offer a few well-chosen views where another angle reveals something genuinely different. Selecting a place takes the visitor there in a short flight across the actual city. Let them see the roofs and streets between departure and arrival. Route the camera clear of buildings and through real openings. A drag or movement key takes over at the exact position on screen. Choosing another place halfway redirects the flight from there.
+
+Offer immediate arrival, respect reduced-motion preferences and provide a simple return to the overview. Ordinary life continues during travel. Hold the opening beat of a staged event until the first-time visitor arrives. The action carries on through a change of seats. On returning, the visitor can still see the consequences of what they witnessed. Give the visitor an explicit way to replay the event. Put the clock in the same compact interface. Let the visitor choose an hour, pause there, or watch a full 24-hour cycle in 30 seconds.
+
+### Delivery and acceptance
+
+Deliver a complete local browser build with an HTML entry point, bundled assets and simple launch instructions. The choice of engine and rendering techniques is open. Bring approaching districts into memory during flight. Use distance to decide which details to draw or animate. Preserve the skyline and the continuity of the street as detail levels change. Aim for fluid motion on a modern laptop and responsive touch controls. Revisit the busiest scenes repeatedly and check that frame times and memory use settle.
+
+Judge the finished build in motion. Start above Rome with labels hidden. Find the palace by its position above the Circus, then follow a lane all the way to its steps. Set off for the Pantheon, interrupt the flight over an ordinary block and turn twice in place. Spend a minute there. Find a person whose action you can explain, an object they have changed, and a nearby surface whose wear makes sense. Return after dusk and see what the hour has changed. Run the same visit on touch. The places the builder never chose to frame are part of the acceptance test.
+</textarea>
+</dialog>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

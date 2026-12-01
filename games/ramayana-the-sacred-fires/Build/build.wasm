@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thaxnay</title>
+  <meta name="description" content="Thaxnay leads product and design at Delphi Digital, and makes games, films and photographs.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Thaxnay">
+  <meta property="og:description" content="Product and design. Games, films and photographs.">
+  <meta property="og:url" content="https://thaxnay.com/">
+  <meta name="twitter:card" content="summary">
+  <link rel="preload" href="/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home.css?v=b2717bb1">
+  <!-- ("draws": the little figure and the budgie are drawn on every screen, phones included (Thax, 25 Nov 2026, of the photograph left on phones: "why would u do this"), so his photograph is held back from the start and never flashes up before them; it is shown only if they cannot be drawn. Thax, 25 Nov 2026: "on load i notice my photo still shows then it fades out to the 3D".) -->
+  <script>document.documentElement.className += ' js draws';</script>
+</head>
+<body class="home">
+  <div class="wrap">
+    <header>
+      <!-- (on wide screens his budgie, Yoshi, stands here in place of his name: stick.js draws him into "bird". The name stays for phones, for screen readers, and for when he cannot be drawn.) -->
+      <a href="/" id="home" aria-label="Thaxnay"><span class="name">Thaxnay</span><span id="bird" aria-hidden="true"></span></a>
+      <nav><a href="#made">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+    </header>
+
+    <main>
+      <section id="me">
+        <div>
+          <!-- His introduction, set as a dictionary entry: his name means nothing (his father made it up), so the page defines it. Thax, 25 Nov 2026: "what if that hero text was like done in the style of a dictionary definition thing?" -->
+          <div id="entry" class="rise">
+            <h1>Thaxnay</h1>
+            <p class="said">thuksh·nay <span>noun</span></p>
+            <ol>
+              <li>A name. It doesn’t mean anything.</li>
+              <li>Leads product and design at <a href="https://x.com/Delphi_Digital" target="_blank" rel="noopener">Delphi Digital</a>.</li>
+              <li>Usually thinking about what to make next.</li>
+            </ol>
+            <p class="from"><span>Origin</span> Made up by my dad, who wanted an x in it.</p>
+          </div>
+          <div id="reach" class="rise">
+            <a class="tag" href="https://x.com/thaxnay" target="_blank" rel="noopener">Twitter</a>
+            <a class="tag" href="https://www.youtube.com/@thaxnay" target="_blank" rel="noopener">YouTube</a>
+            <a class="tag" href="https://github.com/Thaxnay" target="_blank" rel="noopener">GitHub</a>
+            <a class="tag mail" hidden>Email</a>
+            <!-- (while the account is suspended the link opens Instagram's "Profile isn't available" page, which is the joke's proof: Thax, 25 Nov 2026. When it is back, drop the brackets.) -->
+            <span class="away"><a class="tag" href="https://www.instagram.com/thaxnay" target="_blank" rel="noopener">Instagram</a> <i>(suspended for reasons Meta can’t explain either)</i></span>
+          </div>
+        </div>
+        <!-- His picture: a file named photo.jpg beside this page, upright (4 wide to 5 tall). With no such file the words take the full width. -->
+        <!-- (a trial, 25 Nov 2026: where the page can draw it, a low-poly Thaxnay takes the place of the photograph and does five things in turn; the photograph stays for phones and for browsers that cannot. stick.js, packed from home-src/stick3d.js by home-src/build-stick.mjs) -->
+        <figure class="rise"><img id="photo" src="/photo.jpg" alt="Thaxnay"><div id="stick" aria-hidden="true"></div></figure>
+      </section>
+
+      <section id="made">
+        <h2>Projects</h2>
+        <!-- One <article class="tile"> for each piece. The first is wide and plays; the rest are upright (4 wide to 5 tall).
+             A frame with data-turn lists more pictures: the page turns through them, and the pointer crossing it chooses one. -->
+        <div class="tiles">
+          <article class="tile wide">
+            <a class="frame" href="/ramayana/" aria-label="Play Thaxnay’s Ramayana">
+              <video src="/work/ramayana-rama.mp4" poster="/work/ramayana-rama.jpg" muted loop playsinline preload="metadata" aria-label="Rama runs through the forest, draws his bow, and looses a burning arrow at a band of rakshasas."></video>
+            </a>
+            <div class="cap">
+              <div>
+                <div class="meta"><span>01</span><span>Game</span></div>
+                <h3>Thaxnay’s Ramayana</h3>
+              </div>
+              <div>
+                <p>Play as Rama in the forest of Dandaka. A third-person action game, free in the browser on a computer or a phone.</p>
+                <div class="links"><a class="go" href="/ramayana/">Play it</a></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile">
+            <a class="frame" href="https://www.youtube.com/@jaanyincrossing" target="_blank" rel="noopener" aria-label="Watch Jaanyin Crossing on YouTube"><img src="/work/jaanyin-crossing.jpg?v=64783cc9" alt="Three travellers asleep against each other beside an underground lake, a kitten in one lap; the one in the middle is wide awake." loading="lazy"></a>
+            <div class="cap">
+              <div class="meta"><span>02</span><span>Series</span></div>
+              <h3>Jaanyin Crossing</h3>
+              <p>A growing band of unlikely companions, and their kitten, cross impossible worlds.</p>
+              <div class="links"><a class="go" href="https://www.youtube.com/@jaanyincrossing" target="_blank" rel="noopener">Watch on YouTube</a></div>
+            </div>
+          </article>
+
+          <article class="tile">
+            <a class="frame" href="/culture-shock/" aria-label="See Culture Shock" data-turn="/work/cs-2.jpg,/work/cs-3.jpg,/work/cs-4.jpg,/work/cs-5.jpg,/work/cs-6.jpg,/work/cs-7.jpg,/work/cs-8.jpg,/work/cs-9.jpg"><img src="/work/cs-1.jpg" alt="A Bharatanatyam dancer in a field of lavender." loading="lazy"></a>
+            <div class="cap">
+              <div class="meta"><span>03</span><span>Photography</span></div>
+              <h3>Culture Shock</h3>
+              <p>Classical Indian dance in very un-classical places. Co-created with <a href="https://www.instagram.com/nidhijoshi18_/" target="_blank" rel="noopener">Nidhi Joshi</a>.</p>
+              <div class="links"><a class="go" href="/culture-shock/">See the photographs</a></div>
+            </div>
+          </article>
+
+          <article class="tile">
+            <a class="frame" href="/photographs/" aria-label="See the photographs" data-turn="/work/st-2.jpg,/work/st-3.jpg,/work/st-4.jpg,/work/st-5.jpg,/work/st-6.jpg"><img src="/work/st-1.jpg" alt="A black taxi against a blur of green." loading="lazy"></a>
+            <div class="cap">
+              <div class="meta"><span>04</span><span>Photography</span></div>
+              <h3>Streets and cities</h3>
+              <p>From back when photography was an art form and not a prompt.</p>
+              <div class="links"><a class="go" href="/photographs/">See the photographs</a></div>
+            </div>
+          </article>
+
+          <article class="tile">
+            <a class="frame" href="https://www.youtube.com/shorts/KPw5swxmZsY" target="_blank" rel="noopener" aria-label="Watch “Making more things in 2026” on YouTube"><img src="/work/making-more-things.jpg" alt="Thaxnay at his kitchen table in evening light, seen through a doorway." style="object-position: 50% 62%" loading="lazy"></a>
+            <div class="cap">
+              <div class="meta"><span>05</span><span>Film</span></div>
+              <h3>YouTube</h3>
+              <p>“I’ll start a YouTube someday,” I said, and then made exactly one video. Subscribe and hold me to the second.</p>
+              <div class="links">
+                <a class="go" href="https://www.youtube.com/@thaxnay?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
+                <a class="go" href="https://www.youtube.com/shorts/KPw5swxmZsY" target="_blank" rel="noopener">Watch the one video</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- His career, newest first: years, the job, where. One <div class="job"> each. -->
+      <section id="work">
+        <h2>Work</h2>
+        <div class="job rise"><span>2026 to now</span><b>Head of Product</b><span>Delphi Digital</span></div>
+        <div class="job rise"><span>2022 to 2026</span><b>Head of Design</b><span>Delphi Digital</span></div>
+        <div class="job rise"><span>2019 to 2021</span><b>Digital Designer</b><span>Freelance</span></div>
+        <div class="job rise"><span>2014 to 2018</span><b>Animator</b><span>The Lego game series and Jurassic World games</span></div>
+        <p class="note rise">Case studies coming soon, which in designer years means eventually. <a class="go" href="https://x.com/thaxnay" target="_blank" rel="noopener">Ask and I’ll send them</a></p>
+      </section>
+
+      <section id="contact">
+        <p class="rise">Working on something?<br>Reach out.</p>
+        <div class="links rise">
+          <a class="tag" href="https://x.com/thaxnay" target="_blank" rel="noopener">Message me on Twitter</a>
+          <a class="tag mail" hidden>Email</a>
+          <a class="tag" href="https://github.com/Thaxnay" target="_blank" rel="noopener">GitHub</a>
+          <a class="tag" href="https://www.youtube.com/@thaxnay" target="_blank" rel="noopener">YouTube</a>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>© 2026 Thaxnay</span></footer>
+  </div>
+
+  <script>
+    (function () {
+      var all = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // His email address, once he chooses one to publish: put it between the quotes and both "Email" links appear.
+      var email = '';
+      if (email) all('a.mail').forEach(function (a) { a.href = 'mailto:' + email; a.textContent = email; a.hidden = false; });
+
+      // (no picture of him beside the page: the words take the full width)
+      var photo = document.getElementById('photo');
+      function none() { document.documentElement.classList.add('none'); }
+      photo.addEventListener('error', none);
+      if (photo.complete && !photo.naturalWidth) none();
+
+      // Things arrive once, as they are scrolled to. Without the means to watch for that, they are simply there.
+      var arriving = all('.rise, .tile');
+      if (!('IntersectionObserver' in window)) { arriving.forEach(function (e) { e.classList.add('in'); }); return; }
+      var arrive = new IntersectionObserver(function (seen) {
+        seen.forEach(function (s) { if (s.isIntersecting) { s.target.classList.add('in'); arrive.unobserve(s.target); } });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      arriving.forEach(function (e) { arrive.observe(e); });
+
+      // The game's frame plays while it is on the screen, and rests when it is not.
+      var inView = new IntersectionObserver(function (seen) {
+        seen.forEach(function (s) { s.target.shown = s.isIntersecting; if (s.target.tagName === 'VIDEO') { if (s.isIntersecting && !still) { var p = s.target.play(); if (p && p.catch) p.catch(function () {}); } else s.target.pause(); } });
+      }, { rootMargin: '120px 0px', threshold: 0.2 });
+      all('.frame video').forEach(function (v) { inView.observe(v); });
+
+      // A frame that turns: its other pictures are fetched when it nears the screen. It turns by itself, slowly, while
+      // it is on the screen; a pointer crossing it chooses the picture, left to right.
+      all('.frame[data-turn]').forEach(function (frame) {
+        var pictures = all('img', frame), at = 0, held = false, ready = false;
+        var ticks = document.createElement('div'); ticks.className = 'ticks'; ticks.setAttribute('aria-hidden', 'true');
+        var count = frame.getAttribute('data-turn').split(',').length + 1;
+        for (var i = 0; i < count; i++) ticks.appendChild(document.createElement('i'));
+        frame.parentNode.insertBefore(ticks, frame.nextSibling);
+        frame.classList.add('turn'); pictures[0].classList.add('on'); ticks.children[0].className = 'on';
+        function show(n) {
+          if (n === at || !pictures[n] || !pictures[n].complete) return;
+          pictures[at].classList.remove('on'); ticks.children[at].className = '';
+          at = n; pictures[at].classList.add('on'); ticks.children[at].className = 'on';
+        }
+        function fetch() {
+          if (ready) return; ready = true;
+          frame.getAttribute('data-turn').split(',').forEach(function (src) {
+            var img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src; frame.appendChild(img); pictures.push(img);
+          });
+        }
+        var near = new IntersectionObserver(function (seen) { if (seen[0].isIntersecting) { fetch(); near.disconnect(); } }, { rootMargin: '500px 0px' });
+        near.observe(frame); inView.observe(frame);
+        frame.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          held = true; var r = frame.getBoundingClientRect();
+          show(Math.max(0, Math.min(count - 1, Math.floor((e.clientX - r.left) / r.width * count))));
+        });
+        frame.addEventListener('pointerleave', function () { held = false; });
+        if (!still) setInterval(function () { if (frame.shown && !held && ready && !document.hidden) show((at + 1) % count); }, 2600);
+      });
+    })();
+  </script>
+  <script>
+    // The little figure and the budgie. If they cannot be fetched, or the figure has not appeared after six seconds, the photograph and his name are shown after all.
+    (function () {
+      var root = document.documentElement;
+      if (!/\bdraws\b/.test(root.className)) return;
+      function photo() { if (!document.querySelector('#me figure.live')) root.className = root.className.replace(/\bdraws\b/, ''); }
+      var s3 = document.createElement('script'); s3.type = 'module'; s3.src = '/stick.js?v=764fab24'; s3.onerror = photo; document.body.appendChild(s3);
+      setTimeout(photo, 6000);
+    })();
+  </script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "50f1af22f7b8411a9964613b1e2ac4d2"}'></script><!-- Cloudflare Pages Analytics --></body>
+</html>

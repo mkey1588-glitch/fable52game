@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Castle Valley</title>
+    <style>html,body{overscroll-behavior:none;background:#000;height:100%;margin:0;overflow:hidden}canvas{touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair;width:100vw;height:100dvh;display:block}#hint{text-align:center;letter-spacing:.08em;color:#e6d5a4;text-shadow:0 1px #000;pointer-events:none;font:13px/1.4 ui-monospace,Menlo,monospace;transition:opacity 1.2s;position:fixed;bottom:5vh;left:0;right:0}#place{text-align:center;letter-spacing:.22em;font-variant:small-caps;color:#f0dfae;text-shadow:0 2px #000,0 0 18px #0009;pointer-events:none;opacity:0;font:600 26px/1.2 Georgia,Times New Roman,serif;transition:opacity 1.4s;position:fixed;top:16vh;left:0;right:0}#boss{letter-spacing:.08em;color:#e8dcc0;text-shadow:0 1px #000,0 0 8px #000c;pointer-events:none;opacity:0;width:min(62vw,640px);font:600 15px/1.2 Georgia,Times New Roman,serif;transition:opacity .8s;position:fixed;bottom:9vh;left:50%;transform:translate(-50%)}#boss .bar{background:#0a0606bf;border:1px solid #6d5a3e;height:7px;margin-top:5px;box-shadow:0 0 0 1px #000}#boss .fill{background:linear-gradient(#a3261a,#5c1009);width:100%;height:100%;transition:width .35s}#banner{text-align:center;pointer-events:none;opacity:0;background:linear-gradient(#0000,#0000008c 30% 70%,#0000);padding:2.2vh 0;transition:opacity 1.6s;position:fixed;top:38vh;left:0;right:0}#banner .title{letter-spacing:.12em;color:#e6c56a;text-shadow:0 0 22px #e6aa3c73,0 2px #000;font:400 clamp(28px,5vw,56px)/1.1 Georgia,Times New Roman,serif}#banner .line{letter-spacing:.08em;color:#d8cdb4;margin-top:.6vh;font:italic 400 clamp(14px,1.8vw,20px)/1.2 Georgia,Times New Roman,serif}#prompt{text-align:center;letter-spacing:.1em;color:#f0e6cf;text-shadow:0 1px #000,0 0 10px #000000e6;pointer-events:none;opacity:0;font:600 17px/1.2 Georgia,Times New Roman,serif;transition:opacity .3s;position:fixed;bottom:22vh;left:0;right:0}#name{letter-spacing:.08em;color:#e6d5a4;text-shadow:0 1px #000;flex-direction:column;align-items:center;gap:6px;margin:0;font:12px/1.4 ui-monospace,Menlo,monospace;transition:opacity .6s;display:flex;position:fixed;bottom:12vh;left:50%;transform:translate(-50%)}#name input{letter-spacing:.06em;color:#f0dfae;text-align:center;background:#0c091499;border:1px solid #6d5a3e;border-radius:2px;outline:none;width:min(70vw,260px);padding:7px 10px;font:600 17px/1.2 Georgia,Times New Roman,serif;box-shadow:0 0 0 1px #000}#name input:focus{border-color:#c9a96a}#name input::placeholder{color:#f0dfae73}body.playing #name{opacity:0;pointer-events:none}#net{letter-spacing:.05em;color:#e6d5a4;text-shadow:0 1px #000,0 0 6px #000c;pointer-events:none;max-width:min(46vw,420px);font:12px/1.45 ui-monospace,Menlo,monospace;position:fixed;top:12px;left:14px}#net .feed{white-space:pre-line;color:#f0b9a0;margin-top:6px}.tag{letter-spacing:.06em;color:#f0dfae;text-shadow:0 1px #000,0 0 8px #000000e6;white-space:nowrap;pointer-events:none;font:600 13px/1 Georgia,Times New Roman,serif;display:none;position:fixed;top:0;left:0}#jump,#view{letter-spacing:.08em;color:#e6d5a4;opacity:.7;touch-action:none;-webkit-user-select:none;user-select:none;background:#14102859;border:2px solid #e6d5a4;border-radius:50%;width:58px;height:58px;font:11px/1 ui-monospace,Menlo,monospace;position:fixed;bottom:34vh;right:6vw}#view{bottom:calc(34vh + 74px)}.touch,.mouse,#jump,#view{display:none}@media (pointer:coarse){.touch{display:inline}#jump,#view{display:block}}@media (pointer:fine){.mouse{display:inline}}</style>
+    <script type="module" crossorigin src="/assets/index-BmsftrYX.js"></script>
+  </head>
+  <body>
+    <div id="hint">
+      <span class="mouse">click to look &middot; WASD to walk &middot; shift to run &middot; space to jump &middot; click to swing &middot; V changes the view &middot; M mutes</span>
+      <span class="touch">left thumb walks &middot; right thumb looks &middot; tap to swing</span>
+    </div>
+    <div id="place"></div>
+    <div id="boss"><div class="name"></div><div class="bar"><div class="fill"></div></div></div>
+    <div id="banner"><div class="title"></div><div class="line"></div></div>
+    <div id="prompt">click to take the soul</div>
+    <div id="net"><div class="status"></div><div class="feed"></div></div>
+    <!-- here before the game loads, so a name can be typed while it does -->
+    <form id="name" autocomplete="off">
+      <label for="name-input">your name</label>
+      <input id="name-input" maxlength="20" spellcheck="false" enterkeyhint="done" placeholder="a nameless knight" />
+    </form>
+    <script>
+      document.getElementById('name-input').value = localStorage.getItem('castle-valley:name') || ''
+    </script>
+    <button id="jump" type="button">JUMP</button>
+    <button id="view" type="button">VIEW</button>
+  </body>
+</html>

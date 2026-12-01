@@ -1,0 +1,9 @@
+"use strict";
+const core = (function U(e){let t=5e3,n="worker",r=!1,l=!0,o=!1,a=null,i=null,s=null,u=1e3,d=1e3,c=null,f=0,m=null,p=!1,g=e=>{i=e,c=e,f=0},h=(()=>{let p=e.now(),h=null!==s&&p-s>2*u;if(s=p,h)return void g(p);if(o||!r||!l||null===i||null===m)return;let y=p-i;if(y<=t)return;o=!0;let b=null===c?y:p-c,w=Math.round(Math.min(y,Math.max(f,b))),v=y-w>2*d?"frames":"main-thread",M={kind:"render_dead_beacon",..."string"==typeof m.grant?{grant:m.grant}:{},payload:{...m.payload,reason:"raf-stall",stallMs:Math.round(y),stallKind:v,mainHeldMs:w,firedAtMs:p,...null!==a?{sessionAgeMs:p-a}:{},watchdogHome:n}};try{let t=e.fetchFn(m.url,{method:"POST",body:JSON.stringify(M),keepalive:!0,headers:{"Content-Type":"application/json"}});t&&"function"==typeof t.catch&&t.catch((()=>{}))}catch{}e.post({type:"beacon-fired",reason:"raf-stall",stallMs:Math.round(y),stallKind:v,mainHeldMs:w})});return{onMessage(i){if(i&&"object"==typeof i)switch(i.type){case"init":"number"==typeof i.thresholdMs&&i.thresholdMs>0&&(t=i.thresholdMs),"main"===i.home&&(n="main"),p||(p=!0,"number"==typeof i.checkIntervalMs&&i.checkIntervalMs>0&&(u=i.checkIntervalMs),"number"==typeof i.beatIntervalMs&&i.beatIntervalMs>0&&(d=i.beatIntervalMs),e.setIntervalFn(h,u));return;case"tick":return void g(e.now());case"beat":{let t=e.now();null!==c&&(f=Math.max(f,t-c)),c=t;return}case"vis":(l=!0===i.visible)&&g(e.now());return;case"arm":r||(r=!0,a=e.now()),g(e.now());return;case"snapshot":{let e=i.snapshot;e&&"object"==typeof e&&"string"==typeof e.url&&"object"==typeof e.payload&&null!==e.payload&&(m=e);return}case"fired":o=!0;return;default:return}}}})({
+  setIntervalFn: (handler, intervalMs) => setInterval(handler, intervalMs),
+  now: () => Date.now(),
+  fetchFn: (url, init) => fetch(url, init),
+  post: (message) => postMessage(message),
+});
+onmessage = (event) => core.onMessage(event.data);
+postMessage({ type: "ready" });

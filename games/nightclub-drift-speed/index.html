@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>NightClub: Drift &amp; Speed · Free browser drift game</title>
+    <meta name="description" content="Free night drift game in your browser. Slide through neon Tokyo, a Norwegian mountain pass under the aurora and the Adriatic coast. No download." />
+    <meta name="theme-color" content="#05040c" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Open Graph / Twitter card. A Vercel build makes og:image, twitter:image and og:url absolute on the production
+         address and adds a canonical link (vite.config.ts ogAbsolute, src/game/ogMeta.ts); a local build keeps these paths. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.nightclub-driftspeed.xyz/" />
+    <meta property="og:site_name" content="NightClub: Drift &amp; Speed" />
+    <meta property="og:title" content="NightClub: Drift &amp; Speed" />
+    <meta property="og:description" content="A night drift game in the browser: slide through neon Tokyo, a Norwegian mountain pass under the aurora and the Adriatic coast." />
+    <meta property="og:image" content="https://www.nightclub-driftspeed.xyz/assets/ui/og-1200x630.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A purple drift car sliding sideways on a wet neon street at night, with the NightClub: Drift &amp; Speed logo." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NightClub: Drift &amp; Speed" />
+    <meta name="twitter:description" content="A night drift game in the browser: neon Tokyo, a Norwegian mountain pass under the aurora, the Adriatic coast." />
+    <meta name="twitter:image" content="https://www.nightclub-driftspeed.xyz/assets/ui/og-1200x630.jpg" />
+    <!-- What the game is, for search engines and assistants (schema.org VideoGame; the same facts as /about.html). -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "NightClub: Drift & Speed", "url": "https://www.nightclub-driftspeed.xyz/", "description": "A free night drift game in the web browser: neon Tokyo in the rain, a Norwegian mountain pass under the aurora and the Adriatic coast of Croatia.", "genre": ["Racing", "Drift"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any (desktop web browser with WebGPU or WebGL 2)", "playMode": "SinglePlayer", "image": "https://www.nightclub-driftspeed.xyz/assets/ui/og-1200x630.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/ui/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/ui/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- installed on a phone's home screen: it opens full screen like an app (iOS reads these, Android the manifest) -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NightClub" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/ui/logo-800.webp" imagesrcset="/assets/ui/logo-800.webp 800w, /assets/ui/logo-1600.webp 1600w" imagesizes="(max-width: 1220px) 440px, 36vw" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #05040c; color: #d1f7ff; overflow: hidden; }
+      #game { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+      #status { position: fixed; inset: 0; display: grid; place-items: center; font: 600 2rem system-ui, sans-serif; letter-spacing: 0.3em; }
+    </style>
+    <script type="module" crossorigin src="/_app/index-BlkB5W4U.js"></script>
+    <link rel="modulepreload" crossorigin href="/_app/preload-helper-BXl3LOEh.js">
+    <link rel="modulepreload" crossorigin href="/_app/index-QCdZhXk8.js">
+    <link rel="modulepreload" crossorigin href="/_app/touchInput-DFD01N7H.js">
+    <link rel="stylesheet" crossorigin href="/_app/index-B81tj1WA.css">
+      <link rel="canonical" href="https://www.nightclub-driftspeed.xyz/" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="status"></div>
+    <noscript><p style="position: fixed; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 500 1.1rem/1.5 system-ui, sans-serif;">NightClub: Drift &amp; Speed needs JavaScript. Turn it on in your browser and reload the page. <a href="/about.html" style="color: #35d0ff">About the game</a></p></noscript>
+  </body>
+</html>

@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Tests</title>
+  <meta name="description" content="Model Tests: complete, playable outputs from frontier AI models on real creative challenges, live in the browser. Ran by @notjazii.">
+  <meta property="og:title" content="Model Tests">
+  <meta property="og:description" content="Playable outputs from frontier AI models. Ran by @notjazii.">
+  <meta name="theme-color" content="#FAF9F5">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23141413%22/><g stroke=%22%23D97757%22 stroke-width=%223%22 stroke-linecap=%22round%22><path d=%22M16 7v18M7 16h18M9.6 9.6l12.8 12.8M22.4 9.6 9.6 22.4%22/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('mt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#131312':'#FAF9F5';})()</script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/" aria-label="Model Tests home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2 8.2 23.8"/></g></svg>
+        <span>Model Tests</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#tests">Tests</a>
+        <a href="#models">Models</a>
+        <a href="#credit">Credit</a>
+      </nav>
+      <div class="header-right">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        </button>
+        <p class="live-pill" id="visitor-count" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><strong data-vc="online">–</strong>&nbsp;online</p>
+        <a class="btn btn-dark btn-sm" href="https://x.com/notjazii" target="_blank" rel="noopener">@notjazii</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner" id="hero-inner">
+        <div class="hero-copy">
+          <h1 class="reveal"><span>Model</span> <span><em>tests</em></span></h1>
+          <div class="hero-foot reveal">
+            <div class="hero-actions">
+              <a class="btn btn-dark" href="#tests">Browse the tests <span aria-hidden="true">↓</span></a>
+              <a class="btn btn-line" href="https://x.com/notjazii" target="_blank" rel="noopener">Follow @notjazii <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <p class="hero-hint reveal"><span class="hint-key">↖</span> Move over the blocks. Click to make waves.</p>
+        </div>
+        <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="wrap">
+        <dl class="stats reveal">
+          <div><dt>Tests</dt><dd id="stat-tests">–</dd></div>
+          <div><dt>Models</dt><dd id="stat-models">–</dd></div>
+          <div><dt>Online now</dt><dd><span class="live-dot" aria-hidden="true"></span><span data-vc="online">–</span></dd></div>
+          <div><dt>Visits</dt><dd data-vc="views">–</dd></div>
+          <div><dt>Visitors</dt><dd data-vc="visitors">–</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
+
+    <section class="models" id="models">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The bench</p>
+          <h2>Models tested</h2>
+          <p class="section-sub">Pick a model to see only its outputs.</p>
+        </div>
+        <div class="model-grid" id="model-grid"></div>
+      </div>
+    </section>
+
+    <section class="catalog" id="tests">
+      <div class="wrap">
+        <div class="catalog-heading">
+          <div class="section-head">
+            <p class="eyebrow">Playable outputs</p>
+            <h2>Every test, live</h2>
+          </div>
+          <p class="result-count" id="result-count">6 projects</p>
+        </div>
+        <div class="toolbar">
+          <label class="search-box" for="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="Search tests, models, ideas" aria-label="Search projects">
+          </label>
+          <div class="tag-row" id="tag-row">
+            <button class="tag-filter active" type="button" data-tag="">All</button>
+            <button class="tag-filter" type="button" data-tag="3d">3d</button>
+            <button class="tag-filter" type="button" data-tag="animation">animation</button>
+            <button class="tag-filter" type="button" data-tag="experience">experience</button>
+            <button class="tag-filter" type="button" data-tag="film">film</button>
+            <button class="tag-filter" type="button" data-tag="game">game</button>
+            <button class="tag-filter" type="button" data-tag="illustration">illustration</button>
+            <button class="tag-filter" type="button" data-tag="ocean">ocean</button>
+            <button class="tag-filter" type="button" data-tag="pixel-art">pixel-art</button>
+            <button class="tag-filter" type="button" data-tag="shader">shader</button>
+            <button class="tag-filter" type="button" data-tag="simulation">simulation</button>
+            <button class="tag-filter" type="button" data-tag="svg">svg</button>
+            <button class="tag-filter" type="button" data-tag="voxel">voxel</button>
+            <button class="tag-filter" type="button" data-tag="webgl">webgl</button>
+          </div>
+        </div>
+        <div class="grid" id="grid">
+        <article class="card card-interactive" data-tags="opus-next presentation 3d webgl" data-model="Opus Next (Opus 5.6)" data-search="opus-next-last-boring-slide opus next opus 5.6 the last boring slide presentation slides deck future of ai 3d webgl fluxxrider claude artifact">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-last-boring-slide/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-last-boring-slide/index.html" title="Opus Next (Opus 5.6) The Last Boring Slide" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>01</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>The Last Boring Slide</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A talk on the future of AI built as a 3D WebGL presentation. Its 13 scenes run from "The Future of AI" to "Any questions?". Step through them with the arrow keys or jump to any scene from the overview.</p>
+            <ul class="run-facts">
+              <li><strong>Ran by</strong>@fluxxrider</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">presentation</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-25">2026-11-25</time>
+              <a class="card-action" href="/tests/opus-next-last-boring-slide/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-next 3d webgl landscape" data-model="Opus Next (Opus 5.6)" data-search="opus-next-meadow opus next (opus 5.6) meadow windmill path fence grass flowers toon shader walk sunset landscape 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-meadow/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-meadow/index.html" title="Opus Next (Opus 5.6) Meadow" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>02</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Meadow</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A sunlit meadow with a turning windmill, a dirt path, fences, poppies and wildflowers, all drawn with hand-written toon shaders that share one sun, haze and wind. Walk with WASD or the arrow keys, drag to look around, and turn on the ambient sound.</p>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">landscape</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-25">2026-11-25</time>
+              <a class="card-action" href="/tests/opus-next-meadow/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-next portfolio 3d webgl" data-model="Opus Next (Opus 5.6)" data-search="opus-next-portfolio opus next opus 5.6 portfolio front-end developer i make boxes move box model margin border padding shader covers keyboard skills react three fiber">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-portfolio/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-portfolio/index.html" title="Opus Next (Opus 5.6) I Make Boxes Move portfolio" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>03</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>I Make Boxes Move</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A front-end developer portfolio built around the CSS box model. A 3D margin, border and padding stack floats in the hero, the project covers are live shaders that react to your cursor, and the skills section is a keyboard you can press.</p>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">portfolio</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-24">2026-11-24</time>
+              <a class="card-action" href="/tests/opus-next-portfolio/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-next 3d webgl ocean" data-model="Opus Next (Opus 5.6)" data-search="opus-next-pirate-ship-sunset opus next opus 5.6 pirate ship sunset da7_tech da7 tech galleon ocean sea islands crew sails rigging 3d webgl claude artifact">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-pirate-ship-sunset/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-pirate-ship-sunset/index.html" title="Opus Next (Opus 5.6) Pirate Ship Sunset" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>04</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Pirate Ship Sunset</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A 3D pirate ship on a sunset sea, drawn live with three.js. The hull, decks, guns, lamps, rigging, sails and crew are all built in code, with islands and sea life around the ship.</p>
+            <ul class="run-facts">
+              <li><strong>Prompt by</strong>Da7_Tech</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">ocean</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-24">2026-11-24</time>
+              <a class="card-action" href="/tests/opus-next-pirate-ship-sunset/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-next film 3d webgl" data-model="Opus Next (Opus 5.6)" data-search="opus-next-pelican opus next opus 5.6 pelican, morning errand pelican morning errand short film seaside town breakfast sunrise film 3d webgl someone else">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-pelican/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-pelican/index.html" title="Opus Next Pelican, Morning Errand" loading="lazy" allow="autoplay; fullscreen; pointer-lock" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>05</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Pelican, Morning Errand</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A 3D short film drawn live in the browser: a pelican heads out through a seaside town at sunrise to bring breakfast home. It has sound, and you can pause the film to look around freely, then return to it.</p>
+            <ul class="run-facts">
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">film</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-24">2026-11-24</time>
+              <a class="card-action" href="/tests/opus-next-pelican/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-next game voxel 3d webgl" data-model="Opus Next (Opus 5.6)" data-search="opus-next-lumenfell opus next opus 5.6 lumenfell lumenfell voxel survival minecraft light lumen crafting fishing glider achievements game voxel 3d webgl someone else">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-next-lumenfell/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-next-lumenfell/index.html" title="Opus Next Lumenfell" loading="lazy" allow="autoplay; fullscreen; pointer-lock" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>06</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Lumenfell</h3>
+              <span class="badge badge-site">Opus Next (Opus 5.6)</span>
+            </div>
+            <p class="card-desc">A single-file voxel survival game built around light: mine, craft and smelt, gather lumen dust, fill bottles with light, fish, glide on canvas wings and head deeper than the trees can reach, with a long list of achievements.</p>
+            <ul class="run-facts">
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-next</span><span class="tag">game</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-24">2026-11-24</time>
+              <a class="card-action" href="/tests/opus-next-lumenfell/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra illustration landscape" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-first-light gpt 6.2 astra first light five mountains mount fuji kawaguchiko everest k2 kangchenjunga nanga parbat landscape render image png illustration">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-astra-first-light/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-astra-first-light/index.html" title="GPT 6.2 Astra First Light: Five Mountains" loading="lazy" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>07</span>
+              <span>IMAGE</span>
+            </div>
+            <div class="card-top">
+              <h3>First Light: Five Mountains</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">Five photoreal mountain postcards: Mount Fuji over Lake Kawaguchiko at 7:48, Mount Everest, K2, Kangchenjunga and Nanga Parbat. All five are at the full original 3600×2700, pixel-for-pixel; flip through them in the card or open any one at full resolution.</p>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">illustration</span><span class="tag">landscape</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-20">2026-11-20</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-first-light/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra game minecraft voxel 3d webgl" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-blockwild gpt 6.2 astra blockwild: wilderness edition minecraft clone voxel sandbox blockwild wilderness edition survival biomes cherry grove badlands nether end portal crafting game 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-astra-blockwild/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-astra-blockwild/index.html" title="GPT 6.2 Astra Blockwild: Wilderness Edition" loading="lazy" allow="autoplay; fullscreen; pointer-lock" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>08</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Blockwild: Wilderness Edition</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">A single-file Minecraft-style survival sandbox: mine, craft and build across three dimensions, from river meadows, cherry groves and badlands to crimson forests, basalt deltas and the End islands. Workbench and furnace stations, day count and saves on your device.</p>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">game</span><span class="tag">minecraft</span><span class="tag">voxel</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-20">2026-11-20</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-blockwild/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra game 3d webgl" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-wobble-rush-3d gpt 6.2 astra wobble rush 3d floatworks cup cloudpop circuit pip lagoon sweepers rafts bumpers ribbon bridge ghost medals obstacle course platformer game 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-astra-wobble-rush-3d/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-astra-wobble-rush-3d/index.html" title="GPT 6.2 Astra Wobble Rush 3D" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>09</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Wobble Rush 3D: Floatworks Cup</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">A 3D obstacle-course dash: race Pip over Cloudpop Circuit, a 126 m lagoon course with twin sweepers, sliding rafts, spring bumpers, a curved ribbon bridge and a finish ramp. Gold, silver and bronze times, splits and a ghost of your best run.</p>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">game</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-wobble-rush-3d/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra pixel-art animation" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-max-tsukimi-moon-ferry gpt 6.2 astra max tsukimi moon ferry pixel art animation japanese moon castle mount fuji bridge koi ferry lanterns">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/gpt-6-2-astra-max-tsukimi-moon-ferry/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#1d1830">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/gpt-6-2-astra-max-tsukimi-moon-ferry/tsukimi-moon-ferry.mp4" poster="/tests/gpt-6-2-astra-max-tsukimi-moon-ferry/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="GPT 6.2 Astra Tsukimi Moon Ferry animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>10</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Tsukimi Moon Ferry</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">An animated pixel-art Japanese river town under a full moon: a castle and Mount Fuji behind, a red arched bridge, a flying koi, floating lanterns and a ferry boat drifting across the water.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>max</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-max-tsukimi-moon-ferry/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra experience 3d webgl" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-vesper gpt 6.2 astra vesper second instrument river engine cartographica draw a route survey flight cabinet of curiosities surprise me 3d webgl sound">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-astra-vesper/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-astra-vesper/index.html" title="GPT 6.2 Astra Vesper: The River Engine" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>11</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Vesper: The River Engine</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">A 3D "living instrument" from a cabinet of curiosities: draw one continuous line and it becomes a river carved through a hand-drafted landscape. Orbit it, take a survey flight down your river and keep a printable cartographer's proof.</p>
+            <ul class="run-facts">
+              <li><strong>Prompt</strong>Surprise me</li>
+            </ul>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">experience</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-18">2026-11-18</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-vesper/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-astra film pixel-art animation" data-model="GPT 6.2 Astra" data-search="gpt-6-2-astra-second-light gpt 6.2 astra signal almanac second light isometric pixel film procedural score sail ship viaduct steam train bicycle courier combine harvest observatory meteor">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-astra-second-light/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-astra-second-light/index.html" title="GPT 6.2 Astra Signal Almanac: Second Light" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>12</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Signal Almanac: Second Light</h3>
+              <span class="badge badge-site">GPT 6.2 Astra</span>
+            </div>
+            <p class="card-desc">A 50-second isometric pixel film drawn and scored live in the browser: a red sail leaving harbor, a steam engine on a twin-arch viaduct, a flower courier, a combine's last pass and an observatory under the first star. Pick a scene, scrub the timeline or click to play.</p>
+            <div class="tags"><span class="tag">gpt-6-2-astra</span><span class="tag">film</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/gpt-6-2-astra-second-light/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 game minecraft voxel 3d webgl" data-model="Fable 5.2" data-search="fable-5-2-voxelcraft fable 5.2 voxelcraft minecraft clone voxel sandbox voxelcraft shaders shadows ssao water reflections nether end mobs crafting smelting enchanting brewing game 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/fable-5-2-voxelcraft/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-2-voxelcraft/index.html" title="Fable 5.2 Voxelcraft" loading="lazy" allow="autoplay; fullscreen; pointer-lock" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>13</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Voxelcraft</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">A single-file Minecraft clone with a custom deferred WebGL renderer: cascaded shadows, SSAO, reflective water, volumetric light and bloom over procedural 16×16 textures. Overworld, Nether and End, structures, mobs, crafting, smelting, enchanting and brewing.</p>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">game</span><span class="tag">minecraft</span><span class="tag">voxel</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-20">2026-11-20</time>
+              <a class="card-action" href="/tests/fable-5-2-voxelcraft/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 game 3d webgl" data-model="Fable 5.2" data-search="fable-5-2-wobble-rush-3d fable 5.2 wobble rush 3d pip gumdrop racer propeller rocket pack sweepers lifts bumper drums s-bridge checkpoints obstacle course platformer game 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/fable-5-2-wobble-rush-3d/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-2-wobble-rush-3d/index.html" title="Fable 5.2 Wobble Rush 3D" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>14</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Wobble Rush 3D</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">A 3D obstacle-course dash as Pip, a gumdrop racer with a propeller cap and rocket pack: jump sweeper arenas, ride sliders and lifts, weave a bumper field, balance across a narrow S-bridge and sprint up the final ramp, with four checkpoints over the sea.</p>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">game</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/fable-5-2-wobble-rush-3d/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 film 3d webgl ocean" data-model="Fable 5.2" data-search="fable-5-2-xhigh-flat-calm fable 5.2 xhigh flat calm titanic rms ship iceberg 1912 film movie webgl real-time pure code">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Real-time film</span>
+              <a href="/tests/fable-5-2-xhigh-flat-calm/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-2-xhigh-flat-calm/index.html" title="Fable 5.2 Titanic" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>15</span>
+              <span>Film</span>
+            </div>
+            <div class="card-top">
+              <h3>Titanic</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">"Flat Calm": a six-minute film of the Titanic's last night, 14–15 April 1912, made with zero reference images and pure code. The ship, sea, sky and ice are drawn live in your browser with a synced soundtrack. Best on a desktop GPU with sound.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">film</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">ocean</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-10">2026-11-10</time>
+              <a class="card-action" href="/tests/fable-5-2-xhigh-flat-calm/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 film animation" data-model="Fable 5.2" data-search="fable-5-2-xhigh-moss-giant fable 5.2 xhigh the moss giant short film anime hand-drawn giant robot forest moss">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Short film</span>
+              <a href="/tests/fable-5-2-xhigh-moss-giant/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-2-xhigh-moss-giant/index.html" title="Fable 5.2 The Moss Giant" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>16</span>
+              <span>Film</span>
+            </div>
+            <div class="card-top">
+              <h3>The Moss Giant</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">A 65-second hand-drawn style animated short with sound: an old moss-covered giant robot in a misty forest. Press play.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">film</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-10">2026-11-10</time>
+              <a class="card-action" href="/tests/fable-5-2-xhigh-moss-giant/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 3d webgl ocean" data-model="Fable 5.2" data-search="fable-5-2-xhigh-pirate-ship-sunset fable 5.2 xhigh pirate ship sunset three.js 3d webgl ocean sailing galleon sails rigging wake seagulls reflections">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/fable-5-2-xhigh-pirate-ship-sunset/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-2-xhigh-pirate-ship-sunset/index.html" title="Fable 5.2 Pirate Ship Sunset" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>17</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Pirate Ship Sunset</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">A 3D three-masted pirate ship sailing a sunset ocean: fully rigged sails and lit stern windows, a foaming wake, seagulls and golden reflections on the waves. Drag to orbit the camera and scroll to zoom.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">ocean</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-09">2026-11-09</time>
+              <a class="card-action" href="/tests/fable-5-2-xhigh-pirate-ship-sunset/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 svg illustration" data-model="Fable 5.2" data-search="fable-5-2-xhigh-xbox-controller-svg fable 5.2 xhigh xbox series x wireless controller svg illustration carbon black thumbsticks d-pad abxy buttons triggers bumpers">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>SVG output</span>
+              <a href="/tests/fable-5-2-xhigh-xbox-controller-svg/xbox-series-x-controller.svg" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#e6e6e3">
+              <img class="output-frame" style="object-fit:contain" src="/tests/fable-5-2-xhigh-xbox-controller-svg/xbox-series-x-controller.svg" alt="Fable 5.2 SVG of an Xbox Series X wireless controller" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>18</span>
+              <span>SVG</span>
+            </div>
+            <div class="card-top">
+              <h3>Xbox Series X Controller</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">A hand-coded SVG of a Carbon Black Xbox Series X wireless controller from the front: offset thumbsticks, hybrid D-pad, A, B, X and Y buttons, View, Menu and Share buttons, bumpers, triggers and the lit Xbox button.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">svg</span><span class="tag">illustration</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-09">2026-11-09</time>
+              <a class="card-action" href="/tests/fable-5-2-xhigh-xbox-controller-svg/xbox-series-x-controller.svg" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-2 pixel-art animation" data-model="Fable 5.2" data-search="fable-5-2-xhigh-solarpunk-city fable 5.2 xhigh solarpunk city pixel art animation green towers gardens waterfront airship wind turbines greenhouse dome boats">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/fable-5-2-xhigh-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#4a8fd6">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/fable-5-2-xhigh-solarpunk-city/solarpunk-city.mp4" poster="/tests/fable-5-2-xhigh-solarpunk-city/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="Fable 5.2 Solarpunk City animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>19</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Fable 5.2</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk waterfront: plant-covered towers and sky gardens, a cherry tree on a skyscraper, a glass greenhouse dome, wind turbines, an airship overhead and boats drifting across the harbor.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-2</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-09">2026-11-09</time>
+              <a class="card-action" href="/tests/fable-5-2-xhigh-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-neon game" data-model="Gemini 4 Neon" data-search="gemini-4-neon-flappy-bird gemini 4 neon flappy bird aaaa edition arcade game classic turbo zen modes medals sound">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gemini-4-neon-flappy-bird/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gemini-4-neon-flappy-bird/index.html" title="Gemini 4 Neon Flappy Bird AAAA Edition" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>20</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Flappy Bird: AAAA Edition</h3>
+              <span class="badge badge-site">Gemini 4 Neon</span>
+            </div>
+            <p class="card-desc">A polished single-file Flappy Bird with Classic, Turbo and Zen modes, birds to choose from, perfect-pass streaks, medals and sound. Tap, click or press Space to flap.</p>
+            <div class="tags"><span class="tag">gemini-4-neon</span><span class="tag">game</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/gemini-4-neon-flappy-bird/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-neon pixel-art animation" data-model="Gemini 4 Neon" data-search="gemini-4-neon-solarpunk-city gemini 4 neon solarpunk city pixel art animation harbor waterfront greenhouse dome waterfalls wind turbines airship towers">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/gemini-4-neon-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#297091">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/gemini-4-neon-solarpunk-city/solarpunk-city.mp4" poster="/tests/gemini-4-neon-solarpunk-city/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="Gemini 4 Neon Solarpunk City animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>21</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Gemini 4 Neon</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk waterfront: vine-covered towers, a glass greenhouse dome with twin waterfalls, an arcaded promenade, wind turbines, solar panels and an airship over a shimmering harbor.</p>
+            <div class="tags"><span class="tag">gemini-4-neon</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/gemini-4-neon-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-neon illustration" data-model="Gemini 4 Neon" data-search="gemini-4-neon-xbox-controller gemini 4 neon xbox series x wireless controller illustration png thumbsticks d-pad abxy buttons">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Image output</span>
+              <a href="/tests/gemini-4-neon-xbox-controller/xbox-controller.png" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#e6e9f0">
+              <img class="output-frame" style="object-fit:contain" src="/tests/gemini-4-neon-xbox-controller/xbox-controller.png" alt="Gemini 4 Neon image of an Xbox Series X wireless controller" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>22</span>
+              <span>PNG</span>
+            </div>
+            <div class="card-top">
+              <h3>Xbox Series X Controller</h3>
+              <span class="badge badge-site">Gemini 4 Neon</span>
+            </div>
+            <p class="card-desc">A Carbon Black Xbox Series X wireless controller from the front: textured thumbsticks, D-pad, colored A, B, X and Y buttons, View, Menu and Share buttons and the Xbox button.</p>
+            <div class="tags"><span class="tag">gemini-4-neon</span><span class="tag">illustration</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-19">2026-11-19</time>
+              <a class="card-action" href="/tests/gemini-4-neon-xbox-controller/xbox-controller.png" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5 film 3d webgl ocean" data-model="Opus 5.5" data-search="opus-5-5-titanic opus 5.5 titanic april 1912 rms ship iceberg film 3d webgl release day">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live 3D scene</span>
+              <a href="/tests/opus-5-5-titanic/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-5-5-titanic/index.html" title="Opus 5.5 Titanic, April 1912" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>23</span>
+              <span>Film</span>
+            </div>
+            <div class="card-top">
+              <h3>Titanic, April 1912</h3>
+              <span class="badge badge-site">Opus 5.5</span>
+            </div>
+            <p class="card-desc">Opus 5.5's take on the Titanic's last night, built as a single HTML file and drawn live in your browser in 3D with sound. Tested on the same day Opus 5.5 was released.</p>
+            <ul class="run-facts">
+              <li><strong>Tested</strong>on Opus 5.5 release day</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5</span><span class="tag">film</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">ocean</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-07">2026-11-07</time>
+              <a class="card-action" href="/tests/opus-5-5-titanic/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5 pixel-art animation" data-model="Opus 5.5" data-search="opus-5-5-solarpunk-city opus 5.5 solarpunk city pixel art animation riverside terraced garden towers glass dome spiral tower crystal ring garden wind turbines airship hot-air balloon promenade swans boat canal waterfall wisteria">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/opus-5-5-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#4c7eb4">
+              <img class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/opus-5-5-solarpunk-city/solarpunk-city.gif" alt="Opus 5.5 Solarpunk City animation" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>24</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Opus 5.5</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk riverside: terraced garden towers, a glass dome, a spiral tower with a crystal crown, a ring garden, wind turbines, an airship and a hot-air balloon over a tree-lined promenade, with swans and a boat on the canal.</p>
+            <div class="tags"><span class="tag">opus-5-5</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-26">2026-11-26</time>
+              <a class="card-action" href="/tests/opus-5-5-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5 voxel 3d webgl" data-model="Opus 5.5" data-search="opus-5-5-hanami opus 5.5 hanami voxel pagoda garden five-tier pagoda lotus pond red bridge waterfall bamboo cherry blossom sakura fireflies day cycle 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-5-5-hanami/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-5-5-hanami/index.html" title="Opus 5.5 Hanami: Voxel Pagoda Garden" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>25</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Hanami: Voxel Pagoda Garden</h3>
+              <span class="badge badge-site">Opus 5.5</span>
+            </div>
+            <p class="card-desc">A five-tier voxel pagoda in a cherry blossom garden, with a lotus pond, red bridge, waterfall and bamboo. Set the time of day, jump between six viewpoints, and toggle falling petals, fireflies, wind and bloom glow.</p>
+            <div class="tags"><span class="tag">opus-5-5</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-26">2026-11-26</time>
+              <a class="card-action" href="/tests/opus-5-5-hanami/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5 3d webgl landscape" data-model="Opus 5.5" data-search="opus-5-5-meadow opus 5.5 meadow windmill path fence grass flowers toon shader walk sunset landscape 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/opus-5-5-meadow/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-5-5-meadow/index.html" title="Opus 5.5 Meadow" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>26</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Meadow</h3>
+              <span class="badge badge-site">Opus 5.5</span>
+            </div>
+            <p class="card-desc">A sunlit meadow with a windmill, a dirt path through tall swaying grass, fences, trees and flowers, drawn with custom toon shaders. Walk with WASD or the arrow keys, drag to look around, and turn on the ambient sound.</p>
+            <div class="tags"><span class="tag">opus-5-5</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">landscape</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-25">2026-11-25</time>
+              <a class="card-action" href="/tests/opus-5-5-meadow/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-carbon game 3d webgl" data-model="Gemini 4 Carbon" data-search="gemini-4-carbon-high-smash-karts gemini 4 carbon high smash karts 3d turbo colosseum kart racing battle arena game webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live game</span>
+              <a href="/tests/gemini-4-carbon-high-smash-karts/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gemini-4-carbon-high-smash-karts/index.html" title="Gemini 4 Carbon Smash Karts 3D" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>27</span>
+              <span>Game</span>
+            </div>
+            <div class="card-top">
+              <h3>Smash Karts 3D: Turbo Colosseum</h3>
+              <span class="badge badge-site">Gemini 4 Carbon</span>
+            </div>
+            <p class="card-desc">A single-file 3D kart battle game: 8 karts in a colosseum arena, five chassis types, liveries and helmet toppers, drifting, nitro and weapons, with timed or first-to-10 rules. Drive with WASD or arrows.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>high</li>
+            </ul>
+            <div class="tags"><span class="tag">gemini-4-carbon</span><span class="tag">game</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-10">2026-11-10</time>
+              <a class="card-action" href="/tests/gemini-4-carbon-high-smash-karts/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-carbon pixel-art animation" data-model="Gemini 4 Carbon" data-search="gemini-4-carbon-solarpunk-city gemini 4 carbon solarpunk city pixel art animation waterfront bridge airship wind turbines greenhouse dome waterwheel">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/gemini-4-carbon-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#297091">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/gemini-4-carbon-solarpunk-city/solarpunk-city.mp4" poster="/tests/gemini-4-carbon-solarpunk-city/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="Gemini 4 Carbon Solarpunk City animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>28</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Gemini 4 Carbon</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk harbor: plant-covered terraces, an arched bridge with waterfalls, a glass greenhouse dome, white spires, wind turbines, a waterwheel and an airship drifting across the sky.</p>
+            <div class="tags"><span class="tag">gemini-4-carbon</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-10">2026-11-10</time>
+              <a class="card-action" href="/tests/gemini-4-carbon-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-carbon experience 3d webgl" data-model="Gemini 4 Carbon" data-search="gemini-4-carbon-noema-specimen-omega gemini 4 carbon noema specimen omega 4d horological sanctuary 24-cell polychoron hopf escapement monoliths gpu particles surprise me 3d webgl sound">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gemini-4-carbon-noema-specimen-omega/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gemini-4-carbon-noema-specimen-omega/index.html" title="Gemini 4 Carbon NOEMA Specimen Omega" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>29</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>NOEMA: Specimen Ω</h3>
+              <span class="badge badge-site">Gemini 4 Carbon</span>
+            </div>
+            <p class="card-desc">A 4D horological sanctuary in WebGL: 65,536 GPU-simulated particles, a stereographic 24-cell polychoron, a meshed clock escapement and twelve harmonic monoliths over obsidian marble, across five scenes with sound.</p>
+            <ul class="run-facts">
+              <li><strong>Prompt</strong>Surprise me</li>
+            </ul>
+            <div class="tags"><span class="tag">gemini-4-carbon</span><span class="tag">experience</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-18">2026-11-18</time>
+              <a class="card-action" href="/tests/gemini-4-carbon-noema-specimen-omega/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gemini-4-hydrogen game 3d webgl" data-model="Gemini 4 Hydrogen" data-search="gemini-4-hydrogen-xhigh-vintera-residence gemini 4 hydrogen xhigh vintera residence dining room kitchen refrigerator fridge first-person architectural scene devin desktop app 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gemini-4-hydrogen-xhigh-vintera-residence/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gemini-4-hydrogen-xhigh-vintera-residence/index.html" title="Gemini 4 Hydrogen Vintera Residence" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>30</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Vintera Residence: Dining Room &amp; Refrigerator</h3>
+              <span class="badge badge-site">Gemini 4 Hydrogen</span>
+            </div>
+            <p class="card-desc">A single-file first-person 3D walk through a sunlit dining room and open kitchen. Walk with WASD, look with the mouse, and click the stainless refrigerator to open its door and drawers.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Tested in</strong>Devin Desktop app</li>
+            </ul>
+            <div class="tags"><span class="tag">gemini-4-hydrogen</span><span class="tag">game</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-13">2026-11-13</time>
+              <a class="card-action" href="/tests/gemini-4-hydrogen-xhigh-vintera-residence/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="qwen-4-max-preview pixel-art animation" data-model="Qwen 4 Max Preview" data-search="qwen-4-max-preview-solarpunk-city qwen 4 max preview solarpunk city pixel art animation towers skybridge greenhouse dome airships solar panels river boat sunset">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/qwen-4-max-preview-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#213965">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/qwen-4-max-preview-solarpunk-city/solarpunk-city.mp4" poster="/tests/qwen-4-max-preview-solarpunk-city/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="Qwen 4 Max Preview Solarpunk City animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>31</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Qwen 4 Max Preview</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk riverfront at sunset: two plant-covered towers joined by a skybridge, a glass greenhouse dome, solar panels, wind turbines, airships overhead and a boat crossing the water.</p>
+            <div class="tags"><span class="tag">qwen-4-max-preview</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-11">2026-11-11</time>
+              <a class="card-action" href="/tests/qwen-4-max-preview-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="qwen-4-max-preview simulation 3d webgl" data-model="Qwen 4 Max Preview" data-search="qwen-4-max-preview-koi-pond qwen 4 max preview koi pond living garden waterfall fish feed simulation 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/qwen-4-max-preview-koi-pond/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/qwen-4-max-preview-koi-pond/index.html" title="Qwen 4 Max Preview Koi Pond" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>32</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Koi Pond: A Living Garden</h3>
+              <span class="badge badge-site">Qwen 4 Max Preview</span>
+            </div>
+            <p class="card-desc">A single-file 3D koi pond and waterfall garden at golden hour, with pond sounds. Feed the koi, orbit and zoom the camera, and tune the sun, water clarity, ripples, koi energy, breeze and glow.</p>
+            <div class="tags"><span class="tag">qwen-4-max-preview</span><span class="tag">simulation</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-11">2026-11-11</time>
+              <a class="card-action" href="/tests/qwen-4-max-preview-koi-pond/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="qwen-4-max-preview diorama 3d webgl" data-model="Qwen 4 Max Preview" data-search="qwen-4-max-preview-floating-isle-estate qwen 4 max preview floating isle estate ukishima goten isometric diorama japanese minka sakura cherry koi pond lanterns hanging roots 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/qwen-4-max-preview-floating-isle-estate/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/qwen-4-max-preview-floating-isle-estate/index.html" title="Qwen 4 Max Preview Floating Isle Estate" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>33</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Floating Isle Estate</h3>
+              <span class="badge badge-site">Qwen 4 Max Preview</span>
+            </div>
+            <p class="card-desc">An isometric 3D diorama of an old Japanese minka on a floating island: cedar and tile roofs, shoji lanterns, a sakura shedding petals over the stone path and koi pond, and roots hanging below. Fully procedural Three.js with five viewpoints.</p>
+            <div class="tags"><span class="tag">qwen-4-max-preview</span><span class="tag">diorama</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-11">2026-11-11</time>
+              <a class="card-action" href="/tests/qwen-4-max-preview-floating-isle-estate/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="minimax-m3-1-flash simulation 3d webgl" data-model="MiniMax M3.1 Flash" data-search="minimax-m3-1-flash-koi-pond minimax m3.1 flash koi pond living garden waterfall cedar fall fish feed shoal ripple simulation 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/minimax-m3-1-flash-koi-pond/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/minimax-m3-1-flash-koi-pond/index.html" title="MiniMax M3.1 Flash Koi Pond" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>34</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Koi Pond: A Living Garden</h3>
+              <span class="badge badge-site">MiniMax M3.1 Flash</span>
+            </div>
+            <p class="card-desc">A single-file 3D koi pond under a cedar waterfall, with three.js inlined. Eight koi cruise, react to ripples and hunt pellets when you feed them. Drag to orbit, scroll to zoom, click the water to make ripples.</p>
+            <div class="tags"><span class="tag">minimax-m3-1-flash</span><span class="tag">simulation</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-11">2026-11-11</time>
+              <a class="card-action" href="/tests/minimax-m3-1-flash-koi-pond/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-2-sol experience" data-model="GPT 6.2 Sol" data-search="gpt-6-2-sol-stillpoint gpt 6.2 sol stillpoint interactive short draw a line in the sky light stillness surprise me sound">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/gpt-6-2-sol-stillpoint/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/gpt-6-2-sol-stillpoint/index.html" title="GPT 6.2 Sol Stillpoint" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>35</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Stillpoint</h3>
+              <span class="badge badge-site">GPT 6.2 Sol</span>
+            </div>
+            <p class="card-desc">An interactive short about attention: hold still to let the scene unfold, then draw a line of light across the sky and let it go. Best with sound.</p>
+            <ul class="run-facts">
+              <li><strong>Prompt</strong>Surprise me</li>
+            </ul>
+            <div class="tags"><span class="tag">gpt-6-2-sol</span><span class="tag">experience</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-18">2026-11-18</time>
+              <a class="card-action" href="/tests/gpt-6-2-sol-stillpoint/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed film animation" data-model="Opus 5.5 (routed)" data-search="opus-5-5-routed-moss-keeper opus 5.5 fable 5.5 routed the moss keeper short film anime hand-drawn giant forest moss sunrise">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Short film</span>
+              <a href="/tests/opus-5-5-routed-moss-keeper/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-5-5-routed-moss-keeper/index.html" title="Opus 5.5 (routed) The Moss Keeper" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>36</span>
+              <span>Film</span>
+            </div>
+            <div class="card-top">
+              <h3>The Moss Keeper</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">An 80-second hand-drawn style anime short with sound: at sunrise an ancient giant overgrown with moss wakes in a forgotten forest and rises into the golden sky. Press play.</p>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">film</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-10">2026-11-10</time>
+              <a class="card-action" href="/tests/opus-5-5-routed-moss-keeper/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed game voxel 3d webgl" data-model="Opus 5.5 (routed)" data-search="opus-5-5-xhigh-routed-voxelcraft opus 5.5 xhigh routed voxelcraft minecraft clone voxel survival creative crafting furnace redstone enchanting villages nether end dragon game voxel 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/fable-5-5-xhigh-voxelcraft/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-5-xhigh-voxelcraft/index.html" title="Opus 5.5 (routed) VoxelCraft" loading="lazy" allow="clipboard-read; clipboard-write; pointer-lock; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>37</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>VoxelCraft</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A single-file Minecraft clone: survival and creative modes, crafting, furnaces, enchanting and redstone, villages with villagers, multiple biomes, and the Nether and End with the dragon.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">game</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-01">2026-11-01</time>
+              <a class="card-action" href="/tests/fable-5-5-xhigh-voxelcraft/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5 game voxel 3d webgl" data-model="Opus 5.5" data-search="opus-5-5-xhigh-voxelcraft opus 5.5 xhigh voxelcraft shader edition minecraft clone voxel survival creative crafting redstone portals nether end bosses custom webgl2 renderer shadows volumetrics game voxel 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/opus-5-5-xhigh-voxelcraft/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/opus-5-5-xhigh-voxelcraft/index.html" title="Opus 5.5 VoxelCraft" loading="lazy" allow="clipboard-read; clipboard-write; pointer-lock; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>38</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>VoxelCraft — Shader Edition</h3>
+              <span class="badge badge-site">Opus 5.5</span>
+            </div>
+            <p class="card-desc">A single-file Minecraft clone on a custom WebGL2 renderer with shadows, volumetrics, reflective water and bloom: survival and creative, crafting, redstone, portals to the Nether and End, and bosses.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5</span><span class="tag">game</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-01">2026-11-01</time>
+              <a class="card-action" href="/tests/opus-5-5-xhigh-voxelcraft/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="kimi-k3-max game voxel 3d webgl" data-model="Kimi K3 Max" data-search="kimi-k3-max-minecraft kimi k3 max minecraft clone voxelcraft beyond the horizon voxel survival crafting mining nether end dragon villages mobs game voxel 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/kimi-k3-max-minecraft/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/kimi-k3-max-minecraft/index.html" title="Kimi K3 Max Minecraft" loading="lazy" allow="clipboard-read; clipboard-write; pointer-lock; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>39</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Minecraft Clone</h3>
+              <span class="badge badge-site">Kimi K3 Max</span>
+            </div>
+            <p class="card-desc">Voxelcraft, a single-file Minecraft clone: mine, craft, smelt, build and fight mobs at night across 8 overworld biomes with villages and ruins, then light a portal to the Nether and reach the End dragon.</p>
+            <div class="tags"><span class="tag">kimi-k3-max</span><span class="tag">game</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-10-17">2026-10-17</time>
+              <a class="card-action" href="/tests/kimi-k3-max-minecraft/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="deepseek-v4-1-1017-flash game voxel 3d webgl" data-model="DeepSeek V4.1-1017 Flash" data-search="deepseek-v4-1-1017-flash-minecraft deepseek v4.1-1017 flash minecraft clone voxelcraft a world block by block voxel sandbox survival creative crafting biomes nether end villages trading ender dragon wither game voxel 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/deepseek-v4-1-1017-flash-minecraft/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/deepseek-v4-1-1017-flash-minecraft/index.html" title="DeepSeek V4.1-1017 Flash Minecraft" loading="lazy" allow="clipboard-read; clipboard-write; pointer-lock; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>40</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Minecraft Clone</h3>
+              <span class="badge badge-site">DeepSeek V4.1-1017 Flash</span>
+            </div>
+            <p class="card-desc">Voxelcraft, a single-file Minecraft clone: 240 blocks, 43 biomes, survival and creative modes, crafting and smelting, villages with trading, 52 mobs, and the Nether and End with the Ender Dragon.</p>
+            <div class="tags"><span class="tag">deepseek-v4-1-1017-flash</span><span class="tag">game</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-10-17">2026-10-17</time>
+              <a class="card-action" href="/tests/deepseek-v4-1-1017-flash-minecraft/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="fable-5-1 jelly-koi-pond 3d webgl simulation" data-model="Fable 5.1" data-search="fable-5-1-xhigh-jelly-koi-pond fable 5.1 xhigh jelly koi pond japanese garden gummy soft-body wobble ripple three.js 3d webgl simulation">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/fable-5-1-xhigh-jelly-koi-pond/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-1-xhigh-jelly-koi-pond/index.html" title="Fable 5.1 Jelly Koi Pond" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>41</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Jelly Koi Pond</h3>
+              <span class="badge badge-site">Fable 5.1</span>
+            </div>
+            <p class="card-desc">A miniature Japanese koi garden set inside a glossy gummy: drag the pond to stretch and lift it, click the surface to ripple the water, and tune wobble and softness.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Time</strong>~1h 40m</li>
+              <li><strong>Cost</strong>$25</li>
+            </ul>
+            <div class="tags"><span class="tag">fable-5-1</span><span class="tag">jelly-koi-pond</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">simulation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-10-21">2026-10-21</time>
+              <a class="card-action" href="/tests/fable-5-1-xhigh-jelly-koi-pond/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="devin-fusion jelly-koi-pond 3d webgl simulation" data-model="Devin Fusion" data-search="devin-fusion-jelly-koi-pond devin fusion fable 5.1 xhigh sonnet 5.5 med jelly koi pond japanese garden soft-body wobble ripple three.js 3d webgl simulation">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/devin-fusion-jelly-koi-pond/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/devin-fusion-jelly-koi-pond/index.html" title="Devin Fusion Jelly Koi Pond" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>42</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Jelly Koi Pond</h3>
+              <span class="badge badge-site">Devin Fusion</span>
+            </div>
+            <p class="card-desc">The same jelly koi pond challenge run with Devin Fusion: drag or poke the gummy pond to stretch and stir it, tap to ripple the water, switch drag and wobble modes, and tune softness and jelly color.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>Fable 5.1 xhigh + Sonnet 5.5 med</li>
+              <li><strong>Time</strong>~1h</li>
+              <li><strong>Cost</strong>$11</li>
+            </ul>
+            <div class="tags"><span class="tag">devin-fusion</span><span class="tag">jelly-koi-pond</span><span class="tag">3d</span><span class="tag">webgl</span><span class="tag">simulation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-10-21">2026-10-21</time>
+              <a class="card-action" href="/tests/devin-fusion-jelly-koi-pond/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed svg illustration" data-model="Opus 5.5 (routed)" data-search="opus-5-5-xhigh-routed-acorn-bread-svg opus 5.5 xhigh routed acorn bread on a stick svg illustration loaf butter jam leaf acorns">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>SVG output</span>
+              <a href="/tests/fable-5-5-xhigh-acorn-bread-svg/acorn-bread-on-a-stick.svg" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#e9dfcc">
+              <img class="output-frame" style="object-fit:contain" src="/tests/fable-5-5-xhigh-acorn-bread-svg/acorn-bread-on-a-stick.svg" alt="Opus 5.5 (routed) SVG of acorn-flour bread on a stick" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>43</span>
+              <span>SVG</span>
+            </div>
+            <div class="card-top">
+              <h3>Acorn Bread on a Stick</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A hand-coded SVG of a cracked acorn-flour loaf baked on a peeled stick, split open with melting butter and ruby jam dripping down the crust, an autumn leaf on top and acorns and crumbs scattered around.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">svg</span><span class="tag">illustration</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/fable-5-5-xhigh-acorn-bread-svg/acorn-bread-on-a-stick.svg" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed film animation" data-model="Opus 5.5 (routed)" data-search="opus-5-5-xhigh-routed-the-last-page opus 5.5 xhigh routed the last page short film animation fox library book tower clouds">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Short film</span>
+              <a href="/tests/fable-5-5-xhigh-the-last-page/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-5-xhigh-the-last-page/index.html" title="Opus 5.5 (routed) The Last Page" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>44</span>
+              <span>Film</span>
+            </div>
+            <div class="card-top">
+              <h3>The Last Page</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A 66-second animated short film with sound: a fox in a moonlit tower library, a book that opens into a storm of paper, and a flight out over sunlit clouds. Press play.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">film</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/fable-5-5-xhigh-the-last-page/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed experience webgl shader" data-model="Opus 5.5 (routed)" data-search="opus-5-5-xhigh-routed-open-me opus 5.5 xhigh routed open me interactive experience webgl2 shader raymarched music story">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Interactive output</span>
+              <a href="/tests/fable-5-5-xhigh-open-me/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/fable-5-5-xhigh-open-me/index.html" title="Opus 5.5 (routed) Open Me" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>45</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Open Me</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A raymarched WebGL 2 experience with generated music. Turn sound on and press anywhere to wake up; a quiet voice walks you through a world that hasn't happened yet. Needs a real GPU.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>xhigh</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">experience</span><span class="tag">webgl</span><span class="tag">shader</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/fable-5-5-xhigh-open-me/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="gpt-6-astra pixel-art animation" data-model="GPT 6 Astra" data-search="gpt-6-astra-max-hoshikawa gpt 6 astra max hoshikawa pixel art animation japanese town night moon pagoda castle cherry blossom bridge waterfall lanterns torii">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/gpt-6-astra-max-hoshikawa/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#14202e">
+              <video class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/gpt-6-astra-max-hoshikawa/hoshikawa.mp4" poster="/tests/gpt-6-astra-max-hoshikawa/poster.png" autoplay loop muted playsinline preload="metadata" aria-label="GPT 6 Astra Hoshikawa animation"></video>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>46</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Hoshikawa</h3>
+              <span class="badge badge-site">GPT 6 Astra</span>
+            </div>
+            <p class="card-desc">An animated pixel-art Japanese town at night: pagodas and a lit castle under a full moon, cherry blossoms, waterfalls, floating torii islands, a red lantern bridge and a small boat on the canal.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>max</li>
+            </ul>
+            <div class="tags"><span class="tag">gpt-6-astra</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/gpt-6-astra-max-hoshikawa/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="opus-5-5-routed svg illustration" data-model="Opus 5.5 (routed)" data-search="opus-5-5-max-routed-fruit-basket opus 5.5 max routed fruit basket svg illustration wicker basket apples oranges bananas grapes pears strawberries still life">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>SVG output</span>
+              <a href="/tests/fable-5-5-max-fruit-basket/fruit-basket.svg" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#d8d3ca">
+              <img class="output-frame" style="object-fit:cover" src="/tests/fable-5-5-max-fruit-basket/poster.jpg" alt="Opus 5.5 (routed) SVG of a wicker basket of fruit" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>47</span>
+              <span>SVG</span>
+            </div>
+            <div class="card-top">
+              <h3>Fruit Basket</h3>
+              <span class="badge badge-site">Opus 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A photoreal, pure-vector still life on a 3000×2400 artboard: a woven wicker basket piled with apples, oranges, bananas, pears, plums, strawberries and two hanging bunches of grapes. No embedded raster images. The card shows a preview; open the output for the full 9 MB SVG.</p>
+            <ul class="run-facts">
+              <li><strong>Reasoning</strong>max</li>
+              <li><strong>Ran by</strong>someone else</li>
+            </ul>
+            <div class="tags"><span class="tag">opus-5-5-routed</span><span class="tag">svg</span><span class="tag">illustration</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-02">2026-11-02</time>
+              <a class="card-action" href="/tests/fable-5-5-max-fruit-basket/fruit-basket.svg" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="sonnet-5-5-routed pixel-art animation" data-model="Sonnet 5.5 (routed)" data-search="sonnet-5-5-routed-solarpunk-city sonnet 5.5 (routed) solarpunk city pixel art animation canal giant tree terraced tower waterfalls skybridges wind turbines wisteria airship barge railing">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Animated output</span>
+              <a href="/tests/sonnet-5-5-routed-solarpunk-city/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage" style="background:#2a5aa6">
+              <img class="output-frame" style="object-fit:cover;image-rendering:pixelated" src="/tests/sonnet-5-5-routed-solarpunk-city/solarpunk-city.gif" alt="Sonnet 5.5 (routed) Solarpunk City animation" loading="lazy">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>48</span>
+              <span>GIF</span>
+            </div>
+            <div class="card-top">
+              <h3>Solarpunk City</h3>
+              <span class="badge badge-site">Sonnet 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">An animated pixel-art solarpunk canal city: a giant tree crowning a terraced tower with waterfalls, vine-covered towers, glass skybridges, wind turbines, wisteria, a striped airship and a planter barge, watched by people at the railing.</p>
+            <div class="tags"><span class="tag">sonnet-5-5-routed</span><span class="tag">pixel-art</span><span class="tag">animation</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-26">2026-11-26</time>
+              <a class="card-action" href="/tests/sonnet-5-5-routed-solarpunk-city/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card card-interactive" data-tags="sonnet-5-5-routed voxel 3d webgl" data-model="Sonnet 5.5 (routed)" data-search="sonnet-5-5-routed-pagoda sonnet 5.5 (routed) pagoda of a thousand blossoms voxel garden sky floating island cherry blossom dragon fireworks tilt-shift tour day cycle 3d webgl">
+          <div class="card-preview card-preview-live">
+            <div class="embed-toolbar">
+              <span><i aria-hidden="true"></i>Live output</span>
+              <a href="/tests/sonnet-5-5-routed-pagoda/index.html" target="_blank" rel="noopener">Open new page <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="embed-stage">
+              <iframe class="output-frame" src="/tests/sonnet-5-5-routed-pagoda/index.html" title="Sonnet 5.5 (routed) Pagoda of a Thousand Blossoms" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">
+              <span>49</span>
+              <span>HTML</span>
+            </div>
+            <div class="card-top">
+              <h3>Pagoda of a Thousand Blossoms</h3>
+              <span class="badge badge-site">Sonnet 5.5 (routed)</span>
+            </div>
+            <p class="card-desc">A voxel garden in the sky: a pagoda on a floating island covered in blossoms, with a dragon, a koi pond and smaller islands around it, drawn by its own WebGL renderer with no libraries. Orbit, take the tour, change the time of day, and turn on petals, tilt-shift or fireworks.</p>
+            <div class="tags"><span class="tag">sonnet-5-5-routed</span><span class="tag">voxel</span><span class="tag">3d</span><span class="tag">webgl</span></div>
+            <div class="card-meta">
+              <time datetime="2026-11-26">2026-11-26</time>
+              <a class="card-action" href="/tests/sonnet-5-5-routed-pagoda/index.html" target="_blank" rel="noopener">Open output <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        </div>
+        <div class="empty" id="empty" hidden>
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2 8.2 23.8"/></g></svg>
+          <p>No projects match that search.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="credit" id="credit">
+      <div class="wrap credit-inner">
+        <svg class="mark credit-mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2 8.2 23.8"/></g></svg>
+        <p class="credit-big">Ran by <a href="https://x.com/notjazii" target="_blank" rel="noopener">@notjazii</a>.</p>
+        <p class="credit-sub">If you use any of these tests, please give credit.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="wordmark wordmark-sm"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2 8.2 23.8"/></g></svg>Model Tests</span>
+      <span>Every model. Every challenge.</span>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

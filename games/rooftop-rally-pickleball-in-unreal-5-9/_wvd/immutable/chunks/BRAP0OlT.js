@@ -1,0 +1,6 @@
+(function(){try{var e=typeof globalThis<`u`?globalThis:typeof window<`u`?window:typeof global<`u`?global:typeof self<`u`?self:{},t=new e.Error().stack;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=`ea878f14-a0ed-4edd-8b8c-66c8600acda9`,e._sentryDebugIdIdentifier=`sentry-dbid-ea878f14-a0ed-4edd-8b8c-66c8600acda9`)}catch{}})();import"./JdmGgvaY.js";import{$t as e,M as t,at as n,dt as r,en as i,ft as a,j as o,kt as s,n as c,st as l}from"./DZgqsnRe.js";import{t as u}from"./B4IIGYsB.js";import{t as d}from"./Cl9IQnxt.js";var f=l(`<button type="button">Sign up</button>`);function p(r,l){i(l,!0);let p=c(l,`class`,3,``);var m=f();s(e=>o(m,1,e),[()=>t(d(`
+			inline-block cursor-pointer rounded-full border border-border px-4 py-2 text-center text-sm
+			text-foreground transition-colors
+			hover:border-input hover:bg-muted
+			focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none
+		`,p()))]),a(`click`,m,()=>u.show(`signUp`)),n(r,m),e()}r([`click`]);export{p as t};

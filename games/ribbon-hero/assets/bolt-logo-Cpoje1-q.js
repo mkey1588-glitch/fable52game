@@ -1,0 +1,1 @@
+var e=`/assets/bolt-logo-DmqWnv7f.png`;export{e as t};

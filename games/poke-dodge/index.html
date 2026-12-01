@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Poké Ball Dodgeball</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0d0b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script type="module" crossorigin src="/assets/index-DGWnafTz.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DHgtMD0Y.css">
+</head>
+<body>
+  <!-- Dodgeball weather (rain streaks / harsh sunlight) over the court, under the HUD. -->
+  <div id="weather"></div>
+  <div id="hud">
+    <div id="topbar">
+      <div class="pl home"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+      <div class="pl home"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+      <div class="pl away"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+      <div class="pl away"><span class="tag">1</span><span class="nm"></span><span class="tb">TURBO</span><i><em></em></i></div>
+    </div>
+    <!-- Dodgeball: a battle card per Pokémon in place of the top bar (hud.js buildCards). -->
+    <div id="cards"></div>
+    <!-- TV-style score bar: shows at tip-off, after baskets, late in a quarter and at the buzzer. -->
+    <div id="bug">
+      <div class="teams">
+        <div class="row"><span class="tn" id="n0"></span><b id="s0">0</b></div>
+        <div class="row"><span class="tn" id="n1"></span><b id="s1">0</b></div>
+      </div>
+      <div class="foot"><span id="quarter">1ST QUARTER</span><span id="clock">3:00</span></div>
+    </div>
+    <div id="callout"></div>
+    <!-- Dodgeball: your Mega meter is full. -->
+    <div id="mega-ready"><span class="kb-only"></span><span class="touch-only"></span></div>
+    <!-- Dodgeball: before -> after banner when a Pokémon Mega Evolves or Dynamaxes. -->
+    <div id="evolve"></div>
+    <div id="wx"></div>
+    <!-- Pokémon battle text: "PIKACHU used VOLT TACKLE!" -->
+    <div id="battle"><p></p><span class="more">▼</span></div>
+    <!-- The lesson's coach box (tutorial.js). -->
+    <div id="coach"></div>
+    <div id="debug" hidden></div>
+    <!-- Dodgeball throw meter: hold to fill, let go in the green. -->
+    <div id="meter" class="meter"><i class="sweet"></i><em></em><b></b></div>
+    <!-- Dodgeball: SUPER / WEAK over the Pokémon your throw is aimed at, and the hold clock: a dial that empties beside the ball pointer. -->
+    <div id="aimtag" class="aimtag"></div>
+    <div id="holdclock"><b></b><span>THROW!</span></div>
+    <!-- Touchscreens (dodgeball): a thumbstick that appears under the left thumb, and three buttons. -->
+    <div id="touchpad">
+      <div id="stick"><i></i></div>
+      <button id="tb-pause" aria-label="Pause">II</button>
+      <button id="tb-pass">PASS</button>
+      <button id="tb-turbo">TURBO</button>
+      <button id="tb-mega">MEGA</button>
+      <button id="tb-order">ORDER</button>
+    </div>
+    <div id="hint"><span class="kb-only">HOLD SPACE, LET GO IN THE GREEN · UP/DOWN OR MOUSE AIMS · SPACE CATCH · E DODGE/PASS · SHIFT POWER · Q MEGA · ESC PAUSE</span><span class="touch-only">LEFT THUMB MOVES · HOLD RIGHT, LET GO IN THE GREEN · TAP CATCH · SWIPE DODGE</span></div>
+  </div>
+
+  <div id="screens" hidden></div>
+  <div id="rotate"><div>TURN YOUR PHONE<br>SIDEWAYS</div></div>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>浮島御殿 — Floating Isle Estate · Isometric Diorama</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A procedural isometric diorama: an ancient Japanese minka estate on a floating island, beneath a blossoming sakura at golden hour.">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #ece6da;
+    --ink-dim: #a49d90;
+    --ink-faint: #6f6a60;
+    --accent: #e8b478;
+    --sakura: #f2c4d0;
+    --hair: rgba(236, 230, 218, .14);
+    --panel: rgba(20, 20, 23, .72);
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --pad: clamp(14px, 2.4vw, 30px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #232326; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  canvas#scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+
+  .ui { position: fixed; z-index: 10; transition: opacity .45s ease; }
+  body.clean .ui { opacity: 0; pointer-events: none; }
+
+  #plaque {
+    left: var(--pad); bottom: var(--pad); max-width: min(46ch, 62vw);
+    padding: 14px 18px 15px; border-left: 1px solid var(--accent);
+    background: linear-gradient(90deg, rgba(20,20,23,.62), rgba(20,20,23,0));
+    backdrop-filter: blur(3px);
+  }
+  #plaque .jp {
+    font-family: var(--serif); font-size: clamp(22px, 3.1vw, 34px);
+    line-height: 1.15; letter-spacing: .16em; margin: 0 0 6px;
+    color: var(--ink); text-shadow: 0 1px 12px rgba(0,0,0,.6);
+  }
+  #plaque .en {
+    margin: 0 0 9px; font-size: clamp(9px, 1.05vw, 11px); font-weight: 600;
+    letter-spacing: .34em; text-transform: uppercase; color: var(--accent);
+  }
+  #plaque .desc {
+    margin: 0; font-size: clamp(10px, 1.15vw, 12.5px); line-height: 1.65;
+    color: var(--ink-dim); letter-spacing: .02em;
+  }
+  #plaque .rule { height: 1px; background: var(--hair); margin: 10px 0 9px; max-width: 220px; }
+
+  #hints {
+    right: var(--pad); bottom: var(--pad); text-align: right;
+    font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--ink-faint); line-height: 2;
+  }
+  #hints kbd {
+    font-family: var(--sans); font-size: 9.5px; letter-spacing: .08em;
+    border: 1px solid var(--hair); border-radius: 3px; padding: 1px 5px;
+    color: var(--ink-dim); background: rgba(0,0,0,.28); margin-right: 2px;
+  }
+
+  #toolbar { right: var(--pad); top: var(--pad); display: flex; gap: 6px; align-items: center; }
+  .btn {
+    appearance: none; border: 1px solid var(--hair); background: var(--panel);
+    color: var(--ink-dim); font-family: var(--sans); font-size: 10px; font-weight: 600;
+    letter-spacing: .16em; text-transform: uppercase; padding: 8px 11px;
+    border-radius: 2px; cursor: pointer; backdrop-filter: blur(8px);
+    transition: color .2s, border-color .2s, background .2s;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .btn:hover { color: var(--ink); border-color: rgba(232,180,120,.45); }
+  .btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+  .btn[aria-pressed="true"] { color: #14140f; background: var(--accent); border-color: var(--accent); }
+  .btn .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .55; }
+  .btn[aria-pressed="true"] .dot { opacity: 1; }
+  .btn.icon { padding: 8px 9px; letter-spacing: 0; font-size: 12px; }
+
+  #views { left: var(--pad); top: var(--pad); display: flex; flex-direction: column; gap: 5px; }
+  #views .btn { justify-content: flex-start; min-width: 132px; }
+  #views .label {
+    font-size: 9px; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 3px 2px;
+  }
+
+  #loader {
+    position: fixed; inset: 0; z-index: 50; display: grid; place-content: center;
+    background: #232326; gap: 18px; justify-items: center;
+    transition: opacity .8s ease; text-align: center;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .mark { font-family: var(--serif); font-size: 40px; letter-spacing: .3em; color: var(--sakura); opacity: .9; }
+  #loader .bar { width: 190px; height: 1px; background: var(--hair); overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .3s; }
+  #loader .status { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-faint); }
+
+  #stats {
+    left: var(--pad); top: 50%; transform: translateY(-50%);
+    font: 11px/1.75 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: #8fe6a8; background: rgba(8,10,9,.8); border: 1px solid rgba(143,230,168,.2);
+    padding: 10px 13px; border-radius: 3px; white-space: pre; display: none; z-index: 20;
+    backdrop-filter: blur(6px);
+  }
+  body.debug #stats { display: block; }
+
+  #toast {
+    left: 50%; top: 26px; transform: translateX(-50%) translateY(-8px);
+    font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--ink); background: var(--panel); border: 1px solid var(--hair);
+    padding: 8px 15px; border-radius: 2px; opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .3s; backdrop-filter: blur(8px);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    #views { display: none; }
+    #plaque { max-width: 74vw; padding: 11px 14px; }
+    #hints { display: none; }
+    #toolbar { gap: 4px; }
+    .btn { padding: 7px 8px; font-size: 9px; letter-spacing: .1em; }
+    .btn .txt { display: none; }
+    .btn.icon { padding: 7px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui, #loader, #toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="loader">
+  <div class="mark">浮島</div>
+  <div class="bar"><i id="loadbar"></i></div>
+  <div class="status" id="loadstatus">Raising the island</div>
+</div>
+
+<div id="views" class="ui">
+  <p class="label">Viewpoints</p>
+  <button class="btn" data-view="hero" aria-pressed="true"><span class="dot"></span><span class="txt">Diorama</span></button>
+  <button class="btn" data-view="estate" aria-pressed="false"><span class="dot"></span><span class="txt">The Estate</span></button>
+  <button class="btn" data-view="sakura" aria-pressed="false"><span class="dot"></span><span class="txt">Sakura</span></button>
+  <button class="btn" data-view="pond" aria-pressed="false"><span class="dot"></span><span class="txt">Koi Pond</span></button>
+  <button class="btn" data-view="roots" aria-pressed="false"><span class="dot"></span><span class="txt">Underside</span></button>
+</div>
+
+<div id="toolbar" class="ui">
+  <button class="btn" id="btnRotate" aria-pressed="true" title="Auto-orbit (R)"><span class="dot"></span><span class="txt">Orbit</span></button>
+  <button class="btn" id="btnPetals" aria-pressed="true" title="Falling petals (P)"><span class="dot"></span><span class="txt">Petals</span></button>
+  <button class="btn" id="btnLanterns" aria-pressed="true" title="Lantern glow (L)"><span class="dot"></span><span class="txt">Lanterns</span></button>
+  <button class="btn icon" id="btnShot" title="Save PNG (S)">⤓</button>
+  <button class="btn icon" id="btnClean" title="Hide interface (H)">◱</button>
+</div>
+
+<div id="plaque" class="ui">
+  <p class="jp">浮島御殿</p>
+  <p class="en">Floating Isle Estate</p>
+  <div class="rule"></div>
+  <p class="desc">
+    An ancient minka of weathered cedar and kawara tile, kept alight by shoji lanterns.
+    A cherry older than the house spills petals across the winding stone path and the koi pond,
+    while the island's severed roots hang in the golden evening air.
+  </p>
+</div>
+
+<div id="hints" class="ui">
+  <div><kbd>drag</kbd> orbit &nbsp; <kbd>scroll</kbd> zoom</div>
+  <div><kbd>1</kbd>–<kbd>5</kbd> viewpoints &nbsp; <kbd>H</kbd> hide &nbsp; <kbd>D</kbd> stats</div>
+</div>
+
+<div id="stats" class="ui"></div>
+<div id="toast" class="ui"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

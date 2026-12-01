@@ -1,0 +1,1 @@
+import{Uu as s}from"./assets-Cl5EwK-1.js";var o=null;function r(s){o=s}function a(s){o?.[s]?.()}var t=s(s=>({applying:!1,applyBlocked:!1,importing:!1,importProgress:void 0,set:o=>s(o)}));export{r as n,t as r,a as t};

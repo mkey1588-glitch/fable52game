@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Moss Giant · Fable 5.2 xhigh</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:#000;cursor:pointer;display:block}
+#play{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .7s ease;background:rgba(8,12,10,.28)}
+#play.off{opacity:0;pointer-events:none}
+#play svg{width:104px;height:104px;filter:drop-shadow(0 2px 14px rgba(0,0,0,.5))}
+#msg{position:fixed;left:0;right:0;bottom:26px;text-align:center;font:300 12px/1 Georgia,'Times New Roman',serif;letter-spacing:.3em;color:rgba(240,240,225,.75);text-transform:uppercase;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6);transition:opacity 1s ease}
+</style>
+</head>
+<body>
+<video id="v" playsinline preload="auto"></video>
+<div id="play"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(244,240,224,.9)" stroke-width="2.4"/><path d="M41 30 L72 50 L41 70 Z" fill="rgba(244,240,224,.92)"/></svg></div>
+<div id="msg">loading</div>
+<script>
+(async function () {
+  var v = document.getElementById('v'), play = document.getElementById('play'), msg = document.getElementById('msg');
+  v.poster = 'poster.jpg';
+  v.src = 'moss-giant.mp4';
+  var started = false;
+  v.addEventListener('loadedmetadata', function () { if (!started) v.currentTime = 6.6; });
+  v.addEventListener('seeked', function () { if (!started) msg.textContent = 'click to play  \u00b7  space to pause  \u00b7  f for fullscreen'; });
+  function toggle() {
+    if (!started) { started = true; v.currentTime = 0; v.play(); play.classList.add('off'); msg.style.opacity = 0; return; }
+    if (v.paused) { if (v.ended) v.currentTime = 0; v.play(); play.classList.add('off'); } else { v.pause(); play.classList.remove('off'); }
+  }
+  play.addEventListener('click', toggle); v.addEventListener('click', toggle);
+  v.addEventListener('ended', function () { play.classList.remove('off'); });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.code === 'KeyF') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+    else if (e.code === 'ArrowRight') v.currentTime = Math.min(v.duration, v.currentTime + (e.shiftKey ? 5 : 1 / 24));
+    else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 5 : 1 / 24));
+    else if (e.code === 'KeyR') { v.currentTime = 0; }
+  });
+})();
+</script>
+</body>
+</html>

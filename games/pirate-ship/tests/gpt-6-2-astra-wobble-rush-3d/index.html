@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#21354d">
+  <meta name="description" content="Meet Pip, a wind-up racer with a sky-high finish line. Play Wobble Rush 3D, a single-player obstacle time trial.">
+  <title>Wobble Rush 3D &middot; Jellypad Arcade</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css" onerror="window.addEventListener('DOMContentLoaded',()=>showGameError('The arcade stylesheet could not load. Keep style.css next to index.html.'))">
+  <link rel="stylesheet" href="assets/cup.css" onerror="window.addEventListener('DOMContentLoaded',()=>showGameError('The race interface could not load. Restore assets/cup.css and reload.'))">
+  <script>
+    function showGameError(message) {
+      function display(){
+        document.body.dataset.state='error';
+        const panel=document.getElementById('error-panel');
+        panel.hidden=false;document.getElementById('error-copy').textContent=message;
+        document.getElementById('status-label').textContent='Game unavailable';
+        document.getElementById('play').disabled=true;
+      }
+      if(document.body&&document.getElementById('error-copy'))display();else document.addEventListener('DOMContentLoaded',display,{once:true});
+    }
+    window.addEventListener('error',function(e){if(e.target instanceof HTMLImageElement)showGameError('Artwork could not load: '+e.target.getAttribute('src')+'. Please restore the assets folder and reload.');},true);
+  </script>
+</head>
+<body data-state="loading">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4.5 4.5 0 0 1 0 6m2-9a8.5 8.5 0 0 1 0 12"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm13 .5 4 5m0-5-4 5"/></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+      <symbol id="i-exitfull" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.7c0-1.2 1.1-1.8 2.2-1.2L21 11c.9.5.9 1.6 0 2.1L8.2 20.6C7.1 21.2 6 20.6 6 19.4z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-flash" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14.2 1.2 3.8 13h6.5l-1.6 9.9L21 9.3h-7.6z"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1q3-3 8-.8t7-.7v10q-3 2.8-7 .8T5 15"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.7 1.4M9.3 2.5h5.4M12 3v3m6 1 1.5-1.5"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v6.6a4.5 4.5 0 0 1-9 0zM7.3 6H4v2c0 3 1.5 4.3 4.1 4.4M16.8 6H20v2c0 3-1.5 4.3-4.1 4.4M12 15.1V19m-4 1h8"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20z"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 9h.1m3 0h.1m3 0h.1m3 0h.1m3 0h.1M6 12h.1m3 0h.1m3 0h.1m3 0h.1m3 0h.1M8.5 15h7"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.2 10a8 8 0 1 1 .9 6M4 4.5V10h5.3"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4h4.7v16H5.5zm8.3 0h4.7v16h-4.7z"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M20 5v7a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></symbol>
+      <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 6c2-.7 3.5.2 6 .2S16 5.3 18 6c2.2.8 3.4 7.2 3.4 9.6s-1.8 3.1-3.5 1.9L15 15H9l-2.9 2.5c-1.7 1.2-3.5.5-3.5-1.9S3.8 6.8 6 6zM7.9 8.5v4m-2-2h4m5.6 1.3h.1m2.3-2.8h.1"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 19v-4m5 4v-7m5 7V9m5 10V5"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7m-7-7v15"/></symbol>
+      <symbol id="i-stars" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m10 1 2.4 6.6 6.1 2.4-6.1 2.5L10 19l-2.5-6.5L1 10l6.5-2.4zm9 12 1.4 3.6L24 18l-3.6 1.4L19 23l-1.4-3.6L14 18l3.6-1.4z"/></symbol>
+    </defs>
+  </svg>
+  <main class="game-app">
+    <section id="cabinet" class="cabinet" aria-label="Wobble Rush 3D game">
+      <div id="screen" class="screen">
+        <canvas id="world" aria-label="3D game view"></canvas>
+        <div class="cover-shade" aria-hidden="true"></div>
+        <header class="lobby-bar"><div class="cup-brand"><svg class="speed-mark" viewBox="0 0 47 32" aria-hidden="true"><path fill="#ffcd53" d="M10 3h9l-8 13 6 7h-9l-6-7zm14 0h12L23 22h-9z"/><path fill="#fd9476" d="M36 10h9L32 29H21z"/></svg><b>Jellypad</b><i></i><span>CUP SERIES</span></div>
+          <div class="utilities"><button id="sound" class="utility" aria-label="Mute sound" aria-pressed="true" title="Toggle game sound"><svg class="icon"><use href="#i-sound"/></svg><span>Sound on</span></button>
+          <button id="fullscreen" class="utility square" aria-label="Enter full screen" title="Full screen"><svg class="icon"><use href="#i-full"/></svg></button>
+          <button class="utility fs-back" id="exit-full" hidden>Exit full screen</button></div>
+        </header>
+        <div class="cover-copy">
+          <div class="event-line"><b class="stripe-mark"></b> THE FLOATWORKS CUP</div>
+          <h1><img class="title-art" src="assets/title.svg" alt="Wobble Rush 3D"></h1>
+          <div class="entry-course"><div class="entry-number">01</div><div><small>CIRCUIT &nbsp;/&nbsp; TIME TRIAL</small><h2>Cloudpop Circuit</h2></div></div>
+          <div class="entry-meta"><span><svg class="icon"><use href="#i-flag"/></svg>3 checkpoints</span><i></i><span>126 m</span><i></i><span>Solo</span></div>
+          <button class="big-button" id="play" disabled><svg class="icon play-glyph"><use href="#i-play"/></svg><span>Race now</span><kbd class="enter-key"><svg class="icon"><use href="#i-return"/></svg></kbd></button>
+          <div class="entry-best"><svg class="icon"><use href="#i-trophy"/></svg>PERSONAL BEST <strong id="best-time">--:--.--</strong></div>
+        </div>
+        <div class="lobby-foot"><button id="guide-open"><svg class="icon"><use href="#i-pad"/></svg> Controls &amp; medals</button><span><i></i> FLOATWORKS PARK</span></div>
+        <div id="hud" class="hud" hidden>
+          <div class="run-time"><div class="clock-head"><svg class="icon"><use href="#i-clock"/></svg>TIME TRIAL</div><strong id="clock">00:00.00</strong></div>
+          <div class="checkpoint-readout"><div class="course-head"><b>01</b><span id="sector">Launch deck</span></div><div class="meter"><b id="progress-fill"></b><i></i><i></i><i></i></div><div class="gate-count">CHECKPOINTS <strong id="cp-count">0 / 3</strong></div></div>
+          <div class="game-tools"><button class="game-tool" id="restart" aria-label="Restart run" title="Restart run (R)"><svg class="icon"><use href="#i-restart"/></svg></button><button class="game-tool" id="pause" aria-label="Pause game" title="Pause (Esc)"><svg class="icon"><use href="#i-pause"/></svg></button></div>
+          <div class="boost" id="boost"><svg class="icon"><use href="#i-flash"/></svg><div><b id="boost-text">DIVE READY</b><span><i id="boost-fill"></i></span></div></div>
+        </div>
+        <div id="signal" class="signal" hidden aria-live="polite"><small id="signal-caption">ON THE GRID</small><strong id="signal-value">3</strong></div>
+        <div id="split" class="split" hidden aria-live="polite"><span id="split-label">SPLIT 01</span><strong id="split-time">00:00.00</strong><b id="split-gap"></b></div>
+        <div id="toast" class="toast" role="status"></div>
+        <div id="touch" class="touch" hidden><div id="stick" aria-label="Movement joystick"><span></span></div><div class="touch-actions"><button class="touch-key" id="touch-dive"><svg class="icon"><use href="#i-flash"/></svg>Dive</button><button class="touch-key" id="touch-jump"><svg class="icon"><use href="#i-up"/></svg>Jump</button></div></div>
+        <div id="pause-panel" class="panel-scrim" hidden><section class="overlay-panel" aria-label="Paused" role="dialog" aria-modal="true"><div class="kicker">FLOATWORKS CUP &nbsp;/&nbsp; PIT STOP</div><h2>Run paused</h2><p>The clock is stopped.</p><button class="big-button" id="resume"><svg class="icon"><use href="#i-play"/></svg>Resume race</button><div class="panel-links"><button id="pause-restart">Restart</button><button id="pause-sound">Sound on</button><button id="quit">Leave race</button></div></section></div>
+        <section id="finish-panel" class="result" aria-label="Finish results" hidden><div class="event-line"><b class="stripe-mark"></b><span id="result-tag">OFFICIAL RESULT</span></div><h2 id="result-medal">Gold medal</h2><p>Cloudpop Circuit &nbsp;/&nbsp; Official time</p><div class="finish-stats"><strong id="finish-time">00:00.00</strong><span id="result-best"></span></div><div class="results-row"><span>RECOVERIES <b id="result-falls">0</b></span><span id="result-next"></span></div><button class="big-button" id="finish-restart"><svg class="icon"><use href="#i-restart"/></svg>Race again</button><button id="finish-home" class="plain-link">Back to title</button></section>
+        <dialog id="guide" class="overlay-panel"><div class="kicker">FLOATWORKS CUP &nbsp;/&nbsp; FIELD GUIDE</div><h2>How to race</h2><dl class="guide-keys"><div><dt>Move</dt><dd>WASD or arrows</dd></div><div><dt>Jump / Dive</dt><dd>Space / Shift</dd></div><div><dt>Pause / Restart</dt><dd>Esc / R</dd></div></dl><p>On touch screens, steer with the left pad and tap Jump or Dive. Cross each checkpoint to save your place.</p><div class="medals"><span><i></i>Gold<b>21.50s</b></span><span><i></i>Silver<b>28.00s</b></span><span><i></i>Bronze<b>40.00s</b></span></div><p>Beat a medal time or race the ghost of your personal best.</p><button id="guide-close" class="big-button">Got it</button></dialog>
+        <div id="error-panel" class="panel-scrim" role="alert" hidden><div class="overlay-panel"><div class="kicker">ARCADE NOTICE</div><h2>Can't start the game</h2><p id="error-copy"></p><button class="big-button" onclick="location.reload()">Try again</button></div></div>
+        <noscript><div class="no-js">Wobble Rush 3D needs JavaScript and WebGL 2. Enable JavaScript and reload to play.</div></noscript>
+      </div>
+      <span class="sr-only" id="status-label" role="status">Setting up the course</span>
+    </section>
+  </main>
+  <script defer src="assets/game.js" onerror="showGameError('The game bundle, including Three.js, could not load. Restore assets/game.js or run npm run build, then reload.')"></script>
+</body>
+</html>

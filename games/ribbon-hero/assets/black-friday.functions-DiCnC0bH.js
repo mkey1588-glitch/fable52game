@@ -1,0 +1,1 @@
+import{i as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./createServerFn-C1XQP1BU.js";import{Rt as n}from"./index-CZjdqQEf.js";var r=e({createBlackFridayCheckout:()=>i}),i=t({method:`POST`}).handler(n(`293fdfac936e1d539a0fe6ab31a68b8ad3eceb29d1417c6b184dd659590c502b`));export{i as n,r as t};

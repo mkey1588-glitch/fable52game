@@ -1,0 +1,341 @@
+.frontier {
+  position: fixed;
+  z-index: 8;
+  top: max(calc(208px + var(--sat)), 29%);
+  right: max(12px, var(--sar));
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: min(286px, calc(var(--vp-w, 100vw) - 24px));
+  transform: none;
+  color: #fff0d7;
+  text-align: right;
+  pointer-events: none;
+  font: 600 13px/1.35 var(--f-label);
+  text-shadow: 0 1px 3px #000;
+}
+.frontier[hidden], .frontier [hidden], .menu[data-screen="paused"] ~ .frontier,
+body:has(.menu[data-screen="paused"]) .frontier,
+body:has(.menu[data-screen="title"]) .frontier { display: none; }
+.frontier-state, .frontier-equipment {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  overflow-wrap: anywhere;
+  background: #14110bee;
+  border: 1px solid #482e21;
+  border-right: 3px solid #edab65;
+  border-radius: 6px 2px 2px 6px;
+  box-shadow: 0 5px 18px #00000059;
+}
+.frontier-equipment { font-size: 12px; color: #ead4b8; border-right-color: #9eaa89; }
+.frontier-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 6px;
+  width: min(224px, 100%);
+}
+.frontier-actions button {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 36px;
+  padding: 7px 11px;
+  background: #15130ef2;
+  border: 1px solid #482e21;
+  border-right: 3px solid #975630;
+  border-radius: 5px 2px 2px 5px;
+  color: #ffe9ce;
+  box-shadow: 0 7px 20px #00000052, inset 0 1px 0 #ffffff0a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+}
+.frontier-actions button:hover,
+.frontier-actions button:focus-visible {
+  background: #211b12;
+  border-right-color: #ffb451;
+  color: #fff8eb;
+  outline: 0;
+}
+.frontier-actions button:active { transform: translateX(-2px); }
+.frontier-actions button:disabled {
+  opacity: .5;
+  cursor: default;
+  pointer-events: none;
+}
+.frontier-dropping .frontier-actions button {
+  min-height: 46px;
+  padding: 7px 13px;
+  color: #160c02;
+  background: #ffb451;
+  border-color: #ffb451;
+  border-right-color: #7f4422;
+  text-shadow: none;
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .frontier {
+    top: max(calc(168px + var(--sat)), 42%);
+    right: max(10px, var(--sar));
+    gap: 5px;
+    width: min(190px, calc(var(--vp-w, 100vw) - 20px));
+    font-size: 11px;
+  }
+  .frontier-state, .frontier-equipment { padding: 4px 8px; }
+  .frontier-actions { width: min(182px, 100%); gap: 5px; }
+  .frontier-actions button { min-height: 44px; padding: 7px 10px; }
+}
+
+.hud.frontier-unarmed :is(.h-ammo, .h-cross) { visibility: hidden; }
+body:has(.menu[data-screen="dead"]) .frontier { display: none; }
+
+.frontier-usebar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  width: min(224px, 100%);
+}
+.frontier-usebar button {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 34px;
+  padding: 5px 8px;
+  background: #211b12f2;
+  border: 1px solid #482e21;
+  border-radius: 5px;
+  color: #ffe9ce;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .16s ease, border-color .16s ease;
+}
+.frontier-usebar button:hover,
+.frontier-usebar button:focus-visible { background: #2b2318; border-color: #975630; outline: 0; }
+.frontier-usebar button:disabled {
+  opacity: .53;
+  cursor: default;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .frontier-usebar button { min-height: 40px; }
+}
+
+.frontier-touch .frontier-actions button {
+  min-height: 44px;
+  padding-inline: 8px;
+  touch-action: manipulation;
+}
+.frontier-touch .frontier-usebar { display: none; }
+
+.frontier-backpack {
+  position: fixed;
+  width: min(460px, calc(100% - var(--sal) - var(--sar) - 24px));
+  max-height: calc(100% - var(--sat) - var(--sab) - 24px);
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  text-align: left;
+  color: #ffe9ce;
+  background: #16130f;
+  border: 1px solid #796344;
+  border-top: 3px solid #ffb451;
+  box-shadow: 0 12px 50px #0009;
+  font: 600 15px/1.4 var(--f-label);
+}
+.frontier-backpack::backdrop { background: #0008; }
+.frontier-backpack header, .frontier-backpack li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.frontier-backpack h2 { margin: 0; font-size: 21px; }
+.frontier-backpack p { margin: 8px 0; }
+.frontier-backpack ul { margin: 0; padding: 0; list-style: none; }
+.frontier-backpack li { padding: 4px 0; border-top: 1px solid #ffffff24; }
+.frontier-backpack li span { flex: 1; }
+.frontier-backpack button {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+  border: 1px solid #796344;
+  border-radius: 3px;
+  background: #2b2318;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.frontier-backpack button:focus-visible { outline: 2px solid #ffcf83; }
+.frontier-bag-full, .frontier-bag-status { color: #ffb451; }
+@media (orientation: portrait) and (max-height: 680px) {
+  .frontier {
+    top: 46%;
+    right: auto;
+    left: calc(64px + var(--sal));
+    align-items: flex-start;
+    width: min(174px, calc(var(--vp-w, 100vw) - 74px));
+    text-align: left;
+  }
+  .frontier-actions { width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .frontier {
+    top: auto;
+    right: 50%;
+    bottom: calc(96px + var(--sab));
+    align-items: center;
+    width: min(440px, calc(var(--vp-w, 100vw) - 20px));
+    transform: translateX(50%);
+    text-align: center;
+  }
+  .frontier-state, .frontier-equipment {
+    border-right-width: 1px;
+    border-left: 3px solid #975630;
+    text-align: center;
+  }
+  .frontier-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
+  .frontier-actions button {
+    flex: 0 1 auto;
+    min-height: 40px;
+    border-right-width: 1px;
+    border-left: 3px solid #975630;
+    text-align: center;
+  }
+  .frontier-dropping .frontier-actions button { min-height: 42px; }
+  .frontier-backpack { padding: 8px 12px; }
+}
+
+.sedan-hud {
+  position: fixed;
+  top: max(22%, calc(env(safe-area-inset-top) + 45px));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  max-width: calc(var(--vp-w, 100vw) - 24px);
+  transform: translateX(-50%);
+  color: #ffffff;
+  font: 700 .81rem var(--f-label, system-ui), sans-serif;
+  text-shadow: 0 1px 3px #080e1a;
+}
+.sedan-hud[hidden], .sedan-hud [hidden] { display: none; }
+.sedan-hud span, .sedan-hud button {
+  padding: .48rem .65rem;
+  border: 1px solid #ffffff;
+  background: #080e1aeb;
+}
+.sedan-hud span:empty { display: none; }
+.sedan-hud button { color: #ffffff; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.sedan-hud .sedan-status { max-width: min(72vw, 430px); white-space: normal; line-height: 1.35; }
+.sedan-hud .sedan-meter {
+  min-width: 86px;
+  border-color: #fe9900;
+  background: #0a1121f2;
+  color: #fe9900;
+  font: 700 .82rem/1 var(--f-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sedan-hud .sedan-meter[data-gear="R"] { color: #ffffff; border-color: #ffffff; }
+.sedan-hud .sedan-brake { color: #ffffff; border-color: #fe9900; }
+.sedan-hud .sedan-brake.active { background: #fe9900; color: #080e1a; text-shadow: none; }
+.sedan-hud .sedan-leave { border-color: #fe9900; }
+@media (pointer: coarse) {
+  .sedan-hud { top: max(19%, calc(env(safe-area-inset-top) + 38px)); gap: .4rem; }
+  .sedan-hud span, .sedan-hud button { padding: .55rem .7rem; }
+  .sedan-hud button { min-height: 44px; }
+  .sedan-hud .sedan-status { max-width: min(78vw, 470px); }
+}
+
+/* Touch tools share one row along the bottom edge of the battlefield. */
+.mobile-field-dock {
+  position: fixed;
+  z-index: 33;
+  left: 50%;
+  bottom: calc(7px + var(--sab, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: min(370px, calc(var(--vp-w, 100vw) - var(--sal, 0px) - var(--sar, 0px) - 18px));
+  pointer-events: none;
+}
+.mobile-field-dock[hidden], .mobile-field-dock [hidden] { display: none; }
+.mobile-field-dock .road-sign-tools {
+  position: static;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  transform: none;
+}
+.mobile-field-dock button {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid #c8ad7866;
+  border-radius: 6px;
+  background: #14130ee0;
+  color: #fff0d7;
+  font: 650 11px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.mobile-field-dock button:first-child::after { content: none; }
+.mobile-field-dock button:active { background: #30281b; }
+.mobile-field-dock .container-near-open { border-color: #93cca1; }
+.mobile-field-dock .container-near-locked { border-color: #dca869; }
+
+/* The weapon name is already shown in the ammo HUD. Armor stays in the bag. */
+.frontier.frontier-touch:not(.frontier-dropping) .frontier-equipment { display: none; }
+.frontier.frontier-touch:not(.frontier-dropping) {
+  top: auto;
+  bottom: calc(58px + var(--sab, 0px));
+  left: 50%;
+  right: auto;
+  align-items: center;
+  width: min(290px, calc(var(--vp-w, 100vw) - 24px));
+  transform: translateX(-50%);
+  text-align: center;
+}
+.frontier.frontier-touch .frontier-actions { align-items: center; }
+.frontier.frontier-touch .frontier-actions:not(:has(button:not([hidden]))) { display: none; }
+body:has(.scope-zoom-tools:not([hidden])) .frontier.frontier-touch:not(.frontier-dropping) {
+  bottom: calc(110px + var(--sab, 0px));
+}
+
+@media (max-width: 740px) {
+  .is-touch:has(.mobile-field-dock:not([hidden]) button:not([hidden])) .t-ads {
+    bottom: calc(62px + var(--sab, 0px));
+  }
+  /* A narrow browser can be rotated in-page while this media query still applies. */
+  .is-touch:has(.mobile-field-dock:not([hidden]) button:not([hidden])) .t-reload {
+    right: calc(132px + var(--sar, 0px));
+    bottom: calc(126px + var(--sab, 0px));
+  }
+}
+.mobile-field-dock .container-tools { order: 1; }
+.mobile-field-dock .road-sign-tools:not(.container-tools) { order: 2; }
+
+.frontier-bag-outfits h3 { margin: 14px 0 6px; font-size: 15px; }
+.frontier-bag-outfits[hidden] { display: none; }
+.frontier-bag-outfits button:disabled { opacity: .72; cursor: default; }

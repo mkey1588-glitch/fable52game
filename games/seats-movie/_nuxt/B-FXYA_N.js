@@ -1,0 +1,1 @@
+import{f as a,o as s,c as o,z as n,_ as r}from"#entry";const t=a({__name:"ChromeMark",props:{size:{default:20}},setup(_){return(e,p)=>(s(),o("span",{class:"chrome-mark",style:n({width:`${e.size}px`,height:`${e.size}px`}),"aria-hidden":"true"},null,4))}}),m=Object.assign(r(t,[["__scopeId","data-v-67048099"]]),{__name:"ChromeMark"});export{m as _};

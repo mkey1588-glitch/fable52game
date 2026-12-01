@@ -1,0 +1,4 @@
+//# allFunctionsCalledOnLoad
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0]);
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,212391,a=>{"use strict";a.s(["R",0,"spawn.den-way-back.acts","E",0,"data-den-way-back-yields","b",0,()=>!0===window.__spawnDenWayBackPressed,"z",0,function(){return window.__spawnDenWayBack?.(),null!==document.querySelector("[data-den-way-back]:not([hidden])")}])}]);
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0]);

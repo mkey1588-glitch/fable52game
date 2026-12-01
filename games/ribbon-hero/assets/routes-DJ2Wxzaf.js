@@ -1,0 +1,1 @@
+import{t as e}from"./Index-BpREl5Vg.js";var t=e;export{t as component};

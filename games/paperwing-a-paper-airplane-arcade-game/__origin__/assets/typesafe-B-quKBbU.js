@@ -1,0 +1,1 @@
+var e=.042/1e6;export{e as t};

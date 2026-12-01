@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save the World</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #040405; overflow: hidden; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; filter: contrast(1.12) saturate(1.2); }
+  .hide { display: none !important; }
+  button { font: 800 16px "Helvetica Neue", Arial, sans-serif; letter-spacing: .1em; border: 0; border-radius: 3px; cursor: pointer; }
+
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font: 500 14px Arial; letter-spacing: .2em; color: #8c877c; }
+  #loadbar { width: 220px; height: 3px; background: #1f1e1c; } #loadfill { height: 100%; width: 0; background: #f2c100; transition: width .15s; }
+
+  #intro { position: fixed; inset: 0; pointer-events: none; }
+  #ask { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); pointer-events: auto; text-align: center; width: max-content; max-width: 92vw; }
+  #askq { font: 900 clamp(20px, 2.6vw, 34px)/1.15 "Arial Black", Impact, sans-serif; letter-spacing: .03em; text-shadow: 0 2px 18px #000, 0 0 4px rgba(0,0,0,.6); margin-bottom: 18px; }
+  #ask button { padding: 15px 46px; margin: 0 6px; }
+  #yes { background: #f2c100; color: #111; } #yes:hover, #again:hover, #toroom:hover { background: #fff; }
+  #no { background: rgba(20,18,16,.72); color: #e9e2d2; } #no:hover { background: rgba(20,18,16,.9); color: #fff; }
+  /* never seen: it only gives the phone a keyboard, and what you type is drawn on the laptop */
+  #namef { position: absolute; left: 0; top: 0; width: 100%; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  #name { width: 100%; font-size: 16px; user-select: text; -webkit-user-select: text; }
+  #hint { position: absolute; left: 26px; top: 26px; font: 600 11px Arial; letter-spacing: .16em; color: rgba(255,255,255,.55); text-shadow: 0 1px 8px #000; }
+  #load.go { cursor: pointer; color: #f2c100; background: rgba(8,7,6,.55); } #load.go #loadbar { display: none; }
+  #credits { position: absolute; bottom: 18px; font: 500 10px Arial; letter-spacing: .2em; color: #8c877c; text-decoration: none; } #credits:hover { color: #f2c100; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #touch button { position: absolute; border-radius: 50%; pointer-events: auto; touch-action: none; color: #fff; }
+  #tfire { right: 22px; bottom: 96px; width: 92px; height: 92px; background: rgba(242,193,0,.28); border: 2px solid rgba(242,193,0,.8); font-size: 13px; }
+  #tjump { right: 33px; bottom: 206px; width: 70px; height: 70px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.55); font-size: 11px; }
+  /* phone layout: the thumbs get the bottom corners */
+  #hud.touch #am { right: auto; left: 26px; bottom: 54px; text-align: left; } #hud.touch #mag { font-size: 34px; display: inline; } #hud.touch #res { display: inline; margin-left: 6px; }
+  #hud.touch #obj { max-width: 60vw; } #hud.touch #objt { font-size: 16px; } #hud.touch #objs { font-size: 12px; }
+  #hud.touch #map { left: auto; right: 20px; bottom: auto; top: 112px; width: 100px; height: 100px; }
+  #hud.touch #toast { font-size: 16px; white-space: normal; width: 80vw; text-align: center; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 100%); }
+  #obj { position: absolute; left: 26px; top: 22px; max-width: 420px; }
+  #obj small { display: block; font: 700 11px/1 Arial; letter-spacing: .2em; color: #f2c100; margin-bottom: 7px; }
+  #objt { font: 700 20px/1.2 "Helvetica Neue", Arial; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+  #objs { font-size: 13.5px; color: #e4dccb; margin-top: 5px; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  #stat { position: absolute; right: 26px; top: 22px; text-align: right; font: 700 12px/1.6 Arial; letter-spacing: .16em; color: #e4dccb; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  #stat b { font-size: 20px; color: #fff; letter-spacing: 0; }
+  #map { position: absolute; left: 22px; bottom: 64px; width: 150px; height: 150px; }
+  #hp { position: absolute; left: 26px; bottom: 26px; width: 230px; }
+  #boss { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); width: min(420px, 44vw); text-align: center; }
+  #boss small { font: 900 12px/1 Arial; letter-spacing: .3em; color: #ff8a2a; text-shadow: 0 1px 8px #000; }
+  #bossbar { height: 7px; margin-top: 7px; background: rgba(0,0,0,.55); } #bossfill { height: 100%; width: 100%; background: #e23b2a; transition: width .12s; }
+  #hp small { font: 700 11px/1 Arial; letter-spacing: .2em; color: #e4dccb; }
+  #hpbar { height: 9px; background: rgba(0,0,0,.5); margin-top: 7px; border-radius: 2px; overflow: hidden; }
+  #hpfill { height: 100%; width: 100%; background: #f2c100; transition: width .12s; }
+  #am { position: absolute; right: 26px; bottom: 20px; text-align: right; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+  #mag { font: 900 54px/0.95 "Arial Black", Impact, sans-serif; }
+  #res { font: 700 18px Arial; color: #cfc7b6; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+  #cross i { position: absolute; background: rgba(255,255,255,.9); box-shadow: 0 0 2px #000; }
+  #cross i:nth-child(1) { left: 12px; top: 0; width: 2px; height: 8px; } #cross i:nth-child(2) { left: 12px; bottom: 0; width: 2px; height: 8px; }
+  #cross i:nth-child(3) { top: 12px; left: 0; height: 2px; width: 8px; } #cross i:nth-child(4) { top: 12px; right: 0; height: 2px; width: 8px; }
+  #hitm { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: 0; transform: rotate(45deg); }
+  #hitm::before, #hitm::after { content: ""; position: absolute; background: #fff; }
+  #hitm::before { left: 14px; top: 0; width: 2px; height: 30px; } #hitm::after { top: 14px; left: 0; height: 2px; width: 30px; }
+  #hitm.head::before, #hitm.head::after { background: #ff4a3a; }
+  #dmg { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(160,0,0,0) 45%, rgba(170,10,0,.75) 100%); opacity: 0; }
+  #toast { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font: 800 22px "Helvetica Neue", Arial; text-shadow: 0 2px 14px #000; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  #mark { position: absolute; width: 0; height: 0; }
+  #mark span { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; border: 2px solid #f2c100; transform: rotate(45deg); box-shadow: 0 0 8px rgba(0,0,0,.6); }
+  #mark em { position: absolute; top: 14px; left: -40px; width: 80px; text-align: center; font: 700 12px Arial; font-style: normal; color: #f2c100; text-shadow: 0 1px 4px #000; }
+  #pause { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font: 900 22px Arial; letter-spacing: .14em; color: #f2c100; text-align: center; text-shadow: 0 2px 14px #000; }
+  #pause small { display: block; font: 600 12px Arial; letter-spacing: .14em; color: #fff; margin-top: 6px; }
+
+  #end { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(5,5,6,.78); text-align: center; }
+  #end h2 { font: 900 clamp(40px, 7vw, 88px)/1 "Arial Black", Impact, sans-serif; margin: 0 0 12px; color: #f2c100; }
+  #end p { margin: 0 0 8px; font-size: 18px; color: #e9e2d2; }
+  #endstats { font: 700 13px/2 Arial; letter-spacing: .16em; color: #cfc7b6; margin: 14px 0 26px; }
+  #toroom { padding: 14px 34px; background: #f2c100; color: #111; }
+  #again { margin-top: 12px; padding: 10px 22px; background: rgba(255,255,255,.1); color: #e9e2d2; font-size: 12px; }
+  #again:hover { color: #111; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="load"><span id="loadtext">LOADING</span><div id="loadbar"><div id="loadfill"></div></div><a id="credits" href="credits.txt" target="_blank" onclick="event.stopPropagation()">CREDITS</a></div>
+
+<div id="intro" class="hide">
+  <div id="hint">DRAG TO LOOK AROUND · SCROLL TO ZOOM</div>
+  <div id="ask"><div id="askq">READY FOR YOUR MISSION?</div><button id="yes">YES</button><button id="no">NO</button></div>
+  <form id="namef"><input id="name" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your name"></form>
+</div>
+
+<div id="hud" class="hide">
+  <div id="vig"></div>
+  <div id="dmg"></div>
+  <div id="mark"><span></span><em id="markd"></em></div>
+  <div id="obj"><small id="objn">OBJECTIVE</small><div id="objt"></div><div id="objs"></div></div>
+  <div id="stat"><span id="timer" class="hide">TIME <b id="timeleft">5:00</b><br></span>DOWN <b id="kills">0</b><br>LEFT <b id="left">0</b></div>
+  <canvas id="map" width="300" height="300"></canvas>
+  <div id="boss" class="hide"><small>THE BOSS</small><div id="bossbar"><div id="bossfill"></div></div></div>
+  <div id="hp"><small>HEALTH</small><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="am"><div id="mag">30</div><div id="res">150</div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hitm"></div>
+  <div id="toast"></div>
+  <div id="touch" class="hide"><button id="tjump">JUMP</button><button id="tfire">FIRE</button></div>
+  <div id="pause" class="hide">PAUSED<small>CLICK THE GAME TO KEEP PLAYING</small></div>
+</div>
+
+<div id="end" class="hide">
+  <h2 id="endt"></h2>
+  <p id="ends"></p>
+  <div id="endstats"></div>
+  <button id="toroom">BACK TO THE ROOM</button>
+  <button id="again" class="ghost">TRY AGAIN FROM THE STREET</button>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

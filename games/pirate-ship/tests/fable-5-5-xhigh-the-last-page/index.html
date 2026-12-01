@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Page</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  video { display: block; width: 100vw; height: 100vh; object-fit: contain; background: #000; outline: 0; }
+  body.playing { cursor: none; }
+  body.playing.awake { cursor: default; }
+  button { position: fixed; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #cfc8b8; opacity: .42; cursor: pointer; transition: opacity .6s ease; -webkit-tap-highlight-color: transparent; }
+  button:hover, button:focus-visible { opacity: .85; outline: 0; }
+  button svg { display: block; width: 100%; height: 100%; }
+  button[hidden] { display: none; }
+</style>
+</head>
+<body>
+<video id="film" playsinline preload="metadata"></video>
+<button id="play" aria-label="Play the film">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="32" cy="32" r="30.5"/><path d="M26.5 21.5 L44 32 L26.5 42.5 Z" fill="currentColor" stroke="none"/></svg>
+</button>
+
+<script>
+(function () {
+  var v = document.getElementById('film'), b = document.getElementById('play'), idle;
+  v.src = 'the-last-page.mp4';
+  function start() { b.hidden = true; document.body.classList.add('playing'); v.play(); }
+  function pause() { v.pause(); b.hidden = false; document.body.classList.remove('playing'); }
+  b.addEventListener('click', start);
+  v.addEventListener('click', function () { v.paused ? start() : pause(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); v.paused ? start() : pause(); }
+  });
+  document.addEventListener('mousemove', function () {
+    document.body.classList.add('awake'); clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove('awake'); }, 1200);
+  });
+  // At the end: back to black, with the button waiting.
+  v.addEventListener('ended', function () { v.currentTime = 0; b.hidden = false; document.body.classList.remove('playing'); });
+})();
+</script>
+</body>
+</html>

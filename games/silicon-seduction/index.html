@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#07090a"><meta name="description" content="Four secrets. One flight home. A satirical browser stealth game.">
+  <title>Silicon Seduction</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0907'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia' font-style='italic' font-size='34' fill='%23e2c48a'%3ESi%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap">
+  <script type="module" crossorigin src="../assets/prototype-DGFD1cv9.js"></script>
+  <link rel="stylesheet" crossorigin href="../assets/prototype-vPHl7oH0.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Overhead stealth game. Drag to move the CEO; on a keyboard use W A S D or the arrow keys."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="in-game" id="game-interface" hidden>
+      <header class="stage-header">
+        <div><span class="stage-number" id="stage-number">01 / 07</span><span id="stage-name">Expo floor</span></div>
+        <div class="header-buttons"><button class="icon-button" id="mute" aria-label="Mute sound">♪</button><button class="icon-button" id="pause" aria-label="Pause game">Ⅱ</button></div>
+      </header>
+      <section class="noir-bar" aria-label="Secrets, AI Index and score">
+        <div class="noir-secrets"><span class="hud-label">SECRETS</span><div class="noir-coins" id="secret-chips" aria-hidden="true"></div><span class="sr-only" id="secrets">4/4</span></div>
+        <div class="market">
+          <div class="market-head"><span class="hud-label">AI INDEX</span><b id="market-price">$4.20T</b><em id="market-change">+0.00%</em></div>
+          <canvas id="market-chart" width="360" height="90" aria-hidden="true"></canvas>
+          <div class="temptation-line"><span>TEMPTATION</span><div class="meter"><div id="temptation-fill"></div></div><span id="temptation-value">0%</span></div>
+        </div>
+        <div class="noir-score"><span class="hud-label">SCORE</span><b id="score">0</b><i id="chip-count">◆ 0/5</i></div>
+      </section>
+      <div class="mission"><span id="mission-text">Recover passport</span><strong id="mission-arrow">↖</strong></div>
+      <div id="edge-arrows" class="edge-arrows" aria-hidden="true"></div>
+      <div id="bubbles" class="bubbles" aria-live="polite"></div>
+      <div id="floaters" class="floaters" aria-hidden="true"></div>
+      <div id="objective-marker" class="objective-marker" hidden></div>
+      <div id="decoy-marker" class="decoy-marker" hidden></div>
+      <div id="boss-notice" class="boss-notice" hidden></div>
+      <div id="danger-feedback" class="danger-feedback" hidden></div>
+      <div id="room-title" class="room-title" aria-hidden="true"><span id="room-title-area"></span><b id="room-title-name"></b></div>
+      <div id="toast" class="toast" role="status"></div>
+      <button id="offer" class="offer-button" hidden><span class="offer-eyebrow" id="offer-eyebrow">APPROACH TO TRADE</span><span id="offer-text">Cloak <i>·</i> 1 secret</span><span class="offer-effect" id="offer-effect"></span></button>
+      <div id="escape" class="escape-offer" hidden>
+        <p class="escape-eyebrow">CAUGHT · ONE WAY OUT</p>
+        <button id="escape-pay" class="primary escape-pay"><span>Give up a secret<small id="escape-detail">Slip away</small></span><span>➚</span></button>
+        <button id="escape-decline" class="text-button">Let her win</button>
+      </div>
+      <div class="action-area">
+        <div class="gadget-dock" aria-label="Gadgets">
+          <button class="gadget evade" id="evade" title="Free breakaway. Flick quickly, press Space, or tap. Recovers in 4.6 seconds."><span class="cooldown" id="evade-cooldown"></span><span class="gadget-icon">➚</span><span class="gadget-name">Breakaway</span><span class="charge" id="evade-charge">FREE</span></button>
+          <button class="gadget" data-gadget="cloak" disabled><span class="gadget-icon">◇</span><span class="gadget-name">Cloak</span><span class="charge">0</span></button>
+          <button class="gadget" data-gadget="decoy" disabled><span class="gadget-icon">◎</span><span class="gadget-name">Decoy</span><span class="charge">0</span></button>
+          <button class="gadget" data-gadget="shield" disabled><span class="gadget-icon">⬡</span><span class="gadget-name">Shield</span><span class="charge">0</span></button>
+        </div>
+      </div>
+      <div class="drag-origin" id="drag-origin" hidden><span id="drag-stick"></span></div>
+    </div>
+
+    <section class="screen intro-screen" id="intro">
+      <div class="intro-top"><span class="brand-mark">Si</span><span>A VERY EXPENSIVE ESCAPE</span><button class="icon-button intro-mute" id="intro-mute" aria-label="Mute sound">♪</button></div>
+      <div class="intro-copy">
+        <p class="eyebrow">FOUR SECRETS · SEVEN ROOMS · ONE FLIGHT HOME</p>
+        <h1>Silicon<br><em>Seduction</em></h1>
+        <div class="title-rule"></div>
+        <p class="intro-description">Everyone wants your attention.<br>Some want a little more.</p>
+        <ul class="how-to">
+          <li><b>☝&#xFE0E;</b><span class="on-touch">Drag anywhere to move</span><span class="on-keys">W A S D or arrow keys to move</span></li>
+          <li><b>◣</b><span>Stay out of pink gazes. Use cover.</span></li>
+          <li><b>➚</b><span class="on-touch">Flick or tap to break away</span><span class="on-keys">Space to break away</span></li>
+          <li><b>◆</b><span>Grab GPU chips for score</span></li>
+        </ul>
+      </div>
+      <div class="intro-bottom"><button class="primary" id="start">Begin escape <span>➚</span></button><p class="best" id="intro-best"></p></div>
+    </section>
+
+    <section class="screen pause-screen" id="pause-screen" hidden><div><p class="eyebrow">TAKE A BREATH</p><h2>The market<br>can wait.</h2><p>Your escape is paused.</p><button class="primary" id="resume">Keep moving <span>➚</span></button><button class="text-button" id="pause-mute">Sound: on</button><button class="text-button" id="restart">Start over</button></div></section>
+
+    <section class="room-card" id="room-card" hidden>
+      <div class="room-card-inner">
+        <p class="eyebrow" id="card-eyebrow">ROOM CLEARED</p>
+        <h2 id="card-title">Expo floor</h2>
+        <div class="rank-stamp" id="card-rank">A</div>
+        <div class="stars" id="card-stars"><span>★</span><span>★</span><span>★</span></div>
+        <ul class="card-lines" id="card-lines"></ul>
+        <p class="card-headline" id="card-headline"></p>
+        <p class="card-tap">TAP TO CONTINUE</p>
+      </div>
+    </section>
+
+    <section class="screen result-screen" id="result" hidden>
+      <div class="breaking" id="breaking"><span>BREAKING</span><div class="breaking-crawl"><div id="breaking-crawl"></div></div></div>
+      <div class="result-chart" aria-hidden="true"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><path id="market-line" pathLength="1" d="M0 20 L30 26 L50 18 L78 45 L100 38 L125 88 L150 66 L178 122 L220 116 L260 146 L300 150"/></svg><b class="crash-price" id="crash-price">$0.42T</b></div>
+      <div class="result-copy">
+        <p class="eyebrow" id="result-eyebrow">MARKET UPDATE</p>
+        <div class="rank-stamp big" id="result-rank" hidden>S</div>
+        <h2 id="result-title">The bubble<br>popped.</h2>
+        <p id="result-description"></p>
+        <div class="result-stats"><div><strong id="result-score"></strong><span>SCORE</span></div><div><strong id="result-time"></strong><span>TIME</span></div><div><strong id="result-secrets"></strong><span id="result-secrets-label">SECRETS LEAKED</span></div></div>
+        <p class="best" id="result-best"></p>
+        <button class="primary" id="retry">Retry this room <span>➚</span></button>
+        <button class="text-button" id="start-over">Start over</button>
+      </div>
+    </section>
+    <div id="load-error" class="load-error" hidden>3D graphics could not start in this browser. Try a browser with WebGL enabled.</div>
+  </main>
+</body>
+</html>
