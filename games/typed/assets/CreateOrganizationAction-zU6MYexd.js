@@ -1,0 +1,1 @@
+import{t as e}from"./add-D56VPMIr.js";import{n as t}from"./PreviewButton-CPqmgVMS.js";import{n}from"./emotion-react-jsx-runtime.browser.esm-C06dgfoz.js";import{W as r}from"./react-NdHoyq0A.js";var i=i=>{let{icon:a=e,...o}=i,{user:s}=r();return s?.createOrganizationEnabled?n(t,{...o,icon:a}):null};export{i as t};

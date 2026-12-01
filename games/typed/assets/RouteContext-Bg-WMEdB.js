@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{t}from"./react-B8SKf8RM.js";var n=e(t(),1),r=n.createContext(null);r.displayName=`RouteContext`;var i=()=>{let e=n.useContext(r);if(!e)throw Error(`useRouter called while Router is null`);return e};export{i as n,r as t};

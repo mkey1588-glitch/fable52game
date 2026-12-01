@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIPPI</title>
+<style>
+  :root { --acc: #ffb22e; --acc2: #ff5a2e; --ink: #f2f5f7; --dim: rgba(242,245,247,.62); --panel: rgba(8,12,16,.55); --u: 1vh; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; color: var(--ink); font-family: "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
+  #app { position: fixed; inset: 0; }
+  canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hidden { display: none !important; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+
+  /* ---------- HUD ---------- */
+  #hud { text-shadow: 0 0 .6vh rgba(0,0,0,.75); font-weight: 600; letter-spacing: .08em; }
+  #xhair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  #xhair i { position: absolute; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.9); }
+  #xhair .t, #xhair .b { width: 2px; height: 1.1vh; left: -1px; }
+  #xhair .l, #xhair .r { height: 2px; width: 1.1vh; top: -1px; }
+  #xhair .d { width: 2px; height: 2px; left: -1px; top: -1px; }
+  #hitm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+  #hitm i { position: absolute; width: 1.5vh; height: 2.5px; background: #fff; left: -.75vh; top: -1px; box-shadow: 0 0 3px #000; }
+  #hitm.kill i { background: #ff3d2e; }
+  #compass { position: absolute; left: 50%; top: 2.2vh; transform: translateX(-50%); height: 4.4vh; width: 64vh; }
+  #mini { position: absolute; left: 3vh; top: 3vh; width: 21vh; }
+  #minimap { width: 21vh; height: 21vh; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: rgba(6,10,14,.55); box-shadow: 0 0 2vh rgba(0,0,0,.5); }
+  #obj { margin-top: 1.4vh; font-size: 1.55vh; line-height: 1.5; border-left: 3px solid var(--acc); padding-left: 1vh; }
+  #obj b { display: block; color: var(--acc); font-size: 1.25vh; letter-spacing: .22em; }
+  #tr { position: absolute; right: 3vh; top: 3vh; text-align: right; }
+  #score { font-size: 3.4vh; font-weight: 700; font-style: italic; }
+  #score small { display: block; font-size: 1.25vh; color: var(--acc); letter-spacing: .25em; font-style: normal; }
+  #wave { font-size: 1.5vh; color: var(--dim); margin-top: .3vh; }
+  #feed { margin-top: 1.6vh; font-size: 1.5vh; }
+  #feed div { margin-bottom: .5vh; padding: .35vh 1vh; background: linear-gradient(270deg, rgba(8,12,16,.7), rgba(8,12,16,0)); display: block; }
+  #feed em { font-style: normal; color: var(--acc); } #feed u { text-decoration: none; color: #ff6a55; } #feed s { text-decoration: none; color: var(--dim); margin: 0 .6vh; }
+  #popups { position: absolute; left: 56%; top: 46%; font-size: 1.9vh; font-style: italic; font-weight: 700; }
+  #popups div { white-space: nowrap; } #popups b { color: var(--acc); margin-right: .8vh; }
+  #streak { position: absolute; left: 0; right: 0; top: 23%; text-align: center; font-size: 4vh; font-weight: 800; font-style: italic; letter-spacing: .2em; color: #fff; opacity: 0; }
+  #streak small { display: block; font-size: 1.5vh; color: var(--acc); letter-spacing: .4em; }
+  #banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; opacity: 0; }
+  #banner .t { font-size: 7.5vh; font-weight: 800; font-style: italic; letter-spacing: .16em; }
+  #banner .s { font-size: 1.9vh; letter-spacing: .5em; color: var(--acc); margin-top: .4vh; }
+  #banner .ln { height: 2px; width: 46vh; margin: .8vh auto; background: linear-gradient(90deg, transparent, #fff, transparent); }
+  #vitals { position: absolute; left: 3vh; bottom: 3.2vh; width: 30vh; }
+  #vitals .cs { font-size: 1.35vh; color: var(--dim); letter-spacing: .25em; margin-bottom: .6vh; } #vitals .cs b { color: var(--acc); }
+  #hpbar { height: 1.1vh; background: rgba(255,255,255,.16); transform: skewX(-18deg); overflow: hidden; }
+  #hpfill { height: 100%; width: 100%; background: #fff; transform-origin: left; }
+  #hpnum { font-size: 3vh; font-weight: 700; font-style: italic; margin-bottom: .2vh; }
+  #hpnum small { font-size: 1.3vh; color: var(--dim); margin-left: .6vh; letter-spacing: .2em; font-style: normal; }
+  #ammo { position: absolute; right: 3vh; bottom: 3.2vh; text-align: right; }
+  #wname { font-size: 1.6vh; letter-spacing: .25em; } #wname small { color: var(--acc); margin-right: 1vh; font-size: 1.25vh; }
+  #acount { font-size: 7vh; font-weight: 700; font-style: italic; line-height: 1; letter-spacing: .02em; }
+  #acount small { font-size: 2.6vh; color: var(--dim); margin-left: .8vh; font-style: normal; font-weight: 600; }
+  #acount.low { color: #ff5340; }
+  #abar { height: .5vh; margin: .7vh 0 1vh auto; width: 24vh; background: rgba(255,255,255,.16); transform: skewX(-18deg); } #afill { height: 100%; background: var(--acc); float: right; width: 100%; }
+  #slots { font-size: 1.3vh; color: var(--dim); } #slots span { margin-left: 1.4vh; padding: .2vh .7vh; border: 1px solid rgba(255,255,255,.25); } #slots span.on { color: #0a0d10; background: var(--ink); border-color: var(--ink); text-shadow: none; }
+  #nades { font-size: 1.4vh; margin-bottom: .8vh; letter-spacing: .2em; } #nades i { display: inline-block; width: 1vh; height: 1.3vh; border-radius: 40% 40% 50% 50%; background: var(--ink); margin-left: .5vh; vertical-align: -0.15vh; } #nades i.off { background: rgba(255,255,255,.2); }
+  #hint { position: absolute; left: 0; right: 0; top: 62%; text-align: center; font-size: 1.9vh; letter-spacing: .3em; opacity: 0; }
+  #hint b { color: #0a0d10; background: var(--acc); padding: .1vh .9vh; margin-right: 1vh; text-shadow: none; }
+  #dmg { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  #dmg i { position: absolute; left: -9vh; top: -22vh; width: 18vh; height: 5vh; border-top: .9vh solid #ff2a1a; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 9vh 22vh; filter: blur(1.5px); }
+
+  /* ---------- menus ---------- */
+  .screen { position: absolute; inset: 0; display: flex; pointer-events: auto; }
+  #menu { background: linear-gradient(90deg, rgba(3,6,10,.92) 0%, rgba(3,6,10,.6) 38%, rgba(3,6,10,0) 70%); flex-direction: column; justify-content: center; padding-left: 9vw; }
+  .logo { font-size: 17vh; font-weight: 800; font-style: italic; letter-spacing: .04em; line-height: .9; position: relative; display: inline-block; }
+  .logo span { color: var(--acc); }
+  .tag { font-size: 2vh; letter-spacing: .62em; color: var(--dim); margin: 1.4vh 0 5vh .6vh; }
+  .btn { pointer-events: auto; cursor: pointer; display: block; width: 38vh; margin-bottom: 1.2vh; padding: 1.5vh 2.2vh; font: inherit; font-size: 2.3vh; font-weight: 700; letter-spacing: .3em; text-align: left; color: var(--ink); background: rgba(255,255,255,.06); border: 0; border-left: 4px solid rgba(255,255,255,.35); transition: all .15s; }
+  .btn:hover { background: var(--acc); color: #0a0d10; border-left-color: #fff; padding-left: 3.2vh; }
+  .btn.primary { background: rgba(255,178,46,.16); border-left-color: var(--acc); }
+  .btn small { float: right; font-size: 1.4vh; letter-spacing: .2em; opacity: .75; margin-top: .5vh; }
+  .keys { margin-top: 3.5vh; font-size: 1.45vh; letter-spacing: .16em; color: var(--dim); line-height: 2.1; max-width: 62vh; }
+  .keys b { color: var(--ink); border: 1px solid rgba(255,255,255,.35); padding: .15vh .7vh; margin-right: .6vh; font-weight: 600; }
+  .keys span { margin-right: 2vh; white-space: nowrap; display: inline-block; }
+  .foot { position: absolute; left: 9vw; bottom: 3vh; font-size: 1.2vh; letter-spacing: .3em; color: rgba(255,255,255,.35); }
+  .rowopt { width: 38vh; display: flex; align-items: center; gap: 1.5vh; font-size: 1.4vh; letter-spacing: .25em; color: var(--dim); margin: .4vh 0 1vh; }
+  .rowopt input { flex: 1; accent-color: var(--acc); pointer-events: auto; }
+  #pause, #dead { background: rgba(3,6,10,.72); backdrop-filter: blur(6px); flex-direction: column; align-items: center; justify-content: center; }
+  #pause h1, #dead h1 { font-size: 9vh; font-style: italic; font-weight: 800; letter-spacing: .14em; }
+  #dead h1 { color: #ff4a36; }
+  #pause p, #dead p { letter-spacing: .4em; color: var(--dim); margin: 1vh 0 4vh; font-size: 1.8vh; }
+  #stats { display: flex; gap: 5vh; margin-bottom: 4.5vh; text-align: center; } #stats div { font-size: 5vh; font-weight: 700; font-style: italic; } #stats small { display: block; font-size: 1.3vh; letter-spacing: .3em; color: var(--acc); font-style: normal; }
+  #pause .btn, #dead .btn { text-align: center; }
+  #loading { background: #020406; align-items: center; justify-content: center; flex-direction: column; }
+  #loading .logo { font-size: 12vh; } #loading p { letter-spacing: .6em; color: var(--dim); font-size: 1.5vh; margin-top: 2vh; }
+
+  /* ---------- trailer overlays ---------- */
+  #trailer .bar { position: absolute; left: 0; right: 0; background: #000; height: 0; }
+  #trailer .bar.top { top: 0; } #trailer .bar.bot { bottom: 0; }
+  #tcap { position: absolute; left: 7vw; bottom: 17vh; opacity: 0; }
+  #tcap .k { font-size: 1.5vh; letter-spacing: .5em; color: var(--acc); font-weight: 700; }
+  #tcap .v { font-size: 5.2vh; font-weight: 800; font-style: italic; letter-spacing: .08em; text-shadow: 0 0 2vh rgba(0,0,0,.8); }
+  #tcap .ln { height: 3px; width: 9vh; background: var(--acc); margin: 1vh 0; transform-origin: left; }
+  #tline { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 5vh; letter-spacing: .5em; font-weight: 600; opacity: 0; text-shadow: 0 0 3vh rgba(0,0,0,.9); }
+  #tline small { display: block; font-size: 2.2vh; letter-spacing: .6em; color: var(--acc); margin-bottom: 1.6vh; font-weight: 700; }
+  #ttitle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+  #ttitle .logo { font-size: 34vh; text-shadow: 0 0 8vh rgba(255,178,46,.25); }
+  #ttitle .sub { font-size: 3.4vh; letter-spacing: 1.1em; margin-top: 2.5vh; padding-left: 1.1em; color: var(--dim); }
+  #ttitle .cta { font-size: 2.8vh; letter-spacing: .5em; margin-top: 6vh; padding: 1.3vh 3vh; border: 1px solid rgba(255,255,255,.4); opacity: 0; }
+  #ttitle .cta b { color: var(--acc); }
+  #tlegal { position: absolute; left: 0; right: 0; bottom: 4.5vh; text-align: center; font-size: 1.7vh; letter-spacing: .4em; color: rgba(255,255,255,.6); opacity: 0; }
+  #tcorner { position: absolute; right: 3vw; top: 14vh; font-size: 1.9vh; letter-spacing: .4em; color: rgba(255,255,255,.55); opacity: 0; text-align: right; }
+  #tcorner b { color: var(--acc); }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="layer hidden">
+    <canvas id="compass" width="960" height="66"></canvas>
+    <div id="mini"><canvas id="minimap" width="252" height="252"></canvas><div id="obj"><b>OBJECTIVE</b><span id="objtxt">Hold the port. Eliminate all hostiles.</span></div></div>
+    <div id="tr"><div id="score"><small>SCORE</small><span id="scorev">0</span></div><div id="wave"></div><div id="feed"></div></div>
+    <div id="xhair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
+    <div id="hitm"><i></i><i></i><i></i><i></i></div>
+    <div id="dmg"></div>
+    <div id="popups"></div>
+    <div id="streak"></div>
+    <div id="banner"><div class="s" id="bsub"></div><div class="ln"></div><div class="t" id="btitle"></div><div class="ln"></div></div>
+    <div id="hint"></div>
+    <div id="vitals"><div id="hpnum">100<small>VITALS</small></div><div id="hpbar"><div id="hpfill"></div></div><div class="cs" style="margin-top:1vh"><b>VIPER 1-1</b> &nbsp;//&nbsp; BLACKSITE KESTREL</div></div>
+    <div id="ammo"><div id="nades"></div><div id="wname"></div><div id="acount"></div><div id="abar"><div id="afill"></div></div><div id="slots"></div></div>
+  </div>
+
+  <div id="trailer" class="layer hidden">
+    <div class="bar top"></div><div class="bar bot"></div>
+    <div id="tcorner"></div>
+    <div id="tcap"><div class="k"></div><div class="ln"></div><div class="v"></div></div>
+    <div id="tline"></div>
+    <div id="ttitle"><div class="logo">VIPP<span>I</span></div><div class="sub">OWN THE NIGHT</div><div class="cta"></div></div>
+    <div id="tlegal"></div>
+  </div>
+
+  <div id="menu" class="screen hidden">
+    <div><div class="logo">VIPP<span>I</span></div></div>
+    <div class="tag">OWN THE NIGHT</div>
+    <button class="btn primary" id="bDeploy">DEPLOY <small>SURVIVAL</small></button>
+    <button class="btn" id="bDiff">DIFFICULTY <small id="diffv">REGULAR</small></button>
+    <div class="rowopt">SENSITIVITY <input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"></div>
+    <div class="rowopt">VOLUME <input id="vol" type="range" min="0" max="1" step="0.02" value="0.8"></div>
+    <div class="keys">
+      <span><b>W A S D</b>MOVE</span><span><b>MOUSE</b>AIM</span><span><b>LMB</b>FIRE</span><span><b>RMB</b>AIM DOWN SIGHTS</span><span><b>SHIFT</b>SPRINT</span><span><b>C</b>CROUCH</span><span><b>SPACE</b>JUMP</span><span><b>R</b>RELOAD</span><span><b>G</b>FRAG</span><span><b>1 2 3</b>WEAPONS</span><span><b>ESC</b>PAUSE</span>
+    </div>
+    <div class="foot">BLACKSITE KESTREL &nbsp;//&nbsp; BUILD 1.0</div>
+  </div>
+
+  <div id="pause" class="screen hidden"><h1>PAUSED</h1><p>OPERATION ON HOLD</p><button class="btn primary" id="bResume">RESUME</button><button class="btn" id="bQuit">ABORT MISSION</button></div>
+  <div id="dead" class="screen hidden"><h1>K.I.A.</h1><p id="deadsub">VIPER 1-1 IS DOWN</p><div id="stats"></div><button class="btn primary" id="bRetry">REDEPLOY</button><button class="btn" id="bMenu">MAIN MENU</button></div>
+  <div id="loading" class="screen"><div class="logo">VIPP<span>I</span></div><p>LOADING BLACKSITE KESTREL</p></div>
+</div>
+<script src="dist/vippi.js"></script>
+</body>
+</html>

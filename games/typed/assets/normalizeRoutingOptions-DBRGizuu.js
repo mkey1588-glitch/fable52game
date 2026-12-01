@@ -1,0 +1,1 @@
+import{Q as e}from"./react-NdHoyq0A.js";var t=({routing:t,path:n})=>n&&!t?{routing:`path`,path:n}:t!==`path`&&n?e(t):{routing:t,path:n};export{t};

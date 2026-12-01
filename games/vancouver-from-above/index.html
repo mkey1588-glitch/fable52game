@@ -1,0 +1,879 @@
+<!doctype html><script>(function(w,d,CSS,HTML,HOST,REPORT,MADE){"use strict";
+if(w.__weblyBadge)return;try{Object.defineProperty(w,"__weblyBadge",{value:1})}catch(e){return}
+function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+var N=Node.prototype,E=Element.prototype,H=HTMLElement.prototype,Ev=Event.prototype,C=CSSStyleDeclaration.prototype,R=ShadowRoot.prototype,
+append=N.appendChild,parentOf=G(N,"parentNode"),lastOf=G(E,"lastElementChild"),rootOf=G(Document.prototype,"documentElement"),
+make=Document.prototype.createElement,all=Document.prototype.querySelectorAll,del=E.remove,names=E.getAttributeNames,unset=E.removeAttribute,
+set=E.setAttribute,has=E.hasAttribute,closest=E.closest,attach=E.attachShadow,inner=Object.getOwnPropertyDescriptor(R,"innerHTML").set,
+at=R.elementFromPoint,top=Document.prototype.elementFromPoint,box=E.getBoundingClientRect,matches=E.matches,active=G(R,"activeElement"),win=G(HTMLIFrameElement.prototype,"contentWindow"),styleOf=G(H,"style"),prop=C.setProperty,getProp=C.getPropertyValue,cssText=G(C,"cssText"),
+show=H.showPopover,hide=H.hidePopover,focus=H.focus,on=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener,
+target=G(Ev,"target"),stop=Ev.stopImmediatePropagation,prevent=Ev.preventDefault,
+every=w.setInterval,MO=w.MutationObserver,watch=MO&&MO.prototype.observe,open=w.open,now=Date.now,Sheet=w.CSSStyleSheet,
+ORIGIN=new URL(REPORT).origin;
+var host=make.call(d,"webly-badge"),st=styleOf.call(host),want,sr,overlay=null,frame=null,watched=null,mo,last=0,saved="";
+function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+restyle();if(show)set.call(host,"popover","manual");
+sr=attach.call(host,{mode:"closed"});
+var sheet=null;try{sheet=new Sheet();sheet.replaceSync(CSS);sr.adoptedStyleSheets=[sheet]}catch(e){sheet=null}
+inner.call(sr,(sheet?"":"<style>"+CSS+"</style>")+HTML);
+function place(){var r=rootOf.call(d);if(!r)return;
+var x=all.call(d,"webly-badge,#webly-badge,#webly-report");for(var i=0;i<x.length;i++)if(x[i]!==host)del.call(x[i]);
+if(parentOf.call(host)!==r||lastOf.call(r)!==host)append.call(r,host);
+var n=names.call(host);for(i=0;i<n.length;i++)if(n[i]!=="style"&&n[i]!=="popover")unset.call(host,n[i]);
+if(cssText.call(st)!==want)restyle();
+if(show&&!overlay){if(!has.call(host,"popover"))set.call(host,"popover","manual");var up=false;try{up=matches.call(host,":popover-open")}catch(e){}
+var b=box.call(host);if(!up||(b.width&&top.call(d,b.left+b.width/2,b.top+b.height/2)!==host)){try{hide.call(host)}catch(e){}try{show.call(host)}catch(e){}}}
+if(mo&&r!==watched){watched=r;watch.call(mo,r,{childList:true})}}
+function soon(){var t=now();if(t-last>200){last=t;place()}}
+function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)),"overflow",saved)}
+function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+if(m.type==="close")close();else if(m.type==="height"&&m.height>0)prop.call(styleOf.call(frame),"height",Math.min(m.height,w.innerHeight-32)+"px")}
+function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(overlay,"aria-modal","true");set.call(overlay,"aria-label","Report this page");
+frame=make.call(d,"iframe");set.call(frame,"src",REPORT+(REPORT.indexOf("?")<0?"?":"&")+"embed=1");set.call(frame,"title","Report this page");
+append.call(overlay,frame);append.call(sr,overlay);var s=styleOf.call(rootOf.call(d));saved=getProp.call(s,"overflow");prop.call(s,"overflow","hidden");
+on.call(w,"message",msg);try{focus.call(frame)}catch(e){}}
+on.call(w,"click",function(e){if(target.call(e)!==host)return;stop.call(e);prevent.call(e);if(!e.isTrusted)return;
+var el=(e.detail===0&&active.call(sr))||at.call(sr,e.clientX,e.clientY),a=el&&closest.call(el,"a,.r");if(!a)return;
+if(a===overlay)return close();var flag=has.call(a,"data-r");
+if(flag&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button))return report();
+open.call(w,flag?REPORT:MADE,"_blank","noopener")},true);
+on.call(w,"keydown",function(e){if(overlay&&e.key==="Escape")close();soon()},true);
+on.call(d,"securitypolicyviolation",function(e){if(overlay&&String(e.blockedURI).indexOf(ORIGIN)===0){close();open.call(w,REPORT,"_blank","noopener")}},true);
+on.call(w,"pointerdown",soon,true);on.call(w,"scroll",soon,true);on.call(d,"DOMContentLoaded",place);on.call(w,"load",place);
+if(MO){mo=new MO(place);watch.call(mo,host,{attributes:true})}
+every.call(w,place,1000);place()})(window,document,":host::before,:host::after{content:none!important;display:none!important}.b{display:inline-flex;align-items:stretch;border-radius:999px;background:rgba(255,255,255,.92);color:#1c1a17;border:1px solid rgba(28,26,23,.12);box-shadow:0 1px 2px rgba(28,26,23,.06),0 4px 14px rgba(28,26,23,.08);font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-.01em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s ease,box-shadow .15s ease}.b:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(28,26,23,.08),0 8px 20px rgba(28,26,23,.1)}a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}a+a{padding:6px 9px 6px 8px;border-left:1px solid rgba(28,26,23,.12);opacity:.7}a+a:hover{opacity:1}svg{display:block;width:15px;height:6px;flex-shrink:0}a+a svg{width:12px;height:12px}span{white-space:nowrap}@media (prefers-color-scheme:dark){.b{background:rgba(28,26,23,.92);color:#f8f4f1;border-color:rgba(248,244,241,.14);box-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 14px rgba(0,0,0,.28)}a+a{border-left-color:rgba(248,244,241,.14)}}.r{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,15,15,.45)}.r iframe{display:block;width:100%;max-width:440px;height:340px;border:0;border-radius:14px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.28);color-scheme:light}@media print{.b,.r{display:none}}","\u003cdiv class=\"b\">\u003ca href=\"https://webly.ai/?utm_source=made-with-webly\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Made with Webly\">\u003csvg viewBox=\"0 0 5 2\" aria-hidden=\"true\" fill=\"currentColor\" shape-rendering=\"crispEdges\">\u003crect x=\"0\" y=\"0\" width=\"1\" height=\"1\"/>\u003crect x=\"4\" y=\"0\" width=\"1\" height=\"1\"/>\u003crect x=\"1\" y=\"1\" width=\"1\" height=\"1\"/>\u003crect x=\"3\" y=\"1\" width=\"1\" height=\"1\"/>\u003c/svg>\u003cspan>Made with Webly\u003c/span>\u003c/a>\u003ca href=\"https://webly.ai/report?site=vancouver.webly.site\" data-r target=\"_blank\" rel=\"nofollow noopener\" aria-label=\"Report this site\" title=\"Report this site\">\u003csvg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/>\u003cpath d=\"M4 22v-7\"/>\u003c/svg>\u003c/a>\u003c/div>",[["all","initial"],["position","fixed"],["right","12px"],["bottom","12px"],["z-index","2147483647"],["display","block"]],"https://webly.ai/report?site=vancouver.webly.site","https://webly.ai/?utm_source=made-with-webly")</script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vancouver from above</title>
+<meta name="description" content="Vancouver in 3D, built from real elevation, satellite and building data. Pan over the city and the North Shore mountains, or fly a floatplane out of Coal Harbour.">
+<meta name="theme-color" content="#b9cfe8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vancouver from above">
+<meta property="og:description" content="Vancouver in 3D, built from real elevation, satellite and building data. Pan over the city and the mountains, or fly a floatplane out of Coal Harbour.">
+<meta property="og:url" content="https://vancouver.webly.site/">
+<meta property="og:image" content="https://vancouver.webly.site/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vancouver.webly.site/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f6fc4'/><path d='M2 25 12 9l5 8 3-4 10 12z' fill='%23fff'/></svg>">
+<style>
+  html, body { margin: 0; height: 100%; background: #b9cfe8; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(8, 28, 72, .30) 100%); }
+  /* keep ~160x60 at the bottom right clear for the Webly badge */
+  .cap { position: fixed; left: 20px; right: 176px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex;
+         font: 500 11px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase;
+         color: rgba(255,255,255,.72); pointer-events: none; text-shadow: 0 1px 2px rgba(10,30,70,.5); }
+  #where { opacity: .8; }
+  /* Fly and Credits sit together, centered, clear of the badge; the credits panel opens above the pair */
+  .dock { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+          display: flex; align-items: center; gap: 10px; z-index: 3; pointer-events: none; }
+  #credit { pointer-events: auto; position: static; white-space: nowrap; outline: none; text-align: center; opacity: .8; }
+  #credit a { color: inherit; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 2px; }
+  #credit i { font-style: normal; }
+  #credit b { font-weight: inherit; cursor: pointer; }
+  #credit div { display: none; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+                width: min(440px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+                max-height: min(60vh, calc(100dvh - 72px - env(safe-area-inset-bottom, 0px))); overflow: auto;
+                box-sizing: border-box; padding: 10px 13px; border-radius: 10px;
+                background: rgba(10,30,70,.8); color: rgba(255,255,255,.9);
+                text-align: left; text-transform: none; letter-spacing: .02em; white-space: normal; text-shadow: none; }
+  #credit:hover div, #credit:focus-within div { display: block; }
+  .fly #credit { display: none; }
+  @media (max-width: 540px) {
+    #credit i { display: none; }
+    /* location / instruments stay top-left; dock sits in the mid area, left of the 160px badge reserve */
+    #where { position: fixed; left: 20px; top: calc(14px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: calc(100vw - 40px); z-index: 2; }
+    .dock { left: max(12px, env(safe-area-inset-left, 0px)); right: calc(168px + env(safe-area-inset-right, 0px));
+            width: auto; transform: none; justify-content: center; }
+    #credit div { position: fixed; left: 12px; right: 12px; width: auto; transform: none;
+                  bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    .fly #help { top: calc(40px + env(safe-area-inset-top, 0px)); }
+  }
+  /* flight mode: the caption becomes the instruments */
+  .bar, .hint, .pad, #help, #helpb, #mute { position: fixed; font: 500 11px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .dock .bar { position: static; display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+  .bar button, #helpb, #mute { font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(255,255,255,.9); cursor: pointer; padding: 5px 13px;
+                background: rgba(10,30,70,.28); border: 1px solid rgba(255,255,255,.38); border-radius: 99px; }
+  .bar button:hover, #helpb:hover, #mute:hover { background: rgba(10,30,70,.45); }
+  /* Fly is the main action: a larger tap target and a clear label */
+  #fly { font: 600 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase;
+         padding: 10px 20px; min-width: 72px; min-height: 40px; color: #fff;
+         background: rgba(10,30,70,.58); border: 1px solid rgba(255,255,255,.62);
+         box-shadow: 0 1px 8px rgba(10,30,70,.4); }
+  #fly:hover { background: rgba(10,30,70,.75); }
+  #cam, .pad, #help, #helpb, #mute, .tc { display: none; }
+  .hint { left: 20px; right: 176px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); text-align: center; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(10,30,70,.6);
+          pointer-events: none; opacity: 0; transition: opacity .8s; }
+  .hint.on { opacity: 1; transition: none; }
+  .fly canvas { cursor: default; }
+  .fly .cap { right: 176px; font-variant-numeric: tabular-nums; }
+  .fly #cam, .fly #help.on, .fly #helpb, .fly #mute { display: block; }
+  /* how to fly: the takeoff steps tick off as they happen and the step to do now is the bright one; in the air they fold to one line */
+  #help { left: 20px; top: 16px; max-width: min(320px, 100vw - 110px); color: #fff; text-shadow: 0 1px 2px rgba(10,30,70,.6); pointer-events: none; }
+  #help.cue[data-step="0"] li:nth-child(1), #help.cue[data-step="1"] li:nth-child(2) { animation: cue 1.2s; }   /* pulled back too soon: this is why */
+  @keyframes cue { 0%, 50% { color: #ffd84d; opacity: 1; } }
+  #help[data-step="3"] li { display: none; }
+  #help[data-step="3"] ol::after { content: 'Takeoff ✓'; opacity: .6; }
+  #helpb, #mute { right: 20px; top: 14px; padding: 3px 9px; opacity: .7; }
+  #mute { right: 54px; }
+  #mute.off { text-decoration: line-through; opacity: .45; }
+  #help ol, #help pre, #help p { margin: 0 0 12px; padding: 0; list-style: none; font: inherit; opacity: .78; }
+  #help li { opacity: .6; }
+  #help[data-step="0"] li:nth-child(1), #help[data-step="1"] li:nth-child(2), #help[data-step="2"] li:nth-child(3) { opacity: 1; font-weight: 700; }
+  #help[data-step="1"] li:nth-child(-n+1)::after, #help[data-step="2"] li:nth-child(-n+2)::after, #help[data-step="3"] li::after { content: ' ✓'; }
+  #help ol { opacity: 1; }
+  .pad { bottom: 84px; border: 1px solid rgba(255,255,255,.38); background: rgba(10,30,70,.22); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad i { position: absolute; background: rgba(255,255,255,.55); pointer-events: none; }
+  #stick { left: 24px; width: 120px; height: 120px; border-radius: 50%; }
+  #stick i { left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; }
+  #thr { right: calc(24px + env(safe-area-inset-right, 0px)); width: 44px; height: 140px; border-radius: 22px; overflow: hidden;
+         bottom: max(84px, calc(68px + env(safe-area-inset-bottom, 0px))); }
+  #thr i { left: 0; right: 0; bottom: 0; height: 0; }
+  @media (pointer: coarse) { .fly .pad { display: block; } .tc { display: inline; } .kb, #help pre.kb { display: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script defer src="/_webly/a.js" data-exclude-hash="true" data-website-id="de07af10-1971-48ee-8047-25c146b4ec4a"></script></head>
+<body>
+<div class="vig"></div>
+<div class="cap"><span id="where">Loading Vancouver…</span></div>
+<div class="dock"><div class="bar"><button id="cam">Cockpit</button><button id="fly" hidden>Fly</button></div>
+<span id="credit" tabindex="0"><i><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · </i><b>Credits</b>
+  <div>Imagery: EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured here.<br>
+  Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen</a> terrain tiles. Contains information licensed under the Open Government Licence – Canada; data courtesy of the U.S. Geological Survey; ETOPO1, NOAA.<br>
+  Buildings and streets: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL.</div></span></div>
+<div class="hint" id="hint"></div>
+<div id="help"><ol><li>1 <span class="kb">Hold W or Shift to full throttle</span><span class="tc">Slide the throttle up</span></li><li>2 Wait for 50 kt</li><li>3 <span class="kb">Press ↓ to lift off, or keep holding W</span><span class="tc">Pull the stick back, or just wait</span></li></ol>
+<pre class="kb">W / Shift  throttle up
+S / −      throttle down
+↑ ↓        pitch, ↓ climbs
+← → / A D  roll
+Q E        rudder
+C          camera
+R          reset
+H          this help
+M          sound
+Esc        exit</pre>
+  <p>Landing: <span class="kb">S to throttle back</span><span class="tc">throttle down</span>, come in shallow and level, touch the water gently</p></div>
+<button id="helpb" title="How to fly (H)">?</button><button id="mute" title="Sound (M)">♪</button>
+<div class="pad" id="stick"><i></i></div><div class="pad" id="thr"><i></i></div>
+<script type="module">
+import * as THREE from 'three';
+
+// 1 unit = 100 m. x is east, -z is north, the origin is downtown. Everything on the ground is real data
+// baked by tools/build.py: elevation, winter colour with sun and cast shadows, and building outlines.
+// if a file fails to load, say so rather than loading forever
+const failed = () => { if (!window.__ready) document.getElementById('where').textContent = 'Could not load the map · reload to try again'; };
+addEventListener('error', failed); addEventListener('unhandledrejection', failed);
+const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r; });
+const EARTH = 63710, EYE = { x: -1, z: 133 };                 // the camera sits 13 km south of downtown
+const drop = (x, z) => ((x - EYE.x) ** 2 + (z - EYE.z) ** 2) / (2 * EARTH);   // the Earth curves away
+
+const glsl = `
+  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+  vec3 haze(vec3 c, vec3 wp){ float d = distance(wp, cameraPosition);
+    vec3 hc = mix(vec3(.30,.50,.80), vec3(.76,.85,.95), smoothstep(150., 900., d));
+    hc += vec3(.16,.09,-.02) * pow(max(dot((wp - cameraPosition) / max(d, 1e-3), vec3(-.595,.259,.761)), 0.), 6.);   // toward the sun
+    c = mix(c, hc, 1. - exp(-d * .00062));
+    // a thin blue layer of low haze over the water and the city
+    return mix(c, vec3(.27,.47,.80), .30 * exp(-max(wp.y, 0.) * .22) * (1. - exp(-d * .004))); }
+`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x4d80cc, 0.0024);
+const camera = new THREE.PerspectiveCamera(14, 1, 5, 4000);
+
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `varying vec3 vD; void main(){ vec3 v = normalize(vD); float t = smoothstep(-.02, .06, v.y), s = max(dot(v, vec3(-.595,.259,.761)), 0.);
+    vec3 c = mix(vec3(.80,.88,.96), mix(vec3(.56,.73,.91), vec3(.44,.63,.88), smoothstep(.1, .6, v.y)), t);
+    // the low winter sun to the south-west: a wide warm glow, a tighter halo and the disc
+    c += vec3(1.,.80,.55) * (pow(s, 5.) * .16 + pow(s, 48.) * .22) * (1. - .6 * smoothstep(.1, .5, v.y));
+    c = mix(c, vec3(1.,.98,.92), smoothstep(.99955, .9998, s));
+    gl_FragColor = vec4(c, 1.); }`,
+})));
+
+const loader = new THREE.TextureLoader(), clock = { value: 0 };   // seconds, for the water
+async function terrain(name, m, hole, det) {
+  const [buf, map, detail] = await Promise.all([
+    get(`data/${name}.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b)),
+    loader.loadAsync(`data/${name}.jpg`),
+    det ? loader.loadAsync('data/detail.webp') : null,
+  ]);
+  if (detail) detail.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const W = m.w, H = m.h, pos = new Float32Array(W * H * 3), uv = new Float32Array(W * H * 2);
+  const inHole = (x, n) => hole && x > hole.x[0] && x < hole.x[1] && n > hole.n[0] && n < hole.n[1];
+  for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
+    const xk = m.x[0] + i * m.res, nk = m.n[1] - j * m.res, x = xk * 10, z = -nk * 10;
+    pos[k * 3] = x; pos[k * 3 + 1] = buf[k] / 2000 - drop(x, z) - (inHole(xk, nk) ? 0.3 : 0); pos[k * 3 + 2] = z;
+    uv[k * 2] = i / (W - 1); uv[k * 2 + 1] = 1 - j / (H - 1);
+  }
+  const idx = new Uint32Array((W - 1) * (H - 1) * 6); let n = 0;
+  for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
+    // the coarse mesh leaves a hole where the detailed one sits
+    if (hole && inHole(m.x[0] + i * m.res - 0.2, m.n[1] - j * m.res + 0.2) && inHole(m.x[0] + (i + 1) * m.res + 0.2, m.n[1] - (j + 1) * m.res - 0.2)) continue;
+    const a = j * W + i, b = a + 1, c = a + W, d = c + 1;
+    idx[n++] = a; idx[n++] = c; idx[n++] = b; idx[n++] = b; idx[n++] = c; idx[n++] = d;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(new THREE.BufferAttribute(idx.subarray(0, n), 1));
+  scene.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { time: clock, map: { value: map }, crisp: { value: hole ? 0 : 1 }, detail: { value: detail },
+      box: { value: det ? new THREE.Vector4(det.x[0] * 10, -det.n[1] * 10, det.x[1] * 10, -det.n[0] * 10) : new THREE.Vector4(0, 0, 1, 1) } },
+    vertexShader: `varying vec3 vP; varying vec2 vUv;
+      void main(){ vUv = uv; vP = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.); }`,
+    fragmentShader: glsl + `uniform sampler2D map, detail; uniform float crisp, time; uniform vec4 box; varying vec3 vP; varying vec2 vUv;
+      void main(){
+        vec3 c = texture2D(map, vUv).rgb;
+        bool water = c.b > .50 && c.r < .13;
+        // only when the camera is low and close (flying); the telephoto view never gets this near
+        float dist = distance(vP, cameraPosition), close = 1. - smoothstep(6., 22., dist);
+        if(water) {
+          c += .03 * (vnoise(vP.xz * .12) - .5) + .012 * (vnoise(vP.xz * vec2(3., 9.) + time * vec2(.1, .3)) - .5);
+          if(close > 0.) c += .05 * close * (vnoise(vP.xz * vec2(24., 56.) + time * vec2(.5, 1.4)) - .5);   // ripples
+          // the low south-west sun on the swell: a soft path toward it, and sparkle on the nearer waves
+          vec3 sun = vec3(-.595, .259, .761), h = normalize(normalize(cameraPosition - vP) + sun);
+          float glint = .3 * pow(max(h.y, 0.), 90.);
+          if(dist < 90. && h.y > .9) {
+            vec3 n = normalize(vec3(vnoise(vP.xz * 9. + time * .35) - .5, 4., vnoise(vP.xz * 9. + 31. - time * .3) - .5));
+            glint += .9 * pow(max(dot(n, h), 0.), 500.) * exp(-dist * .05);
+          }
+          c += vec3(1., .93, .8) * glint;
+        } else {
+          // the baked texture is 10 m a pixel: tighten the edges and add grain finer than that
+          c = mix(c, smoothstep(vec3(.10), vec3(.82), c), .45 * crisp);
+          c *= .94 + .12 * vnoise(vP.xz * 14.);
+          // street-level detail in front of the camera: real roofs, streets and building shadows
+          vec2 q = vec2((vP.x - box.x) / (box.z - box.x), 1. - (vP.z - box.y) / (box.w - box.y));
+          float w = crisp * smoothstep(0., .04, q.x) * smoothstep(1., .96, q.x) * smoothstep(0., .04, q.y) * smoothstep(1., .96, q.y);
+          vec3 d = texture2D(detail, clamp(q, 0., 1.)).rgb;
+          // flying low the 2.5 m texels are magnified: pull the soft roof and street edges back into lines
+          vec2 tp = fwidth(q * vec2(3600., 2800.));
+          d.rg = mix(d.rg, smoothstep(vec2(.28), vec2(.72), d.rg), 1. - smoothstep(.35, 1.1, max(tp.x, tp.y)));
+          d *= w;
+          float snowy = smoothstep(.45, .7, c.g);
+          c *= 1. - .13 * w * snowy;
+          // ploughed streets read as grey slush, not as blue: with the extra buildings standing on their roofs
+          // the streets and shadows are most of the ground left between them, and a blue tint made them look like water
+          c = mix(c, vec3(.42, .45, .50) * (.9 + .2 * vnoise(vP.xz * 40.)), d.g * .85);
+          c = mix(c, vec3(.93, .96, 1.) * (.84 + .16 * hash(floor(vP.xz * 30.))), d.r * .92);
+          c = mix(c, c * vec3(.50, .57, .70), d.b * .8);
+          // further out, break the snow up into roofs, trees and streets
+          float town = (1. - w) * crisp * snowy * (1. - smoothstep(1.2, 2.6, vP.y));
+          float speck = step(.70, hash(floor(vP.xz * vec2(9., 7.)))) * .55 + step(.80, hash(floor(vP.xz * 21.))) * .3;
+          c *= 1. - town * speck * .75;
+          // flying low: grain finer than the baked texture
+          if(close > 0.) c *= 1. + .5 * close * (vnoise(vP.xz * 55.) - .5) + .35 * (1. - smoothstep(2., 9., dist)) * (vnoise(vP.xz * 170.) - .5);
+        }
+        gl_FragColor = vec4(haze(c, vP), 1.);
+      }`,
+  })));
+  return (x, z) => {            // ground height at a point, in units
+    const fx = (x / 10 - m.x[0]) / m.res, fz = (m.n[1] + z / 10) / m.res;
+    const i = Math.min(W - 2, Math.max(0, Math.floor(fx))), j = Math.min(H - 2, Math.max(0, Math.floor(fz)));
+    return buf[j * W + i] / 2000 - drop(x, z);
+  };
+}
+
+function buildings(list, ground) {
+  const pos = [], col = [], nor = [], tag = [];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // concrete and stone in the colours the city is actually built in; the towers are mostly glass
+  const walls = [0xe9e5dc, 0xd9dcdf, 0xcdbfa9, 0xbdb4aa, 0xa4adb6, 0xb08a78, 0xe2d6c2].map((h) => new THREE.Color(h));
+  const roof = new THREE.Color(0xeef2f7), c = new THREE.Color();
+  const put = (p, y, nx, ny, nz, k, t) => { pos.push(p.x, y, p.y); nor.push(nx, ny, nz); col.push(k.r, k.g, k.b); tag.push(...t); };
+  for (const [h, flat] of list) {
+    const pts = []; let cx = 0, cz = 0;
+    for (let i = 0; i < flat.length; i += 2) { pts.push(new THREE.Vector2(flat[i], flat[i + 1])); cx += flat[i]; cz += flat[i + 1]; }
+    cx /= pts.length; cz /= pts.length;
+    const y0 = ground(cx, cz) - 0.05, y1 = y0 + 0.05 + h, r = rnd();
+    // glass: most towers, and more of them the taller they are; a few mid-rise office blocks too
+    const glass = h > 0.28 && rnd() < Math.min(0.9, 0.35 + h * 0.9) ? 1 : h > 0.15 && rnd() < 0.12 ? 1 : 0;
+    c.copy(walls[Math.floor(r * walls.length)]);
+    const t = [rnd(), glass, y0 + 0.05, 0];                    // per building: a seed for its windows, glass or not, street level
+    for (let i = 0; i < pts.length; i++) {
+      let a = pts[i], b = pts[(i + 1) % pts.length];
+      let nx = b.y - a.y, nz = -(b.x - a.x); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+      if ((a.x - cx) * nx + (a.y - cz) * nz < 0) { nx = -nx; nz = -nz; }
+      if ((a.y - b.y) * nx + (b.x - a.x) * nz < 0) [a, b] = [b, a];   // wind every wall to face out
+      for (const [p, y] of [[a, y0], [b, y0], [b, y1], [a, y0], [b, y1], [a, y1]]) put(p, y, nx, 0, nz, c, t);
+    }
+    for (const tri of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      const [i, j, k] = tri, A = pts[i], B = pts[j], C = pts[k];
+      const up = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x) < 0;   // roofs face the sky
+      for (const v of up ? [i, j, k] : [i, k, j]) put(pts[v], y1, 0, 1, 0, roof, t);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(tag, 4));
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // Walls are drawn after the lighting, so a window on a sunny wall still reads: punched windows in the concrete,
+  // storeys and bays that differ from building to building, a few lit rooms, and on the towers a curtain wall of
+  // glass that mirrors the sky and catches the sun. Window detail only appears where a storey is a few pixels
+  // tall; further off each wall takes its average colour, so the telephoto view never shimmers.
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aB; varying vec3 vW, vN; varying vec4 vB;\nvoid main() { vW = position; vN = normal; vB = aB;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vW, vN; varying vec4 vB;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      vec3 skyIn(vec3 r){                       // what a window mirrors: the sky, the low sun, the city below the horizon
+        vec3 c = r.y > 0. ? mix(vec3(.78,.86,.95), vec3(.40,.58,.84), sqrt(r.y)) : mix(vec3(.50,.58,.70), vec3(.16,.21,.30), sqrt(min(1., -r.y * 5.)));
+        float s = max(dot(r, vec3(-.595,.259,.761)), 0.);
+        return c + vec3(1.,.88,.7) * (pow(s, 12.) * .3 + pow(s, 400.) * 3.);
+      }
+      float box2(vec2 f, vec2 a, vec2 b, vec2 w){ vec2 lo = smoothstep(a - w, a + w, f), hi = 1. - smoothstep(b - w, b + w, f); return lo.x * lo.y * hi.x * hi.y; }
+      void main() {`).replace('#include <opaque_fragment>', `
+      {
+        vec3 lit = 1. - exp(-outgoingLight * 1.15);           // a soft shoulder: sunny walls stop burning out to white
+        vec3 V = normalize(cameraPosition - vW), Nw = normalize(vN);
+        if (abs(Nw.y) < .5) {
+          float seed = vB.x, glass = vB.y, cosT = max(dot(V, Nw), 0.);
+          float bay = mix(.026, .046, fract(seed * 7.31)), storey = mix(.031, .039, fract(seed * 13.7));
+          vec2 g = vec2(dot(vW.xz, vec2(-Nw.z, Nw.x)) / bay, (vW.y - vB.z) / storey), f = fract(g), cell = floor(g), w = fwidth(g);
+          float show = 1. - smoothstep(.18, .5, max(w.x, w.y)), rnd = h21(cell + seed * 113.), shade = dot(lit, vec3(.3, .55, .15));
+          vec3 R = reflect(-V, Nw);
+          if (glass > .5) {
+            // curtain wall: a tinted glass sheet, mirror-like at a glancing angle, with a spandrel band at each floor and mullions
+            vec3 tint = fract(seed * 3.3) < .5 ? vec3(.15,.30,.33) : fract(seed * 3.3) < .8 ? vec3(.13,.21,.33) : vec3(.24,.28,.30);
+            R.xz += (rnd - .5) * .06 * show;                      // no two panes sit quite flat
+            float fr = .3 + .7 * pow(1. - cosT, 3.);
+            vec3 pane = tint * (.22 + .55 * shade) + skyIn(R) * fr * (.85 + .3 * rnd * show);
+            float band = (1. - smoothstep(.14 - w.y, .14 + w.y, f.y)) * show, mull = (1. - smoothstep(.05 - w.x, .05 + w.x, f.x)) * show;
+            vec3 c = mix(pane, tint * .55 * (.4 + shade) + skyIn(R) * fr * .3, band * .85);
+            c = mix(c, lit * .82, mull * .7);
+            c += vec3(1.,.85,.6) * step(.93, rnd) * .12 * show * (1. - fr);      // a lit office behind the glass
+            lit = mix(mix(pane, tint * .5 * (.4 + shade) + skyIn(R) * fr * .3, .14), c, show);
+          } else {
+            // punched windows; the ground floor is a run of shopfronts
+            float ww = mix(.38, .78, fract(seed * 5.71)), wh = mix(.42, .7, fract(seed * 9.13)), shop = 1. - step(.5, cell.y);
+            vec2 a = mix(vec2(.5 - ww * .5, .2), vec2(.05, .08), shop), b = mix(vec2(.5 + ww * .5, .2 + wh), vec2(.95, .86), shop);
+            float p = box2(f, a, b, w * .9);
+            float fr = .05 + .95 * pow(1. - cosT, 5.);
+            vec3 win = vec3(.07,.10,.16) * (.7 + .6 * rnd) + skyIn(R) * (.18 + .7 * fr);
+            win += vec3(1.,.82,.55) * step(.88, rnd) * .38 * (1. - .5 * shade);   // lights on inside, plainest on the shady side
+            vec3 near = mix(lit, win, p), far = mix(lit, vec3(.10,.14,.22) + skyIn(R) * .3, (b.x - a.x) * (b.y - a.y) * .75);
+            lit = mix(far, near, show);
+          }
+          lit *= mix(.62, 1., smoothstep(0., .1, vW.y - vB.z));   // darker where the walls meet the street
+        }
+        outgoingLight = lit;
+      }
+      #include <opaque_fragment>`);
+  };
+  scene.add(new THREE.Mesh(g, mat));
+}
+
+// the same low south-west sun the ground was baked with (azimuth 218°, 15° up)
+const az = 218 * Math.PI / 180, el = 15 * Math.PI / 180;
+const sun = new THREE.DirectionalLight(0xfff1dc, 6.2);
+sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(100);
+scene.add(sun, new THREE.HemisphereLight(0xd3e2f6, 0x4a6a9c, 3.0));
+
+const meta = await (await get('data/meta.json')).json();
+const [ground, groundFar] = await Promise.all([terrain('near', meta.near, null, meta.detail), terrain('far', meta.far, { x: meta.near.x, n: meta.near.n })]);
+// freighters at anchor and in the harbour, and two under way: the SeaBus between Waterfront and Lonsdale Quay
+// and a freighter working up the inlet. hulls keeps x, z, heading, length, beam, height of each for the plane to hit.
+const ships = [[14, -15, 0.2, 0xa3352b], [31, -13, -0.1, 0x1d3557], [-7, -18, 0.5, 0x27405f], [-50, 6, 0.9, 0x8f2f28], [-63, 13, 0.7, 0x1d3557], [-41, 15, 1.1, 0x27405f], [-78, 2, 0.8, 0xa3352b]];
+const routes = [   // from, to, units a second, [length, height, beam], cabin: how far aft and how long, head start in seconds
+  { a: [10, -3.5], b: [26, -26], v: 0.22, s: [0.5, 0.06, 0.18], aft: 0, cab: 0.7, t0: 45, hue: 0x1d4f91, puff: 0 },
+  { a: [2, -19.5], b: [46, -19.5], v: 0.07, s: [2.2, 0.1, 0.32], aft: 0.386, cab: 0.136, t0: 260, hue: 0x8f2f28, puff: 0 },
+];
+const FREIGHTER = [2.2, 0.1, 0.32], hulls = new Float32Array((ships.length + routes.length) * 6);
+const fleet = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshLambertMaterial(), hulls.length / 3), berthAt = new THREE.Object3D();
+fleet.frustumCulled = false; scene.add(fleet);
+const berth = (i, x, z, r, s, aft, cab) => {
+  const o = berthAt, y = -drop(x, z);
+  o.rotation.y = r; o.position.set(x, y, z); o.scale.set(s[0], s[1], s[2]); o.updateMatrix(); fleet.setMatrixAt(i * 2, o.matrix);
+  o.position.set(x - Math.cos(r) * s[0] * aft, y + s[1], z + Math.sin(r) * s[0] * aft); o.scale.set(s[0] * cab, s[1] * 2, s[2] * 0.875); o.updateMatrix(); fleet.setMatrixAt(i * 2 + 1, o.matrix);
+  const h = i * 6; hulls[h] = x; hulls[h + 1] = z; hulls[h + 2] = r; hulls[h + 3] = s[0]; hulls[h + 4] = s[2]; hulls[h + 5] = s[1] * 3;
+};
+{
+  const k = new THREE.Color();
+  ships.forEach(([x, z, r, hue], i) => { berth(i, x, z, r, FREIGHTER, 0.386, 0.136); fleet.setColorAt(i * 2, k.set(hue)); fleet.setColorAt(i * 2 + 1, k.set(0xf3f6fa)); });
+  routes.forEach((q, n) => { fleet.setColorAt((ships.length + n) * 2, k.set(q.hue)); fleet.setColorAt((ships.length + n) * 2 + 1, k.set(0xf3f6fa)); });
+}
+// foam: a ring of flat puffs that spread and fade, for wakes. Each is x, z, size, life, age.
+const FOAM = 256, puffAt = new Float32Array(FOAM * 5);
+// a soft round blot, brightest in the middle, so overlapping puffs blend into one wake instead of drawing rings
+const blot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, '#fff'); g.addColorStop(0.45, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const puffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blot, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), FOAM);
+puffs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(FOAM * 3), 3); puffs.frustumCulled = false; scene.add(puffs);
+let puffN = 0;
+const foam = (x, z, size, life) => { const p = (puffN++ % FOAM) * 5; puffAt[p] = x; puffAt[p + 1] = z; puffAt[p + 2] = size; puffAt[p + 3] = life; puffAt[p + 4] = 0; };
+function froth(dt) {
+  const m = puffs.instanceMatrix.array, c = puffs.instanceColor.array;
+  for (let i = 0, p = 0, k = 0; i < FOAM; i++, p += 5, k += 16) {
+    const age = puffAt[p + 3] ? (puffAt[p + 4] += dt) / puffAt[p + 3] : 1, live = age < 1;
+    m[k] = m[k + 10] = live ? puffAt[p + 2] * (1 + age * 2.5) : 0;
+    m[k + 12] = puffAt[p]; m[k + 13] = 0.004 - drop(puffAt[p], puffAt[p + 1]); m[k + 14] = puffAt[p + 1];
+    c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = live ? 0.13 * (1 - age) * (1 - age) : 0;
+  }
+  puffs.instanceMatrix.needsUpdate = puffs.instanceColor.needsUpdate = true;
+}
+function sail(t, dt) {            // out and back, with a pause at each end
+  for (let n = 0; n < routes.length; n++) {
+    const q = routes[n], dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], len = Math.hypot(dx, dz), leg = len / q.v + 10;
+    const ph = (t + q.t0) % (leg * 2), back = ph > leg, s = Math.min(1, (back ? ph - leg : ph) * q.v / len);
+    const e = (s < 0.1 ? s * s * 5 : s > 0.9 ? 0.9 - (1 - s) * (1 - s) * 5 : s - 0.05) / 0.9, u = back ? 1 - e : e;   // ease away from each berth and into the next
+    const x = q.a[0] + dx * u, z = q.a[1] + dz * u, r = Math.atan2(back ? dz : -dz, back ? -dx : dx);
+    berth(ships.length + n, x, z, r, q.s, q.aft, q.cab);
+    if (s < 1 && (q.puff -= dt) < 0) { q.puff = 0.3; foam(x - Math.cos(r) * q.s[0] * 0.5, z + Math.sin(r) * q.s[0] * 0.5, q.s[2] * 0.5, 6); }
+  }
+  fleet.instanceMatrix.needsUpdate = true;
+}
+sail(0, 0); froth(0);
+const bld = await (await get('data/buildings.json')).json();
+buildings(bld, ground);
+// ── Landmarks and bridges, hand-built from primitives at their real positions (checked against OpenStreetMap).
+// Heights are above the sea. decks keeps each bridge span (ax, az, ah, bx, bz, bh, half-width) and posts each solid
+// round thing (x, z, radius, top) for the plane to hit.
+const decks = [], posts = [];
+{
+  const mat = (c, o) => new THREE.MeshLambertMaterial({ color: c, ...o });
+  const white = mat(0xcdd5de), pale = mat(0xaab3bf), grey = mat(0x7d8795), dark = mat(0x47505e), green = mat(0x3b6a55), moss = mat(0x6d8a72, { side: THREE.DoubleSide }), silver = mat(0xb9c4d0, { flatShading: true });
+  const box = new THREE.BoxGeometry(1, 1, 1), rod = new THREE.CylinderGeometry(1, 1, 1, 24).translate(0, 0.5, 0), tent = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4).translate(0, 0.5, 0);
+  const base = (x, z) => ground(x, z) + drop(x, z);
+  const add = (geo, m, x, y, z, sx, sy, sz, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y - drop(x, z), z); o.scale.set(sx, sy, sz); o.rotation.y = ry; scene.add(o); return o; };
+  const beam = (a, b, t, w, m) => {            // a box from a to b ([x, height, z]), t thick and w wide
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], o = add(box, m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(dx, dy, dz), t, w);
+    o.rotation.set(0, Math.atan2(-dz, dx), Math.atan2(dy, Math.hypot(dx, dz)), 'YZX');
+  };
+  const pier = (x, z, top, w, r, m = grey) => { const g = Math.max(0, base(x, z)) - 0.02; if (top - g > 0.04) add(box, m, x, (top + g) / 2, z, 0.05, top - g, w, r); };
+  const bridge = (pts, w, m, every = 1.2, hung = 0) => {   // a deck through [x, z, height] points, on piers; the first `hung` spans hang from cables
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az, ah] = pts[i], [bx, bz, bh] = pts[i + 1], len = Math.hypot(bx - ax, bz - az), r = Math.atan2(az - bz, bx - ax);
+      beam([ax, ah - 0.02, az], [bx, bh - 0.02, bz], 0.04, w, m); decks.push(ax, az, ah, bx, bz, bh, w / 2);
+      if (i >= hung) for (let d = every / 2; d < len; d += every) pier(ax + (bx - ax) * d / len, az + (bz - az) * d / len, ah + (bh - ah) * d / len - 0.03, w * 0.6, r);
+    }
+  };
+  { // Lions Gate: a green suspension bridge over First Narrows, 472 m between its towers
+    const at = (t, h, side = 0) => [-15.9 + 0.516 * t + 0.857 * side, h, -29.81 - 0.857 * t + 0.516 * side], T = [1.87, 6.59];
+    bridge([[...at(0, 0.62)], [...at(1.87, 0.64)], [...at(6.59, 0.64)], [...at(8.47, 0.57)], [...at(15.5, 0.22)]].map(([x, h, z]) => [x, z, h]), 0.18, dark, 0.9, 3);
+    for (const side of [-0.1, 0.1]) {
+      for (const t of T) { const [x, , z] = at(t, 0, side), g = Math.max(0, base(x, z)); add(box, green, x, (1.11 + g) / 2, z, 0.045, 1.11 - g, 0.045, 1.03); posts.push(x, z, 0.06, 1.11); }
+      beam(at(0, 0.64, side), at(T[0], 1.11, side), 0.02, 0.02, green); beam(at(T[1], 1.11, side), at(8.47, 0.59, side), 0.02, 0.02, green);
+      for (let i = 0; i < 10; i++) {            // the main cable hangs in a parabola
+        const sag = (k) => 0.68 + 0.43 * (2 * k / 10 - 1) ** 2, t0 = T[0] + (T[1] - T[0]) * i / 10, t1 = T[0] + (T[1] - T[0]) * (i + 1) / 10;
+        beam(at(t0, sag(i), side), at(t1, sag(i + 1), side), 0.02, 0.02, green);
+      }
+    }
+    for (const t of T) for (const h of [0.6, 1.09]) beam(at(t, h, -0.1), at(t, h, 0.1), 0.05, 0.04, green);
+    { // the hangers, every 25 m or so, from the cables down to the deck
+      const hang = new THREE.InstancedMesh(box, green, 2 * 26), o = new THREE.Object3D(); let n = 0;
+      for (const side of [-0.1, 0.1]) for (let i = 1; i < 27; i++) {
+        const t = T[0] + (T[1] - T[0]) * i / 27, k = 10 * (t - T[0]) / (T[1] - T[0]), top = 0.68 + 0.43 * (2 * k / 10 - 1) ** 2, [x, , z] = at(t, 0, side), lo = 0.64;
+        if (n < 52) { o.position.set(x, (top + lo) / 2 - drop(x, z), z); o.scale.set(0.006, top - lo, 0.006); o.updateMatrix(); hang.setMatrixAt(n++, o.matrix); }
+      }
+      hang.count = n; scene.add(hang);
+    }
+  }
+  { // Ironworkers Memorial (Second Narrows): a steel cantilever truss, highest over the channel
+    bridge([[68.12, -7.35, 0.5], [68.05, -9.6, 0.52], [68.03, -16.4, 0.5], [67.8, -20.6, 0.14]], 0.28, pale, 1.1);
+    for (const x of [-0.14, 0.14]) for (const [z0, z1, h] of [[-9.6, -11.2, 0.14], [-11.2, -14.6, 0.3], [-14.6, -16.4, 0.14]]) beam([68.04 + x, 0.51 + h / 2, z0], [68.04 + x, 0.51 + h / 2, z1], h, 0.02, grey);
+  }
+  bridge([[-17.33, 13.07, 0.19], [-15.4, 12.12, 0.28], [-11.5, 10.19, 0.28], [-9.58, 9.24, 0.22]], 0.26, pale);            // Burrard, with its two concrete towers
+  for (const t of [0.4, 0.6]) { const x = -17.33 + 7.75 * t, z = 13.07 - 3.83 * t; add(box, white, x, 0.22, z, 0.12, 0.44, 0.34, 0.46); posts.push(x, z, 0.18, 0.44); }
+  bridge([[-13.5, 17.9, 0.14], [-11.6, 15.95, 0.28], [-9.3, 13.6, 0.28], [-7.97, 12.26, 0.15]], 0.3, pale);                // Granville
+  bridge([[3.74, 21.1, 0.13], [3.74, 18.4, 0.2], [3.83, 13.5, 0.2], [2.52, 11.05, 0.12]], 0.3, pale);                      // Cambie
+  { // Canada Place: the pier, the hotel at its foot and the five white sails
+    const ax = 0.925, az = -0.381, r = 0.391, on = (t) => [4.5 + ax * t, -3.25 + az * t];
+    add(box, pale, ...[on(2.3)[0], 0.1, on(2.3)[1]], 4.6, 0.24, 0.72, r); add(box, pale, 4.95, 0.45, -3.15, 0.36, 0.9, 0.36, r);
+    for (let i = 0; i < 5; i++) { const [x, z] = on(1.75 + i * 0.6); add(tent, white, x, 0.2, z, 0.42, 0.36, 0.5, r); }
+    for (let t = 0.3; t < 4.6; t += 0.4) posts.push(...on(t), 0.42, t < 1 ? 0.9 : 0.5);
+  }
+  { // Harbour Centre: a slim tower with the lookout saucer and its mast
+    const x = 5.66, z = 0.3, g = base(x, z);
+    add(box, pale, x, (1.3 + g) / 2, z, 0.26, 1.3 - g, 0.26, 0.78); add(new THREE.CylinderGeometry(0.31, 0.22, 0.13, 24), white, x, 1.345, z, 1, 1, 1);
+    add(rod, pale, x, 1.41, z, 0.2, 0.05, 0.2); add(rod, grey, x, 1.46, z, 0.012, 0.3, 0.012); posts.push(x, z, 0.3, 1.46);
+  }
+  { // BC Place: the white cable roof inside its ring of masts
+    const x = 5.8, z = 9.22, g = base(x, z);
+    add(rod, pale, x, g, z, 1.14, 0.3, 1.14); add(new THREE.SphereGeometry(1.14, 32, 8, 0, Math.PI * 2, 0, Math.PI / 2), white, x, g + 0.3, z, 1, 0.2, 1);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; add(box, white, x + Math.cos(a) * 1.17, g + 0.3, z + Math.sin(a) * 1.17, 0.03, 0.6, 0.03); }
+    posts.push(x, z, 1.2, g + 0.55);
+  }
+  { // Science World: the geodesic sphere at the head of False Creek
+    const x = 11.74, z = 12.98, g = base(x, z);
+    add(rod, pale, x + 0.14, g, z - 0.03, 0.46, 0.1, 0.46); add(new THREE.IcosahedronGeometry(0.25, 2), silver, x, g + 0.3, z, 1, 1, 1); posts.push(x, z, 0.3, g + 0.56);
+  }
+  { // the convention centre's living roof, laid over its box
+    const roof = new THREE.Shape([[3.25, -3.63], [3.43, -3.92], [4.1, -4.8], [3.52, -5.05], [3.3, -5.1], [2.68, -5.38], [1.78, -4.51], [2.25, -4.06], [2.81, -3.82]].map(([x, z]) => new THREE.Vector2(x, z)));
+    add(new THREE.ShapeGeometry(roof).rotateX(Math.PI / 2), moss, 0, base(3, -4.4) + 0.137, 0, 1, 1, 1).position.y = base(3, -4.4) + 0.137 - drop(3, -4.4);
+  }
+}
+document.getElementById('where').textContent = 'Vancouver · 49.28°N 123.12°W';
+
+const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+const ALT = 27, PITCH = Math.tan(6.6 * Math.PI / 180);
+// drag to pan (one finger or mouse), pinch or wheel to zoom, with a little glide after letting go
+const view = { x: 0, z: 0, alt: ALT, vx: 0, vz: 0 }, pts = new Map();
+const LIM = { x: 45, zMin: -150, zMax: 25, aMin: 8, aMax: 80 };   // further north into the mountains, a little east-west
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// south of downtown the mesh ends; don't let altitude fall through the empty foreground
+const floorAlt = (z) => clamp(14 + z * 0.24, LIM.aMin, 22);
+const limitView = () => {
+  view.x = clamp(view.x, -LIM.x, LIM.x);
+  view.z = clamp(view.z, LIM.zMin, LIM.zMax);
+  view.alt = clamp(view.alt, floorAlt(view.z), LIM.aMax);
+};
+const cv = renderer.domElement;
+const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+let pinch = 0;
+cv.addEventListener('pointerdown', (e) => {
+  if (fly.on) return;
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  view.vx = view.vz = 0; if (pts.size === 2) pinch = spread();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && !pts.size) { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5; }
+  const p = pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (pts.size === 1) {
+    const k = view.alt / Math.min(innerWidth, innerHeight) * 1.6;
+    view.x -= dx * k; view.z -= dy * k * 3; limitView();
+    view.vx = -dx * k; view.vz = -dy * k * 3;
+  } else if (pts.size === 2) {
+    const d = spread(); if (pinch) view.alt *= pinch / d; limitView(); pinch = d;
+  }
+});
+const up = (e) => { pts.delete(e.pointerId); pinch = pts.size === 2 ? spread() : 0; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', (e) => { e.preventDefault(); if (fly.on) return; view.alt *= Math.exp(e.deltaY * 0.0012); limitView(); }, { passive: false });
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+// ── Fly: a floatplane out of Coal Harbour. Arcade physics in m/s and radians; the plane and the distance it
+// covers are drawn 2× life size so the city reads from the air. Altitude is height above the (curved) sea.
+const KT = 1.944, FT = 328.1, BIG = 2, VS = 26;               // knots per m/s, feet per unit, scale, stall speed
+const HOME = { x: 0.8, z: -7.2, hdg: 1.22 };                  // off the seaplane docks (49.2915°N 123.119°W), facing up the inlet, clear of the anchorage
+const fly = { on: false, cockpit: false, snap: true, wet: true, x: 0, z: 0, alt: 0, hdg: 0, pitch: 0, bank: 0, v: 0, sink: 0, thr: 0, dead: 0, hud: 0, wake: 0, t: 0, step: -1, cued: false };
+const keys = new Set(), stick = { x: 0, y: 0 }, key = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0);
+const $ = (id) => document.getElementById(id), where = $('where'), hint = $('hint'), help = $('help'), WHERE = where.textContent;
+
+// what is underneath, above the sea: the two heightmaps, and a coarse grid of roof heights for the buildings
+const N = meta.near, F = meta.far, CELL = 0.125, TOPS = { x: -34, z: -51, w: 800, h: 624 }, tops = new Float32Array(TOPS.w * TOPS.h);
+const land = (x, z) => (x > N.x[0] * 10 && x < N.x[1] * 10 && -z > N.n[0] * 10 && -z < N.n[1] * 10 ? ground(x, z) : groundFar(x, z)) + drop(x, z);
+for (const [h, flat] of bld) {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < flat.length; i += 2) { x0 = Math.min(x0, flat[i]); x1 = Math.max(x1, flat[i]); z0 = Math.min(z0, flat[i + 1]); z1 = Math.max(z1, flat[i + 1]); }
+  const top = land((x0 + x1) / 2, (z0 + z1) / 2) + h;
+  for (let j = Math.floor((z0 - TOPS.z) / CELL); j <= (z1 - TOPS.z) / CELL; j++) for (let i = Math.floor((x0 - TOPS.x) / CELL); i <= (x1 - TOPS.x) / CELL; i++)
+    if (i >= 0 && j >= 0 && i < TOPS.w && j < TOPS.h) tops[j * TOPS.w + i] = Math.max(tops[j * TOPS.w + i], top);
+}
+for (let k = 0; k < posts.length; k += 4) {                  // landmarks and bridge towers
+  const [x, z, r, top] = posts.slice(k, k + 4);
+  for (let j = Math.floor((z - r - TOPS.z) / CELL); j <= (z + r - TOPS.z) / CELL; j++) for (let i = Math.floor((x - r - TOPS.x) / CELL); i <= (x + r - TOPS.x) / CELL; i++)
+    if (i >= 0 && j >= 0 && i < TOPS.w && j < TOPS.h) tops[j * TOPS.w + i] = Math.max(tops[j * TOPS.w + i], top);
+}
+const deck = (x, z, alt) => {                                 // is the plane in a bridge deck? (flying under is fine)
+  for (let k = 0; k < decks.length; k += 7) {
+    const ax = decks[k], az = decks[k + 1], dx = decks[k + 3] - ax, dz = decks[k + 4] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+    if (Math.hypot(x - ax - dx * t, z - az - dz * t) < decks[k + 6] + 0.1 && Math.abs(alt - 0.01 - decks[k + 2] - (decks[k + 5] - decks[k + 2]) * t) < 0.06) return true;
+  }
+  return false;
+};
+// ── Trees, where the satellite sees canopy (baked by tools/build.py into trees.bin): dark conifers through Stanley
+// Park, the ravines and the North Shore, and bare winter street trees in the city. One instanced mesh per 2 km
+// square, so off-screen squares are skipped; none where a building or a bridge stands.
+if (meta.trees) {
+  const T = meta.trees, buf = new DataView(await (await get('data/trees.bin')).arrayBuffer()), n = buf.byteLength / 6;
+  const fir = new THREE.ConeGeometry(1, 1, 6, 1, true).translate(0, 0.5, 0), bare = new THREE.IcosahedronGeometry(1, 0).translate(0, 1.15, 0);
+  for (const [geo, top, foot] of [[fir, 1.25, 0.5], [bare, 1.1, 0.75]]) {     // lighter toward the top, where the sun and the snow sit
+    const p = geo.attributes.position, k = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) k[i * 3] = k[i * 3 + 1] = k[i * 3 + 2] = foot + (top - foot) * Math.min(1, Math.max(0, p.getY(i) / (geo === fir ? 1 : 2.1)));
+    geo.setAttribute('color', new THREE.BufferAttribute(k, 3));
+  }
+  const mats = [new THREE.MeshLambertMaterial({ vertexColors: true }), new THREE.MeshLambertMaterial({ vertexColors: true })];
+  const near = (x, z) => {                                    // a bridge deck overhead?
+    for (let k = 0; k < decks.length; k += 7) {
+      const ax = decks[k], az = decks[k + 1], dx = decks[k + 3] - ax, dz = decks[k + 4] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) < decks[k + 6] + 0.12) return true;
+    }
+    return false;
+  };
+  const sq = new Map(), o = new THREE.Object3D(), col = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const x = (T.x[0] + buf.getUint16(i * 6, true) / 2000) * 10, z = -(T.n[0] + buf.getUint16(i * 6 + 2, true) / 2000) * 10, s = buf.getUint8(i * 6 + 4), c = buf.getUint8(i * 6 + 5);
+    const gi = Math.floor((x - TOPS.x) / CELL), gj = Math.floor((z - TOPS.z) / CELL), g = land(x, z);
+    if (gi >= 0 && gj >= 0 && gi < TOPS.w && gj < TOPS.h && tops[gj * TOPS.w + gi] > g + 0.01) continue;
+    if (Math.abs(x + 12) < 9 && Math.abs(z + 25) < 12 && near(x, z)) continue;   // only Lions Gate's approach runs through the forest
+    const kind = s >= 90 ? 0 : 1, key = `${kind},${Math.floor(x / 20)},${Math.floor(z / 20)}`;
+    if (!sq.has(key)) sq.set(key, { kind, m: [], c: [] });
+    const q = sq.get(key), r = (c % 16) / 15, h = kind ? 0.07 + s / 90 * 0.07 : 0.2 + (s - 90) / 165 * 0.3;
+    o.position.set(x, g - drop(x, z) - 0.008, z); o.rotation.y = c; o.scale.set(h * (kind ? 0.42 : 0.27 + 0.07 * r), kind ? h * 0.48 : h, h * (kind ? 0.42 : 0.27 + 0.07 * r)); o.updateMatrix();
+    q.m.push(...o.matrix.elements);
+    if (kind) col.setRGB(0.12 + 0.04 * r, 0.105 + 0.03 * r, 0.095 + 0.02 * r); else col.setRGB(0.025 + 0.02 * r, 0.05 + 0.03 * r, 0.05 + 0.025 * r);
+    q.c.push(col.r, col.g, col.b);
+  }
+  for (const { kind, m, c } of sq.values()) {
+    const im = new THREE.InstancedMesh(kind ? bare : fir, mats[kind], m.length / 16);
+    im.instanceMatrix.array.set(m); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c), 3);
+    im.computeBoundingSphere(); scene.add(im);
+  }
+}
+const solid = (x, z) => {                                     // the highest hard thing at a point; 0 is open water
+  const i = Math.floor((x - TOPS.x) / CELL), j = Math.floor((z - TOPS.z) / CELL);
+  let top = Math.max(land(x, z), i >= 0 && j >= 0 && i < TOPS.w && j < TOPS.h ? tops[j * TOPS.w + i] : 0);
+  for (let k = 0; k < hulls.length; k += 6) {                 // and the ships
+    const dx = x - hulls[k], dz = z - hulls[k + 1], c = Math.cos(hulls[k + 2]), s = Math.sin(hulls[k + 2]);
+    if (Math.abs(dx * c - dz * s) < hulls[k + 3] / 2 + 0.08 && Math.abs(dx * s + dz * c) < hulls[k + 4] / 2 + 0.08) top = Math.max(top, hulls[k + 5]);
+  }
+  return top;
+};
+
+// the aeroplane, modelled in metres with the nose toward -z and the float keels at y = 0
+const plane = new THREE.Group(), prop = new THREE.Group();
+{
+  const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const white = mat(0xdfe4ea), yellow = mat(0xd99a00), blue = mat(0x0f2a66), dark = mat(0x16202e), grey = mat(0x8c96a3);
+  const box = new THREE.BoxGeometry(1, 1, 1), tube = new THREE.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2);
+  const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, to = plane) => {
+    const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz; to.add(o);
+  };
+  add(tube, white, 0, 2.6, -0.4, 0.85, 0.95, 5.6);                                                          // cabin
+  add(new THREE.CylinderGeometry(0.22, 0.85, 5, 14).rotateX(Math.PI / 2), white, 0, 2.7, 4.9, 1, 0.95);     // tail cone
+  add(new THREE.CylinderGeometry(0.85, 0.55, 1.5, 14).rotateX(Math.PI / 2), blue, 0, 2.6, -3.95, 1, 0.95);  // cowl
+  add(box, dark, 0, 3.02, -1.3, 1.74, 0.5, 3.4);                                                            // windows
+  add(box, yellow, 0, 2.48, -0.4, 1.76, 0.24, 5.6); add(box, blue, 0, 2.3, -0.4, 1.74, 0.1, 5.6);           // cheat lines
+  add(box, white, 0, 3.62, -1, 17.6, 0.2, 2.1);                                                             // high wing
+  add(box, white, 0, 3.0, 6.8, 5.6, 0.12, 1.3); add(box, yellow, 0, 4.0, 6.7, 0.14, 2.2, 1.7); add(box, blue, 0, 5.2, 6.7, 0.16, 0.5, 1.72);
+  const float = new THREE.CapsuleGeometry(0.42, 7.2, 4, 10).rotateX(Math.PI / 2);
+  for (const s of [-1, 1]) {
+    add(box, yellow, s * 8.2, 3.62, -1, 1.4, 0.22, 2.12);                                                   // wing tips
+    add(box, grey, s * 2.7, 2.7, -1, 4.1, 0.08, 0.25, s * 0.4);                                             // wing struts
+    add(float, white, s * 1.55, 0.42, -0.6, 0.9);
+    for (const z of [-2.2, 1.2]) add(box, grey, s * 1.35, 1.3, z, 0.08, 1.3, 0.2, s * 0.25);
+  }
+  for (const z of [-2.2, 1.2]) add(box, grey, 0, 0.62, z, 3.1, 0.08, 0.15);
+  add(tube, grey, 0, 0, 0, 0.2, 0.2, 0.6, 0, prop); add(box, new THREE.MeshBasicMaterial({ color: 0x16202e, transparent: true, opacity: 0.4 }), 0, 0, -0.1, 2.7, 0.16, 0.05, 0, prop);
+  add(new THREE.CircleGeometry(1.35, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }), 0, 0, -0.1, 1, 1, 1, 0, prop);
+  prop.position.set(0, 2.6, -4.9); plane.add(prop);
+  plane.scale.setScalar(0.01 * BIG); plane.rotation.order = 'YXZ'; plane.visible = false; scene.add(plane);
+}
+// her shadow, thrown away from the low sun onto the water or the ground, fading out as she climbs
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x08142c, alphaMap: blot, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+shadow.visible = false; scene.add(shadow);
+
+let hintT = 0;
+const say = (text, secs) => { hint.textContent = text; hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.remove('on'), secs * 1000); };
+// ── Sound, all synthesized: the node graph is built once on the first Fly click, and after that only AudioParam
+// targets are set (ten times a second, with the instruments). Master runs through a compressor so it never blasts.
+let snd = null, muted = false, hushT = 0; try { muted = localStorage.getItem('fly-mute') === '1'; } catch (e) {}
+function audio() {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), master = ac.createGain(), tone = ac.createBiquadFilter(), limit = ac.createDynamicsCompressor();
+  master.gain.value = 0; tone.frequency.value = 9000; master.connect(tone); tone.connect(limit); limit.connect(ac.destination);
+  const hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+  const noise = (type, hz, q, to) => {                        // looped white noise through a filter, silent until asked
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = gain(0, to);
+    src.buffer = hiss; src.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; src.connect(f); f.connect(g); src.start();
+    return { f, g };
+  };
+  const osc = (type, hz, to) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = hz; o.connect(to); o.start(); return o; };
+  // engine: two detuned saws at the blade-pass note and a square an octave down, through a lowpass that opens with
+  // the throttle, with low rumble noise and a slow throb that is deepest at idle
+  const eng = gain(0, master), lp = ac.createBiquadFilter(); lp.frequency.value = 300; lp.Q.value = 0.8; lp.connect(eng);
+  const o1 = osc('sawtooth', 60, gain(0.4, lp)), o2 = osc('sawtooth', 61, gain(0.4, lp)), sub = osc('square', 30, gain(0.3, lp));
+  const rumble = noise('lowpass', 160, 0.7, lp); rumble.g.gain.value = 0.9;
+  const burble = gain(0, eng.gain), lfo = osc('sine', 15, burble);
+  const thumpG = gain(0, master), thump = osc('sine', 60, thumpG);
+  return { ac, master, tone, eng, lp, o1, o2, sub, lfo, burble, thump, thumpG,
+    wind: noise('bandpass', 500, 0.6, master), water: noise('highpass', 1800, 0.5, master), burst: noise('bandpass', 1600, 0.7, master) };
+}
+// sound only while flying, and only while the page is in front; a short fade, then the context sleeps
+function sound(on) {
+  try {
+    if (!snd) { if (!on) return; fly.snd = snd = audio(); }
+    clearTimeout(hushT); if (on) snd.ac.resume(); else hushT = setTimeout(() => { try { snd.ac.suspend(); } catch (e) {} }, 400);
+    snd.master.gain.setTargetAtTime(on && !muted ? 0.5 : 0, snd.ac.currentTime, 0.08);
+  } catch (e) {}                                                 // autoplay may block until a gesture; wake() retries
+}
+function tune(f) {
+  const s = snd, t = s.ac.currentTime, live = f.dead ? 0 : 1, rev = 0.25 + 0.75 * f.thr, note = 42 + 70 * rev + f.v * 0.13, air = Math.min(1, f.v / 70);
+  s.o1.frequency.setTargetAtTime(note, t, 0.15); s.o2.frequency.setTargetAtTime(note * 1.012, t, 0.15); s.sub.frequency.setTargetAtTime(note / 2, t, 0.15); s.lfo.frequency.setTargetAtTime(note / 4, t, 0.15);
+  s.lp.frequency.setTargetAtTime(260 + 700 * rev, t, 0.15); s.eng.gain.setTargetAtTime(live * (0.12 + 0.3 * f.thr), t, 0.15); s.burble.gain.setTargetAtTime(live * 0.08 * (1 - f.thr), t, 0.15);
+  s.wind.f.frequency.setTargetAtTime(400 + f.v * 20, t, 0.2); s.wind.g.gain.setTargetAtTime(live * air * air * (f.wet ? 0.06 : 0.2), t, 0.2);
+  s.water.g.gain.setTargetAtTime(f.wet ? live * Math.min(1, f.v / 30) * 0.16 : 0, t, 0.1);
+  s.tone.frequency.setTargetAtTime(f.cockpit ? 1600 : 9000, t, 0.1);                           // duller from inside
+}
+function bang(hard) {             // a splash on touchdown; a thump and a burst for a crash
+  if (!snd) return;
+  const s = snd, t = s.ac.currentTime, g = s.burst.g.gain;
+  s.burst.f.frequency.setValueAtTime(hard ? 350 : 1600, t); g.cancelScheduledValues(t); g.setValueAtTime(hard ? 0.9 : 0.4, t); g.setTargetAtTime(0, t, hard ? 0.25 : 0.18);
+  if (!hard) return;
+  s.thump.frequency.cancelScheduledValues(t); s.thump.frequency.setValueAtTime(95, t); s.thump.frequency.exponentialRampToValueAtTime(32, t + 0.35);
+  s.thumpG.gain.cancelScheduledValues(t); s.thumpG.gain.setValueAtTime(0.9, t); s.thumpG.gain.setTargetAtTime(0, t + 0.05, 0.12);
+}
+const setMute = (m) => { muted = m; $('mute').classList.toggle('off', m); try { localStorage.setItem('fly-mute', m ? '1' : '0'); } catch (e) {} if (snd) sound(fly.on); };
+$('mute').classList.toggle('off', muted);
+// the how-to-fly panel stays up while flying; H, ? or its button hides and shows it, and that choice is kept.
+// On a phone there is no room for it beside the stick, so it folds away at the first liftoff.
+const phone = matchMedia('(pointer: coarse), (max-width: 600px)');
+let flown = false;
+const wantHelp = () => { try { return localStorage.getItem('fly-help') !== '0'; } catch (e) { return true; } };
+const showHelp = (on, keep) => { help.classList.toggle('on', on); if (keep) try { localStorage.setItem('fly-help', on ? '1' : '0'); } catch (e) {} };
+const reset = () => Object.assign(fly, { x: HOME.x, z: HOME.z, hdg: HOME.hdg, alt: 0, pitch: 0, bank: 0, v: 0, sink: 0, thr: 0, dead: 0, wet: true, snap: true });
+const crash = (why) => { fly.dead = 1.8; fly.v = 0; say(why, 1.8); bang(true); };
+const lens = () => {
+  camera.fov = !fly.on ? 14 : fly.cockpit ? 70 : 55; camera.near = !fly.on ? 5 : fly.cockpit ? 0.008 : 0.05; camera.updateProjectionMatrix();
+  $('cam').textContent = fly.cockpit ? 'Chase' : 'Cockpit';
+};
+function setFly(on) {
+  fly.on = plane.visible = on; shadow.visible = false; fly.cockpit = false; fly.step = -1; keys.clear(); stick.x = stick.y = 0; reset(); lens(); showHelp(wantHelp() && !(phone.matches && flown)); sound(on);
+  document.body.classList.toggle('fly', on); $('fly').textContent = on ? 'Exit' : 'Fly'; $('fly').blur();
+  if (!on) { where.textContent = WHERE; hint.classList.remove('on'); }
+}
+
+function flyStep(dt) {
+  const f = fly; let vy = 0;
+  if (f.dead) { if ((f.dead -= dt) <= 0) reset(); }
+  else {
+    const p = clamp(key('ArrowDown') - key('ArrowUp') + stick.y, -1, 1);                       // pull back to climb
+    const r = clamp(key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft') + stick.x, -1, 1), yaw = key('KeyE') - key('KeyQ');
+    f.thr = clamp(f.thr + ((key('KeyW', 'Equal') || key('NumpadAdd', 'ShiftLeft') || key('ShiftRight')) - (key('KeyS', 'Minus') || key('NumpadSubtract'))) * dt * 0.7, 0, 1);
+    const grip = Math.min(1, f.v / VS);                         // the controls bite as the air speeds up
+    if (f.wet) {                                                // on the floats: the water drags, the stick steers
+      f.v = Math.max(0, f.v + (f.thr * 6.8 - 1.2 - f.v * (0.11 + 0.3 * (1 - f.thr) ** 2) - f.v * f.v * 0.0012) * dt);   // throttle back and the floats dig in
+      f.hdg += clamp(r + yaw, -1, 1) * (0.3 + 0.4 * grip) * dt;
+      f.pitch += ((0.03 + Math.max(0, p) * 0.12) * grip - f.pitch) * dt * 3; f.bank -= f.bank * dt * 4; f.alt = f.sink = 0;
+      if (f.thr > 0.4 && f.v > VS && (p > 0 || f.v > VS * 1.12)) { f.wet = false; f.alt = 0.002; }                 // rotate, and she lifts off; or just wait
+      else if (p > 0 && !f.cued) { showHelp(true); help.classList.remove('cue'); void help.offsetWidth; help.classList.add('cue'); }   // not yet: the panel says why
+      f.cued = p > 0;
+    } else {
+      const stall = 1 - clamp((f.v - VS * 0.7) / (VS * 0.3), 0, 1);
+      f.v = Math.max(0, f.v + (0.5 + f.thr * 5.2 - f.v * f.v * 0.0013 - 9.8 * Math.sin(f.pitch)) * dt);
+      // let go and she rolls level and trims herself: a gentle climb at full throttle, level at half, a shallow
+      // glide onto the water at idle; too slow and the nose drops
+      f.bank = clamp(f.bank + (r ? r * 1.5 * grip : -f.bank * 0.9) * dt, -1.2, 1.2);
+      f.pitch = clamp(f.pitch + ((p ? p * 0.55 * grip * Math.cos(f.bank) : ((f.thr - 0.55) * 0.15 - f.pitch) * 0.5) - stall * 0.7) * dt, -1, 1);
+      f.hdg += (9.8 * Math.tan(f.bank) / Math.max(f.v, VS) * 1.2 + (yaw * 0.35 + p * 0.4 * Math.sin(f.bank)) * grip) * dt;
+      f.sink += (stall * 14 - f.sink) * dt * 2;
+      vy = Math.sin(f.pitch) * f.v - f.sink; f.alt += vy * dt * BIG / 100;
+    }
+    const d = Math.cos(f.pitch) * f.v * dt * BIG / 100, px = f.x, pz = f.z;
+    f.x += Math.sin(f.hdg) * d; f.z -= Math.cos(f.hdg) * d;
+    const h = solid(f.x, f.z), dry = h > 0.004;
+    if (Math.abs(f.x) > F.x[1] * 10 - 5 || -f.z > F.n[1] * 10 - 5 || -f.z < F.n[0] * 10 + 5) crash('Off the map');
+    else if (deck(f.x, f.z, f.alt)) crash('Crashed');
+    else if (f.wet) { if (dry && f.v > 8) crash('Crashed'); else if (dry) { f.x = px; f.z = pz; f.v = 0; } }   // nudging the shore just stops her
+    else if (f.alt <= (dry ? h : 0)) {
+      if (dry || vy < -4.5 || f.pitch < -0.12 || Math.abs(f.bank) > 0.45) crash('Crashed'); else { f.wet = true; f.wake = 0; bang(false); }   // a gentle, level touch on water is a landing
+    }
+  }
+  const y = f.alt - drop(f.x, f.z), sh = Math.sin(f.hdg), ch = Math.cos(f.hdg);
+  const rest = f.wet && !f.dead ? 1 - Math.min(1, f.v / 6) : 0;   // at rest she bobs on the swell
+  f.t += dt;
+  plane.position.set(f.x, y - 0.005 + rest * 0.0012 * Math.sin(f.t * 1.9), f.z);
+  plane.rotation.set(f.pitch + rest * 0.012 * Math.sin(f.t * 1.3), -f.hdg, -f.bank + rest * 0.03 * Math.sin(f.t * 1.1 + 1));
+  {                                                             // along the sun's ray, twice, to land on the slope below
+    let sx = f.x, sz = f.z, gh = Math.max(0, land(sx, sz));
+    for (let i = 0; i < 2; i++) { const up = Math.max(0, f.alt - gh); sx = f.x + 2.297 * up; sz = f.z - 2.938 * up; gh = Math.max(0, land(sx, sz)); }
+    const up = f.alt - gh, fade = f.dead ? 0 : 1 - clamp(up / 1.6, 0, 1);
+    shadow.visible = fade > 0.02; shadow.material.opacity = 0.32 * fade * fade;
+    shadow.position.set(sx, gh - drop(sx, sz) + 0.002, sz); shadow.rotation.y = -f.hdg; shadow.scale.setScalar(1 + up * 0.25);
+  }
+  if (f.wet && f.v > 2 && (f.wake -= dt) < 0) {                   // under way the floats leave a wake, and spray at speed
+    f.wake = 0.04;
+    for (let s = -1; s <= 1; s += 2) foam(f.x + ch * s * 0.031 - sh * 0.03, f.z + sh * s * 0.031 + ch * 0.03, 0.006 + f.v * 0.0003, 0.6 + f.v * 0.04);
+  }
+  prop.rotation.z += (12 + f.thr * 50) * dt;
+  if (f.cockpit) {                                              // over the cowl, banking with the aeroplane
+    plane.updateMatrixWorld(); plane.localToWorld(camera.position.set(0, 3.8, -3.1)); camera.quaternion.copy(plane.quaternion);
+  } else {                                                      // behind and above, level with the horizon
+    const k = f.snap ? 1 : 1 - Math.exp(-dt * 5), c = camera.position;
+    c.x += (f.x - sh * 0.75 - c.x) * k; c.z += (f.z + ch * 0.75 - c.z) * k; c.y += (y + 0.2 - c.y) * k;
+    c.y = Math.max(c.y, solid(c.x, c.z) - drop(c.x, c.z) + 0.03);
+    camera.lookAt(f.x + sh * 0.6, y + 0.08, f.z - ch * 0.6);
+  }
+  f.snap = false;
+  if ((f.hud -= dt) <= 0) {                                     // instruments, ten times a second
+    f.hud = 0.1;
+    const hdg = ((Math.round(f.hdg * 180 / Math.PI) % 360) + 360) % 360;
+    where.textContent = `${Math.round(f.v * KT)} kt · ${Math.round(f.alt * FT / 10) * 10} ft · ${String(hdg).padStart(3, '0')}° · thr ${Math.round(f.thr * 100)}%`;
+    $('thr').firstChild.style.height = f.thr * 100 + '%';
+    if (snd) tune(f);
+    const step = !f.wet ? 3 : f.v > VS ? 2 : f.thr > 0.99 ? 1 : 0;
+    if (step !== f.step) { help.dataset.step = f.step = step; if (step === 3 && !flown) { flown = true; if (phone.matches) showHelp(false); } }
+  }
+}
+
+$('fly').hidden = false;
+$('fly').addEventListener('click', () => setFly(!fly.on));
+const wake = () => { if (fly.on && (!snd || snd.ac.state !== 'running')) sound(true); };   // a key or a touch wakes the sound if the browser held it back
+$('mute').addEventListener('click', (e) => { setMute(!muted); e.target.blur(); });
+$('helpb').addEventListener('click', (e) => { showHelp(!help.classList.contains('on'), true); e.target.blur(); });
+$('cam').addEventListener('click', (e) => { fly.cockpit = !fly.cockpit; fly.snap = true; lens(); e.target.blur(); });
+addEventListener('keydown', (e) => {
+  if (!fly.on) return;
+  if (e.code === 'Escape') return setFly(false);
+  if (e.code === 'KeyC' && !e.repeat) $('cam').click();
+  if (e.code === 'KeyR') reset();
+  if ((e.code === 'KeyH' || e.key === '?') && !e.repeat) $('helpb').click();
+  if (e.code === 'KeyM' && !e.repeat) setMute(!muted);
+  wake();
+  keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); sound(false); });
+addEventListener('focus', () => sound(fly.on));
+addEventListener('pointerdown', () => wake());
+document.addEventListener('visibilitychange', () => sound(fly.on && !document.hidden));
+// touch: a stick for pitch and roll (it steers on the water too) and a throttle slider
+const drag = (el, move, end) => {
+  const on = (e) => {
+    if (e.type === 'pointerdown') el.setPointerCapture(e.pointerId); else if (!el.hasPointerCapture(e.pointerId)) return;
+    const b = el.getBoundingClientRect(); move(clamp((e.clientX - b.left) / b.width, 0, 1), clamp((e.clientY - b.top) / b.height, 0, 1));
+  };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointermove', on);
+  if (end) { el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+};
+const nub = (x, y) => { stick.x = x; stick.y = y; $('stick').firstChild.style.transform = `translate(${x * 36}px, ${y * 36}px)`; };
+drag($('stick'), (u, v) => nub(u * 2 - 1, v * 2 - 1), () => nub(0, 0));
+drag($('thr'), (u, v) => { fly.thr = 1 - v; });
+
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash === '#still';
+let last = 0;
+renderer.setAnimationLoop((ms) => {
+  const dt = Math.min(0.05, (ms - last) / 1000), t = still ? 0 : ms / 1000; last = ms;
+  clock.value = t; if (!still) sail(t, dt); if (!still || fly.on) froth(dt);    // the water and the ships hold still when asked
+  if (fly.on) { flyStep(dt); renderer.render(scene, camera); return; }
+  if (!pts.size) {
+    view.x += view.vx; view.z += view.vz; limitView();
+    view.vx *= 0.92; view.vz *= 0.92;
+  }
+  cur.x += (aim.x - cur.x) * 0.04; cur.y += (aim.y - cur.y) * 0.04;
+  const x = EYE.x + view.x + Math.sin(t * 0.06) * 2 + cur.x * 6, y = view.alt + Math.sin(t * 0.045) * 0.4 - cur.y * 2.5, z = EYE.z + view.z;
+  camera.position.set(x, y, z);
+  camera.lookAt(EYE.x + view.x + (x - EYE.x - view.x) * 0.6, y - PITCH * 100, z - 100);
+  const shot = window.__cam;                                    // test hook: a fixed camera, from #test only
+  if (shot) { camera.fov = shot.fov || 40; camera.near = shot.near || 0.02; camera.updateProjectionMatrix(); camera.position.set(...shot.p); camera.lookAt(...shot.l); }
+  renderer.render(scene, camera);
+});
+window.__ready = true; if (location.hash.includes('test')) Object.assign(window, { __fly: fly, __view: view, __ground: land, __three: { renderer, scene, camera } });     // test hooks
+// the /fly/ copy auto-enters flight once the map is up; help is shown, sound waits for a gesture if the browser blocks it
+if (document.querySelector('base[href="/fly/"]') || /^\/fly(\/|$)/.test(location.pathname)) {
+  setFly(true);
+  showHelp(true);
+  setTimeout(() => { if (fly.on) showHelp(wantHelp() && !(phone.matches && flown)); }, 4500);
+}
+</script>
+</body>
+</html>
+<noscript><webly-badge id="webly-badge" style="all:initial!important;position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;display:block!important"><template shadowrootmode="closed"><style>:host::before,:host::after{content:none!important;display:none!important}.b{display:inline-flex;align-items:stretch;border-radius:999px;background:rgba(255,255,255,.92);color:#1c1a17;border:1px solid rgba(28,26,23,.12);box-shadow:0 1px 2px rgba(28,26,23,.06),0 4px 14px rgba(28,26,23,.08);font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-.01em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s ease,box-shadow .15s ease}.b:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(28,26,23,.08),0 8px 20px rgba(28,26,23,.1)}a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}a+a{padding:6px 9px 6px 8px;border-left:1px solid rgba(28,26,23,.12);opacity:.7}a+a:hover{opacity:1}svg{display:block;width:15px;height:6px;flex-shrink:0}a+a svg{width:12px;height:12px}span{white-space:nowrap}@media (prefers-color-scheme:dark){.b{background:rgba(28,26,23,.92);color:#f8f4f1;border-color:rgba(248,244,241,.14);box-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 14px rgba(0,0,0,.28)}a+a{border-left-color:rgba(248,244,241,.14)}}.r{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,15,15,.45)}.r iframe{display:block;width:100%;max-width:440px;height:340px;border:0;border-radius:14px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.28);color-scheme:light}@media print{.b,.r{display:none}}</style><div class="b"><a href="https://webly.ai/?utm_source=made-with-webly" target="_blank" rel="noopener noreferrer" aria-label="Made with Webly"><svg viewBox="0 0 5 2" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/></svg><span>Made with Webly</span></a><a href="https://webly.ai/report?site=vancouver.webly.site" data-r target="_blank" rel="nofollow noopener" aria-label="Report this site" title="Report this site"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></a></div></template></webly-badge></noscript>

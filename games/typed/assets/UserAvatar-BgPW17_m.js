@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{t}from"./react-B8SKf8RM.js";var n=e(t(),1),r=(0,n.createContext)(null),i=()=>{let e=(0,n.useContext)(r);if(!e||e.componentName!==`UserAvatar`)throw Error(`Clerk: useUserAvatarContext called outside UserAvatar.`);let{componentName:t,...i}=e;return{...i,componentName:t}};export{i as n,r as t};

@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{t}from"./react-B8SKf8RM.js";var n=e(t(),1),r=(0,n.createContext)(null),i=()=>{let e=(0,n.useContext)(r);if(e===null)throw Error(`Clerk: useOAuthConsentContext called outside of the mounted OAuthConsent component.`);return e};export{i as n,r as t};

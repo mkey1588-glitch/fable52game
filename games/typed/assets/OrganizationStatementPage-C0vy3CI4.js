@@ -1,0 +1,1 @@
+import{t as e}from"./SubscriberType-B8ywAG6o.js";import{t}from"./StatementPage-C27NUH7C.js";import{n}from"./emotion-react-jsx-runtime.browser.esm-C06dgfoz.js";var r=()=>n(e.Provider,{value:`organization`,children:n(t,{})});export{r as OrganizationStatementPage};

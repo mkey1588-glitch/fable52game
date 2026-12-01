@@ -1,0 +1,1 @@
+import"./rolldown-runtime-COiEfhsA.js";import{t as e}from"./react-B8SKf8RM.js";import{G as t}from"./react-NdHoyq0A.js";import{n}from"./emotion-react-jsx-runtime.browser.esm-C06dgfoz.js";e();function r(e){let r=r=>t()?n(e,{...r}):null,i=e.displayName||e.name||`Component`;return e.displayName=i,r.displayName=i,r}export{r as t};

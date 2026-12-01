@@ -1,0 +1,86 @@
+<!DOCTYPE html><script>(function(w,d,CSS,HTML,HOST,REPORT,MADE){"use strict";
+if(w.__weblyBadge)return;try{Object.defineProperty(w,"__weblyBadge",{value:1})}catch(e){return}
+function G(o,k){var x=Object.getOwnPropertyDescriptor(o,k);return x&&(x.get||x.value)}
+var N=Node.prototype,E=Element.prototype,H=HTMLElement.prototype,Ev=Event.prototype,C=CSSStyleDeclaration.prototype,R=ShadowRoot.prototype,
+append=N.appendChild,parentOf=G(N,"parentNode"),lastOf=G(E,"lastElementChild"),rootOf=G(Document.prototype,"documentElement"),
+make=Document.prototype.createElement,all=Document.prototype.querySelectorAll,del=E.remove,names=E.getAttributeNames,unset=E.removeAttribute,
+set=E.setAttribute,has=E.hasAttribute,closest=E.closest,attach=E.attachShadow,inner=Object.getOwnPropertyDescriptor(R,"innerHTML").set,
+at=R.elementFromPoint,top=Document.prototype.elementFromPoint,box=E.getBoundingClientRect,matches=E.matches,active=G(R,"activeElement"),win=G(HTMLIFrameElement.prototype,"contentWindow"),styleOf=G(H,"style"),prop=C.setProperty,getProp=C.getPropertyValue,cssText=G(C,"cssText"),
+show=H.showPopover,hide=H.hidePopover,focus=H.focus,on=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener,
+target=G(Ev,"target"),stop=Ev.stopImmediatePropagation,prevent=Ev.preventDefault,
+every=w.setInterval,MO=w.MutationObserver,watch=MO&&MO.prototype.observe,open=w.open,now=Date.now,Sheet=w.CSSStyleSheet,
+ORIGIN=new URL(REPORT).origin;
+var host=make.call(d,"webly-badge"),st=styleOf.call(host),want,sr,overlay=null,frame=null,watched=null,mo,last=0,saved="";
+function restyle(){for(var i=0;i<HOST.length;i++)prop.call(st,HOST[i][0],HOST[i][1],"important");want=cssText.call(st)}
+restyle();if(show)set.call(host,"popover","manual");
+sr=attach.call(host,{mode:"closed"});
+var sheet=null;try{sheet=new Sheet();sheet.replaceSync(CSS);sr.adoptedStyleSheets=[sheet]}catch(e){sheet=null}
+inner.call(sr,(sheet?"":"<style>"+CSS+"</style>")+HTML);
+function place(){var r=rootOf.call(d);if(!r)return;
+var x=all.call(d,"webly-badge,#webly-badge,#webly-report");for(var i=0;i<x.length;i++)if(x[i]!==host)del.call(x[i]);
+if(parentOf.call(host)!==r||lastOf.call(r)!==host)append.call(r,host);
+var n=names.call(host);for(i=0;i<n.length;i++)if(n[i]!=="style"&&n[i]!=="popover")unset.call(host,n[i]);
+if(cssText.call(st)!==want)restyle();
+if(show&&!overlay){if(!has.call(host,"popover"))set.call(host,"popover","manual");var up=false;try{up=matches.call(host,":popover-open")}catch(e){}
+var b=box.call(host);if(!up||(b.width&&top.call(d,b.left+b.width/2,b.top+b.height/2)!==host)){try{hide.call(host)}catch(e){}try{show.call(host)}catch(e){}}}
+if(mo&&r!==watched){watched=r;watch.call(mo,r,{childList:true})}}
+function soon(){var t=now();if(t-last>200){last=t;place()}}
+function close(){if(!overlay)return;del.call(overlay);overlay=frame=null;off.call(w,"message",msg);prop.call(styleOf.call(rootOf.call(d)),"overflow",saved)}
+function msg(v){var m=v.data;if(v.origin!==ORIGIN||!frame||v.source!==win.call(frame)||!m||m.source!=="webly-report")return;
+if(m.type==="close")close();else if(m.type==="height"&&m.height>0)prop.call(styleOf.call(frame),"height",Math.min(m.height,w.innerHeight-32)+"px")}
+function report(){if(overlay)return;overlay=make.call(d,"div");set.call(overlay,"class","r");set.call(overlay,"role","dialog");set.call(overlay,"aria-modal","true");set.call(overlay,"aria-label","Report this page");
+frame=make.call(d,"iframe");set.call(frame,"src",REPORT+(REPORT.indexOf("?")<0?"?":"&")+"embed=1");set.call(frame,"title","Report this page");
+append.call(overlay,frame);append.call(sr,overlay);var s=styleOf.call(rootOf.call(d));saved=getProp.call(s,"overflow");prop.call(s,"overflow","hidden");
+on.call(w,"message",msg);try{focus.call(frame)}catch(e){}}
+on.call(w,"click",function(e){if(target.call(e)!==host)return;stop.call(e);prevent.call(e);if(!e.isTrusted)return;
+var el=(e.detail===0&&active.call(sr))||at.call(sr,e.clientX,e.clientY),a=el&&closest.call(el,"a,.r");if(!a)return;
+if(a===overlay)return close();var flag=has.call(a,"data-r");
+if(flag&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button))return report();
+open.call(w,flag?REPORT:MADE,"_blank","noopener")},true);
+on.call(w,"keydown",function(e){if(overlay&&e.key==="Escape")close();soon()},true);
+on.call(d,"securitypolicyviolation",function(e){if(overlay&&String(e.blockedURI).indexOf(ORIGIN)===0){close();open.call(w,REPORT,"_blank","noopener")}},true);
+on.call(w,"pointerdown",soon,true);on.call(w,"scroll",soon,true);on.call(d,"DOMContentLoaded",place);on.call(w,"load",place);
+if(MO){mo=new MO(place);watch.call(mo,host,{attributes:true})}
+every.call(w,place,1000);place()})(window,document,":host::before,:host::after{content:none!important;display:none!important}.b{display:inline-flex;align-items:stretch;border-radius:999px;background:rgba(255,255,255,.92);color:#1c1a17;border:1px solid rgba(28,26,23,.12);box-shadow:0 1px 2px rgba(28,26,23,.06),0 4px 14px rgba(28,26,23,.08);font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-.01em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s ease,box-shadow .15s ease}.b:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(28,26,23,.08),0 8px 20px rgba(28,26,23,.1)}a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}a+a{padding:6px 9px 6px 8px;border-left:1px solid rgba(28,26,23,.12);opacity:.7}a+a:hover{opacity:1}svg{display:block;width:15px;height:6px;flex-shrink:0}a+a svg{width:12px;height:12px}span{white-space:nowrap}@media (prefers-color-scheme:dark){.b{background:rgba(28,26,23,.92);color:#f8f4f1;border-color:rgba(248,244,241,.14);box-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 14px rgba(0,0,0,.28)}a+a{border-left-color:rgba(248,244,241,.14)}}.r{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,15,15,.45)}.r iframe{display:block;width:100%;max-width:440px;height:340px;border:0;border-radius:14px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.28);color-scheme:light}@media print{.b,.r{display:none}}","\u003cdiv class=\"b\">\u003ca href=\"https://webly.ai/?utm_source=made-with-webly\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Made with Webly\">\u003csvg viewBox=\"0 0 5 2\" aria-hidden=\"true\" fill=\"currentColor\" shape-rendering=\"crispEdges\">\u003crect x=\"0\" y=\"0\" width=\"1\" height=\"1\"/>\u003crect x=\"4\" y=\"0\" width=\"1\" height=\"1\"/>\u003crect x=\"1\" y=\"1\" width=\"1\" height=\"1\"/>\u003crect x=\"3\" y=\"1\" width=\"1\" height=\"1\"/>\u003c/svg>\u003cspan>Made with Webly\u003c/span>\u003c/a>\u003ca href=\"https://webly.ai/report?site=vancouver-claude.webly.site\" data-r target=\"_blank\" rel=\"nofollow noopener\" aria-label=\"Report this site\" title=\"Report this site\">\u003csvg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/>\u003cpath d=\"M4 22v-7\"/>\u003c/svg>\u003c/a>\u003c/div>",[["all","initial"],["position","fixed"],["right","12px"],["bottom","12px"],["z-index","2147483647"],["display","block"]],"https://webly.ai/report?site=vancouver-claude.webly.site","https://webly.ai/?utm_source=made-with-webly")</script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vancouver, golden hour over English Bay — a panorama drawn in JavaScript</title>
+<meta name="description" content="A procedural dry-media triptych of Vancouver at golden hour, from Point Grey to North Vancouver, made entirely with the Canvas 2D API.">
+<meta property="og:title" content="Vancouver, golden hour over English Bay">
+<meta property="og:description" content="Soft pastel, colored pencil, oil pastel and charcoal, simulated in plain JavaScript.">
+<style>
+  html, body { margin: 0; height: 100%; background: #2c3550; overflow: hidden; }
+  #v, canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; }
+  canvas { opacity: 0; transition: opacity .6s; }
+  canvas.on { opacity: 1; }
+  nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; padding: 3px 10px; font: 12px/1.5 Georgia, serif; color: #f6ead6; background: rgba(40, 44, 60, 0.45); border-radius: 6px 6px 0 0; white-space: nowrap; }
+  nav a { color: #ffe2b0; }
+  @media (max-width: 600px) { nav { left: 10px; bottom: 12px; transform: none; border-radius: 6px; padding: 4px 10px; } }
+  @media (max-width: 899px), (pointer: coarse) {
+    html, body { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    #v { position: static; width: auto; height: 100vh; height: 100dvh; max-width: none; object-fit: fill; }
+    canvas { display: none; }
+  }
+</style>
+<script defer src="/_webly/a.js" data-exclude-hash="true" data-website-id="0bf59afc-aa7a-4e15-bb08-859d3656df15"></script></head>
+<body>
+<picture><source srcset="view.webp" type="image/webp"><img id="v" src="view.jpg" alt="Vancouver at golden hour over English Bay, drawn in JavaScript" fetchpriority="high"></picture>
+<canvas id="c"></canvas>
+<nav><a href="panels/panorama.jpg" download>Download full panorama</a></nav>
+<script>
+// The picture above is a snapshot of the drawing. On big screens, draw it live in JavaScript too once the page has loaded.
+addEventListener('load', function () {
+  if (innerWidth < 900 || matchMedia('(pointer: coarse)').matches) return;
+  setTimeout(function () {
+    var s = document.createElement('script');
+    s.src = 'draw.js';
+    s.onload = function () { document.getElementById('c').classList.add('on'); };
+    document.body.appendChild(s);
+  }, 300);
+});
+</script>
+</body>
+</html>
+<noscript><webly-badge id="webly-badge" style="all:initial!important;position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;display:block!important"><template shadowrootmode="closed"><style>:host::before,:host::after{content:none!important;display:none!important}.b{display:inline-flex;align-items:stretch;border-radius:999px;background:rgba(255,255,255,.92);color:#1c1a17;border:1px solid rgba(28,26,23,.12);box-shadow:0 1px 2px rgba(28,26,23,.06),0 4px 14px rgba(28,26,23,.08);font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-.01em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s ease,box-shadow .15s ease}.b:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(28,26,23,.08),0 8px 20px rgba(28,26,23,.1)}a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:inherit;text-decoration:none;cursor:pointer}a+a{padding:6px 9px 6px 8px;border-left:1px solid rgba(28,26,23,.12);opacity:.7}a+a:hover{opacity:1}svg{display:block;width:15px;height:6px;flex-shrink:0}a+a svg{width:12px;height:12px}span{white-space:nowrap}@media (prefers-color-scheme:dark){.b{background:rgba(28,26,23,.92);color:#f8f4f1;border-color:rgba(248,244,241,.14);box-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 14px rgba(0,0,0,.28)}a+a{border-left-color:rgba(248,244,241,.14)}}.r{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,15,15,.45)}.r iframe{display:block;width:100%;max-width:440px;height:340px;border:0;border-radius:14px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.28);color-scheme:light}@media print{.b,.r{display:none}}</style><div class="b"><a href="https://webly.ai/?utm_source=made-with-webly" target="_blank" rel="noopener noreferrer" aria-label="Made with Webly"><svg viewBox="0 0 5 2" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/></svg><span>Made with Webly</span></a><a href="https://webly.ai/report?site=vancouver-claude.webly.site" data-r target="_blank" rel="nofollow noopener" aria-label="Report this site" title="Report this site"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></a></div></template></webly-badge></noscript>

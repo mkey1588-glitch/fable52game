@@ -1,0 +1,1 @@
+import{Uu as l}from"./assets-DkXGm9aX.js";var n=null;function e(l){n=l}function u(l){n?.[l]?.()}function s(l){n?.jumpToLevel?.(l)}var t=l(l=>({fps:null,entityCount:null,paused:!1,isFullscreen:!1,level:null,levelCount:null,canJumpLevel:!1,set:n=>l(n)}));export{t as i,s as n,e as r,u as t};

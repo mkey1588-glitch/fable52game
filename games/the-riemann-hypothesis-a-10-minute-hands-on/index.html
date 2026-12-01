@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黎曼猜想 · 课程目录</title>
+<meta name="description" content="先看两分钟短片，再亲手找到一个零点、把一千条波浪叠成质数的山脉。看懂黎曼猜想在说什么。">
+<style>
+:root{--bg:#04060b;--panel:#0a0f1a;--ink:#eef1f7;--sub:#c3cbdb;--dim:#8f99ad;--gold:#ffcf6b;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;-webkit-tap-highlight-color:transparent}
+.l-zh .en,.l-zh .sep,.l-en .zh,.l-en .sep{display:none!important}
+a{color:inherit}
+main{max-width:1080px;margin:0 auto;padding:0 20px 90px}
+#lang{position:fixed;right:14px;top:14px;display:flex;gap:2px;padding:4px;z-index:40;background:rgba(8,12,22,.74);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px)}
+#lang button{background:none;border:0;color:var(--dim);border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
+#lang button.on{background:rgba(255,207,107,.14);color:var(--gold)}
+#hero{position:relative;height:100vh;min-height:600px;overflow:hidden;background:#04060b}
+#hero iframe,#hero #bgStill{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover;pointer-events:none}
+#hero iframe{opacity:0;transition:opacity 1.6s}
+#hero.on iframe{opacity:1}#hero.on #bgStill{opacity:0;transition:opacity 1.6s}
+#hero .veil{position:absolute;inset:0;background:linear-gradient(rgba(4,6,11,.82),rgba(4,6,11,.25) 42%,rgba(4,6,11,.1) 70%,#04060b 100%)}
+.heroText{position:absolute;left:0;right:0;top:11vh;text-align:center;padding:0 20px;text-shadow:0 2px 18px #000,0 0 4px #000}
+.btn.big{padding:13px 24px;font-size:17px;cursor:pointer;font-family:inherit;background:rgba(8,12,22,.6);backdrop-filter:blur(8px)}
+.btn.pri.big{background:var(--gold);box-shadow:0 0 44px rgba(255,207,107,.4)}
+.live{position:absolute;left:0;right:0;bottom:26px;text-align:center;font:12.5px/1.5 Consolas,monospace;color:var(--sub);letter-spacing:.04em;padding:0 16px;text-shadow:0 1px 8px #000}
+.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a4a;margin-right:8px;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#cinema{position:fixed;inset:0;z-index:80;background:#000;display:none}
+#cinema video{width:100%;height:100%;object-fit:contain;display:block}
+#cinema .btn{position:absolute;right:16px;top:16px;background:rgba(8,12,22,.75);cursor:pointer;font-family:inherit}
+section,figure,.lesson{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
+section.in,figure.in,.lesson.in{opacity:1;transform:none}
+header{padding:64px 0 10px;text-align:center}
+.k{font-size:12.5px;letter-spacing:.22em;color:var(--gold)}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1.18;margin:10px 0 8px;font-weight:750;letter-spacing:.02em}
+h1 .en{display:block;font-size:.36em;font-weight:500;color:var(--dim);letter-spacing:.01em;margin-top:8px}
+.lead{max-width:720px;margin:14px auto 26px;font-size:clamp(16px,2vw,19px);color:var(--sub)}
+.lead .en{display:block;font-size:.8em;color:var(--dim);margin-top:4px}
+.film{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;cursor:pointer}
+.film video,.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.film .play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(4,6,11,.25),rgba(4,6,11,.7))}
+.film .play i{width:86px;height:86px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;color:#1a1405;padding-left:6px;box-shadow:0 0 50px rgba(255,207,107,.45)}
+.film .play span{font-size:15px;color:#fff;text-shadow:0 2px 10px #000}
+.jump{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 0}
+.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:15px;color:var(--ink)}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:650}
+.btn.pri:hover{color:#1a1405;filter:brightness(1.08)}
+section{margin-top:84px}
+h2{font-size:clamp(24px,3.4vw,34px);margin:6px 0 6px;line-height:1.3}
+h2 .en{display:block;font-size:.5em;color:var(--dim);font-weight:500;margin-top:2px}
+.note{color:var(--sub);max-width:760px;margin:0 0 22px}
+.note .en{display:block;font-size:.84em;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.press a{display:block;text-decoration:none;background:#f3efe4;color:#16130c;border-radius:8px;padding:14px 16px 12px;height:100%;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.press a:hover{transform:translateY(-2px)}
+.press em{display:block;font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a1321f;font-weight:700;margin-bottom:5px}
+.press strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.32}
+.press span{display:block;font-size:12.5px;color:#5c5546;margin-top:7px;line-height:1.45}
+.status{margin:18px 0 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--panel);border-radius:0 10px 10px 0;color:var(--sub);font-size:15px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{width:100%;height:300px;object-fit:cover;object-position:top;display:block;background:#111}
+figcaption{padding:10px 14px 12px;font-size:14px;color:var(--sub)}
+figcaption small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.lesson{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.lesson>a.cover{display:block;position:relative;min-height:260px;background:#000}
+.lesson>a.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lesson .body{padding:20px 22px 22px}
+.lesson h3{margin:2px 0 4px;font-size:22px}
+.lesson h3 .en{display:block;font-size:.6em;color:var(--dim);font-weight:500}
+.lesson p{margin:0 0 10px;color:var(--sub);font-size:15px}
+.lesson ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.lesson li{counter-increment:s;border-top:1px solid var(--line)}
+.lesson li a{display:flex;gap:12px;align-items:baseline;padding:8px 2px;text-decoration:none;font-size:15px}
+.lesson li a::before{content:counter(s);font:600 13px Consolas,monospace;color:var(--gold);min-width:18px}
+.lesson li a:hover{color:var(--gold)}
+.lesson li .en{color:var(--dim);font-size:.82em;margin-left:6px}
+.meta{font-size:12.5px;color:var(--dim);letter-spacing:.06em}
+.extra a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;height:100%}
+.extra a:hover{border-color:var(--gold)}
+.extra b{display:block;font-size:17px}
+.extra span{display:block;color:var(--sub);font-size:14px;margin-top:4px}
+footer{margin-top:90px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+@media(max-width:760px){.lesson{grid-template-columns:1fr}.lesson>a.cover{min-height:200px}header{padding-top:56px}}
+
+#nav{position:fixed;left:14px;top:14px;display:flex;gap:2px;padding:4px;z-index:40;background:rgba(8,12,22,.74);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px)}
+#nav a{text-decoration:none;color:var(--dim);border-radius:8px;padding:5px 12px;font-size:13.5px}
+#nav a:hover{color:var(--ink)}
+#nav a.on{background:rgba(255,207,107,.14);color:var(--gold)}
+.pagehead{padding:96px 0 0}
+.pagehead h1{font-size:clamp(30px,5vw,48px);text-align:left;margin:8px 0 6px}
+.pagehead .lead{margin:8px 0 0;text-align:left;max-width:760px}
+.pagehead + section{margin-top:44px}
+.onward{display:flex;gap:10px;flex-wrap:wrap;margin-top:44px}
+body.one{overflow:hidden}
+.heroFoot{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:var(--dim);padding:0 16px}
+@media(max-width:760px){#nav a{padding:5px 7px;font-size:12px}#lang button{padding:5px 7px;font-size:12px}}
+@media(max-width:560px){#nav .en,#nav .sep{display:none}.l-en #nav .en{display:inline!important}.l-en #nav .zh{display:none}}
+</style>
+</head>
+<body class="l-both">
+<nav id="nav"><a href="index.html"><span class="zh">首页</span><span class="sep"> · </span><span class="en">Home</span></a><a href="story.html"><span class="zh">背景</span><span class="sep"> · </span><span class="en">The story</span></a><a href="course.html" class="on"><span class="zh">课程</span><span class="sep"> · </span><span class="en">Lessons</span></a></nav>
+<div id="lang"><button data-l="both" class="on">双语 · Both</button><button data-l="zh">中文</button><button data-l="en">EN</button></div>
+<main>
+<div class="pagehead"></div>
+<section id="toc" style="margin-top:0">
+  <div class="k"><span class="zh">课程目录</span><span class="sep"> · </span><span class="en">CONTENTS</span></div>
+  <h2><span class="zh">两节课，每一步都要你动手</span><span class="en">Two lessons, and every step asks you to do something</span></h2>
+  <p class="note"><span class="zh">每一步有一个小任务，做到了才解锁下一步。可以从头上，也可以点任何一步直接进去。</span><span class="en">Each step sets a small task that unlocks the next. Start from the top, or click any step to jump in.</span></p>
+
+  <div class="lesson">
+    <a class="cover" href="lesson1.html"><img src="img/lesson1.jpg" alt=""></a>
+    <div class="body">
+      <div class="meta"><span class="zh">第一课 · 约 4 分钟 · 含 50 秒短片</span><span class="sep"> · </span><span class="en">LESSON ONE · about 4 min · with a 50-second film</span></div>
+      <h3><span class="zh">亲手找到一个“零点”</span><span class="en">Find a “zero” yourself</span></h3>
+      <p><span class="zh">把一串加法画成箭头，拧一个旋钮，让它绕回起点。你停下的那个位置，就是第一个零点：14.13。</span><span class="en"> Draw a sum as arrows, turn one knob, and bring it back to the start. Where you stop is the first zero: 14.13.</span></p>
+      <ol>
+        <li><a href="lesson1.html?lesson=0"><span><span class="zh">把加法画成箭头</span><span class="en">Draw the sum as arrows</span></span></a></li>
+        <li><a href="lesson1.html?lesson=1"><span><span class="zh">拧一下：箭头会转</span><span class="en">Turn the knob: the arrows rotate</span></span></a></li>
+        <li><a href="lesson1.html?lesson=2"><span><span class="zh">让圆心回到起点</span><span class="en">Bring the centre back to the start</span></span></a></li>
+        <li><a href="lesson1.html?lesson=3"><span><span class="zh">地形就是这么来的</span><span class="en">That is where the landscape comes from</span></span></a></li>
+      </ol>
+      <a class="btn pri" href="lesson1.html"><span class="zh">开始第一课</span><span class="sep"> · </span><span class="en">Start lesson one</span> →</a>
+    </div>
+  </div>
+
+  <div class="lesson">
+    <a class="cover" href="lesson2.html"><img src="img/lesson2.jpg" alt=""></a>
+    <div class="body">
+      <div class="meta"><span class="zh">第二课 · 约 6 分钟</span><span class="sep"> · </span><span class="en">LESSON TWO · about 6 min</span></div>
+      <h3><span class="zh">零点能干什么</span><span class="en">What the zeros do</span></h3>
+      <p><span class="zh">把一千个零点的波浪一条条叠起来，山峰正好立在质数上。再亲手把它弄坏一次，你就知道黎曼猜想在说什么。</span><span class="en"> Add the waves of a thousand zeros and the peaks stand exactly on the primes. Then break it once with your own hands, and you will know what the hypothesis says.</span></p>
+      <ol>
+        <li><a href="lesson2.html?step=1"><span><span class="zh">质数在哪？先猜</span><span class="en">Where are the primes? Guess first</span></span></a></li>
+        <li><a href="lesson2.html?step=2"><span><span class="zh">一条波浪长什么样</span><span class="en">What one wave looks like</span></span></a></li>
+        <li><a href="lesson2.html?step=3"><span><span class="zh">一直加到一千条</span><span class="en">Keep adding, up to a thousand</span></span></a></li>
+        <li><a href="lesson2.html?step=4"><span><span class="zh">零点被调偏了，你来拧回去</span><span class="en">The zeros have been nudged: put them back</span></span></a></li>
+        <li><a href="lesson2.html?step=5"><span><span class="zh">换一种加法：山脊变成台阶</span><span class="en">Add them another way: ridges become steps</span></span></a></li>
+        <li><a href="lesson2.html?step=6"><span><span class="zh">黎曼猜想</span><span class="en">The Riemann hypothesis</span></span></a></li>
+        <li><a href="lesson2.html?step=7"><span><span class="zh">考考你：三道题</span><span class="en">Check yourself: three questions</span></span></a></li>
+      </ol>
+      <a class="btn pri" href="lesson2.html"><span class="zh">开始第二课</span><span class="sep"> · </span><span class="en">Start lesson two</span> →</a>
+    </div>
+  </div>
+</section>
+<section id="more">
+  <div class="k"><span class="zh">还想看</span><span class="sep"> · </span><span class="en">MORE</span></div>
+  <h2><span class="zh">课外</span><span class="en">Extras</span></h2>
+  <div class="grid extra">
+    <a href="learn/index.html"><b><span class="zh">短片里那台机器，自己拧</span><span class="en"> Turn the film’s machine yourself</span></b><span><span class="zh">2048 个轮子的黄铜大厅，在浏览器里实时跑。比较吃显卡。</span><span class="en"> The brass hall of 2,048 wheels, running live in the browser. Needs a decent graphics card.</span></span></a>
+    <a href="learn/article.html"><b><span class="zh">文字版</span><span class="en"> The article version</span></b><span><span class="zh">不想看 3D？四张可以拖的平面图，加公式小字。</span><span class="en"> Prefer to read? Four flat graphs you can drag, with the formulas in small print.</span></span></a>
+  </div>
+</section>
+<div class="onward"><a class="btn" href="story.html"><span class="zh">这件事的来龙去脉</span><span class="sep"> · </span><span class="en">The story behind it</span> →</a><a class="btn" href="index.html">← <span class="zh">回首页看短片</span><span class="sep"> · </span><span class="en">Back to the film</span></a></div>
+<footer>
+  <span class="zh">所有零点都在你的浏览器里现算。关于证明是否成立，以数学界的审查结论为准。</span><span class="en"> Every zero is computed in your browser. Whether the proof stands is for the mathematical community to decide.</span>
+</footer>
+</main>
+<script>
+for(const b of document.getElementById('lang').children)b.onclick=()=>{document.body.classList.remove('l-both','l-zh','l-en');document.body.classList.add('l-'+b.dataset.l);for(const o of document.getElementById('lang').children)o.classList.toggle('on',o===b);try{localStorage.setItem('lang',b.dataset.l);}catch(e){}};
+try{const l=localStorage.getItem('lang');if(l){const b=document.querySelector('#lang [data-l="'+l+'"]');if(b)b.click();}}catch(e){}   /* 语言的选择跨页记住 */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}},{threshold:.06});
+for(const el of document.querySelectorAll('section,figure,.lesson'))io.observe(el);
+</script>
+</body>
+</html>

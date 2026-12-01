@@ -1,0 +1,1 @@
+export{t as VirtualRouter}from"./VirtualRouter-D2RFBv7J.js";

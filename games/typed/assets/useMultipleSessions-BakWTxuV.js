@@ -1,0 +1,1 @@
+import{m as e}from"./react-NdHoyq0A.js";var t=t=>{let n=e().client.signedInSessions;return{signedInSessions:n,otherSessions:n.filter(e=>e.user?.id!==t.user?.id)}};export{t};

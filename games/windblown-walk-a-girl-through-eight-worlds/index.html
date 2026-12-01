@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windblown</title>
+  <meta name="description" content="Walk through eight worlds made with JST-2 from single images, and step through a portal into the next.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://windblown.vercel.app/">
+  <meta property="og:title" content="Windblown">
+  <meta property="og:description" content="Eight worlds, each made from a single image. Walk in, and step through the portal into the next.">
+  <meta property="og:image" content="https://windblown.vercel.app/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windblown">
+  <meta name="twitter:description" content="Eight worlds, each made from a single image. Walk in, and step through the portal into the next.">
+  <meta name="twitter:image" content="https://windblown.vercel.app/og.jpg">
+  <style>html,body{background:#d8cfc2;height:100%;margin:0;overflow:hidden}canvas{touch-action:none;cursor:grab;width:100%;height:100%;display:block}canvas:active{cursor:grabbing}.ui{text-align:center;pointer-events:none;color:#fffaf0e6;text-shadow:0 1px 10px #281c1499;font-family:Iowan Old Style,Georgia,Times New Roman,serif;transition:opacity 1.6s;position:fixed;left:0;right:0}.gone{opacity:0}#veil{pointer-events:none;background:#d8cfc2;transition:opacity 1.6s;position:fixed;inset:0}#load{z-index:2;color:#5a4637d9;text-shadow:none;letter-spacing:.15em;font-size:15px;top:46%}#load:before{content:"Windblown  "}#name{letter-spacing:.12em;font-size:26px;top:16%}#hint{letter-spacing:.1em;font-size:13px;line-height:1.6;bottom:28px}@media (width<=600px){#hint{letter-spacing:.04em;padding:0 12px;font-size:12px}#name{letter-spacing:.08em;font-size:22px}}#act{pointer-events:auto;cursor:pointer;letter-spacing:.1em;backdrop-filter:blur(4px);background:#281c1438;border:1px solid #fffaf099;border-radius:999px;padding:8px 18px;font-size:15px;bottom:64px;left:50%;right:auto;transform:translate(-50%)}#act.gone,#act.off{pointer-events:none}#act.off{opacity:.75;background:0 0;border-color:#0000}#src{cursor:zoom-in;z-index:3;width:220px;margin:0;transition:width .4s,opacity 1.2s;position:fixed;top:16px;right:16px}#src.big{cursor:zoom-out;width:min(60vw,720px)}#src img{border:1px solid #fffaf08c;border-radius:6px;width:100%;display:block;box-shadow:0 4px 18px #140e0a73}#src figcaption{text-align:right;letter-spacing:.08em;color:#fffaf0e6;text-shadow:0 1px 6px #281c14b3;margin-top:6px;font:11px/1.3 -apple-system,Helvetica Neue,sans-serif}@media (width<=600px){#src{width:120px;top:10px;right:10px}}#debug{color:#fff;background:#0006;padding:4px 6px;font:12px ui-monospace,monospace;position:fixed;top:8px;left:8px}</style>
+  <script type="module" crossorigin src="/assets/explore-Bm0e-302.js"></script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="veil"></div>
+  <div id="load" class="ui">0%</div>
+  <div id="name" class="ui gone"></div>
+  <div id="act" class="ui gone"></div>
+  <div id="hint" class="ui gone">WASD to walk · Drag to look · Space at a portal</div>
+  <figure id="src" class="gone"><img alt="Source image"><figcaption>Made from this image</figcaption></figure>
+  <div id="debug" hidden></div>
+</body>
+</html>
